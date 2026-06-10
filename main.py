@@ -1,6 +1,6 @@
 
 def main(argc:int, *argv:str) -> int:
-
+    print("hello world")
     return 0
 
 if __name__ == '__main__':

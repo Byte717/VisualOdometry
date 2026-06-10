@@ -65,7 +65,16 @@ class InterestPoints:
 
 def motionFind(ptsBefore:InterestPoints, ptsAfter:InterestPoints, specs:CamConfig):
     fx, fy, cx, cy = specs.fx, specs.fy, specs.cx, specs.cy
-    P = np.array([[(pt[2]*(pt[0]-cx))/(fx),(pt[2]*(pt[1]-cy))/(fy),pt[2]] for pt in ptsBefore], dtype=universalType)
+    P = np.array([
+                    [
+                     (pt[2]*(pt[0] - cx))/fx,
+                     (pt[2]*(pt[1] - cy))/fy,
+                      pt[2]
+                    ]
+                    for pt in ptsBefore
+                ], 
+                 dtype=universalType)
+            
     P_Prime = np.array([[(pt[2]*(pt[0]-cx))/(fx),(pt[2]*(pt[1]-cy))/(fy),pt[2]] for pt in ptsAfter], dtype=universalType)
 
     avgP, avgP_Prime = np.mean(P, axis=0), np.mean(P_Prime, axis=0)
