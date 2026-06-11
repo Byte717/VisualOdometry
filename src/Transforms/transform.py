@@ -75,7 +75,15 @@ def motionFind(ptsBefore:InterestPoints, ptsAfter:InterestPoints, specs:CamConfi
                 ], 
                  dtype=universalType)
             
-    P_Prime = np.array([[(pt[2]*(pt[0]-cx))/(fx),(pt[2]*(pt[1]-cy))/(fy),pt[2]] for pt in ptsAfter], dtype=universalType)
+    P_Prime = np.array([
+                    [
+                     (pt[2]*(pt[0] - cx))/fx,
+                     (pt[2]*(pt[1] - cy))/fy,
+                      pt[2]
+                    ]
+                    for pt in ptsAfter
+                ], 
+                 dtype=universalType)
 
     avgP, avgP_Prime = np.mean(P, axis=0), np.mean(P_Prime, axis=0)
     Q, Q_Prime = P - avgP, P_Prime - avgP_Prime
@@ -90,9 +98,6 @@ def motionFind(ptsBefore:InterestPoints, ptsAfter:InterestPoints, specs:CamConfi
     return Rotation, translation
 
 
-def motionOptimized(I1:List[Tuple[int, int, int]], I2:List[Tuple[int, int, int]]) -> Tuple[np.ndarray, np.ndarray]:
-
-    pass
 
 
 if __name__ == '__main__':
