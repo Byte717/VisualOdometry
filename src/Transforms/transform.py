@@ -2,7 +2,7 @@ import numpy as np
 from typing import *
 from dataclasses import dataclass
 
-from structures import InterestPoints, CamConfig
+from universal.structures import InterestPoints, CamConfig
 
 
 global universalType

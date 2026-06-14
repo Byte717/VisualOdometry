@@ -1,5 +1,5 @@
 from typing import Tuple
-from Transforms.structures import CamConfig
+from universal.structures import CamConfig
 import numpy as np
 
 
