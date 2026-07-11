@@ -44,6 +44,7 @@ def main(argc: int, *argv: str) -> int:
                     templateWindowSize=7,
                     searchWindowSize=21,
                 )
+                pass
 
             put_latest(frame)
             frame_index += 1

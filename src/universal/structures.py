@@ -9,7 +9,7 @@ class CamConfig:
     fy:float
     cx:float
     cy:float
-    s:float
+    s:float=0
 
     def intrinsic(self) -> np.ndarray:
         return np.array([[self.fx, self.s, self.cx],
