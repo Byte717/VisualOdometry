@@ -3,7 +3,7 @@ from math import sqrt, log
 from typing import Dict, Tuple
 
 
-def dist(imageDims:Tuple[int, int], probMaps:Dict[float, np.ndarray]) -> np.ndarray:
+def distLoop(imageDims:Tuple[int, int], probMaps:Dict[float, np.ndarray]) -> np.ndarray:
     '''
     probmaps = {
         d : M(F, d) -> Shape(height, width)

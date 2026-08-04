@@ -20,4 +20,8 @@ def makeRayTensor(config:CamConfig, H:int, W:int, optimize:bool=False) -> torch.
 
 
 class rayEncoder(nn.Module):
-    pass
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        pass
+
+        # for later when we take intrinsics into account

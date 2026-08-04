@@ -1,1 +1,2 @@
-from imgEncoder import imgEncoder
+from imgEncoder import ImgEncoder
+from distEncoder import DistEncoder
