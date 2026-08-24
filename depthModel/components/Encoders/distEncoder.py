@@ -36,11 +36,11 @@ class DistEncoder(nn.Module):
 
         inputDim = 1 + 2 * KFeatures
 
-        self.frequencies = 2.0 ** torch.arange(
+        frequencies = 2.0 ** torch.arange(
             KFeatures,
             dtype=torch.float32,
         )
-        self.register_buffer("frequencies", self.frequencies)
+        self.register_buffer("frequencies", frequencies)
 
         self.project = nn.Sequential(
             nn.Linear(inputDim, 256),
