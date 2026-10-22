@@ -1,12 +1,10 @@
-
+from typing import Tuple
 
 class Constants:
-    class ImageEncodingConstants:
-        ChunkSize=64
-        TokenDims:int=512
-
-    NumHeads=8
-    NumLinearLayers: int = 4
-    LinearLayerNeurons: int = 256
-
-    ChunkLatentDim:int = 4096
+    MaxImageDims:Tuple[int,int]=(1024,1024)
+    class EncodingConstants:
+        ImageChunkSize:int=64
+        TokenDims:int=256
+    
+    class AttentionConstants:
+        NumHeads:int=8
