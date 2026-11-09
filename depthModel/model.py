@@ -3,6 +3,7 @@ import torch.nn as nn
 from components.ChunkEncoder import ChunkEncoder
 from components.ChunkDecoder import ChunkDecoder
 from components.DistanceEncoder import DistanceEncoder
+from components.AttentionStack import AttentionStack
 from components.chunking import chunkImage
 from components.stitching import stitchChunks
 
@@ -19,7 +20,7 @@ class DepthModel(nn.Module):
         self.chunkEncoder = ChunkEncoder(self.chunkDim, self.tokenDim)
         self.chunkDecoder = ChunkDecoder(self.chunkDim, self.tokenDim)
         self.distanceEncoder = DistanceEncoder(self.tokenDim)
-        self.attentionLayers = nn.MultiheadAttention(embed_dim=self.tokenDim, num_heads=Constants.AttentionConstants.NumHeads)
+        self.attentionLayers = AttentionStack(self.tokenDim, Constants.AttentionConstants.NumHeads, Constants.AttentionConstants.NumLayers, Constants.AttentionConstants.MlpRatio)
 
         self.cachedTokens = None
 
@@ -63,4 +64,4 @@ if __name__ == "__main__":
         sum(p.numel() for p in encoder.attentionLayers.parameters()))
 
     print("Total:",
-        sum(p.numel() for p in encoder.parameters()))
+        sum(p.numel() for p in encoder.parameters()))
