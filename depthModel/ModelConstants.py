@@ -3,7 +3,7 @@ from typing import Tuple
 class Constants:
     MaxImageDims:Tuple[int,int]=(1024,1024)
     class EncodingConstants:
-        ImageChunkSize:int=8
+        ImageChunkSize:int=16
         TokenDims:int=96
     
     class AttentionConstants:
