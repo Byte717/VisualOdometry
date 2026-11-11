@@ -1,5 +1,9 @@
 # Depth Model Max
 
+> The pretrained-backbone successor, **DepthModelMax V2**, is in
+> [`v2/`](v2/README.md). This original Max model is unchanged and kept as a
+> baseline.
+
 This is an independent, larger copy of `depthModel` for the new computer. The
 model changes are marked with inline comments in `ModelConstants.py` and
 `model.py`. It retains the original corner-query ratio targets and the same
@@ -10,8 +14,8 @@ model changes are marked with inline comments in `ModelConstants.py` and
 Copyable SSH commands are also collected in `examples.sh`.
 
 For measured indoor depth, download and prepare NYU Depth V2 from the project
-root (approximately 1.5 GB to download, plus space for extracted files and
-the processed arrays):
+root (a 441 MB download, plus space for extracted files and the processed
+arrays):
 
 ```text
 python depthModelMax/train.py download --dataset nyu
