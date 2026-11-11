@@ -1,0 +1,193 @@
+DEPTH MODEL TRAINING REPORT
+================================================================================
+This file is refreshed while training is active.
+
+RUN STATUS
+--------------------------------------------------------------------------------
+Status:        COMPLETED
+Phase:         completed
+Started:       2026-11-10T17:09:09-05:00
+Last updated:  2026-11-10T19:45:32-05:00
+Note:          Training stopped early after validation stopped improving; evaluation completed successfully.
+
+CONFIGURATION
+--------------------------------------------------------------------------------
+Data source:         NYU measured depth
+Data directory:      C:\Users\dhair\Desktop\Code\VisualOdometry\depthModelMax\data\nyu_depth_v2\processed_train
+Image size:          128 x 128
+Patch size:          16
+Token dimensions:    192
+Depth query range:   0.50 m to 10.00 m
+Epochs requested:    100
+Batch size:          1
+Learning rate:       0.0001
+Device:              cpu
+Queries per image:   up to 8 corners, 8 random pixels, 8 depth strata, 4 range distances
+Early-stop patience: 15 epochs
+
+MODEL ARCHITECTURE
+--------------------------------------------------------------------------------
+DepthModel(
+  (chunkEncoder): ChunkEncoder(
+    (encoder): Sequential(
+      (0): Conv2d(3, 64, kernel_size=(5, 5), stride=(1, 1), padding=(1, 1))
+      (1): MaxPool2d(kernel_size=(3, 3), stride=(3, 3), padding=0, dilation=1, ceil_mode=False)
+      (2): Flatten(start_dim=1, end_dim=-1)
+      (3): Linear(in_features=1024, out_features=1024, bias=True)
+      (4): ReLU()
+      (5): Linear(in_features=1024, out_features=512, bias=True)
+      (6): ReLU()
+      (7): Linear(in_features=512, out_features=192, bias=True)
+      (8): ReLU()
+    )
+  )
+  (chunkDecoder): ChunkDecoder(
+    (decoder): Sequential(
+      (0): Linear(in_features=192, out_features=192, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=192, out_features=256, bias=True)
+    )
+  )
+  (distanceEncoder): DistanceEncoder(
+    (encoder): Sequential(
+      (0): Linear(in_features=1, out_features=192, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=192, out_features=192, bias=True)
+      (3): ReLU()
+    )
+  )
+  (attentionLayers): AttentionStack(
+    (blocks): ModuleList(
+      (0-5): 6 x AttentionBlock(
+        (norm1): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+        (attention): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=192, out_features=192, bias=True)
+        )
+        (norm2): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+        (mlp): Sequential(
+          (0): Linear(in_features=192, out_features=768, bias=True)
+          (1): GELU(approximate='none')
+          (2): Linear(in_features=768, out_features=192, bias=True)
+        )
+      )
+    )
+    (norm): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+  )
+)
+
+PARAMETER SUMMARY
+--------------------------------------------------------------------------------
+Total parameters:     4,471,232
+Trainable parameters: 4,471,232
+
+Parameters by major component:
+  chunkEncoder                1,677,760
+  chunkDecoder                   86,464
+  distanceEncoder                37,440
+  attentionLayers             2,669,568
+
+LEAF LAYERS AND THEIR DIRECT PARAMETERS
+--------------------------------------------------------------------------------
+  Layer                                    Type                       Parameters
+  chunkEncoder.encoder.0                   Conv2d                          4,864
+  chunkEncoder.encoder.1                   MaxPool2d                           0
+  chunkEncoder.encoder.2                   Flatten                             0
+  chunkEncoder.encoder.3                   Linear                      1,049,600
+  chunkEncoder.encoder.4                   ReLU                                0
+  chunkEncoder.encoder.5                   Linear                        524,800
+  chunkEncoder.encoder.6                   ReLU                                0
+  chunkEncoder.encoder.7                   Linear                         98,496
+  chunkEncoder.encoder.8                   ReLU                                0
+  chunkDecoder.decoder.0                   Linear                         37,056
+  chunkDecoder.decoder.1                   ReLU                                0
+  chunkDecoder.decoder.2                   Linear                         49,408
+  distanceEncoder.encoder.0                Linear                            384
+  distanceEncoder.encoder.1                ReLU                                0
+  distanceEncoder.encoder.2                Linear                         37,056
+  distanceEncoder.encoder.3                ReLU                                0
+  attentionLayers.blocks.0.norm1           LayerNorm                         384
+  attentionLayers.blocks.0.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.0.norm2           LayerNorm                         384
+  attentionLayers.blocks.0.mlp.0           Linear                        148,224
+  attentionLayers.blocks.0.mlp.1           GELU                                0
+  attentionLayers.blocks.0.mlp.2           Linear                        147,648
+  attentionLayers.blocks.1.norm1           LayerNorm                         384
+  attentionLayers.blocks.1.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.1.norm2           LayerNorm                         384
+  attentionLayers.blocks.1.mlp.0           Linear                        148,224
+  attentionLayers.blocks.1.mlp.1           GELU                                0
+  attentionLayers.blocks.1.mlp.2           Linear                        147,648
+  attentionLayers.blocks.2.norm1           LayerNorm                         384
+  attentionLayers.blocks.2.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.2.norm2           LayerNorm                         384
+  attentionLayers.blocks.2.mlp.0           Linear                        148,224
+  attentionLayers.blocks.2.mlp.1           GELU                                0
+  attentionLayers.blocks.2.mlp.2           Linear                        147,648
+  attentionLayers.blocks.3.norm1           LayerNorm                         384
+  attentionLayers.blocks.3.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.3.norm2           LayerNorm                         384
+  attentionLayers.blocks.3.mlp.0           Linear                        148,224
+  attentionLayers.blocks.3.mlp.1           GELU                                0
+  attentionLayers.blocks.3.mlp.2           Linear                        147,648
+  attentionLayers.blocks.4.norm1           LayerNorm                         384
+  attentionLayers.blocks.4.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.4.norm2           LayerNorm                         384
+  attentionLayers.blocks.4.mlp.0           Linear                        148,224
+  attentionLayers.blocks.4.mlp.1           GELU                                0
+  attentionLayers.blocks.4.mlp.2           Linear                        147,648
+  attentionLayers.blocks.5.norm1           LayerNorm                         384
+  attentionLayers.blocks.5.attention.out_proj NonDynamicallyQuantizableLinear       37,056
+  attentionLayers.blocks.5.norm2           LayerNorm                         384
+  attentionLayers.blocks.5.mlp.0           Linear                        148,224
+  attentionLayers.blocks.5.mlp.1           GELU                                0
+  attentionLayers.blocks.5.mlp.2           Linear                        147,648
+  attentionLayers.norm                     LayerNorm                         384
+
+DATA SPLIT
+--------------------------------------------------------------------------------
+Training images:     716
+Validation images:   79
+
+PROGRESS
+--------------------------------------------------------------------------------
+Epochs completed:    26 of 100
+Current epoch:       26
+Current batch:       not running
+Batches this epoch:  not running
+Best validation MSE: 0.034006
+
+EPOCH HISTORY
+--------------------------------------------------------------------------------
+  Epoch     Train MSE    Validation MSE      Zero MSE  Checkpoint
+      1      0.043200          0.039617      0.482971  best saved
+      2      0.037293          0.037106      0.482971  best saved
+      3      0.036153          0.037017      0.482971  best saved
+      4      0.035907          0.036460      0.482971  best saved
+      5      0.034717          0.036331      0.482971  best saved
+      6      0.034671          0.036269      0.482971  best saved
+      7      0.033888          0.035373      0.482971  best saved
+      8      0.033136          0.034456      0.482971  best saved
+      9      0.032732          0.038143      0.482971  
+     10      0.032639          0.034143      0.482971  best saved
+     11      0.031386          0.034006      0.482971  best saved
+     12      0.030872          0.034383      0.482971  
+     13      0.029883          0.034681      0.482971  
+     14      0.028671          0.034800      0.482971  
+     15      0.027822          0.037031      0.482971  
+     16      0.026938          0.035092      0.482971  
+     17      0.026223          0.035268      0.482971  
+     18      0.025060          0.036508      0.482971  
+     19      0.023695          0.037479      0.482971  
+     20      0.023150          0.035547      0.482971  
+     21      0.021787          0.038565      0.482971  
+     22      0.021166          0.038339      0.482971  
+     23      0.020180          0.038364      0.482971  
+     24      0.019032          0.038108      0.482971  
+     25      0.018073          0.036562      0.482971  
+     26      0.017457          0.038408      0.482971  
+
+EVALUATION
+--------------------------------------------------------------------------------
+  Depth MSE:  1.556503
+  Depth RMSE: 1.247599 m
+  Pixels:     1,294,336

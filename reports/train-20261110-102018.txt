@@ -1,0 +1,247 @@
+DEPTH MODEL TRAINING REPORT
+================================================================================
+This file is refreshed while training is active.
+
+RUN STATUS
+--------------------------------------------------------------------------------
+Status:        COMPLETED
+Phase:         completed
+Started:       2026-11-10T10:20:18-05:00
+Last updated:  2026-11-10T16:40:16-05:00
+Note:          Training and evaluation completed successfully.
+
+CONFIGURATION
+--------------------------------------------------------------------------------
+Data source:         NYU measured depth
+Data directory:      C:\Users\dhair\Desktop\Code\VisualOdometry\depthModelMax\data\nyu_depth_v2\processed_train
+Image size:          128 x 128
+Patch size:          16
+Token dimensions:    128
+Depth query range:   0.50 m to 10.00 m
+Epochs requested:    100
+Batch size:          1
+Learning rate:       0.0001
+Device:              cpu
+
+MODEL ARCHITECTURE
+--------------------------------------------------------------------------------
+DepthModel(
+  (chunkEncoder): ChunkEncoder(
+    (encoder): Sequential(
+      (0): Conv2d(3, 64, kernel_size=(5, 5), stride=(1, 1), padding=(1, 1))
+      (1): MaxPool2d(kernel_size=(3, 3), stride=(3, 3), padding=0, dilation=1, ceil_mode=False)
+      (2): Flatten(start_dim=1, end_dim=-1)
+      (3): Linear(in_features=1024, out_features=1024, bias=True)
+      (4): ReLU()
+      (5): Linear(in_features=1024, out_features=512, bias=True)
+      (6): ReLU()
+      (7): Linear(in_features=512, out_features=128, bias=True)
+      (8): ReLU()
+    )
+  )
+  (chunkDecoder): ChunkDecoder(
+    (decoder): Sequential(
+      (0): Linear(in_features=128, out_features=128, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=128, out_features=256, bias=True)
+    )
+  )
+  (distanceEncoder): DistanceEncoder(
+    (encoder): Sequential(
+      (0): Linear(in_features=1, out_features=128, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=128, out_features=128, bias=True)
+      (3): ReLU()
+    )
+  )
+  (attentionLayers): AttentionStack(
+    (blocks): ModuleList(
+      (0-2): 3 x AttentionBlock(
+        (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+        (attention): MultiheadAttention(
+          (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+        )
+        (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+        (mlp): Sequential(
+          (0): Linear(in_features=128, out_features=256, bias=True)
+          (1): GELU(approximate='none')
+          (2): Linear(in_features=256, out_features=128, bias=True)
+        )
+      )
+    )
+    (norm): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  )
+)
+
+PARAMETER SUMMARY
+--------------------------------------------------------------------------------
+Total parameters:     2,108,928
+Trainable parameters: 2,108,928
+
+Parameters by major component:
+  chunkEncoder                1,644,928
+  chunkDecoder                   49,536
+  distanceEncoder                16,768
+  attentionLayers               397,696
+
+LEAF LAYERS AND THEIR DIRECT PARAMETERS
+--------------------------------------------------------------------------------
+  Layer                                    Type                       Parameters
+  chunkEncoder.encoder.0                   Conv2d                          4,864
+  chunkEncoder.encoder.1                   MaxPool2d                           0
+  chunkEncoder.encoder.2                   Flatten                             0
+  chunkEncoder.encoder.3                   Linear                      1,049,600
+  chunkEncoder.encoder.4                   ReLU                                0
+  chunkEncoder.encoder.5                   Linear                        524,800
+  chunkEncoder.encoder.6                   ReLU                                0
+  chunkEncoder.encoder.7                   Linear                         65,664
+  chunkEncoder.encoder.8                   ReLU                                0
+  chunkDecoder.decoder.0                   Linear                         16,512
+  chunkDecoder.decoder.1                   ReLU                                0
+  chunkDecoder.decoder.2                   Linear                         33,024
+  distanceEncoder.encoder.0                Linear                            256
+  distanceEncoder.encoder.1                ReLU                                0
+  distanceEncoder.encoder.2                Linear                         16,512
+  distanceEncoder.encoder.3                ReLU                                0
+  attentionLayers.blocks.0.norm1           LayerNorm                         256
+  attentionLayers.blocks.0.attention.out_proj NonDynamicallyQuantizableLinear       16,512
+  attentionLayers.blocks.0.norm2           LayerNorm                         256
+  attentionLayers.blocks.0.mlp.0           Linear                         33,024
+  attentionLayers.blocks.0.mlp.1           GELU                                0
+  attentionLayers.blocks.0.mlp.2           Linear                         32,896
+  attentionLayers.blocks.1.norm1           LayerNorm                         256
+  attentionLayers.blocks.1.attention.out_proj NonDynamicallyQuantizableLinear       16,512
+  attentionLayers.blocks.1.norm2           LayerNorm                         256
+  attentionLayers.blocks.1.mlp.0           Linear                         33,024
+  attentionLayers.blocks.1.mlp.1           GELU                                0
+  attentionLayers.blocks.1.mlp.2           Linear                         32,896
+  attentionLayers.blocks.2.norm1           LayerNorm                         256
+  attentionLayers.blocks.2.attention.out_proj NonDynamicallyQuantizableLinear       16,512
+  attentionLayers.blocks.2.norm2           LayerNorm                         256
+  attentionLayers.blocks.2.mlp.0           Linear                         33,024
+  attentionLayers.blocks.2.mlp.1           GELU                                0
+  attentionLayers.blocks.2.mlp.2           Linear                         32,896
+  attentionLayers.norm                     LayerNorm                         256
+
+DATA SPLIT
+--------------------------------------------------------------------------------
+Training images:     716
+Validation images:   79
+
+PROGRESS
+--------------------------------------------------------------------------------
+Epochs completed:    100 of 100
+Current epoch:       100
+Current batch:       not running
+Batches this epoch:  not running
+Best validation MSE: 0.032970
+
+EPOCH HISTORY
+--------------------------------------------------------------------------------
+  Epoch     Train MSE    Validation MSE      Zero MSE  Checkpoint
+      1      0.043194          0.037928      0.532671  best saved
+      2      0.036101          0.035889      0.532671  best saved
+      3      0.035093          0.035100      0.532671  best saved
+      4      0.034543          0.034781      0.532671  best saved
+      5      0.033936          0.034969      0.532671  
+      6      0.033656          0.035220      0.532671  
+      7      0.032858          0.034239      0.532671  best saved
+      8      0.032197          0.033338      0.532671  best saved
+      9      0.031525          0.034215      0.532671  
+     10      0.030757          0.033867      0.532671  
+     11      0.030084          0.034633      0.532671  
+     12      0.029192          0.032970      0.532671  best saved
+     13      0.028614          0.033557      0.532671  
+     14      0.027537          0.036986      0.532671  
+     15      0.026492          0.035525      0.532671  
+     16      0.025774          0.037828      0.532671  
+     17      0.024731          0.035408      0.532671  
+     18      0.023593          0.037014      0.532671  
+     19      0.022971          0.037793      0.532671  
+     20      0.021570          0.036990      0.532671  
+     21      0.020494          0.037768      0.532671  
+     22      0.019835          0.039092      0.532671  
+     23      0.018881          0.039819      0.532671  
+     24      0.018104          0.041275      0.532671  
+     25      0.017618          0.038983      0.532671  
+     26      0.016674          0.042039      0.532671  
+     27      0.016126          0.041062      0.532671  
+     28      0.015878          0.038667      0.532671  
+     29      0.015648          0.040461      0.532671  
+     30      0.014671          0.039191      0.532671  
+     31      0.014270          0.042079      0.532671  
+     32      0.013981          0.039193      0.532671  
+     33      0.014066          0.041737      0.532671  
+     34      0.013308          0.039945      0.532671  
+     35      0.012770          0.041248      0.532671  
+     36      0.012687          0.040970      0.532671  
+     37      0.012111          0.040736      0.532671  
+     38      0.012062          0.039654      0.532671  
+     39      0.011958          0.041460      0.532671  
+     40      0.011740          0.039016      0.532671  
+     41      0.011046          0.043949      0.532671  
+     42      0.010949          0.041166      0.532671  
+     43      0.010631          0.042336      0.532671  
+     44      0.010772          0.040664      0.532671  
+     45      0.010444          0.040342      0.532671  
+     46      0.010295          0.041942      0.532671  
+     47      0.009885          0.041415      0.532671  
+     48      0.009678          0.042041      0.532671  
+     49      0.009796          0.043134      0.532671  
+     50      0.009599          0.040880      0.532671  
+     51      0.009349          0.042182      0.532671  
+     52      0.008968          0.043055      0.532671  
+     53      0.008876          0.041604      0.532671  
+     54      0.008807          0.041419      0.532671  
+     55      0.008786          0.041470      0.532671  
+     56      0.008691          0.042879      0.532671  
+     57      0.008362          0.041287      0.532671  
+     58      0.008490          0.039619      0.532671  
+     59      0.008321          0.040434      0.532671  
+     60      0.007905          0.040641      0.532671  
+     61      0.008075          0.040683      0.532671  
+     62      0.007896          0.042254      0.532671  
+     63      0.007550          0.040489      0.532671  
+     64      0.007581          0.040439      0.532671  
+     65      0.007573          0.041769      0.532671  
+     66      0.007473          0.041913      0.532671  
+     67      0.007207          0.041397      0.532671  
+     68      0.007228          0.042104      0.532671  
+     69      0.007039          0.041425      0.532671  
+     70      0.007066          0.041317      0.532671  
+     71      0.006927          0.042418      0.532671  
+     72      0.006910          0.041119      0.532671  
+     73      0.006771          0.041336      0.532671  
+     74      0.006709          0.041906      0.532671  
+     75      0.006496          0.041787      0.532671  
+     76      0.006593          0.041960      0.532671  
+     77      0.006331          0.043162      0.532671  
+     78      0.006367          0.042342      0.532671  
+     79      0.006506          0.042261      0.532671  
+     80      0.006296          0.040533      0.532671  
+     81      0.006017          0.042379      0.532671  
+     82      0.006229          0.042567      0.532671  
+     83      0.006204          0.041591      0.532671  
+     84      0.005790          0.041129      0.532671  
+     85      0.005968          0.041340      0.532671  
+     86      0.005922          0.041801      0.532671  
+     87      0.005862          0.042767      0.532671  
+     88      0.005634          0.041377      0.532671  
+     89      0.005579          0.041507      0.532671  
+     90      0.005673          0.042115      0.532671  
+     91      0.005732          0.041366      0.532671  
+     92      0.005436          0.040380      0.532671  
+     93      0.005374          0.042469      0.532671  
+     94      0.005475          0.042168      0.532671  
+     95      0.005331          0.040015      0.532671  
+     96      0.005199          0.041318      0.532671  
+     97      0.005285          0.042004      0.532671  
+     98      0.005274          0.041273      0.532671  
+     99      0.005171          0.042960      0.532671  
+    100      0.005232          0.041630      0.532671  
+
+EVALUATION
+--------------------------------------------------------------------------------
+  Depth MSE:  1.621100
+  Depth RMSE: 1.273224 m
+  Pixels:     1,294,336

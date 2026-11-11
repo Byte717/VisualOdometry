@@ -25,12 +25,13 @@ from tqdm import tqdm
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / 'depthModel'))  # model.py imports `components.*` / `ModelConstants` as top-level modules
 from model import DepthModel
+from ModelConstants import Constants
 from components.chunking import chunkImage
 from components.stitching import stitchChunks
-from endpoints import getDists, probabilitiesToDepth
+from endpoints import probabilitiesToDepth
 
 IMAGES, DATA = ROOT / 'Images', ROOT / 'data'
-CKPT = ROOT / 'depthModelCPU.pt'  # New architecture; keep older weights intact.
+CKPT = ROOT / 'depthModelCPU-patch8.pt'  # Preserve earlier patch-16 model checkpoints.
 YOLO_WEIGHTS = ROOT / 'yolo26n-depth.pt'
 REPORTS = ROOT.parent / 'reports'
 SIZE = 128
@@ -41,7 +42,23 @@ POS_W = 0
 REPORT_INTERVAL_BATCHES = 20
 QUERY_CHUNK = 2  # Accumulate query losses before each optimizer step.
 CPU_THREADS = min(4, os.cpu_count() or 1)  # Avoid oversubscribing a CPU-only machine.
-NYU_ROOT = ROOT.parent / 'depthModelMax' / 'data' / 'nyu_depth_v2'  # Reuse the Max trainer's 128-pixel cache.
+SEED = 42
+CORNER_QUERIES = 8   # Keep some edge and texture samples.
+SPATIAL_QUERIES = 8  # Sample valid pixels throughout the image.
+DEPTH_STRATA = 8     # Sample across occupied logarithmic depth intervals.
+RANGE_QUERIES = 4    # Query distances spanning the entire configured range.
+EARLY_STOP_PATIENCE = 15  # Stop when validation has not improved for this many epochs.
+TRAIN_RNG = np.random.default_rng(SEED)
+LOCAL_NYU_ROOT = ROOT / 'data_nyu'
+LEGACY_NYU_ROOT = ROOT.parent / 'depthModelMax' / 'data' / 'nyu_depth_v2'
+# New downloads live with the smaller trainer. Reuse an existing complete
+# cache from the old location without moving or re-downloading the data.
+if LOCAL_NYU_ROOT.exists():
+    NYU_ROOT = LOCAL_NYU_ROOT
+elif all((LEGACY_NYU_ROOT / folder / 'files.txt').is_file() for folder in ('processed_train', 'processed_test')):
+    NYU_ROOT = LEGACY_NYU_ROOT
+else:
+    NYU_ROOT = LOCAL_NYU_ROOT
 NYU_URL = 'https://github.com/ultralytics/assets/releases/download/v0.0.0/nyu-depth-png.zip'
 MEASURED_DEPTH = False
 
@@ -67,6 +84,7 @@ class TrainingReport:
         self.bestValidationLoss: float | None = None
         self.epochs: list[tuple[int, float, float, float, bool]] = []
         self.evaluation: tuple[float, int] | None = None
+        self.early_stopped = False
 
     def setPhase(self, phase: str, note: str = '') -> None:
         self.phase = phase
@@ -164,6 +182,8 @@ class TrainingReport:
             f'Batch size:          {BATCH}',
             f'Learning rate:       {LR:g}',
             f'Device:              {DEV}',
+            f'Queries per image:   up to {CORNER_QUERIES} corners, {SPATIAL_QUERIES} random pixels, {DEPTH_STRATA} depth strata, {RANGE_QUERIES} range distances',
+            f'Early-stop patience: {EARLY_STOP_PATIENCE} epochs',
             '',
             'MODEL ARCHITECTURE',
             '-' * 80,
@@ -377,34 +397,73 @@ def loadData() -> tuple[np.ndarray, np.ndarray, int]:
     return images, depths, count
 
 
+def queryPairs(image_bgr: np.ndarray, depth: np.ndarray, rng: np.random.Generator) -> list[tuple[np.ndarray, float]]:
+    '''Build the same ratio-map targets using diverse query distances.'''
+    values = depth.astype(np.float32)
+    valid = np.isfinite(values) & (values > 0)
+    if MEASURED_DEPTH:
+        valid &= (values >= DMIN) & (values <= DMAX)
+    if not valid.any():
+        return []
+
+    # Teacher outputs are clipped as in the original getDists implementation.
+    # Measured pixels outside the range remain invalid instead of becoming labels.
+    values = np.clip(np.where(valid, values, 1.0), DMIN, DMAX)
+    flat_values = values.ravel()
+    flat_valid = valid.ravel()
+    used = np.zeros(flat_valid.shape, dtype=bool)
+    selected: list[int] = []
+
+    gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
+    corners = cv2.goodFeaturesToTrack(gray, 50, 0.01, 16, mask=valid.astype(np.uint8))
+    if corners is not None:
+        points = corners.reshape(-1, 2).astype(np.int64)
+        indices = np.unique(points[:, 1] * values.shape[1] + points[:, 0])
+        for index in rng.permutation(indices)[:CORNER_QUERIES]:
+            selected.append(int(index))
+            used[index] = True
+
+    # Uniform pixel sampling gives textureless surfaces a chance to contribute.
+    candidates = np.flatnonzero(flat_valid & ~used)
+    if len(candidates):
+        for index in rng.choice(candidates, size=min(SPATIAL_QUERIES, len(candidates)), replace=False):
+            selected.append(int(index))
+            used[index] = True
+
+    # Log-spaced intervals give both nearby and distant occupied regions a turn.
+    edges = np.geomspace(DMIN, DMAX, DEPTH_STRATA + 1)
+    for lower, upper in zip(edges[:-1], edges[1:]):
+        candidates = np.flatnonzero(flat_valid & ~used & (flat_values >= lower) & (flat_values <= upper))
+        if len(candidates):
+            index = int(rng.choice(candidates))
+            selected.append(index)
+            used[index] = True
+
+    distances = [float(flat_values[index]) for index in selected]
+    # Also ask about distances between observed surfaces, across the whole range.
+    range_edges = np.linspace(DMIN, DMAX, RANGE_QUERIES + 1)
+    distances.extend(float(rng.uniform(lo, hi)) for lo, hi in zip(range_edges[:-1], range_edges[1:]))
+    return [
+        (np.where(valid, np.minimum(values / distance, distance / values), -1.0), distance)
+        for distance in distances
+    ]
+
+
 def prep(
     imgs: np.ndarray,
     deps: np.ndarray,
     ids: np.ndarray,
+    training: bool = False,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    '''Prepare normalized images, corner query distances, and ratio-map targets.'''
+    '''Prepare images and ratio targets using sampled points and distances.'''
     ids = np.sort(ids)
     rgb, depth = imgs[ids], deps[ids]
     which, distances, targets = [], [], []
     for index in range(len(ids)):
         imageBgr = cv2.cvtColor(rgb[index], cv2.COLOR_RGB2BGR)
-        if MEASURED_DEPTH:
-            # Invalid and out-of-range measurements must neither supply corner
-            # queries nor train the model as if they were valid 0.5 m depths.
-            values = depth[index].astype(np.float32)
-            valid = np.isfinite(values) & (values >= DMIN) & (values <= DMAX)
-            gray = cv2.cvtColor(imageBgr, cv2.COLOR_BGR2GRAY)
-            corners = cv2.goodFeaturesToTrack(gray, 50, 0.01, 16, mask=valid.astype(np.uint8))
-            pairs = []
-            if corners is not None:
-                safe_depth = np.where(valid, values, 1.0)
-                for corner in corners:
-                    x, y = map(int, corner.ravel())
-                    distance = float(values[y, x])
-                    target = np.minimum(safe_depth / distance, distance / safe_depth)
-                    pairs.append((np.where(valid, target, -1.0), distance))
-        else:
-            pairs = getDists(imageBgr, depth[index], DMIN, DMAX) or []
+        # Fix validation queries per image, so epoch losses remain comparable.
+        rng = TRAIN_RNG if training else np.random.default_rng(np.random.SeedSequence([SEED, int(ids[index])]))
+        pairs = queryPairs(imageBgr, depth[index], rng)
         for target, distance in pairs:
             which.append(index)
             distances.append(float(distance))
@@ -453,11 +512,11 @@ def modelMaps(
     maps = model.chunkDecoder(tokens).view(
         len(distances), -1, chunk_size, chunk_size
     )
-    return torch.sigmoid(
-        torch.stack(
-            [stitchChunks(depth_map, (height, width), chunk_size) for depth_map in maps]
-        )
-    )
+    logits = torch.stack([stitchChunks(depth_map, (height, width), chunk_size) for depth_map in maps])
+    # Each query uses the RGB image it came from; refinement sees neighboring patches.
+    if model.decoderRefiner is not None:
+        logits = model.refineLogits(logits, image[which])
+    return torch.sigmoid(logits)
 
 
 def probabilityMaps(
@@ -511,7 +570,7 @@ def lossChunks(
 
 
 def train(model: DepthModel, report: TrainingReport) -> None:
-    log('=== 2/3 training on getDists ratio matrices ===', MAGENTA)
+    log('=== 2/3 training on diverse ratio-map queries ===', MAGENTA)
     imgs, deps, n = loadData()
     va, tr = splitIdx(n)
     report.setDataSplit(len(tr), len(va))
@@ -520,6 +579,7 @@ def train(model: DepthModel, report: TrainingReport) -> None:
     log(f'Model parameters: {sum(p.numel() for p in model.parameters()):,}', GREEN)
     opt = torch.optim.Adam(model.parameters(), lr=LR)
     best = float('inf')
+    epochs_without_improvement = 0
     for e in range(EPOCHS):
         model.train()
         order = np.random.permutation(tr)
@@ -529,7 +589,7 @@ def train(model: DepthModel, report: TrainingReport) -> None:
         bar = tqdm(range(0, len(order), BATCH), desc=f'epoch {e + 1}/{EPOCHS}', colour='cyan')
         for batchIndex, i in enumerate(bar, start=1):
             report.setBatch(batchIndex)
-            batch = prep(imgs, deps, order[i:i + BATCH])
+            batch = prep(imgs, deps, order[i:i + BATCH], training=True)
             if not len(batch[1]):
                 continue
             opt.zero_grad(set_to_none=True)
@@ -543,7 +603,7 @@ def train(model: DepthModel, report: TrainingReport) -> None:
             if batchIndex % REPORT_INTERVAL_BATCHES == 0:
                 report.write()
         if not train_pixels:
-            raise ValueError('Training images have no valid corner queries')
+            raise ValueError('Training images have no valid depth queries')
         model.eval()
         validation_sum = zero_sum = validation_pixels = 0
         report.setPhase(f'validating epoch {e + 1} of {EPOCHS}')
@@ -558,7 +618,7 @@ def train(model: DepthModel, report: TrainingReport) -> None:
                 zero_sum += zero
                 validation_pixels += pixels
         if not validation_pixels:
-            raise ValueError('Validation images have no valid corner queries')
+            raise ValueError('Validation images have no valid depth queries')
         val = validation_sum / validation_pixels
         zero = zero_sum / validation_pixels
         train_loss = train_sum / train_pixels
@@ -566,18 +626,25 @@ def train(model: DepthModel, report: TrainingReport) -> None:
         log(f'epoch {e + 1}/{EPOCHS} | train map mse {train_loss:.5f} | val map mse {val:.5f} (zeros {zero:.5f})' + (' | new best, saved' if better else ''), GREEN if better else CYAN)
         if better:
             best = val
+            epochs_without_improvement = 0
             torch.save(model.state_dict(), CKPT)
+        else:
+            epochs_without_improvement += 1
         report.finishEpoch(e + 1, train_loss, val, zero, better)
         report.write()
+        if epochs_without_improvement >= EARLY_STOP_PATIENCE:
+            log(f'Early stopping: no validation improvement for {EARLY_STOP_PATIENCE} epochs.', YELLOW)
+            report.early_stopped = True
+            break
     log(f'training done | best val map mse {best:.5f} | weights: {CKPT}', GREEN)
 
 
-def evaluate(use_all: bool = False) -> tuple[float, int]:
+def evaluate(use_all: bool = False, refine_decoder: bool = False) -> tuple[float, int]:
     """Use the original probability-to-depth fit on held-out images."""
     log('=== 3/3 eval: fitted depth vs reference depth ===', MAGENTA)
     imgs, deps, n = loadData()
     va = np.arange(n) if use_all else splitIdx(n)[0]
-    model = DepthModel().to(DEV)
+    model = DepthModel(refine_decoder=refine_decoder).to(DEV)
     model.load_state_dict(torch.load(CKPT, map_location=DEV, weights_only=True))
     model.eval()
     distances = torch.linspace(DMIN, DMAX, NUM_D, device=DEV)
@@ -586,7 +653,8 @@ def evaluate(use_all: bool = False) -> tuple[float, int]:
     with torch.no_grad():
         for i in tqdm(range(0, len(va), BATCH), desc='  eval', colour='yellow'):
             ids = np.sort(va[i:i + BATCH])
-            x = prep(imgs, deps, ids)[0]
+            rgb = torch.from_numpy(imgs[ids]).to(DEV)
+            x = (rgb.permute(0, 3, 1, 2).float() / 255 - 0.45) / 0.25
             z = torch.from_numpy(deps[ids].astype(np.float32)).to(DEV)
             if MEASURED_DEPTH:
                 valid = torch.isfinite(z) & (z >= DMIN) & (z <= DMAX)
@@ -609,12 +677,16 @@ def evaluate(use_all: bool = False) -> tuple[float, int]:
 
 
 def main(argc: int, *argv: str) -> int:
-    global DATA, CKPT, YOLO_WEIGHTS, MEASURED_DEPTH
+    global DATA, CKPT, YOLO_WEIGHTS, MEASURED_DEPTH, TRAIN_RNG, LR
     parser = argparse.ArgumentParser(description='Train or evaluate the depth model.')
     parser.add_argument('action', nargs='?', choices=('train', 'eval', 'test', 'download'), default='train')
     parser.add_argument('--dataset', choices=('teacher', 'nyu'), default='teacher')
     parser.add_argument('--teacher-model', help='YOLO depth weights, for example yolo26x-depth.pt; uses a separate cache and checkpoint')
     parser.add_argument('--init-from', type=Path, help='Initialize from a compatible smaller-model checkpoint before training')
+    previous = parser.add_mutually_exclusive_group()
+    previous.add_argument('--previous-model', action='store_true', help='Evaluate the original 128-token, patch-16 NYU checkpoint')
+    previous.add_argument('--patch16-model', action='store_true', help='Evaluate the 192-token, patch-16 NYU checkpoint')
+    previous.add_argument('--refine-decoder', action='store_true', help='Train or evaluate an image-guided refinement of the patch-16 NYU model')
     args = parser.parse_args(argv[1:])
     if args.teacher_model and args.dataset != 'teacher':
         parser.error('--teacher-model is only used with --dataset teacher')
@@ -622,10 +694,15 @@ def main(argc: int, *argv: str) -> int:
         parser.error('download and test are available with --dataset nyu')
     if args.init_from and args.action != 'train':
         parser.error('--init-from can only be used with train')
+    if (args.previous_model or args.patch16_model) and (args.dataset != 'nyu' or args.action not in ('eval', 'test')):
+        parser.error('--previous-model and --patch16-model require eval or test with --dataset nyu')
+    if args.refine_decoder and (args.dataset != 'nyu' or args.action not in ('train', 'eval', 'test')):
+        parser.error('--refine-decoder requires train, eval, or test with --dataset nyu')
 
     if args.dataset == 'nyu':
         MEASURED_DEPTH = True
-        CKPT = ROOT / 'depthModelCPU-nyu.pt'
+        log(f'NYU data location: {NYU_ROOT}', CYAN)
+        CKPT = ROOT / 'depthModelCPU-patch8-nyu.pt'
         if args.action in ('download', 'train'):
             prepareNyu()
         DATA = NYU_ROOT / ('processed_test' if args.action == 'test' else 'processed_train')
@@ -637,16 +714,54 @@ def main(argc: int, *argv: str) -> int:
         YOLO_WEIGHTS = args.teacher_model
         teacher_id = hashlib.sha256(args.teacher_model.encode('utf-8')).hexdigest()[:12]
         DATA = ROOT / f'teacher-{teacher_id}'
-        CKPT = ROOT / f'depthModelCPU-teacher-{teacher_id}.pt'
+        CKPT = ROOT / f'depthModelCPU-patch8-teacher-{teacher_id}.pt'
         log(f'Teacher {YOLO_WEIGHTS}; label cache {DATA}; checkpoint {CKPT}', CYAN)
+
+    if args.previous_model:
+        Constants.EncodingConstants.ImageChunkSize = 16
+        Constants.EncodingConstants.TokenDims = 128
+        Constants.AttentionConstants.NumHeads = 4
+        Constants.AttentionConstants.NumLayers = 3
+        Constants.AttentionConstants.MlpRatio = 2
+        CKPT = ROOT / 'depthModelCPU-nyu.pt'
+        log(f'Evaluating the preserved previous model: {CKPT}', CYAN)
+    elif args.patch16_model:
+        Constants.EncodingConstants.ImageChunkSize = 16
+        Constants.EncodingConstants.TokenDims = 192
+        Constants.AttentionConstants.NumHeads = 6
+        Constants.AttentionConstants.NumLayers = 6
+        Constants.AttentionConstants.MlpRatio = 4
+        CKPT = ROOT / 'depthModelCPU-diverse-nyu.pt'
+        log(f'Evaluating the preserved patch-16 model: {CKPT}', CYAN)
+    elif args.refine_decoder:
+        CKPT = ROOT / 'depthModelCPU-refined-nyu.pt'  # Keep both existing NYU checkpoints intact.
+        LR = Constants.RefinerConstants.LearningRate  # Use the refiner configuration from ModelConstants.py.
 
     if DEV == 'cpu':
         torch.set_num_threads(CPU_THREADS)
         log(f'CPU training with {CPU_THREADS} PyTorch threads', CYAN)
-    model = DepthModel()
-    if args.init_from:
-        model.load_state_dict(torch.load(args.init_from, map_location='cpu', weights_only=True))
-        log(f'Initialized model weights from {args.init_from}; optimizer starts fresh', GREEN)
+    torch.manual_seed(SEED)
+    np.random.seed(SEED)
+    TRAIN_RNG = np.random.default_rng(SEED)
+    model = DepthModel(refine_decoder=args.refine_decoder)
+    initialization = args.init_from
+    if args.refine_decoder and args.action == 'train' and initialization is None:
+        initialization = ROOT / 'depthModelCPU-diverse-nyu.pt'
+    if initialization:
+        state = torch.load(initialization, map_location='cpu', weights_only=True)
+        if args.refine_decoder:
+            incompatible = model.load_state_dict(state, strict=False)
+            # A patch-16 checkpoint may omit only the new refiner parameters;
+            # a previously refined checkpoint must contain all parameters.
+            allowed = {name for name in model.state_dict() if name.startswith('decoderRefiner.')}
+            missing = set(incompatible.missing_keys)
+            if incompatible.unexpected_keys or (missing and missing != allowed):
+                raise ValueError(f'Incompatible checkpoint: missing={sorted(missing)}, unexpected={incompatible.unexpected_keys}')
+            if missing:
+                log('New refiner starts at zero correction, preserving the pretrained output.', GREEN)
+        else:
+            model.load_state_dict(state)
+        log(f'Initialized model weights from {initialization}; optimizer starts fresh', GREEN)
     report = TrainingReport(model)
     report.write()
     log(f'training report: {report.path}', GREEN)
@@ -661,7 +776,7 @@ def main(argc: int, *argv: str) -> int:
             train(model, report)
         report.setPhase('evaluating saved checkpoint')
         report.write()
-        mse, pixelCount = evaluate(use_all=args.action == 'test')
+        mse, pixelCount = evaluate(use_all=args.action == 'test', refine_decoder=args.refine_decoder)
     except KeyboardInterrupt:
         report.finish('INTERRUPTED', 'Training was stopped with Ctrl-C.')
         log(f'training interrupted | report: {report.path}', YELLOW)
@@ -671,7 +786,10 @@ def main(argc: int, *argv: str) -> int:
         raise
 
     report.setEvaluation(mse, pixelCount)
-    report.finish('COMPLETED', 'Training and evaluation completed successfully.')
+    note = 'Training and evaluation completed successfully.'
+    if report.early_stopped:
+        note = 'Training stopped early after validation stopped improving; evaluation completed successfully.'
+    report.finish('COMPLETED', note)
     log(f'training report: {report.path}', GREEN)
     return 0
 
