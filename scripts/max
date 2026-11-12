@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# DepthModelMax V2 workstation tool. Run "./scripts/max help" for the workflow.
+# Environment: $MAX_VENV, default $MAX_HOME/venv-cu128 (MAX_HOME default ~/vo_max). The older ~/vo_max/venv
+# (CUDA 13 PyTorch) is never selected implicitly. The CLI itself needs only the Python standard library, so it
+# runs with the venv's Python when the venv exists and with python3 otherwise (e.g. for the first "setup").
+if [ -z "${BASH_VERSION:-}" ]; then echo "scripts/max needs bash: run it as ./scripts/max or bash scripts/max" >&2; exit 2; fi
+set -euo pipefail
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export MAX_HOME="${MAX_HOME:-$HOME/vo_max}"
+venv="${MAX_VENV:-$MAX_HOME/venv-cu128}"
+py="$venv/bin/python"
+if [[ ! -x "$py" ]]; then
+  py="${PYTHON:-python3}"
+  command -v "$py" >/dev/null || { echo "error: $py not found (and no venv at $venv)" >&2; exit 2; }
+fi
+"$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' \
+  || { echo "error: $py is older than Python 3.8; set PYTHON=/path/to/python3.8+ or MAX_VENV" >&2; exit 2; }
+export PYTHONPATH="$repo${PYTHONPATH:+:$PYTHONPATH}"
+cd "$repo"
+exec "$py" -m depthModelMax.v2.cli "$@"

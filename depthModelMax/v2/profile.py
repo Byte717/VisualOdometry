@@ -58,7 +58,9 @@ def main(argv=None) -> int:
     p.add_argument('--min-images', type=float, default=1.5e6, help='minimum images seen in the budget to count as useful')
     p.add_argument('--two-gpu', action='store_true', help='re-measure the winner with 2-GPU DDP')
     p.add_argument('--only', help='comma list of backbones to try')
+    p.add_argument('--ablation', default='query', help='model/loss setting to profile (memory differs per head)')
     a = p.parse_args(argv)
+    extra = ('--ablation', a.ablation)
     a.out.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, 'CUDA_VISIBLE_DEVICES': os.environ.get('PROFILE_GPU', '0')}
     results = []
@@ -66,7 +68,7 @@ def main(argv=None) -> int:
         if a.only and backbone not in a.only.split(','):
             continue
         print(f'[profile] {backbone} unfreeze={unfreeze} batch={batch} ckpt={ckpt} ...', flush=True)
-        r = run_one(backbone, unfreeze, batch, ckpt, a.crop, a.steps, env)
+        r = run_one(backbone, unfreeze, batch, ckpt, a.crop, a.steps, env, extra=extra)
         if r['ok']:
             # Scale to the real run: GPUs in parallel, ~8% lost to DDP all-reduce over PCIe (no NVLink) and validation.
             r['est_images_budget'] = int(r['images_per_s'] * a.gpus * 0.92 * a.hours * 3600)
@@ -83,10 +85,10 @@ def main(argv=None) -> int:
         env2 = {**os.environ}
         env2.pop('CUDA_VISIBLE_DEVICES', None)
         choice['ddp_2gpu'] = run_one(choice['backbone'], choice['unfreeze_blocks'], choice['batch_per_gpu'],
-                                     choice['grad_ckpt'], a.crop, a.steps, env2, nproc=2)
+                                     choice['grad_ckpt'], a.crop, a.steps, env2, nproc=2, extra=extra)
     (a.out / 'profile.json').write_text(json.dumps({'results': results, 'choice': choice, 'hours': a.hours}, indent=2))
     if choice:
-        rec = {'backbone': choice['backbone'], 'unfreeze_blocks': choice['unfreeze_blocks'],
+        rec = {'ablation': a.ablation, 'backbone': choice['backbone'], 'unfreeze_blocks': choice['unfreeze_blocks'],
                'batch': choice['batch_per_gpu'], 'grad_ckpt': choice['grad_ckpt'], 'crop': a.crop}
         (a.out / 'recommended.json').write_text(json.dumps(rec, indent=2))
         print(f'[profile] recommended: {json.dumps(rec)} -> {a.out / "recommended.json"}')

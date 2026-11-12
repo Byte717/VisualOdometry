@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import math
 import tempfile
 import threading
 import unittest
@@ -19,13 +20,14 @@ import torch
 
 from depthModelMax.v2.data import common, nyu
 from depthModelMax.v2.data.dataset import TrainDataset, WeightedDistributedSampler, build_splits
-from depthModelMax.v2.losses import ABLATIONS, LossConfig, compute_losses
-from depthModelMax.v2.model import DepthModelV2, ModelConfig
+from depthModelMax.v2.losses import ABLATIONS, LossConfig, compute_losses, make_targets
+from depthModelMax.v2.model import CurveFit, DepthModelV2, MixtureHead, ModelConfig, init_from_checkpoint, prepare_input
 
 
-def tiny(head='direct', refiner=True):
+def tiny(head='direct', refiner=True, **kw):
     return DepthModelV2(ModelConfig(backbone='small', head=head, bins=16, refiner=refiner, pretrained=False,
-                                    backbone_overrides={'depth': 4}))
+                                    backbone_overrides={'depth': 4}, query_channels=16, query_dim=32, query_rank=4,
+                                    query_heads=2, infer_queries=12, fit_candidates=128, mixture_components=6, **kw))
 
 
 class RangeHandler(http.server.SimpleHTTPRequestHandler):
@@ -166,47 +168,68 @@ class NyuRecoveryTests(unittest.TestCase):
         self.assertTrue(all('test' not in str(s.path) for s in train + val))
 
 
-class ModelLossTests(unittest.TestCase):
-    def _batch(self, B=2, H=56, W=70):
-        torch.manual_seed(0)
-        depth = torch.rand(B, 1, H, W) * 9 + 0.5
-        mask = torch.rand(B, 1, H, W) > 0.2
-        return torch.randn(B, 3, H, W), depth * mask, mask, torch.full((B,), 0.1), torch.full((B,), 10.0)
+def perturb(model, std=0.02):
+    """Give zero-initialised layers small random weights so every path carries gradient (simulates training)."""
+    g = torch.Generator().manual_seed(1)
+    with torch.no_grad():
+        for p in model.parameters():
+            if p.numel() and not p.abs().sum():
+                p.add_(torch.randn(p.shape, generator=g) * std)
+    return model
 
+
+def batch(B=2, H=56, W=70, seed=0):
+    torch.manual_seed(seed)
+    depth = torch.exp(torch.rand(B, 1, H, W) * 3 - 0.5)               # 0.6 .. 12 m
+    depth[:, :, :, W // 2:] *= 3                                       # a depth edge
+    mask = torch.rand(B, 1, H, W) > 0.2
+    return torch.randn(B, 3, H, W), depth * mask, mask, torch.full((B,), 0.1), torch.full((B,), 50.0)
+
+
+def run_losses(model, cfg, x, depth, mask, lo, hi, decode='soft'):
+    t = make_targets(depth, mask, lo, hi, cfg, model.log_min, model.log_max)
+    if model.is_query_head:
+        out = model(x, queries=t['recovery_queries'], extra_queries=t['supervision_queries'], decode=decode)
+    else:
+        out = model(x)
+    return out, compute_losses(model, out, t, cfg)
+
+
+class ModelLossTests(unittest.TestCase):
     def test_every_ablation_gives_finite_gradients(self):
         for name, ab in ABLATIONS.items():
-            model = tiny(ab['head'])
-            # Make the zero-initialised output layers non-trivial so all paths carry gradient.
-            torch.nn.init.normal_(model.head_out.weight, std=0.01)
-            torch.nn.init.normal_(model.refiner.correction.weight, std=0.01)
-            x, depth, mask, lo, hi = self._batch()
-            out = model(x)
-            terms = compute_losses(model, out, depth, mask, lo, hi, LossConfig(**ab['loss']))
+            model = perturb(tiny(ab['head'], **ab.get('model', {})))
+            cfg = LossConfig(**ab['loss'])
+            x, depth, mask, lo, hi = batch()
+            _, terms = run_losses(model, cfg, x, depth, mask, lo, hi)
             for k, v in terms.items():
                 self.assertTrue(torch.isfinite(v), f'{name}/{k}')
-            active = [k for k, v in LossConfig(**ab['loss']).to_dict().items()
-                      if isinstance(v, float) and v > 0 and k in terms]
+            weights = {'l1log', 'silog', 'grad', 'coarse', 'ratio', 'consistency', 'aux', 'dist'}
+            active = [k for k in weights if getattr(cfg, k) > 0 and k in terms]
+            self.assertTrue(active, name)
             for k in active:
                 model.zero_grad()
-                terms = compute_losses(model, model(x), depth, mask, lo, hi, LossConfig(**ab['loss']))
+                _, terms = run_losses(model, cfg, x, depth, mask, lo, hi)
                 terms[k].backward()
                 grads = [p.grad for p in model.parameters() if p.grad is not None]
                 self.assertTrue(grads, f'{name}/{k} produced no gradient')
                 self.assertTrue(all(torch.isfinite(g).all() for g in grads), f'{name}/{k} non-finite gradient')
 
     def test_empty_mask_and_extreme_depths(self):
-        model = tiny('bins')
-        x, depth, mask, lo, hi = self._batch()
-        cfg = LossConfig(ratio=0.5, dist=0.1)
-        empty = torch.zeros_like(mask)
-        terms = compute_losses(model, model(x), depth, empty, lo, hi, cfg)
-        self.assertTrue(all(torch.isfinite(v) for v in terms.values()))
-        far = torch.where(mask, torch.full_like(depth, 1e4), depth)
-        near = torch.where(mask, torch.full_like(depth, 1e-4), depth)
-        for d in (far, near):
-            terms = compute_losses(model, model(x), d, mask, lo, hi, cfg)
-            terms['total'].backward()
-            self.assertTrue(all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None))
+        for head in ('bins', 'query', 'mixture'):
+            model = perturb(tiny(head))
+            x, depth, mask, lo, hi = batch()
+            cfg = LossConfig(ratio=0.5, dist=0.1 if head == 'bins' else 0.0, consistency=0.1 if head != 'bins' else 0.0)
+            _, terms = run_losses(model, cfg, x, depth, torch.zeros_like(mask), lo, hi)
+            self.assertTrue(all(torch.isfinite(v) for v in terms.values()), head)
+            far = torch.where(mask, torch.full_like(depth, 1e4), depth)
+            near = torch.where(mask, torch.full_like(depth, 1e-4), depth)
+            edge = torch.where(mask, torch.full_like(depth, 299.0), depth)
+            for d in (far, near, edge):
+                model.zero_grad()
+                _, terms = run_losses(model, cfg, x, d, mask, lo, hi)
+                terms['total'].backward()
+                self.assertTrue(all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None), head)
 
     def test_ratio_response_matches_definition(self):
         model = tiny('direct', refiner=False)
@@ -214,17 +237,175 @@ class ModelLossTests(unittest.TestCase):
         q = torch.tensor([[0.5, 3.0, 40.0]])
         z = out['depth'].flatten()
         expected = torch.minimum(q[0][:, None] / z, z / q[0][:, None])
-        self.assertTrue(torch.allclose(model.ratio_response(out, q).flatten(1), expected, atol=1e-5))
+        self.assertTrue(torch.allclose(model.ratio_response(out, q)[0].flatten(1), expected, atol=1e-5))
         bins = tiny('bins', refiner=False)
         r = bins.ratio_response(bins(torch.randn(1, 3, 28, 28)), q)
         self.assertTrue(((r >= 0) & (r <= 1 + 1e-6)).all())
 
     def test_output_is_metric_range_and_shapes(self):
-        model = tiny()
-        out = model(torch.randn(2, 3, 56, 84))
-        self.assertEqual(out['depth'].shape, (2, 1, 56, 84))
-        self.assertTrue((out['depth'] >= 0.05 - 1e-4).all() and (out['depth'] <= 300 + 1e-2).all())
-        self.assertEqual(model.predict(torch.rand(1, 3, 50, 77)).shape, (1, 50, 77))
+        for head in ('direct', 'query', 'mixture'):
+            model = tiny(head)
+            out = model(torch.randn(2, 3, 56, 84))
+            self.assertEqual(out['depth'].shape, (2, 1, 56, 84))
+            self.assertTrue((out['depth'] >= 0.05 - 1e-4).all() and (out['depth'] <= 300 + 1e-2).all())
+            self.assertEqual(model.predict(torch.rand(1, 3, 50, 77)).shape, (1, 50, 77))
+            if head != 'direct':
+                self.assertEqual(out['S'].shape[:2], (2, model.config.infer_queries))
+                for decode in ('soft', 'hard', 'hard_refined'):
+                    self.assertEqual(model.predict(torch.rand(1, 3, 50, 77), decode=decode).shape, (1, 50, 77))
+
+
+class QueryHeadTests(unittest.TestCase):
+    """The learned query decoder must depend on q, and depth losses must reach it through the curve fit."""
+
+    def test_fresh_initialization_depends_on_query_and_trains_distance_encoder(self):
+        model = tiny('query')                       # no perturb(): the real initialization
+        x, depth, mask, lo, hi = batch()
+        model.eval()
+        with torch.no_grad():
+            S = model.query_responses(model.shared_features(x), torch.tensor([[0.3, 1.0, 3.0, 10.0, 60.0]]).expand(2, -1))
+        self.assertGreater(float(S.std(1).mean()), 1e-5)
+        self.assertTrue(((S > 0.1) & (S < 0.5)).all())   # starts near 0.27, far from saturation
+        model.train()
+        for cfg in (LossConfig(l1log=0, silog=0, grad=0, coarse=0, ratio=1.0), LossConfig(ratio=0)):
+            model.zero_grad()
+            _, terms = run_losses(model, cfg, x, depth, mask, lo, hi)
+            terms['total'].backward()
+            g = [p.grad for n, p in model.named_parameters() if n.startswith('query.distance.')]
+            self.assertTrue(all(t is not None and torch.isfinite(t).all() for t in g))
+            self.assertGreater(sum(float(t.abs().sum()) for t in g), 0.0)
+
+    def test_responses_depend_on_query_distance(self):
+        model = perturb(tiny('query'), std=0.2).eval()
+        x = torch.randn(1, 3, 56, 70)
+        sh = model.shared_features(x)
+        q = torch.tensor([[0.5, 2.0, 8.0, 40.0]])
+        S = model.query_responses(sh, q)
+        self.assertGreater(float((S[:, 0] - S[:, 3]).abs().mean()), 1e-4)
+        # d S / d log q through the learned computation (no depth is involved anywhere)
+        log_q = q.log().requires_grad_(True)
+        logits = model.query(sh['qf'], sh['basis'], sh['tokens'], log_q)
+        (g,) = torch.autograd.grad(logits.sum(), log_q)
+        self.assertTrue(torch.isfinite(g).all() and float(g.abs().min()) > 0)
+
+    def test_shared_features_do_not_depend_on_queries(self):
+        model = perturb(tiny('query')).eval()
+        x = torch.randn(1, 3, 56, 70)
+        a = model(x, queries=torch.tensor([[1.0, 5.0, 25.0]]))
+        b = model(x, queries=torch.tensor([[1.0, 5.0, 25.0]]), extra_queries=torch.tensor([[3.0, 9.0]]))
+        self.assertTrue(torch.allclose(a['S'], b['S'][:, :3], atol=1e-5))     # extra queries never change others
+        self.assertTrue(torch.allclose(a['log_depth'], b['log_depth'], atol=1e-5))
+
+    def _grads(self, model, cfg):
+        x, depth, mask, lo, hi = batch()
+        model.zero_grad()
+        _, terms = run_losses(model, cfg, x, depth, mask, lo, hi)
+        terms['total'].backward()
+        return {n: (p.grad.abs().sum().item() if p.grad is not None else 0.0) for n, p in model.named_parameters()}
+
+    def test_similarity_loss_reaches_distance_encoder_and_decoder(self):
+        g = self._grads(perturb(tiny('query')), LossConfig(l1log=0, silog=0, grad=0, coarse=0, ratio=1.0))
+        for prefix in ('query.distance.', 'query.context.', 'query.film0.', 'query.blocks.0.film.', 'query.coef.',
+                       'query.out.', 'query.inp.', 'head_trunk.'):
+            self.assertGreater(sum(v for n, v in g.items() if n.startswith(prefix)), 0, prefix)
+
+    def test_depth_loss_backpropagates_through_curve_fit(self):
+        for refiner in (False, True):
+            g = self._grads(perturb(tiny('query', refiner=refiner)), LossConfig(l1log=1.0, silog=0, grad=0, coarse=0, ratio=0))
+            for prefix in ('query.distance.', 'query.film0.', 'query.out.', 'query.coef.'):
+                self.assertGreater(sum(v for n, v in g.items() if n.startswith(prefix)), 0, f'{prefix} refiner={refiner}')
+
+    def test_mixture_with_one_component_is_the_ratio_curve(self):
+        lq = torch.tensor([[math.log(0.5), 0.0, math.log(7.0)]])
+        centers = torch.full((1, 3, 2, 2), math.log(2.0))
+        weights = torch.tensor([1.0, 0.0, 0.0]).view(1, 3, 1, 1).expand(1, 3, 2, 2)
+        S = MixtureHead.responses(centers, weights, lq)
+        expected = torch.tensor([0.25, 0.5, 2 / 7]).view(1, 3, 1, 1).expand_as(S)
+        self.assertTrue(torch.allclose(S, expected, atol=1e-6))
+
+
+class CurveFitTests(unittest.TestCase):
+    def setUp(self):
+        self.lo, self.hi = math.log(0.05), math.log(300.0)
+        self.fit = CurveFit(self.lo, self.hi, 256, 0.5)
+        self.lq = torch.linspace(self.lo, self.hi, 32)[None]
+
+    def ideal(self, lz):
+        return torch.exp(-(self.lq[:, :, None] - lz[None, None]).abs())       # (1,Q,N)
+
+    def test_ideal_curves_are_recovered_over_the_whole_range(self):
+        # Pure-Python replica of this fit: refined soft 0.000% (0.1-150 m) for 4-64 queries, <= 0.9% within 1% of
+        # the 0.05 m floor for <= 16 queries; hard 0.67% (16 queries) / 0.29% (32 queries).
+        lz = torch.linspace(self.lo, self.hi, 400)
+        mid = (lz > math.log(0.1)) & (lz < math.log(150))
+        for Q in (16, 32):
+            lq = torch.linspace(self.lo, self.hi, Q)[None]
+            S = torch.exp(-(lq[:, :, None] - lz[None, None]).abs())
+            for hard, tol_all, tol_mid in ((True, 0.02, 0.01), (False, 0.012, 0.002)):
+                u = self.fit(S, lq, 0.1, 0.6, hard=hard)['u'][0].clamp(self.lo, self.hi)
+                err = (u - lz).abs()
+                self.assertLess(float(err.max()), tol_all, f'Q={Q} hard={hard}')
+                self.assertLess(float(err[mid].max()), tol_mid, f'Q={Q} hard={hard}')
+
+    def test_refinement_removes_softmin_bias(self):
+        lq = torch.linspace(self.lo, self.hi, 16)[None]
+        lz = torch.linspace(math.log(0.1), math.log(150), 300)
+        S = torch.exp(-(lq[:, :, None] - lz[None, None]).abs())
+        raw = CurveFit(self.lo, self.hi, 256, 0.5, refine_steps=0)(S, lq, 0.1, 0.6)['u'][0]
+        refined = self.fit(S, lq, 0.1, 0.6)['u'][0]
+        self.assertGreater(float((raw - lz).abs().max()), 0.015)       # the bias that refinement fixes (~2.6%)
+        self.assertLess(float((refined - lz).abs().max()), 0.002)
+
+    def test_soft_fit_is_differentiable_and_stable(self):
+        lz = torch.linspace(self.lo, self.hi, 50)
+        for S in (self.ideal(lz), torch.zeros(1, 32, 50), torch.ones(1, 32, 50), torch.rand(1, 32, 50),
+                  (self.ideal(lz) + 0.05 * torch.randn(1, 32, 50)).clamp(0, 1), self.ideal(lz).bfloat16().float()):
+            S = S.clone().requires_grad_(True)
+            for sigma in (0.0, 0.05, 0.1, 0.3, 1.0):
+                res = self.fit(S, self.lq, sigma, 0.6)
+                self.assertTrue(all(torch.isfinite(v).all() for v in res.values()))
+                (g,) = torch.autograd.grad(res['u'].sum() + res['err'].sum(), S)
+                self.assertTrue(torch.isfinite(g).all())
+
+    def test_chunking_matches_one_pass(self):
+        S = torch.rand(2, 32, 1000)
+        lq = self.lq.expand(2, -1)
+        a = self.fit(S, lq, 0.1, 0.6, chunk=128)['u']
+        b = self.fit(S, lq, 0.1, 0.6, chunk=10 ** 6)['u']
+        self.assertTrue(torch.allclose(a, b, atol=1e-5))
+
+
+class QuerySamplingTests(unittest.TestCase):
+    def test_recovery_queries_ignore_ground_truth(self):
+        cfg = LossConfig()
+        _, depth, mask, lo, hi = batch()
+        outs = []
+        for d in (depth, depth * 7):
+            g = torch.Generator().manual_seed(5)
+            t = make_targets(d, mask, lo, hi, cfg, math.log(0.05), math.log(300), generator=g)
+            outs.append(t)
+            self.assertEqual(t['recovery_queries'].shape, (2, cfg.recovery_queries))
+            self.assertEqual(t['supervision_queries'].shape, (2, cfg.supervision_queries))
+            self.assertTrue(((t['supervision_queries'] >= 0.05 - 1e-6) & (t['supervision_queries'] <= 300 + 1e-3)).all())
+        self.assertTrue(torch.equal(outs[0]['recovery_queries'], outs[1]['recovery_queries']))
+        self.assertFalse(torch.equal(outs[0]['supervision_queries'], outs[1]['supervision_queries']))
+
+    def test_edges_found_and_empty_images_fall_back(self):
+        cfg = LossConfig()
+        _, depth, mask, lo, hi = batch()
+        t = make_targets(depth, mask, lo, hi, cfg, math.log(0.05), math.log(300))
+        self.assertTrue(t['edge'].any())
+        t = make_targets(depth, torch.zeros_like(mask), lo, hi, cfg, math.log(0.05), math.log(300))
+        self.assertTrue(torch.isfinite(t['supervision_queries']).all())
+
+
+class InputScaleTests(unittest.TestCase):
+    def test_inference_matches_training_pixel_scale(self):
+        x, valid = prepare_input(torch.rand(1, 3, 480, 640), 384)   # NYU native -> cache scale 384x512, padded
+        self.assertEqual(valid, (384, 512))
+        self.assertEqual(tuple(x.shape[-2:]), (392, 518))
+        x, valid = prepare_input(torch.rand(1, 3, 384, 512), 384)   # cached images are not resized at all
+        self.assertEqual(valid, (384, 512))
 
 
 class CheckpointTests(unittest.TestCase):
@@ -259,6 +440,58 @@ class CheckpointTests(unittest.TestCase):
             self.assertTrue(torch.allclose(loaded.predict(x), model.eval().predict(x), atol=1e-5))
 
 
+class InitFromCheckpointTests(unittest.TestCase):
+    def test_reuses_compatible_weights_from_direct_checkpoint(self):
+        from depthModelMax.v2.train import INFER_FORMAT, atomic_save
+        old = perturb(tiny('direct'))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'best_infer.pt'
+            atomic_save({'format': INFER_FORMAT, 'state_dict': old.state_dict(), 'step': 1600, 'val': None,
+                         'model_config': {**old.config.to_dict(), 'pretrained': False}}, path)
+            before = path.read_bytes()
+            new = tiny('query')
+            report = init_from_checkpoint(new, path, log=lambda *_: None)
+            self.assertEqual(path.read_bytes(), before)                     # checkpoint is only read
+            skipped = init_from_checkpoint(tiny('query'), path, exclude=[r'^refiner\.'], log=lambda *_: None)
+            self.assertFalse(any(n.startswith('refiner.') for n in skipped['reused_names']))
+            self.assertIn('refiner', skipped['excluded'])
+        sd_old, sd_new = old.state_dict(), new.state_dict()
+        for name in ('backbone.blocks.0.attn.qkv.weight', 'fusion.0.out.body.1.weight', 'head_trunk.1.0.weight',
+                     'rgb_full.0.weight', 'feat_reduce.weight', 'refiner.correction.weight'):
+            self.assertIn(name, report['reused_names'])
+            self.assertTrue(torch.equal(sd_old[name], sd_new[name]), name)
+        first = 'refiner.body.0.0.weight'
+        self.assertTrue(any(e.startswith(first) for e in report['extended']))
+        self.assertTrue(torch.equal(sd_new[first][:, :sd_old[first].shape[1]], sd_old[first]))
+        self.assertEqual(float(sd_new[first][:, sd_old[first].shape[1]:].abs().sum()), 0.0)
+        self.assertIn('head_out.weight', report['unused_in_checkpoint'])
+        self.assertTrue(all(n.startswith(('query.',)) for n in report['new_names']))
+
+    def test_query_model_save_and_reload(self):
+        from depthModelMax.v2 import export as exporter
+        from depthModelMax.v2.model import load_inference
+        from depthModelMax.v2.train import INFER_FORMAT, atomic_save
+        model = perturb(tiny('query')).eval()
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d) / 'run'
+            atomic_save({'format': INFER_FORMAT, 'state_dict': model.state_dict(), 'step': 3, 'val': None,
+                         'model_config': {**model.config.to_dict(), 'pretrained': False}}, run / 'checkpoints' / 'best_infer.pt')
+            loaded = load_inference(exporter.export(run, 'best', 'fp32'))
+            x = torch.rand(1, 3, 40, 52)
+            self.assertTrue(torch.allclose(loaded.predict(x), model.predict(x), atol=1e-5))
+            self.assertTrue(torch.allclose(loaded.predict(x, decode='hard'), model.predict(x, decode='hard'), atol=1e-5))
+
+
+class DeviceGuardTests(unittest.TestCase):
+    def test_training_refuses_cpu_without_opt_in(self):
+        from depthModelMax.v2.train import setup_dist
+        if torch.cuda.is_available():
+            self.skipTest('CUDA present')
+        with self.assertRaises(SystemExit):
+            setup_dist(False)
+        self.assertEqual(setup_dist(True)[3].type, 'cpu')
+
+
 class SamplerTests(unittest.TestCase):
     def test_resumable_stream(self):
         class Fake:
@@ -269,6 +502,17 @@ class SamplerTests(unittest.TestCase):
         self.assertEqual(list(iter(s)), full[37:])
         first = np.array(full) < 10
         self.assertGreater(first.mean(), 0.3)  # weights, not dataset size, decide the mix
+
+    def test_domain_balanced_stream(self):
+        class Fake:
+            offsets = np.array([0, 10, 1010])
+            groups = [[np.arange(10)], [np.arange(900), np.arange(900, 1000)]]   # dataset 1: 900 indoor, 100 outdoor
+        s = WeightedDistributedSampler(Fake(), [1, 1], 4000, rank=0, world=1, seed=3, domain_balance=True)
+        items = np.array(list(iter(s)))
+        second = items[items >= 10] - 10
+        self.assertGreater((second >= 900).mean(), 0.4)   # the small domain gets ~half of its dataset's draws
+        s.set_state(0, 123)
+        self.assertEqual(list(iter(s)), items[123:].tolist())
 
 
 if __name__ == '__main__':

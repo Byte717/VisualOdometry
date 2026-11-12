@@ -6,16 +6,15 @@
 |---|---|---|
 | Small chunk model | [`depthModel/`](depthModel/), trained by [`train/train.py`](train/train.py) | 128×128, distance-conditioned patch transformer with optional RGB refiner (this document) |
 | DepthModelMax | [`depthModelMax/`](depthModelMax/README.md) | 206M-parameter scaled-up copy of the chunk model; kept unchanged as a baseline |
-| **DepthModelMax V2** | [`depthModelMax/v2/`](depthModelMax/v2/README.md) | Pretrained DINOv2 (Large/Giant) teacher: DPT-style decoder, RGB-guided refiner, direct or ratio-bin depth head, DDP/FSDP2 time-budgeted training, remote `tmux` scripts in [`scripts/`](scripts/) |
+| **DepthModelMax V2** | [`depthModelMax/v2/`](depthModelMax/v2/README.md) | Pretrained DINOv2 (Large/Giant) teacher whose primary head learns distance-conditioned ratio queries S(q, x) from one shared backbone pass and recovers metric depth by a differentiable ratio-curve fit, then an RGB-guided refiner. Direct, bins, and mixture heads remain as ablations. DDP/FSDP2 time-budgeted training, remote `tmux` scripts in [`scripts/`](scripts/) |
 
-Quick start for V2 on the GPU workstation (details, data sources, and the
-SSH/monitoring/transfer workflow are in the [V2 README](depthModelMax/v2/README.md)):
+Quick start for V2 on the GPU workstation (details in the [V2 README](depthModelMax/v2/README.md)):
 
 ```bash
-scripts/setup_max.sh && scripts/prepare_max_data.sh
-scripts/profile_max.sh --two-gpu
-RUN=teacher_v2 scripts/launch_max.sh --hours 40 --final-eval
-RUN=teacher_v2 scripts/status_max.sh
+./scripts/max setup
+./scripts/max data
+./scripts/max train --run query_teacher
+./scripts/max status
 ```
 
 The existing small refined model scores AbsRel 0.363, RMSE 1.027 m, and

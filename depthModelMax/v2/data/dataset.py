@@ -8,7 +8,18 @@ splits marked ``official_eval`` are refused here.
 
 Augmentation is metric-safe: random crops and horizontal flips change neither
 depth nor intrinsics' focal length; there is no random rescaling, which would
-silently change the apparent metric scale.
+silently change the apparent metric scale. For the same reason validation runs
+at the training pixel scale (short side 384, padded to a multiple of 14), not
+at a resized 336 px short side.
+
+Mixed-domain datasets (DIODE ``train`` merges indoor and outdoor scans) carry
+a per-row domain taken from the manifest scene path. It is used to
+
+* hold out validation scenes per domain, so indoor and outdoor are both
+  validated (reported separately as ``diode_indoor`` / ``diode_outdoor``);
+* give each row a depth range for query sampling from its own domain
+  (indoor 0.1-50 m, outdoor 0.1-300 m) instead of the merged 0.1-300 m;
+* optionally balance sampling between domains inside a dataset.
 """
 
 from __future__ import annotations
@@ -26,6 +37,14 @@ from torch.utils.data import Dataset, Sampler
 from .common import read_meta, split_dir, validate_split
 
 
+# Bumped when the trainer starts relying on new dataset interfaces (train.py checks it at import).
+# 2: per-row domains, Split.domain_of/depth_range, TrainDataset.groups, domain-balanced sampler + draw_fractions,
+#    ValDataset(split, short_side) without resizing.
+DATASET_API = 2
+
+DOMAIN_RANGES = {'indoor': (0.1, 50.0), 'outdoor': (0.1, 300.0)}
+
+
 @dataclass
 class Split:
     name: str
@@ -33,6 +52,19 @@ class Split:
     meta: dict
     scenes: list[str]
     indices: np.ndarray
+    domains: np.ndarray | None = None   # per row of the whole split (not per ``indices`` entry)
+
+    def domain_of(self, row: int) -> str:
+        if self.domains is not None:
+            return str(self.domains[row])
+        return self.meta.get('domain') if self.meta.get('domain') in DOMAIN_RANGES else 'indoor'
+
+    def depth_range(self, row: int) -> tuple[float, float]:
+        lo, hi = float(self.meta['min_depth']), float(self.meta['max_depth'])
+        if self.meta.get('domain') == 'mixed':
+            dlo, dhi = DOMAIN_RANGES[self.domain_of(row)]
+            lo, hi = max(lo, dlo), min(hi, dhi)
+        return lo, hi
 
     def open(self):
         rgb = np.load(self.path / 'rgb.npy', mmap_mode='r')
@@ -45,10 +77,45 @@ def _scene_holdout(scene: str, fraction: float, seed: int) -> bool:
     return (h % 10_000) < fraction * 10_000
 
 
-def _load(path: Path) -> tuple[dict, list[str]]:
+def _row_domain(row: dict, meta: dict) -> str:
+    if row.get('domain') in DOMAIN_RANGES:
+        return row['domain']
+    if meta.get('domain') in DOMAIN_RANGES:
+        return meta['domain']
+    scene = str(row.get('scene', '')).lower()   # DIODE: 'indoors/scene_00019', 'outdoor/scene_00006'
+    if scene.startswith('indoor'):
+        return 'indoor'
+    if scene.startswith('outdoor'):
+        return 'outdoor'
+    return 'indoor'
+
+
+def _load(path: Path) -> tuple[dict, list[str], np.ndarray]:
     meta = read_meta(path)
     rows = [json.loads(line) for line in (path / 'manifest.jsonl').read_text(encoding='utf-8').splitlines()]
-    return meta, [str(r.get('scene', r['index'])) for r in rows]
+    return meta, [str(r.get('scene', r['index'])) for r in rows], np.array([_row_domain(r, meta) for r in rows])
+
+
+def _holdout(scenes: list[str], fraction: float, seed: int) -> np.ndarray:
+    """Scene-level holdout (the original rule): hash-selected scenes, or every 10th scene for tiny datasets."""
+    held = np.array([_scene_holdout(s, fraction, seed) for s in scenes], dtype=bool)
+    if len(scenes) and (held.all() or not held.any()):
+        uniq = sorted(set(scenes))
+        chosen = set(uniq[::max(2, round(1 / fraction))])
+        held = np.array([s in chosen for s in scenes], dtype=bool)
+    return held
+
+
+def _stratified_holdout(scenes: list[str], domains: np.ndarray, fraction: float, seed: int) -> np.ndarray:
+    """Apply the scene holdout separately inside each domain. Single-domain datasets get the original split."""
+    scenes_arr = np.array(scenes)
+    held = np.zeros(len(scenes), dtype=bool)
+    for dom in np.unique(domains):
+        rows = np.flatnonzero(domains == dom)
+        if len(set(scenes_arr[rows].tolist())) < 2:   # never hold out a domain's only scene
+            continue
+        held[rows] = _holdout(scenes_arr[rows].tolist(), fraction, seed)
+    return held
 
 
 def build_splits(cache: Path, datasets: list[str], val_fraction: float = 0.1, seed: int = 0,
@@ -61,29 +128,42 @@ def build_splits(cache: Path, datasets: list[str], val_fraction: float = 0.1, se
         if not ok:
             info[name] = f'skipped: train split not ready ({why})'
             continue
-        meta, scenes = _load(tr)
+        meta, scenes, domains = _load(tr)
         if meta.get('official_eval'):
             raise RuntimeError(f'{tr} is marked official_eval and must not be used for training')
         idx = np.arange(meta['count'])
         own_val = split_dir(cache, name, 'val')
         if validate_split(own_val, quick=True)[0] and not read_meta(own_val).get('official_eval'):
-            vmeta, vscenes = _load(own_val)
-            train.append(Split(name, tr, meta, scenes, idx))
-            vidx = np.arange(vmeta['count'])
-            val.append(Split(name, own_val, vmeta, vscenes, _subsample(vidx, max_val)))
-            info[name] = {'train': len(idx), 'val': len(val[-1].indices), 'val_source': 'dataset val split'}
+            vmeta, vscenes, vdomains = _load(own_val)
+            train.append(Split(name, tr, meta, scenes, idx, domains))
+            vsplits = _val_by_domain(name, own_val, vmeta, vscenes, vdomains, np.arange(vmeta['count']), max_val)
+            val += vsplits
+            info[name] = {'train': len(idx), 'train_by_domain': _counts(domains[idx]),
+                          'val': {s.name: len(s.indices) for s in vsplits}, 'val_source': 'dataset val split'}
             continue
-        held = np.array([_scene_holdout(s, val_fraction, seed) for s in scenes])
-        if held.all() or not held.any():  # tiny datasets: hold out every 10th scene in sorted order
-            uniq = sorted(set(scenes))
-            chosen = set(uniq[::max(2, round(1 / val_fraction))])
-            held = np.array([s in chosen for s in scenes])
-        train.append(Split(name, tr, meta, scenes, idx[~held]))
-        val.append(Split(name, tr, meta, scenes, _subsample(idx[held], max_val)))
-        info[name] = {'train': int((~held).sum()), 'val': len(val[-1].indices),
-                      'val_source': f'scene-disjoint holdout of train ({val_fraction:.0%} of scenes)',
+        held = _stratified_holdout(scenes, domains, val_fraction, seed)
+        train.append(Split(name, tr, meta, scenes, idx[~held], domains))
+        vsplits = _val_by_domain(name, tr, meta, scenes, domains, idx[held], max_val)
+        val += vsplits
+        info[name] = {'train': int((~held).sum()), 'train_by_domain': _counts(domains[~held]),
+                      'val': {s.name: len(s.indices) for s in vsplits},
+                      'val_source': f'scene-disjoint holdout of train ({val_fraction:.0%} of scenes, per domain)',
                       'val_scenes': sorted(set(np.array(scenes)[held].tolist()))[:50]}
     return train, val, info
+
+
+def _counts(domains: np.ndarray) -> dict[str, int]:
+    values, counts = np.unique(domains, return_counts=True)
+    return {str(v): int(c) for v, c in zip(values, counts)}
+
+
+def _val_by_domain(name, path, meta, scenes, domains, rows, max_val) -> list[Split]:
+    """One validation split per domain present (named ``dataset`` or ``dataset_domain`` when mixed)."""
+    present = sorted(set(domains[rows].tolist())) if len(rows) else []
+    if len(present) <= 1:
+        return [Split(name, path, meta, scenes, _subsample(rows, max_val), domains)] if len(rows) else []
+    return [Split(f'{name}_{d}', path, meta, scenes, _subsample(rows[domains[rows] == d], max_val), domains)
+            for d in present]
 
 
 def _subsample(idx: np.ndarray, n: int) -> np.ndarray:
@@ -101,6 +181,11 @@ class TrainDataset(Dataset):
         self.augment = augment
         self.offsets = np.cumsum([0] + [len(s.indices) for s in splits])
         self._arrays = [None] * len(splits)
+        # Positions (into split.indices) grouped by domain, for domain-balanced sampling.
+        self.groups = []
+        for s in splits:
+            doms = np.array([s.domain_of(int(r)) for r in s.indices]) if len(s.indices) else np.array([])
+            self.groups.append([np.flatnonzero(doms == d) for d in sorted(set(doms.tolist()))])
 
     def __len__(self) -> int:
         return int(self.offsets[-1])
@@ -130,25 +215,43 @@ class TrainDataset(Dataset):
             rgb, depth = rgb[:, ::-1], depth[:, ::-1]
         rgb = torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1)
         depth = torch.from_numpy(np.ascontiguousarray(depth))[None]
-        meta = self.splits[s].meta
+        split = self.splits[s]
+        lo, hi = split.depth_range(row)
         return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'dataset': s,
-                'dmin': torch.tensor(meta['min_depth']), 'dmax': torch.tensor(meta['max_depth'])}
+                'outdoor': torch.tensor(split.domain_of(row) == 'outdoor'),
+                'dmin': torch.tensor(lo, dtype=torch.float32), 'dmax': torch.tensor(hi, dtype=torch.float32)}
 
 
 class WeightedDistributedSampler(Sampler[int]):
     """Deterministic, resumable weighted sampling across datasets, sharded by rank.
 
     Each "virtual epoch" draws ``epoch_size`` items; dataset d is picked with
-    probability ``weights[d]`` and a row uniformly within it. State is
-    (epoch, offset) so a resumed run continues the exact same stream.
+    probability ``weights[d]`` and a row uniformly within it. With
+    ``domain_balance`` (and a dataset exposing ``groups``), a dataset's domains
+    are first picked with equal probability, then a row within the domain.
+    State is (epoch, offset) so a resumed run continues the exact same stream.
     """
 
-    def __init__(self, dataset: TrainDataset, weights: list[float], epoch_size: int, rank: int, world: int, seed: int) -> None:
+    def __init__(self, dataset: TrainDataset, weights: list[float], epoch_size: int, rank: int, world: int, seed: int,
+                 domain_balance: bool = False) -> None:
         self.ds, self.rank, self.world, self.seed = dataset, rank, world, seed
         w = np.asarray(weights, dtype=np.float64)
         self.p = w / w.sum()
         self.epoch_size = int(math.ceil(epoch_size / world) * world)
         self.epoch, self.offset = 0, 0
+        groups = getattr(dataset, 'groups', None) if domain_balance else None
+        self.groups = [[g for g in gs if len(g)] for gs in groups] if groups else None
+
+    def draw_fractions(self) -> list[dict[str, float]]:
+        """Expected share of draws per dataset and domain (for the startup data report)."""
+        out = []
+        for d, p in enumerate(self.p):
+            groups = self.groups[d] if self.groups else None
+            if not groups or len(groups) <= 1:
+                out.append({'all': float(p)})
+            else:
+                out.append({f'group{k}': float(p) / len(groups) for k in range(len(groups))})
+        return out
 
     def __len__(self) -> int:
         return self.epoch_size // self.world - self.offset
@@ -160,20 +263,29 @@ class WeightedDistributedSampler(Sampler[int]):
         rng = np.random.default_rng([self.seed, self.epoch])
         which = rng.choice(len(self.p), size=self.epoch_size, p=self.p)
         sizes = np.diff(self.ds.offsets)
-        rows = (rng.random(self.epoch_size) * sizes[which]).astype(np.int64)
+        u = rng.random(self.epoch_size)
+        rows = (u * sizes[which]).astype(np.int64)
+        if self.groups is not None:
+            g = rng.random(self.epoch_size)
+            for d, groups in enumerate(self.groups):
+                if len(groups) <= 1:
+                    continue
+                sel = np.flatnonzero(which == d)
+                k = np.minimum((g[sel] * len(groups)).astype(np.int64), len(groups) - 1)
+                for j, grp in enumerate(groups):
+                    m = sel[k == j]
+                    rows[m] = grp[np.minimum((u[m] * len(grp)).astype(np.int64), len(grp) - 1)]
         items = self.ds.offsets[which] + rows
         mine = items[self.rank::self.world]
         return iter(mine[self.offset:].tolist())
 
 
 class ValDataset(Dataset):
-    """Whole cached images, resized to the model input with aspect ratio preserved (multiple of 14)."""
+    """Whole cached images (the caller resizes to the training pixel scale with ``model.prepare_input``)."""
 
-    def __init__(self, split: Split, short_side: int = 336) -> None:
+    def __init__(self, split: Split, short_side: int = 384) -> None:
         self.split = split
-        H, W = split.meta['height'], split.meta['width']
-        scale = short_side / min(H, W)
-        self.size = (max(14, round(H * scale / 14) * 14), max(14, round(W * scale / 14) * 14))
+        self.short_side = short_side
         self._arrays = None
 
     def __len__(self) -> int:

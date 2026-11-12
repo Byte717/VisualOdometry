@@ -1,0 +1,380 @@
+"""Tests for scripts/max (depthModelMax.v2.cli). Standard library only: no torch, no GPU, no network.
+
+  python3 -m unittest depthModelMax.v2.tests.test_cli -v
+
+A fake trainer (a small Python script whose command line looks like the real
+one) stands in for torchrun, so launch, status, stop, resume, failure, stale
+state, duplicate launches, protected runs, corrupt checkpoints, and export are
+exercised end to end in temporary directories. GPU facts are injected with
+``_MAX_TEST_PROBE``; the real probe runs in the venv on the workstation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import zipfile
+from pathlib import Path
+
+from depthModelMax.v2 import cli
+
+REPO = Path(__file__).resolve().parents[3]
+
+FAKE_TRAINER = r'''
+import json, os, signal, sys, time, zipfile
+from pathlib import Path
+args = sys.argv[1:]
+run = Path(args[args.index('--run-dir') + 1])
+mode = os.environ.get('FAKE_MODE', 'loop')
+(run / 'checkpoints').mkdir(parents=True, exist_ok=True)
+(run / 'logs').mkdir(parents=True, exist_ok=True)
+stop = {'flag': False}
+signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__('flag', True))
+def status(state, step, **kw):
+    tmp = run / 'status.json.tmp'
+    tmp.write_text(json.dumps({'state': state, 'step': step, 'total_steps': 1000, 'pid': os.getpid(), **kw}))
+    os.replace(tmp, run / 'status.json')
+def save(step):
+    tmp = run / 'checkpoints' / 'latest.pt.tmp'
+    with zipfile.ZipFile(tmp, 'w') as z:
+        z.writestr('archive/data.pkl', b'x' * 100)
+    if (run / 'checkpoints' / 'latest.pt').exists():
+        os.replace(run / 'checkpoints' / 'latest.pt', run / 'checkpoints' / 'latest.prev.pt')
+    os.replace(tmp, run / 'checkpoints' / 'latest.pt')
+    (run / 'checkpoints' / 'latest.json').write_text(json.dumps({'step': step, 'saved': time.strftime('%Y-%m-%d %H:%M:%S')}))
+print('fake trainer', args, 'resume' if '--resume' in args else 'new', flush=True)
+status('starting', 0)
+if mode == 'fail':
+    print('Traceback (most recent call last):\n  File "train.py", line 1\nRuntimeError: CUDA error: out of memory', flush=True)
+    sys.exit(3)
+step = 0
+while True:
+    step += 1
+    (run / 'heartbeat').touch()
+    with open(run / 'logs' / 'metrics.jsonl', 'a') as f:
+        f.write(json.dumps({'step': step, 'total': 1.0 / step, 'l1log': 0.5, 'time': 'now'}) + '\n')
+    status('training', step)
+    if step == 3:
+        save(step)
+        with open(run / 'logs' / 'validation.jsonl', 'a') as f:
+            f.write(json.dumps({'step': 3, 'score': 0.2, 'nyu': {'abs_rel': 0.2, 'd1': 0.7, 'rmse': 0.5}}) + '\n')
+    if mode == 'finish' and step >= 5:
+        status('finished', step)
+        sys.exit(0)
+    if stop['flag'] or (run / 'STOP').exists():
+        status('stopping', step)
+        save(step)
+        status('stopped', step, reason='stop requested')
+        sys.exit(0)
+    time.sleep(0.05)
+'''
+
+
+def fake_ckpt(path: Path, payload: bytes = b'weights') -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, 'w') as z:
+        z.writestr('archive/data.pkl', payload)
+
+
+def healthy_facts(n=2, free=23.0) -> dict:
+    return {'python': sys.executable, 'torch': '2.9.1+cu128', 'torch_cuda': '12.8', 'torchvision': '0.24.1+cu128',
+            'driver_cuda': '12.8', 'driver': '570.86', 'cuda_available': True, 'device_count': n, 'gpu_processes': [],
+            'devices': [{'index': i, 'name': 'NVIDIA GeForce RTX 3090', 'total_gib': 24.0, 'free_gib': free,
+                         'compute_ok': True, 'bf16': True} for i in range(n)]}
+
+
+class PureLogicTests(unittest.TestCase):
+    def test_preflight_accepts_two_healthy_gpus(self):
+        self.assertEqual(cli.preflight_problems(healthy_facts(), 2, 18, None, False), [])
+
+    def test_preflight_refusals(self):
+        cases = {
+            'missing torch': ({'python': 'x', 'torch_error': 'ModuleNotFoundError'}, 'cannot be imported'),
+            'cpu build': ({**healthy_facts(), 'torch_cuda': None}, 'CPU-only'),
+            'old driver': ({**healthy_facts(), 'driver_cuda': '12.4'}, 'driver supports CUDA 12.4'),
+            'no driver': ({**healthy_facts(), 'driver_cuda': None}, 'nvidia-smi'),
+            'no cuda': ({**healthy_facts(), 'cuda_available': False, 'device_count': 0}, 'is_available() is False'),
+            'one gpu': (healthy_facts(n=1), '2 GPUs expected but 1 visible'),
+            'busy gpu': (healthy_facts(free=3.0), 'needs about 18 GiB'),
+            'broken gpu': ({**healthy_facts(), 'devices': [{'index': 0, 'compute_ok': False, 'error': 'CUDA error'},
+                                                           healthy_facts()['devices'][1]]}, 'allocation/matmul'),
+        }
+        for name, (facts, needle) in cases.items():
+            problems = cli.preflight_problems(facts, 2, 18, None, False)
+            self.assertTrue(any(needle in p for p in problems), f'{name}: {problems}')
+
+    def test_preflight_detects_replaced_torch_and_cpu_mode(self):
+        facts = {**healthy_facts(), 'torch': '2.14.1+cu130'}
+        problems = cli.preflight_problems(facts, 2, 18, {'torch': '2.9.1+cu128'}, False)
+        self.assertTrue(any('not the verified environment' in p for p in problems), problems)
+        # also without any setup record: the pinned CUDA 12.8 build is required (CUDA 13 venv refused)
+        cu130 = {**healthy_facts(), 'torch': '2.14.1+cu130', 'torch_cuda': '13.0', 'python': '/home/u/vo_max/venv/bin/python'}
+        problems = cli.preflight_problems(cu130, 2, 18, None, False)
+        self.assertTrue(any('expected 2.9.1+cu128' in p and 'venv-cu128' in p for p in problems), problems)
+        self.assertTrue(any('driver supports CUDA 12.8' in p for p in problems), problems)
+        self.assertEqual(cli.preflight_problems({**healthy_facts(0), 'cuda_available': False}, 1, 18, None, True), [])
+
+    def test_environment_verification(self):
+        reqs = {'timm': '1.0.22', 'numpy': '2.2.6', 'opencv-python-headless': '4.12.0.88'}
+        good = {'torch': '2.9.1+cu128', 'torchvision': '0.24.1+cu128', 'torch_cuda': '12.8', 'timm': '1.0.22',
+                'numpy': '2.2.6', 'cv2': '4.12.0', 'pip_check': [0, 'No broken requirements found.']}
+        self.assertEqual(cli.env_problems(good, cli.PINS, reqs), [])
+        bad = {**good, 'torch': '2.14.1+cu130', 'torch_cuda': '13.0', 'pip_check': [1, 'torchvision has requirement torch==2.9.1']}
+        problems = cli.env_problems(bad, cli.PINS, reqs)
+        self.assertTrue(any('torch is 2.14.1+cu130, expected 2.9.1+cu128' in p for p in problems), problems)
+        self.assertTrue(any('pip check' in p for p in problems))
+        self.assertTrue(any('CUDA 13.0' in p for p in problems))
+
+    def test_checkpoint_integrity_and_fallback(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            ck = run / 'checkpoints'
+            fake_ckpt(ck / 'latest.prev.pt')
+            fake_ckpt(ck / 'latest.pt', b'y' * 5000)
+            data = (ck / 'latest.pt').read_bytes()
+            (ck / 'latest.pt').write_bytes(data[:len(data) // 2])          # interrupted write
+            self.assertFalse(cli.checkpoint_ok(ck / 'latest.pt')[0])
+            path, notes = cli.resumable_checkpoint(run)
+            self.assertEqual(path.name, 'latest.prev.pt')
+            self.assertTrue(notes and 'truncated' in notes[0])
+            (ck / 'latest.prev.pt').write_bytes(b'garbage')
+            self.assertIsNone(cli.resumable_checkpoint(run)[0])
+
+    def test_signature_comparison(self):
+        same = cli.compare_signatures({'a': [1, 2]}, {'a': [1, 2]})
+        self.assertTrue(same['compatible'])
+        diff = cli.compare_signatures({'head_out.weight': [1, 64, 3, 3], 'b': [3]}, {'query.out.weight': [1, 96, 1, 1], 'b': [4]})
+        self.assertFalse(diff['compatible'])
+        self.assertEqual(diff['counts'], [1, 1, 1])
+
+    def test_run_names(self):
+        with self.assertRaises(SystemExit):
+            cli.run_path(cli.Paths(), '../teacher_v2')
+        self.assertTrue(cli.protected('teacher_v2'))
+
+
+class CliEndToEndTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name) / 'vo_max'
+        (self.home / 'runs').mkdir(parents=True)
+        fake = Path(self.tmp.name) / 'fake_trainer.py'
+        fake.write_text(FAKE_TRAINER)
+        self.probe = Path(self.tmp.name) / 'probe.json'
+        self.probe.write_text(json.dumps(healthy_facts()))
+        self.env = {**os.environ, 'MAX_HOME': str(self.home), 'PYTHONPATH': str(REPO), '_MAX_TEST_PROBE': str(self.probe),
+                    '_MAX_TEST_TRAINER': json.dumps([sys.executable, str(fake), 'depthModelMax.v2.train']),
+                    'MAX_VENV': str(self.home / 'no_venv')}
+        self.env.pop('MAX_RUNS', None)
+        self.env.pop('MAX_DATA', None)
+
+    def tearDown(self):
+        for run in (self.home / 'runs').iterdir():
+            for pid in cli.trainer_pids(run):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+        self.tmp.cleanup()
+
+    def max(self, *args, env=None, timeout=60):
+        return subprocess.run([sys.executable, '-m', 'depthModelMax.v2.cli', *args], capture_output=True, text=True,
+                              env={**self.env, **(env or {})}, cwd=str(REPO), timeout=timeout)
+
+    def wait_state(self, name, states, timeout=20):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            st = self.max('status', '--run', name).stdout
+            if any(f'[{s}' in st for s in states):
+                return st
+            time.sleep(0.2)
+        self.fail(f'{name} never reached {states}: {st}')
+
+    def test_help_lists_every_command(self):
+        out = self.max('help').stdout
+        for c in ('setup', 'data', 'train --run', 'status', 'stop', 'resume', 'export', 'logs', 'profile', 'eval',
+                  'validate', 'ablate'):
+            self.assertIn(c, out)
+
+    def test_gpu_checks_refuse_before_anything_starts(self):
+        for facts, needle in ((healthy_facts(n=1), '2 GPUs expected'), ({'python': 'x', 'torch_error': 'No module named torch'}, 'cannot be imported'),
+                              (healthy_facts(free=2.0), 'GiB free')):
+            self.probe.write_text(json.dumps(facts))
+            r = self.max('train', '--run', 'gpu_test', '--init-from', 'none')
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn('refusing to start', r.stdout)
+            self.assertIn(needle, r.stdout)
+            self.assertFalse((self.home / 'runs' / 'gpu_test' / 'run_state.json').exists())   # nothing was launched
+
+    def test_train_status_duplicate_stop_resume_finish(self):
+        r = self.max('train', '--run', 'q1', '--init-from', 'none')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        st = self.wait_state('q1', ['RUNNING'])
+        self.assertIn('progressing', st)
+        dup = self.max('train', '--run', 'q1', '--init-from', 'none')
+        self.assertNotEqual(dup.returncode, 0)
+        self.assertTrue('already running' in dup.stderr or 'already has checkpoints' in dup.stderr, dup.stderr)
+        self.assertNotEqual(self.max('resume', '--run', 'q1').returncode, 0)          # cannot resume a live run
+        t0 = time.time()
+        stop = self.max('stop', '--run', 'q1', '--wait', '30')
+        self.assertEqual(stop.returncode, 0, stop.stdout + stop.stderr)
+        self.assertLess(time.time() - t0, 15)
+        st = self.max('status', '--run', 'q1').stdout
+        self.assertIn('[STOPPED', st)
+        self.assertIn('last good: latest.pt', st)
+        self.assertFalse((self.home / 'runs' / 'q1' / 'STOP').exists())              # no stale stop request
+        again = self.max('train', '--run', 'q1')
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn('never overwritten', again.stderr)
+        r = self.max('resume', '--run', 'q1', env={'FAKE_MODE': 'finish', '_MAX_TEST_RESUME_CHECK': json.dumps(
+            {'compatible': True, 'head': 'query', 'backbone': 'large', 'step': 3, 'code_version': 'v2-query-1'})})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        st = self.wait_state('q1', ['FINISHED'])
+        job = json.loads(sorted((self.home / 'runs' / 'q1' / 'launches').glob('*-resume.json'))[-1].read_text())
+        self.assertIn('--resume', job['cmd'])
+        self.assertNotIn('--init-from', job['cmd'])
+        listing = self.max('status').stdout
+        self.assertIn('q1', listing)
+
+    def test_incompatible_resume_explains_init_option(self):
+        run = self.home / 'runs' / 'old'
+        fake_ckpt(run / 'checkpoints' / 'latest.pt')
+        r = self.max('resume', '--run', 'old', env={'_MAX_TEST_RESUME_CHECK': json.dumps(
+            {'compatible': False, 'counts': [120, 1, 0], 'missing': ['query.out.weight'], 'unexpected': ['head_out.weight'],
+             'shape_mismatch': []})})
+        self.assertEqual(r.returncode, 3)
+        self.assertIn('exact resume of old is not possible', r.stderr)
+        self.assertIn('--init-from old', r.stderr)
+
+    def test_failure_is_reported_with_errors(self):
+        r = self.max('train', '--run', 'bad', '--init-from', 'none', env={'FAKE_MODE': 'fail'})
+        st = self.wait_state('bad', ['FAILED'])
+        self.assertIn('out of memory', st)
+        self.assertIn('exited with code 3', st)
+
+    def test_killed_supervisor_is_not_reported_as_running(self):
+        self.assertEqual(self.max('train', '--run', 'k1', '--init-from', 'none').returncode, 0)
+        self.wait_state('k1', ['RUNNING'])
+        rs = json.loads((self.home / 'runs' / 'k1' / 'run_state.json').read_text())
+        os.killpg(os.getpgid(rs['supervisor_pid']), signal.SIGKILL)     # supervisor and trainer, like a reboot
+        st = self.wait_state('k1', ['FAILED'])
+        self.assertIn('gone without recording an outcome', st)
+        self.assertEqual(json.loads((self.home / 'runs' / 'k1' / 'run_state.json').read_text())['state'], 'failed')
+
+    def test_protected_run_is_never_written(self):
+        run = self.home / 'runs' / 'teacher_v2'
+        for name in ('best_infer.pt', 'latest.pt', 'latest.prev.pt'):
+            fake_ckpt(run / 'checkpoints' / name, name.encode())
+        (run / 'status.json').write_text(json.dumps({'state': 'stopped', 'step': 1650, 'total_steps': 30000}))
+        before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in run.rglob('*') if p.is_file()}
+        self.assertIn('protected', self.max('train', '--run', 'teacher_v2').stderr)
+        self.assertIn('protected', self.max('resume', '--run', 'teacher_v2').stderr)
+        self.assertIn('STOPPED', self.max('status', '--run', 'teacher_v2').stdout)
+        self.assertIn('[protected]', self.max('status').stdout)
+        r = self.max('train', '--run', 'from_teacher', env={'FAKE_MODE': 'finish'})            # --init-from auto
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(str(run / 'checkpoints' / 'best_infer.pt'), r.stdout)
+        self.wait_state('from_teacher', ['FINISHED'])
+        after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in run.rglob('*') if p.is_file()}
+        self.assertEqual(before, after)
+
+    def test_corrupt_latest_resumes_from_previous(self):
+        run = self.home / 'runs' / 'c1'
+        fake_ckpt(run / 'checkpoints' / 'latest.prev.pt')
+        (run / 'checkpoints' / 'latest.pt').write_bytes(b'PK\x03\x04 truncated')
+        r = self.max('resume', '--run', 'c1', env={'FAKE_MODE': 'finish', '_MAX_TEST_RESUME_CHECK': json.dumps(
+            {'compatible': True, 'head': 'query', 'backbone': 'large', 'step': 1})})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('latest.pt: unreadable', r.stdout)
+        self.assertIn('no launch record', r.stdout)
+        self.wait_state('c1', ['FINISHED'])
+        job = json.loads(sorted((run / 'launches').glob('*-resume.json'))[-1].read_text())
+        self.assertTrue(job['resumed_from'].endswith('latest.prev.pt'))
+
+    def test_partial_state_files_do_not_break_status(self):
+        run = self.home / 'runs' / 'p1'
+        (run / 'logs').mkdir(parents=True)
+        (run / 'run_state.json').write_text('{"state": "runn')
+        (run / 'status.json').write_text('')
+        r = self.max('status', '--run', 'p1')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('[NOT STARTED', r.stdout)
+
+    def test_export_writes_outside_the_run(self):
+        run = self.home / 'runs' / 'e1'
+        fake_ckpt(run / 'checkpoints' / 'best_infer.pt')
+        fakepy = Path(self.tmp.name) / 'fakepython'
+        record = Path(self.tmp.name) / 'export_args.txt'
+        fakepy.write_text(f'#!/bin/sh\necho "$@" > {record}\nfor a in "$@"; do last="$a"; done\ntouch "$last"\n')
+        fakepy.chmod(0o755)
+        r = self.max('export', '--run', 'e1', env={'_MAX_TEST_PYTHON': str(fakepy)})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        args = record.read_text().split()
+        out = Path(args[args.index('--out') + 1])
+        self.assertTrue(out.is_relative_to(self.home / 'exports' / 'e1'))
+        self.assertEqual(sorted(p.name for p in (run / 'checkpoints').iterdir()), ['best_infer.pt'])
+        self.assertNotEqual(self.max('export', '--run', 'missing_run').returncode, 0)
+
+    def test_setup_pins_torch_stack_and_constrains_later_installs(self):
+        r = self.max('setup', '--dry-run', '--cpu')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = [ln for ln in r.stdout.splitlines() if '$ ' in ln]
+        torch_line = next(ln for ln in lines if 'torch==2.9.1' in ln)
+        self.assertIn('torchvision==0.24.1', torch_line)                 # torchvision comes from the CUDA index too
+        self.assertIn('download.pytorch.org/whl/cu128', torch_line)
+        req_line = next(ln for ln in lines if 'requirements-max.txt' in ln)
+        self.assertIn('-c', req_line.split())                            # later installs cannot replace torch
+        self.assertIn('torch-constraints-no_venv.txt', req_line)        # constraints belong to the selected venv
+        self.assertLess(lines.index(torch_line), lines.index(req_line))
+
+    def test_data_refuses_concurrent_preparation(self):
+        import fcntl
+        data = self.home / 'data'
+        data.mkdir(parents=True)
+        with open(data / '.prepare.lock', 'a+') as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            r = self.max('data')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('another data preparation', r.stderr)
+
+    def test_legacy_venv_is_never_selected(self):
+        legacy = self.home / 'venv' / 'bin'
+        legacy.mkdir(parents=True)
+        (legacy / 'python').write_text('#!/bin/sh\necho legacy-python-used; exit 99\n')
+        (legacy / 'python').chmod(0o755)
+        env = {k: v for k, v in self.env.items() if k not in ('MAX_VENV', '_MAX_TEST_PROBE')}
+        r = subprocess.run([str(REPO / 'scripts' / 'max'), 'help'], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn('legacy-python-used', r.stdout)
+        self.assertIn(str(self.home / 'venv-cu128'), r.stdout)
+        r = subprocess.run([str(REPO / 'scripts' / 'max'), 'train', '--run', 'x', '--init-from', 'none'],
+                           capture_output=True, text=True, env=env)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('no environment at', r.stderr)
+        self.assertIn('is not used', r.stderr)                          # explains why ~/vo_max/venv was skipped
+        self.assertFalse((self.home / 'runs' / 'x' / 'run_state.json').exists())
+        good = self.home / 'venv-cu128' / 'bin'
+        good.mkdir(parents=True)
+        (good / 'python').symlink_to(sys.executable)
+        r = subprocess.run([str(REPO / 'scripts' / 'max'), 'help'], capture_output=True, text=True, env=env)
+        self.assertIn('venv-cu128 (present)', r.stdout)
+        r = subprocess.run([str(REPO / 'scripts' / 'max'), 'help'], capture_output=True, text=True,
+                           env={**env, 'MAX_VENV': str(self.home / 'venv')})          # explicit choice is honoured
+        self.assertIn('legacy-python-used', r.stdout)
+
+    def test_launcher_script_runs_help(self):
+        r = subprocess.run([str(REPO / 'scripts' / 'max'), 'help'], capture_output=True, text=True,
+                           env={**self.env, 'MAX_VENV': str(self.home / 'no_venv')})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('Normal workflow', r.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
