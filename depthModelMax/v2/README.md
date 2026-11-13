@@ -15,7 +15,11 @@ is optimized for depth accuracy.
 ```
 
 `./scripts/max stop|resume|logs|export --run NAME` manage a run, and
-`./scripts/max help` explains everything. `train` refuses CPU unless you pass
+`./scripts/max help` explains everything. `resume --gpus 1` continues a 2-GPU
+run on one GPU (same global batch via gradient accumulation), `resume --hours H`
+sets a new total time budget, and `bench` measures 1- vs 2-GPU throughput.
+The query_teacher crash, its fix, the 1-GPU option, and the accuracy and
+evaluation plans are in [QUERY_TEACHER_PLAN.md](QUERY_TEACHER_PLAN.md). `train` refuses CPU unless you pass
 `--cpu` (tests only). It initializes from `teacher_v2/best_infer.pt` when that
 file exists (`--init-from none` turns this off). `teacher_v2` itself is never
 resumed or written.
@@ -225,7 +229,7 @@ A dataset whose cache is not ready is skipped, so training can start on NYU alon
 `depthModelMax.v2.train` runs under `torchrun`:
 
 0. Checks the environment, GPUs, and BF16 support (it exits immediately if CUDA is unavailable unless `--allow-cpu` is given), downloads the backbone weights on rank 0 only, and validates the dataset caches. With `--init-from`, compatible weights are copied from the given checkpoint (see above).
-1. Smoke test: forward, backward, and optimizer steps at **lr = 0** in both modes. These check that losses and gradients are finite and measure step time and peak VRAM. The measured step times set the schedule: `stage2_steps` and `stage3_steps` fill `--hours` (default 40), with 8% reserved for validation and checkpoints.
+1. Smoke test: forward, backward, and optimizer steps at **lr = 0** in both modes. These check that losses and gradients are finite and measure step time and peak VRAM. The measured step times (the slowest rank's) set the schedule on rank 0, which broadcasts it: `stage2_steps` and `stage3_steps` fill `--hours` (default 40), with 8% reserved for validation and checkpoints.
 2. Decoder and refiner train with the backbone frozen (`--stage2-frac`, default 12% of the budget). The backbone runs without autograd during this stage.
 3. The last `--unfreeze-blocks` backbone blocks fine-tune (default `-1`, all blocks) at `--lr-backbone 1e-5`, while new layers use `--lr 2e-4`. Both use warmup followed by cosine decay.
 4. Training stops. `--final-eval` then evaluates `best_infer.pt` on the official held-out splits.
@@ -242,7 +246,24 @@ Checkpoints are written to `RUN/checkpoints/`:
 * `best_infer.pt`: weights and configuration only.
 
 Saves are atomic (temporary file, `fsync`, then `os.replace`). A new run never
-overwrites an existing `latest.pt`.
+overwrites an existing `latest.pt`. A resume first hard-links the checkpoint
+it starts from into `checkpoints/resume_points/stepNNNNNNN/`.
+
+Multi-GPU runs make every decision that affects the order of collectives once
+and share it. The schedule comes from rank 0. One all-reduce per step carries
+the stop flag, rank 0's budget and checkpoint clocks, and an equality check of
+step, stage, stage length and validate/stage-end. A disagreement raises
+`RankDesync` on every rank instead of hanging until the NCCL timeout. On
+resume with a different GPU count, `--accum` is recomputed to keep the global
+batch, and the data stream continues at the same global position. See
+[QUERY_TEACHER_PLAN.md](QUERY_TEACHER_PLAN.md) for details and limits.
+
+Optional, off by default:
+* `--canonical-focal F`: new runs only; needs the focal length at inference.
+* `--scale-aug A`: metric-consistent zoom.
+* `--llrd`, `--stage3-lr-scale`, `--stage3-warmup`: stage-3 fine-tuning
+  stability.
+* `--global-batch N`: sets `--accum`.
 
 DDP is the default; each 3090 holds a full replica (the two cards are not a
 48 GB pool). `--fsdp` switches to FSDP2 (`fully_shard` per backbone block +
@@ -388,9 +409,11 @@ RMSE 1.027 m, δ1 0.453**. See `reports/v2-baseline-small-refined/`.
 ## Tests and pre-production validation
 
 ```bash
-python3 -m unittest depthModelMax.v2.tests.test_cli -v    # the workstation tool; standard library only
-python -m unittest depthModelMax.v2.tests.test_v2 -v      # model/data/losses on CPU, no downloads (needs the venv)
-./scripts/max validate                                    # both of the above + the GPU validation suite
+python3 -m unittest depthModelMax.v2.tests.test_cli -v       # the workstation tool; standard library only
+python3 -m unittest depthModelMax.v2.tests.test_schedule -v  # schedule/resume arithmetic; standard library only
+python -m unittest depthModelMax.v2.tests.test_v2 -v         # model/data/losses on CPU, no downloads (needs the venv)
+MAX_RUN_DIST_TESTS=1 python -m unittest depthModelMax.v2.tests.test_distributed -v   # workstation: 2-process runs
+./scripts/max validate                                       # all of the above + the GPU validation suite
 ```
 
 `test_cli` runs the real CLI against a fake trainer in temporary directories.

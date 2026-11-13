@@ -20,6 +20,17 @@ NYU uses the standard Eigen crop. V2 inputs are resized to the training pixel
 scale (short side 384) and padded to a multiple of 14; predictions are
 upsampled to the stored ground-truth resolution (native for official splits).
 Needs CUDA unless ``--device cpu`` (or mps) is given explicitly.
+
+Two depth-range protocols are reported from the SAME predictions (no extra forward passes):
+  * ``metric``           native: each split's own valid range (NYU 1e-3-10 m, DIODE indoor 0.1-50 m,
+                         DIODE outdoor 0.1-300 m, ...), NYU Eigen crop
+  * ``metric_zoedepth``  the caps used by ZoeDepth / Depth Anything metric zero-shot tables:
+                         NYU and DIODE indoor 1e-3-10 m, DIODE outdoor / Hypersim / vKITTI2 1e-3-80 m, NYU Eigen
+                         crop. Published numbers are only comparable under the matching protocol (and the same
+                         split, resolution, and no per-image scale alignment).
+Per split ``scale_bias`` = exp(mean per-image log(median pred / median gt)) - 1 shows whether errors come from
+global metric scale (e.g. focal length / domain) rather than shape.
+Checkpoints trained with ``--canonical-focal`` get each split's focal length (``data.dataset.focal_px``).
 """
 
 from __future__ import annotations
@@ -37,9 +48,13 @@ import torch
 import torch.nn.functional as F
 
 from .data.common import read_meta, split_dir, validate_split
+from .data.dataset import focal_px
 from .metrics import aligned_metrics, boundary_metrics, depth_metrics, eigen_crop_mask, mean_of
 
 REPO = Path(__file__).resolve().parents[2]
+# Depth caps (min, max) in meters of the ZoeDepth / Depth Anything metric zero-shot protocol.
+ZOEDEPTH_CAPS = {('nyu', 'test'): (1e-3, 10.0), ('diode', 'val_indoor'): (1e-3, 10.0), ('diode', 'val_outdoor'): (1e-3, 80.0),
+                 ('hypersim', 'test'): (1e-3, 80.0), ('vkitti2', 'val'): (1e-3, 80.0)}
 EVAL_SPLITS = [  # (dataset, split, domain)
     ('nyu', 'test', 'indoor'),
     ('diode', 'val_indoor', 'indoor'),
@@ -67,7 +82,11 @@ class V2Predictor:
             raise ValueError(f'decode={decode} needs a query/mixture checkpoint (this one has head={self.model.config.head})')
         self.decode = decode
         self.short_side = short_side
+        self.focal = None   # px at the evaluated image size; needed only by --canonical-focal checkpoints
         self.set_queries(queries)
+
+    def set_focal(self, focal: float | None) -> None:
+        self.focal = focal or None
 
     def set_queries(self, count: int | None) -> None:
         self.queries = None if count is None else self.model.default_queries(1, count, self.device)[0]
@@ -75,12 +94,13 @@ class V2Predictor:
     def primary(self, rgb01: torch.Tensor) -> torch.Tensor:
         if self.decode == 'ratio_fit':
             return self.ratio_fit(rgb01)
-        return self.model.predict(rgb01.to(self.device), decode=self.decode, queries=self.queries, short_side=self.short_side)
+        return self.model.predict(rgb01.to(self.device), decode=self.decode, queries=self.queries, short_side=self.short_side,
+                                  focal=self.focal)
 
     def __call__(self, rgb01: torch.Tensor) -> dict[str, torch.Tensor]:
         m = self.model
         res = m.predict(rgb01.to(self.device), queries=self.queries, short_side=self.short_side, return_all=True,
-                        full_maps=m.is_query_head)
+                        full_maps=m.is_query_head, focal=self.focal)
         out = {'refined': res['depth'], 'soft': res['fit_depth']}
         if m.is_query_head:
             out.update(hard=res['hard_depth'], S_full=res['S_full'], queries=res['queries'])
@@ -195,6 +215,10 @@ def evaluate_split(predict, path: Path, out_dir: Path, device, max_images: int |
     depth_arr = np.load(path / 'depth.npy', mmap_mode='r')
     n = min(meta['count'], max_images or meta['count'])
     raw, aligned, edges, times = [], [], [], []
+    zoe, log_scales = [], []
+    zcap = ZOEDEPTH_CAPS.get((meta['dataset'], meta['split']))
+    if hasattr(predict, 'set_focal'):
+        predict.set_focal(focal_px(meta))
     by_decode: dict[str, list] = {}
     edges_by_decode: dict[str, list] = {}
     ratio_sq, ratio_n = 0.0, 0
@@ -235,6 +259,15 @@ def evaluate_split(predict, path: Path, out_dir: Path, device, max_images: int |
             ratio_n += int(m.sum()) * S_full.shape[1]
         pred = preds[primary]
         raw += depth_metrics(pred, gt, mask)
+        if zcap is not None:
+            zmask = (gt >= zcap[0]) & (gt <= zcap[1]) & (gt > 0)
+            if crop is not None:
+                zmask &= crop
+            zoe += depth_metrics(pred, gt, zmask)
+        for j in range(pred.shape[0]):
+            mm = mask[j] & (gt[j] > 0)
+            if mm.sum() > 10:
+                log_scales.append(float(pred[j][mm].clamp_min(1e-6).median().log() - gt[j][mm].median().log()))
         aligned += aligned_metrics(pred, gt, mask)
         edges += boundary_metrics(pred, gt, mask)
         for j, i in enumerate(idx):
@@ -243,7 +276,15 @@ def evaluate_split(predict, path: Path, out_dir: Path, device, max_images: int |
                             np.asarray(rgb_arr[i]), gt[j].cpu().numpy(), pred[j].cpu().numpy(), mask[j].cpu().numpy())
     result = {'images': len(raw), 'domain': meta['domain'], 'official_eval': meta.get('official_eval', False),
               'metric': mean_of(raw), 'boundary': mean_of(edges), 'scale_aligned_not_metric': mean_of(aligned),
-              'latency_ms_median': 1000 * float(np.median(times[1:] if len(times) > 1 else times))}
+              'latency_ms_median': 1000 * float(np.median(times[1:] if len(times) > 1 else times)),
+              'protocol': {'native': [meta['min_depth'], meta['max_depth']], 'zoedepth': list(zcap) if zcap else None,
+                           'eigen_crop': crop is not None}}
+    if zoe:
+        result['metric_zoedepth'] = mean_of(zoe)
+    if log_scales:
+        ls = np.asarray(log_scales)
+        result['scale_bias'] = float(np.exp(ls.mean()) - 1)
+        result['scale_spread'] = float(ls.std())
     if len(by_decode) > 1 or ratio_n:
         result['metric_by_decode'] = {k: mean_of(v) for k, v in by_decode.items()}
         result['boundary_by_decode'] = {k: mean_of(v) for k, v in edges_by_decode.items()}
@@ -335,6 +376,16 @@ def markdown(report: dict) -> str:
                      f'{m.get("d2", float("nan")):.4f} | {m.get("d3", float("nan")):.4f} | {b.get("edge_abs_rel", float("nan")):.4f} | '
                      f'{b.get("edge_f1", float("nan")):.3f} | {a.get("abs_rel", float("nan")):.4f} | {r["latency_ms_median"]:.1f} |')
     lines += ['', 'Metric columns are raw metric depth (no rescaling). "aligned AbsRel" uses per-image median scaling and is not metric.']
+    zoe = {k: r for k, r in report['splits'].items() if isinstance(r, dict) and r.get('metric_zoedepth')}
+    if zoe:
+        lines += ['', '## Published-protocol depth caps (ZoeDepth / Depth Anything metric zero-shot), same predictions', '',
+                  '| split | cap m | images | AbsRel | RMSE m | d1 | d2 | d3 | scale bias | scale spread (log) |',
+                  '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+        for name, r in zoe.items():
+            m = r['metric_zoedepth']
+            lines.append(f'| {name} | {r["protocol"]["zoedepth"][1]:g} | {m.get("images")} | {_num(m.get("abs_rel"))} | '
+                         f'{_num(m.get("rmse"), 3)} | {_num(m.get("d1"))} | {_num(m.get("d2"))} | {_num(m.get("d3"))} | '
+                         f'{_num(r.get("scale_bias"), 3)} | {_num(r.get("scale_spread"), 3)} |')
     decoded = {k: r for k, r in report['splits'].items() if isinstance(r, dict) and 'metric_by_decode' in r}
     if decoded:
         lines += ['', '## By decode (query heads: refined = model output; soft/hard = curve fit before the refiner)', '',

@@ -106,6 +106,12 @@ class ModelConfig:
     aux_direct: bool = False        # auxiliary direct log-depth head (training signal only, never the output)
     # ---- input scale ----
     input_short_side: int = 384     # pixel scale of the training caches; inference resizes to it
+    # ---- camera ----
+    # None (default, every existing checkpoint): outputs are metric depth for the camera the image came from,
+    # with focal length inferred implicitly from content. A number F: the model was trained on depth
+    # transformed to a canonical camera with focal F px at the input scale (z_c = z * F / f), and predict()
+    # needs the image's focal length to return metric depth. No parameter shapes depend on it.
+    canonical_focal: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -756,9 +762,28 @@ class DepthModelV2(nn.Module):
             return F.interpolate(S, out['depth'].shape[-2:], mode='bilinear', align_corners=False)
         return torch.cat([self.ratio_response(out, queries[:, i:i + 1]) for i in range(queries.shape[1])], 1)
 
+    def camera_scale(self, focal: float | torch.Tensor | None, image_hw: tuple[int, int],
+                     input_hw: tuple[int, int]) -> float | torch.Tensor:
+        """Factor from canonical-camera depth to metric depth (1.0 for models without ``canonical_focal``).
+
+        ``focal`` is the horizontal focal length in pixels of the image as
+        passed in (size ``image_hw``); the model saw it resized to ``input_hw``.
+        """
+        F_c = self.config.canonical_focal
+        if not F_c:
+            return 1.0
+        if focal is None:
+            raise ValueError(f'this checkpoint predicts depth for a canonical camera (focal {F_c} px); pass focal= '
+                             '(horizontal focal length in pixels of the input image) to get metric depth')
+        f_in = focal * (input_hw[1] / image_hw[1])
+        if isinstance(f_in, torch.Tensor):
+            f_in = f_in.float().view(-1, *([1] * 2))
+        return f_in / F_c
+
     @torch.no_grad()
     def predict(self, rgb01: torch.Tensor, decode: str = 'refined', queries: torch.Tensor | None = None,
-                short_side: int | None = None, return_all: bool = False, full_maps: bool = False):
+                short_side: int | None = None, return_all: bool = False, full_maps: bool = False,
+                focal: float | torch.Tensor | None = None):
         """Metric depth (B, H, W) in meters for RGB in [0, 1] of any size.
 
         Resizes to the training pixel scale (short side ``input_short_side``),
@@ -766,11 +791,29 @@ class DepthModelV2(nn.Module):
         ``decode``: refined (default) | soft (curve fit, no refiner) | hard (argmin fit, no refiner)
         | hard_refined. With ``return_all`` returns a dict with every decode the head supports,
         and the response maps ``S`` (query grid) / ``S_full`` (input resolution, if ``full_maps``).
+        ``focal`` (pixels, for the image as given) is required only by models trained with
+        ``canonical_focal``; ``queries`` are then canonical-camera distances and the returned
+        ``queries`` are converted to metric meters (responses are ratios, so ``S`` is unchanged).
         """
         if decode not in DECODES:
             raise ValueError(f'decode must be one of {DECODES}')
         B, _, H, W = rgb01.shape
         x, valid = prepare_input(rgb01, short_side or self.config.input_short_side, self.patch)
+        cam = self.camera_scale(focal, (H, W), valid)
+        if not isinstance(cam, float) or cam != 1.0:
+            res = self._predict(rgb01, x, valid, decode, queries, return_all, full_maps)
+            if not return_all:
+                return res * cam
+            for k in ('depth', 'fit_depth', 'hard_depth'):
+                if k in res:
+                    res[k] = res[k] * cam
+            if 'queries' in res:
+                res['queries'] = res['queries'] * (cam.view(-1, 1) if isinstance(cam, torch.Tensor) else cam)
+            return res
+        return self._predict(rgb01, x, valid, decode, queries, return_all, full_maps)
+
+    def _predict(self, rgb01, x, valid, decode, queries, return_all, full_maps):
+        B, _, H, W = rgb01.shape
         if queries is not None and queries.dim() == 1:
             queries = queries[None].expand(B, -1)
         use_bf16 = x.is_cuda and torch.cuda.is_bf16_supported()

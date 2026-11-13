@@ -7,10 +7,18 @@ splits (held-out scenes or a dataset's own non-benchmark ``val`` split);
 splits marked ``official_eval`` are refused here.
 
 Augmentation is metric-safe: random crops and horizontal flips change neither
-depth nor intrinsics' focal length; there is no random rescaling, which would
-silently change the apparent metric scale. For the same reason validation runs
-at the training pixel scale (short side 384, padded to a multiple of 14), not
-at a resized 336 px short side.
+depth nor intrinsics' focal length. Random rescaling is off by default; when
+enabled (``scale_aug``) it is metric-consistent: zooming the image by ``s``
+divides depth by ``s`` (a fixed-focal camera s times closer produces the same
+image), so the apparent metric scale stays correct. Validation runs at the
+training pixel scale (short side 384, padded to a multiple of 14), not at a
+resized 336 px short side.
+
+Focal length: each dataset's native focal length (``NATIVE_FOCAL``) is
+converted to the cached resolution (``focal_px``) and returned with every item.
+At the training scale NYU is about 415 px, DIODE and Hypersim about 443 px, and
+Virtual KITTI 2 about 740 px; the trainer logs this and can optionally train in
+a canonical camera (``--canonical-focal``).
 
 Mixed-domain datasets (DIODE ``train`` merges indoor and outdoor scans) carry
 a per-row domain taken from the manifest scene path. It is used to
@@ -40,9 +48,26 @@ from .common import read_meta, split_dir, validate_split
 # Bumped when the trainer starts relying on new dataset interfaces (train.py checks it at import).
 # 2: per-row domains, Split.domain_of/depth_range, TrainDataset.groups, domain-balanced sampler + draw_fractions,
 #    ValDataset(split, short_side) without resizing.
-DATASET_API = 2
+# 3: item/val 'focal', Split.focal, sampler stream_size (world-size independent stream), TrainDataset scale_aug.
+DATASET_API = 3
 
 DOMAIN_RANGES = {'indoor': (0.1, 50.0), 'outdoor': (0.1, 300.0)}
+
+# Native horizontal focal length (px) and the native image width it refers to.
+#   NYU Depth V2 (Kinect RGB, Silberman et al. 2012): fx 518.86 at 640x480
+#   DIODE (Vasiljevic et al. 2019, devkit intrinsics): fx 886.81 at 1024x768
+#   Hypersim: nominal 60 deg horizontal FOV at 1024x768 -> fx 886.81 (a few scenes deviate)
+#   Virtual KITTI 2: fx 725.0087 at 1242x375
+NATIVE_FOCAL = {'nyu': (518.8579, 640), 'diode': (886.81, 1024), 'hypersim': (886.81, 1024), 'vkitti2': (725.0087, 1242)}
+
+
+def focal_px(meta: dict) -> float:
+    """Horizontal focal length in pixels at the stored (cached) resolution; 0.0 when unknown."""
+    entry = NATIVE_FOCAL.get(meta.get('dataset'))
+    if not entry:
+        return 0.0
+    fx, native_w = entry
+    return float(fx * meta['width'] / native_w)
 
 
 @dataclass
@@ -65,6 +90,9 @@ class Split:
             dlo, dhi = DOMAIN_RANGES[self.domain_of(row)]
             lo, hi = max(lo, dlo), min(hi, dhi)
         return lo, hi
+
+    def focal(self) -> float:
+        return focal_px(self.meta)
 
     def open(self):
         rgb = np.load(self.path / 'rgb.npy', mmap_mode='r')
@@ -173,12 +201,22 @@ def _subsample(idx: np.ndarray, n: int) -> np.ndarray:
 
 
 class TrainDataset(Dataset):
-    """Item i is a (split, row) pair. Returns uint8 RGB crop, depth crop, mask, and depth range."""
+    """Item i is a (split, row) pair. Returns uint8 RGB crop, depth crop, mask, depth range, and focal length.
 
-    def __init__(self, splits: list[Split], crop: tuple[int, int], augment: bool = True) -> None:
+    ``scale_aug`` > 0 enables metric-consistent random zoom with probability
+    ``scale_aug_prob``: a source window of size crop/s is resized to the crop
+    and depth is divided by s, with s log-uniform in [max(1 - a, crop/image), 1 + a].
+    With ``scale_aug`` = 0 (default) items are bit-identical to earlier versions.
+    """
+
+    def __init__(self, splits: list[Split], crop: tuple[int, int], augment: bool = True,
+                 scale_aug: float = 0.0, scale_aug_prob: float = 0.5) -> None:
         self.splits = splits
         self.crop = crop
         self.augment = augment
+        self.scale_aug = float(scale_aug)
+        self.scale_aug_prob = float(scale_aug_prob)
+        self.focals = [s.focal() for s in splits]
         self.offsets = np.cumsum([0] + [len(s.indices) for s in splits])
         self._arrays = [None] * len(splits)
         # Positions (into split.indices) grouped by domain, for domain-balanced sampling.
@@ -208,9 +246,17 @@ class TrainDataset(Dataset):
             rgb = np.pad(rgb, ((0, ph), (0, pw), (0, 0)))
             depth = np.pad(depth, ((0, ph), (0, pw)))
             H, W = depth.shape
-        y = int(rng.integers(0, H - ch + 1)) if self.augment else (H - ch) // 2
-        x = int(rng.integers(0, W - cw + 1)) if self.augment else (W - cw) // 2
-        rgb, depth = rgb[y:y + ch, x:x + cw], depth[y:y + ch, x:x + cw]
+        zoom = None
+        if self.augment and self.scale_aug > 0 and rng.random() < self.scale_aug_prob:
+            lo, hi = max(1.0 - self.scale_aug, ch / H, cw / W), 1.0 + self.scale_aug
+            if hi > lo:
+                zoom = float(np.exp(rng.uniform(np.log(lo), np.log(hi))))
+        if zoom is None:
+            y = int(rng.integers(0, H - ch + 1)) if self.augment else (H - ch) // 2
+            x = int(rng.integers(0, W - cw + 1)) if self.augment else (W - cw) // 2
+            rgb, depth = rgb[y:y + ch, x:x + cw], depth[y:y + ch, x:x + cw]
+        else:
+            rgb, depth = self._zoom(rgb, depth, zoom, rng)
         if self.augment and rng.random() < 0.5:
             rgb, depth = rgb[:, ::-1], depth[:, ::-1]
         rgb = torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1)
@@ -219,7 +265,21 @@ class TrainDataset(Dataset):
         lo, hi = split.depth_range(row)
         return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'dataset': s,
                 'outdoor': torch.tensor(split.domain_of(row) == 'outdoor'),
-                'dmin': torch.tensor(lo, dtype=torch.float32), 'dmax': torch.tensor(hi, dtype=torch.float32)}
+                'dmin': torch.tensor(lo, dtype=torch.float32), 'dmax': torch.tensor(hi, dtype=torch.float32),
+                'focal': torch.tensor(self.focals[s], dtype=torch.float32)}
+
+    def _zoom(self, rgb: np.ndarray, depth: np.ndarray, s: float, rng) -> tuple[np.ndarray, np.ndarray]:
+        """Crop a (crop/s) window and resize it to the crop; depth / s keeps the apparent metric scale."""
+        import cv2
+        H, W = depth.shape
+        ch, cw = self.crop
+        sh, sw = min(H, max(1, round(ch / s))), min(W, max(1, round(cw / s)))
+        y, x = int(rng.integers(0, H - sh + 1)), int(rng.integers(0, W - sw + 1))
+        rgb, depth = np.ascontiguousarray(rgb[y:y + sh, x:x + sw]), np.ascontiguousarray(depth[y:y + sh, x:x + sw])
+        eff = math.sqrt((ch / sh) * (cw / sw))   # exact magnification after rounding
+        rgb = cv2.resize(rgb, (cw, ch), interpolation=cv2.INTER_AREA if eff < 1 else cv2.INTER_LINEAR)
+        depth = cv2.resize(depth, (cw, ch), interpolation=cv2.INTER_NEAREST)   # never blends valid with invalid
+        return rgb, (depth / eff).astype(np.float32)
 
 
 class WeightedDistributedSampler(Sampler[int]):
@@ -230,14 +290,22 @@ class WeightedDistributedSampler(Sampler[int]):
     ``domain_balance`` (and a dataset exposing ``groups``), a dataset's domains
     are first picked with equal probability, then a row within the domain.
     State is (epoch, offset) so a resumed run continues the exact same stream.
+
+    The global stream of an epoch depends only on (seed, epoch, ``epoch_size``);
+    rank r takes items r, r + world, ... and ``offset`` counts items this rank
+    has consumed. Passing the saved ``stream_size`` keeps the global stream
+    identical when the number of GPUs changes (``schedule.convert_offset``
+    maps the per-rank offset); the stream is padded by wrapping when it does
+    not divide evenly, so every rank gets the same number of items.
     """
 
     def __init__(self, dataset: TrainDataset, weights: list[float], epoch_size: int, rank: int, world: int, seed: int,
-                 domain_balance: bool = False) -> None:
+                 domain_balance: bool = False, stream_size: int | None = None) -> None:
         self.ds, self.rank, self.world, self.seed = dataset, rank, world, seed
         w = np.asarray(weights, dtype=np.float64)
         self.p = w / w.sum()
-        self.epoch_size = int(math.ceil(epoch_size / world) * world)
+        self.epoch_size = int(stream_size) if stream_size else int(math.ceil(epoch_size / world) * world)
+        self.per_rank = int(math.ceil(self.epoch_size / world))
         self.epoch, self.offset = 0, 0
         groups = getattr(dataset, 'groups', None) if domain_balance else None
         self.groups = [[g for g in gs if len(g)] for gs in groups] if groups else None
@@ -254,7 +322,7 @@ class WeightedDistributedSampler(Sampler[int]):
         return out
 
     def __len__(self) -> int:
-        return self.epoch_size // self.world - self.offset
+        return max(0, self.per_rank - self.offset)
 
     def set_state(self, epoch: int, offset: int) -> None:
         self.epoch, self.offset = epoch, offset
@@ -276,6 +344,9 @@ class WeightedDistributedSampler(Sampler[int]):
                     m = sel[k == j]
                     rows[m] = grp[np.minimum((u[m] * len(grp)).astype(np.int64), len(grp) - 1)]
         items = self.ds.offsets[which] + rows
+        pad = self.per_rank * self.world - len(items)
+        if pad > 0:
+            items = np.concatenate([items, items[:pad]])
         mine = items[self.rank::self.world]
         return iter(mine[self.offset:].tolist())
 
@@ -298,7 +369,7 @@ class ValDataset(Dataset):
         row = int(self.split.indices[i])
         rgb = torch.from_numpy(np.array(rgb_arr[row])).permute(2, 0, 1)
         depth = torch.from_numpy(np.asarray(depth_arr[row], dtype=np.float32))[None]
-        return {'rgb': rgb, 'depth': depth, 'mask': depth > 0,
+        return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'focal': self.split.focal(),
                 'dmin': torch.tensor(self.split.meta['min_depth']), 'dmax': torch.tensor(self.split.meta['max_depth'])}
 
 

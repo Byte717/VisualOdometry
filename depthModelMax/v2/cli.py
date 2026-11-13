@@ -8,7 +8,7 @@ Normal workflow::
     ./scripts/max status                     # state, progress, metrics, GPUs, checkpoints, errors
 
 Also: ``stop``, ``resume``, ``export``, ``logs``, and the optional ``profile``,
-``eval``, ``validate``, ``ablate``. ``./scripts/max help`` prints the workflow.
+``bench``, ``eval``, ``validate``, ``ablate``. ``./scripts/max help`` prints the workflow.
 
 Design: this module imports only the standard library, so it runs before the
 venv exists. Anything that needs PyTorch (GPU checks, environment
@@ -36,6 +36,8 @@ import sys
 import time
 import zipfile
 from pathlib import Path
+
+from .schedule import projection, saved_world_size   # standard library only, like this module
 
 REPO = Path(__file__).resolve().parents[2]
 PINS = {'torch': '2.9.1', 'torchvision': '0.24.1', 'cuda': 'cu128'}   # CUDA 12.8 wheels: NVIDIA driver >= 570
@@ -418,8 +420,16 @@ def _resume_signature(path: Path) -> dict:
         model = DepthModelV2(cfg)
     built = {k: list(v.shape) for k, v in model.state_dict().items()}
     saved = {k: list(v.shape) for k, v in blob['model'].items()}
+    sched = blob.get('schedule') or {}
+    args = blob.get('args') or {}
+    facts = {'stage': blob.get('stage'), 'step_in_stage': blob.get('step_in_stage'),
+             'stage2_steps': sched.get('stage2_steps'), 'stage3_steps': sched.get('stage3_steps'),
+             'step_images': sched.get('step_images'), 'world': saved_world_size(blob), 'batch': args.get('batch'),
+             'accum': args.get('accum'), 'elapsed_hours': round(float(blob.get('elapsed') or 0.0) / 3600, 3),
+             'budget_hours': sched.get('budget_hours'), 'canonical_focal': args.get('canonical_focal'),
+             'step_s': {str(k): v.get('step_s') for k, v in (sched.get('timings') or {}).items() if isinstance(v, dict)}}
     return {**compare_signatures(saved, built), 'head': cfg.head, 'backbone': cfg.backbone, 'step': blob.get('step'),
-            'code_version': blob.get('code_version'), 'has_optimizer': blob.get('optimizer') is not None}
+            'code_version': blob.get('code_version'), 'has_optimizer': blob.get('optimizer') is not None, **facts}
 
 
 def compare_signatures(saved: dict, built: dict) -> dict:
@@ -445,6 +455,16 @@ def resume_check(P: Paths, ckpt: Path) -> dict:
 # ----------------------------------------------------------------------------
 # Supervisor: runs the trainer, holds the run lock, records the outcome
 # ----------------------------------------------------------------------------
+
+def dist_env(run: Path, gpus: int) -> dict:
+    """Multi-GPU diagnostics: on a collective timeout NCCL's flight recorder dumps the last collectives of every
+    rank to RUN/logs/nccl_trace_rank_<r> (which rank waited on which operation). Small ring buffer, no data copies."""
+    if gpus <= 1:
+        return {}
+    prefix = str(run / 'logs' / 'nccl_trace_rank_')
+    return {'TORCH_NCCL_TRACE_BUFFER_SIZE': '2000', 'TORCH_NCCL_DUMP_ON_TIMEOUT': '1',
+            'TORCH_FR_DUMP_TEMP_FILE': prefix, 'TORCH_NCCL_DEBUG_INFO_TEMP_FILE': prefix}
+
 
 def trainer_command(P: Paths, gpus: int, args: list[str]) -> list[str]:
     if os.environ.get('_MAX_TEST_TRAINER'):
@@ -612,8 +632,8 @@ def cmd_train(a) -> int:
         targs += ['--allow-cpu', '--workers', '0']
     targs += a.extra
     job = {'mode': 'train', 'run_dir': str(run), 'cmd': trainer_command(P, gpus, targs), 'trainer_args': targs,
-           'gpus': gpus, 'cpu': a.cpu, 'created': now()}
-    say(f'run {a.run}: {run}')
+           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'env': dist_env(run, gpus)}
+    say(f'run {a.run}: {run} ({gpus} GPU{"s" if gpus > 1 else ""})')
     return launch(P, [job], a.foreground)
 
 
@@ -648,6 +668,7 @@ def cmd_resume(a) -> int:
     if from_code is None:
         say('  note: written by older V2 code; model/optimizer/schedule are restored, but losses and sampling follow the current code')
     gpus = 1 if a.cpu else a.gpus
+    resume_plan(check, gpus, a.hours)
     require_gpus(P, gpus, check.get('backbone', 'large'), a.cpu, a.min_free_gib)
     launches = sorted((run / 'launches').glob('*-train.json')) if (run / 'launches').is_dir() else []
     first = read_json(launches[0]) if launches else None
@@ -659,10 +680,52 @@ def cmd_resume(a) -> int:
         targs = ['--run-dir', str(run), '--data-root', str(P.data), *TRAIN_DEFAULTS, *MEMORY_DEFAULTS]
     if a.cpu and '--allow-cpu' not in targs:
         targs += ['--allow-cpu', '--workers', '0']
-    targs += ['--resume', *a.extra]
+    targs += ['--resume']
+    if a.hours is not None:
+        targs += ['--budget-hours', str(a.hours)]
+    targs += a.extra
     job = {'mode': 'resume', 'run_dir': str(run), 'cmd': trainer_command(P, gpus, targs), 'trainer_args': targs,
-           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'resumed_from': str(ckpt)}
+           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'resumed_from': str(ckpt), 'env': dist_env(run, gpus)}
     return launch(P, [job], a.foreground)
+
+
+def resume_plan(check: dict, gpus: int, hours: float | None) -> None:
+    """Explain what a resume keeps and what changes (GPU count, global batch, time budget) before launching."""
+    step, world, si = check.get('step'), check.get('world'), check.get('step_images')
+    s2, s3 = check.get('stage2_steps'), check.get('stage3_steps')
+    total = (s2 or 0) + (s3 or 0)
+    if total:
+        say(f'  checkpoint: stage {check.get("stage")}, step {step} of {total} (stage 2: {s2}, stage 3: {s3})')
+    if world:
+        say(f'  trained on {world} GPU(s), {si} images per optimizer step (batch {check.get("batch")} x accum '
+            f'{check.get("accum")} x {world})')
+    if world and gpus != world:
+        per = check.get('batch') or 0
+        if si and per and si % (per * gpus) == 0:
+            say(f'  resuming on {gpus} GPU(s): per-GPU batch {per} kept, accum -> {si // (per * gpus)}, so the global batch '
+                f'stays {si} and the learning-rate schedule keeps its meaning. The data stream continues at the same '
+                'position; exact per-GPU sample order and random draws differ (documented, unavoidable).')
+        else:
+            say(f'  resuming on {gpus} GPU(s): the trainer will refuse unless the global batch {si} can be kept '
+                '(add -- --batch N or -- --allow-batch-change)')
+    elapsed, budget = check.get('elapsed_hours'), check.get('budget_hours')
+    if elapsed is not None and budget:
+        new_budget = hours if hours is not None else budget
+        say(f'  time budget: {elapsed:.2f} h used of {budget:g} h' + (f' -> new total {hours:g} h' if hours is not None else '')
+            + f'; {max(0.0, new_budget - elapsed):.2f} h left')
+        step_s = check.get('step_s') or {}
+        if world and gpus != world and step_s.get('2') and step_s.get('3') and check.get('stage') is not None:
+            # rough: the saved smoke-test times scaled by the GPU-count change (the bench command measures it properly)
+            scale = world / gpus
+            sched = {'stage2_steps': s2, 'stage3_steps': s3, 'timings': {2: {'step_s': step_s['2']}, 3: {'step_s': step_s['3']}}}
+            stage = int(check['stage'])
+            t_now = float(step_s['2' if stage == 2 else '3']) * scale
+            proj = projection(sched, stage, int(check.get('step_in_stage') or 0), t_now, elapsed * 3600, new_budget * 3600)
+            say(f'  rough estimate on {gpus} GPU(s) (smoke-test times x {scale:g}; measure with ./scripts/max bench): '
+                f'{proj["eta_h"]} h to finish; '
+                + ('fits the budget.' if proj['fits_budget'] else
+                   'does NOT fit: training would stop at the budget (resumable, before the LR schedule ends). '
+                   f'Finish with --hours {proj["hours_needed_total"]}.'))
 
 
 def _drop_option(args: list[str], name: str) -> list[str]:
@@ -780,6 +843,9 @@ def describe(P: Paths, run: Path) -> dict:
                         'saved': side.get('saved') or time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(path.stat().st_mtime)),
                         'gib': path.stat().st_size / 2**30})
     info['checkpoints'] = cks
+    rp = run / 'checkpoints' / 'resume_points'
+    info['resume_points'] = sorted(d.name for d in rp.iterdir() if d.is_dir() and '.tmp' not in d.name) if rp.is_dir() else []
+    info['nccl_traces'] = sorted(str(f) for f in (run / 'logs').glob('nccl_trace_rank_*')) if (run / 'logs').is_dir() else []
     good = [c for c in cks if c['ok'] and c['name'] != 'best_infer.pt']
     info['last_checkpoint'] = (f'{good[0]["name"]} step {good[0]["step"]} saved {good[0]["saved"]}' if good else None)
     log = Path(rs['log']) if rs.get('log') else (run / 'logs' / 'current.log')
@@ -837,6 +903,11 @@ def print_status(info: dict, gpus: bool = True) -> None:
     if m:
         keys = [k for k in ('total', 'l1log', 'coarse', 'ratio', 'silog', 'grad', 'diag_fit_l1log', 'img_s', 'elapsed_h') if k in m]
         say('losses   ' + '  '.join(f'{k}={m[k]}' for k in keys) + f'  (step {m.get("step")}, {m.get("time")})')
+        if m.get('eta_h') is not None:
+            late = m.get('budget_left_h') is not None and m['eta_h'] > m['budget_left_h']
+            say(f'time     {m.get("elapsed_h")} h trained, about {m["eta_h"]} h to finish at {m.get("img_s")} img/s, '
+                f'{m.get("budget_left_h")} h of budget left' + (f', {m["world"]} GPU(s)' if m.get('world') else '')
+                + ('  [WILL HIT THE BUDGET FIRST: resume later with --hours]' if late else ''))
     for label, v in (('val now', info.get('last_val')), ('val best', info.get('best_val'))):
         if v:
             parts = [f'{k}: AbsRel {r["abs_rel"]:.4f} d1 {r["d1"]:.3f}' for k, r in v.items() if isinstance(r, dict) and 'abs_rel' in r]
@@ -844,6 +915,13 @@ def print_status(info: dict, gpus: bool = True) -> None:
     say(f'ckpt     last good: {info.get("last_checkpoint") or "none"}')
     for c in info.get('checkpoints', []):
         say(f'           {c["name"]:15s} {"ok" if c["ok"] else "BAD: " + c["why"]:10s} step {c["step"]} {c["saved"]} {c["gib"]:.2f} GiB')
+    if info.get('resume_points'):
+        say(f'           resume points kept (hard links): {", ".join(info["resume_points"][-5:])}')
+    if st == 'FAILED' and info.get('last_checkpoint'):
+        say(f'recover  ./scripts/max resume --run {info["name"]}            (same GPUs; continues from {info["last_checkpoint"]})')
+        say(f'         ./scripts/max resume --run {info["name"]} --gpus 1   (one GPU; global batch kept via accumulation)')
+    if info.get('nccl_traces'):
+        say(f'nccl     collective traces from a timeout: {", ".join(info["nccl_traces"][:4])}')
     if info.get('errors'):
         say('errors   recent log lines:')
         for ln in info['errors']:
@@ -1085,6 +1163,77 @@ def cmd_profile(a) -> int:
                            *a.extra], env=child_env(P), cwd=str(REPO)).returncode
 
 
+def cmd_bench(a) -> int:
+    """Real-data training throughput, 1 vs 2 GPUs, in both stage modes; writes no checkpoint, touches no run."""
+    P = Paths()
+    counts = sorted(set(a.gpus or [1, 2]))
+    like = run_path(P, a.like) if a.like else None
+    targs_like: list[str] = []
+    step_images = None
+    remaining = None
+    if like is not None and like.is_dir():
+        launches = sorted((like / 'launches').glob('*-train.json')) if (like / 'launches').is_dir() else []
+        first = read_json(launches[0]) if launches else None
+        if first:
+            targs_like = [x for x in first['trainer_args'] if x not in ('--resume', '--final-eval')]
+            for opt in ('--run-dir', '--data-root', '--init-from', '--hours', '--budget-hours', '--global-batch'):
+                targs_like = _drop_option(targs_like, opt)
+        cfg = read_json(like / 'config.json', {}) or {}
+        sched = cfg.get('schedule') or {}
+        step_images = sched.get('step_images')
+        side = read_json(like / 'checkpoints' / 'latest.json', {}) or {}
+        if sched and side.get('step') is not None:
+            remaining = {'stage': side.get('stage'), 'step': side['step'], 'stage2_steps': sched.get('stage2_steps'),
+                         'stage3_steps': sched.get('stage3_steps')}
+    active = [d.name for d in P.runs.iterdir() if d.is_dir() and busy(d)] if P.runs.is_dir() else []
+    if active:
+        fail(f'runs are using the GPUs ({", ".join(active)}); a benchmark now would measure contention. Stop them first.')
+    jobs, dirs = [], []
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    for g in counts:
+        require_gpus(P, g, a.backbone, False, a.min_free_gib)
+        run = P.runs / 'bench' / f'{stamp}-{g}gpu'
+        private_dir(run)
+        targs = ['--run-dir', str(run), '--data-root', str(P.data), *(targs_like or MEMORY_DEFAULTS), '--bench',
+                 '--smoke-steps', str(a.steps)]
+        if step_images:
+            targs += ['--global-batch', str(step_images)]
+        targs += a.extra
+        jobs.append({'mode': 'bench', 'run_dir': str(run), 'cmd': trainer_command(P, g, targs), 'trainer_args': targs,
+                     'gpus': g, 'created': now(), 'env': dist_env(run, g)})
+        dirs.append((g, run))
+    say(f'benchmark: {", ".join(f"{g} GPU" for g in counts)}, {a.steps} real-data steps per stage mode'
+        + (f', global batch {step_images} (as {a.like})' if step_images else '') + '; logs under ' + str(P.runs / 'bench'))
+    rc = launch(P, jobs, foreground=True)
+    rows = []
+    for g, run in dirs:
+        b = read_json(run / 'bench.json')
+        if not b:
+            say(f'  {g} GPU: no result (see {run / "logs" / "current.log"})')
+            continue
+        st = b.get('stages', {})
+        row = {'gpus': g, 'accum': b.get('accum'), 'step_images': b.get('step_images'),
+               **{f'img_s_stage{k}': round(v['img_s'], 2) for k, v in st.items()},
+               **{f'step_s_stage{k}': round(v['step_s'], 3) for k, v in st.items()},
+               **{f'peak_gib_stage{k}': v['peak_gib'] for k, v in st.items()}}
+        if remaining and '2' in st:
+            s2, s3, step = remaining['stage2_steps'] or 0, remaining['stage3_steps'] or 0, remaining['step']
+            rem2, rem3 = max(0, s2 - step), min(s3, s2 + s3 - step)
+            t3 = st.get('3', st['2'])['step_s']
+            row['hours_to_finish'] = round((rem2 * st['2']['step_s'] + rem3 * t3) / 3600 / 0.92, 1)
+        rows.append(row)
+    if rows:
+        say('')
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        say(' | '.join(keys))
+        for r in rows:
+            say(' | '.join(str(r.get(k, '-')) for k in keys))
+        write_json(P.runs / 'bench' / f'{stamp}-summary.json', {'like': a.like, 'remaining': remaining, 'rows': rows})
+        say(f'\nsummary: {P.runs / "bench" / (stamp + "-summary.json")}. More img/s only counts if the multi-GPU run '
+            'is also stable; hours_to_finish includes the usual 8% validation/checkpoint margin.')
+    return rc
+
+
 def cmd_eval(a) -> int:
     P = Paths()
     run = run_path(P, a.run)
@@ -1101,8 +1250,10 @@ def cmd_validate(a) -> int:
     P = Paths()
     out = private_dir(P.runs / 'validate_query' / time.strftime('%Y%m%d-%H%M%S'))
     env = child_env(P)
-    rc1 = subprocess.run([venv_python(P), '-m', 'unittest', 'depthModelMax.v2.tests.test_v2', 'depthModelMax.v2.tests.test_cli'],
-                         env=env, cwd=str(REPO)).returncode
+    rc1 = subprocess.run([venv_python(P), '-m', 'unittest', 'depthModelMax.v2.tests.test_schedule',
+                          'depthModelMax.v2.tests.test_v2', 'depthModelMax.v2.tests.test_cli',
+                          'depthModelMax.v2.tests.test_distributed'],
+                         env={**env, 'MAX_RUN_DIST_TESTS': '1'}, cwd=str(REPO)).returncode
     init = resolve_init(P, 'auto')
     cmd = [venv_python(P), '-m', 'depthModelMax.v2.validate_query', '--out', str(out), '--data-root', str(P.data),
            *(['--init-from', str(init)] if init else []), *a.extra]
@@ -1158,6 +1309,8 @@ Managing a run
   ./scripts/max logs --run NAME [-f]       print or follow the training log
   ./scripts/max stop --run NAME            checkpoint after the current step (also mid-validation) and exit
   ./scripts/max resume --run NAME          exact resume: model, optimizer, schedule, data position, RNG
+  ./scripts/max resume --run NAME --gpus 1   the same on one GPU (global batch kept via gradient accumulation)
+  ./scripts/max resume --run NAME --hours H  ... with a new TOTAL time budget (default: the saved one)
   ./scripts/max export --run NAME          fp16 portable weights -> $MAX_HOME/exports/NAME/
 
 Training options (all optional)
@@ -1172,13 +1325,17 @@ Safety
     use resume, or a new name with --init-from. teacher_v2 is protected: never resumed or written.
   * resume first checks that the checkpoint matches the current architecture; if not, it explains why and
     you start a new run with --init-from instead (weights copied where compatible, new optimizer).
+  * resume hard-links the checkpoint it starts from into checkpoints/resume_points/stepN/ (no extra space),
+    so later saves never remove it. Multi-GPU runs agree on every decision (schedule broadcast from rank 0,
+    one shared stop/budget/checkpoint decision per step); NCCL timeouts dump traces to logs/nccl_trace_rank_*.
   * GPU checks (CUDA build, driver, both GPUs, a real allocation+matmul, free VRAM) run before any model or
     data work. Without CUDA, training refuses to start; --cpu is for tests only.
 
 Optional
   ./scripts/max profile [--two-gpu]        measure batch/backbone options -> runs/profile_<ablation>/recommended.json
+  ./scripts/max bench [--gpus 1 --gpus 2]  real-data img/s on 1 vs 2 GPUs, configured like query_teacher (no checkpoints)
   ./scripts/max eval --run NAME [ARGS]     evaluate best_infer.pt on the official splits -> $MAX_HOME/evals/
-  ./scripts/max validate                   unit tests + GPU validation of the query decoder (one GPU, ~30-60 min)
+  ./scripts/max validate                   unit + 2-process distributed tests, GPU validation of the query decoder
   ./scripts/max ablate [HEADS...]          fair head comparison queue (equal steps), summary in runs/ablate_comparison.md
 '''
 
@@ -1215,6 +1372,8 @@ def build_parser() -> argparse.ArgumentParser:
             t.add_argument('--backbone', default='large', choices=sorted(MIN_FREE_GIB))
             t.add_argument('--hours', type=float)
             t.add_argument('--init-from', default='auto')
+        else:
+            t.add_argument('--hours', type=float, help='new TOTAL time budget in hours (default: the saved budget)')
 
     s = sub.add_parser('status', help='show training progress')
     s.add_argument('--run')
@@ -1233,6 +1392,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser('profile', help='(optional) measure memory/throughput options')
     s.add_argument('--ablation', default='query')
+    s = sub.add_parser('bench', help='(optional) real-data throughput, 1 vs 2 GPUs; writes no checkpoints')
+    s.add_argument('--gpus', type=int, action='append', help='GPU count to measure (repeatable; default 1 and 2)')
+    s.add_argument('--like', default='query_teacher', help='copy model/batch options and global batch from this run')
+    s.add_argument('--steps', type=int, default=30, help='measured optimizer steps per stage mode')
+    s.add_argument('--backbone', default='large', choices=sorted(MIN_FREE_GIB))
+    s.add_argument('--min-free-gib', type=float)
     s = sub.add_parser('eval', help='(optional) evaluate a run on official splits')
     s.add_argument('--run', required=True)
     sub.add_parser('validate', help='(optional) unit tests + GPU validation suite')
@@ -1254,8 +1419,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = {'train': cmd_train, 'resume': cmd_resume, 'stop': cmd_stop, 'status': cmd_status, 'logs': cmd_logs,
             'export': cmd_export, 'data': cmd_data, 'setup': cmd_setup, 'profile': cmd_profile, 'eval': cmd_eval,
-            'validate': cmd_validate, 'ablate': cmd_ablate}
-PASSTHROUGH = ('train', 'resume', 'data', 'profile', 'eval', 'validate')
+            'validate': cmd_validate, 'ablate': cmd_ablate, 'bench': cmd_bench}
+PASSTHROUGH = ('train', 'resume', 'data', 'profile', 'eval', 'validate', 'bench')
 
 
 def main(argv=None) -> int:
@@ -1265,7 +1430,7 @@ def main(argv=None) -> int:
         i = argv.index('--')
         argv, extra = argv[:i], argv[i + 1:]
     parser = build_parser()
-    if argv and argv[0] in PASSTHROUGH and argv[0] not in ('train', 'resume'):
+    if argv and argv[0] in PASSTHROUGH and argv[0] not in ('train', 'resume', 'bench'):
         a, unknown = parser.parse_known_args(argv)
         extra = unknown + extra
     else:

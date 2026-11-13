@@ -515,5 +515,131 @@ class SamplerTests(unittest.TestCase):
         self.assertEqual(list(iter(s)), items[123:].tolist())
 
 
+
+class ResumeOnFewerGpusTests(unittest.TestCase):
+    """2-GPU checkpoint -> 1 GPU: data stream, optimizer state, sticky arguments, resume snapshots (CPU only)."""
+
+    class Fake:
+        offsets = np.array([0, 10, 1010])
+
+    def test_two_to_one_gpu_sees_the_same_images_per_step(self):
+        from depthModelMax.v2.schedule import convert_offset, stream_epoch_size
+        size = stream_epoch_size(999, 2)
+        ranks = [WeightedDistributedSampler(self.Fake(), [1, 1], 999, rank=r, world=2, seed=3, stream_size=size)
+                 for r in range(2)]
+        o = 4 * 2 * 37                        # batch 4 x accum 2 per rank, 37 optimizer steps done
+        for s in ranks:
+            s.set_state(0, o)
+        nxt2 = sorted(sum((list(iter(s))[:8] for s in ranks), []))
+        one = WeightedDistributedSampler(self.Fake(), [1, 1], 999, rank=0, world=1, seed=3, stream_size=size)
+        one.set_state(0, convert_offset(o, 2, 1))
+        self.assertEqual(sorted(list(iter(one))[:16]), nxt2)
+
+    def test_uneven_stream_gives_every_rank_the_same_length(self):
+        ranks = [WeightedDistributedSampler(self.Fake(), [1, 1], 0, rank=r, world=2, seed=3, stream_size=1001)
+                 for r in range(2)]
+        self.assertEqual(len(list(iter(ranks[0]))), len(list(iter(ranks[1]))))
+        self.assertEqual(len(ranks[0]), 501)
+
+    def test_world_divisible_stream_is_unchanged(self):
+        old = WeightedDistributedSampler(self.Fake(), [1, 1], 1000, rank=1, world=2, seed=5)
+        new = WeightedDistributedSampler(self.Fake(), [1, 1], 1000, rank=1, world=2, seed=5, stream_size=1000)
+        self.assertEqual(list(iter(old)), list(iter(new)))
+
+    def _args(self, **kw):
+        import argparse
+        base = dict(lr=2e-4, lr_backbone=1e-5, weight_decay=0.01, llrd=1.0, fsdp=False)
+        return argparse.Namespace(**{**base, **kw})
+
+    def test_optimizer_state_survives_layout_change(self):
+        from depthModelMax.v2.train import legacy_layout, load_optimizer, param_groups
+        model = tiny('query')
+        model.set_backbone_trainable(-1)
+        groups, layout = param_groups(model, self._args())
+        self.assertEqual(layout, legacy_layout(model))             # llrd 1: the original four groups, same order
+        opt = torch.optim.AdamW(groups)
+        for g in opt.param_groups:
+            g['lr'] = 1e-3
+        x, depth, mask, lo, hi = batch()
+        model(x)['log_depth'].mean().backward()
+        opt.step()
+        osd = opt.state_dict()
+        groups2, layout2 = param_groups(model, self._args(llrd=0.8))
+        self.assertGreater(len(layout2), len(layout))
+        lrs = {g['base_lr'] for g in groups2 if g['part'] == 'backbone'}
+        self.assertGreater(max(lrs), min(lrs))                      # deeper blocks get larger rates
+        opt2 = torch.optim.AdamW(groups2)
+        opt2.layout = layout2
+        load_optimizer(model, opt2, osd, self._args(llrd=0.8), layout)
+        names = dict(model.named_parameters())
+        old = {n: opt.state[names[n]] for g in layout for n in g if names[n] in opt.state}
+        self.assertTrue(old)
+        for n, st in old.items():
+            self.assertTrue(torch.equal(opt2.state[names[n]]['exp_avg'], st['exp_avg']), n)
+        self.assertEqual([g['base_lr'] for g in opt2.param_groups], [g['base_lr'] for g in groups2])
+
+    def test_resume_arguments(self):
+        from depthModelMax.v2.train import apply_saved_args, parse_args
+        args = parse_args(['--run-dir', 'x', '--lr', '3e-4', '--canonical-focal', '443'])
+        notes = apply_saved_args(args, {'lr': 2e-4, 'llrd': 0.9, 'backbone': 'large', 'crop': [336, 448]})
+        self.assertIsNone(args.canonical_focal)        # older checkpoints were trained without a canonical camera
+        self.assertEqual(args.lr, 3e-4)                # explicit wins (and is reported)
+        self.assertEqual(args.llrd, 0.9)               # sticky: kept from the checkpoint
+        self.assertTrue(any('CHANGED lr' in n for n in notes), notes)
+
+    def test_resume_point_survives_checkpoint_rotation(self):
+        from depthModelMax.v2.train import atomic_save, snapshot_resume_point
+        with tempfile.TemporaryDirectory() as d:
+            ck = Path(d) / 'checkpoints'
+            atomic_save({'step': 1}, ck / 'latest.pt')
+            snap = snapshot_resume_point(ck, ck / 'latest.pt', 1)
+            for step in (2, 3, 4):
+                atomic_save({'step': step}, ck / 'latest.pt')
+            self.assertEqual(torch.load(snap / 'latest.pt')['step'], 1)
+            self.assertEqual(torch.load(ck / 'latest.prev.pt')['step'], 3)
+
+    def test_agree_without_process_group(self):
+        from depthModelMax.v2.train import agree
+        self.assertEqual(agree(torch.device('cpu'), match=(5, 2), any_rank=(True,), rank0=(False, True)),
+                         ((True,), (False, True)))
+
+
+class CanonicalCameraTests(unittest.TestCase):
+    def test_predict_converts_canonical_depth_with_the_focal_length(self):
+        plain = tiny('query')
+        canon = tiny('query', canonical_focal=443.0)
+        canon.load_state_dict(plain.state_dict())
+        x = torch.rand(1, 3, 30, 40)
+        with self.assertRaises(ValueError):
+            canon.eval().predict(x)
+        base = plain.eval().predict(x, short_side=28)
+        out = canon.predict(x, short_side=28, focal=500.0)        # 500 px at 40 px width -> 500 * 37/40 at input
+        f_in = 500.0 * (37 / 40)
+        self.assertTrue(torch.allclose(out, base * f_in / 443.0, rtol=1e-5))
+        self.assertTrue(torch.allclose(plain.predict(x, short_side=28, focal=500.0), base))   # ignored by plain models
+
+    def test_zoom_augmentation_is_metric_consistent(self):
+        from depthModelMax.v2.data.dataset import Split
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            rng = np.random.default_rng(0)
+            np.save(d / 'rgb.npy', rng.integers(0, 255, (3, 64, 80, 3), dtype=np.uint8))
+            np.save(d / 'depth.npy', np.full((3, 64, 80), 2.0, np.float16))
+            meta = {'dataset': 'nyu', 'domain': 'indoor', 'min_depth': 1e-3, 'max_depth': 10.0, 'width': 80, 'height': 64}
+            split = Split('nyu', d, meta, ['a', 'b', 'c'], np.arange(3))
+            plain = TrainDataset([split], (56, 70))
+            self.assertTrue(np.allclose(plain[0]['depth'].numpy(), 2.0))
+            self.assertAlmostEqual(float(plain[0]['focal']), 518.8579 * 80 / 640, places=3)
+            zoom = TrainDataset([split], (56, 70), scale_aug=0.2, scale_aug_prob=1.0)
+            seen = set()
+            for i in range(3):
+                dep = zoom[i]['depth'].numpy()
+                vals = np.unique(np.round(dep[dep > 0], 4))
+                self.assertEqual(len(vals), 1)                    # one plane stays one depth
+                self.assertTrue(2.0 / 1.2 - 1e-3 <= vals[0] <= 2.0 / 0.875 + 1e-3, vals)
+                seen.add(float(vals[0]))
+            self.assertEqual(zoom[0]['rgb'].shape, (3, 56, 70))
+
+
 if __name__ == '__main__':
     unittest.main()

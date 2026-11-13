@@ -51,6 +51,13 @@ def save(step):
     (run / 'checkpoints' / 'latest.json').write_text(json.dumps({'step': step, 'saved': time.strftime('%Y-%m-%d %H:%M:%S')}))
 print('fake trainer', args, 'resume' if '--resume' in args else 'new', flush=True)
 status('starting', 0)
+if '--bench' in args:
+    world = int(os.environ.get('FAKE_WORLD', '1'))
+    (run / 'bench.json').write_text(json.dumps({'world': world, 'accum': 2, 'step_images': 16, 'stages': {
+        '2': {'step_s': 0.7, 'img_s': 22.8, 'peak_gib': 9.0, 'local_step_s': 0.7},
+        '3': {'step_s': 1.1, 'img_s': 14.5, 'peak_gib': 17.0, 'local_step_s': 1.1}}}))
+    status('finished', 0, bench=True)
+    sys.exit(0)
 if mode == 'fail':
     print('Traceback (most recent call last):\n  File "train.py", line 1\nRuntimeError: CUDA error: out of memory', flush=True)
     sys.exit(3)
@@ -200,7 +207,7 @@ class CliEndToEndTests(unittest.TestCase):
     def test_help_lists_every_command(self):
         out = self.max('help').stdout
         for c in ('setup', 'data', 'train --run', 'status', 'stop', 'resume', 'export', 'logs', 'profile', 'eval',
-                  'validate', 'ablate'):
+                  'validate', 'ablate', 'bench', '--gpus 1', '--hours H'):
             self.assertIn(c, out)
 
     def test_gpu_checks_refuse_before_anything_starts(self):
@@ -242,6 +249,78 @@ class CliEndToEndTests(unittest.TestCase):
         self.assertNotIn('--init-from', job['cmd'])
         listing = self.max('status').stdout
         self.assertIn('q1', listing)
+
+    def test_multi_gpu_env_and_one_gpu_resume_with_new_budget(self):
+        r = self.max('train', '--run', 'qt', '--init-from', 'none')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.wait_state('qt', ['RUNNING'])
+        job = json.loads(sorted((self.home / 'runs' / 'qt' / 'launches').glob('*-train.json'))[-1].read_text())
+        self.assertEqual(job['gpus'], 2)
+        self.assertEqual(job['env'].get('TORCH_NCCL_DUMP_ON_TIMEOUT'), '1')          # flight recorder on timeouts
+        self.assertIn('nccl_trace_rank_', job['env']['TORCH_FR_DUMP_TEMP_FILE'])
+        self.assertEqual(self.max('stop', '--run', 'qt', '--wait', '30').returncode, 0)
+        facts = {'compatible': True, 'head': 'query', 'backbone': 'large', 'step': 25296, 'code_version': 'v2-query-1',
+                 'stage': 2, 'step_in_stage': 25296, 'stage2_steps': 27600, 'stage3_steps': 106000, 'step_images': 16,
+                 'world': 2, 'batch': 4, 'accum': 2, 'elapsed_hours': 5.1, 'budget_hours': 40.0,
+                 'step_s': {'2': 0.7, '3': 1.1}}
+        self.probe.write_text(json.dumps(healthy_facts(n=1)))                           # only one GPU free now
+        r = self.max('resume', '--run', 'qt', '--gpus', '1', '--hours', '75',
+                     env={'FAKE_MODE': 'finish', '_MAX_TEST_RESUME_CHECK': json.dumps(facts)})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('accum -> 4', r.stdout)                                           # global batch 16 kept
+        self.assertIn('new total 75', r.stdout)
+        self.assertIn('rough estimate on 1 GPU', r.stdout)
+        self.wait_state('qt', ['FINISHED'])
+        job = json.loads(sorted((self.home / 'runs' / 'qt' / 'launches').glob('*-resume.json'))[-1].read_text())
+        self.assertEqual(job['gpus'], 1)
+        self.assertEqual(job['env'], {})                                                # no NCCL on one GPU
+        args = job['trainer_args']
+        self.assertEqual(args[args.index('--budget-hours') + 1], '75.0')
+        self.assertIn('--resume', args)
+
+    def test_one_gpu_resume_without_budget_change_warns_when_it_cannot_finish(self):
+        run = self.home / 'runs' / 'qt2'
+        fake_ckpt(run / 'checkpoints' / 'latest.pt')
+        facts = {'compatible': True, 'head': 'query', 'backbone': 'large', 'step': 25296, 'stage': 2,
+                 'step_in_stage': 25296, 'stage2_steps': 27600, 'stage3_steps': 106000, 'step_images': 16, 'world': 2,
+                 'batch': 4, 'accum': 2, 'elapsed_hours': 5.1, 'budget_hours': 40.0, 'step_s': {'2': 0.7, '3': 1.1}}
+        r = self.max('resume', '--run', 'qt2', '--gpus', '1', env={'FAKE_MODE': 'finish',
+                                                                   '_MAX_TEST_RESUME_CHECK': json.dumps(facts)})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('does NOT fit', r.stdout)
+        self.assertIn('--hours', r.stdout)
+        self.wait_state('qt2', ['FINISHED'])
+        job = json.loads(sorted((run / 'launches').glob('*-resume.json'))[-1].read_text())
+        self.assertNotIn('--budget-hours', job['trainer_args'])                         # saved budget kept
+
+    def test_bench_measures_each_gpu_count_without_touching_runs(self):
+        r = self.max('bench', '--gpus', '1', '--gpus', '2', '--steps', '3', '--like', 'absent_run')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('img_s_stage2', r.stdout)
+        bench = self.home / 'runs' / 'bench'
+        summaries = list(bench.glob('*-summary.json'))
+        self.assertEqual(len(summaries), 1)
+        rows = json.loads(summaries[0].read_text())['rows']
+        self.assertEqual([row['gpus'] for row in rows], [1, 2])
+        for d in bench.iterdir():
+            if d.is_dir():
+                self.assertFalse((d / 'checkpoints').exists() and any((d / 'checkpoints').iterdir()))
+                job = json.loads(next((d / 'launches').glob('*-bench.json')).read_text())
+                self.assertIn('--bench', job['trainer_args'])
+
+    def test_failed_run_status_explains_recovery(self):
+        run = self.home / 'runs' / 'crashed'
+        fake_ckpt(run / 'checkpoints' / 'latest.pt')
+        (run / 'checkpoints' / 'latest.json').write_text(json.dumps({'step': 25296, 'saved': '2026-11-12 10:00:00'}))
+        (run / 'checkpoints' / 'resume_points' / 'step0025296').mkdir(parents=True)
+        (run / 'logs').mkdir(parents=True)
+        (run / 'logs' / 'nccl_trace_rank_0').write_text('trace')
+        (run / 'run_state.json').write_text(json.dumps({'state': 'failed', 'reason': 'trainer exited with code 1'}))
+        st = self.max('status', '--run', 'crashed').stdout
+        self.assertIn('[FAILED', st)
+        self.assertIn('resume --run crashed --gpus 1', st)
+        self.assertIn('step0025296', st)
+        self.assertIn('nccl_trace_rank_0', st)
 
     def test_incompatible_resume_explains_init_option(self):
         run = self.home / 'runs' / 'old'
