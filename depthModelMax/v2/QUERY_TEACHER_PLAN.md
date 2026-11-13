@@ -302,22 +302,113 @@ initialization.
   * the query-head ablation runs;
   * optionally Depth Anything V2 metric via `--baseline da2-metric`.
 
+## 5. Two independent experiments, one per GPU
+
+| | Experiment A: original | Experiment B: experimental |
+|---|---|---|
+| run | `query_teacher` | `query_teacher_v2` |
+| physical GPU | 0 | 1 |
+| start | resume `latest.pt` (step 25,296): model, AdamW state, step, schedule, best, history | step 0, weights copied from `teacher_v2/checkpoints/best_infer.pt` (new optimizer) |
+| settings | the run's own, from its checkpoint and launch record (sticky) | `--preset improved` (below) |
+| global batch | 16: batch 4 x accum 4 on 1 GPU (was 4 x 2 x 2 GPUs) | 16: batch 4 x accum 4 |
+| time budget | the saved 40 h (elapsed kept); `--hours H` sets a new total | its own 40 h, schedule measured on 1 GPU |
+
+No NCCL between them. Each run has its own supervisor (detached; survives closing SSH), process, run
+directory, checkpoints, logs, sampler state, RNG, schedule, and budget; `stop`, a crash, or a resume of
+one never touches the other.
+
+**`--preset improved`.** It sets:
+* `--scale-aug 0.15 --scale-aug-prob 0.5`: metric-consistent zoom, for NYU's 795 images.
+* `--stage3-lr-scale 0.5 --stage3-warmup 2000 --llrd 0.9`: conservative stage-3 fine-tuning.
+* `--global-batch 16`: the same number of images per optimizer step as A.
+
+`--canonical-focal` is deliberately not enabled. The focal lengths are a per-dataset table: Hypersim varies
+per scene, and the inference camera's focal length is not yet plumbed through the VO pipeline. A canonical
+model would then silently produce wrongly scaled depth.
+
+Both runs use seed 17, so their validation sets (scene holdouts) are identical, and the dashboard comparison
+is like-for-like in data. The stage and step can still differ, and the dashboard flags it.
+
+**GPU isolation.**
+* `--gpu-id N` sets the following variables for that run's processes only (never for the shell or other
+  runs):
+  * `CUDA_DEVICE_ORDER=PCI_BUS_ID`, so CUDA numbers GPUs like nvidia-smi;
+  * `CUDA_VISIBLE_DEVICES=N`, so physical GPU N becomes `cuda:0` inside the trainer;
+  * `MAX_GPU_IDS=N` and `MAX_GPU_UUIDS=<nvidia-smi UUID>`.
+* The identity is verified twice:
+  * the preflight probe (run with the same variables) compares the visible device's UUID;
+  * the trainer compares it again before any work, and refuses on a mismatch.
+* Free VRAM is measured only on the selected GPU, so the other run's memory never counts.
+* For a resume, the requirement is the larger of the backbone default and the run's measured stage-3 peak
+  plus 1.5 GiB. It is capped just below the card size, so stage 3 fits, not only stage 2.
+* Claims and duplicates:
+  * GPUs used by any live run (from `run_state.json` pids) are refused.
+  * Launches serialize on `$MAX_HOME/.gpu-assign.lock` until the new run's claim is written.
+  * Without `--gpu-id`, nothing is guessed while another run is active.
+  * The existing per-run lock still prevents a duplicate launch of the same run.
+* The assignment is recorded in:
+  * `launches/*.json`, `run_state.json`;
+  * `status.json` (`gpu`), `config.json`;
+  * `logs/resumes.jsonl`, the log ("using physical GPU 1 as cuda:0 ... verified");
+  * `latest.json`, `latest.pt`, `best_infer.*`.
+* `./scripts/max status` shows it too.
+
+**Concurrency safety.**
+
+| Concern | How it is handled |
+|---|---|
+| dataset caches | read-only memory maps; `./scripts/max data` refuses to run while any run is live |
+| output paths | each run writes only inside its own directory; temporary files are per-directory (and per-PID for checkpoints) |
+| sampler / RNG | sampler and RNG state are per process; the checkpoint writes in one run cannot affect the other |
+| `teacher_v2` | only read (`--init-from`) |
+| CPU | 1-GPU runs on a 2-GPU machine get `--workers max(2, min(6, (cores - 2) // 4))` unless given; OpenCV uses one thread per DataLoader worker; `OMP_NUM_THREADS=4` per run |
+
+Throughput is not guaranteed to add up: the runs share CPU cores, page cache, and PCIe. The dashboard shows
+combined img/s next to the run's last 2-GPU DDP img/s (and the last `bench` result), and labels the stage,
+because stage 3 is slower than stage 2.
+
+**Dashboard: `./scripts/max watch`.**
+* Standard-library curses; refreshes every 2 s (`--interval`).
+* Two side-by-side panels, A in blue and B in purple; stacked when the terminal is narrow.
+* Status colours: green healthy, yellow warnings, red failures.
+* Each panel shows:
+  * status, stage, and the physical GPU (and whether it was verified);
+  * step / planned steps, a progress bar, and the loss with a sparkline and trend;
+  * img/s, the time trained, and the remaining time (labelled as an estimate), plus the budget;
+  * the best validation score, and NYU / DIODE indoor / DIODE outdoor AbsRel and δ1 (a dash until validated);
+  * the last checkpoint, and recent warnings and errors.
+* Below the panels:
+  * a comparison that names the better run, with caveats when the stage, step, or validation sets differ;
+  * per-GPU utilisation, VRAM, temperature and power, plus CPU, load and RAM.
+* Strictly read-only: it reads JSON and log tails, takes no locks, and never loads checkpoints, writes
+  files, or signals processes. `q`, Esc, or Ctrl+C only close the view.
+* The terminal is restored on exit, errors, SIGTERM and SIGHUP.
+* `--ascii` drops box and block characters; `--once` prints one plain frame. Without a usable terminal,
+  plain frames are printed instead.
+
 ## Workstation commands (not executed)
 
 ```bash
-git pull                                   # in the repository checkout on the workstation
-./scripts/max setup --check                # verify ~/vo_max/venv-cu128 (torch 2.9.1+cu128), installs nothing
-MAX_RUN_DIST_TESTS=1 ~/vo_max/venv-cu128/bin/python -m unittest \
-    depthModelMax.v2.tests.test_schedule depthModelMax.v2.tests.test_v2 \
-    depthModelMax.v2.tests.test_distributed depthModelMax.v2.tests.test_cli   # minutes
-./scripts/max status --run query_teacher   # expect FAILED, last good latest.pt step 25296
-./scripts/max bench --gpus 1 --gpus 2 --like query_teacher --steps 40
-# then ONE of:
-./scripts/max resume --run query_teacher                          # 2 GPUs, saved 40 h budget
-./scripts/max resume --run query_teacher --gpus 1 --hours 75      # 1 GPU, accum 4; set H from the bench/resume estimate
-# optional stage-3 settings (hypothesis; sticky once given):
-./scripts/max resume --run query_teacher -- --stage3-lr-scale 0.5 --stage3-warmup 2000 --llrd 0.9
+git pull                                              # in the repository checkout on the workstation
+export MAX_VENV="$HOME/vo_max/venv-cu128"             # the default; shown for clarity
+./scripts/max setup --check                           # verify torch 2.9.1+cu128 etc.; installs nothing
+
+# GPU checks while both GPUs are idle (unit, 2-process, GPU-isolation, and query-decoder validation):
+./scripts/max validate --gpu-id 0
+
+# A: resume the original on physical GPU 0 (one GPU, global batch 16 via accumulation)
+./scripts/max resume --run query_teacher --gpus 1 --gpu-id 0
+# B: new experiment on physical GPU 1 from teacher_v2 with the improved settings
+./scripts/max train --run query_teacher_v2 --gpus 1 --gpu-id 1 --init-from teacher_v2 --preset improved
+
+./scripts/max watch                                   # live dashboard; q quits, training keeps running
+./scripts/max status --run query_teacher
+./scripts/max status --run query_teacher_v2
+./scripts/max stop --run query_teacher                # stops only A (checkpoints first)
+./scripts/max stop --run query_teacher_v2             # stops only B
 ```
 
-`./scripts/max validate` runs the same tests plus the GPU query-decoder
-validation, which takes about 30–60 minutes.
+Earlier alternatives, still supported:
+* `./scripts/max bench --gpus 1 --gpus 2` (GPUs idle) measures 1- vs 2-GPU throughput.
+* `./scripts/max resume --run query_teacher` resumes on both GPUs with DDP.
+* `--hours H` on resume sets a new total budget.

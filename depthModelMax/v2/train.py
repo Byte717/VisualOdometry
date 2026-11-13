@@ -250,6 +250,41 @@ def cuda_probe(device: torch.device) -> None:
                          'another process is using it (see nvidia-smi)')
 
 
+def gpu_identity(device) -> dict:
+    """Which physical GPU this process really uses, verified against the launcher's expectation.
+
+    ``scripts/max`` sets CUDA_DEVICE_ORDER=PCI_BUS_ID, CUDA_VISIBLE_DEVICES=<physical ids> (so physical GPU 1 is
+    cuda:0 here), MAX_GPU_IDS and MAX_GPU_UUIDS. A UUID mismatch stops the run before any work.
+    """
+    if device.type != 'cuda':
+        return {'device': str(device)}
+    idx = device.index or 0
+    prop = torch.cuda.get_device_properties(idx)
+    norm = lambda u: (lambda t: t[4:] if t.startswith('gpu-') else t)(str(u or '').strip().lower())
+    uuid = norm(getattr(prop, 'uuid', ''))
+    phys = [x.strip() for x in os.environ.get('MAX_GPU_IDS', '').split(',')]
+    want = [norm(x) for x in os.environ.get('MAX_GPU_UUIDS', '').split(',')]
+    expected = want[idx] if idx < len(want) else ''
+    info = {'logical': f'cuda:{idx}', 'physical_id': int(phys[idx]) if idx < len(phys) and phys[idx].isdigit() else None,
+            'uuid': uuid, 'name': prop.name, 'total_gib': round(prop.total_memory / 2**30, 1),
+            'cuda_visible_devices': os.environ.get('CUDA_VISIBLE_DEVICES'),
+            'cuda_device_order': os.environ.get('CUDA_DEVICE_ORDER'), 'verified': bool(expected and uuid == expected)}
+    if expected and uuid and uuid != expected:
+        raise SystemExit(f'GPU isolation check failed: {info["logical"]} is GPU {uuid}, but physical GPU '
+                         f'{info["physical_id"]} ({expected}) was requested (CUDA_VISIBLE_DEVICES='
+                         f'{info["cuda_visible_devices"]}, CUDA_DEVICE_ORDER={info["cuda_device_order"]})')
+    return info
+
+
+def _loader_worker_init(_worker_id: int) -> None:
+    """DataLoader workers: one OpenCV thread each (two runs share the CPUs; torch already uses one per worker)."""
+    try:
+        import cv2
+        cv2.setNumThreads(1)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def is_main() -> bool:
     return not dist.is_initialized() or dist.get_rank() == 0
 
@@ -979,11 +1014,13 @@ def main(argv=None) -> int:
     stopper = Stopper(run)
     status_extra: dict = {}
 
+    gpus_used = gather_objects(gpu_identity(device))   # every rank's physical GPU (collective; all ranks call it)
+
     def set_status(state: str, **extra) -> None:
-        """RUN/status.json: what the trainer is doing now (read by scripts/max status)."""
+        """RUN/status.json: what the trainer is doing now (read by scripts/max status and watch)."""
         status_extra.update(extra)
         if is_main():
-            write_json(run / 'status.json', {**status_extra, 'state': state, 'pid': os.getpid(), 'world': world,
+            write_json(run / 'status.json', {**status_extra, 'state': state, 'pid': os.getpid(), 'world': world, 'gpu': gpus_used,
                                              'updated': time.strftime('%Y-%m-%d %H:%M:%S'), 'code_version': CODE_VERSION})
 
     def heartbeat() -> None:
@@ -1000,7 +1037,13 @@ def main(argv=None) -> int:
     # ---------------- Stage 0: environment, data, weights ----------------
     log('stage 0: environment and data validation')
     env = environment_report(device, world)
+    env['gpu_assignment'] = gpus_used
     log(json.dumps(env))
+    for g in gpus_used:
+        if 'uuid' in g:
+            log(f'using physical GPU {g["physical_id"] if g["physical_id"] is not None else "?"} as {g["logical"]}: {g["name"]} '
+                f'{g["total_gib"]} GiB, uuid {g["uuid"]} ({"verified" if g["verified"] else "not verified: started without scripts/max"}); '
+                f'CUDA_VISIBLE_DEVICES={g["cuda_visible_devices"]}')
     state = None
     resume_path = None
     resume_notes: list[str] = []
@@ -1097,7 +1140,8 @@ def main(argv=None) -> int:
     def loader():
         return DataLoader(train_ds, batch_size=args.batch, sampler=sampler, num_workers=args.workers,
                           pin_memory=device.type == 'cuda', drop_last=True, persistent_workers=False,
-                          prefetch_factor=4 if args.workers else None)
+                          prefetch_factor=4 if args.workers else None,
+                          worker_init_fn=_loader_worker_init if args.workers else None)
 
     sched = state['schedule'] if state else None
     lcfg = loss_config(args)
@@ -1142,10 +1186,15 @@ def main(argv=None) -> int:
         fp = schedule_fingerprint(sched)
         agree(device, match=fp, where='schedule check (stage-2 steps, stage-3 steps, validation interval, images/step)')
         log(f'schedule: {json.dumps({k: v for k, v in sched.items() if k != "timings"})}')
+        total_gib = min((g.get('total_gib') or 0.0) for g in gpus_used) if device.type == 'cuda' else 0.0
+        for st, t in timings.items():
+            if total_gib and t['peak_gib'] > 0.9 * total_gib:
+                log(f'warning: stage {st} peak {t["peak_gib"]} GiB is within 10% of the {total_gib} GiB card; another '
+                    'process on this GPU or fragmentation could cause an out-of-memory error later')
         state = {'model': init_state['model'], 'optimizer': None, 'stage': 2, 'step': 0, 'step_in_stage': 0,
                  'epoch': 0, 'offset': 0, 'elapsed': 0.0, 'best': None, 'history': []}
         if is_main():
-            write_json(run / 'config.json', {'code_version': CODE_VERSION, 'args': saved_args(args),
+            write_json(run / 'config.json', {'code_version': CODE_VERSION, 'args': saved_args(args), 'gpu': gpus_used,
                                              'model_config': model_config(args).to_dict(), 'loss_config': lcfg.to_dict(),
                                              'schedule': sched, 'environment': env})
             write_json(run / 'data_splits.json', {'weights': weights, 'info': data_info,
@@ -1160,7 +1209,7 @@ def main(argv=None) -> int:
                                                      'saved_world': saved_world, 'batch': args.batch, 'accum': args.accum,
                                                      'step_images': step_images, 'budget_hours': budget_s / 3600,
                                                      'elapsed_hours': state.get('elapsed', 0.0) / 3600,
-                                                     'notes': resume_notes, 'code_version': CODE_VERSION})
+                                                     'notes': resume_notes, 'gpu': gpus_used, 'code_version': CODE_VERSION})
     sched['step_images'] = step_images
     total_steps = sched['stage2_steps'] + sched['stage3_steps']
 
@@ -1196,12 +1245,12 @@ def main(argv=None) -> int:
                     'args': saved_args(args), 'model_config': model_config(args).to_dict(), 'loss_config': lcfg.to_dict(),
                     'backbone_id': backbone_revision(model.backbone_id), 'rng': rngs[0], 'rng_ranks': rngs,
                     'world': world, 'sampler_epoch_size': sampler.epoch_size, 'train_items': len(train_ds),
-                    'optimizer_layout': getattr(optimizer, 'layout', None),
+                    'optimizer_layout': getattr(optimizer, 'layout', None), 'gpu': gpus_used,
                     'code_version': CODE_VERSION, 'saved': time.strftime('%Y-%m-%d %H:%M:%S')}
             atomic_save(blob, ckpt_dir / f'{tag}.pt')
             write_json(ckpt_dir / f'{tag}.json', {'file': f'{tag}.pt', 'format': FULL_FORMAT, 'stage': stage, 'step': step,
                                                   'saved': blob['saved'], 'bytes': (ckpt_dir / f'{tag}.pt').stat().st_size,
-                                                  'world': world, 'step_images': step_images,
+                                                  'world': world, 'step_images': step_images, 'gpu': gpus_used,
                                                   'elapsed_hours': round(blob['elapsed'] / 3600, 3),
                                                   'budget_hours': round(budget_s / 3600, 3), 'total_steps': total_steps,
                                                   'code_version': CODE_VERSION, 'model_config': blob['model_config']})
@@ -1217,8 +1266,8 @@ def main(argv=None) -> int:
                          'input': 'RGB in [0,1], ImageNet mean/std normalization, H and W multiples of 14 (use model.predict)',
                          'output': 'metric depth in meters' + (f' (canonical camera {args.canonical_focal:g} px: pass '
                                                                'focal= to predict)' if args.canonical_focal else ''),
-                         'code_version': CODE_VERSION}, ckpt_dir / 'best_infer.pt')
-            write_json(ckpt_dir / 'best_infer.json', {'file': 'best_infer.pt', 'format': INFER_FORMAT, 'step': step,
+                         'gpu': gpus_used, 'code_version': CODE_VERSION}, ckpt_dir / 'best_infer.pt')
+            write_json(ckpt_dir / 'best_infer.json', {'file': 'best_infer.pt', 'format': INFER_FORMAT, 'step': step, 'gpu': gpus_used,
                                                       'val': metrics, 'saved': time.strftime('%Y-%m-%d %H:%M:%S')})
         barrier()
 

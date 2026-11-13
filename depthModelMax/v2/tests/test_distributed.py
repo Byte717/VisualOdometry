@@ -29,8 +29,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
-
 ENABLED = os.environ.get('MAX_RUN_DIST_TESTS') == '1'
 REPO = Path(__file__).resolve().parents[3]
 
@@ -212,5 +210,4 @@ class TrainerEndToEndTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    np.seterr(all='ignore')
     unittest.main()

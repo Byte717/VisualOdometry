@@ -90,6 +90,10 @@ def fake_ckpt(path: Path, payload: bytes = b'weights') -> None:
         z.writestr('archive/data.pkl', payload)
 
 
+NVSMI = ('0, NVIDIA GeForce RTX 3090, GPU-aaaa0000-0000-0000-0000-000000000000, 3, 10, 24576, 35, 30.5, 350.00\n'
+         '1, NVIDIA GeForce RTX 3090, GPU-bbbb1111-1111-1111-1111-111111111111, 97, 21000, 24576, 71, 305.2, 350.00\n')
+
+
 def healthy_facts(n=2, free=23.0) -> dict:
     return {'python': sys.executable, 'torch': '2.9.1+cu128', 'torch_cuda': '12.8', 'torchvision': '0.24.1+cu128',
             'driver_cuda': '12.8', 'driver': '570.86', 'cuda_available': True, 'device_count': n, 'gpu_processes': [],
@@ -116,6 +120,33 @@ class PureLogicTests(unittest.TestCase):
         for name, (facts, needle) in cases.items():
             problems = cli.preflight_problems(facts, 2, 18, None, False)
             self.assertTrue(any(needle in p for p in problems), f'{name}: {problems}')
+
+    def test_preflight_checks_physical_identity_and_only_the_selected_gpu(self):
+        facts = healthy_facts(n=1)
+        facts['devices'][0]['uuid'] = 'bbbb1111'
+        facts['gpu_processes'] = ['GPU-aaaa0000, 4242, python, 21000 MiB']                 # the OTHER GPU's run
+        self.assertEqual(cli.preflight_problems(facts, 1, 18, None, False, ['GPU-BBBB1111'], [1]), [])
+        wrong = cli.preflight_problems(facts, 1, 18, None, False, ['cccc2222'], [1])
+        self.assertTrue(any('not the requested physical GPU 1' in p for p in wrong), wrong)
+        tight = cli.preflight_problems(facts, 1, 23.5, None, False, ['bbbb1111'], [1])
+        self.assertTrue(any('GPU 1 (' in p and '4242' not in p for p in tight), tight)
+
+    def test_nvidia_inventory_parsing(self):
+        import tempfile as tf
+        with tf.NamedTemporaryFile('w', suffix='.csv', delete=False) as f:
+            f.write(NVSMI.replace('30.5', '[N/A]'))
+        old = os.environ.get('_MAX_TEST_NVSMI')
+        os.environ['_MAX_TEST_NVSMI'] = f.name
+        try:
+            inv = cli.nvidia_inventory()
+        finally:
+            os.environ.pop('_MAX_TEST_NVSMI') if old is None else os.environ.__setitem__('_MAX_TEST_NVSMI', old)
+            os.unlink(f.name)
+        self.assertEqual([g['index'] for g in inv], [0, 1])
+        self.assertEqual(inv[1]['uuid'], 'bbbb1111-1111-1111-1111-111111111111')
+        self.assertIsNone(inv[0]['power'])
+        self.assertEqual(inv[1]['util'], 97.0)
+        self.assertEqual(cli.parse_gpu_ids('0, 1'), [0, 1])
 
     def test_preflight_detects_replaced_torch_and_cpu_mode(self):
         facts = {**healthy_facts(), 'torch': '2.14.1+cu130'}
@@ -176,9 +207,11 @@ class CliEndToEndTests(unittest.TestCase):
         fake.write_text(FAKE_TRAINER)
         self.probe = Path(self.tmp.name) / 'probe.json'
         self.probe.write_text(json.dumps(healthy_facts()))
+        self.nvsmi = Path(self.tmp.name) / 'nvsmi.csv'
+        self.nvsmi.write_text(NVSMI)          # a fixed two-GPU inventory, also on the workstation
         self.env = {**os.environ, 'MAX_HOME': str(self.home), 'PYTHONPATH': str(REPO), '_MAX_TEST_PROBE': str(self.probe),
                     '_MAX_TEST_TRAINER': json.dumps([sys.executable, str(fake), 'depthModelMax.v2.train']),
-                    'MAX_VENV': str(self.home / 'no_venv')}
+                    'MAX_VENV': str(self.home / 'no_venv'), '_MAX_TEST_NVSMI': str(self.nvsmi)}
         self.env.pop('MAX_RUNS', None)
         self.env.pop('MAX_DATA', None)
 
@@ -207,7 +240,7 @@ class CliEndToEndTests(unittest.TestCase):
     def test_help_lists_every_command(self):
         out = self.max('help').stdout
         for c in ('setup', 'data', 'train --run', 'status', 'stop', 'resume', 'export', 'logs', 'profile', 'eval',
-                  'validate', 'ablate', 'bench', '--gpus 1', '--hours H'):
+                  'validate', 'ablate', 'bench', '--gpus 1', '--hours H', 'watch', '--gpu-id 1'):
             self.assertIn(c, out)
 
     def test_gpu_checks_refuse_before_anything_starts(self):
@@ -273,7 +306,9 @@ class CliEndToEndTests(unittest.TestCase):
         self.wait_state('qt', ['FINISHED'])
         job = json.loads(sorted((self.home / 'runs' / 'qt' / 'launches').glob('*-resume.json'))[-1].read_text())
         self.assertEqual(job['gpus'], 1)
-        self.assertEqual(job['env'], {})                                                # no NCCL on one GPU
+        self.assertFalse(any(k.startswith('TORCH_NCCL') for k in job['env']))           # no NCCL on one GPU
+        self.assertEqual(job['env']['CUDA_VISIBLE_DEVICES'], '0')
+        self.assertEqual(job['gpu_ids'], [0])
         args = job['trainer_args']
         self.assertEqual(args[args.index('--budget-hours') + 1], '75.0')
         self.assertIn('--resume', args)
@@ -292,6 +327,56 @@ class CliEndToEndTests(unittest.TestCase):
         self.wait_state('qt2', ['FINISHED'])
         job = json.loads(sorted((run / 'launches').glob('*-resume.json'))[-1].read_text())
         self.assertNotIn('--budget-hours', job['trainer_args'])                         # saved budget kept
+
+    def test_two_independent_runs_on_separate_gpus(self):
+        r = self.max('train', '--run', 'orig', '--gpus', '1', '--gpu-id', '1', '--init-from', 'none')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('physical GPU 1', r.stdout)
+        self.wait_state('orig', ['RUNNING'])
+        job = json.loads(next((self.home / 'runs' / 'orig' / 'launches').glob('*-train.json')).read_text())
+        env = job['env']
+        self.assertEqual((env['CUDA_DEVICE_ORDER'], env['CUDA_VISIBLE_DEVICES'], env['MAX_GPU_IDS']), ('PCI_BUS_ID', '1', '1'))
+        self.assertEqual(env['MAX_GPU_UUIDS'], 'bbbb1111-1111-1111-1111-111111111111')
+        self.assertIn('--workers', job['trainer_args'])                                   # CPU shared with another run
+        state = json.loads((self.home / 'runs' / 'orig' / 'run_state.json').read_text())
+        self.assertEqual(state['gpu_ids'], [1])
+        self.assertNotIn('CUDA_VISIBLE_DEVICES=', ' '.join(job['cmd']))
+        same = self.max('train', '--run', 'exp', '--gpus', '1', '--gpu-id', '1', '--init-from', 'none')
+        self.assertNotEqual(same.returncode, 0)
+        self.assertIn('physical GPU 1 is used by run orig', same.stderr)
+        guess = self.max('train', '--run', 'exp', '--gpus', '1', '--init-from', 'none')
+        self.assertNotEqual(guess.returncode, 0)
+        self.assertIn('choose explicitly with --gpu-id (free: 0)', guess.stderr)
+        both = self.max('train', '--run', 'exp', '--gpus', '2', '--init-from', 'none')
+        self.assertNotEqual(both.returncode, 0)                                          # 2 GPUs would include GPU 1
+        r = self.max('train', '--run', 'exp', '--gpus', '1', '--gpu-id', '0', '--init-from', 'none', '--preset', 'improved')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.wait_state('exp', ['RUNNING'])
+        job = json.loads(next((self.home / 'runs' / 'exp' / 'launches').glob('*-train.json')).read_text())
+        self.assertEqual(job['env']['CUDA_VISIBLE_DEVICES'], '0')
+        args = job['trainer_args']
+        for opt in ('--scale-aug', '--stage3-lr-scale', '--llrd', '--global-batch'):
+            self.assertIn(opt, args)
+        self.assertNotIn('--canonical-focal', args)
+        st = self.max('status', '--run', 'exp').stdout
+        self.assertIn('gpu      physical 0', st)
+        busy = self.max('data')
+        self.assertNotEqual(busy.returncode, 0)
+        self.assertIn('runs are training from these caches', busy.stderr)
+        self.assertEqual(self.max('stop', '--run', 'orig', '--wait', '30').returncode, 0)  # one stops ...
+        self.assertIn('[RUNNING', self.max('status', '--run', 'exp').stdout)              # ... the other keeps going
+        r = self.max('resume', '--run', 'orig', '--gpus', '1', '--gpu-id', '0', env={'_MAX_TEST_RESUME_CHECK': json.dumps(
+            {'compatible': True, 'head': 'query', 'backbone': 'large', 'step': 3})})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('physical GPU 0 is used by run exp', r.stderr)
+        self.assertEqual(self.max('stop', '--run', 'exp', '--wait', '30').returncode, 0)
+
+    def test_unknown_gpu_and_mismatched_count_are_refused(self):
+        r = self.max('train', '--run', 'x', '--gpus', '1', '--gpu-id', '3', '--init-from', 'none')
+        self.assertIn('has GPUs [0, 1]', r.stderr)
+        r = self.max('train', '--run', 'x', '--gpus', '2', '--gpu-id', '1', '--init-from', 'none')
+        self.assertIn('names 1 GPU(s) but --gpus is 2', r.stderr)
+        self.assertFalse((self.home / 'runs' / 'x' / 'run_state.json').exists())
 
     def test_bench_measures_each_gpu_count_without_touching_runs(self):
         r = self.max('bench', '--gpus', '1', '--gpus', '2', '--steps', '3', '--like', 'absent_run')

@@ -51,6 +51,16 @@ RUN_NAME = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
 CHECKPOINTS = ('latest.pt', 'latest.prev.pt', 'best_infer.pt')
 ERROR_PATTERNS = re.compile(r'Traceback|Error|error:|out of memory|OOM|NCCL|Killed|non-finite|SIGKILL|exitcode', re.I)
 TRAIN_DEFAULTS = ['--hours', '40', '--final-eval']
+# Named sets of trainer options for experiments (``train --preset NAME``); options after -- still win.
+PRESETS = {
+    # query_teacher_v2: metric-consistent zoom (NYU has only 795 images), conservative stage-3 fine-tuning
+    # (half the new-layer peak lr, 2000-step warmup, layer-wise backbone lr decay 0.9), and the same
+    # 16 images per optimizer step as query_teacher whatever the GPU count. No canonical camera: inference
+    # focal lengths are not available for every target camera, and Hypersim focal lengths vary per scene.
+    'improved': ['--scale-aug', '0.15', '--scale-aug-prob', '0.5', '--stage3-lr-scale', '0.5', '--stage3-warmup', '2000',
+                 '--llrd', '0.9', '--global-batch', '16'],
+}
+STAGE3_MARGIN_GIB = 1.5     # CUDA context + allocator fragmentation on top of the measured stage-3 peak (allocated)
 MEMORY_DEFAULTS = ['--batch', '4', '--accum', '2', '--grad-ckpt']   # 16 images/step on 2 GPUs; replaced by a profile
 
 
@@ -285,13 +295,14 @@ def resolve_init(P: Paths, value: str | None) -> Path | None:
 
 def _probe_gpus(gpus: int) -> dict:
     """Raw facts about torch and the GPUs. Runs in the venv (``_probe`` subcommand)."""
-    facts: dict = {'python': sys.executable, 'cuda_visible_devices': os.environ.get('CUDA_VISIBLE_DEVICES')}
+    facts: dict = {'python': sys.executable, 'cuda_visible_devices': os.environ.get('CUDA_VISIBLE_DEVICES'),
+                   'cuda_device_order': os.environ.get('CUDA_DEVICE_ORDER')}
     try:
         out = subprocess.run(['nvidia-smi'], capture_output=True, text=True, timeout=30).stdout
         m = re.search(r'CUDA Version:\s*([0-9.]+)', out)
         d = re.search(r'Driver Version:\s*([0-9.]+)', out)
         facts['driver_cuda'], facts['driver'] = (m.group(1) if m else None), (d.group(1) if d else None)
-        apps = subprocess.run(['nvidia-smi', '--query-compute-apps=pid,process_name,used_memory', '--format=csv,noheader'],
+        apps = subprocess.run(['nvidia-smi', '--query-compute-apps=gpu_uuid,pid,process_name,used_memory', '--format=csv,noheader'],
                               capture_output=True, text=True, timeout=30).stdout.strip()
         facts['gpu_processes'] = apps.splitlines() if apps else []
     except (OSError, subprocess.SubprocessError):
@@ -318,7 +329,8 @@ def _probe_gpus(gpus: int) -> dict:
         dev = {'index': i}
         try:
             prop = torch.cuda.get_device_properties(i)
-            dev.update(name=prop.name, total_gib=prop.total_memory / 2**30, capability=f'{prop.major}.{prop.minor}')
+            dev.update(name=prop.name, total_gib=prop.total_memory / 2**30, capability=f'{prop.major}.{prop.minor}',
+                       uuid=norm_uuid(getattr(prop, 'uuid', '')))
             free, total = torch.cuda.mem_get_info(i)
             dev['free_gib'] = free / 2**30
             a = torch.eye(512, device=f'cuda:{i}') * 2           # exact in every precision
@@ -334,8 +346,14 @@ def _probe_gpus(gpus: int) -> dict:
     return facts
 
 
-def preflight_problems(facts: dict, gpus: int, need_gib: float, expected: dict | None, cpu: bool) -> list[str]:
-    """Decide from probe facts whether training may start. Pure function (unit-tested)."""
+def preflight_problems(facts: dict, gpus: int, need_gib: float, expected: dict | None, cpu: bool,
+                       want_uuids: list[str] | None = None, physical: list[int] | None = None) -> list[str]:
+    """Decide from probe facts whether training may start. Pure function (unit-tested).
+
+    With GPU isolation the probe sees only the selected GPUs (CUDA_VISIBLE_DEVICES), so free memory and
+    processes on the OTHER GPU never count against this run; ``want_uuids`` checks that the visible
+    device really is the physical GPU that was asked for.
+    """
     p = []
     if 'torch_error' in facts:
         return [f'PyTorch cannot be imported by {facts.get("python")}: {facts["torch_error"]}. Run ./scripts/max setup.']
@@ -365,23 +383,30 @@ def preflight_problems(facts: dict, gpus: int, need_gib: float, expected: dict |
     if facts.get('device_count', 0) < gpus:
         p.append(f'{gpus} GPUs expected but {facts.get("device_count", 0)} visible (CUDA_VISIBLE_DEVICES='
                  f'{facts.get("cuda_visible_devices")!r}). Use --gpus {facts.get("device_count", 0)} to train on fewer.')
-    for dev in facts.get('devices', [])[:gpus]:
-        name = f'GPU {dev["index"]} ({dev.get("name", "?")})'
+    for k, dev in enumerate(facts.get('devices', [])[:gpus]):
+        phys = physical[k] if physical and k < len(physical) else dev['index']
+        name = f'GPU {phys} ({dev.get("name", "?")})'
+        want = want_uuids[k] if want_uuids and k < len(want_uuids) else ''
+        if want and dev.get('uuid') and norm_uuid(dev['uuid']) != norm_uuid(want):
+            p.append(f'{name}: the process sees GPU {dev["uuid"]}, not the requested physical GPU {phys} ({want}); '
+                     'GPU isolation (CUDA_DEVICE_ORDER/CUDA_VISIBLE_DEVICES) did not select the right device.')
+            continue
         if not dev.get('compute_ok'):
             p.append(f'{name} failed a CUDA allocation/matmul test: {dev.get("error", "wrong result")}.')
         elif dev.get('free_gib', 0) < need_gib:
-            procs = '; '.join(facts.get('gpu_processes', [])) or 'none listed'
+            mine = [x for x in facts.get('gpu_processes', []) if not want or norm_uuid(want) in x.lower()]
+            procs = '; '.join(mine) or 'none listed'
             p.append(f'{name} has {dev["free_gib"]:.1f} of {dev.get("total_gib", 0):.1f} GiB free; this configuration '
                      f'needs about {need_gib:.0f} GiB per GPU. GPU processes: {procs}.')
     return p
 
 
-def probe(P: Paths, gpus: int) -> dict:
+def probe(P: Paths, gpus: int, env: dict | None = None) -> dict:
     if os.environ.get('_MAX_TEST_PROBE'):
         return read_json(Path(os.environ['_MAX_TEST_PROBE']), {})
     cmd = [venv_python(P), '-m', 'depthModelMax.v2.cli', '_probe', '--gpus', str(gpus)]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, env=child_env(P), timeout=300, cwd=REPO)
+        out = subprocess.run(cmd, capture_output=True, text=True, env={**child_env(P), **(env or {})}, timeout=300, cwd=REPO)
     except (OSError, subprocess.SubprocessError) as error:
         return {'python': cmd[0], 'torch_error': f'probe could not run: {error}'}
     for line in out.stdout.splitlines()[::-1]:
@@ -390,21 +415,46 @@ def probe(P: Paths, gpus: int) -> dict:
     return {'python': cmd[0], 'torch_error': f'probe failed: {(out.stderr or out.stdout)[-500:]}'}
 
 
-def require_gpus(P: Paths, gpus: int, backbone: str, cpu: bool, min_free: float | None) -> dict:
-    need = min_free if min_free is not None else MIN_FREE_GIB.get(backbone, 18.0)
+def require_gpus(P: Paths, gpus: int, backbone: str, cpu: bool, min_free: float | None,
+                 assignment: dict | None = None, stage3_peak: float | None = None) -> dict:
+    assignment = assignment or {}
+    ids = assignment.get('ids')
     say(f'environment {P.venv}{"" if P.venv_explicit else " (default)"}')
-    say(f'checking {"CPU (test mode)" if cpu else f"{gpus} GPU(s), {need:.0f} GiB free each"} ...')
-    facts = probe(P, gpus)
-    problems = preflight_problems(facts, gpus, need, read_json(P.env_record), cpu)
+    facts = probe(P, gpus, assignment.get('env'))
+    need = stage3_need(min_free, MIN_FREE_GIB.get(backbone, 18.0), stage3_peak, facts.get('devices', [])[:gpus])
+    why = f' (measured stage-3 peak {stage3_peak:.1f} GiB + {STAGE3_MARGIN_GIB} GiB)' if stage3_peak and min_free is None else ''
+    where = f'physical GPU {",".join(map(str, ids))}' if ids else f'{gpus} GPU(s)'
+    say(f'checked {"CPU (test mode)" if cpu else f"{where}, need {need:.1f} GiB free each{why}"}')
+    problems = preflight_problems(facts, gpus, need, read_json(P.env_record), cpu, assignment.get('uuids'), ids)
     if problems:
         say('refusing to start:')
         for x in problems:
             say(f'  - {x}')
         raise SystemExit(2)
-    for dev in facts.get('devices', [])[:gpus] if not cpu else []:
-        say(f'  GPU {dev["index"]}: {dev.get("name")} {dev.get("free_gib", 0):.1f}/{dev.get("total_gib", 0):.1f} GiB free, compute ok')
+    for k, dev in enumerate(facts.get('devices', [])[:gpus] if not cpu else []):
+        phys = ids[k] if ids and k < len(ids) else dev['index']
+        say(f'  physical GPU {phys} (cuda:{dev["index"]} in the trainer): {dev.get("name")} '
+            f'{dev.get("free_gib", 0):.1f}/{dev.get("total_gib", 0):.1f} GiB free, compute ok'
+            + (', identity verified' if dev.get('uuid') and assignment.get('uuids') else ''))
     say(f'  torch {facts.get("torch")} (CUDA {facts.get("torch_cuda")}), driver CUDA {facts.get("driver_cuda")}')
     return facts
+
+
+def stage3_need(min_free: float | None, base: float, stage3_peak: float | None, devices: list[dict]) -> float:
+    """Free GiB a run needs on each GPU so that stage 3 (backbone unfrozen, the larger mode) fits, not just stage 2.
+
+    An explicit --min-free-gib wins. Otherwise the larger of the backbone default and the run's measured stage-3
+    peak plus a margin, capped just below the card size (a peak measured on this card type did fit it).
+    """
+    if min_free is not None:
+        return min_free
+    need = base
+    if stage3_peak:
+        need = max(need, stage3_peak + STAGE3_MARGIN_GIB)
+        totals = [d.get('total_gib') for d in devices if d.get('total_gib')]
+        if totals:
+            need = min(need, min(totals) - 0.5)
+    return need
 
 
 def _resume_signature(path: Path) -> dict:
@@ -427,7 +477,8 @@ def _resume_signature(path: Path) -> dict:
              'step_images': sched.get('step_images'), 'world': saved_world_size(blob), 'batch': args.get('batch'),
              'accum': args.get('accum'), 'elapsed_hours': round(float(blob.get('elapsed') or 0.0) / 3600, 3),
              'budget_hours': sched.get('budget_hours'), 'canonical_focal': args.get('canonical_focal'),
-             'step_s': {str(k): v.get('step_s') for k, v in (sched.get('timings') or {}).items() if isinstance(v, dict)}}
+             'step_s': {str(k): v.get('step_s') for k, v in (sched.get('timings') or {}).items() if isinstance(v, dict)},
+             'peak_gib': {str(k): v.get('peak_gib') for k, v in (sched.get('timings') or {}).items() if isinstance(v, dict)}}
     return {**compare_signatures(saved, built), 'head': cfg.head, 'backbone': cfg.backbone, 'step': blob.get('step'),
             'code_version': blob.get('code_version'), 'has_optimizer': blob.get('optimizer') is not None, **facts}
 
@@ -466,6 +517,151 @@ def dist_env(run: Path, gpus: int) -> dict:
             'TORCH_FR_DUMP_TEMP_FILE': prefix, 'TORCH_NCCL_DEBUG_INFO_TEMP_FILE': prefix}
 
 
+def norm_uuid(u) -> str:
+    s = str(u or '').strip().lower()
+    return s[4:] if s.startswith('gpu-') else s
+
+
+NVSMI_FIELDS = 'index,name,uuid,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit'
+
+
+def nvidia_inventory() -> list[dict]:
+    """Physical GPUs as nvidia-smi numbers them (PCI bus order; ignores CUDA_VISIBLE_DEVICES). [] without a driver."""
+    if os.environ.get('_MAX_TEST_NVSMI'):
+        text = Path(os.environ['_MAX_TEST_NVSMI']).read_text()
+    else:
+        if not shutil.which('nvidia-smi'):
+            return []
+        try:
+            text = subprocess.run(['nvidia-smi', f'--query-gpu={NVSMI_FIELDS}', '--format=csv,noheader,nounits'],
+                                  capture_output=True, text=True, timeout=15).stdout
+        except (OSError, subprocess.SubprocessError):
+            return []
+
+    def num(x: str):
+        try:
+            return float(x)
+        except ValueError:
+            return None   # "[N/A]", "[Not Supported]"
+    out = []
+    for line in text.strip().splitlines():
+        f = [x.strip() for x in line.split(',')]
+        if len(f) < 9 or not f[0].isdigit():
+            continue
+        out.append({'index': int(f[0]), 'name': f[1], 'uuid': norm_uuid(f[2]), 'util': num(f[3]), 'mem_used_mib': num(f[4]),
+                    'mem_total_mib': num(f[5]), 'temp': num(f[6]), 'power': num(f[7]), 'power_limit': num(f[8])})
+    return out
+
+
+def parse_gpu_ids(value) -> list[int] | None:
+    if value in (None, ''):
+        return None
+    try:
+        ids = [int(x) for x in str(value).split(',') if x.strip()]
+    except ValueError:
+        fail(f'--gpu-id {value!r}: use physical GPU numbers as nvidia-smi shows them, e.g. --gpu-id 1 or --gpu-id 0,1')
+    if not ids or len(set(ids)) != len(ids) or min(ids) < 0:
+        fail(f'--gpu-id {value!r}: give distinct non-negative GPU numbers')
+    return ids
+
+
+def run_dirs(P: Paths) -> list[Path]:
+    if not P.runs.is_dir():
+        return []
+    dirs = [d for d in P.runs.iterdir() if d.is_dir()]
+    bench = P.runs / 'bench'
+    return dirs + ([d for d in bench.iterdir() if d.is_dir()] if bench.is_dir() else [])
+
+
+def run_alive(run: Path, rs: dict | None = None) -> bool:
+    """Is a supervisor or trainer of this run alive? Read-only: run_state.json pids and ps, no locks."""
+    rs = rs if rs is not None else (read_json(run / 'run_state.json', {}) or {})
+    if rs.get('state') == 'launching':
+        try:
+            if time.time() - time.mktime(time.strptime(rs.get('created', ''), '%Y-%m-%d %H:%M:%S')) < 30:
+                return True
+        except ValueError:
+            pass
+    if rs.get('state') == 'running' and (pid_alive(rs.get('supervisor_pid')) or pid_alive(rs.get('trainer_pid'))):
+        return True
+    return bool(trainer_pids(run))
+
+
+def active_gpu_claims(P: Paths, exclude: Path | None = None) -> dict[int, str]:
+    """Physical GPU -> run name, for every live run. Runs started by older tools (no gpu_ids) claim all GPUs."""
+    claims: dict[int, str] = {}
+    n_all = len(nvidia_inventory()) or EXPECTED_GPUS
+    for d in run_dirs(P):
+        if exclude is not None and d.resolve() == exclude.resolve():
+            continue
+        rs = read_json(d / 'run_state.json', {}) or {}
+        if not run_alive(d, rs):
+            continue
+        ids = rs.get('gpu_ids')
+        if ids is None:
+            ids = list(range(n_all))
+        for i in ids:
+            claims.setdefault(int(i), d.name)
+    return claims
+
+
+class GpuAssignmentLock:
+    """Exclusive lock on $MAX_HOME/.gpu-assign.lock while one launch chooses and claims GPUs."""
+
+    def __init__(self, P: Paths) -> None:
+        P.home.mkdir(parents=True, exist_ok=True)
+        self.f = open(P.home / '.gpu-assign.lock', 'a+')
+        fcntl.flock(self.f.fileno(), fcntl.LOCK_EX)
+
+    def release(self) -> None:
+        if self.f is not None:
+            self.f.close()
+            self.f = None
+
+
+def assign_gpus(P: Paths, run: Path, gpus: int, gpu_id, cpu: bool) -> dict:
+    """Choose physical GPUs and the environment that isolates them for the trainer (never this process).
+
+    CUDA_DEVICE_ORDER=PCI_BUS_ID makes CUDA number GPUs like nvidia-smi; CUDA_VISIBLE_DEVICES=<ids> then shows
+    only those, so physical GPU 1 is cuda:0 inside the trainer. The expected UUIDs travel along and the probe
+    and the trainer verify them. Refuses a GPU another live run uses, and refuses to guess when one is busy.
+    """
+    if cpu:
+        return {'ids': None, 'env': {}, 'uuids': [], 'names': []}
+    inv = nvidia_inventory()
+    known = {g['index']: g for g in inv}
+    claims = active_gpu_claims(P, exclude=run)
+    ids = parse_gpu_ids(gpu_id)
+    if ids is not None and len(ids) != gpus:
+        fail(f'--gpu-id {gpu_id} names {len(ids)} GPU(s) but --gpus is {gpus}')
+    if ids is not None and known and any(i not in known for i in ids):
+        fail(f'--gpu-id {gpu_id}: this machine has GPUs {sorted(known)} (nvidia-smi numbering)')
+    if ids is None:
+        if claims:
+            free = [i for i in (sorted(known) or range(EXPECTED_GPUS)) if i not in claims]
+            fail(f'physical GPU(s) {sorted(claims)} are in use by {", ".join(sorted(set(claims.values())))}; '
+                 f'choose explicitly with --gpu-id' + (f' (free: {",".join(map(str, free))})' if free else '')
+                 + ' so two runs never share a GPU')
+        ids = list(range(gpus))
+        if known and gpus < len(known):
+            say(f'  note: no --gpu-id given; using physical GPU {",".join(map(str, ids))}')
+    clash = {i: claims[i] for i in ids if i in claims}
+    if clash:
+        fail('physical GPU ' + ', '.join(f'{i} is used by run {r}' for i, r in clash.items())
+             + '; pick another --gpu-id or stop that run first')
+    uuids = [known[i]['uuid'] if i in known else '' for i in ids]
+    names = [known[i]['name'] if i in known else '?' for i in ids]
+    env = {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'CUDA_VISIBLE_DEVICES': ','.join(map(str, ids)),
+           'MAX_GPU_IDS': ','.join(map(str, ids)), 'MAX_GPU_UUIDS': ','.join(uuids)}
+    return {'ids': ids, 'env': env, 'uuids': uuids, 'names': names}
+
+
+def parallel_workers(jobs: int = 2) -> int:
+    """DataLoader workers per run when runs share the machine (each also has a main process and 4 OMP threads)."""
+    cpus = os.cpu_count() or 8
+    return max(2, min(6, (cpus - 2) // (2 * jobs)))
+
+
 def trainer_command(P: Paths, gpus: int, args: list[str]) -> list[str]:
     if os.environ.get('_MAX_TEST_TRAINER'):
         return json.loads(os.environ['_MAX_TEST_TRAINER']) + args
@@ -494,7 +690,12 @@ def supervise(job_files: list[str]) -> int:
     for jf in job_files:
         job = read_json(Path(jf))
         run = Path(job['run_dir'])
-        lock = try_lock(run)
+        lock = None
+        for _ in range(50):   # status/launch checks hold the lock for microseconds; never give up on them
+            lock = try_lock(run)
+            if lock is not None:
+                break
+            time.sleep(0.2)
         if lock is None:
             write_json(run / 'run_state.json', {'state': 'failed', 'reason': 'another process holds the run lock', 'ended': now()})
             return 1
@@ -505,7 +706,8 @@ def supervise(job_files: list[str]) -> int:
             current.unlink()
         current.symlink_to(log_path.name)
         state = {'state': 'running', 'mode': job.get('mode'), 'supervisor_pid': os.getpid(), 'started': now(),
-                 'command': job['cmd'], 'log': str(log_path)}
+                 'command': job['cmd'], 'log': str(log_path), 'gpus': job.get('gpus'), 'gpu_ids': job.get('gpu_ids'),
+                 'gpu_uuids': job.get('gpu_uuids'), 'gpu_names': job.get('gpu_names')}
         write_json(run / 'run_state.json', state)
         with open(log_path, 'ab') as log:
             log.write(f'[{now()}] supervisor {os.getpid()}: {shlex.join(job["cmd"])}\n'.encode())
@@ -551,7 +753,9 @@ def supervise(job_files: list[str]) -> int:
     return code
 
 
-def launch(P: Paths, jobs: list[dict], foreground: bool) -> int:
+def launch(P: Paths, jobs: list[dict], foreground: bool, release=None) -> int:
+    """Write launch records and start the detached supervisor. ``release`` (the GPU-assignment lock) is called
+    once run_state.json names this run's GPUs, so a concurrent launch sees the claim."""
     files = []
     for job in jobs:
         run = Path(job['run_dir'])
@@ -562,7 +766,10 @@ def launch(P: Paths, jobs: list[dict], foreground: bool) -> int:
         write_json(f, job)
         files.append(str(f))
     first = Path(jobs[0]['run_dir'])
-    write_json(first / 'run_state.json', {'state': 'launching', 'created': now()})
+    write_json(first / 'run_state.json', {'state': 'launching', 'created': now(), 'gpus': jobs[0].get('gpus'),
+                                          'gpu_ids': jobs[0].get('gpu_ids')})
+    if release is not None:
+        release()
     if foreground:
         return supervise(files)
     log = open(private_dir(first / 'logs') / 'supervisor.log', 'ab')
@@ -611,7 +818,11 @@ def cmd_train(a) -> int:
     if busy(run):
         fail(f'run {a.run} is already running (./scripts/max status --run {a.run})')
     gpus = 1 if a.cpu else a.gpus
-    require_gpus(P, gpus, a.backbone, a.cpu, a.min_free_gib)        # before any model or data work
+    if a.preset and a.preset not in PRESETS:
+        fail(f'--preset {a.preset}: known presets are {", ".join(sorted(PRESETS))}')
+    lock = GpuAssignmentLock(P)
+    gpu = assign_gpus(P, run, gpus, a.gpu_id, a.cpu)
+    require_gpus(P, gpus, a.backbone, a.cpu, a.min_free_gib, gpu)        # before any model or data work
     init = resolve_init(P, a.init_from)
     if init is not None and is_relative_to(init.resolve(), run.resolve()):
         fail('--init-from points inside the new run directory')
@@ -630,11 +841,33 @@ def cmd_train(a) -> int:
         say(f'initializing from {init} (read only; optimizer starts fresh). Use --init-from none to start from DINOv2 only.')
     if a.cpu:
         targs += ['--allow-cpu', '--workers', '0']
+    if a.preset:
+        targs += PRESETS[a.preset]
+        say(f'preset {a.preset}: {" ".join(PRESETS[a.preset])}')
     targs += a.extra
+    targs = _shared_machine_workers(targs, gpus, gpu, a.cpu)
     job = {'mode': 'train', 'run_dir': str(run), 'cmd': trainer_command(P, gpus, targs), 'trainer_args': targs,
-           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'env': dist_env(run, gpus)}
-    say(f'run {a.run}: {run} ({gpus} GPU{"s" if gpus > 1 else ""})')
-    return launch(P, [job], a.foreground)
+           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'env': {**dist_env(run, gpus), **gpu['env']},
+           'gpu_ids': gpu['ids'], 'gpu_uuids': gpu['uuids'], 'gpu_names': gpu['names'], 'preset': a.preset}
+    say(f'run {a.run}: {run} ({_gpu_text(gpu, gpus)})')
+    return launch(P, [job], a.foreground, release=lock.release)
+
+
+def _gpu_text(gpu: dict, gpus: int) -> str:
+    if not gpu.get('ids'):
+        return 'CPU (test mode)'
+    return 'physical GPU ' + ', '.join(f'{i} ({n})' for i, n in zip(gpu['ids'], gpu['names']))
+
+
+def _shared_machine_workers(targs: list[str], gpus: int, gpu: dict, cpu: bool) -> list[str]:
+    """A 1-GPU run on a multi-GPU machine shares the CPUs with another run: size its DataLoader workers."""
+    if cpu or gpus != 1 or any(x == '--workers' or x.startswith('--workers=') for x in targs):
+        return targs
+    if len(nvidia_inventory()) < 2:
+        return targs
+    n = parallel_workers(2)
+    say(f'  {n} DataLoader workers (CPU shared with a run on the other GPU; override with -- --workers N)')
+    return targs + ['--workers', str(n)]
 
 
 def cmd_resume(a) -> int:
@@ -669,7 +902,11 @@ def cmd_resume(a) -> int:
         say('  note: written by older V2 code; model/optimizer/schedule are restored, but losses and sampling follow the current code')
     gpus = 1 if a.cpu else a.gpus
     resume_plan(check, gpus, a.hours)
-    require_gpus(P, gpus, check.get('backbone', 'large'), a.cpu, a.min_free_gib)
+    lock = GpuAssignmentLock(P)
+    gpu = assign_gpus(P, run, gpus, a.gpu_id, a.cpu)
+    peaks = check.get('peak_gib') or {}
+    stage3_peak = max([v for v in (peaks.get('3'), peaks.get('2')) if isinstance(v, (int, float))] or [0]) or None
+    require_gpus(P, gpus, check.get('backbone', 'large'), a.cpu, a.min_free_gib, gpu, stage3_peak)
     launches = sorted((run / 'launches').glob('*-train.json')) if (run / 'launches').is_dir() else []
     first = read_json(launches[0]) if launches else None
     if first:
@@ -684,9 +921,13 @@ def cmd_resume(a) -> int:
     if a.hours is not None:
         targs += ['--budget-hours', str(a.hours)]
     targs += a.extra
+    targs = _shared_machine_workers(targs, gpus, gpu, a.cpu)
     job = {'mode': 'resume', 'run_dir': str(run), 'cmd': trainer_command(P, gpus, targs), 'trainer_args': targs,
-           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'resumed_from': str(ckpt), 'env': dist_env(run, gpus)}
-    return launch(P, [job], a.foreground)
+           'gpus': gpus, 'cpu': a.cpu, 'created': now(), 'resumed_from': str(ckpt),
+           'env': {**dist_env(run, gpus), **gpu['env']}, 'gpu_ids': gpu['ids'], 'gpu_uuids': gpu['uuids'],
+           'gpu_names': gpu['names']}
+    say(f'run {a.run}: {_gpu_text(gpu, gpus)}')
+    return launch(P, [job], a.foreground, release=lock.release)
 
 
 def resume_plan(check: dict, gpus: int, hours: float | None) -> None:
@@ -846,6 +1087,7 @@ def describe(P: Paths, run: Path) -> dict:
     rp = run / 'checkpoints' / 'resume_points'
     info['resume_points'] = sorted(d.name for d in rp.iterdir() if d.is_dir() and '.tmp' not in d.name) if rp.is_dir() else []
     info['nccl_traces'] = sorted(str(f) for f in (run / 'logs').glob('nccl_trace_rank_*')) if (run / 'logs').is_dir() else []
+    info['gpu_ids'], info['gpu_names'], info['gpu_identity'] = rs.get('gpu_ids'), rs.get('gpu_names'), ts.get('gpu')
     good = [c for c in cks if c['ok'] and c['name'] != 'best_infer.pt']
     info['last_checkpoint'] = (f'{good[0]["name"]} step {good[0]["step"]} saved {good[0]["saved"]}' if good else None)
     log = Path(rs['log']) if rs.get('log') else (run / 'logs' / 'current.log')
@@ -887,6 +1129,13 @@ def print_status(info: dict, gpus: bool = True) -> None:
     say(f'run      {info["name"]}  [{st}{sub}]  {info["path"]}')
     if info.get('ablation') or info.get('head'):
         say(f'model    ablation {info.get("ablation")}, head {info.get("head")}')
+    if info.get('gpu_ids') or info.get('gpu_identity'):
+        ident = info.get('gpu_identity') or []
+        verified = ident and all(g.get('verified') for g in ident if isinstance(g, dict))
+        names = info.get('gpu_names') or [g.get('name') for g in ident if isinstance(g, dict)]
+        ids = info.get('gpu_ids') or [g.get('physical_id') for g in ident if isinstance(g, dict)]
+        say(f'gpu      physical {",".join(str(i) for i in ids)} ({", ".join(str(n) for n in names)})'
+            + ('; identity verified by the trainer' if verified else ''))
     if info.get('reason') and st != 'RUNNING':
         say(f'reason   {info["reason"]}')
     if info.get('note'):
@@ -987,6 +1236,11 @@ def cmd_export(a) -> int:
 
 def cmd_data(a) -> int:
     P = Paths()
+    if not a.check:
+        live = [d.name for d in run_dirs(P) if run_alive(d)]
+        if live:
+            fail(f'runs are training from these caches ({", ".join(live)}); data preparation only runs when they are '
+                 'stopped (./scripts/max data --check is safe)')
     private_dir(P.data)
     with open(P.data / '.prepare.lock', 'a+') as f:
         try:
@@ -1234,6 +1488,17 @@ def cmd_bench(a) -> int:
     return rc
 
 
+def cmd_watch(a) -> int:
+    """Read-only dashboard: never launches, stops, or writes anything."""
+    from .dashboard import main as dashboard_main
+    P = Paths()
+    names = [n.strip() for n in a.runs.split(',') if n.strip()]
+    for n in names:
+        if not RUN_NAME.match(n):
+            fail(f'invalid run name {n!r}')
+    return dashboard_main(P, names, interval=max(0.5, a.interval), once=a.once, ascii_only=a.ascii)
+
+
 def cmd_eval(a) -> int:
     P = Paths()
     run = run_path(P, a.run)
@@ -1242,23 +1507,28 @@ def cmd_eval(a) -> int:
     if not ok:
         fail(f'{ckpt}: {why}')
     out = private_dir(P.evals / f'{a.run}-{time.strftime("%Y%m%d-%H%M%S")}')
+    gpu = assign_gpus(P, P.runs / '.eval', 1, a.gpu_id, False)
+    say(f'evaluating on {_gpu_text(gpu, 1)}')
     return subprocess.run([venv_python(P), '-m', 'depthModelMax.v2.evaluate', '--checkpoint', str(ckpt), '--data-root',
-                           str(P.data), '--out', str(out), *a.extra], env=child_env(P), cwd=str(REPO)).returncode
+                           str(P.data), '--out', str(out), *a.extra], env={**child_env(P), **gpu['env']},
+                          cwd=str(REPO)).returncode
 
 
 def cmd_validate(a) -> int:
     P = Paths()
+    gpu = assign_gpus(P, P.runs / '.validate', 1, a.gpu_id, False)
+    say(f'GPU checks on {_gpu_text(gpu, 1)}')
     out = private_dir(P.runs / 'validate_query' / time.strftime('%Y%m%d-%H%M%S'))
-    env = child_env(P)
+    env = {**child_env(P), **gpu['env']}
     rc1 = subprocess.run([venv_python(P), '-m', 'unittest', 'depthModelMax.v2.tests.test_schedule',
                           'depthModelMax.v2.tests.test_v2', 'depthModelMax.v2.tests.test_cli',
-                          'depthModelMax.v2.tests.test_distributed'],
+                          'depthModelMax.v2.tests.test_dashboard', 'depthModelMax.v2.tests.test_distributed',
+                          'depthModelMax.v2.tests.test_gpu_isolation'],
                          env={**env, 'MAX_RUN_DIST_TESTS': '1'}, cwd=str(REPO)).returncode
     init = resolve_init(P, 'auto')
     cmd = [venv_python(P), '-m', 'depthModelMax.v2.validate_query', '--out', str(out), '--data-root', str(P.data),
            *(['--init-from', str(init)] if init else []), *a.extra]
-    rc2 = subprocess.run(cmd, env={**env, 'CUDA_VISIBLE_DEVICES': env.get('CUDA_VISIBLE_DEVICES', '0').split(',')[0]},
-                         cwd=str(REPO)).returncode
+    rc2 = subprocess.run(cmd, env=env, cwd=str(REPO)).returncode
     say(f'unit tests exit {rc1}, validation exit {rc2}; report {out / "report.md"}')
     return int(rc1 != 0 or rc2 != 0)
 
@@ -1311,6 +1581,14 @@ Managing a run
   ./scripts/max resume --run NAME          exact resume: model, optimizer, schedule, data position, RNG
   ./scripts/max resume --run NAME --gpus 1   the same on one GPU (global batch kept via gradient accumulation)
   ./scripts/max resume --run NAME --hours H  ... with a new TOTAL time budget (default: the saved one)
+
+Two independent experiments, one per GPU (no NCCL between them; each stops/resumes on its own)
+  ./scripts/max resume --run query_teacher --gpus 1 --gpu-id 0
+  ./scripts/max train  --run query_teacher_v2 --gpus 1 --gpu-id 1 --init-from teacher_v2 --preset improved
+  ./scripts/max watch                      live dashboard (read-only; q quits, training keeps running)
+  --gpu-id N uses physical GPU N as nvidia-smi numbers it (CUDA_DEVICE_ORDER=PCI_BUS_ID + CUDA_VISIBLE_DEVICES,
+  set only for that run); a GPU used by another live run is refused, and without --gpu-id nothing is guessed
+  while another run is active.
   ./scripts/max export --run NAME          fp16 portable weights -> $MAX_HOME/exports/NAME/
 
 Training options (all optional)
@@ -1366,8 +1644,11 @@ def build_parser() -> argparse.ArgumentParser:
         t.add_argument('--gpus', type=int, default=EXPECTED_GPUS)
         t.add_argument('--cpu', action='store_true', help='CPU test run (no GPU checks); never for real training')
         t.add_argument('--min-free-gib', type=float)
+        t.add_argument('--gpu-id', help='physical GPU(s) as nvidia-smi numbers them, e.g. 1 or 0,1 (default: the first '
+                       '--gpus GPUs, refused if another run uses one)')
         t.add_argument('--foreground', action='store_true')
         if name == 'train':
+            t.add_argument('--preset', help=f'named trainer options: {", ".join(sorted(PRESETS))}')
             t.add_argument('--ablation', default='query')
             t.add_argument('--backbone', default='large', choices=sorted(MIN_FREE_GIB))
             t.add_argument('--hours', type=float)
@@ -1400,7 +1681,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument('--min-free-gib', type=float)
     s = sub.add_parser('eval', help='(optional) evaluate a run on official splits')
     s.add_argument('--run', required=True)
-    sub.add_parser('validate', help='(optional) unit tests + GPU validation suite')
+    s.add_argument('--gpu-id', help='physical GPU (default 0; refused if a run uses it)')
+    s = sub.add_parser('validate', help='(optional) unit tests + GPU validation suite')
+    s.add_argument('--gpu-id', help='physical GPU (default 0; refused if a run uses it)')
+    s = sub.add_parser('watch', help='live read-only dashboard of runs, GPUs, and validation')
+    s.add_argument('--runs', default='query_teacher,query_teacher_v2', help='comma list (first: blue, second: purple)')
+    s.add_argument('--interval', type=float, default=2.0, help='seconds between file reads')
+    s.add_argument('--once', action='store_true', help='print one plain-text frame and exit')
+    s.add_argument('--ascii', action='store_true', help='ASCII only (no box-drawing or block characters)')
     s = sub.add_parser('ablate', help='(optional) fair comparison queue')
     s.add_argument('ablations', nargs='*')
     s.add_argument('--prefix', default='ablate')
@@ -1419,7 +1707,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 COMMANDS = {'train': cmd_train, 'resume': cmd_resume, 'stop': cmd_stop, 'status': cmd_status, 'logs': cmd_logs,
             'export': cmd_export, 'data': cmd_data, 'setup': cmd_setup, 'profile': cmd_profile, 'eval': cmd_eval,
-            'validate': cmd_validate, 'ablate': cmd_ablate, 'bench': cmd_bench}
+            'validate': cmd_validate, 'ablate': cmd_ablate, 'bench': cmd_bench, 'watch': cmd_watch}
 PASSTHROUGH = ('train', 'resume', 'data', 'profile', 'eval', 'validate', 'bench')
 
 

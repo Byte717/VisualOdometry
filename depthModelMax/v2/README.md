@@ -19,7 +19,20 @@ is optimized for depth accuracy.
 run on one GPU (same global batch via gradient accumulation), `resume --hours H`
 sets a new total time budget, and `bench` measures 1- vs 2-GPU throughput.
 The query_teacher crash, its fix, the 1-GPU option, and the accuracy and
-evaluation plans are in [QUERY_TEACHER_PLAN.md](QUERY_TEACHER_PLAN.md). `train` refuses CPU unless you pass
+evaluation plans are in [QUERY_TEACHER_PLAN.md](QUERY_TEACHER_PLAN.md).
+
+Two independent experiments, one per GPU, with a live dashboard:
+
+```bash
+./scripts/max resume --run query_teacher --gpus 1 --gpu-id 0
+./scripts/max train  --run query_teacher_v2 --gpus 1 --gpu-id 1 --init-from teacher_v2 --preset improved
+./scripts/max watch                       # read-only; q quits, training keeps running
+```
+
+`--gpu-id N` is physical GPU N as nvidia-smi numbers it. It is isolated per run
+with `CUDA_DEVICE_ORDER=PCI_BUS_ID` + `CUDA_VISIBLE_DEVICES`, and the trainer
+verifies it by UUID. A GPU that another live run uses is refused (section 5 of
+the plan). `train` refuses CPU unless you pass
 `--cpu` (tests only). It initializes from `teacher_v2/best_infer.pt` when that
 file exists (`--init-from none` turns this off). `teacher_v2` itself is never
 resumed or written.
@@ -411,8 +424,10 @@ RMSE 1.027 m, δ1 0.453**. See `reports/v2-baseline-small-refined/`.
 ```bash
 python3 -m unittest depthModelMax.v2.tests.test_cli -v       # the workstation tool; standard library only
 python3 -m unittest depthModelMax.v2.tests.test_schedule -v  # schedule/resume arithmetic; standard library only
+python3 -m unittest depthModelMax.v2.tests.test_dashboard -v # the watch dashboard (read-only); standard library only
 python -m unittest depthModelMax.v2.tests.test_v2 -v         # model/data/losses on CPU, no downloads (needs the venv)
 MAX_RUN_DIST_TESTS=1 python -m unittest depthModelMax.v2.tests.test_distributed -v   # workstation: 2-process runs
+MAX_RUN_DIST_TESTS=1 python -m unittest depthModelMax.v2.tests.test_gpu_isolation -v # workstation: 2 idle GPUs
 ./scripts/max validate                                       # all of the above + the GPU validation suite
 ```
 
