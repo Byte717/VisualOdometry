@@ -11,6 +11,21 @@ Primary model (``head='query'``)::
     {S(q_i)} ──> differentiable ratio-curve fit (stable softmin, log-depth) ──> recovered depth
         ──> RGB-guided residual refiner (sees fit residual + posterior width) ──> metric depth
 
+Experimental variants (``ModelConfig`` flags; defaults reproduce the historical V2 exactly):
+
+* ``camera_rays`` (RayQuery): camera intrinsics K enter the query decoder. Per pixel, the unit ray
+  direction and Fourier features of the ray slopes ((u - cx)/fx, (v - cy)/fy) are added to the
+  shared query features at every query-conditioned resolution (so the rank-R basis P(x) and every
+  FiLM block see geometry); per image, log focal length and principal point FiLM-modulate each
+  query's distance embedding e(q) (the apparent size of a surface at distance q is f L / q pixels).
+  ``forward``/``predict`` then require ``camera``; nothing is assumed when it is missing.
+* ``spatial_query`` (SpatialQuery): the distance query also conditions coarse (stride 14) and
+  mid (stride 7) DPT features with their own FiLM + query blocks, fused top-down into the stride-4
+  per-query features; and the fitted log-depth is upsampled to full resolution by a learned convex
+  (edge-preserving, RAFT-style) upsampler whose weights come from stride-2 image features, instead
+  of bilinearly.
+* both (GeoSpatialQuery).
+
 Nothing query-dependent touches the transformer, so any number of distances can
 be answered from one backbone pass. ``S`` is never computed from a predicted
 depth: the query distance enters the learned computation through the distance
@@ -112,6 +127,11 @@ class ModelConfig:
     # transformed to a canonical camera with focal F px at the input scale (z_c = z * F / f), and predict()
     # needs the image's focal length to return metric depth. No parameter shapes depend on it.
     canonical_focal: float | None = None
+    # ---- experimental decoders (see the module docstring); False reproduces the historical V2 ----
+    camera_rays: bool = False       # RayQuery: camera-ray features + camera FiLM of the distance embedding
+    ray_freqs: int = 6              # Fourier frequencies of the ray slopes (pi/2 .. 16 pi per unit slope)
+    ray_ref_focal: float = 400.0    # log-focal normalisation (px at the input scale; ~ the 384 px training scale)
+    spatial_query: bool = False     # SpatialQuery: multiscale query conditioning + convex depth upsampling
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -254,6 +274,87 @@ class DistanceEncoder(nn.Module):
         return self.mlp(torch.cat((t, angle.sin(), angle.cos()), -1))
 
 
+class RayEncoder(nn.Module):
+    """Camera geometry as features (RayQuery).
+
+    Per pixel: the unit ray direction d = r / |r| with r = ((u - cx)/fx, (v - cy)/fy, 1) and sin/cos
+    Fourier features of the two slopes. Per image: log fx, log fy (relative to ``ref_focal``) and the
+    principal point offset from the image centre. Physical motivation: a surface of size L at depth z
+    spans f L / z pixels, so metric depth from appearance needs f; the ray direction fixes planar
+    structure (a floor h below the camera is at z = h fy / (v - cy)). Without K a model can only learn
+    a dataset-average camera, and datasets here differ by up to 1.7x in focal length.
+    """
+
+    def __init__(self, out_ch: int, freqs: int, dim: int, ref_focal: float) -> None:
+        super().__init__()
+        self.register_buffer('omega', (math.pi / 2) * 2.0 ** torch.arange(freqs, dtype=torch.float32), persistent=False)
+        self.ref = math.log(ref_focal)
+        self.spatial = nn.Sequential(nn.Conv2d(3 + 4 * freqs, out_ch, 1), nn.GELU(), nn.Conv2d(out_ch, out_ch, 1))
+        self.glob = nn.Sequential(nn.Linear(4, dim), nn.GELU(), nn.Linear(dim, dim))
+        with torch.no_grad():   # a small but real camera effect from the first step; grows as it helps
+            self.spatial[-1].weight.mul_(0.1)
+            self.spatial[-1].bias.zero_()
+
+    @staticmethod
+    def slopes(camera: torch.Tensor, hw: tuple[int, int], input_hw: tuple[int, int]) -> torch.Tensor:
+        """(B,4) K in input pixels -> (B,2,h,w) ray slopes at the centres of an (h,w) grid covering the input."""
+        h, w = hw
+        H, W = input_hw
+        dev = camera.device
+        u = (torch.arange(w, device=dev, dtype=torch.float32) + 0.5) * (W / w) - 0.5
+        v = (torch.arange(h, device=dev, dtype=torch.float32) + 0.5) * (H / h) - 0.5
+        fx, fy, cx, cy = camera.float().unbind(1)
+        x = (u[None, None, :] - cx[:, None, None]) / fx[:, None, None]
+        y = (v[None, :, None] - cy[:, None, None]) / fy[:, None, None]
+        B = camera.shape[0]
+        return torch.stack((x.expand(B, h, w), y.expand(B, h, w)), 1)
+
+    def spatial_features(self, camera: torch.Tensor, hw: tuple[int, int], input_hw: tuple[int, int]) -> torch.Tensor:
+        r = self.slopes(camera, hw, input_hw)                                     # (B,2,h,w)
+        d = torch.cat((r, torch.ones_like(r[:, :1])), 1)
+        d = d / d.norm(dim=1, keepdim=True)
+        ang = (r[:, :, None] * self.omega[None, None, :, None, None]).flatten(1, 2)  # (B,2F,h,w)
+        return self.spatial(torch.cat((d, ang.sin(), ang.cos()), 1))
+
+    def global_features(self, camera: torch.Tensor, input_hw: tuple[int, int]) -> torch.Tensor:
+        H, W = input_hw
+        fx, fy, cx, cy = camera.float().unbind(1)
+        g = torch.stack((fx.log() - self.ref, fy.log() - self.ref, (cx + 0.5) / W - 0.5, (cy + 0.5) / H - 0.5), 1)
+        return self.glob(g)
+
+
+class ConvexUpsampler(nn.Module):
+    """Edge-preserving x4 upsampling of a stride-4 map (SpatialQuery).
+
+    Each output pixel is a convex combination of the 3x3 coarse neighbours (RAFT-style), with weights
+    predicted from stride-2 image features (which include the RGB skip). A depth edge between two
+    coarse cells is therefore reproduced by choosing one side instead of being blurred across both.
+    Zero-initialized weights start as a 3x3 box filter.
+    """
+
+    def __init__(self, in_ch: int, hidden: int = 64) -> None:
+        super().__init__()
+        self.net = nn.Sequential(conv_block(in_ch, hidden), nn.Conv2d(hidden, 9 * 4, 1))
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+
+    def forward(self, coarse: torch.Tensor, feats_half: torch.Tensor, out_hw: tuple[int, int]) -> torch.Tensor:
+        B, _, h, w = coarse.shape
+        m = self.net(feats_half).float()                                        # (B,36,H/2,W/2)
+        ph, pw = 2 * h - m.shape[-2], 2 * w - m.shape[-1]
+        if ph or pw:
+            m = F.pad(m, (0, max(0, pw), 0, max(0, ph)), mode='replicate')[..., :2 * h, :2 * w]
+        # Half-res pixel (2i+a, 2j+b) predicts, for each of its own 2x2 full-res sub-pixels (c, d), 9 weights.
+        # pixel_unshuffle puts (a, b) last: channel = (k * 4 + (2c + d)) * 4 + (2a + b), k = neighbour.
+        m = F.pixel_unshuffle(m, 2).view(B, 9, 16, h, w)
+        m = torch.softmax(m, 1)                                                 # convex weights over the 9 neighbours
+        nb = F.unfold(F.pad(coarse.float(), (1, 1, 1, 1), mode='replicate'), 3).view(B, 9, 1, h, w)
+        up = (m * nb).sum(1).view(B, 2, 2, 2, 2, h, w)                          # (B, c, d, a, b, h, w)
+        # full-res row = 4i + 2a + c, column = 4j + 2b + d
+        up = up.permute(0, 5, 3, 1, 6, 4, 2).reshape(B, 1, 4 * h, 4 * w)
+        return up[..., :out_hw[0], :out_hw[1]]
+
+
 class QueryContext(nn.Module):
     """Each distance query attends over coarse image tokens (image-wide context per query)."""
 
@@ -317,6 +418,18 @@ class QueryDecoder(nn.Module):
         self.blocks = nn.ModuleList(QueryBlock(C, D, dilations[i % 3]) for i in range(cfg.query_blocks))
         self.out = nn.Conv2d(C, 1, 1)
         self.coef = nn.Linear(D, R + 1)                     # u(q) and a per-query bias
+        # RayQuery: camera geometry in the shared features (all scales) and in the distance embedding.
+        self.ray = RayEncoder(C, cfg.ray_freqs, D, cfg.ray_ref_focal) if cfg.camera_rays else None
+        self.cam_film = nn.Linear(D, 2 * D) if cfg.camera_rays else None
+        # SpatialQuery: the query also conditions coarse (stride 14) and mid (stride 7) features, fused top-down.
+        self.multiscale = cfg.spatial_query
+        if self.multiscale:
+            width = cfg.decoder_width or token_ch
+            self.inp_c = nn.Sequential(nn.Conv2d(width, C, 1), nn.GroupNorm(min(8, C), C), nn.GELU())
+            self.inp_m = nn.Sequential(nn.Conv2d(width, C, 1), nn.GroupNorm(min(8, C), C), nn.GELU())
+            self.film_c, self.film_m = nn.Linear(D, 2 * C), nn.Linear(D, 2 * C)
+            self.block_c, self.block_m = QueryBlock(C, D, 1), QueryBlock(C, D, 2)
+            self.fuse_m, self.fuse_f = nn.Conv2d(C, C, 1), nn.Conv2d(C, C, 1)
         # Initialization: S starts near 0.27 (the typical target level) with a small but real dependence on q,
         # so the very first backward pass reaches the distance encoder. Zero output weights would make S
         # independent of q and block every gradient into the query path until the second step.
@@ -326,26 +439,66 @@ class QueryDecoder(nn.Module):
         # * the residual blocks keep zero film/pw2 (identity at init); they receive gradient through out.
         with torch.no_grad():
             self.film0.weight.mul_(0.1)
+            if self.multiscale:
+                self.film_c.weight.mul_(0.1)
+                self.film_m.weight.mul_(0.1)
+        if self.multiscale:      # top-down paths start closed (the decoder starts as the single-scale one) and open
+            for layer in (self.fuse_m, self.fuse_f):          # as they help; zero weights still receive gradient
+                nn.init.zeros_(layer.weight)
+                nn.init.zeros_(layer.bias)
+        if self.cam_film is not None:
+            nn.init.zeros_(self.cam_film.weight)
+            nn.init.zeros_(self.cam_film.bias)
         nn.init.normal_(self.out.weight, std=0.01)
         nn.init.constant_(self.out.bias, -1.0)
         nn.init.normal_(self.coef.weight, std=0.01)
         nn.init.zeros_(self.coef.bias)
 
-    def shared(self, feats: torch.Tensor, token_level: torch.Tensor):
+    def shared(self, feats: torch.Tensor, token_level: torch.Tensor, camera: torch.Tensor | None = None,
+               input_hw: tuple[int, int] | None = None, pyramid: tuple[torch.Tensor, torch.Tensor] | None = None) -> dict:
+        """Query-independent decoder state: fine features f, basis P, tokens, and (variants) camera / pyramid."""
         f = self.inp(feats)
-        tokens = self.context.tokens(token_level) if self.context is not None else None
-        return f, self.lowrank(f), tokens
+        st: dict = {}
+        if self.ray is not None:
+            if camera is None:
+                raise ValueError('this model uses camera rays: pass camera=(fx, fy, cx, cy) in input pixels')
+            f = f + self.ray.spatial_features(camera, f.shape[-2:], input_hw).to(f.dtype)
+            st['cam'] = self.ray.global_features(camera, input_hw)
+        if self.multiscale:
+            coarse, mid = pyramid
+            c, m = self.inp_c(coarse), self.inp_m(mid)
+            if self.ray is not None:
+                c = c + self.ray.spatial_features(camera, c.shape[-2:], input_hw).to(c.dtype)
+                m = m + self.ray.spatial_features(camera, m.shape[-2:], input_hw).to(m.dtype)
+            st['coarse'], st['mid'] = c, m
+        st.update(qf=f, basis=self.lowrank(f), tokens=self.context.tokens(token_level) if self.context is not None else None)
+        return st
 
-    def embed(self, log_q: torch.Tensor, tokens: torch.Tensor | None) -> torch.Tensor:
+    def embed(self, log_q: torch.Tensor, tokens: torch.Tensor | None, cam: torch.Tensor | None = None) -> torch.Tensor:
         e = self.distance(log_q)
+        if cam is not None:   # query-aware camera fusion: the camera FiLM-modulates every distance embedding
+            g, b = self.cam_film(cam).chunk(2, -1)
+            e = e * (1 + g[:, None]) + b[:, None]
         return self.context(e, tokens) if self.context is not None else e
 
-    def _decode_chunk(self, f: torch.Tensor, basis: torch.Tensor, e: torch.Tensor) -> torch.Tensor:
+    @staticmethod
+    def _film(feat: torch.Tensor, film: nn.Linear, e: torch.Tensor) -> torch.Tensor:
+        B, q, _ = e.shape
+        C, h, w = feat.shape[1:]
+        g, b = film(e).chunk(2, -1)
+        return F.gelu(feat[:, None] * (1 + g[..., None, None]) + b[..., None, None]).reshape(B * q, C, h, w)
+
+    def _decode_chunk(self, f: torch.Tensor, basis: torch.Tensor, e: torch.Tensor,
+                      coarse: torch.Tensor | None = None, mid: torch.Tensor | None = None) -> torch.Tensor:
         B, q, D = e.shape
         C, h, w = f.shape[1:]
-        g, b = self.film0(e).chunk(2, -1)                                       # (B,q,C)
-        x = F.gelu(f[:, None] * (1 + g[..., None, None]) + b[..., None, None]).reshape(B * q, C, h, w)
         ef = e.reshape(B * q, D)
+        x = self._film(f, self.film0, e)
+        if self.multiscale:    # coarse -> mid -> fine, each level conditioned on the query
+            xc = self.block_c(self._film(coarse, self.film_c, e), ef)
+            xm = self._film(mid, self.film_m, e) + self.fuse_m(F.interpolate(xc, mid.shape[-2:], mode='bilinear', align_corners=False))
+            xm = self.block_m(xm, ef)
+            x = x + self.fuse_f(F.interpolate(xm, (h, w), mode='bilinear', align_corners=False))
         for block in self.blocks:
             x = block(x, ef)
         logit = self.out(x).view(B, q, h, w).float()
@@ -355,16 +508,18 @@ class QueryDecoder(nn.Module):
         return logit + low + u[..., -1, None, None]
 
     def forward(self, f: torch.Tensor, basis: torch.Tensor, tokens: torch.Tensor | None,
-                log_q: torch.Tensor) -> torch.Tensor:
-        e = self.embed(log_q, tokens)
+                log_q: torch.Tensor, st: dict | None = None) -> torch.Tensor:
+        st = st or {}
+        e = self.embed(log_q, tokens, st.get('cam'))
+        coarse, mid = st.get('coarse'), st.get('mid')
         recompute = self.use_checkpoint and self.training and torch.is_grad_enabled()
         out = []
         for s in range(0, e.shape[1], self.chunk):
             ec = e[:, s:s + self.chunk]
             if recompute:
-                out.append(activation_checkpoint(self._decode_chunk, f, basis, ec, use_reentrant=False))
+                out.append(activation_checkpoint(self._decode_chunk, f, basis, ec, coarse, mid, use_reentrant=False))
             else:
-                out.append(self._decode_chunk(f, basis, ec))
+                out.append(self._decode_chunk(f, basis, ec, coarse, mid))
         return torch.cat(out, 1)
 
 
@@ -555,6 +710,11 @@ class DepthModelV2(nn.Module):
             self.query = QueryDecoder(query_in, width, config, self.log_min, self.log_max)
         elif config.head == 'mixture':
             self.mixture = MixtureHead(query_in, config.mixture_components, self.log_min, self.log_max)
+        if (config.camera_rays or config.spatial_query) and config.head != 'query':
+            raise ValueError('camera_rays / spatial_query are variants of the learned query decoder (head="query")')
+        if config.spatial_query and config.query_stride != 4:
+            raise ValueError('spatial_query upsamples the stride-4 fit x4; it needs query_stride=4')
+        self.upsampler = ConvexUpsampler(TRUNK_CH) if config.spatial_query else None
         if config.head in QUERY_HEADS:
             self.fit = CurveFit(self.log_min, self.log_max, config.fit_candidates, config.fit_margin,
                                 config.fit_refine_steps, config.fit_refine_max_step)
@@ -620,16 +780,18 @@ class DepthModelV2(nn.Module):
             out.append(self.reassemble[i](F.gelu(f)))
         return out
 
-    def shared_features(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
-        """Everything computed once per image, independent of any query distance."""
+    def shared_features(self, x: torch.Tensor, camera: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
+        """Everything computed once per image, independent of any query distance. ``camera`` (B,4) in x's pixels."""
         B, _, H, W = x.shape
         if H % self.patch or W % self.patch:
             raise ValueError(f'input H, W must be multiples of {self.patch}; use predict() for arbitrary sizes')
         levels = self.encode(x)
         path = None
+        pyramid = []
         for i in reversed(range(len(levels))):
             target = levels[i - 1].shape[-2:] if i > 0 else (levels[0].shape[-2] * 2, levels[0].shape[-1] * 2)
             path = self.fusion[i](path, levels[i], target)
+            pyramid.append(path)                                   # strides 14, 7, 3.5, 1.75 (patch 14)
         path = F.interpolate(path, (H // 2, W // 2), mode='bilinear', align_corners=False)
         feats = self.head_trunk(torch.cat((path, self.rgb_half(x)), 1))
         sh: dict[str, torch.Tensor] = {'feats': feats}
@@ -638,7 +800,10 @@ class DepthModelV2(nn.Module):
             if self.config.query_stride == 4:
                 qin = F.adaptive_avg_pool2d(qin, ((qin.shape[-2] + 1) // 2, (qin.shape[-1] + 1) // 2))
             if self.config.head == 'query':
-                sh['qf'], sh['basis'], sh['tokens'] = self.query.shared(qin, levels[-1])
+                pyr = (pyramid[0], pyramid[1]) if self.config.spatial_query and len(pyramid) >= 2 else None
+                st = self.query.shared(qin, levels[-1], camera, (H, W), pyr)
+                sh['qf'], sh['basis'], sh['tokens'] = st.pop('qf'), st.pop('basis'), st.pop('tokens')
+                sh['query_state'] = st
             else:
                 sh['centers'], sh['weights'] = self.mixture(qin)
             if self.config.aux_direct:
@@ -651,7 +816,7 @@ class DepthModelV2(nn.Module):
         log_q = queries.float().clamp_min(1e-4).log()
         if self.config.head == 'query':
             tokens = sh.get('tokens')
-            return torch.sigmoid(self.query(sh['qf'], sh['basis'], tokens, log_q))
+            return torch.sigmoid(self.query(sh['qf'], sh['basis'], tokens, log_q, sh.get('query_state')))
         if self.config.head == 'mixture':
             return MixtureHead.responses(sh['centers'], sh['weights'], log_q)
         raise ValueError('query_responses is only defined for the query and mixture heads')
@@ -665,12 +830,16 @@ class DepthModelV2(nn.Module):
         return {('log_depth' if k == 'u' else k): v.view(B, 1, h, w) for k, v in fit.items()}
 
     def forward(self, x: torch.Tensor, queries: torch.Tensor | None = None, extra_queries: torch.Tensor | None = None,
-                decode: str = 'soft') -> dict[str, torch.Tensor]:
+                decode: str = 'soft', camera: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
         """``queries`` (B,Qr) recover depth; ``extra_queries`` (B,Qs) only add response maps (for supervision).
 
         ``decode`` = 'soft' (differentiable fit) or 'hard' (argmin fit) for the query heads.
+        ``camera`` (B,4) = (fx, fy, cx, cy) in pixels of ``x``: required by ``camera_rays`` models, ignored otherwise.
         """
-        sh = self.shared_features(x)
+        if self.config.camera_rays and camera is None:
+            raise ValueError('this model uses camera rays: pass camera=(fx, fy, cx, cy) in pixels of the input '
+                             '(missing-camera policy: no intrinsics are assumed)')
+        sh = self.shared_features(x, camera if self.config.camera_rays else None)
         if not self.is_query_head:
             return self._legacy_head(x, sh['feats'])
         B, _, H, W = x.shape
@@ -681,7 +850,10 @@ class DepthModelV2(nn.Module):
         S = self.query_responses(sh, all_q)
         fit = self.recover(S[:, :queries.shape[1]], queries, hard=(decode == 'hard'))
         fit_log = fit['log_depth'].clamp(self.log_min, self.log_max)
-        coarse = F.interpolate(fit_log, (H, W), mode='bilinear', align_corners=False)
+        if self.upsampler is not None:
+            coarse = self.upsampler(fit_log, sh['feats'], (H, W))     # edge-preserving (SpatialQuery)
+        else:
+            coarse = F.interpolate(fit_log, (H, W), mode='bilinear', align_corners=False)
         out: dict[str, torch.Tensor] = {'S': S, 'queries': all_q, 'num_recovery': int(queries.shape[1]),
                                         'fit_log_depth': fit_log, 'coarse_log_depth': coarse,
                                         'fit_err': fit['err'], 'fit_std': fit['std'], 'fit_neff': fit['neff']}
@@ -783,7 +955,7 @@ class DepthModelV2(nn.Module):
     @torch.no_grad()
     def predict(self, rgb01: torch.Tensor, decode: str = 'refined', queries: torch.Tensor | None = None,
                 short_side: int | None = None, return_all: bool = False, full_maps: bool = False,
-                focal: float | torch.Tensor | None = None):
+                focal: float | torch.Tensor | None = None, camera=None):
         """Metric depth (B, H, W) in meters for RGB in [0, 1] of any size.
 
         Resizes to the training pixel scale (short side ``input_short_side``),
@@ -794,14 +966,17 @@ class DepthModelV2(nn.Module):
         ``focal`` (pixels, for the image as given) is required only by models trained with
         ``canonical_focal``; ``queries`` are then canonical-camera distances and the returned
         ``queries`` are converted to metric meters (responses are ratios, so ``S`` is unchanged).
+        ``camera`` = (fx, fy, cx, cy) in pixels of the image as given ((4,) or (B,4)): required by
+        ``camera_rays`` models; it is transformed exactly to the resized model input.
         """
         if decode not in DECODES:
             raise ValueError(f'decode must be one of {DECODES}')
         B, _, H, W = rgb01.shape
         x, valid = prepare_input(rgb01, short_side or self.config.input_short_side, self.patch)
+        K = self.input_camera(camera, B, (H, W), valid, x.device)
         cam = self.camera_scale(focal, (H, W), valid)
         if not isinstance(cam, float) or cam != 1.0:
-            res = self._predict(rgb01, x, valid, decode, queries, return_all, full_maps)
+            res = self._predict(rgb01, x, valid, decode, queries, return_all, full_maps, K)
             if not return_all:
                 return res * cam
             for k in ('depth', 'fit_depth', 'hard_depth'):
@@ -810,16 +985,28 @@ class DepthModelV2(nn.Module):
             if 'queries' in res:
                 res['queries'] = res['queries'] * (cam.view(-1, 1) if isinstance(cam, torch.Tensor) else cam)
             return res
-        return self._predict(rgb01, x, valid, decode, queries, return_all, full_maps)
+        return self._predict(rgb01, x, valid, decode, queries, return_all, full_maps, K)
 
-    def _predict(self, rgb01, x, valid, decode, queries, return_all, full_maps):
+    def input_camera(self, camera, batch: int, image_hw: tuple[int, int], input_hw: tuple[int, int], device):
+        """K of the image as given -> K of the resized model input (padding is bottom/right: no shift)."""
+        if not self.config.camera_rays:
+            return None
+        if camera is None:
+            raise ValueError('this checkpoint uses camera rays: pass camera=(fx, fy, cx, cy) of the input image in pixels '
+                             '(no intrinsics are assumed when they are missing)')
+        K = torch.as_tensor(camera, dtype=torch.float32, device=device)
+        K = K.view(1, 4).expand(batch, 4) if K.dim() == 1 else K
+        sx, sy = input_hw[1] / image_hw[1], input_hw[0] / image_hw[0]
+        return torch.stack((K[:, 0] * sx, K[:, 1] * sy, sx * (K[:, 2] + 0.5) - 0.5, sy * (K[:, 3] + 0.5) - 0.5), 1)
+
+    def _predict(self, rgb01, x, valid, decode, queries, return_all, full_maps, K=None):
         B, _, H, W = rgb01.shape
         if queries is not None and queries.dim() == 1:
             queries = queries[None].expand(B, -1)
         use_bf16 = x.is_cuda and torch.cuda.is_bf16_supported()
         with torch.autocast('cuda', torch.bfloat16, enabled=use_bf16):
             if self.is_query_head:
-                out = self(x, queries=queries, decode='hard' if decode == 'hard_refined' else 'soft')
+                out = self(x, queries=queries, decode='hard' if decode == 'hard_refined' else 'soft', camera=K)
             else:
                 out = self(x)
         back = lambda t: restore_map(t, x.shape[-2:], valid, (H, W))[:, 0].exp()
@@ -846,7 +1033,10 @@ class DepthModelV2(nn.Module):
 # ----------------------------------------------------------------------------
 
 PARAM_GROUPS = (('backbone', 'backbone.'), ('dpt_decoder', ('readout.', 'reassemble.', 'fusion.')),
-                ('trunk', ('rgb_half.', 'head_trunk.')), ('query_decoder', 'query.'), ('mixture_head', 'mixture.'),
+                ('trunk', ('rgb_half.', 'head_trunk.')), ('camera_rays', ('query.ray.', 'query.cam_film.')),
+                ('query_multiscale', ('query.inp_c.', 'query.inp_m.', 'query.film_c.', 'query.film_m.', 'query.block_c.',
+                                      'query.block_m.', 'query.fuse_m.', 'query.fuse_f.')),
+                ('convex_upsampler', 'upsampler.'), ('query_decoder', 'query.'), ('mixture_head', 'mixture.'),
                 ('legacy_head', 'head_out.'), ('aux_head', 'aux_head.'), ('refiner', ('rgb_full.', 'feat_reduce.', 'refiner.')))
 
 

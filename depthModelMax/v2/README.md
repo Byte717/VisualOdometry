@@ -5,6 +5,18 @@ A pretrained-backbone metric-depth **teacher**, kept separate from the original
 baseline). V2 is meant to be distilled into a small student later. For now it
 is optimized for depth accuracy.
 
+## Architecture experiments (one command)
+
+```bash
+cd depthModelMax/v2
+./train.sh       # checks everything, checkpoints and stops the old runs, starts RayQuery (GPU 0) and
+                 # SpatialQuery (GPU 1), queues GeoSpatialQuery; safe to rerun; survives logout
+./monitor.sh     # live read-only dashboard of the three experiments, queue, GPUs (q quits)
+```
+
+What the three architectures are, the audit that motivated them, the shared training changes, and the
+limitations are in [README_EXPERIMENTS.md](README_EXPERIMENTS.md).
+
 ## Quick start (on the GPU workstation)
 
 ```bash

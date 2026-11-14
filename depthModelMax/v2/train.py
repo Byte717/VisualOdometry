@@ -82,14 +82,16 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.distributed as dist
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from .data import dataset as _dataset_module
 from .data.dataset import TrainDataset, ValDataset, WeightedDistributedSampler, build_splits, gpu_color_augment
 
-if getattr(_dataset_module, 'DATASET_API', 1) < 3 or not hasattr(WeightedDistributedSampler, 'draw_fractions'):
+if getattr(_dataset_module, 'DATASET_API', 1) < 4 or not hasattr(WeightedDistributedSampler, 'draw_fractions'):
     raise ImportError(f'{_dataset_module.__file__} is older than train.py (needs DATASET_API >= 3: domain-balanced '
-                      'sampling, draw_fractions, per-row domains, focal lengths, world-size independent data stream). '
+                      'sampling, draw_fractions, per-row domains, focal lengths, intrinsics, world-size independent '
+                      'data stream). '
                       'Sync the whole depthModelMax/v2 directory.')
 from .losses import ABLATIONS, LossConfig, compute_losses, make_targets
 from .metrics import depth_metrics
@@ -169,6 +171,23 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument('--scale-aug', type=float, default=0.0, help='metric-consistent random zoom amplitude (0 = off; '
                    'e.g. 0.15: zoom in up to 1.15x with depth / zoom)')
     p.add_argument('--scale-aug-prob', type=float, default=0.5)
+    p.add_argument('--zoom-mode', choices=('canonical', 'camera'), default='canonical',
+                   help="random zoom: 'camera' = real zoom (intrinsics scale, depth unchanged; for camera-ray models), "
+                        "'canonical' = scene-scale relabel (depth / zoom, focal kept; the earlier behaviour)")
+    p.add_argument('--backbone-weight-decay', type=float,
+                   help='AdamW weight decay of backbone weights (default: --weight-decay). 0 avoids shrinking the '
+                        'pretrained DINOv2 weights toward zero during fine-tuning')
+    p.add_argument('--unfreeze-warmup-frac', type=float, default=0.0,
+                   help='gradual unfreezing: for this fraction of stage 3 only the last --unfreeze-warmup-blocks blocks '
+                        'train, then --unfreeze-blocks (single GPU only; 0 = off)')
+    p.add_argument('--unfreeze-warmup-blocks', type=int, default=8)
+    p.add_argument('--early-stop-patience', type=int, default=0,
+                   help='stage 3 only: finish when the selection score has not improved for this many validations '
+                        '(0 = off). Never before --early-stop-min-frac of stage 3')
+    p.add_argument('--early-stop-min-frac', type=float, default=0.4)
+    p.add_argument('--select-metric', choices=('mean', 'geomean'), default='mean',
+                   help='checkpoint selection over validation sets: arithmetic mean AbsRel (earlier runs) or geometric '
+                        'mean (equal weight to RELATIVE changes on every set, so DIODE outdoor cannot dominate)')
     p.add_argument('--grad-ckpt', action='store_true', help='activation checkpointing in the backbone')
     p.add_argument('--fsdp', action='store_true', help='FSDP2 sharding instead of DDP (for models whose full training state does not fit one GPU)')
     p.add_argument('--workers', type=int, default=6)
@@ -379,7 +398,9 @@ MODEL_ARG_KEYS = ('backbone', 'ablation', 'bins', 'no_refiner', 'unfreeze_blocks
 LEGACY_MODEL_DEFAULTS = {'canonical_focal': None}
 # Training hyperparameters that are kept from the checkpoint on resume unless given explicitly on the command line
 # (so a setting passed once with "resume -- --llrd 0.9" survives later resumes).
-STICKY_TRAIN_KEYS = ('datasets', 'seed', 'lr', 'lr_backbone', 'llrd', 'stage3_lr_scale', 'stage3_warmup', 'weight_decay',
+STICKY_TRAIN_KEYS = ('zoom_mode', 'backbone_weight_decay', 'unfreeze_warmup_frac', 'unfreeze_warmup_blocks',
+                     'early_stop_patience', 'early_stop_min_frac', 'select_metric',
+                     'datasets', 'seed', 'lr', 'lr_backbone', 'llrd', 'stage3_lr_scale', 'stage3_warmup', 'weight_decay',
                      'warmup', 'clip', 'scale_aug', 'scale_aug_prob', 'max_val', 'ckpt_every_min', 'log_every')
 
 
@@ -490,9 +511,26 @@ def param_groups(model: DepthModelV2, args) -> tuple[list[dict], list[list[str]]
         if len(key) == 3:
             base = base * llrd ** (nblocks + 1 - key[2])
         out.append({'params': [p for _, p in items], 'part': part, 'base_lr': base,
-                    'weight_decay': args.weight_decay if decay else 0.0, 'lr': 0.0})
+                    'weight_decay': (_backbone_wd(args) if part == 'backbone' else args.weight_decay) if decay else 0.0,
+                    'lr': 0.0})
         layout.append([n for n, _ in items])
     return out, layout
+
+
+def _backbone_wd(args) -> float:
+    v = getattr(args, 'backbone_weight_decay', None)
+    return args.weight_decay if v is None else v
+
+
+def backbone_blocks_for(args, stage: int, step_in_stage: int, stage_steps: int) -> int:
+    """Trainable backbone blocks: 0 in stage 2; in stage 3 the last few first (gradual unfreezing), then all."""
+    if stage < 3:
+        return 0
+    frac = getattr(args, 'unfreeze_warmup_frac', 0.0) or 0.0
+    if frac > 0 and step_in_stage < int(frac * stage_steps):
+        n = args.unfreeze_warmup_blocks
+        return n if args.unfreeze_blocks < 0 else min(n, args.unfreeze_blocks)
+    return args.unfreeze_blocks
 
 
 def legacy_layout(model: DepthModelV2) -> list[list[str]]:
@@ -500,7 +538,7 @@ def legacy_layout(model: DepthModelV2) -> list[list[str]]:
     return param_groups(model, argparse.Namespace(llrd=1.0, lr=1.0, lr_backbone=1.0, weight_decay=0.0))[1]
 
 
-def build(args, device, stage: int, state: dict | None):
+def build(args, device, stage: int, state: dict | None, blocks: int | None = None):
     """Model + wrapper + optimizer for a stage, optionally loading a full state."""
     cfg = model_config(args)
     if state is not None:
@@ -512,7 +550,7 @@ def build(args, device, stage: int, state: dict | None):
         report = init_from_checkpoint(model, args.init_from, args.init_exclude, log=log)
         if is_main() and not args.profile_one:
             write_json(args.run_dir / 'init_report.json', report)
-    trainable_backbone = model.set_backbone_trainable(args.unfreeze_blocks if stage >= 3 else 0)
+    trainable_backbone = model.set_backbone_trainable(blocks if blocks is not None else (args.unfreeze_blocks if stage >= 3 else 0))
     model.to(device)
     if args.fsdp and dist.is_initialized():
         from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
@@ -711,8 +749,22 @@ def snapshot_resume_point(ckpt_dir: Path, source: Path, step: int) -> Path | Non
 # Validation
 # ----------------------------------------------------------------------------
 
+DIST_BINS = (0.0, 2.0, 5.0, 10.0, 30.0, float('inf'))   # meters: AbsRel by ground-truth distance
+FOCAL_PROBE = 1.15      # camera models: focal length x this on a few images per split
+FOCAL_PROBE_IMAGES = 16
 VAL_SUMS = ('abs_rel', 'rmse', 'd1', 'images', 'fit_abs_rel', 'ratio_sq', 'ratio_count', 'fit_d1',
-            'log_scale', 'log_scale_sq', 'aligned_abs_rel', 'fit_log_scale')
+            'log_scale', 'log_scale_sq', 'aligned_abs_rel', 'fit_log_scale', 'edge_err', 'edge_n',
+            'cal_near', 'cal_near_n', 'cal_far', 'cal_far_n', 'fsens', 'fsens_n') + tuple(
+    f'bin{k}_{x}' for k in range(len(DIST_BINS) - 1) for x in ('err', 'n'))
+
+
+def selection_score(results: dict, metric: str) -> float:
+    vals = [r['abs_rel'] for r in results.values() if isinstance(r, dict) and r.get('images')]
+    if not vals:
+        return float('inf')
+    if metric == 'geomean':
+        return math.exp(sum(math.log(max(v, 1e-6)) for v in vals) / len(vals))
+    return sum(vals) / len(vals)
 
 
 def _median_log_ratio(pred: torch.Tensor, gt: torch.Tensor, m: torch.Tensor) -> float:
@@ -720,7 +772,8 @@ def _median_log_ratio(pred: torch.Tensor, gt: torch.Tensor, m: torch.Tensor) -> 
 
 
 @torch.no_grad()
-def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int, stopper=None) -> dict:
+def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int, stopper=None,
+             select_metric: str = 'mean') -> dict:
     """Held-out training-side scenes at the training pixel scale. Selection uses the refined depth only.
 
     ``runner`` is the module to call: the bare model under DDP (evaluation
@@ -732,6 +785,15 @@ def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int
       scale_bias        exp(mean per-image log(median pred / median gt)) - 1: global over/under-estimation
       scale_spread      std of that per-image log ratio (scale that varies image to image)
       aligned_abs_rel   AbsRel after per-image median scaling: a DIAGNOSTIC of shape error, not metric depth
+      edge_abs_rel      AbsRel within 2 px of ground-truth depth edges (>10% neighbour jump): boundary accuracy
+      abs_rel_by_m      AbsRel per ground-truth distance band (pixel-weighted): {'0-2': .., '2-5': .., ...}
+      ratio_bias_near / ratio_bias_far  mean S - min(q/z, z/q) for queries within 15% of / beyond e x the true
+                        depth: calibration of the learned responses (the fit assumes the ideal curve shape)
+      focal_sensitivity (camera models) d log(median depth) / d log f with the image fixed, from a second pass
+                        with f x 1.15 on the first images; geometry says 1 (same pixels at a longer focal length
+                        mean a farther surface); 0 means the camera input is ignored
+    ``score`` is the selection metric (``select_metric``: mean or geometric mean of AbsRel over the sets);
+    ``score_mean`` and ``score_geomean`` are both reported.
     """
     model.eval()
     short = model.config.input_short_side
@@ -750,10 +812,15 @@ def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int
             item = ds[min(i, n - 1)]
             rgb = item['rgb'][None].to(device).float() / 255
             x, valid = prepare_input(rgb, short, model.patch)
-            with torch.autocast(device.type, torch.bfloat16, enabled=amp):
-                out = runner(x)
             gt = item['depth'].to(device)
             size = tuple(gt.shape[-2:])
+            K = model.input_camera(item.get('camera'), 1, size, valid, device) if model.config.camera_rays else None
+            with torch.autocast(device.type, torch.bfloat16, enabled=amp):
+                out = runner(x, camera=K) if K is not None else runner(x)
+                if K is not None and k < FOCAL_PROBE_IMAGES:    # every rank runs the same number of forwards
+                    K2 = K.clone()
+                    K2[:, :2] *= FOCAL_PROBE
+                    out2 = runner(x, camera=K2)
             cam = model.camera_scale(item.get('focal') or None, size, valid) if model.config.canonical_focal else 1.0
             pred = restore_map(out['log_depth'], x.shape[-2:], valid, size).exp()[:, 0] * cam
             if i >= n:
@@ -768,6 +835,22 @@ def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int
             aligned = pred[0][m] * math.exp(-ls)
             add = {'abs_rel': r['abs_rel'], 'rmse': r['rmse'], 'd1': r['d1'], 'images': 1.0, 'log_scale': ls,
                    'log_scale_sq': ls * ls, 'aligned_abs_rel': float(((aligned - gt[0][m]).abs() / gt[0][m]).mean())}
+            rel = (pred[0] - gt[0]).abs() / gt[0].clamp_min(1e-6)
+            for b in range(len(DIST_BINS) - 1):
+                mb = m & (gt[0] >= DIST_BINS[b]) & (gt[0] < DIST_BINS[b + 1])
+                add[f'bin{b}_err'], add[f'bin{b}_n'] = float(rel[mb].sum()), float(mb.sum())
+            lg = torch.where(m, gt[0].clamp_min(1e-6).log(), torch.zeros_like(gt[0]))
+            jump = torch.zeros_like(lg, dtype=torch.bool)
+            both_x, both_y = m[:, 1:] & m[:, :-1], m[1:, :] & m[:-1, :]
+            jump[:, 1:] |= both_x & ((lg[:, 1:] - lg[:, :-1]).abs() > 0.1)
+            jump[1:, :] |= both_y & ((lg[1:, :] - lg[:-1, :]).abs() > 0.1)
+            band = F.max_pool2d(jump[None, None].float(), 5, 1, 2)[0, 0].bool() & m
+            add['edge_err'], add['edge_n'] = float(rel[band].sum()), float(band.sum())
+            if K is not None and k < FOCAL_PROBE_IMAGES:
+                p2 = restore_map(out2['log_depth'], x.shape[-2:], valid, size)[0, 0]
+                p1 = restore_map(out['log_depth'], x.shape[-2:], valid, size)[0, 0]
+                add['fsens'] = float((p2[m] - p1[m]).median()) / math.log(FOCAL_PROBE)
+                add['fsens_n'] = 1.0
             if 'S' in out:
                 fit = restore_map(out['coarse_log_depth'], x.shape[-2:], valid, size).exp()[:, 0] * cam
                 fr = depth_metrics(fit, gt, mask)
@@ -781,6 +864,10 @@ def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int
                 target = torch.exp(-(lq - gt_c.log()[:, None]).abs())
                 add['ratio_sq'] = float(((S - target).square() * mm).sum())
                 add['ratio_count'] = float(mm.sum() * S.shape[1])
+                dist_q = (lq - gt_c.log()[:, None]).abs()
+                near, far = mm & (dist_q < 0.15), mm & (dist_q > 1.0)
+                add['cal_near'], add['cal_near_n'] = float(((S - target) * near).sum()), float(near.sum())
+                add['cal_far'], add['cal_far_n'] = float(((S - target) * far).sum()), float(far.sum())
             sums += torch.tensor([add.get(key, 0.0) for key in VAL_SUMS], device=device, dtype=torch.float64)
         all_reduce(sums)
         v = dict(zip(VAL_SUMS, sums.tolist()))
@@ -788,17 +875,27 @@ def validate(model, runner, val_splits, device, amp: bool, rank: int, world: int
         mean_ls = v['log_scale'] / c
         res = {'abs_rel': v['abs_rel'] / c, 'rmse': v['rmse'] / c, 'd1': v['d1'] / c, 'images': int(v['images']),
                'scale_bias': math.exp(mean_ls) - 1, 'scale_spread': math.sqrt(max(0.0, v['log_scale_sq'] / c - mean_ls ** 2)),
-               'aligned_abs_rel': v['aligned_abs_rel'] / c}
+               'aligned_abs_rel': v['aligned_abs_rel'] / c,
+               'edge_abs_rel': v['edge_err'] / v['edge_n'] if v['edge_n'] else None,
+               'abs_rel_by_m': {f'{DIST_BINS[b]:g}-{DIST_BINS[b + 1]:g}': v[f'bin{b}_err'] / v[f'bin{b}_n']
+                                for b in range(len(DIST_BINS) - 1) if v[f'bin{b}_n'] > 0}}
+        if v['fsens_n']:
+            res['focal_sensitivity'] = v['fsens'] / v['fsens_n']
         if model.is_query_head:
             res.update(fit_abs_rel=v['fit_abs_rel'] / c, fit_d1=v['fit_d1'] / c,
                        fit_scale_bias=math.exp(v['fit_log_scale'] / c) - 1,
                        refiner_gain=v['fit_abs_rel'] / c - v['abs_rel'] / c,
-                       ratio_mse=v['ratio_sq'] / max(1.0, v['ratio_count']))
+                       ratio_mse=v['ratio_sq'] / max(1.0, v['ratio_count']),
+                       ratio_bias_near=v['cal_near'] / v['cal_near_n'] if v['cal_near_n'] else None,
+                       ratio_bias_far=v['cal_far'] / v['cal_far_n'] if v['cal_far_n'] else None)
         results[split.name] = res
     model.train()
     if results:
         # Equal weight per dataset/domain so large datasets do not hide regressions on small ones.
-        results['score'] = sum(r['abs_rel'] for r in results.values()) / len(results)
+        mean, geo = selection_score(results, 'mean'), selection_score(results, 'geomean')
+        results['score_mean'], results['score_geomean'] = mean, geo
+        results['score'] = geo if select_metric == 'geomean' else mean
+        results['score_metric'] = select_metric
     return results
 
 
@@ -845,13 +942,14 @@ def micro_step(model, wrapped, batch, device, amp, lcfg, scale: float, sync: boo
         depth, dmin, dmax = depth * k.view(-1, 1, 1, 1), dmin * k, dmax * k
     targets = make_targets(depth, mask, dmin, dmax, lcfg, model.log_min, model.log_max,
                            queries=model.is_query_head or lcfg.ratio > 0)
+    kw = {'camera': batch['camera'].to(device).float()} if model.config.camera_rays else {}
     ctx = contextlib.nullcontext() if sync or not hasattr(wrapped, 'no_sync') else wrapped.no_sync()
     with ctx:
         with torch.autocast(device.type, torch.bfloat16, enabled=amp):
             if model.is_query_head:
                 # One backbone pass; all queries decoded from shared features. Recovery queries drive the
                 # differentiable depth fit, supervision queries only add similarity maps.
-                out = wrapped(x, queries=targets['recovery_queries'], extra_queries=targets['supervision_queries'])
+                out = wrapped(x, queries=targets['recovery_queries'], extra_queries=targets['supervision_queries'], **kw)
             else:
                 out = wrapped(x)
         terms = compute_losses(model, out, targets, lcfg)
@@ -903,7 +1001,8 @@ def profile_one(args, device, rank, world) -> None:
     B = args.batch
     batch = {'rgb': torch.randint(0, 255, (B, 3, H, W), dtype=torch.uint8),
              'depth': torch.rand(B, 1, H, W) * 9 + 0.5, 'mask': torch.ones(B, 1, H, W, dtype=torch.bool),
-             'dmin': torch.full((B,), 0.1), 'dmax': torch.full((B,), 10.0)}
+             'dmin': torch.full((B,), 0.1), 'dmax': torch.full((B,), 10.0),
+             'camera': torch.tensor([[0.9 * W, 0.9 * W, (W - 1) / 2, (H - 1) / 2]] * B)}
     for g in optimizer.param_groups:
         g['lr'] = 0.0
     if device.type == 'cuda':
@@ -1113,7 +1212,24 @@ def main(argv=None) -> int:
             DepthModelV2(dataclasses.replace(model_config(args), pretrained=True))
         barrier()
 
-    train_ds = TrainDataset(train_splits, args.crop, scale_aug=args.scale_aug, scale_aug_prob=args.scale_aug_prob)
+    train_ds = TrainDataset(train_splits, args.crop, scale_aug=args.scale_aug, scale_aug_prob=args.scale_aug_prob,
+                            zoom_mode=args.zoom_mode)
+    if model_config(args).camera_rays:
+        # Missing-camera policy: camera-ray models train only on data with documented intrinsics (camera.py).
+        missing = [s.name for s, K in zip(train_splits, train_ds.intrinsics) if K is None]
+        missing += [s.name for s in val_splits if s.intrinsics() is None]
+        if missing:
+            raise SystemExit(f'camera-ray model, but no calibration for {sorted(set(missing))}; add it to camera.CALIBRATION '
+                             'or remove the dataset (intrinsics are never guessed)')
+        from .camera import quality_for
+        log('intrinsics: ' + ', '.join(f'{s.name} {tuple(round(v, 1) for v in K)} ({quality_for(s.meta)})'
+                                       for s, K in zip(train_splits, train_ds.intrinsics)))
+    if args.unfreeze_warmup_frac > 0 and world > 1:
+        raise SystemExit('--unfreeze-warmup-frac changes the trainable set mid-stage, which DDP/FSDP cannot follow; '
+                         'use it with one GPU per run')
+    if args.zoom_mode == 'camera' and args.scale_aug > 0 and not model_config(args).camera_rays:
+        log('warning: camera zoom without camera input: the model sees the same scene at several focal lengths '
+            'with unchanged depth and no way to know the focal length')
     ds_weights = [weights[s.name] for s in train_splits]
     if state is not None:
         stream = state.get('sampler_epoch_size') or stream_epoch_size(len(train_ds), saved_world)
@@ -1281,6 +1397,7 @@ def main(argv=None) -> int:
     step_in_stage = state['step_in_stage']
     last_ckpt = time.time()
     stop_reason = None
+    early_stopped = False
     warned_budget = False
 
     def batches():
@@ -1299,7 +1416,8 @@ def main(argv=None) -> int:
             continue
         # Stage (re)start handshake: every rank must be at the same step and stage before building.
         agree(device, match=(step, stage, stage_steps), where=f'start of stage {stage}')
-        model, wrapped, optimizer, trainable_bb = build(args, device, stage, state)
+        blocks_now = backbone_blocks_for(args, stage, step_in_stage, stage_steps)
+        model, wrapped, optimizer, trainable_bb = build(args, device, stage, state, blocks_now)
         runner = wrapped if (args.fsdp and dist.is_initialized()) else model
         state = None  # free the CPU copy
         counts = count_parameters(model)
@@ -1312,6 +1430,11 @@ def main(argv=None) -> int:
         meter, t_log = {}, time.perf_counter()
         it = batches()
         while step_in_stage < stage_steps:
+            want = backbone_blocks_for(args, stage, step_in_stage, stage_steps)
+            if want != blocks_now:      # gradual unfreezing (single process; checked at startup)
+                trainable_bb = model.set_backbone_trainable(want)
+                log(f'step {step}: backbone trainable blocks {blocks_now} -> {want} ({trainable_bb:,} parameters)')
+                blocks_now = want
             factor = set_lr(optimizer, stage, step_in_stage, stage_steps, warmup, new_scale)
             if model.is_query_head:
                 model.fit_sigma_train = fit_sigma_at(args, step, total_steps)
@@ -1371,7 +1494,7 @@ def main(argv=None) -> int:
                 break
             if validate_now:
                 set_status('validating', step=step)
-                metrics = validate(model, runner, val_splits, device, amp, rank, world, stopper)
+                metrics = validate(model, runner, val_splits, device, amp, rank, world, stopper, args.select_metric)
                 if metrics.get('aborted'):
                     stop_reason = 'stop requested'
                     log(f'stop requested during validation at step {step}; validation abandoned')
@@ -1385,8 +1508,16 @@ def main(argv=None) -> int:
                 if improved:
                     best = {'step': step, 'stage': stage, **metrics}
                     save_infer(model, metrics, step)
-                    log(f'new best (mean AbsRel {metrics["score"]:.4f}) -> {ckpt_dir / "best_infer.pt"}')
+                    log(f'new best ({args.select_metric} AbsRel {metrics["score"]:.4f}) -> {ckpt_dir / "best_infer.pt"}')
                 set_status('training', step=step, best=best, last_val={'step': step, **metrics})
+                if (stage >= 3 and args.early_stop_patience > 0 and best is not None
+                        and step_in_stage >= args.early_stop_min_frac * stage_steps
+                        and step - int(best['step']) >= args.early_stop_patience * sched['val_every']):
+                    early_stopped = True
+                    log(f'early stop at step {step}: no improvement for {args.early_stop_patience} validations since '
+                        f'step {best["step"]} (best {best["score"]:.4f}); best_infer.pt keeps the best weights')
+                    save(model, optimizer, stage, step, step_in_stage)
+                    break
             if end_of_stage:
                 break
             if ckpt_due:
@@ -1394,7 +1525,7 @@ def main(argv=None) -> int:
                 save(model, optimizer, stage, step, step_in_stage)
                 last_ckpt = time.time()
                 set_status('training', step=step)
-        if stop_reason:
+        if stop_reason or early_stopped:
             break
         # Stage complete: persist, then rebuild with the next stage's trainable set.
         stage, step_in_stage = stage + 1, 0
@@ -1412,7 +1543,9 @@ def main(argv=None) -> int:
         return finish()
 
     # ---------------- Stage 4 ----------------
-    log(f'stage 4: training finished at step {step}; best {json.dumps(best)}')
+    log(f'stage 4: training finished at step {step}{" (early stop)" if early_stopped else ""}; best {json.dumps(best)}')
+    if early_stopped:
+        status_extra['early_stopped'] = True
     if args.final_eval and (ckpt_dir / 'best_infer.pt').exists() and not stopper.check(device):
         set_status('final_eval', step=step, best=best)
         if is_main():

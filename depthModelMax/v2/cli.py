@@ -1496,7 +1496,8 @@ def cmd_watch(a) -> int:
     for n in names:
         if not RUN_NAME.match(n):
             fail(f'invalid run name {n!r}')
-    return dashboard_main(P, names, interval=max(0.5, a.interval), once=a.once, ascii_only=a.ascii)
+    return dashboard_main(P, names, interval=max(0.5, a.interval), once=a.once, ascii_only=a.ascii,
+                          experiments=a.experiments)
 
 
 def cmd_eval(a) -> int:
@@ -1689,6 +1690,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument('--interval', type=float, default=2.0, help='seconds between file reads')
     s.add_argument('--once', action='store_true', help='print one plain-text frame and exit')
     s.add_argument('--ascii', action='store_true', help='ASCII only (no box-drawing or block characters)')
+    s.add_argument('--experiments', action='store_true',
+                   help='the architecture experiments of ./train.sh (ray_query, spatial_query, geospatial_query) + queue')
     s = sub.add_parser('ablate', help='(optional) fair comparison queue')
     s.add_argument('ablations', nargs='*')
     s.add_argument('--prefix', default='ablate')

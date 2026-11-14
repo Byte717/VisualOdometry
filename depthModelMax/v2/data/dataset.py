@@ -6,13 +6,20 @@ times more often than intended. Validation comes only from training-side
 splits (held-out scenes or a dataset's own non-benchmark ``val`` split);
 splits marked ``official_eval`` are refused here.
 
-Augmentation is metric-safe: random crops and horizontal flips change neither
-depth nor intrinsics' focal length. Random rescaling is off by default; when
-enabled (``scale_aug``) it is metric-consistent: zooming the image by ``s``
-divides depth by ``s`` (a fixed-focal camera s times closer produces the same
-image), so the apparent metric scale stays correct. Validation runs at the
-training pixel scale (short side 384, padded to a multiple of 14), not at a
-resized 336 px short side.
+Augmentation never changes the scene: random crops and horizontal flips leave
+depth unchanged and update the intrinsics exactly (``camera.py``). Every item
+carries ``camera`` = (fx, fy, cx, cy) in pixels of the returned crop. Random
+zoom is off by default; when enabled (``scale_aug``) its meaning is explicit:
+
+* ``zoom_mode='camera'``: a real camera zoom. The intrinsics scale with the
+  magnification, depth is unchanged. Physically exact; for camera-aware models.
+* ``zoom_mode='canonical'`` (the earlier behaviour): a scene-scale relabel.
+  Depth is divided by the magnification and the focal length is kept, i.e.
+  "the same picture from the original camera in a world 1/s as large". Only
+  meaningful for models without camera input.
+
+Validation runs at the training pixel scale (short side 384, padded to a
+multiple of 14), not at a resized 336 px short side.
 
 Focal length: each dataset's native focal length (``NATIVE_FOCAL``) is
 converted to the cached resolution (``focal_px``) and returned with every item.
@@ -42,6 +49,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, Sampler
 
+from .. import camera as cam
 from .common import read_meta, split_dir, validate_split
 
 
@@ -49,7 +57,8 @@ from .common import read_meta, split_dir, validate_split
 # 2: per-row domains, Split.domain_of/depth_range, TrainDataset.groups, domain-balanced sampler + draw_fractions,
 #    ValDataset(split, short_side) without resizing.
 # 3: item/val 'focal', Split.focal, sampler stream_size (world-size independent stream), TrainDataset scale_aug.
-DATASET_API = 3
+# 4: item/val 'camera' (fx, fy, cx, cy) + 'camera_ok', TrainDataset zoom_mode ('camera' | 'canonical').
+DATASET_API = 4
 
 DOMAIN_RANGES = {'indoor': (0.1, 50.0), 'outdoor': (0.1, 300.0)}
 
@@ -93,6 +102,10 @@ class Split:
 
     def focal(self) -> float:
         return focal_px(self.meta)
+
+    def intrinsics(self):
+        """(fx, fy, cx, cy) at the cached resolution, or None (no calibration: see camera.py)."""
+        return cam.intrinsics_for(self.meta)
 
     def open(self):
         rgb = np.load(self.path / 'rgb.npy', mmap_mode='r')
@@ -210,13 +223,17 @@ class TrainDataset(Dataset):
     """
 
     def __init__(self, splits: list[Split], crop: tuple[int, int], augment: bool = True,
-                 scale_aug: float = 0.0, scale_aug_prob: float = 0.5) -> None:
+                 scale_aug: float = 0.0, scale_aug_prob: float = 0.5, zoom_mode: str = 'canonical') -> None:
+        if zoom_mode not in ('canonical', 'camera'):
+            raise ValueError("zoom_mode must be 'canonical' (scene-scale relabel) or 'camera' (intrinsics change)")
         self.splits = splits
         self.crop = crop
         self.augment = augment
         self.scale_aug = float(scale_aug)
         self.scale_aug_prob = float(scale_aug_prob)
+        self.zoom_mode = zoom_mode
         self.focals = [s.focal() for s in splits]
+        self.intrinsics = [s.intrinsics() for s in splits]
         self.offsets = np.cumsum([0] + [len(s.indices) for s in splits])
         self._arrays = [None] * len(splits)
         # Positions (into split.indices) grouped by domain, for domain-balanced sampling.
@@ -246,6 +263,7 @@ class TrainDataset(Dataset):
             rgb = np.pad(rgb, ((0, ph), (0, pw), (0, 0)))
             depth = np.pad(depth, ((0, ph), (0, pw)))
             H, W = depth.shape
+        K = self.intrinsics[s]                      # bottom/right padding above leaves K unchanged
         zoom = None
         if self.augment and self.scale_aug > 0 and rng.random() < self.scale_aug_prob:
             lo, hi = max(1.0 - self.scale_aug, ch / H, cw / W), 1.0 + self.scale_aug
@@ -255,10 +273,12 @@ class TrainDataset(Dataset):
             y = int(rng.integers(0, H - ch + 1)) if self.augment else (H - ch) // 2
             x = int(rng.integers(0, W - cw + 1)) if self.augment else (W - cw) // 2
             rgb, depth = rgb[y:y + ch, x:x + cw], depth[y:y + ch, x:x + cw]
+            K = cam.crop(K, x, y) if K else None
         else:
-            rgb, depth = self._zoom(rgb, depth, zoom, rng)
+            rgb, depth, K = self._zoom(rgb, depth, zoom, rng, K)
         if self.augment and rng.random() < 0.5:
             rgb, depth = rgb[:, ::-1], depth[:, ::-1]
+            K = cam.flip(K, cw) if K else None
         rgb = torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1)
         depth = torch.from_numpy(np.ascontiguousarray(depth))[None]
         split = self.splits[s]
@@ -266,10 +286,13 @@ class TrainDataset(Dataset):
         return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'dataset': s,
                 'outdoor': torch.tensor(split.domain_of(row) == 'outdoor'),
                 'dmin': torch.tensor(lo, dtype=torch.float32), 'dmax': torch.tensor(hi, dtype=torch.float32),
-                'focal': torch.tensor(self.focals[s], dtype=torch.float32)}
+                'focal': torch.tensor(self.focals[s], dtype=torch.float32),
+                'camera': torch.tensor(K if K else (0.0, 0.0, 0.0, 0.0), dtype=torch.float32),
+                'camera_ok': torch.tensor(K is not None)}
 
-    def _zoom(self, rgb: np.ndarray, depth: np.ndarray, s: float, rng) -> tuple[np.ndarray, np.ndarray]:
-        """Crop a (crop/s) window and resize it to the crop; depth / s keeps the apparent metric scale."""
+    def _zoom(self, rgb: np.ndarray, depth: np.ndarray, s: float, rng, K):
+        """Resize a (crop/s) window to the crop. 'camera': K scales, depth unchanged (a real zoom).
+        'canonical': depth / s with the focal length kept (scene-scale relabel; see the module docstring)."""
         import cv2
         H, W = depth.shape
         ch, cw = self.crop
@@ -279,7 +302,12 @@ class TrainDataset(Dataset):
         eff = math.sqrt((ch / sh) * (cw / sw))   # exact magnification after rounding
         rgb = cv2.resize(rgb, (cw, ch), interpolation=cv2.INTER_AREA if eff < 1 else cv2.INTER_LINEAR)
         depth = cv2.resize(depth, (cw, ch), interpolation=cv2.INTER_NEAREST)   # never blends valid with invalid
-        return rgb, (depth / eff).astype(np.float32)
+        Kz = cam.zoom(K, (x, y, sw, sh), (ch, cw)) if K else None
+        if self.zoom_mode == 'camera':
+            return rgb, depth.astype(np.float32), Kz
+        if Kz:
+            Kz = (K[0], K[1], Kz[2], Kz[3])   # canonical relabel keeps the original focal length
+        return rgb, (depth / eff).astype(np.float32), Kz
 
 
 class WeightedDistributedSampler(Sampler[int]):
@@ -369,7 +397,8 @@ class ValDataset(Dataset):
         row = int(self.split.indices[i])
         rgb = torch.from_numpy(np.array(rgb_arr[row])).permute(2, 0, 1)
         depth = torch.from_numpy(np.asarray(depth_arr[row], dtype=np.float32))[None]
-        return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'focal': self.split.focal(),
+        K = self.split.intrinsics()
+        return {'rgb': rgb, 'depth': depth, 'mask': depth > 0, 'focal': self.split.focal(), 'camera': K,
                 'dmin': torch.tensor(self.split.meta['min_depth']), 'dmax': torch.tensor(self.split.meta['max_depth'])}
 
 

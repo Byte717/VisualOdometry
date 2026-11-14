@@ -1,7 +1,8 @@
-"""``./scripts/max watch``: a live, READ-ONLY terminal dashboard for DepthModelMax V2 runs.
+"""``./monitor.sh`` / ``./scripts/max watch``: a live, READ-ONLY terminal dashboard for DepthModelMax V2 runs.
 
-    ./scripts/max watch --runs query_teacher,query_teacher_v2      # q / Esc / Ctrl+C quit; training keeps running
-    ./scripts/max watch --once                                      # one plain-text frame (scripts, no TTY)
+    ./monitor.sh                                                    # the three architecture experiments + queue
+    ./monitor.sh --once                                             # one plain-text frame (debugging, no TTY)
+    ./scripts/max watch --runs query_teacher,query_teacher_v2      # any runs; q / Esc / Ctrl+C quit
 
 Reads only small files the trainer and supervisor already write: ``run_state.json``, ``status.json``,
 ``config.json``, ``logs/metrics.jsonl``, ``logs/validation.jsonl``, ``checkpoints/*.json``, and the tail of
@@ -11,9 +12,11 @@ GPU numbers come from ``nvidia-smi``; CPU and RAM from ``/proc`` when present.
 
 Standard library only (``curses``). The frame is rendered as plain (text, style) segments by pure
 functions (tested without a terminal), then painted with curses: ``erase`` + one ``refresh`` per frame, so
-curses sends only the changed cells (no flicker). Colours: first run blue, second purple, green healthy,
-yellow warnings, red failures; without colour support, bold/reverse stand in. Resizes re-layout: panels
-sit side by side when the terminal is wide enough, otherwise stacked.
+curses sends only the changed cells (no flicker). Colours: RayQuery / first run blue, SpatialQuery /
+second purple, GeoSpatialQuery green-cyan; status green healthy, yellow warnings, red failures; without
+colour support, bold/reverse stand in. Resizes re-layout: as many panels side by side as fit.
+In experiment mode (``--experiments``) a run that has not started yet is shown as QUEUED (from the queue
+supervisor's state file), never as running, and the historical V2 runs are listed as the baseline.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ from . import cli as C
 VAL_SPLITS = (('nyu', 'NYU'), ('diode_indoor', 'DIODE indoor'), ('diode_outdoor', 'DIODE outdoor'))
 STAGES = {1: 'smoke test', 2: 'stage 2: backbone frozen', 3: 'stage 3: fine-tuning backbone', 4: 'final evaluation'}
 ROLES = ('original', 'experimental')
+THEMES = {'blue': 'theme0', 'purple': 'theme1', 'green': 'theme2', 'cyan': 'theme3'}
 HEALTHY = {'RUNNING', 'VALIDATING', 'SAVING', 'STARTING', 'EVALUATING', 'FINISHED'}
 WARN = {'STOPPING', 'STOPPED', 'STALLED?', 'NOT STARTED'}
 TRAINER_STATES = {'validating': 'VALIDATING', 'saving': 'SAVING', 'stopping': 'STOPPING', 'smoke_test': 'STARTING',
@@ -104,9 +108,18 @@ def classify(alive: bool, rs: dict, ts: dict, has_ckpt: bool, stop_file: bool) -
     return 'STOPPED' if has_ckpt else 'NOT STARTED'
 
 
-def read_run(P: 'C.Paths', name: str, cache: JsonlCache) -> dict:
+def geo_score(row: dict | None) -> float | None:
+    """Geometric-mean AbsRel over a validation row's sets (recomputed, so rows with different selection metrics compare)."""
+    vals = [v['abs_rel'] for v in (row or {}).values() if isinstance(v, dict) and isinstance(v.get('abs_rel'), (int, float))]
+    if not vals:
+        return None
+    import math
+    return math.exp(sum(math.log(max(x, 1e-6)) for x in vals) / len(vals))
+
+
+def read_run(P: 'C.Paths', name: str, cache: JsonlCache, meta: dict | None = None) -> dict:
     run = P.runs / name
-    r: dict = {'name': name, 'exists': run.is_dir()}
+    r: dict = {'name': name, 'exists': run.is_dir() and any(run.iterdir()), 'meta': meta or {}}
     if not r['exists']:
         return r
     rs = C.read_json(run / 'run_state.json', {}) or {}
@@ -214,10 +227,35 @@ class System:
                 'cpus': os.cpu_count()}
 
 
-def collect(P: 'C.Paths', names: list[str], cache: JsonlCache, system: System) -> dict:
+def collect(P: 'C.Paths', names: list[str], cache: JsonlCache, system: System, experiments: bool = False) -> dict:
     bench = sorted(P.runs.glob('bench/*-summary.json')) if (P.runs / 'bench').is_dir() else []
-    return {'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'runs': [read_run(P, n, cache) for n in names],
-            'system': system.read(), 'bench': C.read_json(bench[-1]) if bench else None}
+    model = {'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'system': system.read(),
+             'bench': C.read_json(bench[-1]) if bench else None, 'experiments': experiments}
+    if not experiments:
+        model['runs'] = [read_run(P, n, cache) for n in names]
+        return model
+    from . import experiments as X
+    qdir = P.runs / '_experiments'
+    st = C.read_json(qdir / 'state.json', {}) or {}
+    sup = C.read_json(qdir / 'supervisor.json', {}) or {}
+    exps = X.enabled(st.get('with_control', False))
+    runs = []
+    for e in exps:
+        r = read_run(P, e.name, cache, {'title': e.title, 'features': e.features, 'theme': THEMES.get(e.colour, 'theme0'),
+                                        'gpu': e.gpu})
+        if not r['exists']:
+            r['state'] = 'QUEUED' if st.get('plan') else 'NOT STARTED'
+            r['queue_note'] = (st.get('waiting') or {}).get(e.name) or (
+                f'starts on physical GPU {e.gpu}' if e.gpu is not None else 'starts on the first GPU that frees up')
+        runs.append(r)
+    model['runs'] = runs
+    model['legacy'] = [read_run(P, n, cache) for n in X.LEGACY_RUNS if (P.runs / n).is_dir()]
+    alive = bool(sup.get('pid')) and C.pid_alive(sup.get('pid'))
+    model['queue'] = {'plan': st.get('plan'), 'alive': alive, 'pid': sup.get('pid'),
+                      'heartbeat_age': _age(sup.get('heartbeat')), 'ended': sup.get('ended'),
+                      'waiting': st.get('waiting') or {}, 'events': (st.get('events') or [])[-4:],
+                      'gave_up': (st.get('queue') or {}).get('gave_up', [])}
+    return model
 
 
 # ----------------------------------------------------------------------------
@@ -298,9 +336,16 @@ def panel(r: dict, role: str, theme: str, width: int, g: Glyphs) -> list[list[tu
     def add(*segs):
         rows.append(list(segs))
 
+    meta = r.get('meta') or {}
+    if meta.get('features'):
+        add(L('Arch'), (' + '.join(meta['features']), ''))
     if not r.get('exists'):
-        add(('no run directory yet', 'dim'))
-        add((f'start it: ./scripts/max train --run {r["name"]} ...', 'dim'))
+        if r.get('state') == 'QUEUED':
+            add(L('Status'), ('QUEUED', 'warn_bold'), ('   not started', 'dim'))
+            add(L('Queue'), (r.get('queue_note') or '', ''))
+        else:
+            add(('no run directory yet', 'dim'))
+            add((f'start it: ./train.sh (experiments) or ./scripts/max train --run {r["name"]}', 'dim'))
     else:
         st = r['state']
         stage = STAGES.get(r.get('stage'), f'stage {r.get("stage")}' if r.get('stage') else '-')
@@ -333,16 +378,23 @@ def panel(r: dict, role: str, theme: str, width: int, g: Glyphs) -> list[list[tu
             add(L('Budget'), (f'{r["budget_h"]:g} h', ''), (f'   {_hours(left)} left' if left is not None else '', 'warn' if late else ''))
         best = r.get('best_val')
         if best:
+            metric = 'geo-mean' if best.get('score_metric') == 'geomean' else 'mean'
             add(L('Best val'), (_f(best['score']), 'ok_bold'),
-                (f'  mean AbsRel @ step {_int(best.get("step"))}, {STAGES.get(best.get("stage"), "-")}', 'dim'))
+                (f'  {metric} AbsRel @ step {_int(best.get("step"))}, {STAGES.get(best.get("stage"), "-")}', 'dim'))
         else:
             add(L('Best val'), ('-', 'dim'), ('  no validation yet', 'dim'))
         lv = r.get('last_val') or {}
-        add((f'{"  latest val":<17}', 'label'), (f'{"AbsRel":>8}  {g.delta:>6}', 'label'),
-            (f'   @ step {_int(lv.get("step"))}' if lv else '', 'dim'))
+        add((f'{"  latest val":<17}', 'label'), (f'{"AbsRel":>8}  {g.delta:>6}  {"fit":>7}', 'label'),
+            (f'  @ step {_int(lv.get("step"))}' if lv else '', 'dim'))
         for key, label in VAL_SPLITS:
             v = lv.get(key) if isinstance(lv.get(key), dict) else {}
-            add((f'  {label:<15}', ''), (f'{_f(v.get("abs_rel")):>8}  {_f(v.get("d1"), 3):>6}', 'bold' if v else 'dim'))
+            add((f'  {label:<15}', ''), (f'{_f(v.get("abs_rel")):>8}  {_f(v.get("d1"), 3):>6}', 'bold' if v else 'dim'),
+                (f'  {_f(v.get("fit_abs_rel")):>7}', 'dim'))
+        if any(isinstance(v, dict) and 'fit_abs_rel' in v for v in lv.values()):
+            add(('  fit = curve-fit AbsRel before the RGB refiner', 'dim'))
+        fs = [v.get('focal_sensitivity') for v in lv.values() if isinstance(v, dict) and v.get('focal_sensitivity') is not None]
+        if fs:
+            add(L('Camera'), (f'focal sensitivity {sum(fs) / len(fs):.2f}', ''), ('  (1 = geometric, 0 = ignored)', 'dim'))
         ck = r.get('checkpoint')
         if ck:
             add(L('Checkpoint'), (f'latest.pt step {_int(ck[0])}', ''),
@@ -363,18 +415,27 @@ def panel(r: dict, role: str, theme: str, width: int, g: Glyphs) -> list[list[tu
     return out
 
 
-def comparison(runs: list[dict], g: Glyphs, width: int) -> list[list[tuple[str, str]]]:
-    lines = [[('Comparison', 'head'), ('  best internal validation, mean AbsRel over validation sets (lower is better); '
-                                      'not official test scores', 'dim')]]
-    have = [r for r in runs if r.get('best_val')]
-    for r in runs:
+def comparison(runs: list[dict], g: Glyphs, width: int, baseline: list[dict] | None = None) -> list[list[tuple[str, str]]]:
+    rows = runs + list(baseline or [])
+    with_val = [r for r in rows if r.get('best_val')]
+    metrics = {r['best_val'].get('score_metric', 'mean') for r in with_val}
+    same = len(metrics) <= 1
+    key = (lambda r: r['best_val']['score']) if same else (lambda r: geo_score(r['best_val']) or float('inf'))
+    what = (f'{"geometric" if metrics == {"geomean"} else "arithmetic"} mean AbsRel over validation sets' if same else
+            'geometric mean AbsRel over validation sets, recomputed because the runs select on different metrics')
+    lines = [[('Comparison', 'head'), (f'  best internal validation, {what} (lower is better); not official test scores',
+                                      'dim')]]
+    for r in rows:
         b = r.get('best_val')
+        tag = '  (historical baseline)' if baseline and r in baseline else ''
         lines.append([(f'  {r["name"]:<22}', 'bold'),
-                      (f'{_f(b["score"])} @ step {_int(b.get("step"))} ({STAGES.get(b.get("stage"), "-")})' if b else '-',
-                       '' if b else 'dim')])
+                      (f'{_f(key(r))} @ step {_int(b.get("step"))} ({STAGES.get(b.get("stage"), "-")})' if b else
+                       ('queued' if r.get('state') == 'QUEUED' else '-'), '' if b else 'dim'), (tag, 'dim')])
+    have = [r for r in runs if r.get('best_val')]
     if len(have) >= 2:
-        a, b = sorted(have[:2], key=lambda r: r['best_val']['score'])
-        sa, sb = a['best_val']['score'], b['best_val']['score']
+        ranked = sorted(have, key=key)
+        a, b = ranked[0], ranked[1]
+        sa, sb = key(a), key(b)
         lines.append([('  better now: ', 'label'), (a['name'], 'ok_bold'),
                       (f' is lower by {sb - sa:.4f} ({100 * (sb - sa) / sb:.1f}%)', '')])
         caveats = []
@@ -388,13 +449,13 @@ def comparison(runs: list[dict], g: Glyphs, width: int) -> list[list[tuple[str, 
             caveats.append('different validation sets')
         if caveats:
             lines.append([('    not like-for-like: ' + '; '.join(caveats), 'warn')])
-        for key, label in VAL_SPLITS:
-            va, vb = (a['best_val'].get(key) or {}), (b['best_val'].get(key) or {})
-            if va or vb:
-                lines.append([(f'    {label:<15}', 'dim'), (f'{a["name"]} {_f(va.get("abs_rel"))}  vs  '
-                                                           f'{b["name"]} {_f(vb.get("abs_rel"))}', '')])
+        for split, label in VAL_SPLITS:
+            parts = [f'{r["name"]} {_f((r["best_val"].get(split) or {}).get("abs_rel"))}' for r in ranked]
+            if any((r['best_val'].get(split) or {}) for r in ranked):
+                lines.append([(f'    {label:<15}', 'dim'), ('  vs  '.join(parts), '')])
     else:
-        lines.append([('  comparison appears once both runs have validated', 'dim')])
+        lines.append([('  comparison appears once both runs have validated' if len(runs) <= 2 else
+                       '  comparison appears once at least two experiments have validated', 'dim')])
     live = [r for r in runs if r.get('alive') and isinstance(r.get('img_s'), (int, float))]
     if live:
         total = sum(r['img_s'] for r in live)
@@ -407,6 +468,26 @@ def comparison(runs: list[dict], g: Glyphs, width: int) -> list[list[tuple[str, 
                         f'{_int(ref.get("step"))})', 'dim'))
         lines.append(seg)
         lines.append([('    img/s depend on the stage (stage 3 is slower); compare runs in the same stage', 'dim')])
+    return [fit(x, width) for x in lines]
+
+
+def queue_lines(q: dict, runs: list[dict], width: int) -> list[list[tuple[str, str]]]:
+    lines = [[('Queue', 'head'), ('  supervisor ', 'label'),
+              (f'running (pid {q.get("pid")}, checked {C.ago(q.get("heartbeat_age"))})' if q.get('alive') else
+               ('finished: nothing left to schedule' if q.get('ended') else 'NOT running (./train.sh restarts it)'),
+               'ok' if q.get('alive') or q.get('ended') else 'warn')]]
+    plan = q.get('plan')
+    if plan:
+        lines.append([('  plan ', 'label'), (f'{plan["stage2_steps"]:,} + {plan["stage3_steps"]:,} optimizer steps x 16 images '
+                                             f'for every experiment; about {plan["estimated_hours"]} h each (estimate), '
+                                             f'hard cap {plan["cap_hours"]} h', '')])
+    queued = [r['name'] for r in runs if r.get('state') == 'QUEUED']
+    lines.append([('  next ', 'label'), (', '.join(queued) + ' (on the first GPU that frees up)' if queued else
+                                        'nothing queued', 'bold' if queued else 'dim')])
+    for name in q.get('gave_up') or []:
+        lines.append([('  gave up ', 'label'), (f'{name}: failed repeatedly; see its log', 'err')])
+    for ev in q.get('events') or []:
+        lines.append([(f'  {ev.get("time", "")[-8:]} ', 'dim'), (ev.get('text', ''), '')])
     return [fit(x, width) for x in lines]
 
 
@@ -454,27 +535,38 @@ def render(model: dict, width: int, height: int, unicode: bool = True) -> list[l
     head = [('DepthModelMax V2', 'head'), (f'  {model["time"]}', ''), ('   read-only', 'dim'),
             ('   q quit (training keeps running)', 'dim')]
     frame = [fit(head, width), fit([], width)]
-    themes = ['theme0', 'theme1']
-    side = len(runs) >= 2 and width >= 2 * 50 + 1
-    if side:
-        pw = (width - 1) // 2
-        panels = [panel(r, ROLES[i] if i < 2 else 'run', themes[i % 2], pw, g) for i, r in enumerate(runs[:2])]
+    themes = ['theme0', 'theme1', 'theme2', 'theme3']
+
+    def role(i: int, r: dict) -> str:
+        meta = r.get('meta') or {}
+        if meta.get('title'):
+            return meta['title'] + (f' {g.dot} GPU {meta["gpu"]}' if meta.get('gpu') is not None else f' {g.dot} queued GPU')
+        return ROLES[i] if i < 2 and len(runs) <= 2 else 'run'
+
+    def theme(i: int, r: dict) -> str:
+        return (r.get('meta') or {}).get('theme') or themes[i % len(themes)]
+
+    cols = max(1, min(len(runs), (width + 1) // 51)) if len(runs) > 1 else 1
+    if model.get('experiments') and len(runs) > 1 and cols < len(runs) and (width + 1) // 44 >= len(runs):
+        cols = len(runs)      # three narrower panels still fit side by side
+    pw = (width - (cols - 1)) // cols if cols > 1 else min(width, 100)
+    for start in range(0, len(runs), cols):
+        group = runs[start:start + cols]
+        panels = [panel(r, role(start + j, r), theme(start + j, r), pw, g) for j, r in enumerate(group)]
         n = max(len(p) for p in panels)
         for k in range(n):
             line: list[tuple[str, str]] = []
             for j, p in enumerate(panels):
                 line += p[k] if k < len(p) else [(' ' * pw, '')]
-                if j == 0:
+                if j < len(panels) - 1:
                     line.append((' ', ''))
             frame.append(fit(line, width))
-        rest = runs[2:]
-    else:
-        rest = runs
-    for i, r in enumerate(rest, start=2 if side else 0):
-        frame += [fit(x, width) for x in panel(r, ROLES[i] if i < 2 else 'run', themes[i % 2], min(width, 100), g)]
     frame.append(fit([], width))
-    if len(runs) >= 2:
-        frame += comparison(runs, g, width)
+    if model.get('queue'):
+        frame += queue_lines(model['queue'], runs, width)
+        frame.append(fit([], width))
+    if len(runs) >= 2 or model.get('legacy'):
+        frame += comparison(runs, g, width, model.get('legacy'))
         frame.append(fit([], width))
     frame += system_lines(model['system'], runs, model.get('bench'), width)
     if len(frame) > height:
@@ -498,7 +590,8 @@ def _unicode_ok() -> bool:
 def _styles(curses) -> dict:
     A = curses
     attrs = {'': 0, 'bold': A.A_BOLD, 'dim': A.A_DIM, 'label': A.A_DIM, 'head': A.A_BOLD,
-             'ok': 0, 'warn': A.A_BOLD, 'err': A.A_REVERSE, 'theme0': A.A_BOLD, 'theme1': A.A_BOLD}
+             'ok': 0, 'warn': A.A_BOLD, 'err': A.A_REVERSE, 'theme0': A.A_BOLD, 'theme1': A.A_BOLD,
+             'theme2': A.A_BOLD, 'theme3': A.A_BOLD}
     if curses.has_colors():
         try:
             curses.start_color()
@@ -509,6 +602,7 @@ def _styles(curses) -> dict:
                 bg = curses.COLOR_BLACK
             rich = curses.COLORS >= 256
             pairs = {'theme0': 39 if rich else curses.COLOR_BLUE, 'theme1': 141 if rich else curses.COLOR_MAGENTA,
+                     'theme2': 43 if rich else curses.COLOR_GREEN, 'theme3': 51 if rich else curses.COLOR_CYAN,
                      'ok': 41 if rich else curses.COLOR_GREEN, 'warn': 220 if rich else curses.COLOR_YELLOW,
                      'err': 203 if rich else curses.COLOR_RED, 'head': 45 if rich else curses.COLOR_CYAN}
             for n, (name, colour) in enumerate(pairs.items(), start=1):
@@ -521,7 +615,7 @@ def _styles(curses) -> dict:
     return attrs
 
 
-def run_curses(P: 'C.Paths', names: list[str], interval: float, unicode: bool) -> int:
+def run_curses(P: 'C.Paths', names: list[str], interval: float, unicode: bool, experiments: bool = False) -> int:
     import curses
     cache, system = JsonlCache(), System()
 
@@ -535,7 +629,7 @@ def run_curses(P: 'C.Paths', names: list[str], interval: float, unicode: bool) -
         model, last = None, 0.0
         while True:
             if model is None or time.time() - last >= interval:
-                model, last = collect(P, names, cache, system), time.time()
+                model, last = collect(P, names, cache, system, experiments), time.time()
             h, w = stdscr.getmaxyx()
             frame = render(model, w, h, unicode)
             stdscr.erase()
@@ -577,18 +671,19 @@ def run_curses(P: 'C.Paths', names: list[str], interval: float, unicode: bool) -
     return 0
 
 
-def main(P: 'C.Paths', names: list[str], interval: float = 2.0, once: bool = False, ascii_only: bool = False) -> int:
+def main(P: 'C.Paths', names: list[str], interval: float = 2.0, once: bool = False, ascii_only: bool = False,
+         experiments: bool = False) -> int:
     unicode = not ascii_only and _unicode_ok()
     if once or not sys.stdout.isatty():
         size = shutil.get_terminal_size((140, 60))
         system = System()
         system.cpu_percent()                     # prime the CPU counter so the one frame has a value
         time.sleep(0.2)
-        print(plain(render(collect(P, names, JsonlCache(), system), size.columns, 10_000, unicode)))
+        print(plain(render(collect(P, names, JsonlCache(), system, experiments), size.columns, 10_000, unicode)))
         return 0
     locale.setlocale(locale.LC_ALL, '')
     try:
-        return run_curses(P, names, interval, unicode)
+        return run_curses(P, names, interval, unicode, experiments)
     except Exception as error:  # noqa: BLE001  (e.g. TERM without terminfo): fall back to plain frames
         if type(error).__name__ != 'error':
             raise
@@ -597,7 +692,8 @@ def main(P: 'C.Paths', names: list[str], interval: float = 2.0, once: bool = Fal
         try:
             while True:
                 size = shutil.get_terminal_size((140, 60))
-                print('\n' + plain(render(collect(P, names, cache, system), size.columns, 10_000, unicode)), flush=True)
+                print('\n' + plain(render(collect(P, names, cache, system, experiments), size.columns, 10_000, unicode)),
+                      flush=True)
                 time.sleep(interval)
         except KeyboardInterrupt:
             return 0

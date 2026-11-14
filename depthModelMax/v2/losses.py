@@ -280,6 +280,10 @@ ABLATIONS = {
                              loss=dict(ratio=2.0, l1log=0.0, silog=0.0, grad=0.0, coarse=0.0)),
     # Structured mixture responses, same fit and losses as 'query'.
     'mixture': dict(head='mixture', loss=dict(ratio=2.0)),
+    # Experimental decoders (same losses as 'query'; see model.py). One flag differs between A and B; C has both.
+    'ray_query': dict(head='query', model=dict(camera_rays=True), loss=dict(ratio=2.0)),
+    'spatial_query': dict(head='query', model=dict(spatial_query=True), loss=dict(ratio=2.0)),
+    'geospatial_query': dict(head='query', model=dict(camera_rays=True, spatial_query=True), loss=dict(ratio=2.0)),
     # Original V2 baselines, unchanged loss weights.
     'direct': dict(head='direct', loss=dict(ratio=0.0, dist=0.0)),
     'direct_ratio': dict(head='direct', loss=dict(ratio=0.5, dist=0.0)),

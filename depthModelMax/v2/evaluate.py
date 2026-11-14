@@ -48,6 +48,7 @@ import torch
 import torch.nn.functional as F
 
 from .data.common import read_meta, split_dir, validate_split
+from .camera import intrinsics_for
 from .data.dataset import focal_px
 from .metrics import aligned_metrics, boundary_metrics, depth_metrics, eigen_crop_mask, mean_of
 
@@ -83,10 +84,15 @@ class V2Predictor:
         self.decode = decode
         self.short_side = short_side
         self.focal = None   # px at the evaluated image size; needed only by --canonical-focal checkpoints
+        self.camera = None  # (fx, fy, cx, cy) at the evaluated image size; needed only by camera-ray checkpoints
         self.set_queries(queries)
 
     def set_focal(self, focal: float | None) -> None:
         self.focal = focal or None
+
+    def set_camera(self, camera) -> None:
+        """Documented intrinsics of the split at its stored resolution (camera.py); camera-ray models need them."""
+        self.camera = camera
 
     def set_queries(self, count: int | None) -> None:
         self.queries = None if count is None else self.model.default_queries(1, count, self.device)[0]
@@ -95,12 +101,12 @@ class V2Predictor:
         if self.decode == 'ratio_fit':
             return self.ratio_fit(rgb01)
         return self.model.predict(rgb01.to(self.device), decode=self.decode, queries=self.queries, short_side=self.short_side,
-                                  focal=self.focal)
+                                  focal=self.focal, camera=self.camera)
 
     def __call__(self, rgb01: torch.Tensor) -> dict[str, torch.Tensor]:
         m = self.model
         res = m.predict(rgb01.to(self.device), queries=self.queries, short_side=self.short_side, return_all=True,
-                        full_maps=m.is_query_head, focal=self.focal)
+                        full_maps=m.is_query_head, focal=self.focal, camera=self.camera)
         out = {'refined': res['depth'], 'soft': res['fit_depth']}
         if m.is_query_head:
             out.update(hard=res['hard_depth'], S_full=res['S_full'], queries=res['queries'])
@@ -219,6 +225,8 @@ def evaluate_split(predict, path: Path, out_dir: Path, device, max_images: int |
     zcap = ZOEDEPTH_CAPS.get((meta['dataset'], meta['split']))
     if hasattr(predict, 'set_focal'):
         predict.set_focal(focal_px(meta))
+    if hasattr(predict, 'set_camera'):
+        predict.set_camera(intrinsics_for(meta))
     by_decode: dict[str, list] = {}
     edges_by_decode: dict[str, list] = {}
     ratio_sq, ratio_n = 0.0, 0

@@ -189,7 +189,8 @@ def batch(B=2, H=56, W=70, seed=0):
 def run_losses(model, cfg, x, depth, mask, lo, hi, decode='soft'):
     t = make_targets(depth, mask, lo, hi, cfg, model.log_min, model.log_max)
     if model.is_query_head:
-        out = model(x, queries=t['recovery_queries'], extra_queries=t['supervision_queries'], decode=decode)
+        cam = camera_for(x.shape[0], x.shape[-2], x.shape[-1]) if model.config.camera_rays else None
+        out = model(x, queries=t['recovery_queries'], extra_queries=t['supervision_queries'], decode=decode, camera=cam)
     else:
         out = model(x)
     return out, compute_losses(model, out, t, cfg)
@@ -639,6 +640,149 @@ class CanonicalCameraTests(unittest.TestCase):
                 self.assertTrue(2.0 / 1.2 - 1e-3 <= vals[0] <= 2.0 / 0.875 + 1e-3, vals)
                 seen.add(float(vals[0]))
             self.assertEqual(zoom[0]['rgb'].shape, (3, 56, 70))
+
+
+
+def camera_for(B, H, W, f=None):
+    f = f or 0.9 * W
+    return torch.tensor([[f, f, (W - 1) / 2, (H - 1) / 2]] * B, dtype=torch.float32)
+
+
+class ArchitectureVariantTests(unittest.TestCase):
+    """RayQuery / SpatialQuery / GeoSpatialQuery (CPU, tiny backbone, no downloads)."""
+
+    VARIANTS = {'query': {}, 'ray_query': {'camera_rays': True}, 'spatial_query': {'spatial_query': True},
+                'geospatial_query': {'camera_rays': True, 'spatial_query': True}}
+
+    def test_every_variant_has_the_same_output_api(self):
+        x = torch.randn(2, 3, 56, 70)
+        q = torch.exp(torch.linspace(-1, 3, 12))[None].expand(2, -1)
+        ref = None
+        for name, flags in self.VARIANTS.items():
+            m = perturb(tiny('query', **flags)).eval()
+            with torch.no_grad():
+                out = m(x, queries=q, camera=camera_for(2, 56, 70))
+            shapes = {k: tuple(v.shape) for k, v in out.items() if isinstance(v, torch.Tensor)}
+            ref = ref or shapes
+            self.assertEqual(shapes, ref, name)
+            self.assertTrue(all(torch.isfinite(v).all() for v in out.values() if isinstance(v, torch.Tensor)), name)
+            self.assertGreater(float(out['S'].std(1).mean()), 0, f'{name}: responses must depend on the query')
+
+    def test_flags_off_reproduce_the_historical_parameters(self):
+        names = set(tiny('query').state_dict())
+        self.assertFalse([n for n in names if n.startswith(('query.ray', 'query.cam_film', 'query.inp_c', 'query.fuse',
+                                                            'upsampler'))])
+        geo = set(tiny('query', camera_rays=True, spatial_query=True).state_dict())
+        self.assertTrue(names <= geo)                                    # historical weights load into every variant
+
+    def test_camera_is_required_and_changes_the_prediction(self):
+        m = perturb(tiny('query', camera_rays=True)).eval()
+        x = torch.randn(1, 3, 56, 70)
+        with self.assertRaises(ValueError):
+            m(x)
+        with torch.no_grad():
+            a = m(x, camera=camera_for(1, 56, 70))
+            b = m(x, camera=camera_for(1, 56, 70, f=1.3 * 0.9 * 70))
+        self.assertFalse(torch.allclose(a['log_depth'], b['log_depth']))
+        self.assertFalse(torch.allclose(a['S'], b['S']))
+        plain = perturb(tiny('query')).eval()
+        with torch.no_grad():                                            # camera-free models ignore it
+            self.assertTrue(torch.allclose(plain(x)['log_depth'], plain(x, camera=camera_for(1, 56, 70))['log_depth']))
+
+    def test_gradients_reach_every_new_module(self):
+        m = perturb(tiny('query', camera_rays=True, spatial_query=True))
+        x = torch.randn(2, 3, 56, 70)
+        out = m(x, queries=torch.exp(torch.linspace(-1, 3, 8))[None].expand(2, -1), camera=camera_for(2, 56, 70))
+        (out['log_depth'].mean() + out['S'].mean()).backward()
+        for name in ('query.ray.spatial.0.weight', 'query.ray.glob.0.weight', 'query.cam_film.weight', 'query.inp_c.0.weight',
+                     'query.fuse_m.weight', 'query.fuse_f.weight', 'query.film_c.weight', 'upsampler.net.1.weight'):
+            grad = dict(m.named_parameters())[name].grad
+            self.assertIsNotNone(grad, name)
+            self.assertGreater(float(grad.abs().sum()), 0, name)
+
+    def test_convex_upsampler_sub_pixel_layout(self):
+        from depthModelMax.v2.model import ConvexUpsampler
+        up = ConvexUpsampler(8)
+        with torch.no_grad():   # rows with c'=0 (0 and 2 of each cell) take the cell above, rows 1 and 3 the cell itself
+            for k in range(9):
+                for sub in range(4):
+                    up.net[-1].bias[k * 4 + sub] = 50.0 if (k == 1 and sub in (0, 1)) or (k == 4 and sub in (2, 3)) else 0.0
+        h, w = 3, 4
+        coarse = torch.arange(h * w, dtype=torch.float32).view(1, 1, h, w)
+        out = up(coarse, torch.randn(1, 8, 2 * h, 2 * w), (4 * h, 4 * w))[0, 0]
+        for i in range(h):
+            above = coarse[0, 0, max(i - 1, 0)].repeat_interleave(4)
+            here = coarse[0, 0, i].repeat_interleave(4)
+            for r, want in ((0, above), (1, here), (2, above), (3, here)):
+                self.assertTrue(torch.allclose(out[4 * i + r], want, atol=1e-4), (i, r))
+        flat = ConvexUpsampler(8)(torch.full((1, 1, h, w), 2.5), torch.randn(1, 8, 2 * h, 2 * w), (4 * h, 4 * w))
+        self.assertTrue(torch.allclose(flat, torch.full_like(flat, 2.5)))   # convex weights preserve constants
+
+    def test_ray_slopes_match_the_camera_module(self):
+        from depthModelMax.v2 import camera as cam
+        from depthModelMax.v2.model import RayEncoder
+        K = (61.0, 63.0, 34.2, 27.9)
+        r = RayEncoder.slopes(torch.tensor([K]), (56, 70), (56, 70))[0]
+        for u, v in ((0, 0), (69, 55), (34, 28), (10, 40)):
+            rx, ry, _ = cam.ray(K, u, v)
+            self.assertAlmostEqual(float(r[0, v, u]), rx, places=5)
+            self.assertAlmostEqual(float(r[1, v, u]), ry, places=5)
+
+    def test_predict_transforms_the_camera_to_the_model_input(self):
+        m = perturb(tiny('query', camera_rays=True)).eval()
+        K = m.input_camera((500.0, 520.0, 319.5, 239.5), 1, (480, 640), (28, 37), 'cpu')[0]
+        self.assertAlmostEqual(float(K[0]), 500 * 37 / 640, places=4)
+        self.assertAlmostEqual(float(K[3]), (239.5 + 0.5) * 28 / 480 - 0.5, places=4)
+        with self.assertRaises(ValueError):
+            m.predict(torch.rand(1, 3, 48, 64), short_side=28)
+        d = m.predict(torch.rand(1, 3, 48, 64), short_side=28, camera=(60.0, 60.0, 31.5, 23.5))
+        self.assertEqual(tuple(d.shape), (1, 48, 64))
+
+    def test_train_items_carry_exact_intrinsics_and_zoom_modes(self):
+        from depthModelMax.v2 import camera as cam
+        from depthModelMax.v2.data.dataset import Split
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            np.save(d / 'rgb.npy', np.random.default_rng(0).integers(0, 255, (2, 64, 80, 3), dtype=np.uint8))
+            np.save(d / 'depth.npy', np.full((2, 64, 80), 2.0, np.float16))
+            meta = {'dataset': 'nyu', 'domain': 'indoor', 'min_depth': 1e-3, 'max_depth': 10.0, 'width': 80, 'height': 64}
+            split = Split('nyu', d, meta, ['a', 'b'], np.arange(2))
+            K = cam.intrinsics_for(meta)
+            item = TrainDataset([split], (56, 70), augment=False)[0]
+            self.assertTrue(np.allclose(item['camera'].numpy(), cam.crop(K, 5, 4), atol=1e-4))
+            self.assertTrue(bool(item['camera_ok']))
+            camz = TrainDataset([split], (56, 70), scale_aug=0.2, scale_aug_prob=1.0, zoom_mode='camera')
+            canz = TrainDataset([split], (56, 70), scale_aug=0.2, scale_aug_prob=1.0, zoom_mode='canonical')
+            for i in range(2):
+                a, b = camz[i], canz[i]
+                self.assertTrue(np.allclose(a['depth'].numpy()[a['depth'].numpy() > 0], 2.0))   # real zoom: depth kept
+                self.assertNotAlmostEqual(float(a['camera'][0]), K[0], places=3)                # ... focal changes
+                self.assertAlmostEqual(float(b['camera'][0]), K[0], places=3)                   # relabel: focal kept
+
+
+class TrainingStabilityTests(unittest.TestCase):
+    def test_gradual_unfreezing_and_selection_score(self):
+        import argparse
+        from depthModelMax.v2.train import backbone_blocks_for, selection_score
+        a = argparse.Namespace(unfreeze_warmup_frac=0.15, unfreeze_warmup_blocks=8, unfreeze_blocks=-1)
+        self.assertEqual(backbone_blocks_for(a, 2, 0, 1000), 0)
+        self.assertEqual(backbone_blocks_for(a, 3, 149, 1000), 8)
+        self.assertEqual(backbone_blocks_for(a, 3, 150, 1000), -1)
+        res = {'nyu': {'abs_rel': 0.1, 'images': 5}, 'diode_outdoor': {'abs_rel': 0.4, 'images': 5}}
+        self.assertAlmostEqual(selection_score(res, 'mean'), 0.25)
+        self.assertAlmostEqual(selection_score(res, 'geomean'), 0.2)
+
+    def test_backbone_weight_decay_group(self):
+        import argparse
+        from depthModelMax.v2.train import param_groups
+        m = tiny('query', camera_rays=True, spatial_query=True)
+        a = argparse.Namespace(lr=2e-4, lr_backbone=1e-5, weight_decay=0.01, backbone_weight_decay=0.0, llrd=0.85)
+        groups, layout = param_groups(m, a)
+        self.assertEqual(sum(len(g) for g in layout), len(list(m.parameters())))
+        for g in groups:
+            if g['part'] == 'backbone':
+                self.assertEqual(g['weight_decay'], 0.0)
+        self.assertTrue(any(g['part'] == 'new' and g['weight_decay'] == 0.01 for g in groups))
 
 
 if __name__ == '__main__':

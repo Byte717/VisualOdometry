@@ -155,5 +155,86 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(snapshot(self.home), before)            # nothing written, no lock files created
 
 
+
+class ExperimentModeTests(unittest.TestCase):
+    """./monitor.sh: three architecture experiments, the queue, and the historical baseline."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name) / 'vo_max'
+        runs = self.home / 'runs'
+        runs.mkdir(parents=True)
+        self.nvsmi = Path(self.tmp.name) / 'nvsmi.csv'
+        self.nvsmi.write_text(NVSMI)
+        os.environ['_MAX_TEST_NVSMI'] = str(self.nvsmi)
+        os.environ['MAX_HOME'] = str(self.home)
+        ray = val(3000, 2, 0.21, 0.12, 0.17, 0.40)
+        ray['score_metric'] = 'geomean'
+        ray['nyu']['fit_abs_rel'] = 0.131
+        ray['nyu']['focal_sensitivity'] = 0.83
+        spa = val(3000, 2, 0.22, 0.125, 0.18, 0.42)
+        spa['score_metric'] = 'geomean'
+        make_run(runs, 'ray_query', 0, 3200, [ray])
+        make_run(runs, 'spatial_query', 1, 3150, [spa])
+        make_run(runs, 'query_teacher', 0, 25296, [val(19644, 2, 0.2629, 0.1269, 0.1732, 0.4887)], alive=False)
+        q = runs / '_experiments'
+        q.mkdir()
+        (q / 'state.json').write_text(json.dumps({
+            'plan': {'stage2_steps': 4000, 'stage3_steps': 30000, 'estimated_hours': 35.2, 'cap_hours': 47.5},
+            'waiting': {'geospatial_query': 'queued: waits for the first free GPU'},
+            'events': [{'time': '2026-11-14 10:00:00', 'text': 'ray_query: started on physical GPU 0'}]}))
+        (q / 'supervisor.json').write_text(json.dumps({'pid': os.getpid(), 'heartbeat': '2026-11-14 10:00:00'}))
+        self.P = cli.Paths()
+
+    def tearDown(self):
+        os.environ.pop('_MAX_TEST_NVSMI', None)
+        os.environ.pop('MAX_HOME', None)
+        self.tmp.cleanup()
+
+    def frame(self, width=180):
+        m = D.collect(self.P, [], D.JsonlCache(), D.System(), experiments=True)
+        return m, D.plain(D.render(m, width, 1000))
+
+    def test_queued_run_is_not_shown_as_running(self):
+        m, out = self.frame()
+        self.assertEqual([r['name'] for r in m['runs']], ['ray_query', 'spatial_query', 'geospatial_query'])
+        geo = m['runs'][2]
+        self.assertEqual(geo['state'], 'QUEUED')
+        self.assertIn('QUEUED', out)
+        self.assertIn('queued: waits for the first free GPU', out)
+        self.assertIn('next geospatial_query (on the first GPU that frees up)', out)
+        self.assertIn('supervisor running', out)
+        self.assertIn('4,000 + 30,000 optimizer steps', out)
+
+    def test_three_panels_side_by_side_with_features(self):
+        _, out = self.frame(180)
+        header = [ln for ln in out.splitlines() if 'RayQuery' in ln][0]
+        self.assertIn('SpatialQuery', header)
+        self.assertIn('GeoSpatialQuery', header)
+        self.assertIn('camera-ray features', out)
+        nyu = [ln for ln in out.splitlines() if 'NYU' in ln and 'RayQuery' not in ln][0]
+        self.assertIn('0.1200   0.860   0.1310', nyu)                  # refined AbsRel, d1, curve-fit AbsRel
+        self.assertIn('curve-fit AbsRel before the RGB refiner', out)
+        self.assertIn('focal sensitivity 0.83', out)
+        _, narrow = self.frame(100)
+        self.assertFalse(any('RayQuery' in ln and 'GeoSpatialQuery' in ln for ln in narrow.splitlines()))
+
+    def test_comparison_recomputes_a_common_metric_and_lists_the_baseline(self):
+        _, out = self.frame()
+        self.assertIn('recomputed because the runs select on different metrics', out)
+        self.assertIn('(historical baseline)', out)
+        self.assertIn('better now: ray_query', out)
+        line = [ln for ln in out.splitlines() if ln.strip().startswith('query_teacher ')][0]
+        self.assertIn('0.2206', line)                                  # geometric mean of 0.1269, 0.1732, 0.4887
+
+    def test_monitor_once_is_read_only(self):
+        before = snapshot(self.home)
+        r = subprocess.run(['bash', str(REPO / 'depthModelMax' / 'v2' / 'monitor.sh'), '--once'], capture_output=True,
+                           text=True, env={**os.environ, 'MAX_VENV': str(self.home / 'none')}, cwd='/', timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('GeoSpatialQuery', r.stdout)
+        self.assertEqual(snapshot(self.home), before)
+
+
 if __name__ == '__main__':
     unittest.main()
