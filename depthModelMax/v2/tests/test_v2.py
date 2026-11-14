@@ -62,13 +62,13 @@ def serve(directory: Path, ranges: bool):
     return server, f'http://127.0.0.1:{server.server_address[1]}'
 
 
-def fake_nyu_zip(path: Path, counts=(6, 4)) -> None:
+def fake_nyu_zip(path: Path, counts=(6, 4), size=(48, 64)) -> None:
     rng = np.random.default_rng(0)
     with zipfile.ZipFile(path, 'w') as z:
         for split, n in zip(('train', 'val'), counts):
             for i in range(n):
-                rgb = rng.integers(0, 255, (48, 64, 3), dtype=np.uint8)
-                depth = rng.integers(500, 9000, (48, 64), dtype=np.uint16)  # millimetres
+                rgb = rng.integers(0, 255, (*size, 3), dtype=np.uint8)
+                depth = rng.integers(500, 9000, size, dtype=np.uint16)  # millimetres
                 depth[:4] = 0
                 z.writestr(f'nyu-depth-png/images/{split}/nyu_{i:04d}.jpg', cv2.imencode('.png', rgb)[1].tobytes())
                 z.writestr(f'nyu-depth-png/depth/{split}/nyu_{i:04d}.png', cv2.imencode('.png', depth)[1].tobytes())
@@ -125,14 +125,23 @@ class NyuRecoveryTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_reuses_other_trainers_archive_and_units(self):
+        # Training caches round each side to a multiple of 16 (cache_shape). Use a 4:3 archive whose training
+        # scale lands exactly on that grid, like NYU's 480x640 -> 384x512 in production: 96x128 at short side
+        # 48 -> 48x64, a real 2x downscale with the aspect ratio preserved exactly.
+        archive = self.legacy[1] / 'nyu-depth-png.zip'
+        fake_nyu_zip(archive, size=(96, 128))
+        nyu.ARCHIVE_SIZE = archive.stat().st_size
         cache = self.root / 'cache'
-        nyu.prepare(cache, train_short=32)
+        nyu.prepare(cache, train_short=48)
         tr, te = common.split_dir(cache, 'nyu', 'train'), common.split_dir(cache, 'nyu', 'test')
         self.assertTrue(common.validate_split(tr)[0] and common.validate_split(te)[0])
         meta = common.read_meta(te)
         self.assertTrue(meta['official_eval'])
-        self.assertEqual((meta['height'], meta['width']), (48, 64))  # eval kept at native size
-        self.assertEqual(common.read_meta(tr)['width'] / common.read_meta(tr)['height'], 64 / 48)  # aspect kept
+        self.assertEqual((meta['height'], meta['width']), (96, 128))  # eval kept at native size
+        meta_tr = common.read_meta(tr)
+        self.assertEqual((meta_tr['height'], meta_tr['width']), (48, 64))  # short side 48, multiples of 16
+        self.assertEqual(meta_tr['width'] / meta_tr['height'], 128 / 96)  # aspect kept
+        self.assertEqual(common.cache_shape(480, 640, 384, 16), (384, 512))  # the production NYU cache, also exact
         depth = np.load(te / 'depth.npy').astype(np.float32)
         self.assertTrue(((depth == 0) | ((depth >= 0.5) & (depth <= 9.0))).all())  # millimetres -> metres
         self.assertTrue((depth[:, :4] == 0).all())  # invalid pixels stay invalid
