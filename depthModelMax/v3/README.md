@@ -78,7 +78,8 @@ unpadded image area: an image-only statistic, never a GT mask.
 * **Global scale g.** g = g_bias + MLP(tokens) + β·log(f / 500 px), with β learned (init 1). Every monocular depth
   cue is angular, and angle = pixels / f. At fixed pixels, depth therefore scales with f (Metric3D's canonical-camera
   argument). β = 1 is that prior, and the data may correct it.
-* **Local correction s(x).** Stride-14 positions cross-attend to the scale tokens, followed by a tanh-bounded output
+* **Local correction s(x).** Stride-14 positions (their own features and ray embedding, with a residual connection)
+  cross-attend to the scale tokens, followed by a tanh-bounded output
   (|s| ≤ 0.5 before centring, ≤ 1 after), centred over the image, then bilinearly upsampled. s is low-frequency by
   construction (no detail below 14 px), so it cannot become a second dense-depth head.
 * **Identifiability.** r and s are both zero-mean over the unpadded image (the mask comes from the padding that

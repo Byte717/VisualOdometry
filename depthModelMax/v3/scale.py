@@ -8,7 +8,8 @@
                added: g += beta * log(f / f_ref), beta learned (init 1). Every monocular cue is angular, and
                angle = pixels / f, so at fixed pixels depth grows linearly with f (Metric3D's canonical-camera
                argument); beta lets the data correct this.
-* s(x)         local log-scale correction: stride-14 positions cross-attend to the scale tokens, a bounded tanh
+* s(x)         local log-scale correction: stride-14 positions (their own features + rays) cross-attend to the
+               scale tokens (residual), a bounded tanh
                head, CENTRED over the image (zero mean) and bilinearly upsampled -- low-frequency by
                construction (it cannot represent detail at < 14 px), bounded, and regularised (losses.py).
 * f_hat (B,)   image-only focal estimate (no camera input): supervised when K is known; used for the rays and
@@ -118,8 +119,12 @@ class ScaleTransformer(nn.Module):
             g = g + self.beta * torch.log(f_used / self.cfg.ref_focal)
         out = {'global_log_scale': g, 'focal_est': f_hat, 'camera_used': cam, 'scale_tokens': q}
         if self.local_attn is not None:
+            # Residual: each stride-14 position keeps its OWN (ray-augmented) features and adds scale-token context.
+            # Without it, t(x) is only a convex combination of the scale tokens' values; those tokens start nearly
+            # identical, so t(x) is ~constant over the image, centring removes it, and the output layer's gradient
+            # sum_x (dL/ds(x) - mean) t(x) is ~0: the local branch would stay inactive (found by tests/test_model.py).
             y = self.local_norm(kv + k_pos)
-            t = self.local_attn(y, q)
+            t = y + self.local_attn(y, q)
             t = t + self.local_mlp(t)
             s = self.cfg.local_scale_max * torch.tanh(self.local_out(t).float())    # (B, h*w, 1)
             s = s.transpose(1, 2).reshape(B, 1, h, w)
