@@ -28,7 +28,7 @@ constrained branches.
 
 | Finding | Consequence | V3 |
 |---|---|---|
-| The focal length at the training scale is 415 px (NYU), 443 px (DIODE, Hypersim) and 738 px (vKITTI2): one value per dataset. V2 used no zoom augmentation. | Focal length is confounded with dataset and domain. A camera-aware model cannot learn the f-dependence from 4 values, which explains the low focal sensitivity. | Zoom augmentation s in [0.875, 1.35] with p = 0.5 gives continuous focal diversity. Camera-aware models get a real camera zoom (K scales, depth unchanged). DirectDepth sees the same pixels with the self-consistent canonical relabel (depth / s, focal kept). It cannot observe the camera, so a camera zoom would contradict its labels (`config.zoom_mode_for`). |
+| The focal length at the training scale is 415 px (NYU), 443 px (DIODE, Hypersim) and 738 px (vKITTI2): one value per dataset. V2 used no zoom augmentation. | Focal length is confounded with dataset and domain. A camera-aware model cannot learn the f-dependence from 4 values, which explains the low focal sensitivity. | Zoom augmentation s in [0.875, 1.35] with p = 0.5 gives continuous focal diversity. It is a physical camera zoom for **all three** models: K scales, ground-truth Z-depth is unchanged. DirectDepth gets the same augmented RGB and the same depth labels, only without the intrinsics. A canonical relabel (depth / s, focal kept) exists only as the explicit ablation `canonical_zoom_relabel` (`train.py --zoom-mode canonical`). |
 | The NYU cache has the 795 labelled frames only. They are 25% of draws, so about 100 repeats each in 20 h. | Overfitting / data-diversity risk. This is a plausible cause of the stage-3 validation degradation. | Zoom + colour + flip augmentation, EMA weights for selection, gradual unfreezing, and a **training-probe** subset evaluated at every validation (train/val gap). More NYU data (raw frames) needs a download, which is **not** done without permission. |
 | NYU has no scene names. V2 holds out 25-frame recording blocks, so frames next to a held-out block (same room) stay in training. | Mild leakage into NYU internal validation (V2 numbers may be slightly optimistic). | The **same validation images** are kept for comparability. NYU training frames within 5 recording indices of a held-out frame are dropped (guard band; the count is in `config.json` and the audit). |
 | Official splits (NYU test, DIODE val, Hypersim test) are marked `official_eval`. | Correct in V2. | Re-checked in `data.build` (refuses them). They are used only by `evaluate.py` after training. |
@@ -81,8 +81,9 @@ unpadded image area: an image-only statistic, never a GT mask.
 * **Local correction s(x).** Stride-14 positions cross-attend to the scale tokens, followed by a tanh-bounded output
   (|s| ≤ 0.5 before centring, ≤ 1 after), centred over the image, then bilinearly upsampled. s is low-frequency by
   construction (no detail below 14 px), so it cannot become a second dense-depth head.
-* **Identifiability.** r and s are both zero-mean, and the refinement residual is centred, so **mean_x log z = g
-  exactly**. The branches cannot trade a global offset. Supervision (§4): g regresses the robust (median) GT offset
+* **Identifiability.** r and s are both zero-mean over the unpadded image (the mask comes from the padding that
+  `predict` adds, never from ground truth), so **mean_x log z = g exactly** at stride 2. The refinement residual is
+  centred too, so the full-resolution mean differs from g only by the convex-upsampling interpolation error. The branches cannot trade a global offset. Supervision (§4): g regresses the robust (median) GT offset
   of the current shape through a detached target, so r and s cannot absorb that term (its gradient flows only
   through g's own computation). r alone must explain the
   shape (SILog on r). s is L2-regularised.
@@ -163,8 +164,9 @@ sparsification gain (1 = oracle, 0 = random).
 | `v3_scale_depth` | ScaleDepth | + relative r, camera-aware global g, constrained local s | Does separating shape and physical scale improve cross-dataset metric depth? |
 | `v3_geometry_former` | GeometryFormer | + 24 surface tokens, assignment, plane hypotheses, gated fusion | Does coherent surface geometry improve dense depth and 3-D structure? |
 
-Only `scale_branch` / `surface_branch` differ (`tests/test_config.py`). The zoom-label convention follows from
-whether the model sees K.
+Only `scale_branch` / `surface_branch` differ (`tests/test_config.py`). The augmentation and the metric-depth
+targets are identical for all three, including the camera zoom (K changes, Z unchanged). DirectDepth simply never
+receives K.
 
 Everything else is identical:
 
@@ -422,7 +424,7 @@ The preflight requires 60 GiB free, and snapshots stop below 60 GiB.
 
 | File | Runs | Covers |
 |---|---|---|
-| test_config | anywhere | three configurations, only branch flags differ, zoom label policy, shared settings = V2 validation |
+| test_config | anywhere | three configurations, only branch flags differ, identical zoom labels (camera) for all three, canonical only as ablation, shared settings = V2 validation |
 | test_budget | anywhere | LR / stages / gradual unfreezing, plan fits the budget, layout choice, sharing gate, extension rule |
 | test_scheduler | anywhere | queue decisions, failure → resume, OOM fallback, pilot, user stop, deadline, extension, evaluation time limit, budget authorisation, V2-compatible GPU claims, PID + cmdline liveness, locks, atomic state |
 | test_launch | anywhere | repeated invocation (no duplicates / reset / extension), lock, macOS refusal, busy GPU → refuse without stopping |
@@ -449,8 +451,8 @@ Locally (MacBook): `python -m unittest depthModelMax.v3.tests.test_config ...`. 
 * **UniDepth / UniDepthV2** (Piccinelli et al.): camera-aware metric depth with dense camera-ray embeddings and a camera
   module. V3's version: ray Fourier features as attention keys of the scale and surface transformers, an
   unknown-camera token with an image-only focal estimate, and camera dropout.
-* **Metric3D** (Yin et al.): canonical-camera transform. It motivates both the focal prior β·log f (learned β) and the
-  DirectDepth canonical zoom labels.
+* **Metric3D** (Yin et al.): canonical-camera transform. It motivates the focal prior β·log f (learned β) and the
+  optional `canonical_zoom_relabel` ablation.
 * **GeoDepth / plane-based depth** (P3Depth, PlaneRCNN, PlaneTR-style mask transformers): planar geometry and
   query-based plane segmentation. V3's version: planes relative to the global scale, a validity-masked assignment
   softmax, a truncated *expected* plane-fit loss (no reward for blending), an oracle-supervised freeform/structured
@@ -459,7 +461,7 @@ Locally (MacBook): `python -m unittest depthModelMax.v3.tests.test_config ...`. 
   et al.): emphasis on high-resolution boundary detail. **MiDaS**: gradient matching. **Mask2Former / DETR**:
   learned-query decoders. **Switch Transformer**: load balancing.
 * **Engineering of this repository** (not claimed as novel research): the combination and its constraints, the
-  oracle gate target, the zoom label convention per model type, the NYU guard band, the training-probe diagnosis, and
+  oracle gate target, the NYU guard band, the training-probe diagnosis, and
   the scheduler / benchmark / budget system. Whether the combination is novel has not been established.
 
 ---
@@ -476,9 +478,11 @@ Locally (MacBook): `python -m unittest depthModelMax.v3.tests.test_config ...`. 
   but need an explicit download decision.
 * **Hypersim intrinsics are nominal**, and the train/validation focal lengths are still few. Zoom augmentation helps
   camera-aware models, but its range is limited by the 384-px caches (zoom-out ≥ 0.875).
-* **The camera-free DirectDepth uses canonical zoom labels** while the camera-aware models use camera zoom: same
-  pixels, different (each self-consistent) label conventions. This is deliberate and documented, but it is a
-  difference.
+* **The camera zoom is ambiguous for DirectDepth by design.** The same apparent sizes come with different physical
+  depths, and DirectDepth cannot see the focal length that explains them. That handicap is the effect the comparison
+  is meant to measure, not a training artefact. The `canonical_zoom_relabel` ablation (`--zoom-mode canonical`) is
+  not scheduled by `train_v3.sh`; runs that use it are labelled in config.json, status.json, the dashboard and the
+  report.
 * **Single seed.** Small differences between the three may be within run-to-run noise (not measured).
 * **Loss weights are reasoned, not ablated.** The surface / gate / balance weights in particular may need tuning.
 * **Evaluation-job GPU claims** are known to V3's scheduler, but not to `scripts/max`. A V2 launch during a ~10-min

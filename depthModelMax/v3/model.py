@@ -3,6 +3,10 @@
     RGB -> DinoPyramid (DINOv2-L, multiscale fusion, stride-14 context transformer) -> p14, p7, p3, f2, cls
     head u(x) at stride 2 (2 conv layers on f2)
 
+    Every zero-mean constraint (r, s, the refinement residual) averages over the UNPADDED image only: the mask
+    comes from ``prepare`` (padding geometry), never from ground truth, so it is the same at training and
+    inference. Training crops are never padded, so there the mask is the whole crop.
+
     DirectDepth     log z_half = log(init_depth) + u(x)
     ScaleDepth      r(x) = u(x) - mean_x u          (image-only statistic over the unpadded image)
                     log z_half = r(x) + g + s(x)    (ScaleTransformer: g, s, f_hat)
@@ -118,7 +122,7 @@ class SGTT(nn.Module):
         out.update(self.refiner(x, f2, log_half, image_mask))
         out['depth'] = out['log_depth'].clamp(OUT_LOG_MIN, OUT_LOG_MAX).exp()
         if self.uncertainty is not None:
-            out['log_b'] = self.uncertainty(f2, log_half, (H, W))
+            out['log_b'] = self.uncertainty(f2, log_half, (H, W), m2)
         return out
 
     # ------------------------------------------------------------------

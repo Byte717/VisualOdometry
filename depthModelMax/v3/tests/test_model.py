@@ -78,6 +78,34 @@ class ModelTests(unittest.TestCase):
         self.assertTrue(torch.allclose(out['direct_log_depth'].mean((1, 2, 3)), g, atol=1e-4))
         self.assertLess(float(out['refine_residual'].mean((2, 3)).abs().max()), 1e-4)
 
+    def test_zero_mean_constraints_on_unpadded_region(self):
+        """With padding (predict on 50x75 -> 70x105 padded to 70x112) r, s and the refinement residual are zero-mean
+        over the UNPADDED region, and the masks come from the padding geometry alone (no ground truth involved)."""
+        import torch
+        from depthModelMax.v3.layers import masked_mean, resize_mask
+        m = build('scale').eval()
+        torch.nn.init.normal_(m.scale.local_out.weight, std=1.0)
+        torch.nn.init.normal_(m.depth_head[-1].weight, std=0.5)
+        torch.nn.init.normal_(m.refiner.correction.weight, std=0.5)
+        rgb = torch.rand(2, 3, 50, 75)
+        x, K, mask, hw = m.prepare(rgb, (65.0, 65.0, 37.0, 24.5))
+        self.assertIsNotNone(mask)
+        with torch.no_grad():
+            out = m(x, K, None, mask, hw)
+            m2 = resize_mask(mask, tuple(out['rel_log_depth'].shape[-2:]))
+            self.assertLess(float(m2.mean()), 1.0)                                  # padding really present
+            for key in ('rel_log_depth', 'local_log_scale'):
+                self.assertLess(float(masked_mean(out[key], m2).abs().max()), 1e-4, key)
+                self.assertGreater(float(masked_mean(out[key], None).abs().max()), 1e-4, key)   # not over padding
+            self.assertTrue(torch.allclose(masked_mean(out['direct_log_depth'], m2).flatten(), out['global_log_scale'],
+                                           atol=1e-4))
+            self.assertLess(float(masked_mean(out['refine_residual'], mask).abs().max()), 1e-4)
+            # the padded content does not move the constraint statistics: change it, centring still holds
+            x2 = x.clone()
+            x2[..., hw[1]:] = 3.0
+            o2 = m(x2, K, None, mask, hw)
+            self.assertLess(float(masked_mean(o2['rel_log_depth'], m2).abs().max()), 1e-4)
+
     def test_scene_scale_gradients_only_reach_g(self):
         import torch
         from depthModelMax.v3.config import LossConfig

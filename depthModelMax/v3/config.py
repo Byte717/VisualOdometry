@@ -1,9 +1,10 @@
 """V3 configuration: model / loss dataclasses, the three experiments, and the settings they share. Pure Python.
 
-The three experiments differ ONLY in ``ModelConfig.scale_branch`` / ``surface_branch`` (and the label convention
-of the zoom augmentation that follows from whether the model sees the camera; see ``zoom_mode_for``). Backbone,
-data, crops, sampling weights, global batch, optimizer, learning-rate schedule, validation images, selection
-metric and step plan are identical (``SHARED``), which ``tests/test_config.py`` checks.
+The three experiments differ ONLY in ``ModelConfig.scale_branch`` / ``surface_branch``. Backbone, data, crops,
+augmentation (including the zoom and its depth labels), sampling weights, global batch, optimizer, learning-rate
+schedule, validation images, selection metric and step plan are identical (``SHARED``), which
+``tests/test_config.py`` checks. DirectDepth sees the same augmented RGB and the same metric depth labels as the
+camera-aware models; it simply does not receive the intrinsics.
 """
 
 from __future__ import annotations
@@ -168,15 +169,24 @@ def by_arch(arch: str) -> Experiment:
     raise KeyError(arch)
 
 
-def zoom_mode_for(arch: str) -> str:
-    """Label convention of the zoom augmentation (same pixels for every architecture).
+ZOOM_MODES = ('camera', 'canonical')
+CANONICAL_ZOOM_ABLATION = 'canonical_zoom_relabel'
 
-    camera-aware models (ScaleDepth, GeometryFormer): 'camera' -- a real zoom; K scales, depth unchanged.
-    DirectDepth (no camera input): 'canonical' -- depth / s with the focal length kept (a self-consistent
-    world rescale). A camera zoom would show a camera-free model the same apparent sizes with different
-    depths, which it cannot resolve; the relabel keeps its labels consistent with what it can observe.
+
+def zoom_mode_for(arch: str, shared: dict | None = None) -> str:
+    """Depth-label convention of the zoom augmentation. The SAME for every architecture by default.
+
+    'camera' (default, the primary comparison): a physical camera zoom. The intrinsics K scale with the
+    magnification and the ground-truth optical-axis depth Z is unchanged. Camera-aware models receive the new K;
+    DirectDepth receives the same pixels and the same depth labels but no intrinsics.
+    'canonical' (explicit ablation ``CANONICAL_ZOOM_ABLATION`` only, via ``shared['zoom_mode']``): a scene-scale
+    relabel, depth / s with the focal length kept (Metric3D's canonical camera). Never the default for any
+    architecture; runs using it are labelled as the ablation in config.json / status.json.
     """
-    return 'camera' if preset(arch).uses_camera else 'canonical'
+    mode = (shared or SHARED).get('zoom_mode', 'camera')
+    if mode not in ZOOM_MODES:
+        raise ValueError(f'zoom_mode must be one of {ZOOM_MODES}')
+    return mode
 
 
 # Shared by all three (the trainer's defaults; the scheduler passes them explicitly).
@@ -188,6 +198,7 @@ SHARED = {
     'max_val': 300,
     'train_probe': 48,             # fixed training images per dataset, evaluated without augmentation (overfit gap)
     'scale_aug': 0.35,             # zoom s log-uniform in [max(0.65, crop/image), 1.35], p = 0.5
+    'zoom_mode': 'camera',         # physical camera zoom for ALL three (K changes, depth Z unchanged)
     'scale_aug_prob': 0.5,
     'nyu_guard': 5,                # drop NYU training frames within 5 recording indices of a held-out frame
     'camera_dropout': 0.1,         # camera-aware models: train with the unknown-camera token this often

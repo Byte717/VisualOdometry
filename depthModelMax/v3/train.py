@@ -44,7 +44,7 @@ import torch
 
 from . import CODE_VERSION
 from . import budget as B
-from .config import LossConfig, SHARED, by_arch, preset, zoom_mode_for
+from .config import CANONICAL_ZOOM_ABLATION, LossConfig, SHARED, by_arch, preset, zoom_mode_for
 from .data import WeightedDistributedSampler, build, gpu_color_augment, make_loader, make_train_dataset
 from .evaluation import validate
 from .losses import compute_losses, targets
@@ -65,6 +65,8 @@ def parse_args(argv=None):
     p.add_argument('--plan', required=True, help='JSON (or @file) with total_steps, stage2_steps, stage3_steps, val_every')
     p.add_argument('--shared', default='{}', help='JSON overrides of config.SHARED (tests)')
     p.add_argument('--loss', default='{}', help='JSON overrides of LossConfig (ablations)')
+    p.add_argument('--zoom-mode', choices=('camera', 'canonical'),
+                   help='ablation only: depth-label convention of the zoom augmentation (default: config.SHARED, camera)')
     p.add_argument('--model', default='{}', help='JSON overrides of ModelConfig (ablations, tests); branch flags follow --arch')
     p.add_argument('--micro-batch', type=int, default=4)
     p.add_argument('--accum', type=int, default=4)
@@ -286,6 +288,8 @@ def micro_step(model: SGTT, cfg, lcfg: LossConfig, batch: dict, device, amp: boo
 def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     args = parse_args(argv)
     shared = {**SHARED, **json.loads(args.shared)}
+    if args.zoom_mode:
+        shared['zoom_mode'] = args.zoom_mode
     lcfg = LossConfig.from_dict({**LossConfig().to_dict(), **json.loads(args.loss)})
     plan = load_plan(args.plan)
     run = args.run_dir.expanduser().resolve()
@@ -365,13 +369,29 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     overrides.pop('arch', None)
     cfg = preset(args.arch, **{**overrides, 'grad_checkpointing': args.grad_ckpt,
                                'pretrained': not (args.no_pretrained or state is not None or parent is not None)})
-    zoom = zoom_mode_for(args.arch)
+    if state is not None:
+        shared['zoom_mode'] = (state.get('shared') or {}).get('zoom_mode', shared.get('zoom_mode', 'camera'))
+    elif parent is not None:
+        shared['zoom_mode'] = (parent.get('shared') or {}).get('zoom_mode', shared.get('zoom_mode', 'camera'))
+    zoom = zoom_mode_for(args.arch, shared)
+    ablation = CANONICAL_ZOOM_ABLATION if zoom == 'canonical' else None
+    status['zoom_mode'] = zoom
+    if ablation:
+        status['ablation'] = ablation
+        event('warning', f'ABLATION {ablation}: zoomed crops are relabelled depth / s with the focal length kept; '
+                         'this run is not part of the primary three-way comparison'
+                         + (' (and the intrinsics given to this camera-aware model keep the original focal length)'
+                            if cfg.uses_camera else ''))
     train_ds = make_train_dataset(train_splits, shared['crop'], zoom, shared['scale_aug'], shared['scale_aug_prob'])
     if cfg.uses_camera:
         missing = [s.name for s, K in zip(train_splits, train_ds.intrinsics) if K is None]
         missing += [s.name for s in val_splits if s.intrinsics() is None]
         if missing:
             raise SystemExit(f'camera-aware model but no calibration for {sorted(set(missing))} (never guessed)')
+    small = [s.name for s in train_splits if s.meta['height'] < shared['crop'][0] or s.meta['width'] < shared['crop'][1]]
+    if small:
+        event('warning', f'caches smaller than the crop {tuple(shared["crop"])}: {small}. Their crops are zero-padded '
+                         '(GT masked) but the network gets no padding mask, so the zero-mean constraints include padding')
     weights = data_info['weights']
     stream = max(1000, len(train_ds))
     sampler = WeightedDistributedSampler(train_ds, [weights[s.name] for s in train_splits], stream, 0, 1, shared['seed'],
@@ -441,7 +461,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             'code_version': CODE_VERSION, 'arch': args.arch, 'title': exp.title, 'branches': exp.branches,
             'model_config': cfg.to_dict(), 'loss_config': lcfg.to_dict(), 'shared': {k: v for k, v in shared.items()},
             'plan': plan, 'args': {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
-            'parameters': counts, 'zoom_mode': zoom, 'data': data_info, 'gpu': gpu, 'host': socket.gethostname(),
+            'parameters': counts, 'zoom_mode': zoom, 'ablation': ablation, 'data': data_info, 'gpu': gpu, 'host': socket.gethostname(),
             'torch': torch.__version__, 'cuda': torch.version.cuda, 'created': now(),
             'train_rows': {s.name: len(s.indices) for s in train_splits},
             'val_rows': {s.name: len(s.indices) for s in val_splits}})

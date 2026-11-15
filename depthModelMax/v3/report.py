@@ -119,7 +119,9 @@ def build(P: Pr.Paths, st: dict) -> dict:
             status = Pr.read_json(run / 'status.json', {}) or {}
             ev = Pr.read_json(run / 'eval' / 'official_eval.json', None)
             best = min(rows, key=lambda r: r.get('score', float('inf'))) if rows else None
-            rep['runs'][name] = {'title': e.title + (' (extension)' if name.endswith('_ext') else ''), 'arch': e.arch,
+            abl = (Pr.read_json(run / 'config.json', {}) or {}).get('ablation')
+            rep['runs'][name] = {'title': e.title + (' (extension)' if name.endswith('_ext') else '')
+                                 + (f' [ABLATION {abl}]' if abl else ''), 'arch': e.arch, 'ablation': abl,
                                  'status': status.get('state'), 'step': status.get('step'),
                                  'best': row_metrics(best) if best else None, 'last': row_metrics(rows[-1]) if rows else None,
                                  'rows': [row_metrics(r) for r in rows], 'official': ev,

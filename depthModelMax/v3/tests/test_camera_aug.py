@@ -67,8 +67,8 @@ class PinholeTests(unittest.TestCase):
         self.assertGreater(euclid, 1.0)                          # distance along the ray = Z * |r| > Z off-axis
 
     def test_label_policy(self):
-        self.assertEqual(zoom_mode_for('direct'), 'canonical')
-        self.assertEqual(zoom_mode_for('geometry'), 'camera')
+        for arch in ('direct', 'scale', 'geometry'):
+            self.assertEqual(zoom_mode_for(arch), 'camera')
 
 
 @lambda_only
@@ -120,7 +120,7 @@ class DatasetIntrinsicsTests(unittest.TestCase):
                     rel = float(np.median(np.abs(a / np.maximum(den[m], 1e-6) - d[m]) / d[m]))
                     best = rel if best is None else min(best, rel)
                 self.assertLess(best, 0.01, f'item {i}: camera zoom changed scene depth')
-                # same item with the canonical relabel: identical pixels, depth / s, focal length kept
+                # the canonical_zoom_relabel ABLATION on the same item: identical pixels, depth / s, focal kept
                 other = can_ds[i]
                 self.assertTrue(bool((other['rgb'] == item['rgb']).all()))
                 f2 = other['camera'].tolist()

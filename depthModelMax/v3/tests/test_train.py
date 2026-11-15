@@ -96,7 +96,14 @@ class TrainerTests(unittest.TestCase):
             self.assertEqual(self.train(f'{arch}_run', arch, short), 0)
             self.assertEqual(self.status(f'{arch}_run')['state'], 'finished')
         cfg = json.loads((self.root / 'direct_run' / 'config.json').read_text())
-        self.assertEqual(cfg['zoom_mode'], 'canonical')
+        self.assertEqual((cfg['zoom_mode'], cfg['ablation']), ('camera', None))     # same labels as ScaleDepth
+
+    def test_canonical_zoom_is_a_labelled_ablation(self):
+        short = {'total_steps': 1, 'stage2_steps': 1, 'stage3_steps': 0, 'val_every': 1, 'step_marks': [1]}
+        self.assertEqual(self.train('abl_run', 'direct', short, '--zoom-mode', 'canonical'), 0)
+        cfg = json.loads((self.root / 'abl_run' / 'config.json').read_text())
+        self.assertEqual((cfg['zoom_mode'], cfg['ablation']), ('canonical', 'canonical_zoom_relabel'))
+        self.assertEqual(self.status('abl_run')['ablation'], 'canonical_zoom_relabel')
 
     def test_run_budget_and_deadline_stop_cleanly(self):
         self.assertEqual(self.train('budget', 'direct', None, '--budget-hours', '0.0000001'), 0)

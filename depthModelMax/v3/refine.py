@@ -62,7 +62,8 @@ class UncertaintyHead(nn.Module):
         nn.init.zeros_(self.body[-1].weight)
         nn.init.constant_(self.body[-1].bias, -2.0)
 
-    def forward(self, f2: torch.Tensor, log_half: torch.Tensor, hw: tuple[int, int]) -> torch.Tensor:
-        z = (log_half.detach() - masked_mean(log_half.detach(), None)).to(f2.dtype)
+    def forward(self, f2: torch.Tensor, log_half: torch.Tensor, hw: tuple[int, int],
+                mask_half: torch.Tensor | None = None) -> torch.Tensor:
+        z = (log_half.detach() - masked_mean(log_half.detach(), mask_half)).to(f2.dtype)
         lb = self.body(torch.cat((f2, z), 1)).float().clamp(-5.0, 1.0)
         return F.interpolate(lb, hw, mode='bilinear', align_corners=False)

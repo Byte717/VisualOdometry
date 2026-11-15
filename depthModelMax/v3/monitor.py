@@ -205,6 +205,8 @@ def panel(r: dict, width: int, g: Glyphs, now: float, state: dict) -> list[list[
     L.append([(f'{g.dot} {ex["title"]} ', th + '_bold'), (f'[{s}]', state_style(s) + '_bold'),
               (f'  GPU {gpu}' if gpu is not None else '  GPU -', 'label')])
     L.append([(f'{r["name"]}: ' + ' + '.join(ex['branches']), 'dim')])
+    if (r.get('status') or {}).get('ablation'):
+        L.append([(f'ABLATION {r["status"]["ablation"]} (not part of the primary comparison)', 'warn')])
     if not r.get('exists'):
         plan = (state.get('plan') or {}).get('estimated_spans_h', {}).get(ex['arch'])
         L.append([('waiting in the queue' + (f'; est. start +{plan[0]:.1f} h' if plan else ''), 'dim')])

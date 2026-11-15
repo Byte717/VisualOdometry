@@ -45,10 +45,17 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(C.ModelConfig.from_dict(d), c)
         self.assertEqual(C.LossConfig.from_dict(C.LossConfig().to_dict()), C.LossConfig())
 
-    def test_zoom_label_convention(self):
-        self.assertEqual(C.zoom_mode_for('direct'), 'canonical')
-        self.assertEqual(C.zoom_mode_for('scale'), 'camera')
-        self.assertEqual(C.zoom_mode_for('geometry'), 'camera')
+    def test_zoom_labels_identical_for_all_three(self):
+        """Primary comparison: physical camera zoom (K changes, Z unchanged) for every architecture."""
+        self.assertEqual({C.zoom_mode_for(a) for a in C.ARCHS}, {'camera'})
+        self.assertEqual(C.SHARED['zoom_mode'], 'camera')
+
+    def test_canonical_relabel_only_as_explicit_ablation(self):
+        shared = {**C.SHARED, 'zoom_mode': 'canonical'}
+        self.assertEqual({C.zoom_mode_for(a, shared) for a in C.ARCHS}, {'canonical'})   # never per-architecture
+        self.assertEqual(C.CANONICAL_ZOOM_ABLATION, 'canonical_zoom_relabel')
+        with self.assertRaises(ValueError):
+            C.zoom_mode_for('direct', {**C.SHARED, 'zoom_mode': 'other'})
 
     def test_shared_settings_match_v2_validation(self):
         """Internal validation images must be the V2 experiments' images (same datasets, seed, holdout size)."""
