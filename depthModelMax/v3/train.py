@@ -37,6 +37,7 @@ import socket
 import subprocess
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -44,11 +45,14 @@ import torch
 
 from . import CODE_VERSION
 from . import budget as B
-from .config import CANONICAL_ZOOM_ABLATION, LossConfig, SHARED, by_arch, preset, zoom_mode_for
+from . import procs as Pr
+from . import report as RP
+from .config import (ABLATIONS, CANONICAL_ZOOM_ABLATION, LossConfig, SHARED, by_arch, identity_problem, matched_mismatches,
+                     preset, zoom_mode_for)
 from .data import WeightedDistributedSampler, build, gpu_color_augment, make_loader, make_train_dataset
 from .evaluation import validate
 from .losses import compute_losses, targets
-from .model import FULL_FORMAT, INFER_FORMAT, SGTT, clean_state, count_parameters, normalize
+from .model import FULL_FORMAT, INFER_FORMAT, SGTT, clean_state, component_of, count_parameters, normalize
 
 TIME_MARKS_H = (2.0, 4.0, 6.0, 8.0)
 TOKEN_PARAMS = ('queries', 'unknown_cam', 'level')
@@ -88,6 +92,11 @@ def parse_args(argv=None):
     p.add_argument('--no-snapshots', action='store_true')
     p.add_argument('--uncertainty', action='store_true', help='enable the optional uncertainty head')
     p.add_argument('--expected-img-s', type=float, default=0.0, help='benchmark throughput (warn when far below)')
+    p.add_argument('--ablation', choices=sorted(ABLATIONS), help='a registered, separately identified experiment (config.ABLATIONS): '
+                   'applies its model / loss overrides, requires --run-dir .../v3_<tag> and a config matched to its baseline')
+    p.add_argument('--allow-mismatch', action='store_true', help='record (instead of refusing) differences from the baseline')
+    p.add_argument('--control', help='run directory NAME (sibling of --run-dir) of the control extension a warm-started ablation is '
+                   'compared with: same checkpoint, plan, data order, optimizer, schedule, no change (required with --extend-from)')
     return p.parse_args(argv)
 
 
@@ -179,18 +188,22 @@ def layer_id(name: str, blocks: int) -> int:
     return blocks + 1
 
 
-def param_groups(model: SGTT, shared: dict) -> list[dict]:
-    """AdamW groups: new layers (decay / no decay) at ``lr``; DINOv2 per layer at lr_backbone * llrd^(depth from top),
-    without weight decay (decaying pretrained weights toward zero is not a sensible prior)."""
+def _grouped(model: SGTT) -> tuple[int, dict]:
     nb = model.pyramid.block_count()
     groups: dict[tuple, list] = {}
     for name, p in model.named_parameters():
         if name.startswith('pyramid.vit.'):
-            lid = layer_id(name, nb)
-            groups.setdefault(('backbone', lid), []).append(p)
+            groups.setdefault(('backbone', layer_id(name, nb)), []).append((name, p))
         else:
             decay = p.ndim > 1 and not name.endswith(TOKEN_PARAMS)   # learned queries / tokens are not decayed
-            groups.setdefault(('new', decay), []).append(p)
+            groups.setdefault(('new', decay), []).append((name, p))
+    return nb, groups
+
+
+def param_groups(model: SGTT, shared: dict) -> list[dict]:
+    """AdamW groups: new layers (decay / no decay) at ``lr``; DINOv2 per layer at lr_backbone * llrd^(depth from top),
+    without weight decay (decaying pretrained weights toward zero is not a sensible prior)."""
+    nb, groups = _grouped(model)
     out = []
     for key in sorted(groups, key=lambda k: (k[0], str(k[1]))):
         part = key[0]
@@ -199,9 +212,39 @@ def param_groups(model: SGTT, shared: dict) -> list[dict]:
             wd = 0.0
         else:
             base, wd = shared['lr'], (shared['weight_decay'] if key[1] else 0.0)
-        out.append({'params': groups[key], 'part': part, 'base_lr': base, 'weight_decay': wd, 'lr': 0.0,
+        out.append({'params': [p for _, p in groups[key]], 'part': part, 'base_lr': base, 'weight_decay': wd, 'lr': 0.0,
                     'key': f'{key[0]}:{key[1]}'})
     return out
+
+
+def param_names_by_group(model: SGTT) -> list[list[str]]:
+    """Parameter names in the exact order of ``param_groups`` (group by group)."""
+    _, groups = _grouped(model)
+    return [[n for n, _ in groups[key]] for key in sorted(groups, key=lambda k: (k[0], str(k[1])))]
+
+
+def load_optimizer_warm(opt, src: dict, names: list[list[str]]) -> int:
+    """Carry a parent's AdamW state into an optimizer whose model has ADDED parameters (the refiner gate): the moments and
+    step counts of every parameter present in both are kept, matched by NAME (the parent's order is this model's order
+    without ``refiner.gate.*``); the new parameters start fresh. Without this the warm-started experiment would restart
+    Adam while its control continues the parent's moments, which would be a confound. Returns the number carried over."""
+    parent_names = [[n for n in g if not n.startswith('refiner.gate.')] for g in names]
+    if [len(g['params']) for g in src['param_groups']] != [len(g) for g in parent_names]:
+        raise ValueError('parent optimizer groups do not match this model apart from the gate')
+    pidx, i = {}, 0
+    for g in parent_names:
+        for n in g:
+            pidx[n] = i
+            i += 1
+    cur = opt.state_dict()
+    state, i = {}, 0
+    for g in names:
+        for n in g:
+            if n in pidx and pidx[n] in src['state']:
+                state[i] = src['state'][pidx[n]]
+            i += 1
+    opt.load_state_dict({'state': state, 'param_groups': cur['param_groups']})
+    return len(state)
 
 
 def set_lr(opt, new_scale: float, bb_scale: float) -> None:
@@ -257,6 +300,35 @@ def verify_gpu(device) -> dict:
     return info
 
 
+def grad_norms_by_component(model: SGTT) -> dict[str, float]:
+    """Pre-clip gradient L2 norm per parameter component (backbone / pyramid / depth_head / scale / surface / refiner)."""
+    groups: dict[str, list] = {}
+    for n, p in model.named_parameters():
+        if p.grad is not None:
+            groups.setdefault(component_of(n), []).append(torch.linalg.vector_norm(p.grad.detach().float()))
+    return {c: round(float(torch.linalg.vector_norm(torch.stack(v))), 6) for c, v in groups.items()}
+
+
+def record_failure(run: Path, message: str, tb: str | None) -> None:
+    """Failure record + failed status + error event + report, for any exception that ends the trainer. Never raises."""
+    try:
+        (run / 'logs').mkdir(parents=True, exist_ok=True)
+        st = {}
+        try:
+            st = json.loads((run / 'status.json').read_text())
+        except (OSError, ValueError):
+            pass
+        write_json(run / 'logs' / 'failure.json', {'time': now(), 'where': 'training', 'message': message, 'traceback': tb,
+                                                   'command': ' '.join(sys.argv), 'step': st.get('step'), 'pid': os.getpid()})
+        if st.get('state') not in ('finished', 'failed'):
+            st.update(state='failed', reason=message[:300], updated=now(), updated_epoch=time.time())
+            write_json(run / 'status.json', st)
+        append_jsonl(run / 'logs' / 'events.jsonl', {'time': now(), 'kind': 'error', 'text': message[:500]})
+    except Exception:  # noqa: BLE001
+        pass
+    RP.refresh(run.parent, f'error in {run.name}', force=True, wait=True, timeout=20.0)
+
+
 def micro_step(model: SGTT, cfg, lcfg: LossConfig, batch: dict, device, amp: bool, scale: float,
                camera_dropout: float = 0.0, channels_last: bool = False) -> dict:
     """One forward/backward on a loader batch (uint8 RGB, depth, mask, camera, camera_ok). ``scale`` multiplies the
@@ -270,27 +342,63 @@ def micro_step(model: SGTT, cfg, lcfg: LossConfig, batch: dict, device, amp: boo
     cam = batch['camera'].to(device).float()
     known = batch['camera_ok'].to(device).bool()
     focal = torch.where(known, cam[:, 0], torch.zeros_like(cam[:, 0]))
+    cam_loss = torch.where(known[:, None], cam, torch.zeros_like(cam)) if lcfg.normal > 0 else None   # K for the loss only
     if cfg.uses_camera and camera_dropout > 0:
         known = known & (torch.rand(known.shape, device=device) >= camera_dropout)
     tg = targets(depth, mask, lcfg)
     with torch.autocast(device.type, torch.bfloat16, enabled=amp):
         out = model(x, cam if cfg.uses_camera else None, known if cfg.uses_camera else None)
-    terms = compute_losses(out, tg, lcfg, focal if cfg.uses_camera else None)
+    terms = compute_losses(out, tg, lcfg, focal if cfg.uses_camera else None, cam_loss)
     if torch.isfinite(terms['total']) and scale != 0.0:
         (terms['total'] * scale).backward()
     return {k: v.detach() for k, v in terms.items()}
+
+
+def load_warm(module: torch.nn.Module, state: dict) -> list[str]:
+    """Load a parent checkpoint into a model that may have ADDED parameters (the optional refiner gate): everything
+    must match except missing ``refiner.gate.*`` keys, which keep their zero (identity) initialisation."""
+    missing, unexpected = module.load_state_dict(clean_state(state), strict=False)
+    bad = [k for k in missing if not k.startswith('refiner.gate.')]
+    if bad or unexpected:
+        raise RuntimeError(f'parent checkpoint does not fit this model: missing {bad[:5]}, unexpected {list(unexpected)[:5]}')
+    return list(missing)
 
 
 # ----------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------
 
-def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
+def main(argv=None) -> int:
+    """Run the trainer; any exception that ends it is recorded (logs/failure.json, status, report) and re-raised."""
     args = parse_args(argv)
+    run = args.run_dir.expanduser().resolve()
+    try:
+        return _main(args)
+    except KeyboardInterrupt:
+        raise
+    except SystemExit as exit_:
+        if exit_.code not in (0, None):
+            record_failure(run, str(exit_.code), None)
+        raise
+    except BaseException as error:  # noqa: BLE001
+        record_failure(run, f'{type(error).__name__}: {error}', traceback.format_exc())
+        raise
+
+
+def _main(args) -> int:  # noqa: C901  (one linear training procedure)
     shared = {**SHARED, **json.loads(args.shared)}
     if args.zoom_mode:
         shared['zoom_mode'] = args.zoom_mode
-    lcfg = LossConfig.from_dict({**LossConfig().to_dict(), **json.loads(args.loss)})
+    if args.extend_from:
+        args.extend_from = Path(args.extend_from).expanduser().resolve()      # control and experiment name the same file
+    abl = ABLATIONS[args.ablation] if args.ablation else None
+    if abl and abl.arch != args.arch:
+        raise SystemExit(f'--ablation {abl.tag} is defined for --arch {abl.arch}, not {args.arch}')
+    if abl and args.extend_from and not args.control:
+        raise SystemExit('a warm-started ablation (--extend-from) must name its control with --control <run dir name>: an extension '
+                         'of the SAME checkpoint with the same plan and no change. Comparing it with a baseline that received '
+                         'fewer training steps would not be a controlled experiment.')
+    lcfg = LossConfig.from_dict({**LossConfig().to_dict(), **(abl.loss if abl else {}), **json.loads(args.loss)})
     plan = load_plan(args.plan)
     run = args.run_dir.expanduser().resolve()
     ckpt_dir, log_dir = run / 'checkpoints', run / 'logs'
@@ -309,7 +417,8 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     amp = device.type == 'cuda' and torch.cuda.is_bf16_supported()
     stopper = Stopper(run)
     exp = by_arch(args.arch)
-    status: dict = {'run': run.name, 'arch': args.arch, 'title': exp.title, 'code_version': CODE_VERSION, 'warnings': []}
+    status: dict = {'run': run.name, 'arch': args.arch, 'title': exp.title, 'code_version': CODE_VERSION, 'warnings': [],
+                    'tag': abl.tag if abl else None}
 
     def set_status(state: str, **extra) -> None:
         status.update(extra)
@@ -321,6 +430,13 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         print(f'[{now()}] {kind}: {text}', flush=True)
         if kind in ('warning', 'error'):
             status['warnings'] = (status.get('warnings') or [])[-7:] + [f'{now()[11:16]} {text[:160]}']
+        if kind == 'error':
+            RP.refresh(run.parent, f'error in {run.name}: {text[:80]}', force=True)
+
+    def refresh_report(trigger: str, min_interval: float = 0.0, wait: bool = False) -> None:
+        """Rewrite _v3/report.md in the background (never blocks or fails training). ``wait`` only at start (no thread may be
+        alive when the DataLoader workers fork) and at the end of the run."""
+        RP.refresh(run.parent, trigger, min_interval, force=not min_interval, wait=wait)
 
     set_status('starting')
     gpu = verify_gpu(device)
@@ -339,6 +455,8 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             event('warning', f'plan given ({plan["total_steps"]} steps) differs from the checkpoint\'s '
                              f'({state["plan"]["total_steps"]}); the checkpoint\'s plan is kept')
         plan = state['plan']
+        if state.get('loss_config'):                      # a resume continues the run's own objective
+            lcfg = LossConfig.from_dict(state['loss_config'])
         gb = state['args']['micro_batch'] * state['args']['accum']
         if args.micro_batch * args.accum != gb:
             raise SystemExit(f'resume refused: {args.micro_batch} x {args.accum} images/step differs from the '
@@ -351,6 +469,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         if parent['args']['arch'] != args.arch:
             raise SystemExit('--extend-from: architecture mismatch')
         plan = {**plan, 'extension': {'parent': str(args.extend_from), 'parent_step': parent['step'],
+                                      'parent_bytes': Path(args.extend_from).stat().st_size,
                                       'peak': args.extend_peak, 'warmup': 300}}
         event('info', f'extension of {args.extend_from} (parent step {parent["step"]}): {plan["total_steps"]} more steps, '
                       f'LR peak x{args.extend_peak}')
@@ -366,6 +485,8 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     elif parent is not None:
         overrides = {k: v for k, v in parent['model_config'].items() if k not in ('pretrained', 'grad_checkpointing')}
     overrides = {**{'backbone': args.backbone, 'uncertainty': args.uncertainty}, **overrides}
+    if abl and state is None:
+        overrides.update(abl.model)                      # a resumed run already carries its own model config
     overrides.pop('arch', None)
     cfg = preset(args.arch, **{**overrides, 'grad_checkpointing': args.grad_ckpt,
                                'pretrained': not (args.no_pretrained or state is not None or parent is not None)})
@@ -373,6 +494,9 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         shared['zoom_mode'] = (state.get('shared') or {}).get('zoom_mode', shared.get('zoom_mode', 'camera'))
     elif parent is not None:
         shared['zoom_mode'] = (parent.get('shared') or {}).get('zoom_mode', shared.get('zoom_mode', 'camera'))
+    problem = identity_problem(run.name, cfg, lcfg, abl)
+    if problem and not args.allow_mismatch:
+        raise SystemExit(problem)
     zoom = zoom_mode_for(args.arch, shared)
     ablation = CANONICAL_ZOOM_ABLATION if zoom == 'canonical' else None
     status['zoom_mode'] = zoom
@@ -400,12 +524,32 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         sampler.set_state(state['epoch'], state['offset'])
     loader = make_loader(train_ds, sampler, args.micro_batch, args.workers, args.prefetch, device.type == 'cuda')
 
+    matched_check = None
+    if abl and state is None:
+        ref_name = args.control or abl.baseline
+        base_cfg = Pr.read_json(run.parent / ref_name / 'config.json', None)
+        if base_cfg is None:
+            matched_check = [f'reference config {run.parent / ref_name / "config.json"} not found: cannot verify the protocol']
+        else:
+            matched_check = matched_mismatches(base_cfg, {
+                'shared': shared, 'plan': plan, 'zoom_mode': zoom, 'model_config': cfg.to_dict(), 'loss_config': lcfg.to_dict(),
+                'train_rows': {s.name: len(s.indices) for s in train_splits}, 'val_rows': {s.name: len(s.indices) for s in val_splits},
+                'args': {'extend_from': str(args.extend_from) if args.extend_from else None}},
+                abl, warm_start=parent is not None, control=bool(args.control))
+        if matched_check and not args.allow_mismatch:
+            raise SystemExit(f'ablation {abl.tag} is NOT a controlled comparison with {abl.baseline}:\n  - '
+                             + '\n  - '.join(matched_check) + '\n(fix the cause, e.g. use the baseline plan and an identical data '
+                             'setup; --allow-mismatch records the differences instead of refusing)')
+        event('info', f'ablation {abl.tag}: matched to {args.control or abl.baseline} (shared settings, plan, datasets actually used, validation rows)'
+                      if not matched_check else f'ablation {abl.tag}: MISMATCH ACCEPTED: ' + '; '.join(matched_check))
     # ---------------- model ----------------
     model = SGTT(cfg)
     if state is not None:
         model.load_state_dict(clean_state(state['model']))
     elif parent is not None:
-        model.load_state_dict(clean_state(parent['model']))
+        fresh_keys = load_warm(model, parent['model'])
+        if fresh_keys:
+            event('info', f'warm start: {len(fresh_keys)} new tensors keep their identity initialisation ({fresh_keys[0]}, ...)')
     model.to(device)
     if args.channels_last:
         model.to(memory_format=torch.channels_last)
@@ -415,7 +559,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     if state is not None and state.get('ema'):
         ema.load_state_dict(clean_state(state['ema']))
     elif parent is not None and parent.get('ema'):
-        ema.load_state_dict(clean_state(parent['ema']))
+        load_warm(ema, parent['ema'])
     groups = param_groups(model, shared)
     fused = device.type == 'cuda'
     try:
@@ -426,7 +570,14 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
     src_opt = (state or parent or {}).get('optimizer')
     if src_opt is not None:
         try:
-            opt.load_state_dict(src_opt)
+            try:
+                opt.load_state_dict(src_opt)
+            except ValueError:                                    # a warm start into a model with added parameters
+                if parent is None:
+                    raise
+                carried = load_optimizer_warm(opt, src_opt, param_names_by_group(model))
+                event('info', f'warm start: AdamW state of {carried} parameters carried over by name from the parent '
+                              '(identical to the control); the new parameters start fresh')
             for g, mine in zip(opt.param_groups, groups):         # base LRs come from the code, not the file
                 g['base_lr'], g['part'], g['weight_decay'] = mine['base_lr'], mine['part'], mine['weight_decay']
         except (ValueError, KeyError) as error:
@@ -462,9 +613,12 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             'model_config': cfg.to_dict(), 'loss_config': lcfg.to_dict(), 'shared': {k: v for k, v in shared.items()},
             'plan': plan, 'args': {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
             'parameters': counts, 'zoom_mode': zoom, 'ablation': ablation, 'data': data_info, 'gpu': gpu, 'host': socket.gethostname(),
-            'torch': torch.__version__, 'cuda': torch.version.cuda, 'created': now(),
+            'torch': torch.__version__, 'cuda': torch.version.cuda, 'created': now(), 'git_commit': RP.git_info().get('commit'),
+            'tag': abl.tag if abl else None, 'baseline': abl.baseline if abl else None, 'control': args.control, 'matched_check': matched_check,
+            'warm_start_from': str(args.extend_from) if args.extend_from else None,
             'train_rows': {s.name: len(s.indices) for s in train_splits},
             'val_rows': {s.name: len(s.indices) for s in val_splits}})
+    refresh_report(f'run started: {run.name}', wait=True)
     event('info', f'parameters: total {counts["total"]:,}, new {counts["new"]:,} '
                   + ', '.join(f'{k} {v:,}' for k, v in counts.items() if k not in ('total', 'trainable', 'new')))
     event('info', f'plan: {total} steps ({plan["stage2_steps"]} frozen + {plan["stage3_steps"]} fine-tuning), '
@@ -499,6 +653,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         write_json(ckpt_dir / f'{tag}.json', {'file': f'{tag}.pt', 'step': step, 'elapsed_h': round(elapsed() / 3600, 3),
                                              'saved': blob['saved'], 'bytes': (ckpt_dir / f'{tag}.pt').stat().st_size})
         event('info', f'saved {tag}.pt at step {step}')
+        refresh_report(f'checkpoint saved: {run.name} {tag}.pt at step {step}', min_interval=60.0)
 
     def save_weights(path: Path, metrics: dict | None, dtype=torch.float32, keep_prev: bool = False) -> None:
         sd = {k: (v.to(dtype) if v.is_floating_point() else v) for k, v in ema.state_dict().items()}
@@ -542,6 +697,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
                                    for k, v in res['splits'].items()}
         status['gap'] = res.get('generalisation_gap')
         set_status('training', best=best)
+        refresh_report(f'validation at step {step} ({run.name}, {reason})')
         return res
 
     # ---------------- data stream ----------------
@@ -639,6 +795,8 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             for k, v in terms.items():
                 acc[k] = acc.get(k, 0.0) + float(v) / args.accum
         params = [p for p in model.parameters() if p.grad is not None]
+        log_now = (step + 1) % args.log_every == 0 or step + 1 == total
+        last_gn = grad_norms_by_component(model) if (log_now and params) else None      # pre-clip, logged steps only
         gnorm = float(torch.nn.utils.clip_grad_norm_(params, shared['clip'])) if params else 0.0
         if bad_step or not math.isfinite(gnorm):
             opt.zero_grad(set_to_none=True)
@@ -647,6 +805,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             event('warning', f'non-finite loss/gradient at step {step}: update skipped ({consecutive_bad} in a row)')
             if consecutive_bad > 25:
                 set_status('failed', reason='numerical: 25 consecutive non-finite steps', step=step)
+                event('error', 'numerical: 25 consecutive non-finite steps')
                 return 4
             continue
         consecutive_bad = 0
@@ -657,6 +816,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
         ema_update(ema, model, min(shared['ema'], (1 + step) / (10 + step)))
         step += 1
         meter['grad_norm'] = meter.get('grad_norm', 0.0) + gnorm
+        meter['clipped'] = meter.get('clipped', 0.0) + float(gnorm > shared['clip'])    # fraction of steps clipped per window
         meter['n'] = meter.get('n', 0) + 1
         if not resumed and not extending and step <= shared['pilot_steps']:
             (pilot_first if step <= 50 else pilot_last if step > shared['pilot_steps'] - 50 else []).append(float(terms['total']))
@@ -665,6 +825,7 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
                 event('info', f'pilot gate at step {step}: mean loss {a0:.4f} -> {a1:.4f}')
                 if a1 > 1.05 * a0:
                     set_status('failed', reason=f'pilot gate: loss rose {a0:.3f} -> {a1:.3f} in the first {step} steps')
+                    event('error', f'pilot gate: loss rose {a0:.3f} -> {a1:.3f} in the first {step} steps')
                     save()
                     return 5
         (run / 'heartbeat').touch()
@@ -675,6 +836,8 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
                    'lr_bb': round(bb_s, 5), **{k: round(v / n, 5) for k, v in meter.items()},
                    'img_s': round(n * step_images / dt, 2), 'step_s': round(dt / n, 4), 'elapsed_h': round(elapsed() / 3600, 4),
                    'time': now()}
+            if last_gn:
+                row['gn'] = last_gn
             if device.type == 'cuda':
                 row['peak_gib'] = round(torch.cuda.max_memory_allocated(device) / 2**30, 2)
                 row['reserved_gib'] = round(torch.cuda.max_memory_reserved(device) / 2**30, 2)
@@ -738,10 +901,12 @@ def main(argv=None) -> int:  # noqa: C901  (one linear training procedure)
             shutil.copy2(ckpt_dir / 'latest.pt', final)
         set_status('finished', step=step, best=best, elapsed_h=round(elapsed() / 3600, 3), nonfinite=nonfinite_total)
         event('info', f'finished {step} steps in {elapsed() / 3600:.2f} h; best {json.dumps(best)}')
+        refresh_report(f'run finished: {run.name}', wait=True)
         return 0
     save()
     set_status('stopped', reason=stop_reason, step=step, best=best, elapsed_h=round(elapsed() / 3600, 3))
     event('info', f'stopped at step {step}: {stop_reason}')
+    refresh_report(f'run stopped: {run.name} ({stop_reason})', wait=True)
     return 0
 
 

@@ -129,6 +129,27 @@ class FreshStartTests(unittest.TestCase):
             kill.assert_not_called()
             self.assertIn('./scripts/max stop --run geospatial_query', out)
             self.assertFalse((P.state / 'state.json').exists())
+            report = (P.state / 'report.md').read_text()          # a preflight failure still produces the report
+            self.assertIn('PREFLIGHT FAILED', report)
+            self.assertIn('GPUs are not free', report)
+            self.assertIn('geospatial_query', report)
+
+    def test_probe_failure_report_has_command_traceback_and_recovery(self):
+        with TempHome():
+            P = Pr.Paths()
+            r = mock.Mock(returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 2\nImportError: no torch\n')
+            with mock.patch.object(platform, 'system', return_value='Linux'), \
+                    mock.patch.object(L, 'venv_python', return_value='/venv/bin/python'), \
+                    mock.patch.object(L.subprocess, 'run', return_value=r):
+                code, out = run_main()
+            self.assertEqual(code, 2)
+            report = (P.state / 'report.md').read_text()
+            self.assertIn('/venv/bin/python -c', report)
+            self.assertIn('ImportError: no torch', report)
+            self.assertIn('platform, environment, GPUs', report)
+            self.assertIn('./scripts/train_v3.sh', report)
+            self.assertEqual(Pr.read_json(P.state / 'failure.json')['where'], 'preflight: platform, environment, GPUs')
+            self.assertFalse((P.state / 'state.json').exists())
 
 
 class WorkerChoiceTests(unittest.TestCase):

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 
 from depthModelMax.v3 import config as C
@@ -73,6 +74,87 @@ class ConfigTests(unittest.TestCase):
         fr = [f for f, _ in C.SHARED['unfreeze']]
         self.assertEqual(fr, sorted(fr))
         self.assertEqual(C.SHARED['unfreeze'][-1][1], -1)
+
+
+class AblationTests(unittest.TestCase):
+    """The optional experiments are registered, separately identified and never part of the three baselines."""
+
+    def test_baselines_are_unchanged_and_new_features_default_off(self):
+        self.assertFalse(C.ModelConfig().refine_edge_gate)
+        self.assertEqual(C.LossConfig().normal, 0.0)
+        for e in C.EXPERIMENTS:
+            self.assertFalse(C.model_for(e.name).refine_edge_gate)
+        self.assertEqual([e.name for e in C.EXPERIMENTS], ['v3_direct_depth', 'v3_scale_depth', 'v3_geometry_former'])
+        self.assertNotIn('refine_edge_gate', C.SHARED)
+
+    def test_registry(self):
+        a = C.ABLATIONS['direct_edgegate']
+        self.assertEqual((a.arch, a.baseline, a.run_name, a.model), ('direct', 'v3_direct_depth', 'v3_direct_edgegate', {'refine_edge_gate': True}))
+        n = C.ABLATIONS['direct_normal']
+        self.assertEqual((n.loss, n.model), ({'normal': 0.1}, {}))
+        for ab in C.ABLATIONS.values():
+            self.assertTrue(ab.run_name.startswith('v3_'))
+            self.assertNotIn(ab.run_name, [e.name for e in C.EXPERIMENTS])
+
+    def test_baseline_ids_are_reserved(self):
+        gate = C.ABLATIONS['direct_edgegate']
+        on = C.preset('direct', refine_edge_gate=True)
+        off = C.preset('direct')
+        lc = C.LossConfig()
+        self.assertIn('reserved', C.identity_problem('v3_direct_depth', on, lc, None))
+        self.assertIn('reserved', C.identity_problem('v3_direct_depth_ext', off, C.LossConfig(normal=0.1), None))
+        self.assertIn('reserved', C.identity_problem('v3_direct_depth', on, lc, gate))
+        self.assertIn('must run in', C.identity_problem('v3_direct_depth_x', on, lc, gate))
+        self.assertIsNone(C.identity_problem('v3_direct_edgegate', on, lc, gate))
+        self.assertIsNone(C.identity_problem('v3_direct_depth', off, lc, None))          # the real baseline is fine
+
+    def test_matched_protocol_check(self):
+        base = {'shared': {'crop': (336, 448), 'datasets': 'nyu:1,hypersim:1'}, 'zoom_mode': 'camera',
+                'plan': {'total_steps': 100, 'stage2_steps': 20, 'stage3_steps': 80, 'val_every': 10},
+                'train_rows': {'nyu': 700}, 'val_rows': {'nyu': 40}, 'model_config': {'arch': 'direct', 'refine_max': 0.3},
+                'loss_config': {'metric': 1.0}}
+        gate = C.ABLATIONS['direct_edgegate']
+        cur = json.loads(json.dumps(base))
+        cur['model_config']['refine_edge_gate'] = True
+        cur['loss_config'] = C.LossConfig().to_dict()               # defaults filled in: not a difference
+        self.assertEqual(C.matched_mismatches(base, cur, gate), [])
+        bad = json.loads(json.dumps(cur))
+        bad['train_rows']['hypersim'] = 900                          # a dataset enabled in only one run
+        bad['shared']['crop'] = [300, 400]
+        bad['plan']['total_steps'] = 50
+        bad['zoom_mode'] = 'canonical'
+        bad['loss_config']['normal'] = 0.1                           # a change the gate ablation does not declare
+        bad['model_config']['refine_max'] = 0.5
+        msgs = ' | '.join(C.matched_mismatches(base, bad, gate))
+        for s in ('train_rows', 'shared.crop', 'plan.total_steps', 'zoom_mode', 'loss_config.normal', 'model_config.refine_max'):
+            self.assertIn(s, msgs)
+        self.assertNotIn('refine_edge_gate', msgs)                   # the declared change is allowed
+
+    def test_warm_start_requires_a_control_with_the_same_extension(self):
+        ext = {'parent': '/r/v3_direct_depth/checkpoints/final.pt', 'parent_step': 16800, 'parent_bytes': 7_000_000_000, 'peak': 0.3, 'warmup': 300}
+        plan = {'total_steps': 100, 'stage2_steps': 0, 'stage3_steps': 100, 'val_every': 10, 'extension': ext}
+        control = {'shared': {'seed': 17}, 'zoom_mode': 'camera', 'plan': plan, 'train_rows': {'nyu': 700}, 'val_rows': {'nyu': 40},
+                   'args': {'extend_from': ext['parent']}, 'model_config': {'arch': 'direct'}, 'loss_config': {}}
+        gate = C.ABLATIONS['direct_edgegate']
+        cur = json.loads(json.dumps(control))
+        cur['model_config']['refine_edge_gate'] = True
+        self.assertEqual(C.matched_mismatches(control, cur, gate, warm_start=True, control=True), [])
+        self.assertIn('needs a CONTROL', ' '.join(C.matched_mismatches(control, cur, gate, warm_start=True, control=False)))
+        for key, value in (('parent', '/r/other.pt'), ('parent_step', 5), ('parent_bytes', 1), ('peak', 0.5)):
+            bad = json.loads(json.dumps(cur))
+            bad['plan']['extension'][key] = value
+            self.assertIn(f'plan.extension.{key}', ' '.join(C.matched_mismatches(control, bad, gate, warm_start=True, control=True)), key)
+        bad = json.loads(json.dumps(cur))
+        bad['plan']['total_steps'] = 50                                  # fewer / more steps than the control: refused
+        self.assertIn('plan.total_steps', ' '.join(C.matched_mismatches(control, bad, gate, warm_start=True, control=True)))
+        bad = json.loads(json.dumps(cur))
+        bad['shared']['seed'] = 18                                       # a different data order: refused
+        self.assertIn('shared.seed', ' '.join(C.matched_mismatches(control, bad, gate, warm_start=True, control=True)))
+
+    def test_legacy_model_config_without_the_gate_flag_is_the_baseline(self):
+        legacy = {k: v for k, v in C.preset('direct').to_dict().items() if k != 'refine_edge_gate'}
+        self.assertFalse(C.ModelConfig.from_dict(legacy).refine_edge_gate)
+        self.assertEqual(C.ModelConfig.from_dict(legacy).to_dict(), C.preset('direct').to_dict())
 
 
 if __name__ == '__main__':

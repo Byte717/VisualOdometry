@@ -5,9 +5,15 @@
 ./scripts/monitor_v3.sh    # live read-only dashboard (q quits; training keeps running; you can log out)
 ```
 
-Status: implemented and statically checked on the MacBook (syntax, pyflakes, the pure-Python tests). **No V3 model has
-run yet.** No GPU test, benchmark or training has executed, and no speed or accuracy number below was measured.
-`train_v3.sh` runs the heavy tests, the full-size GPU checks and the benchmark on Lambda before anything trains.
+Scope: DepthModelMax is a **single-image metric monocular depth** research project. Nothing in V3 is built for visual
+odometry, SLAM, tracking, optical flow, pose or temporal consistency.
+
+Status: the three experiments have been run on the Lambda workstation. The single source of truth for what happened is
+**`$MAX_HOME/runs/_v3/report.md`** (section 6); the size / speed numbers in sections 12 and 15 below are the original
+pre-run estimates and are superseded by that report. The MacBook only edits code and runs static checks and pure-Python
+tests; `train_v3.sh` runs the heavy tests, the full-size GPU checks and the benchmark on Lambda before anything trains.
+Section 17 documents two optional, default-OFF experiments added afterwards (DirectDepth refiner edge gate, normal-
+consistency loss); the three baseline experiments are unchanged.
 
 V2 (`depthModelMax/v2/`), the original `depthModelMax/` and `depthModel/`, `scripts/max`, and every V2 checkpoint and
 result are unchanged. V3 reads V2's dataset caches and pinhole helpers but never writes into V2 run directories.
@@ -241,14 +247,20 @@ this round. They are set from magnitude reasoning, so an ablation is listed as f
   DIODE val indoor / outdoor. They use the native ranges and also the ZoeDepth / Depth-Anything caps (10 / 10 / 80 m),
   each split's documented intrinsics, and report latency and peak memory. These are labelled *internal reproductions
   of the standard protocol*, not leaderboard results.
-* **Report** (`_v3/report.md`, rewritten hourly and at the end):
-  * step-matched and time-matched tables (separately labelled);
-  * best checkpoints;
-  * official splits;
-  * V2 historical baselines on the same validation images (recomputed geomean; read-only);
-  * the extension;
-  * a per-run diagnosis: optimisation time / overfitting / data diversity / scale / geometry / numerics. An
-    undertrained model is reported as such, never as an architectural failure.
+* **Report** (`_v3/report.md`, ONE file; machine-readable twin `report.json`). It is generated from the structured
+  files the pipeline already writes (nothing is recomputed from tensors) and rewritten **atomically** at meaningful
+  events: every preflight stage and any preflight failure, every validation, every checkpoint save, every error, run
+  start / stop / finish, scheduler job changes, and a 20-minute scheduler heartbeat. A crash leaves the previous
+  complete report; a section that fails to render is replaced by its own traceback. Every statement is labelled
+  `[measured]`, `[calculated]`, `[unavailable]` (never guessed) or `[hypothesis]`. Sections: A overall status
+  (PASS / WARN / FAIL), B environment and preflight (full test tracebacks, exact failed command), C dataset audit
+  (raw / prepared availability, splits, leakage warnings, effective sampling), D architecture, E training health
+  (every loss term, gradient norms, clipping, probe gap, checkpoints, validation milestones), F accuracy (internal
+  validation and official held-out in SEPARATE tables), G architecture-specific diagnostics, H comparisons (step-matched,
+  time-matched, official, V2 as non-identical protocol, top-3 bottlenecks, hypotheses, next experiments), I failure
+  investigation (command, complete traceback, capped log excerpt, hypothesis, resume safety, recovery command).
+  Regenerate it from the saved data at any time, with no GPU and no training:
+  `python -m depthModelMax.v3.report` (`--runs DIR` for another runs directory). Raw logs and JSON files are kept.
 
 Long-term targets (not promised in 20 h): NYU AbsRel < 0.08 meaningful, < 0.06 competitive, ~0.045 ambitious, plus a
 large DIODE-outdoor gain.
@@ -430,10 +442,11 @@ The preflight requires 60 GiB free, and snapshots stop below 60 GiB.
 | test_scheduler | anywhere | queue decisions, failure → resume, OOM fallback, pilot, user stop, deadline, extension, evaluation time limit, budget authorisation, V2-compatible GPU claims, PID + cmdline liveness, locks, atomic state |
 | test_launch | anywhere | repeated invocation (no duplicates / reset / extension), lock, macOS refusal, busy GPU → refuse without stopping |
 | test_monitor | anywhere | panels, narrow terminals, ASCII, read-only, states, unmatched-step labelling |
-| test_report | anywhere | report sections and labels, V2 baselines, diagnosis heuristics |
+| test_report | anywhere | all report sections and labels, atomic write (failed rename / failed render keep the old file), preflight-failure and run-failure reports, traceback / unit-test-log parsing, capped excerpts, throttle + lock, CLI regeneration |
 | test_shell | anywhere | script location, `bash -n`, macOS refusal, read-only monitor script |
 | test_camera_aug | pinhole part anywhere; dataset part Lambda | crop / flip / resize / zoom intrinsics; TrainDataset plane test (camera zoom keeps scene depth; canonical = depth / s) |
 | test_geometry | Lambda (CPU) | rays, plane intersections, invalid-plane masking, gradients near grazing, back-projection, normals, convex upsampling |
+| test_refine_normal | Lambda (CPU) | edge gate: off by default, state dict unchanged, enabling reproduces the baseline bit for bit (also with a "trained" residual), gradient path, bound kept, warm start / old checkpoints; normal loss: zero for the right surface, camera dependence, no gradient to GT, no supervision across a discontinuity, invalid / far / uncalibrated / grazing cases, weight 0 changes nothing |
 | test_model | Lambda (CPU) | shapes, finite depth, log-depth reconstruction, scale identifiability, scale-loss gradients only reach g, focal prior, unknown camera, assignment / gate / fusion, token diversity, all-invalid fallback, geometry gradients, empty-mask losses, predict + intrinsics, checkpoint init / inference load, DINOv2-L compatibility (meta device), uncertainty detachment |
 | test_train | Lambda (CPU) | all three train; interrupt + resume (steps continue, elapsed time not reset); refusal to overwrite; run budget and deadline stops; extension from a finished parent; global-batch guard |
 | test_gpu | Lambda, each GPU | isolation and UUID, bf16 forward / backward of the three models, fused AdamW, SDPA kernels, a real single-GPU training run |
@@ -491,8 +504,8 @@ Locally (MacBook): `python -m unittest depthModelMax.v3.tests.test_config ...`. 
 * **Sharing mode** is implemented and planned, but it is expected not to trigger (V2 ran near 100% utilisation).
 * The extension continues one architecture only; matched comparisons use the initial plans.
 
-Future work (not in this round): loss-weight and token-count ablations, the uncertainty head for confidence-weighted VO,
-raw NYU frames, per-scene Hypersim intrinsics, larger zoom-out via padded crops, multi-seed runs.
+Future work (not in this round): loss-weight and token-count ablations, the uncertainty head as a calibrated per-pixel
+error estimate, raw NYU frames, per-scene Hypersim intrinsics, larger zoom-out via padded crops, multi-seed runs.
 
 ---
 
@@ -512,7 +525,129 @@ depthModelMax/v3/
   train.py       single-GPU trainer                             bench.py    GPU checks and benchmark
   budget.py      budget / plans / schedules / extension rule    scheduler.py persistent queue supervisor
   launch.py      train_v3.sh logic (preflight, plan, start)    monitor.py  dashboard        report.py   report
-  procs.py       paths, atomic files, locks, liveness, nvidia-smi, GPU claims
+  procs.py       paths, atomic files (json + text), locks, liveness, nvidia-smi, GPU claims
   tests/         see §13
 Runs: $MAX_HOME/runs/v3_direct_depth, v3_scale_depth, v3_geometry_former, <run>_ext; state: $MAX_HOME/runs/_v3/
 ```
+
+---
+
+## 17. Optional experiments (depth-only, default OFF, separately identified)
+
+Both are small, switchable, and never part of the three baselines. They exist as registered experiments
+(`config.ABLATIONS`) with their own run ids, so a modified model can never be labelled as the original DirectDepth.
+
+| tag | run id | change | baseline |
+|---|---|---|---|
+| `direct_edgegate` | `v3_direct_edgegate` | `ModelConfig.refine_edge_gate = True` | `v3_direct_depth` |
+| `direct_normal` | `v3_direct_normal` | `LossConfig.normal = 0.1` | `v3_direct_depth` |
+
+### 17.1 What the existing code already had (inspected before changing anything)
+
+* Refiner (`refine.py`): convex x2 upsampling guided by stride-2 features (picks a side of an edge), then ONE bounded
+  residual from RGB + coarse depth + features, zero-initialised, centred for the factorised models only. It is
+  edge-*aware* through its inputs, but nothing multiplies the residual by a learned, depth-edge-dependent factor, and
+  the DirectDepth residual is not centred (it can move the global scale by up to +-30%).
+* Losses (`losses.py`): `grad` (multi-scale L1 of log-depth-gradient residuals; camera-free), `edge` (L1 in a 2-px band
+  around GT discontinuities), `silog`, `coarse`. Surface normals existed only as an evaluation metric
+  (`evaluation.py`), never as a training signal.
+
+### 17.2 Edge-adaptive residual gate (`direct_edgegate`)
+
+* **Mechanism.** `rho = refine_max * tanh(g(x) * raw(x))`, `g = 2 * sigmoid(w . [h(x), e(x)] + b)`. `h` = the refiner's
+  hidden features, `e(x)` = a DETACHED depth-edge cue (max-pooled `tanh(|grad log z_coarse| / 0.05)`, scale-free).
+  `w = b = 0` at initialisation, so `g = 1` exactly and the model reproduces the ungated prediction bit for bit,
+  including when warm-started from a trained DirectDepth checkpoint (`tests/test_refine_normal.py`). `g in (0, 2)`
+  can switch the residual off in flat regions and double its slope at depth edges; the tanh bound is applied after
+  the gate, so the residual range (and therefore its possible effect on metric scale) is the baseline's, never wider.
+  It is not removed either: the residual stays un-centred, so scale drift is only *bounded*, and it is logged
+  (`diag_refine_shift`, `diag_refine_abs`, `diag_refine_gate_mean`).
+* **Hypothesis.** The single un-gated residual trades detail against flat-region noise (the `grad` loss penalises
+  spurious gradients everywhere). Letting the network localise the residual to depth edges should raise boundary /
+  thin-structure accuracy (edge AbsRel, edge F1) without hurting flat-region or global accuracy. Unproven.
+* **Why existing methods do not already do this.** Guided / joint-bilateral upsampling and edge-aware refinement
+  exist in the depth literature (and the convex upsampling used here is one), but they are not a learned multiplicative
+  gate on a bounded metric-log-depth residual with a scale-free depth-edge cue, initialised to identity so it can be
+  warm-started from an existing checkpoint. This is an engineering variant, not a claim of novelty; whether the
+  combination helps is exactly what the ablation measures. A conv stack could in principle learn the same function,
+  so the expected gain is small.
+* **Cost.** 34 parameters (hidden 32 + cue channel + bias), one 1x1 convolution and a few element-wise ops at full
+  resolution: < 0.1% of the refiner's FLOPs (about 5 MMACs vs about 5.7 GMACs per 336x448 image); activation memory
+  of a few (B,1,H,W) float32 maps. Measured speed and memory: first Lambda run.
+* **Gradient path (derived and tested).** `rho = R tanh(g raw)` so `d rho / d g = R sech^2(g raw) * raw` and the gate
+  parameters receive `dL/drho * R sech^2(g raw) * raw * dg/dw`. The gate's gradient is therefore proportional to the
+  *underlying residual* `raw`, not to the gate value. (a) **Fresh DirectDepth**: the correction layer is zero-initialised,
+  `raw == 0` everywhere, so the gate gradient is exactly zero for the first optimiser step (the correction layer's is not,
+  since `g = 1`); after that step `raw != 0` and the gate learns. (b) **Warm start from a trained checkpoint**: `raw != 0`
+  already, so the gate receives a non-zero gradient at the very first step while the prediction is still bit-identical to
+  the baseline's. Both cases are tested on CPU (`test_refine_normal.py`) and on the GPU (`test_gpu.py`). The edge cue is
+  detached, so no gradient reaches the coarse depth through it.
+* **Ablation that validates it.** Same plan, dataset mixture, crop, optimizer, augmentation, steps and evaluation,
+  only `refine_edge_gate`: compare edge AbsRel / edge F1 / AbsRel / scale bias on internal validation AND the official
+  splits against `v3_direct_depth`. A gate that is saturated (mean gate ~0 or ~2) or leaves edge metrics unchanged
+  refutes the hypothesis (the report flags saturation).
+
+### 17.3 Camera-ray-aware surface-normal loss (`direct_normal`)
+
+* **Mechanism** (`losses.surface_normal_loss`). Normals from `Z * ray(u, v; K)` of the PREDICTED and GT depth with the
+  sample's own (crop / flip / zoom-updated) intrinsics, central differences over +-2 px, loss `1 - cos`. GT normals are
+  built under `no_grad` (no gradient into targets). Only pixels whose GT 4-neighbourhood is valid, within 4% (log
+  depth) of the centre, outside the 2-px GT-discontinuity band, with GT depth in [0.05, 80] m and a non-grazing
+  surface (|n . ray| >= 0.2) count, and an image needs >= 64 of them: nothing is smoothed across an object boundary
+  and sparse or distant LiDAR does not dominate. Calibration-less samples are skipped. Weight 0 means the term is not
+  computed at all, so every baseline loss value is unchanged.
+* **Hypothesis.** Directly penalising surface *orientation*, with the focal-length-dependent mapping from depth
+  gradients to angles, reduces normal error and median-aligned depth error (shape), especially on planar indoor
+  structure and ground planes outdoors. Normals are invariant to global scale, so it carries **no metric-scale
+  information** and must not be expected to fix scale bias.
+* **Why it is not an existing term.** `grad` matches camera-free 1-px log-depth gradients with L1, including across depth
+  jumps; the normal term is an angular, intrinsics-weighted error over a 2-px baseline restricted to smooth valid
+  surfaces. They overlap (both are first-derivative constraints), so the expected gain is modest. Risk: outdoor GT
+  normals are noisy; the ~55 degree outdoor normal error in earlier evaluations is partly label noise, and training on
+  noisy normals may do nothing or hurt. It is therefore OFF by default and validated, not assumed.
+* **Ablation that validates it.** Same everything, only `normal = 0.1` (`--ablation direct_normal`): compare normal
+  error, median-aligned AbsRel (shape) and raw AbsRel / scale bias (must not regress) on internal validation and the
+  official splits. A follow-up sweep of the weight (0.05 / 0.2) is only justified if the 0.1 run is not worse.
+
+### 17.4 Running them (nothing here is started automatically; no long run was launched)
+
+`train.py` reads the baseline's `config.json` and REFUSES to start an ablation unless it is a controlled comparison:
+same shared settings, step plan, zoom convention and, importantly, the same datasets actually used (train / validation
+row counts, so a Hypersim or Virtual KITTI 2 cache that became ready after the baseline cannot be silently enabled in
+only one run), with only the declared model / loss keys different (`config.matched_mismatches`). A run whose model or
+loss is modified cannot use a baseline run id (`config.identity_problem`).
+
+From scratch (the clean comparison; same plan file as the baseline):
+
+```bash
+RUNS=$HOME/vo_max/runs
+python -m depthModelMax.v3.train --run-dir $RUNS/v3_direct_edgegate --arch direct --ablation direct_edgegate \
+  --plan "@$RUNS/v3_direct_depth/plan.json" --micro-batch 8 --accum 2 --workers 6 --budget-hours 6
+```
+
+(the scheduler's recorded micro-batch / accumulation of the baseline are in `_v3/state.json`; global batch 16 is
+enforced).
+
+**Warm start from the finished DirectDepth checkpoint** (the gate starts at the identity; the baseline checkpoint is only
+read). A warm-started model must be compared with a **control extension of the very same checkpoint**, never with the
+baseline itself (which received fewer steps) nor with an extension of a different length. `train.py` enforces this:
+`--ablation` together with `--extend-from` is refused without `--control`, and the experiment is refused unless it matches
+the control's recorded config in the parent checkpoint (path, step, size), step plan, LR peak and warmup, shared settings
+(dataset mixture, crop, optimizer, LR, augmentation, **seed = data order**), datasets actually used, and in every model /
+loss key except the declared one. Both runs resume the parent's EMA and AdamW state (for the experiment, matched by
+parameter name; only the 34 gate parameters start fresh), restart the data stream at the same position with the same seed,
+and use the same extension LR schedule. Not bit-identical afterwards: the gate's own gradient joins the global clipping
+norm, and the gate learns. Steps:
+
+```bash
+RUNS=$HOME/vo_max/runs; CK=$RUNS/v3_direct_depth/checkpoints/final.pt
+PLAN='{"total_steps":N,"stage2_steps":0,"stage3_steps":N,"val_every":V,"step_marks":[]}'    # one plan for BOTH runs
+COMMON="--arch direct --plan $PLAN --extend-from $CK --micro-batch 8 --accum 2 --workers 6 --budget-hours 6"
+python -m depthModelMax.v3.train --run-dir $RUNS/v3_direct_ext_control $COMMON
+python -m depthModelMax.v3.train --run-dir $RUNS/v3_direct_edgegate --ablation direct_edgegate --control v3_direct_ext_control $COMMON
+```
+
+(run them one after the other, or on two GPUs. `v3_direct_depth_ext`, the scheduler's extension, was written by code that
+did not record the parent checkpoint's size and has its own plan, so the matched check will report a mismatch: run a fresh control). New runs also record per-component gradient norms
+(`gn`), the fraction of clipped steps (`clipped`), the git commit and the matched-protocol check in config.json, and
+`evaluate.py` now records normal error and distance-band errors for the official splits.

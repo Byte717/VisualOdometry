@@ -57,6 +57,84 @@ class GpuTests(unittest.TestCase):
             self.assertTrue(all(bool(torch.isfinite(p.grad).all()) for p in m.parameters() if p.grad is not None), arch)
             opt.step()
 
+    def test_edge_gate_and_normal_loss_bf16_forward_backward(self):
+        """The optional DirectDepth edge gate and the normal-consistency loss on the real GPU under bf16 autocast."""
+        import torch
+        from depthModelMax.v3.config import LossConfig, preset
+        from depthModelMax.v3.losses import compute_losses, targets
+        from depthModelMax.v3.model import SGTT
+        dev = torch.device('cuda:0')
+        x = torch.randn(2, 3, 56, 84, device=dev)
+        K = torch.tensor([[60.0, 60.0, 41.5, 27.5]] * 2, device=dev)
+        depth = torch.rand(2, 1, 56, 84, device=dev) * 4 + 1
+        lc = LossConfig(normal=0.1)
+        m = SGTT(preset('direct', **tiny_model_overrides(refine_edge_gate=True))).to(dev)
+        with torch.autocast('cuda', torch.bfloat16):
+            out = m(x)
+        self.assertEqual(out['refine_gate'].dtype, torch.float32)
+        self.assertEqual(out['log_depth'].dtype, torch.float32)
+        T = compute_losses(out, targets(depth, torch.ones_like(depth, dtype=torch.bool), lc), lc, None, K)
+        self.assertTrue(all(bool(torch.isfinite(v)) for v in T.values()))
+        T['total'].backward()
+        self.assertTrue(all(bool(torch.isfinite(p.grad).all()) for p in m.parameters() if p.grad is not None))
+        self.assertIsNotNone(m.refiner.gate.weight.grad)
+
+    def test_edge_gate_gradients_and_equivalence_on_gpu(self):
+        """On the GPU: (a) a fresh DirectDepth gate has exactly zero gradient at step 0 (raw == 0) and learns after one step;
+        (b) warm-started from a trained residual it is prediction-equivalent yet has a non-zero gradient at step 0;
+        (c) the gate is the ONLY difference to the ungated computation (same model, gate switched off)."""
+        import torch
+        from depthModelMax.v3.config import LossConfig, preset
+        from depthModelMax.v3.losses import compute_losses, targets
+        from depthModelMax.v3.model import SGTT
+        from depthModelMax.v3.train import load_warm
+        dev = torch.device('cuda:0')
+        x = torch.randn(2, 3, 56, 84, device=dev)
+        depth = torch.rand(2, 1, 56, 84, device=dev) * 4 + 1
+        lc = LossConfig()
+
+        def loss_of(model, amp):
+            with torch.autocast('cuda', torch.bfloat16, enabled=amp):
+                out = model(x)
+            return compute_losses(out, targets(depth, torch.ones_like(depth, dtype=torch.bool), lc), lc)['total']
+
+        def trained_like(model):
+            g = torch.Generator().manual_seed(5)
+            with torch.no_grad():
+                for n, p in model.named_parameters():
+                    if 'refiner.gate' not in n and 'pyramid.vit' not in n:
+                        p.add_((torch.randn(p.shape, generator=g) * 0.3 * p.abs().mean().clamp_min(0.02)).to(dev))
+        for amp in (False, True):
+            fresh = SGTT(preset('direct', **tiny_model_overrides(refine_edge_gate=True))).to(dev)
+            loss_of(fresh, amp).backward()
+            self.assertEqual(float(fresh.refiner.gate.weight.grad.abs().max()), 0.0, amp)
+            self.assertGreater(float(fresh.refiner.correction.weight.grad.abs().max()), 0.0, amp)
+            opt = torch.optim.AdamW([p for n, p in fresh.named_parameters() if 'pyramid.vit' not in n], lr=1e-2)
+            opt.step()
+            opt.zero_grad()
+            loss_of(fresh, amp).backward()
+            gw = fresh.refiner.gate.weight.grad
+            self.assertTrue(bool(torch.isfinite(gw).all()) and float(gw.abs().max()) > 0.0, amp)
+        base = SGTT(preset('direct', **tiny_model_overrides())).to(dev)
+        trained_like(base)
+        on = SGTT(preset('direct', **tiny_model_overrides(refine_edge_gate=True))).to(dev)
+        self.assertEqual(load_warm(on, base.state_dict()), ['refiner.gate.weight', 'refiner.gate.bias'])
+        base.eval()
+        on.eval()
+        with torch.no_grad():
+            a, b = base(x), on(x)
+            gate = on.refiner.gate
+            on.refiner.gate = None                                    # (c) the same model with only the gate removed
+            c = on(x)
+            on.refiner.gate = gate
+        self.assertGreater(float(a['refine_residual'].abs().max()), 1e-4)
+        self.assertTrue(bool(((b['refine_gate'] - 1.0).abs() == 0).all()))
+        self.assertTrue(torch.allclose(b['log_depth'], c['log_depth'], atol=1e-6, rtol=0))        # gate == 1: no effect
+        self.assertTrue(torch.allclose(a['log_depth'], b['log_depth'], atol=1e-3, rtol=1e-3))     # vs baseline (TF32 noise)
+        on.train()
+        loss_of(on, False).backward()
+        self.assertGreater(float(on.refiner.gate.weight.grad.abs().max()), 0.0)                  # learns from step 0
+
     def test_sdpa_kernels_available(self):
         import torch
         self.assertTrue(torch.backends.cuda.flash_sdp_enabled() or torch.backends.cuda.mem_efficient_sdp_enabled())

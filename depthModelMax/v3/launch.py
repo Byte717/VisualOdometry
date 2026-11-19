@@ -23,6 +23,7 @@ Fresh start, in order (nothing is created before every check passed):
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import platform
@@ -34,6 +35,7 @@ from pathlib import Path
 
 from . import budget as B
 from . import procs as Pr
+from . import report as RP
 from . import scheduler as S
 from .config import EXPERIMENTS, SHARED
 
@@ -45,7 +47,7 @@ MIN_DISK_GIB = 60.0
 REQUIRED_DATA = (('nyu', 'train'), ('diode', 'train'))
 OPTIONAL_DATA = (('hypersim', 'train'), ('vkitti2', 'train'), ('nyu', 'test'), ('diode', 'val_indoor'), ('diode', 'val_outdoor'))
 UNIT_TESTS = ('test_config', 'test_budget', 'test_scheduler', 'test_launch', 'test_monitor', 'test_report', 'test_shell',
-              'test_camera_aug', 'test_geometry', 'test_model', 'test_train')
+              'test_camera_aug', 'test_geometry', 'test_model', 'test_refine_normal', 'test_train')
 GPU_TESTS = ('test_gpu',)
 GPU_SPLIT = (('geometry', 'direct'), ('scale',))
 
@@ -74,9 +76,37 @@ class Refuse(SystemExit):
     pass
 
 
-def refuse(msg: str, code: int = 2) -> None:
+# Context of the preflight in progress, for _v3/report.md: which stage runs and which command / log it uses.
+_CTX: dict = {}
+
+
+def begin(name: str) -> None:
+    _CTX.update(stage=name, command=None, log=None)
+    RP.stage(_CTX.get('pre'), name, 'running')
+    refresh_report(f'preflight stage started: {name}')
+
+
+def done(name: str, status: str = 'pass', detail: str = '') -> None:
+    RP.stage(_CTX.get('pre'), name, status, detail, _CTX.get('command'), _CTX.get('log'))
+    refresh_report(f'preflight stage {name}: {status}')
+
+
+def refresh_report(trigger: str) -> None:
+    """Rewrite _v3/report.md (atomic, never raises). Skipped when no preflight is in progress (e.g. --status)."""
+    if _CTX.get('P') is not None:
+        RP.write(_CTX['P'], None, trigger, force=True)
+
+
+def refuse(msg: str, code: int = 2, log: Path | None = None, command=None) -> None:
     bad(msg)
     say(f'\n{C_BAD}Nothing was started.{C_0} Fix the problem above and run ./scripts/train_v3.sh again.')
+    P, stage = _CTX.get('P'), _CTX.get('stage')
+    if P is not None and stage:
+        cmd = command if command is not None else _CTX.get('command')
+        lg = log if log is not None else _CTX.get('log')
+        RP.stage(_CTX.get('pre'), stage, 'fail', msg, cmd, lg)
+        RP.record_failure(P.state, f'preflight: {stage}', msg, cmd, lg)
+        RP.write(P, None, f'preflight failure in stage {stage}', force=True)
     raise Refuse(code)
 
 
@@ -91,6 +121,8 @@ def venv_python(P: Pr.Paths) -> str:
 def run_py(P: Pr.Paths, args: list[str], timeout: float, env: dict | None = None, log: Path | None = None):
     e = S.child_env(P, None)
     e.update(env or {})
+    _CTX['command'] = [str(venv_python(P)), *(a if len(a) < 120 else a[:117] + '...' for a in args)]
+    _CTX['log'] = log
     try:
         r = subprocess.run([venv_python(P), *args], capture_output=True, text=True, timeout=timeout, env=e, cwd=str(Pr.REPO))
     except subprocess.TimeoutExpired as error:
@@ -179,6 +211,7 @@ def summary(P: Pr.Paths, st: dict, sup) -> None:
 
 def preflight_platform(P: Pr.Paths, pre: Path) -> dict:
     say(f'{C_B}1. Platform, environment, GPUs{C_0}')
+    begin('platform, environment, GPUs')
     if platform.system() != 'Linux' and not os.environ.get('_V3_TEST_ALLOW_NONLINUX'):
         refuse(f'this is {platform.system()}: GPU training runs only on the Linux workstation (never on the Mac)')
     ok(f'{platform.system()} {platform.release()}, repository {Pr.REPO}')
@@ -226,13 +259,15 @@ def preflight_platform(P: Pr.Paths, pre: Path) -> dict:
     if problems:
         for p in problems:
             bad(p)
-        refuse('the GPUs are not free; train_v3.sh never stops or kills other jobs', 3)
+        refuse('the GPUs are not free; train_v3.sh never stops or kills other jobs: ' + ' | '.join(problems), 3)
     ok('both GPUs are free (no V2/V3 run, no foreign compute process)')
+    done('platform, environment, GPUs', 'pass', f'torch {probe["torch"]}, {len(gpus)} GPU(s) free, DINOv2-L loads offline')
     return {'probe': probe, 'gpus': gpus}
 
 
 def preflight_data(P: Pr.Paths, pre: Path) -> dict:
     say(f'{C_B}2. Datasets, disk, run directories{C_0}')
+    begin('datasets, disk, run directories')
     sys.path.insert(0, str(Pr.REPO))
     from ..v2.data.common import split_dir, validate_split
     for ds, sp in REQUIRED_DATA:
@@ -265,18 +300,23 @@ def preflight_data(P: Pr.Paths, pre: Path) -> dict:
                 refuse(f'{run} already exists but there is no V3 experiment state ({P.state / "state.json"}); '
                        'it is never overwritten. Move it aside to start a new experiment.')
     ok('V3 run directories are new; V2 runs and checkpoints are only read')
+    issues = audit.get('issues') or []
+    done('datasets, disk, run directories', 'warn' if issues else 'pass',
+         f'{free:.0f} GiB free; ' + (f'{len(issues)} audit issue(s)' if issues else 'audit clean'))
     return audit
 
 
 def preflight_tests(P: Pr.Paths, pre: Path, gpus: list[dict]) -> None:
     say(f'{C_B}3. Unit tests (CPU, tiny models) and CUDA tests on each GPU{C_0}')
+    begin('unit and CUDA tests')
     mods = [f'depthModelMax.v3.tests.{t}' for t in UNIT_TESTS]
     r = run_py(P, ['-m', 'unittest', *mods], 1200, {'CUDA_VISIBLE_DEVICES': '', 'V3_LAMBDA_TESTS': '1'}, pre / 'unit_tests.log')
+    unit_cmd = list(_CTX.get('command') or [])
     if r is None:
-        refuse(f'unit tests timed out; see {pre / "unit_tests.log"}')
+        refuse(f'unit tests timed out; see {pre / "unit_tests.log"}', log=pre / 'unit_tests.log', command=unit_cmd)
     tail = [ln for ln in (r.stderr or '').splitlines() if ln.startswith(('Ran ', 'OK', 'FAILED'))]
     if r.returncode != 0:
-        refuse(f'unit tests failed ({" ".join(tail)}); see {pre / "unit_tests.log"}')
+        refuse(f'unit tests failed ({" ".join(tail)}); see {pre / "unit_tests.log"}', log=pre / 'unit_tests.log', command=unit_cmd)
     ok(f'unit tests: {" ".join(tail)}')
     results = {}
 
@@ -292,12 +332,16 @@ def preflight_tests(P: Pr.Paths, pre: Path, gpus: list[dict]) -> None:
     for g in gpus:
         rr = results.get(g['index'])
         if rr is None or rr.returncode != 0:
-            refuse(f'CUDA tests failed on physical GPU {g["index"]}; see {pre / ("gpu_tests_gpu%d.log" % g["index"])}')
+            refuse(f'CUDA tests failed on physical GPU {g["index"]}; see {pre / ("gpu_tests_gpu%d.log" % g["index"])}',
+                   log=pre / f'gpu_tests_gpu{g["index"]}.log',
+                   command=['CUDA_VISIBLE_DEVICES=%d' % g['index'], venv_python(P), '-m', 'unittest', *[f'depthModelMax.v3.tests.{t}' for t in GPU_TESTS]])
         ok(f'CUDA tests passed on physical GPU {g["index"]} (identity, placement, single-GPU training steps)')
+    done('unit and CUDA tests', 'pass', f'unit tests: {" ".join(tail)}; CUDA tests passed on {len(gpus)} GPU(s)')
 
 
 def preflight_bench(P: Pr.Paths, pre: Path, gpus: list[dict], audit: dict) -> dict:
     say(f'{C_B}4. Full-size GPU checks and throughput benchmark (bounded to {BENCH_LIMIT_S // 60} min){C_0}')
+    begin('full-size GPU checks and benchmark')
     split = GPU_SPLIT if len(gpus) > 1 else (('geometry', 'direct', 'scale'),)
     outs, threads = {}, []
 
@@ -327,14 +371,15 @@ def preflight_bench(P: Pr.Paths, pre: Path, gpus: list[dict], audit: dict) -> di
     for e in EXPERIMENTS:
         r = res.get(e.arch)
         if not r:
-            refuse(f'{e.title}: no benchmark result (see {pre})')
+            refuse(f'{e.title}: no benchmark result (see {pre})', log=pre / 'bench_gpu0.log')
         chk = r.get('checks') or {}
         if not chk.get('ok'):
             refuse(f'{e.title}: full-size check failed on GPU {r["gpu"]}: '
                    + json.dumps({k: chk.get(k) for k in ('error', 'finite_loss', 'nonfinite_grads', 'components_without_grad',
-                                                          'depth_finite', 'depth_min', 'camera_dependence', 'predict_ok')}))
+                                                          'depth_finite', 'depth_min', 'camera_dependence', 'predict_ok')}),
+                   log=pre / f'bench_gpu{r["gpu"]}.log')
         if not r.get('selected'):
-            refuse(f'{e.title}: {r.get("error", "no configuration fits")} (see {pre})')
+            refuse(f'{e.title}: {r.get("error", "no configuration fits")} (see {pre})', log=pre / f'bench_gpu{r["gpu"]}.log')
         s = r['selected']
         ok(f'{e.title}: checks passed (finite forward/loss/gradients, all branches get gradients'
            + (', camera-dependent' if chk.get('camera_dependence') else '') + f'); {chk["parameters"]["total"]:,} parameters '
@@ -348,6 +393,7 @@ def preflight_bench(P: Pr.Paths, pre: Path, gpus: list[dict], audit: dict) -> di
         say(f'      {C_DIM}tried (micro[c=ckpt]: img/s): {tried}{C_0}')
     loader = Pr.read_json(loader_out, {}) or {}
     res['_loader'] = loader
+    done('full-size GPU checks and benchmark', 'pass', ', '.join(f'{e.arch} {res[e.arch]["selected"]["img_s"]:.1f} img/s' for e in EXPERIMENTS))
     return res
 
 
@@ -415,12 +461,32 @@ def fresh(P: Pr.Paths, args) -> int:
     stamp = time.strftime('%Y%m%d-%H%M%S')
     pre = P.state / f'preflight-{stamp}'
     pre.mkdir(parents=True, exist_ok=True)
+    _CTX.clear()
+    _CTX.update(P=P, pre=pre)
     say(f'{C_B}DepthModelMax V3 (Scale-Geometry Token Transformer): new experiment{C_0}  preflight -> {pre}')
+    refresh_report('preflight started (initial report)')
+    try:
+        return _fresh(P, args, t0, pre)
+    except Refuse:
+        raise
+    except Exception as error:  # noqa: BLE001  an unexpected crash still leaves a useful report
+        import traceback
+        tb = traceback.format_exc()
+        say(tb)
+        RP.stage(pre, _CTX.get('stage') or 'preflight', 'fail', f'{type(error).__name__}: {error}', _CTX.get('command'), _CTX.get('log'))
+        RP.record_failure(P.state, f'preflight: {_CTX.get("stage") or "unexpected error"}', f'{type(error).__name__}: {error}',
+                          _CTX.get('command'), _CTX.get('log'), tb)
+        RP.write(P, None, 'preflight crashed', force=True)
+        raise
+
+
+def _fresh(P: Pr.Paths, args, t0: float, pre: Path) -> int:
     plat = preflight_platform(P, pre)
     gpus = plat['gpus']
     audit = preflight_data(P, pre)
     if args.check:
         say(f'\n{C_OK}Checks passed.{C_0} (--check: no tests, benchmark or training were run)')
+        refresh_report('preflight check passed')
         return 0
     preflight_tests(P, pre, gpus)
     bench = preflight_bench(P, pre, gpus, audit)
@@ -472,6 +538,10 @@ def fresh(P: Pr.Paths, args) -> int:
     S.event(P, st, f'experiment committed: {plan["steps"]} steps per architecture, layout {plan["layout"]}, '
                    f'deadline {time.strftime("%Y-%m-%d %H:%M", time.localtime(st["deadline_epoch"]))}')
     S.save(P, st)
+    begin('plan and commit')
+    done('plan and commit', 'pass', f'{plan["steps"]} steps per architecture, layout {plan["layout"]}')
+    with contextlib.suppress(OSError):
+        (P.state / 'failure.json').unlink()                 # a successful start clears an earlier preflight failure record
     Pr.write_json(pre / 'preflight.json', {'platform': plat, 'bench': bench, 'sharing': share, 'plan': plan,
                                            'configs': configs, 'minutes': preflight_min})
     say(f'{C_B}5. Starting the scheduler{C_0}')

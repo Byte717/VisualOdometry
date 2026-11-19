@@ -41,7 +41,7 @@ LATE_START_MIN = 20.0       # no new training run within this many minutes of th
 EVAL_TIMEOUT_MIN = 25.0
 POLL_S = 30.0
 EVAL_GRACE_MIN = 15.0
-REPORT_EVERY_S = 3600.0
+REPORT_EVERY_S = 1200.0       # heartbeat of report.md; events (job changes, validations, checkpoints, errors) write it too
 TERMINAL = ('finished', 'stopped_budget', 'stopped_user', 'gave_up', 'skipped')
 
 
@@ -440,10 +440,10 @@ def reap() -> dict[int, int]:
     return codes
 
 
-def write_report(P: Pr.Paths, st: dict) -> None:
+def write_report(P: Pr.Paths, st: dict, trigger: str = 'scheduler heartbeat', force: bool = True) -> None:
     try:
         from . import report
-        report.write(P, st)
+        report.write(P, st, trigger, force=force)         # atomic; never raises (report.write catches everything)
     except Exception as error:  # noqa: BLE001
         event(P, st, f'report failed: {type(error).__name__}: {error}')
 
@@ -475,17 +475,26 @@ def supervise() -> int:
             obs = observe(P, st, exit_codes)
             acts = decide(st, obs, time.time())
             execute(P, st, acts, exit_codes)
+            changed = [a for a in acts if a['kind'] in ('mark', 'launch', 'create_extension', 'queue_eval', 'finish')]
+            if changed:
+                save(P, st)
+                write_report(P, st, 'scheduler event: ' + ', '.join(f'{a["kind"]} {a.get("job") or a.get("parent") or ""}'.strip() for a in changed[:4]))
         except Exception as error:  # noqa: BLE001  keep supervising; record the error
             event(P, st, f'supervisor error: {type(error).__name__}: {error}')
+            import traceback
+            Pr.append_line(P.state / 'supervisor.log', traceback.format_exc())
+            from . import report
+            report.record_failure(P.state, 'scheduler', f'{type(error).__name__}: {error}', tb=traceback.format_exc())
+            write_report(P, st, 'scheduler error')
         st['supervisor'] = {'pid': os.getpid(), 'heartbeat': Pr.now(), 'heartbeat_epoch': time.time()}
         save(P, st)
         Pr.write_json(P.state / 'supervisor.json', {'pid': os.getpid(), 'heartbeat': Pr.now(), 'heartbeat_epoch': time.time()})
         if st.get('finished'):
-            write_report(P, st)
+            write_report(P, st, 'completion')
             save(P, st)
             break
         if time.time() - last_report > REPORT_EVERY_S:
-            write_report(P, st)
+            write_report(P, st, 'scheduler heartbeat')
             last_report = time.time()
             save(P, st)
         for _ in range(int(POLL_S)):

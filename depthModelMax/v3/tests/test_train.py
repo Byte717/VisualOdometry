@@ -114,6 +114,94 @@ class TrainerTests(unittest.TestCase):
         self.assertEqual(self.train('deadline', 'direct', None, '--deadline', str(time.time() - 1)), 0)
         self.assertIn('global deadline', self.status('deadline')['reason'])
 
+    def test_ablations_are_separately_identified_and_matched_to_the_baseline(self):
+        """The edge-gate experiment: own run id and tag, refuses an unmatched protocol, never uses a baseline id, and
+        warm-starts from a baseline checkpoint that has no gate parameters."""
+        import torch
+        short = {'total_steps': 2, 'stage2_steps': 1, 'stage3_steps': 1, 'val_every': 2, 'step_marks': [2]}
+        self.assertEqual(self.train('v3_direct_depth', 'direct', short), 0)            # the (tiny) baseline
+        base = json.loads((self.root / 'v3_direct_depth' / 'config.json').read_text())
+        self.assertFalse(base['model_config']['refine_edge_gate'])
+        self.assertIsNone(base['tag'])
+        # 1. matched, from scratch
+        self.assertEqual(self.train('v3_direct_edgegate', 'direct', short, '--ablation', 'direct_edgegate'), 0)
+        cfg = json.loads((self.root / 'v3_direct_edgegate' / 'config.json').read_text())
+        self.assertTrue(cfg['model_config']['refine_edge_gate'])
+        self.assertEqual((cfg['tag'], cfg['baseline']), ('direct_edgegate', 'v3_direct_depth'))
+        self.assertEqual(cfg['matched_check'], [])
+        self.assertEqual(self.status('v3_direct_edgegate')['tag'], 'direct_edgegate')
+        self.assertEqual(self.ckpt('v3_direct_depth')['model_config']['refine_edge_gate'], False)    # baseline untouched
+        # 2. a different plan is not a controlled comparison
+        other = {**short, 'total_steps': 3, 'stage3_steps': 2}
+        with self.assertRaises(SystemExit) as r:
+            self.train('v3_direct_normal', 'direct', other, '--ablation', 'direct_normal')
+        self.assertIn('NOT a controlled comparison', str(r.exception))
+        self.assertIn('plan.total_steps', str(r.exception))
+        # 3. a modified model can never carry a baseline run id; an ablation needs its own id
+        with self.assertRaises(SystemExit) as r:
+            self.train('v3_scale_depth', 'direct', short, '--ablation', 'direct_edgegate')
+        self.assertIn('reserved for the unmodified baseline', str(r.exception))
+        with self.assertRaises(SystemExit) as r:
+            self.train('some_other_dir', 'direct', short, '--ablation', 'direct_edgegate')
+        self.assertIn('must run in a directory named v3_direct_edgegate', str(r.exception))
+        # 4. the normal-loss ablation trains and logs its diagnostic
+        self.assertEqual(self.train('v3_direct_normal', 'direct', short, '--ablation', 'direct_normal'), 0)
+        rows = [json.loads(x) for x in (self.root / 'v3_direct_normal' / 'logs' / 'metrics.jsonl').read_text().splitlines()]
+        self.assertTrue(any('normal' in r and 'diag_normal_deg' in r for r in rows))
+        self.assertTrue(any('gn' in r and 'refiner' in r['gn'] for r in rows))        # per-component gradient norms
+        self.assertTrue(all('clipped' in r for r in rows))
+        # 5. warm start: a CONTROL extension and the gate experiment start from the SAME baseline checkpoint
+        import shutil
+        ws = Path(tempfile.mkdtemp(dir=self.root))
+        shutil.copytree(self.root / 'v3_direct_depth', ws / 'v3_direct_depth')
+        ext = {'total_steps': 2, 'stage2_steps': 0, 'stage3_steps': 2, 'val_every': 2, 'step_marks': [2]}
+        from depthModelMax.v3 import train
+        final = str(ws / 'v3_direct_depth' / 'checkpoints' / 'final.pt')
+
+        def argv(run, *extra):
+            return ['--run-dir', str(ws / run), '--arch', 'direct', '--data-root', str(self.root / 'data'), '--plan', json.dumps(ext),
+                    '--shared', json.dumps(SHARED), '--model', json.dumps(tiny_model_overrides()), '--micro-batch', '1', '--accum', '2',
+                    '--workers', '0', '--allow-cpu', '--no-pretrained', '--backbone', 'test_tiny', '--log-every', '1', '--no-snapshots',
+                    '--extend-from', final, '--max-steps', '1', *extra]
+        with self.assertRaises(SystemExit) as r:                       # an experiment without a control is refused
+            train.main(argv('v3_direct_edgegate', '--ablation', 'direct_edgegate'))
+        self.assertIn('--control', str(r.exception))
+        self.assertEqual(train.main(argv('v3_direct_ext_control')), 0)                  # the control: same checkpoint, no change
+        with self.assertRaises(SystemExit) as r:                       # a control with a different plan is not a control
+            bad = argv('v3_direct_edgegate', '--ablation', 'direct_edgegate', '--control', 'v3_direct_ext_control')
+            bad[bad.index('--plan') + 1] = json.dumps({**ext, 'total_steps': 3, 'stage3_steps': 3})
+            train.main(bad)
+        self.assertIn('plan.total_steps', str(r.exception))
+        self.assertEqual(train.main(argv('v3_direct_edgegate', '--ablation', 'direct_edgegate', '--control', 'v3_direct_ext_control')), 0)
+        cfg = json.loads((ws / 'v3_direct_edgegate' / 'config.json').read_text())
+        self.assertEqual((cfg['control'], cfg['matched_check']), ('v3_direct_ext_control', []))
+        ctl = torch.load(ws / 'v3_direct_ext_control' / 'checkpoints' / 'latest.pt', map_location='cpu', weights_only=False)
+        exp = torch.load(ws / 'v3_direct_edgegate' / 'checkpoints' / 'latest.pt', map_location='cpu', weights_only=False)
+        self.assertEqual((ctl['step'], exp['step']), (1, 1))
+        self.assertIn('refiner.gate.weight', exp['model'])
+        self.assertNotIn('refiner.gate.weight', ctl['model'])
+        # identical data order, optimizer state, LR schedule and loss => every shared parameter is the same after the first step
+        # (the gate's own gradient joins the clipping norm, hence a tolerance rather than bit equality)
+        for k, v in ctl['model'].items():
+            self.assertTrue(torch.allclose(v.float(), exp['model'][k].float(), atol=1e-5, rtol=1e-4), k)
+        evs = (ws / 'v3_direct_edgegate' / 'logs' / 'events.jsonl').read_text()
+        self.assertIn('warm start', evs)
+        self.assertIn('AdamW state of', evs)                          # the parent's Adam moments were carried over, as in the control
+        self.assertIn('ablation direct_edgegate: matched to v3_direct_ext_control', evs)
+        self.assertEqual(ctl['optimizer']['param_groups'][0]['lr'], exp['optimizer']['param_groups'][0]['lr'])
+
+    def test_a_crash_is_recorded_for_the_report(self):
+        short = {'total_steps': 2, 'stage2_steps': 1, 'stage3_steps': 1, 'val_every': 2, 'step_marks': [2]}
+        with self.assertRaises(SystemExit):                      # wrong run id for the ablation: refused at start
+            self.train('v3_crash', 'direct', short, '--ablation', 'direct_edgegate')
+        fail = json.loads((self.root / 'v3_crash' / 'logs' / 'failure.json').read_text())
+        self.assertEqual(fail['where'], 'training')
+        self.assertIn('must run in a directory named', fail['message'])
+        self.assertEqual(self.status('v3_crash')['state'], 'failed')
+        report = (self.root / '_v3' / 'report.md').read_text()
+        self.assertIn('### Run `v3_crash` -- FAILED', report)
+        self.assertIn('must run in a directory named', report)
+
     def test_global_batch_is_enforced(self):
         from depthModelMax.v3 import train
         with self.assertRaises(SystemExit):

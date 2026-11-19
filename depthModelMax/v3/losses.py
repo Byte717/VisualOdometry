@@ -33,6 +33,14 @@ GeometryFormer:
            tokens (collapse to one hypothesis).
 Optional uncertainty: Laplace NLL |d| / b + log b with d DETACHED, so b cannot down-weight hard pixels in the
 depth losses; it only learns to report the error.
+
+Optional ``normal`` (weight 0 = off, not computed): camera-ray-aware surface-normal consistency, see
+``surface_normal_loss``. How it differs from ``grad``: ``grad`` is an L1 match of the multi-scale 1-pixel log-depth
+gradients, camera-free, spread over every valid pixel pair INCLUDING depth jumps. The normal term is an ANGULAR error
+between surface orientations computed with the camera intrinsics (the same log-depth gradient error costs more where the
+focal length is longer), over a 2-pixel baseline, and only where the ground-truth neighbourhood is a smooth, valid,
+non-grazing surface: it never trains across object boundaries. Normals are invariant to the global scale, so this term
+carries NO metric-scale information (that is the job of ``metric`` / ``scale``); it targets surface orientation.
 """
 
 from __future__ import annotations
@@ -122,9 +130,59 @@ def targets(depth: torch.Tensor, mask: torch.Tensor, cfg: LossConfig) -> dict:
     return {'gt_log': gt_log, 'mask': m, 'band': edge_band(gt_log, m, cfg.edge_threshold)}
 
 
-def compute_losses(out: dict, tg: dict, cfg: LossConfig, focal: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
+def _smooth_neighbours(gt_log: torch.Tensor, step: int, jump: float) -> torch.Tensor:
+    """(B,1,H,W) bool: the four neighbours at +-``step`` px all lie within ``jump`` (log units) of the centre pixel."""
+    s = step
+    ok = torch.zeros_like(gt_log, dtype=torch.bool)
+    c = gt_log[..., s:-s, s:-s]
+    ok[..., s:-s, s:-s] = (((gt_log[..., s:-s, 2 * s:] - c).abs() < jump) & ((gt_log[..., s:-s, :-2 * s] - c).abs() < jump)
+                           & ((gt_log[..., 2 * s:, s:-s] - c).abs() < jump) & ((gt_log[..., :-2 * s, s:-s] - c).abs() < jump))
+    return ok
+
+
+def surface_normal_loss(pred_log: torch.Tensor, gt_log: torch.Tensor, mask: torch.Tensor, band: torch.Tensor,
+                        camera: torch.Tensor, cfg: LossConfig) -> tuple[torch.Tensor, torch.Tensor]:
+    """Mean (1 - cos) between the normals of the predicted and the ground-truth point clouds, and the mean angular
+    error in degrees (detached diagnostic).
+
+    * Both point clouds are Z * ray(u, v; K) with the sample's own intrinsics ``camera`` (B,4) = (fx, fy, cx, cy) in the
+      crop's pixels (zoom / crop / flip already applied to K); rows with fx <= 0 (no calibration) are skipped.
+    * Normals use central differences over +-``normal_step`` px (``geometry.normals_from_depth``).
+    * Ground-truth normals are computed under ``no_grad`` from detached tensors: no gradient reaches a target.
+    * A pixel counts only if GT is valid at the centre and all 4 neighbours, each neighbour within ``normal_jump`` of the
+      centre in log depth, the pixel is not inside the 2-px band around a GT depth discontinuity, the GT depth is within
+      [0.05, ``normal_max_depth``] m and the GT surface is not grazing (|n . unit ray| >= ``normal_min_cos``). The
+      predicted normal at such a pixel depends only on predicted depth inside the same +-step window, so no
+      supervision crosses an object boundary and a predicted edge is never smoothed by this term.
+    * An image needs ``normal_min_pixels`` valid pixels. Empty selection -> 0 with a valid graph.
+    """
+    from .geometry import normals_from_depth, rays
+    s = int(cfg.normal_step)
+    ok_cam = camera[:, 0] > 0
+    safe_cam = torch.where(ok_cam[:, None], camera.float(), camera.new_tensor([1.0, 1.0, 0.0, 0.0]).expand_as(camera))
+    z_pred = pred_log.float().clamp(-6.0, 7.0).exp()
+    with torch.no_grad():
+        m = mask.bool()
+        z_gt = gt_log.detach().float().exp() * m
+        n_gt, nb = normals_from_depth(z_gt, safe_cam, m, step=s)
+        ray = rays(safe_cam, tuple(z_gt.shape[-2:]), tuple(z_gt.shape[-2:]))
+        cos_inc = (n_gt * ray).sum(1, keepdim=True).abs() / ray.norm(dim=1, keepdim=True)
+        use = (nb & _smooth_neighbours(gt_log.detach().float(), s, cfg.normal_jump) & ~band.bool()
+               & (z_gt <= cfg.normal_max_depth) & (z_gt >= 0.05) & (cos_inc >= cfg.normal_min_cos) & ok_cam[:, None, None, None])
+        enough = use.flatten(1).sum(1) >= cfg.normal_min_pixels
+        use = use & enough[:, None, None, None]
+    n_pred, _ = normals_from_depth(z_pred, safe_cam, None, step=s)
+    cos = (n_pred * n_gt).sum(1, keepdim=True).clamp(-1.0, 1.0)
+    loss = per_image_mean(1.0 - cos, use)
+    deg = per_image_mean(torch.rad2deg(torch.acos(cos.detach().clamp(-1 + 1e-6, 1 - 1e-6))), use).detach()
+    return loss, deg
+
+
+def compute_losses(out: dict, tg: dict, cfg: LossConfig, focal: torch.Tensor | None = None,
+                   camera: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
     """``out`` from SGTT.forward (training mode); ``tg`` from ``targets``; ``focal`` (B,) true fx in input pixels
-    for samples with known intrinsics (rows <= 0 are ignored)."""
+    for samples with known intrinsics (rows <= 0 are ignored). ``camera`` (B,4) intrinsics, only used by the optional
+    ``normal`` term (it also serves models that do not receive K: the loss uses K, the network does not)."""
     gt_log, m, band = tg['gt_log'], tg['mask'], tg['band']
     pred = out['log_depth'].float()
     T: dict[str, torch.Tensor] = {}
@@ -132,6 +190,14 @@ def compute_losses(out: dict, tg: dict, cfg: LossConfig, focal: torch.Tensor | N
     T['silog'] = silog(pred, gt_log, m, cfg.silog_lambda)
     T['grad'] = gradient_matching(pred, gt_log, m, cfg.grad_scales)
     T['edge'] = per_image_mean((pred - gt_log).abs(), band) if band.any() else pred.sum() * 0.0
+    if cfg.normal > 0 and camera is not None:
+        T['normal'], T['diag_normal_deg'] = surface_normal_loss(pred, gt_log, m, band, camera, cfg)
+    if 'refine_residual' in out:                               # diagnostics of the refinement (never summed)
+        rho = out['refine_residual'].detach().float()
+        T['diag_refine_abs'] = rho.abs().mean()
+        T['diag_refine_shift'] = rho.mean((1, 2, 3)).abs().mean()      # |image-mean residual|: refiner-induced scale drift
+        if 'refine_gate' in out:
+            T['diag_refine_gate_mean'] = out['refine_gate'].detach().float().mean()
     half = out['half_log_depth'].float()
     hw2 = tuple(half.shape[-2:])
     g2, m2 = downsample_log(gt_log, m, hw2)

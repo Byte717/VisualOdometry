@@ -78,18 +78,23 @@ def z_from_distance(distance: torch.Tensor, camera: torch.Tensor, input_hw: tupl
 
 
 def normals_from_depth(depth: torch.Tensor, camera: torch.Tensor, valid: torch.Tensor | None = None,
-                       input_hw: tuple[int, int] | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+                       input_hw: tuple[int, int] | None = None, step: int = 1) -> tuple[torch.Tensor, torch.Tensor]:
     """Unit surface normals (B, 3, h, w) from the back-projected point cloud, and their validity (B, 1, h, w).
 
-    Central differences dP/du, dP/dv; n = normalize(dP/du x dP/dv), which for a fronto-parallel plane is
-    (0, 0, 1): the same orientation convention as the planes (n . X > 0). Border pixels and pixels with an
-    invalid 4-neighbour are invalid.
+    Central differences dP/du, dP/dv over +-``step`` pixels (default 1: the original behaviour); n = normalize(dP/du x
+    dP/dv), which for a fronto-parallel plane is (0, 0, 1): the same orientation convention as the planes (n . X > 0).
+    Border pixels and pixels with an invalid 4-neighbour (at distance ``step``) are invalid. Differentiable w.r.t.
+    ``depth``.
     """
+    s = int(step)
     P = backproject(depth, camera, input_hw)
+    H, W = depth.shape[-2:]
+    if min(H, W) <= 2 * s:
+        return torch.zeros_like(P), torch.zeros_like(depth, dtype=torch.bool)
     du = torch.zeros_like(P)
     dv = torch.zeros_like(P)
-    du[..., :, 1:-1] = (P[..., :, 2:] - P[..., :, :-2]) * 0.5
-    dv[..., 1:-1, :] = (P[..., 2:, :] - P[..., :-2, :]) * 0.5
+    du[..., :, s:-s] = (P[..., :, 2 * s:] - P[..., :, :-2 * s]) * (0.5 / s)
+    dv[..., s:-s, :] = (P[..., 2 * s:, :] - P[..., :-2 * s, :]) * (0.5 / s)
     n = torch.cross(du, dv, dim=1)
     norm = n.norm(dim=1, keepdim=True)
     ok = norm > 1e-12
@@ -99,8 +104,8 @@ def normals_from_depth(depth: torch.Tensor, camera: torch.Tensor, valid: torch.T
     m = torch.ones_like(depth, dtype=torch.bool) if valid is None else valid.bool()
     m = m & (depth > 0)
     nb = torch.zeros_like(m)
-    nb[..., 1:-1, 1:-1] = (m[..., 1:-1, 2:] & m[..., 1:-1, :-2] & m[..., 2:, 1:-1] & m[..., :-2, 1:-1]
-                           & m[..., 1:-1, 1:-1])
+    nb[..., s:-s, s:-s] = (m[..., s:-s, 2 * s:] & m[..., s:-s, :-2 * s] & m[..., 2 * s:, s:-s] & m[..., :-2 * s, s:-s]
+                           & m[..., s:-s, s:-s])
     return n, nb & ok
 
 

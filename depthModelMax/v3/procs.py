@@ -23,12 +23,13 @@ EVAL_MODULE = 'depthModelMax.v3.evaluate'
 
 
 class Paths:
-    def __init__(self) -> None:
+    def __init__(self, runs: Path | str | None = None) -> None:
+        """``runs`` overrides the runs directory (a trainer derives it from its own run directory)."""
         env = os.environ
         self.home = Path(env.get('MAX_HOME', Path.home() / 'vo_max')).expanduser()
         self.venv = Path(env.get('MAX_VENV') or self.home / 'venv-cu128').expanduser()
         self.data = Path(env.get('MAX_DATA', self.home / 'data')).expanduser()
-        self.runs = Path(env.get('MAX_RUNS', self.home / 'runs')).expanduser()
+        self.runs = Path(runs).expanduser() if runs else Path(env.get('MAX_RUNS', self.home / 'runs')).expanduser()
         self.hf = Path(env.get('HF_HOME', self.home / 'hf_cache')).expanduser()
         self.torch_home = Path(env.get('TORCH_HOME', self.home / 'torch_cache')).expanduser()
         self.state = self.runs / '_v3'
@@ -62,6 +63,23 @@ def write_json(path: Path, obj) -> None:
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
+
+
+def write_text(path: Path, text: str) -> None:
+    """Atomic text write: unique temporary file in the same directory, fsync, rename. A crash or an interruption
+    leaves either the previous complete file or the new complete file, never a partial one."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'{path.name}.tmp-{os.getpid()}-{time.monotonic_ns()}')
+    try:
+        with open(tmp, 'w') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def append_line(path: Path, text: str) -> None:

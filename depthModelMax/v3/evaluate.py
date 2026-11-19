@@ -25,6 +25,8 @@ import torch.nn.functional as F
 from ..v2 import camera as cam
 from ..v2.data.common import read_meta, split_dir, validate_split
 from ..v2.metrics import aligned_metrics, boundary_metrics, depth_metrics, eigen_crop_mask, mean_of
+from .evaluation import DIST_BINS
+from .geometry import angular_error_deg, normals_from_depth
 from .model import load_inference
 
 CAPS = {('nyu', 'test'): (1e-3, 10.0), ('diode', 'val_indoor'): (1e-3, 10.0), ('diode', 'val_outdoor'): (1e-3, 80.0)}
@@ -39,7 +41,9 @@ def evaluate_split(model, path: Path, device, max_images: int | None = None, lat
     rgb_arr = np.load(path / 'rgb.npy', mmap_mode='r')
     depth_arr = np.load(path / 'depth.npy', mmap_mode='r')
     n = min(meta['count'], max_images or meta['count'])
-    K = cam.intrinsics_for(meta) if model.uses_camera else None
+    K_doc = cam.intrinsics_for(meta)                     # documented calibration at the cached resolution (never fitted)
+    K = K_doc if model.uses_camera else None             # only camera-aware models receive it
+    bin_sum, bin_n, normal_err, normal_11, normal_30 = {}, {}, [], [], []
     crop = eigen_crop_mask(meta['height'], meta['width'], device) if meta['dataset'] == 'nyu' else None
     cap = CAPS.get((meta['dataset'], meta['split']))
     raw, zoe, aligned, edges, times, log_scales = [], [], [], [], [], []
@@ -72,6 +76,27 @@ def evaluate_split(model, path: Path, device, max_images: int | None = None, lat
             if crop is not None:
                 zm &= crop
             zoe += depth_metrics(pred, gt, zm)
+        try:        # extra statistics (distance bands, surface normals): must never break the official metrics
+            m0 = mask[0] & (gt[0] > 0)
+            rel = (pred[0] - gt[0]).abs() / gt[0].clamp_min(1e-6)
+            for b in range(len(DIST_BINS) - 1):
+                mb = m0 & (gt[0] >= DIST_BINS[b]) & (gt[0] < DIST_BINS[b + 1])
+                if mb.any():
+                    key = f'{DIST_BINS[b]:g}-{DIST_BINS[b + 1]:g}'
+                    bin_sum[key] = bin_sum.get(key, 0.0) + float(rel[mb].sum())
+                    bin_n[key] = bin_n.get(key, 0) + int(mb.sum())
+            if K_doc is not None:
+                Kt = torch.tensor([K_doc], dtype=torch.float32, device=device)
+                n_p, v_p = normals_from_depth(pred[:, None], Kt)
+                n_g, v_g = normals_from_depth(gt[:, None], Kt, mask[:, None])
+                both = (v_p & v_g)[0, 0]
+                if both.sum() > 100:
+                    ang = angular_error_deg(n_p, n_g)[0][both]
+                    normal_err.append(float(ang.mean()))
+                    normal_11.append(float((ang < 11.25).float().mean()))
+                    normal_30.append(float((ang < 30).float().mean()))
+        except Exception as error:  # noqa: BLE001
+            print(f'[eval] extra statistics skipped for image {i}: {type(error).__name__}: {error}', flush=True)
         mm = mask[0] & (gt[0] > 0)
         if mm.sum() > 10:
             log_scales.append(float(pred[0][mm].clamp_min(1e-6).median().log() - gt[0][mm].median().log()))
@@ -81,6 +106,11 @@ def evaluate_split(model, path: Path, device, max_images: int | None = None, lat
            'latency_ms_median': 1000 * float(np.median(times[1:] if len(times) > 1 else times)) if times else None,
            'protocol': {'native_range_m': [meta['min_depth'], meta['max_depth']], 'zoedepth_cap_m': list(cap) if cap else None,
                         'eigen_crop': crop is not None, 'intrinsics': [round(v, 2) for v in K] if K else None}}
+    if bin_sum:
+        res['abs_rel_by_m'] = {k: bin_sum[k] / bin_n[k] for k in bin_sum}          # pixel-weighted, per GT distance band (m)
+    if normal_err:
+        res.update(normal_err_deg=float(np.mean(normal_err)), normal_11=float(np.mean(normal_11)), normal_30=float(np.mean(normal_30)),
+                   normal_images=len(normal_err))
     if log_scales:
         ls = np.asarray(log_scales)
         res['scale_bias'] = float(np.exp(ls.mean()) - 1)
