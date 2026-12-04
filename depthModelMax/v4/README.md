@@ -36,13 +36,15 @@ not automatically replaced. The preflight includes bounded forward/backward and 
 starts the autonomous campaign. Do not run the two-GPU check while another user's GPU workload is active.
 
 The default training command detaches before preflight, so startup and training continue after SSH logout. It reuses
-verified checkpoints and downloads only missing required MoGe checkpoints within the download budget. It also installs
+verified checkpoints and downloads only missing required MoGe checkpoints within the download budget. Startup and direct
+preflight also prepare missing NYU, DIODE, Hypersim and Virtual KITTI 2 dataset caches, preserving incomplete existing
+caches for inspection. Dataset downloads can be large and require network access and free storage. It also installs
 missing pinned MoGe, utils3d-moge and FlexGEMM source packages with `--no-deps` into the existing environment; existing
 packages and PyTorch are not replaced. Missing runtime dependencies are installed with existing versions constrained;
 startup probes the MoGe imports and retries preflight when it discovers a supported missing dependency. Existing MoGe
 source must pass the pinned provenance check. Repeating it
 does not start a second startup or supervisor. The monitor displays startup errors and recent output; use
-`./scripts/monitor_v4.sh --once` for one snapshot, or `--ascii` for ASCII-only output. The launcher does not download datasets.
+`./scripts/monitor_v4.sh --once` for one snapshot, or `--ascii` for ASCII-only output.
 
 Everything lives under `~/vo_max/runs/_v4/`: `report.md` (the one human-readable report), `campaign.json` (machine-readable
 state), `events.jsonl`, `configs/` (frozen candidate configs), `jobs/<kind>_<name>/` (logs, `metrics.jsonl`, `result.json`,
@@ -92,7 +94,8 @@ risk calibration, residual regularisation.
 ## Evaluation protocol (`evaluation.py`)
 
 Ground truth is never resampled. Evaluable images are fixed from ground truth before inference. Every scored pixel requires a
-finite positive valid prediction; any incomplete image disqualifies the candidate. Per-image AbsRel/RMSE/delta1, then mean over images per dataset; selection score =
+finite positive unmasked prediction; any incomplete image disqualifies the candidate. The original model mask is reported separately,
+including where it marks a scored pixel invalid. Per-image AbsRel/RMSE/delta1, then mean over images per dataset; selection score =
 geometric mean of AbsRel over NYU, DIODE indoor, DIODE outdoor (lower is better, missing domain = infinity). Median-aligned
 metrics, per-image log-scale bias, edge and normal errors, near/mid/far bands, per-scene results are diagnostics. Latency
 (batch 1, synchronised, after warm-up), peak VRAM, parameters and measured FLOPs are reported separately from accuracy.

@@ -14,7 +14,7 @@
 # Safe under tmux and over SSH: `run` starts a detached supervisor (own session); a second `run` never starts a second
 # campaign (the supervisor holds an exclusive lock). Environment: $MAX_VENV (default ~/vo_max/venv-cu128), $MAX_HOME
 # (default ~/vo_max). Startup prepares missing MoGe source and runtime dependencies while protecting installed
-# versions, and downloads only missing required MoGe checkpoints; it never downloads datasets or replaces PyTorch.
+# versions, and prepares missing required MoGe checkpoints and dataset caches. It does not replace PyTorch.
 if [ -z "${BASH_VERSION:-}" ]; then echo "train_v4.sh: run it with bash (./scripts/train_v4.sh)" >&2; exit 2; fi
 set -euo pipefail
 case "$(uname -s)" in

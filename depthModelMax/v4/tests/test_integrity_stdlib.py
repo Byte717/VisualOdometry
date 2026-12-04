@@ -15,7 +15,7 @@ from depthModelMax.v4.integrity import (augmentation_seed, checkpoint_outcome, e
                                         finalization_status, paired_manifest, seeded_draws)
 from depthModelMax.v4.lifecycle import reconcile_launch
 from depthModelMax.v4.storage import CheckpointIdentityError, checkpoint_reservation, load_verified, require_space
-from depthModelMax.v4 import registry, train
+from depthModelMax.v4 import export, registry, train
 from depthModelMax.v4.common import DataIntegrityError, Paths
 
 
@@ -25,6 +25,34 @@ class EvaluationIntegrity(unittest.TestCase):
 
     def manifest(self, records, ids=(1, 2)):
         return {'expected_ids': list(ids), 'identity': {'dataset': 'fixed'}, 'records': records, 'failures': []}
+
+    def test_export_resolves_relative_cache_symlink_before_linking_or_copying(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'blobs').mkdir()
+            (root / 'snapshots' / 'revision').mkdir(parents=True)
+            (root / 'blobs' / 'checkpoint').write_bytes(b'verified checkpoint')
+            snapshot = root / 'snapshots' / 'revision' / 'model.pt'
+            snapshot.symlink_to('../../blobs/checkpoint')
+            (root / 'output').mkdir()
+            linked = root / 'output' / 'linked.pt'
+            export.copy_checkpoint(snapshot, linked)
+            self.assertFalse(linked.is_symlink())
+            self.assertEqual(linked.read_bytes(), b'verified checkpoint')
+            copied = root / 'output' / 'copied.pt'
+            with patch.object(export.os, 'link', side_effect=OSError('cross-device')):
+                export.copy_checkpoint(snapshot, copied)
+            self.assertFalse(copied.is_symlink())
+            self.assertEqual(copied.read_bytes(), b'verified checkpoint')
+
+    def test_export_missing_cache_target_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'missing.pt'
+            source.symlink_to('absent-blob')
+            with self.assertRaises(FileNotFoundError):
+                export.copy_checkpoint(source, root / 'export.pt')
+            self.assertFalse((root / 'export.pt').exists())
 
     def test_hard_image_cannot_disappear(self):
         result = evaluation_coverage([1, 2], [self.record(1, 0.1)], [{'id': 2, 'reason': 'invalid'}])

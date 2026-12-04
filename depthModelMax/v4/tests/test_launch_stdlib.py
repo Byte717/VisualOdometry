@@ -18,6 +18,71 @@ from depthModelMax.v4.common import FileLock, Paths, read_json
 
 
 class Startup(unittest.TestCase):
+    def test_dataset_preparation_reuses_ready_caches_and_requests_only_missing_datasets(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'MAX_HOME': temp, 'MAX_DATA': str(Path(temp) / 'data')}):
+            P = Paths(Path(temp) / 'runs')
+            ready = {('nyu', 'train'), ('nyu', 'test'), ('diode', 'train'), ('diode', 'val_indoor'), ('diode', 'val_outdoor')}
+            fake = types.ModuleType('depthModelMax.v4.datasets')
+            fake.split_ready = lambda path: ((path.parent.name, path.name) in ready, 'fixture')
+            def prepare(command, *, env, **kwargs):
+                self.assertEqual(command[command.index('--datasets') + 1], 'hypersim,vkitti2')
+                self.assertNotIn('--models', command)
+                self.assertEqual(command[command.index('--max-download-gb') + 1], '150.0')
+                self.assertEqual(env['MAX_DATA'], str(P.data))
+                ready.update({('hypersim', 'train'), ('vkitti2', 'train')})
+                return types.SimpleNamespace(returncode=0)
+            with patch.object(launch.sys, 'platform', 'linux'), patch.dict(sys.modules, {'depthModelMax.v4.datasets': fake}), \
+                    patch.object(launch.importlib.util, 'find_spec', return_value=object()), \
+                    patch.object(launch.subprocess, 'run', side_effect=prepare) as run, contextlib.redirect_stdout(io.StringIO()):
+                launch.prepare_required_datasets(P, config.CampaignConfig())
+                self.assertEqual(run.call_count, 1)
+                launch.prepare_required_datasets(P, config.CampaignConfig())
+                self.assertEqual(run.call_count, 1)
+
+    def test_dataset_preparation_preserves_existing_incomplete_caches(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'MAX_HOME': temp, 'MAX_DATA': str(Path(temp) / 'data')}):
+            P = Paths(Path(temp) / 'runs')
+            target = P.data / 'hypersim' / 'train'
+            target.mkdir(parents=True)
+            (target / 'keep').write_text('do not replace')
+            fake = types.ModuleType('depthModelMax.v4.datasets')
+            fake.split_ready = lambda path: (path.parent.name != 'hypersim', 'fixture')
+            with patch.object(launch.sys, 'platform', 'linux'), patch.dict(sys.modules, {'depthModelMax.v4.datasets': fake}), \
+                    patch.object(launch.subprocess, 'run') as run:
+                with self.assertRaisesRegex(RuntimeError, 'incomplete dataset cache preserved'):
+                    launch.prepare_required_datasets(P, config.CampaignConfig())
+            run.assert_not_called()
+            self.assertEqual((target / 'keep').read_text(), 'do not replace')
+
+    def test_dataset_preparation_refuses_macos_before_import_or_download(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(launch.sys, 'platform', 'darwin'), \
+                patch.object(launch.subprocess, 'run') as run:
+            with self.assertRaisesRegex(RuntimeError, 'restricted to Linux'):
+                launch.prepare_required_datasets(Paths(Path(temp) / 'runs'), config.CampaignConfig())
+            run.assert_not_called()
+
+    def test_explicit_preflight_prepares_data_first_and_stops_on_failure(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {'MAX_HOME': temp}):
+            args = cli.parser().parse_args(['--runs', str(Path(temp) / 'runs'), 'preflight', '--gpu', '0'])
+            order = []
+            def prepare(*args, **kwargs):
+                order.append('data')
+            def check(*args, **kwargs):
+                order.append('preflight')
+                return {'passed': True, 'checks': [], 'timings': {}}
+            with patch.object(cli.sys, 'platform', 'linux'), patch.object(launch, 'lock_is_held', return_value=False), \
+                    patch.object(scheduler, 'supervisor_alive', return_value=None), \
+                    patch.object(launch, 'prepare_required_datasets', side_effect=prepare), \
+                    patch.object(preflight, 'run', side_effect=check), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.cmd_preflight(args), 0)
+            self.assertEqual(order, ['data', 'preflight'])
+            with patch.object(cli.sys, 'platform', 'linux'), patch.object(launch, 'lock_is_held', return_value=False), \
+                    patch.object(scheduler, 'supervisor_alive', return_value=None), \
+                    patch.object(launch, 'prepare_required_datasets', side_effect=RuntimeError('fixture')), \
+                    patch.object(preflight, 'run') as check, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.cmd_preflight(args), 1)
+            check.assert_not_called()
+
     def test_detached_child_retains_the_lock_after_parent_closes_it(self):
         with tempfile.TemporaryDirectory() as temp:
             lock = FileLock(Path(temp) / 'startup.lock')
@@ -83,6 +148,7 @@ class Startup(unittest.TestCase):
                 patch.object(launch, 'prepare_required_source'), \
                 patch.object(launch, 'prepare_runtime_imports'), \
                 patch.object(launch, 'prepare_required_models'), \
+                patch.object(launch, 'prepare_required_datasets'), \
                 patch.object(preflight, 'run', return_value=preflight_result) as preflight_run, \
                 patch.object(gpu, 'snapshot', return_value=devices) as snapshot, \
                 patch.object(cli, 'cmd_run', return_value=0) as campaign_run, \
@@ -234,7 +300,8 @@ class Startup(unittest.TestCase):
                     patch.object(scheduler, 'supervisor_alive', return_value=None), \
                     patch.object(preflight, 'valid', return_value={'ok': False, 'why': 'missing'}), \
                     patch.object(launch, 'prepare_required_source'), patch.object(launch, 'prepare_runtime_imports'), \
-                    patch.object(launch, 'prepare_required_models'), patch.object(launch, 'install_missing_runtime') as install, \
+                    patch.object(launch, 'prepare_required_models'), patch.object(launch, 'prepare_required_datasets'), \
+                    patch.object(launch, 'install_missing_runtime') as install, \
                     patch.object(gpu, 'snapshot', return_value=devices), \
                     patch.object(preflight, 'run', side_effect=[failure, {'passed': True}]) as check, \
                     patch.object(cli, 'cmd_run', return_value=0) as campaign, \

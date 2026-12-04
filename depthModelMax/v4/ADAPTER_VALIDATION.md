@@ -30,7 +30,8 @@ and maximum; larger or more widespread differences fail closed. The 0.2% same-ca
 shape, mask, metric-scale and clean-process export checks remain strict. MoGe-2 repeat checks retain their previous strict
 limit. Both standalone diagnostics and scoped preflight numbers are recorded in `report.md`.
 
-The evaluation validity policy requires valid positive depth at every GT-scored pixel; measure its coverage on the
+The evaluation validity policy requires finite positive unmasked depth at every GT-scored pixel and separately reports
+the official model mask; measure its coverage on the
 real baseline before assuming any candidate is eligible. Old teacher-cache shards and unchecksummed checkpoints are
 rejected, not deleted or migrated. Hashing full dataset and teacher-cache content has a potentially substantial I/O
 cost; measure this on Lambda before budgeting the campaign.

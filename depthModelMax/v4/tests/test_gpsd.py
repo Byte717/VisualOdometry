@@ -167,6 +167,13 @@ class Trainability(unittest.TestCase):
 
 
 class DepthFromOutput(unittest.TestCase):
+    def test_unmasked_evaluation_rejects_nonpositive_depth_before_log_clamp(self):
+        st = make(C.ModelSpec())
+        st.solver = lambda p, m, focal=None: (torch.ones(p.shape[0]), torch.full((p.shape[0],), -100.0))
+        result = st(torch.rand(1, 3, 32, 32), 16)
+        self.assertTrue(bool(torch.isfinite(result['log_depth']).all()))
+        self.assertFalse(bool(result['raw_depth_valid'].any()))
+
     def test_known_fov_uses_given_focal_and_shift(self):
         seen = {}
 
@@ -197,6 +204,22 @@ class DepthFromOutput(unittest.TestCase):
 
 
 class Estimator(unittest.TestCase):
+    def test_evaluation_scores_raw_positive_depth_and_reports_model_mask(self):
+        class MaskedBase(FakeBase):
+            def forward(self, image, num_tokens):
+                result = super().forward(image, num_tokens)
+                result['mask'][:, 0, 0] = 0
+                return result
+        st = gpsd.GPSDStudent(MaskedBase(), C.ModelSpec(), solver=solver)
+        est = gpsd.GPSDEstimator(st, torch.device('cpu'), num_tokens=16)
+        image = torch.zeros(3, 32, 32)
+        _, regular_valid, _, _ = est.predict(image)
+        depth, eval_valid, _, meta = est.predict_for_evaluation(image)
+        self.assertFalse(bool(regular_valid[0, 0]))
+        self.assertFalse(bool(meta['model_valid_mask'][0, 0]))
+        self.assertTrue(bool(eval_valid[0, 0]))
+        self.assertGreater(float(depth[0, 0]), 0.0)
+
     def test_predict_unknown_and_known_camera_without_a_teacher(self):
         import numpy as np
         st = make(C.ModelSpec(global_calib=True, local='gated', hidden=16))

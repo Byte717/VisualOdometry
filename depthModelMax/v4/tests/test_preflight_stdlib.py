@@ -7,6 +7,7 @@ import io
 import json
 import math
 import subprocess
+import sys
 import tempfile
 import types
 import unittest
@@ -18,6 +19,29 @@ from depthModelMax.v4.common import Paths, write_json
 
 
 class PreflightPolicies(unittest.TestCase):
+    def test_resume_uses_other_configured_gpu_without_trusting_foreign_processes(self):
+        inventory = [{'index': 0, 'uuid': 'GPU-aaaa'}, {'index': 1, 'uuid': 'GPU-bbbb'}]
+        env = preflight.resume_gpu_environment(0, (0, 1), inventory)
+        self.assertEqual(env['MAX_GPU_IDS'], '1')
+        self.assertEqual(env['CUDA_VISIBLE_DEVICES'], '1')
+        self.assertEqual(env['MAX_GPU_UUIDS'], 'GPU-bbbb')
+        self.assertEqual(preflight.resume_gpu_environment(1, (0, 1), inventory)['MAX_GPU_IDS'], '0')
+        with self.assertRaises(RuntimeError):
+            preflight.resume_gpu_environment(0, (0, 1), inventory[:1])
+        with self.assertRaises(RuntimeError):
+            preflight.resume_gpu_environment(None, (0, 1), inventory)
+
+    def test_dataset_check_requires_every_configured_training_cache_before_gpu_work(self):
+        ready = {name: {'ready': True} for name in
+                 ('nyu/train', 'diode/train', 'nyu/test', 'diode/val_indoor', 'diode/val_outdoor')}
+        fake_datasets = types.ModuleType('depthModelMax.v4.datasets')
+        fake_datasets.audit_caches = lambda _: {'caches': ready, 'issues': []}
+        fake_numpy = types.ModuleType('numpy')
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(sys.modules, {'numpy': fake_numpy, 'depthModelMax.v4.datasets': fake_datasets}):
+            with self.assertRaisesRegex(RuntimeError, r'hypersim/train.*vkitti2/train'):
+                preflight.check_dataset_reads(Paths(Path(tmp) / 'runs'))
+
     def test_adapter_parity_and_official_repeatability_are_independent(self):
         measured = {'pixels': 196608, 'max': 0.010014860890805721, 'median': 0.0000068355123,
                     'mean': 0.0000163076543, 'p99': 0.0001506703,

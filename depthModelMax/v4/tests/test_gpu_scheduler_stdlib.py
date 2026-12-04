@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import DEFAULT, patch
 
-from depthModelMax.v4 import cli, config, gpu, lifecycle, plan, registry, report, scheduler, storage
+from depthModelMax.v4 import cli, config, gpu, lifecycle, plan, preflight, registry, report, scheduler, storage
 from depthModelMax.v4.common import EXIT_GPU_BUSY, FileLock, Paths, write_json
 
 
@@ -23,6 +23,22 @@ def answers(inventory, applications):
 
 
 class GpuObservations(unittest.TestCase):
+    def test_resume_gpu_selection_never_ignores_a_foreign_gpu_process(self):
+        inventory = [{'index': 0, 'uuid': 'GPU-aaaa'}, {'index': 1, 'uuid': 'GPU-bbbb'}]
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = Paths(Path(tmp))
+            env = preflight.resume_gpu_environment(0, (0, 1), inventory)
+            with patch.dict('os.environ', env), \
+                    patch('depthModelMax.v4.gpu.subprocess.run', side_effect=answers(INVENTORY_BUSY, FOREIGN_PROCESS)):
+                lock, info = gpu.acquire(paths)
+                self.assertEqual(info['gpu'], 1)
+                lock.release()
+            env = preflight.resume_gpu_environment(1, (0, 1), inventory)
+            with patch.dict('os.environ', env), \
+                    patch('depthModelMax.v4.gpu.subprocess.run', side_effect=answers(INVENTORY_BUSY, FOREIGN_PROCESS)):
+                with self.assertRaises(gpu.GpuBusy):
+                    gpu.acquire(paths)
+
     def test_report_records_standalone_and_preflight_repeatability(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = Paths(Path(tmp))
@@ -131,6 +147,15 @@ class GpuObservations(unittest.TestCase):
 
 
 class DynamicScheduling(unittest.TestCase):
+    def test_oom_retry_reduces_the_new_default_microbatch(self):
+        job = {'kind': 'train', 'extra_args': []}
+        scheduler.escalate(job, 4)
+        self.assertEqual(job['extra_args'], ['--grad-checkpointing'])
+        scheduler.escalate(job, 4)
+        self.assertEqual(job['extra_args'], ['--grad-checkpointing', '--micro-batch', '1'])
+        self.assertLess(int(job['extra_args'][-1]), config.TrainSpec().batch)
+        self.assertEqual(config.TrainSpec().batch * config.TrainSpec().accum, 16)
+
     def test_storage_exhaustion_stops_owned_work_and_cannot_report_complete(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = Paths(Path(tmp))

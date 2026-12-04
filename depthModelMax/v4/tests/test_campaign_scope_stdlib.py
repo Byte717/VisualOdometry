@@ -12,7 +12,28 @@ from depthModelMax.v4 import bench, cli, config, gpu, plan, preflight, registry,
 from depthModelMax.v4.common import Paths
 
 
+class ModelMaskReport(unittest.TestCase):
+    def test_baseline_and_candidate_masks_are_reported_separately_from_scoring(self):
+        state = {'bench': {'moge2_vitb_normal': {'evals': {'common/unknown': {'sets': {
+            'diode_outdoor': {'model_mask_valid_fraction': 0.9874}}}}}},
+            'dev': {'A1': {'primary': {'sets': {'nyu': {'model_mask_valid_fraction': 0.95}}}}},
+            'tests': {'A1': {'evals': {'common/unknown': {'sets': {
+                'diode_outdoor_test': {'model_mask_valid_fraction': 0.85}}}}}}}
+        rendered = report.model_mask_report(state)
+        self.assertIn('moge2_vitb_normal | common/unknown | diode_outdoor | 0.9874', rendered)
+        self.assertIn('A1 | common/unknown | nyu | 0.9500', rendered)
+        self.assertIn('A1 | test: common/unknown | diode_outdoor_test | 0.8500', rendered)
+        self.assertIn('mask does not remove pixels from scoring', rendered)
+
+
 class CampaignScope(unittest.TestCase):
+    def test_default_candidates_keep_effective_batch_with_smaller_microbatch(self):
+        candidates = config.standard_candidates()
+        for candidate in candidates.values():
+            self.assertEqual(candidate.train.batch, 2)
+            self.assertEqual(candidate.train.accum, 8)
+            self.assertEqual(candidate.train.batch * candidate.train.accum, 16)
+
     def test_initial_schedule_and_selection_exclude_optional_models(self):
         cfg = config.CampaignConfig()
         self.assertEqual(cfg.enabled_models, ('moge3_vitl', 'moge2_vitb_normal'))
@@ -98,6 +119,9 @@ class CampaignScope(unittest.TestCase):
                               'official_repeatability': {'status': 'warn', 'max': 0.01}}, 'known': {
                               'official_repeatability': {'status': 'warn', 'max': 0.003}}}}
                 fake_torch = types.SimpleNamespace(device=lambda name: name, cuda=types.SimpleNamespace(empty_cache=lambda: None))
+                order = []
+                patches['check_two_gpu_workers'] = lambda *args: (order.append('two_gpu'), success)[1]
+                patches['check_cuda'] = lambda *args: (order.append('cuda'), success)[1]
                 with patch.object(preflight.sys, 'platform', 'linux'), patch.dict('sys.modules', {'torch': fake_torch}), \
                         patch.object(scheduler, 'supervisor_alive', return_value=None), \
                         patch.object(preflight, 'runtime_identity', return_value={'fixture': True}), \
@@ -108,6 +132,7 @@ class CampaignScope(unittest.TestCase):
                         contextlib.redirect_stdout(io.StringIO()):
                     result = preflight.run(paths)
                 self.assertEqual(result['passed'], adapter_passes)
+                self.assertEqual(order, ['two_gpu', 'cuda'])
                 rows = {row['name']: row for row in result['checks']}
                 self.assertEqual(rows['candidate moge3_vitl']['status'], 'pass' if adapter_passes else 'fail')
                 self.assertEqual(rows['official repeatability moge3_vitl unknown camera']['status'], 'warn')

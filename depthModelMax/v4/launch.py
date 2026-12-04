@@ -31,6 +31,7 @@ RUNTIME_PACKAGES = {
     'einops': ('einops', 'einops'), 'sympy': ('sympy', 'sympy'), 'networkx': ('networkx', 'networkx'),
     'jinja2': ('Jinja2', 'Jinja2'), 'markupsafe': ('MarkupSafe', 'MarkupSafe'), 'mpmath': ('mpmath', 'mpmath'),
     'matplotlib': ('matplotlib', 'matplotlib'), 'trimesh': ('trimesh', 'trimesh'), 'moderngl': ('moderngl', 'moderngl'),
+    'h5py': ('h5py', 'h5py'),
 }
 
 
@@ -102,7 +103,7 @@ def prepare_required_source(P: Paths, ccfg: C.CampaignConfig) -> None:
     preflight.verify_installed_source('moge', commit)
 
 
-def install_missing_runtime(P: Paths, module: str) -> None:
+def install_missing_runtime(P: Paths, module: str, update_status: bool = True) -> None:
     """Install a known missing import without changing the versions already in the V3 environment."""
     root = module.split('.')[0]
     if root not in RUNTIME_PACKAGES:
@@ -116,7 +117,8 @@ def install_missing_runtime(P: Paths, module: str) -> None:
         pass
     else:
         raise RuntimeError(f'{distribution} distribution already exists but {module} is unavailable; it was not replaced')
-    bootstrap_status(P, 'preparing', f'Installing missing runtime dependency: {distribution}.', pid=os.getpid())
+    if update_status:
+        bootstrap_status(P, 'preparing', f'Installing missing runtime dependency: {distribution}.', pid=os.getpid())
     print(f'Installing missing runtime dependency: {distribution} (existing package versions are protected)', flush=True)
     installed = {}
     for dist in importlib.metadata.distributions():
@@ -197,6 +199,56 @@ def prepare_required_models(P: Paths, ccfg: C.CampaignConfig) -> None:
         status = registry.verify(cid, P.hf)
         if not status.ok:
             raise RuntimeError(f'{cid}: checkpoint verification failed after preparation: {status.reason}')
+
+
+def prepare_required_datasets(P: Paths, ccfg: C.CampaignConfig, update_status: bool = True) -> None:
+    """Prepare missing configured caches on Linux, preserving existing incomplete data and the download budget."""
+    if sys.platform != 'linux':
+        raise RuntimeError('dataset preparation for V4 is restricted to Linux')
+    from .datasets import split_ready
+    lock = FileLock(P.state / 'prepare-datasets.lock')
+    if not lock.acquire():
+        raise RuntimeError('another V4 dataset preparation is already running')
+    try:
+        required = {'nyu': ('train', 'test'), 'diode': ('train', 'val_indoor', 'val_outdoor'),
+                    'hypersim': ('train',), 'vkitti2': ('train',)}
+        touched = {'nyu': ('train', 'test'), 'diode': ('train', 'train_indoor', 'train_outdoor', 'val_indoor', 'val_outdoor'),
+                   'hypersim': ('train', 'val', 'test'), 'vkitti2': ('train', 'val')}
+        configured = [part.partition(':')[0].strip() for part in C.DataSpec().datasets.split(',') if part.strip()]
+        unknown = set(configured) - set(required)
+        if unknown:
+            raise RuntimeError(f'no verified automatic preparation for configured datasets: {sorted(unknown)}')
+        missing = [name for name in configured if any(not split_ready(P.data / name / split)[0] for split in required[name])]
+        if not missing:
+            print('All configured dataset caches are already available.', flush=True)
+            return
+        for name in missing:
+            for split in touched[name]:
+                target = P.data / name / split
+                if (target.exists() or target.is_symlink()) and not split_ready(target)[0]:
+                    raise RuntimeError(f'existing incomplete dataset cache preserved: {target}; inspect it before preparation')
+                if target.parent.is_dir() and any(target.parent.glob(f'{split}.tmp-*')):
+                    raise RuntimeError(f'existing partial dataset preparation preserved: {target.parent}/{split}.tmp-*')
+        if 'hypersim' in missing and importlib.util.find_spec('h5py') is None:
+            install_missing_runtime(P, 'h5py', update_status=update_status)
+        names = ', '.join(missing)
+        if update_status:
+            bootstrap_status(P, 'preparing', f'Preparing missing dataset caches: {names}.', pid=os.getpid())
+        print(f'Preparing missing dataset caches: {names}; reusing existing caches and source files.', flush=True)
+        env = {**os.environ, 'MAX_HOME': str(P.home), 'MAX_RUNS': str(P.runs), 'MAX_DATA': str(P.data)}
+        command = [str(P.python) if P.python.exists() else sys.executable, '-m', 'depthModelMax.v4.cli',
+                   '--runs', str(P.runs), 'prepare', '--datasets', ','.join(missing),
+                   '--max-download-gb', str(ccfg.max_download_gb)]
+        result = subprocess.run(command, env=env, cwd=str(Path(__file__).resolve().parents[2]), check=False)
+        if result.returncode != 0:
+            raise RuntimeError('dataset preparation failed; see startup output for details')
+        still_missing = [f'{name}/{split}' for name in configured for split in required[name]
+                         if not split_ready(P.data / name / split)[0]]
+        if still_missing:
+            raise RuntimeError(f'dataset preparation did not produce all required caches (possibly budget-limited): {still_missing}')
+        print('All configured dataset caches are ready for the preflight audit.', flush=True)
+    finally:
+        lock.release()
 
 
 def start(P: Paths) -> int:
@@ -282,6 +334,7 @@ def bootstrap(P: Paths) -> int:
             prepare_required_source(P, ccfg)
             prepare_runtime_imports(P)
             prepare_required_models(P, ccfg)
+            prepare_required_datasets(P, ccfg)
             bootstrap_status(P, 'checking', 'Checking GPU availability before preflight.', pid=os.getpid())
             devices = gpu.snapshot(ccfg.gpus)
             unavailable = {i: devices.get(i, {}).get('reason', 'GPU observation missing') for i in ccfg.gpus

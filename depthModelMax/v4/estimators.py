@@ -126,21 +126,35 @@ class MoGeEstimator(MetricDepthEstimator):
 
     @torch.no_grad()
     def predict(self, image: Any, intrinsics: Optional[Intrinsics] = None) -> Prediction:
+        return self._predict(image, intrinsics, unmasked=False)
+
+    @torch.no_grad()
+    def predict_for_evaluation(self, image: Any, intrinsics: Optional[Intrinsics] = None) -> Prediction:
+        """Score official unmasked depth; retain the official model mask as a separate diagnostic."""
+        return self._predict(image, intrinsics, unmasked=True)
+
+    def _predict(self, image: Any, intrinsics: Optional[Intrinsics], unmasked: bool) -> Prediction:
         img = to_rgb01(image, self.device)
         h, w = img.shape[-2:]
         K = check_intrinsics(intrinsics, h, w)
         fov = math.degrees(2 * math.atan(w / (2 * K[0]))) if K else None
-        out = self.model.infer(img, fov_x=fov, **self.kw)
+        options = {**self.kw, **({'apply_mask': False} if unmasked else {})}
+        out = self.model.infer(img, fov_x=fov, **options)
         raw = out['depth']
         mask = out.get('mask')
+        if unmasked and mask is None:
+            raise RuntimeError('official inference did not return the model mask required for evaluation reporting')
         valid = torch.isfinite(raw) & (raw > 0)
-        if mask is not None:
+        if mask is not None and not unmasked:
             valid = valid & mask
         depth, valid = finish(torch.where(valid, raw, torch.zeros_like(raw)), valid, (h, w))
         meta = {'family': 'moge', 'version': self.version, 'camera': 'known:fov_x' if K else 'estimated:from point map',
                 'fov_x_deg': fov, 'raw': {'depth': raw.detach().float().cpu(), 'unit': 'meters (metric, official)'},
                 'conversions': [], 'intrinsics_estimated_normalized': out['intrinsics'].detach().cpu(),
                 'normal': out.get('normal'), 'kwargs': dict(self.kw), 'input_hw': (h, w)}
+        if unmasked:
+            meta['model_valid_mask'] = mask.detach() if mask is not None else None
+            meta['evaluation_policy'] = 'official unmasked finite positive depth; model mask is diagnostic'
         return Prediction(depth, valid, None, meta)
 
 

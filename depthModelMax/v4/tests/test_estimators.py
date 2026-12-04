@@ -94,6 +94,35 @@ class MoGeAdapter(unittest.TestCase):
         depth, valid, _, _ = self.make().predict(np.zeros((6, 8, 3), np.uint8))
         self.assertTrue(bool((depth[valid] == 3.0).all()))
 
+    def test_evaluation_uses_official_unmasked_depth_and_keeps_mask_diagnostic(self):
+        class UnmaskedMoGe(FakeMoGe):
+            def infer(self, img, **kw):
+                out = super().infer(img, **kw)
+                if kw.get('apply_mask') is False:
+                    out['depth'][0, 0] = 4.0
+                    out['depth'][0, 1] = -1.0
+                return out
+        est = self.make()
+        est.model = UnmaskedMoGe()
+        depth, valid, _, meta = est.predict_for_evaluation(np.zeros((6, 8, 3), np.uint8))
+        self.assertIs(est.model.calls[-1]['apply_mask'], False)
+        self.assertTrue(bool(valid[0, 0]))
+        self.assertEqual(float(depth[0, 0]), 4.0)
+        self.assertFalse(bool(meta['model_valid_mask'][0, 0]))
+        self.assertFalse(bool(valid[0, 1]))
+        self.assertEqual(float(depth[0, 1]), 0.0)
+
+    def test_evaluation_requires_the_model_mask_for_reporting(self):
+        class NoMask(FakeMoGe):
+            def infer(self, img, **kw):
+                result = super().infer(img, **kw)
+                result.pop('mask')
+                return result
+        est = self.make()
+        est.model = NoMask()
+        with self.assertRaisesRegex(RuntimeError, 'model mask'):
+            est.predict_for_evaluation(np.zeros((6, 8, 3), np.uint8))
+
 
 class DA3Adapter(unittest.TestCase):
     def test_unverified_contract_is_blocked(self):

@@ -242,7 +242,9 @@ class GPSDStudent(nn.Module):
                                raw['mask'].float(), cam)
         log_final = combine(log_base, heads)
         self._cap.clear()
-        return {'log_depth_base': log_base, 'log_depth': log_final, 'valid': valid, 'mask_prob': raw['mask'], 'normal': raw.get('normal'),
+        raw_depth_valid = torch.isfinite(d['depth']) & (d['depth'] > 0)
+        return {'log_depth_base': log_base, 'log_depth': log_final, 'valid': valid, 'raw_depth_valid': raw_depth_valid,
+                'mask_prob': raw['mask'], 'normal': raw.get('normal'),
                 'metric_scale': raw['metric_scale'], **heads}
 
     # ---- parameter groups ----
@@ -325,6 +327,14 @@ class GPSDEstimator(MetricDepthEstimator):
 
     @torch.no_grad()
     def predict(self, image: Any, intrinsics: Optional[Tuple[float, float, float, float]] = None) -> Prediction:
+        return self._predict(image, intrinsics, unmasked=False)
+
+    @torch.no_grad()
+    def predict_for_evaluation(self, image: Any, intrinsics: Optional[Tuple[float, float, float, float]] = None) -> Prediction:
+        """Evaluate unmasked positive depth without changing the student's inference or architecture."""
+        return self._predict(image, intrinsics, unmasked=True)
+
+    def _predict(self, image: Any, intrinsics: Optional[Tuple[float, float, float, float]], unmasked: bool) -> Prediction:
         img = to_rgb01(image, self.device)
         h, w = img.shape[-2:]
         K = check_intrinsics(intrinsics, h, w)
@@ -332,10 +342,14 @@ class GPSDEstimator(MetricDepthEstimator):
         out = self.student(img[None], self.num_tokens, fov_x=fovs[0] if fovs else None, cam=cam,
                            autocast_dtype=torch.float16 if self.use_fp16 else None)
         depth = out['log_depth'][0].float().exp()
-        valid = out['valid'][0]
+        model_valid = out['valid'][0]
+        valid = out['raw_depth_valid'][0] if unmasked else model_valid
         depth, valid = finish(torch.where(valid, depth, torch.zeros_like(depth)), valid, (h, w))
         meta = {'family': 'gpsd', 'camera': 'known:fov_x' if K else 'estimated:from point map', 'conversions': [],
                 'raw': {'depth': out['log_depth_base'][0].float().exp().cpu(), 'unit': 'meters: unmodified student prediction'},
                 'delta_global': float(out['delta_global'][0]),
                 'gate_mean': float(out['gate'].mean()) if out.get('gate') is not None else None, 'input_hw': (h, w)}
+        if unmasked:
+            meta['model_valid_mask'] = model_valid.detach()
+            meta['evaluation_policy'] = 'unmasked finite positive depth; model mask is diagnostic'
         return Prediction(depth, valid, None, meta)

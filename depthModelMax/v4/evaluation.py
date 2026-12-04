@@ -2,7 +2,7 @@
 
 Protocol (identical for every model; each metric names its protocol):
 * GT is never resampled. The evaluable image manifest is fixed from GT before inference. A prediction must be finite,
-  correctly shaped, and valid at every GT-valid pixel; otherwise the candidate has incomplete coverage and no score.
+  correctly shaped, and finite and positive at every GT-valid pixel; otherwise the candidate has incomplete coverage and no score.
 * Mask = GT inside the dataset's documented range (+ the Eigen crop for NYU).
 * Per-image metrics, then the mean over images of each dataset (the V3 / ZoeDepth convention); distance bands are
   pixel weighted.
@@ -86,7 +86,8 @@ def aggregate(records: List[Dict[str, Any]], skipped: int) -> Dict[str, Any]:
     if not records:
         return out
     keys = ['abs_rel', 'sq_rel', 'rmse', 'mae', 'log_rmse', 'silog', 'd1', 'd2', 'd3', 'aligned_abs_rel', 'edge_abs_rel', 'edge_f1',
-            'normal_err_deg', 'normal_11', 'pred_valid_fraction', 'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap']
+            'normal_err_deg', 'normal_11', 'pred_valid_fraction', 'model_mask_valid_fraction',
+            'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap']
     for k in keys:
         v = [r[k] for r in records if k in r]
         if any(not math.isfinite(x) for x in v):
@@ -176,7 +177,8 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
         gt = torch.from_numpy(np.asarray(depth_arr[int(row)], dtype=np.float32)).to(device)
         img, K_in = feed_image(rgb, protocol, K_cache, device)
         try:
-            pred = estimator.predict(img, K_in if camera == 'known' else None)
+            predict = getattr(estimator, 'predict_for_evaluation', estimator.predict)
+            pred = predict(img, K_in if camera == 'known' else None)
             depth, valid = pred.depth, pred.valid
             if tuple(depth.shape) != tuple(img.shape[-2:]) or tuple(valid.shape) != tuple(img.shape[-2:]):
                 raise ValueError('prediction and validity shapes must equal the fed image')
@@ -184,6 +186,9 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
                 raise ValueError('prediction must be finite and validity mask must be boolean')
             if bool((valid & (depth <= 0)).any()):
                 raise ValueError('valid prediction contains nonpositive depth')
+            model_mask = pred.meta.get('model_valid_mask')
+            if model_mask is not None and (tuple(model_mask.shape) != tuple(img.shape[-2:]) or model_mask.dtype != torch.bool):
+                raise ValueError('diagnostic model mask must be boolean and match the fed image')
         except Exception as error:  # a failed image remains in the manifest and disqualifies this candidate
             if 'out of memory' in str(error).lower():
                 raise
@@ -194,12 +199,16 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
             support = F.interpolate(valid[None, None].float(), gt.shape, mode='bilinear', align_corners=False)[0, 0]
             valid = F.interpolate(valid[None, None].float(), gt.shape, mode='nearest')[0, 0] > 0.5
             valid &= support >= 1.0 - 1e-6  # no invalid neighbour may affect a scored bilinear prediction
+            if model_mask is not None:
+                model_mask = F.interpolate(model_mask[None, None].float(), gt.shape, mode='nearest')[0, 0] > 0.5
         mask = (gt >= lo) & (gt <= hi)
         if crop is not None:
             mask &= crop
         pv = float(valid[mask].float().mean())
+        mask_fraction = float(model_mask[mask].float().mean()) if model_mask is not None else None
         if not bool(valid[mask].all()):
-            failures.append({'id': int(row), 'reason': 'invalid prediction on GT-valid pixels', 'valid_fraction': pv})
+            failures.append({'id': int(row), 'reason': 'invalid prediction on GT-valid pixels', 'valid_fraction': pv,
+                             'model_mask_valid_fraction': mask_fraction})
             continue
         # Invalid pixels outside the scoring mask do not enter the primary metric.
         depth = torch.where(valid, depth, torch.zeros_like(depth))
@@ -208,6 +217,8 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
             failures.append({'id': int(row), 'reason': 'metric computation returned no record'})
             continue
         r.update(id=int(row), scene=str(eset.scenes[int(row)]), pred_valid_fraction=pv)
+        if mask_fraction is not None:
+            r['model_mask_valid_fraction'] = mask_fraction
         if cap is not None:
             zm = mask & (gt <= cap)
             zr = depth_metrics(depth[None], gt[None], zm[None])
@@ -223,9 +234,9 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
     res = {'status': 'ok' if coverage['complete'] else 'incomplete', 'set': eset.name, 'kind': eset.kind, 'protocol': protocol, 'camera': camera,
            **aggregate(records, len(gt_excluded)), 'coverage': coverage, 'expected_ids': expected, 'gt_excluded_ids': gt_excluded,
            'identity': identity, 'depth_range_m': [lo, hi], 'eigen_crop': eset.eigen_crop,
-           'validity_policy': 'all GT-valid pixels require finite positive model-valid depth; otherwise candidate is ineligible'}
+           'validity_policy': 'all GT-valid pixels require finite positive unmasked depth; model mask is reported separately'}
     if keep_per_image:
-        res['per_image'] = [{k: v for k, v in r.items() if k in ('id', 'scene', 'abs_rel', 'rmse', 'd1', 'log_scale', 'aligned_abs_rel')}
+        res['per_image'] = [{k: v for k, v in r.items() if k in ('id', 'scene', 'abs_rel', 'rmse', 'd1', 'log_scale', 'aligned_abs_rel', 'model_mask_valid_fraction')}
                             for r in records]
     return res
 

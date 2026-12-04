@@ -164,8 +164,19 @@ def cmd_benchmark(a: argparse.Namespace) -> int:
 
 
 def cmd_preflight(a: argparse.Namespace) -> int:
-    from . import preflight
+    if not sys.platform.startswith('linux'):
+        print('V4 preflight requires Linux; no data, GPU, or model work was started.')
+        return 2
+    from . import launch, preflight, scheduler
     P = _P(a)
+    if launch.lock_is_held(launch.bootstrap_lock(P)) or scheduler.supervisor_alive(P):
+        print('V4 startup or campaign is active; cannot prepare data or run another preflight.')
+        return 2
+    try:
+        launch.prepare_required_datasets(P, C.CampaignConfig(), update_status=False)
+    except Exception as error:  # noqa: BLE001  a failed preparation must not start GPU checks
+        print(f'Dataset preparation failed: {type(error).__name__}: {error}')
+        return 1
     _set_gpu(a)
     res = preflight.run(P, quick=a.quick, teacher=a.teacher, models=a.models.split(',') if a.models else None)
     print('PREFLIGHT ' + ('PASSED' if res['passed'] else 'FAILED') + f' ({sum(c["status"] == "fail" for c in res["checks"])} failed, {sum(c["status"] == "warn" for c in res["checks"])} warnings)')

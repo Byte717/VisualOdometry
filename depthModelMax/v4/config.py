@@ -62,8 +62,8 @@ class ModelSpec:
 @dataclass(frozen=True)
 class TrainSpec:
     steps: int = 0                         # optimizer steps (0 = no training)
-    batch: int = 8
-    accum: int = 2
+    batch: int = 2                         # 3090-oriented microbatch; Lambda preflight must verify actual VRAM
+    accum: int = 8                         # preserve the original 16-image effective batch
     crop: Tuple[int, int] = (384, 512)
     train_groups: Tuple[str, ...] = ()     # subset of GROUPS that train
     encoder_blocks: int = 0                # top ViT blocks that also train (0 = encoder frozen)

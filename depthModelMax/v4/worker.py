@@ -23,7 +23,8 @@ from .common import (EXIT_BAD_USAGE, EXIT_DATA, EXIT_FAILED, EXIT_OK, DataIntegr
 def compact_eval(ev: Dict[str, Any]) -> Dict[str, Any]:
     """Summary of ``evaluate_sets`` output without per-image rows."""
     keep = ('abs_rel', 'rmse', 'd1', 'aligned_abs_rel', 'scale_bias', 'scale_spread_log', 'edge_abs_rel', 'edge_f1', 'normal_err_deg', 'normal_11',
-            'abs_rel_by_distance', 'abs_rel_by_range', 'images', 'skipped_images', 'scenes', 'pred_valid_fraction', 'per_scene_abs_rel', 'status', 'why',
+            'abs_rel_by_distance', 'abs_rel_by_range', 'images', 'skipped_images', 'scenes', 'pred_valid_fraction',
+            'model_mask_valid_fraction', 'per_scene_abs_rel', 'status', 'why',
             'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap', 'identity', 'depth_range_m', 'coverage', 'validity_policy')
     return {'score': ev.get('score'), 'abs_rel_by_domain': ev.get('abs_rel_by_domain'), 'protocol': ev.get('protocol'), 'camera': ev.get('camera'),
             'seconds': ev.get('seconds'), 'sets': {k: {kk: vv for kk, vv in v.items() if kk in keep} for k, v in ev['sets'].items()}}

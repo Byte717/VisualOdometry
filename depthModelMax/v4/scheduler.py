@@ -459,7 +459,7 @@ def escalate(job: Dict[str, Any], exit_code: Optional[int]) -> None:
     if '--grad-checkpointing' not in job['extra_args']:
         job['extra_args'].append('--grad-checkpointing')
     elif '--micro-batch' not in job['extra_args']:
-        job['extra_args'] += ['--micro-batch', '2']
+        job['extra_args'] += ['--micro-batch', '1']
 
 
 def on_finished(state: Dict[str, Any], jid: str, exit_code: Optional[int], result: Optional[Dict[str, Any]], now_ts: float,

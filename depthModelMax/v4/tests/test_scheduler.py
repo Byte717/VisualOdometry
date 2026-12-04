@@ -314,7 +314,7 @@ class Failures(unittest.TestCase):
             w.run()
             j = w.state['jobs']['train:A2']
             self.assertEqual(j['attempts'], 3)
-            self.assertEqual(j['extra_args'], ['--grad-checkpointing', '--micro-batch', '2'])
+            self.assertEqual(j['extra_args'], ['--grad-checkpointing', '--micro-batch', '1'])
             self.assertEqual(w.cstatus()['A2'], 'evaluated')
 
     def test_gives_up_after_max_attempts_without_taking_the_campaign_down(self):
@@ -425,7 +425,7 @@ class Classification(unittest.TestCase):
         S.escalate(j, 4)
         S.escalate(j, 4)
         S.escalate(j, 4)
-        self.assertEqual(j['extra_args'], ['--grad-checkpointing', '--micro-batch', '2'])
+        self.assertEqual(j['extra_args'], ['--grad-checkpointing', '--micro-batch', '1'])
         e = self.job('eval')
         S.escalate(e, 4)
         self.assertEqual(e['extra_args'], [])

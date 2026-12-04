@@ -11,6 +11,7 @@ measured, reproducibility metadata and a minimal example. ``verify`` runs the ar
 from __future__ import annotations
 
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -126,6 +127,17 @@ def _metrics(ctx: Dict[str, Any], tag: str) -> Dict[str, Any]:
                       'internal reproduction of the standard protocols; not comparable with other protocols or leaderboards']}
 
 
+def copy_checkpoint(source: Path, destination: Path) -> None:
+    """Link the actual checkpoint contents, not a relative Hugging Face cache symlink."""
+    resolved = Path(source).resolve(strict=True)
+    if not resolved.is_file():
+        raise FileNotFoundError(f'checkpoint is not a file: {source}')
+    try:
+        os.link(resolved, destination)
+    except OSError:
+        shutil.copy(resolved, destination)
+
+
 def export_candidate(P: Paths, tag: str, role: str, ctx: Dict[str, Any], device: Any) -> Dict[str, Any]:
     import torch
     if tag in registry.REGISTRY or tag in ('A0', 'A0S'):
@@ -150,10 +162,7 @@ def export_candidate(P: Paths, tag: str, role: str, ctx: Dict[str, Any], device:
         if not st.ok:
             raise RuntimeError(f'{rid}: {st.reason}')
         dst = out / spec.hf_file
-        try:
-            dst.hardlink_to(st.path)
-        except OSError:
-            shutil.copy(st.path, dst)
+        copy_checkpoint(Path(st.path), dst)
         cfg: Dict[str, Any] = {'kind': 'pretrained', 'name': rid, 'family': spec.family, 'version': spec.version, 'weights': spec.hf_file}
         if spec.family == 'metric3d':
             raise NotImplementedError('Metric3D v2 needs its third-party code tree and intrinsics: not exported (it cannot be an unknown-camera winner)')

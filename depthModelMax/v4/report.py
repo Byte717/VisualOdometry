@@ -51,6 +51,25 @@ def table(headers: List[str], rows: List[List[Any]]) -> str:
     return '\n'.join(out) + '\n'
 
 
+def model_mask_report(state: Dict[str, Any]) -> str:
+    """Show the original model mask independently of unmasked scoring."""
+    rows = []
+    for model, bench in sorted(state.get('bench', {}).items()):
+        for protocol, result in sorted((bench.get('evals') or {}).items()):
+            for name, metrics in sorted((result.get('sets') or {}).items()):
+                rows.append([model, protocol, name, f(metrics.get('model_mask_valid_fraction'))])
+    for candidate, result in sorted((state.get('dev') or {}).items()):
+        for name, metrics in sorted(((result.get('primary') or {}).get('sets') or {}).items()):
+            rows.append([candidate, 'common/unknown', name, f(metrics.get('model_mask_valid_fraction'))])
+    for model, result in sorted((state.get('tests') or {}).items()):
+        for protocol, evaluation in sorted((result.get('evals') or {}).items()):
+            for name, metrics in sorted((evaluation.get('sets') or {}).items()):
+                rows.append([model, f'test: {protocol}', name, f(metrics.get('model_mask_valid_fraction'))])
+    return ('**Original model-mask coverage:** mean fraction of GT-valid pixels per image; '
+            'the mask does not remove pixels from scoring.\n\n' +
+            table(['model', 'protocol/camera', 'set', 'mask-valid fraction'], rows))
+
+
 def dir_size_gb(path: Path) -> float:
     try:
         return sum(p.stat().st_size for p in Path(path).rglob('*') if p.is_file()) / 2**30
@@ -137,7 +156,8 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
     L.append('\n'.join(f'- {d["time"]}: {d["text"]}' for d in state.get('decisions', [])[-40:]) + '\n' if state.get('decisions') else '_none yet_\n')
     # ---- pretrained benchmark
     L.append('## Pretrained baselines (development validation)\n')
-    L.append('Protocol: GT never resampled; predicted-invalid pixels filled with the image median; per-image mean AbsRel per dataset; score = geometric mean of '
+    L.append('Protocol: GT never resampled; score finite positive unmasked depth at every GT-valid pixel, while reporting the model mask separately; '
+             'incomplete raw predictions disqualify the model. Per-image mean AbsRel per dataset; score = geometric mean of '
              'AbsRel over nyu, diode_indoor, diode_outdoor (lower is better). `median-aligned` is a diagnostic of shape error only.\n')
     rows = []
     for m, b in sorted(state.get('bench', {}).items()):
@@ -150,6 +170,7 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
             rows.append([m, key, f(e.get('score')), f(ar.get('nyu')), f(ar.get('diode_indoor')), f(ar.get('diode_outdoor')),
                          f(sum(al) / len(al)) if al else 'n/a'])
     L.append(table(['model', 'protocol/camera', 'score', 'NYU', 'DIODE in', 'DIODE out', 'mean aligned AbsRel (diag.)'], rows))
+    L.append(model_mask_report(state))
     rows = []
     for m, b in sorted(state.get('bench', {}).items()):
         p = b.get('profile') or {}

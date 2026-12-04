@@ -690,7 +690,10 @@ def check_dataset_reads(P: Paths) -> Any:
     rep = audit_caches(P.data)
     write_json(P.state / 'dataset_audit.json', rep)
     ready = {k: v for k, v in rep['caches'].items() if v.get('ready')}
-    need = ('nyu/train', 'diode/train', 'nyu/test', 'diode/val_indoor', 'diode/val_outdoor')
+    train_datasets = [part.partition(':')[0].strip() for part in C.DataSpec().datasets.split(',') if part.strip()]
+    # Match the datasets the teacher and training workers require, not just the evaluation caches.
+    need = list(dict.fromkeys([*(f'{name}/train' for name in train_datasets),
+                               'nyu/test', 'diode/val_indoor', 'diode/val_outdoor']))
     missing = [k for k in need if k not in ready]
     if missing:
         raise RuntimeError(f'required caches missing: {missing} (run: cli prepare)')
@@ -753,6 +756,20 @@ def wait_preflight_process(proc: subprocess.Popen, timeout: float) -> int:
     return code
 
 
+def resume_gpu_environment(assigned: Optional[int], configured: Any, inventory: Any) -> Dict[str, str]:
+    """Use the other configured device so the preflight's own CUDA context is never treated as a foreign job."""
+    from .common import gpu_env
+    alternatives = [index for index in configured if index != assigned]
+    devices = {row['index']: row for row in inventory}
+    if assigned not in configured or len(alternatives) != 1:
+        raise RuntimeError('resume check needs the other one of the two configured physical GPUs')
+    index = alternatives[0]
+    uuid = (devices.get(index) or {}).get('uuid')
+    if not uuid:
+        raise RuntimeError(f'resume-check GPU {index} is missing from the physical GPU inventory')
+    return gpu_env(index, uuid)
+
+
 def check_resume(P: Paths, pf: Path, teacher: Optional[str]) -> Any:
     """Interrupt a real training run with SIGTERM mid-way, assert a resumable checkpoint (exit 75), resume, finish (exit 0),
     assert step continuity and that a changed config digest is refused."""
@@ -764,7 +781,10 @@ def check_resume(P: Paths, pf: Path, teacher: Optional[str]) -> Any:
                             train=C.TrainSpec(steps=40, batch=2, accum=1, train_groups=('calib', 'local'), val_every=20, warmup=2, tokens_train=(900, 900), tokens_eval=900))
     path = C.freeze(pf / 'configs', cfg)
     run = pf / 'run_PF'
-    env = {**sub_env(), 'MAX_RUNS': str(P.runs), 'MAX_HOME': str(P.home), 'HF_HOME': str(P.hf),
+    from . import gpu
+    from .common import nvidia_inventory
+    other_gpu = resume_gpu_environment(gpu.assigned_index(), C.CampaignConfig().gpus, nvidia_inventory())
+    env = {**sub_env(), **other_gpu, 'MAX_RUNS': str(P.runs), 'MAX_HOME': str(P.home), 'HF_HOME': str(P.hf),
            'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'}
     cmd = trainer_cmd(P, path, run, ['--teacher-cache', str(pf / 'teacher_cache'), '--teacher-shards', '1'] if teacher else [])
     with (pf / 'pf_run1.log').open('wb') as log:
@@ -816,7 +836,7 @@ def check_resume(P: Paths, pf: Path, teacher: Optional[str]) -> Any:
     failure = read_json(pf / 'run_PF_bad' / 'failure.json') or {}
     if code3 != EXIT_DATA or 'config' not in str(failure.get('message', '')).lower():
         raise RuntimeError('foreign-config resume did not fail specifically as a data-integrity/config error')
-    return 'pass', f'SIGTERM at step {step1} -> exit 75 + checkpoint -> resumed to step 40 (exit 0); foreign-digest resume refused (exit {code3})'
+    return 'pass', f'GPU {other_gpu["MAX_GPU_IDS"]}: SIGTERM at step {step1} -> exit 75 + checkpoint -> resumed to step 40 (exit 0); foreign-digest resume refused (exit {code3})'
 
 
 def check_gpu_lock(P: Paths) -> Any:
@@ -1027,6 +1047,9 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
     model_metrics: Dict[str, Any] = {}
     if ch.passed:
         ch.run('GPU lock refuses a second owner', lambda: check_gpu_lock(P))
+    # Probe both physical GPUs before this process creates its own CUDA context on the selected device.
+    if ch.passed:
+        ch.run('two simultaneous GPU workers', lambda: check_two_gpu_workers(P, pf, ccfg))
     if ch.passed:
         def take_gpu():
             nonlocal lock
@@ -1070,7 +1093,6 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
                 torch.cuda.empty_cache()
                 lock.release()
                 lock = None
-                ch.run('two simultaneous GPU workers', lambda: check_two_gpu_workers(P, pf, ccfg))
                 has_cache = bool(tok) and (pf / 'teacher_cache' / tok / 'nyu' / 'shard0of1' / 'COMPLETE').exists()
                 ch.run('checkpoint save/resume + SIGTERM recovery + foreign-config refusal', lambda: check_resume(P, pf, tok if has_cache else None))
     finally:
