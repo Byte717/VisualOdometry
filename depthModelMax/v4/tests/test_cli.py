@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import unittest
+from unittest.mock import patch
 
 from depthModelMax.v4 import cli, preflight, scheduler
 from depthModelMax.v4.common import Paths, write_json
@@ -74,19 +75,31 @@ class Safety(unittest.TestCase):
             write_json(P.state / 'preflight.json', {'passed': True, 'checks': [], 'code_digest': 'old', 'timings': {}})
             code, out = call('--runs', str(h / 'runs'), 'run')
             self.assertEqual(code, 2)
-            self.assertIn('sources changed', out)
+            self.assertIn('preflight', out)
 
-    def test_run_dry_run_prints_a_plan_and_writes_nothing(self):
+    def test_run_dry_run_refuses_unqualified_preflight(self):
         with TempHome() as h:
             P = Paths(h / 'runs')
             write_json(P.state / 'preflight.json', {'passed': True, 'checks': [], 'code_digest': preflight.code_digest(), 'timings': {}})
             code, out = call('--runs', str(h / 'runs'), 'run', '--dry-run')
-            if code == 2 and 'free on' in out:                                   # a CI box with < 100 GiB free: refusal is correct
-                self.skipTest('not enough free disk for the run guard')
-            self.assertEqual(code, 0)
-            plan = json.loads(out)
-            self.assertEqual(plan['steps']['val_every'], 250)
+            self.assertEqual(code, 2)
+            self.assertIn('preflight', out)
             self.assertFalse(P.campaign.exists())
+
+    def test_run_dry_run_prints_a_plan_and_writes_nothing(self):
+        with TempHome() as h, patch.object(preflight, 'valid', return_value={'ok': True, 'timings': {}}), \
+                patch.object(cli, 'disk_free_gib', return_value=200):
+            P = Paths(h / 'runs')
+            code, out = call('--runs', str(h / 'runs'), 'run', '--dry-run')
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out)['steps']['val_every'], 250)
+            self.assertFalse(P.campaign.exists())
+
+    def test_skip_preflight_is_refused(self):
+        with TempHome() as h:
+            code, out = call('--runs', str(h / 'runs'), 'run', '--skip-preflight')
+            self.assertEqual(code, 2)
+            self.assertIn('cannot be bypassed', out)
 
     def test_second_run_does_not_start_a_second_campaign(self):
         with TempHome() as h:
@@ -142,8 +155,8 @@ class PreflightGate(unittest.TestCase):
             self.assertFalse(preflight.valid(P)['ok'])
             write_json(P.state / 'preflight.json', {'passed': True, 'checks': [], 'code_digest': preflight.code_digest(), 'timings': {'x': 1}})
             v = preflight.valid(P)
-            self.assertTrue(v['ok'])
-            self.assertEqual(v['timings'], {'x': 1})
+            self.assertFalse(v['ok'])
+            self.assertIn('required', v['why'])
 
     def test_checks_only_critical_failures_block(self):
         with TempHome() as h:
@@ -155,7 +168,7 @@ class PreflightGate(unittest.TestCase):
             self.assertEqual([r['status'] for r in ch.rows], ['fail', 'fail'])
             ch2 = preflight.Checks(Paths(h / 'runs'))
             ch2.run('warn', lambda: ('warn', 'careful'), critical=True)
-            self.assertTrue(ch2.passed)
+            self.assertFalse(ch2.passed)
 
     def test_code_digest_changes_with_sources(self):
         self.assertEqual(preflight.code_digest(), preflight.code_digest())

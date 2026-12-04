@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .common import FileLock, Paths, disk_free_gib, now, nvidia_inventory, read_json, tail_jsonl, write_text
+from .common import FileLock, Paths, disk_free_gib, now, read_json, tail_jsonl, write_text
 
 LIMITATIONS = [
     'Development-validation images come from the V2 training caches (about 384 px short side); the "native" protocol on them feeds that cached '
@@ -69,19 +69,33 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
              f'training deadline in {hms(state["train_end_ts"] - now_ts)}; global deadline in {hms(state["deadline_ts"] - now_ts)}._\n')
     if state['phase'] == 'aborted':
         L.append(f'> **ABORTED: {state.get("abort_reason")}**\n')
+    if state.get('time_limited'):
+        L.append('> **Time-limited campaign:** the selected fallback and verified outputs do not mean all planned research completed.\n')
     # ---- phase / processes / GPUs
     L.append('## Current phase and processes\n')
     running = [j for j in jobs.values() if j['state'] == 'running']
     queued = [j for j in jobs.values() if j['state'] == 'queued']
     L.append(f'Running {len(running)}, queued {len(queued)}, done {sum(j["state"] == "done" for j in jobs.values())}, failed '
              f'{sum(j["state"] == "failed" for j in jobs.values())}, skipped/cancelled {sum(j["state"] in ("skipped", "cancelled") for j in jobs.values())}.\n')
-    inv = {g['index']: g for g in nvidia_inventory()}
     rows = []
     for gi, g in state.get('gpus', {}).items():
-        live = inv.get(int(gi), {})
-        rows.append([gi, live.get('name', 'n/a'), g['job'] or 'idle', f(live.get('util'), 0), f(live.get('mem_used_mib'), 0), f(live.get('mem_total_mib'), 0),
-                     'blocked' if g.get('blocked_until', 0) > now_ts else ''])
-    L.append('**GPU ownership (exclusive lock per GPU):**\n\n' + table(['GPU', 'name', 'job', 'util %', 'mem used MiB', 'mem total MiB', 'note'], rows))
+        live = g.get('observation') or {}
+        rows.append([gi, live.get('name', 'n/a'), g['job'] or 'idle', live.get('status', 'unknown'), f(live.get('util'), 0),
+                     f(live.get('mem_used_mib'), 0), f(live.get('mem_total_mib'), 0), live.get('reason', 'not yet observed')])
+    L.append('**Sampled GPU availability:**\n\n' + table(['GPU', 'name', 'job', 'state', 'util %', 'mem used MiB', 'mem total MiB', 'reason'], rows))
+    rows = []
+    for gi, g in state.get('gpus', {}).items():
+        times = g.get('availability_seconds') or {}
+        rows.append([gi, *[f(times.get(k, 0) / 3600, 2) for k in ('free', 'busy', 'assigned', 'unknown')],
+                     f(g.get('estimated_active_seconds', 0) / 3600, 2), f(g.get('util_sample_seconds', 0) / 3600, 2)])
+    L.append('Durations and utilization are sampled estimates; long observation gaps are counted as unknown. '\
+             'GPU-active hours integrate sampled utilization and are not exact device accounting.\n\n' +
+             table(['GPU', 'free h', 'busy h', 'assigned h', 'unknown h', 'estimated active h', 'util sample coverage h'], rows))
+    L.append('V4 locks coordinate workers sharing this runs directory. Other software can start between GPU polls; '
+             'NVIDIA observations do not reserve the device against uncooperative users.\n')
+    changes = [[gi, time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(e['time'])), e['status'], e['reason']]
+               for gi, g in state.get('gpus', {}).items() for e in g.get('availability_changes', [])]
+    L.append('**Availability changes:**\n\n' + table(['GPU', 'time', 'state', 'reason'], changes))
     L.append(table(['job', 'GPU', 'pid', 'attempt', 'running for'], [[j['id'], j['gpu'], j['pid'], j['attempts'], hms(now_ts - (j['started_ts'] or now_ts))] for j in running]))
     # ---- decisions
     L.append('## Decisions (in order)\n')
@@ -223,7 +237,8 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
     for cid, spec in registry.REGISTRY.items():
         b = state.get('bench', {}).get(cid) or {}
         ck = b.get('checkpoint') or {}
-        rows.append([cid, spec.hf_repo, spec.license, spec.sha256[:12], ck.get('state', 'not checked'), spec.camera, spec.output])
+        status = 'EXCLUDED' if cid not in ccfg.get('enabled_models', ()) else ck.get('state', 'not checked')
+        rows.append([cid, spec.hf_repo, spec.license, spec.sha256[:12], status, spec.camera, spec.output])
     L.append(table(['id', 'source', 'licence', 'official SHA-256', 'verification', 'camera', 'raw output'], rows))
     L.append('## Budget\n')
     gpu_s = sum(j['gpu_seconds'] for j in jobs.values()) + sum(now_ts - (j['started_ts'] or now_ts) for j in running)
@@ -232,7 +247,7 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
     ck_gb = sum(dir_size_gb(d / 'ckpt') for d in P.jobs.glob('train_*')) if P.jobs.exists() else 0.0
     tc_gb = dir_size_gb(P.teacher_cache) if P.teacher_cache.exists() else 0.0
     rows = [['elapsed', hms(elapsed)], ['remaining (global)', hms(state['deadline_ts'] - now_ts)], ['remaining (training window)', hms(state['train_end_ts'] - now_ts)],
-            ['GPU-hours consumed', f(gpu_s / 3600, 2)], ['additional downloads (ledger)', f'{dl:.1f} / {ccfg.get("max_download_gb")} GB'],
+            ['assigned worker GPU-hours (wall time, including setup)', f(gpu_s / 3600, 2)], ['additional downloads (ledger)', f'{dl:.1f} / {ccfg.get("max_download_gb")} GB'],
             ['checkpoints', f'{ck_gb:.1f} / {ccfg.get("max_checkpoint_gb")} GB'], ['teacher cache', f'{tc_gb:.1f} / {ccfg.get("max_teacher_cache_gb")} GB'],
             ['free disk', f'{disk_free_gib(P.runs):.0f} GiB']]
     L.append(table(['item', 'value'], rows))
@@ -250,14 +265,19 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
     return '\n'.join(L)
 
 
-def write(P: Paths, state: Dict[str, Any]) -> None:
-    """Atomic, serialised report update. Never raises into the caller (a report problem must not stop the campaign)."""
+def write(P: Paths, state: Dict[str, Any]) -> bool:
+    """Atomic report update; callers must treat an unsuccessful final write as a failed outcome."""
     lock = FileLock(P.state / 'report.lock')
     if not lock.acquire():
-        return
+        return False
     try:
         write_text(P.report, build(P, state))
+        return True
     except Exception as error:  # noqa: BLE001
-        write_text(P.state / 'report_error.txt', f'{now()}: {type(error).__name__}: {error}\n')
+        try:
+            write_text(P.state / 'report_error.txt', f'{now()}: {type(error).__name__}: {error}\n')
+        except OSError:
+            pass
+        return False
     finally:
         lock.release()

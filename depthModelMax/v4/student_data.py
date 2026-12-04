@@ -18,6 +18,7 @@ from ..v3 import data as v3data
 from .common import DataIntegrityError
 from .config import DataSpec
 from .teacher import TeacherReader
+from .integrity import augmentation_seed, seeded_draws
 
 
 class StudentTrainDataset(v2ds.TrainDataset):
@@ -27,20 +28,29 @@ class StudentTrainDataset(v2ds.TrainDataset):
         super().__init__(splits, crop, augment=True, scale_aug=0.0, scale_aug_prob=0.0, zoom_mode='camera')
         self.teacher = teacher
         self.flip = flip
+        self.calibration_quality = [cam.quality_for(s.meta) for s in splits]
+        # Nominal Hypersim calibration is not an observed per-image camera.
+        self.intrinsics = [k if q in ('calibrated', 'exact') else None for k, q in zip(self.intrinsics, self.calibration_quality)]
 
     def __getitem__(self, i: int) -> Dict[str, Any]:
+        if isinstance(i, tuple):
+            i, seed, epoch, draw = i
+        else:
+            seed, epoch, draw = 0, 0, int(i)
         s, row = self.locate(i)
         if self._arrays[s] is None:
             self._arrays[s] = self.splits[s].open()
         rgb_arr, depth_arr = self._arrays[s]
-        rng = np.random.default_rng((i * 1_000_003 + torch.initial_seed()) % 2**63)
+        # Stable draw IDs make augmentation independent of worker scheduling and prefetch across resume.
+        rng = np.random.default_rng(augmentation_seed(seed, epoch, draw, i))
         rgb, depth = np.asarray(rgb_arr[row]), np.asarray(depth_arr[row], dtype=np.float32)
         split = self.splits[s]
         t_depth = t_norm = None
         if self.teacher is not None:
-            got = self.teacher.get(split.name, row)
-            if got is not None:
-                t_depth, t_norm = got
+            got = self.teacher.get(split.name, row, rgb=rgb)
+            if got is None:
+                raise DataIntegrityError(f'{split.name} row {row}: declared teacher target is missing')
+            t_depth, t_norm = got
         if t_depth is None:
             t_depth = np.zeros_like(depth)
         if t_norm is None:
@@ -57,6 +67,8 @@ class StudentTrainDataset(v2ds.TrainDataset):
         y, x = int(rng.integers(0, H - ch + 1)), int(rng.integers(0, W - cw + 1))
         sl = (slice(y, y + ch), slice(x, x + cw))
         rgb, depth, t_depth, t_norm = rgb[sl], depth[sl], t_depth[sl], t_norm[sl]
+        if self.teacher is not None and not (t_depth > 0).any():
+            raise DataIntegrityError(f'{split.name} row {row}: teacher target has no valid depth in the sampled crop')
         K = cam.crop(K, x, y) if K else None
         if self.flip and rng.random() < 0.5:
             rgb, depth, t_depth, t_norm = rgb[:, ::-1], depth[:, ::-1], t_depth[:, ::-1], t_norm[:, ::-1].copy()
@@ -70,28 +82,43 @@ class StudentTrainDataset(v2ds.TrainDataset):
                 'teacher': torch.from_numpy(np.ascontiguousarray(t_depth).astype(np.float32)),
                 'teacher_normal': torch.from_numpy(np.ascontiguousarray(t_norm).astype(np.float32)).permute(2, 0, 1),
                 'K': torch.tensor(K if K else (1.0, 1.0, 0.0, 0.0), dtype=torch.float32), 'k_ok': torch.tensor(K is not None),
-                'dataset': s}
+                'dataset': s, 'calibration_quality': self.calibration_quality[s]}
 
 
 def build(root: Path, spec: DataSpec, teacher: Optional[TeacherReader], crop: Tuple[int, int]) -> Tuple[StudentTrainDataset, List[Any], List[Any], Dict[str, Any]]:
-    """(train dataset, train splits, dev splits, info). When a teacher cache exists, training uses exactly its rows
-    (so every candidate sees the same images); otherwise all training rows."""
+    """All ablations use the same declared deterministic training subset, with or without a teacher."""
     from dataclasses import replace
+    from . import teacher as T
     train, val, _, info = v3data.build(Path(root), spec.datasets, spec.split_seed, spec.max_val, spec.nyu_guard, 0)
     for s in train + val:
         if s.meta.get('official_eval'):
             raise DataIntegrityError(f'{s.path} is an official evaluation split')
+    subset = T.training_subsets(train, val, spec)
     if teacher is not None:
-        restricted = []
-        for s in train:
-            rows = set(teacher.rows(s.name).tolist()) & set(int(r) for r in s.indices)
-            if rows:
-                restricted.append(replace(s, indices=np.array(sorted(rows))))
-        if not restricted:
-            raise DataIntegrityError('the teacher cache covers none of the training rows (split-name mismatch?): refusing to train on different images than the other candidates')
-        train = restricted
+        from .cache_integrity import require_exact_coverage
+        try:
+            require_exact_coverage(subset, {s.name: teacher.rows(s.name).tolist() for s in train})
+        except ValueError as error:
+            raise DataIntegrityError(str(error)) from error
+    train = [replace(s, indices=np.asarray(subset[s.name])) for s in train]
     return StudentTrainDataset(train, tuple(crop), teacher, spec.flip), train, val, info
 
 
-def make_loader(ds: StudentTrainDataset, sampler: Any, batch: int, workers: int):
-    return v3data.make_loader(ds, sampler, batch, workers, 2, torch.cuda.is_available())
+class SeededDrawSampler:
+    def __init__(self, sampler: Any, seed: int, epoch: int, offset: int) -> None:
+        self.sampler, self.seed, self.epoch, self.offset = sampler, seed, epoch, offset
+
+    def __iter__(self):
+        return iter(seeded_draws(self.sampler, self.seed, self.epoch, self.offset))
+
+    def __len__(self):
+        return len(self.sampler)
+
+
+def make_loader(ds: StudentTrainDataset, sampler: Any, batch: int, workers: int, seed: int = 0, epoch: int = 0):
+    # A dedicated loader RNG prevents iterator creation on resume from consuming the model RNG.
+    generator = torch.Generator().manual_seed(seed + epoch)
+    return torch.utils.data.DataLoader(ds, batch_size=batch, sampler=sampler, num_workers=workers,
+                                       pin_memory=torch.cuda.is_available(), drop_last=True,
+                                       persistent_workers=workers > 0, prefetch_factor=2 if workers else None,
+                                       worker_init_fn=v3data._worker_init if workers else None, generator=generator)

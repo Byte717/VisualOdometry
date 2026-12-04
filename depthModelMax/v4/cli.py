@@ -70,7 +70,16 @@ def cmd_audit(a: argparse.Namespace) -> int:
 
 
 def cmd_prepare(a: argparse.Namespace) -> int:
-    from . import datasets, registry
+    from . import registry
+    enabled = C.CampaignConfig().enabled_models
+    model_ids = (list(enabled) if a.models == 'all' else [s.strip() for s in a.models.split(',') if s.strip()]) if a.models else []
+    for cid in model_ids:
+        try:
+            registry.require_enabled(cid, enabled)
+        except (ValueError, KeyError) as error:
+            print(str(error))
+            return 2
+    from . import datasets
     P = _P(a)
     names = [x.strip() for x in a.datasets.split(',') if x.strip()]
     res = datasets.prepare(P, names, a.max_download_gb, a.hypersim_scenes, a.hypersim_frames, a.vkitti_stride, dry_run=a.dry_run)
@@ -80,10 +89,14 @@ def cmd_prepare(a: argparse.Namespace) -> int:
     code = 1 if res.get('failed') else 0
     if a.models:
         remaining = (a.max_download_gb - datasets.ledger_total_gb(P)) * 2**30
-        for cid in a.models.split(',') if a.models != 'all' else registry.REGISTRY:
+        for cid in model_ids:
             st = registry.verify(cid, P.hf)
             if st.ok:
                 print(f'{cid}: already verified ({st.path})')
+                continue
+            if st.state != 'missing':
+                print(f'{cid}: {st.state}: {st.reason}; existing checkpoint preserved, not downloaded')
+                code = 1
                 continue
             spec = registry.get(cid)
             if a.dry_run:
@@ -101,13 +114,24 @@ def cmd_prepare(a: argparse.Namespace) -> int:
             except Exception as error:  # noqa: BLE001
                 print(f'{cid}: download failed: {type(error).__name__}: {error}')
                 code = 1
-        print('Official code packages (not installed by this command): ' + '; '.join(f'{c.id}: {c.pip_hint}' for c in registry.REGISTRY.values()))
+        print('Official code packages (not installed by this command): ' + '; '.join(f'{cid}: {registry.get(cid).pip_hint}' for cid in enabled))
     return code
 
 
 def cmd_benchmark(a: argparse.Namespace) -> int:
-    import torch
     from . import bench, gpu, registry
+    enabled = C.CampaignConfig().enabled_models
+    ids = a.candidates.split(',') if a.candidates else list(enabled)
+    for cid in ids:
+        try:
+            registry.require_enabled(cid, enabled)
+        except (ValueError, KeyError) as error:
+            print(str(error))
+            return 2
+    if sys.platform == 'darwin':
+        print('refusing GPU benchmark on macOS')
+        return 2
+    import torch
     from .config import DataSpec
     from .datasets import dev_sets
     from .selection import SELECTION_DOMAINS
@@ -116,7 +140,6 @@ def cmd_benchmark(a: argparse.Namespace) -> int:
     lock, ginfo = gpu.acquire(P)
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
     sets = [s for s in dev_sets(P.data, DataSpec()) if s.score_key in SELECTION_DOMAINS]
-    ids = a.candidates.split(',') if a.candidates else list(registry.REGISTRY)
     out_dir = P.state / 'benchmark'
     results = {}
     for cid in ids:
@@ -157,15 +180,17 @@ def _plan_commit(P: Paths, a: argparse.Namespace, timings: Dict[str, Any]) -> Di
     if errs:
         raise SystemExit('invalid campaign configuration: ' + '; '.join(errs))
     t = time.time()
-    n_gpu = len(ccfg.gpus)
+    # A second GPU may never become available. Plan against one GPU; the scheduler may use more later.
+    n_gpu = 1
     overhead = (len(ccfg.benchmark_candidates) * 25 * 60 / n_gpu) + (C.DataSpec().max_cache_images * 0.45 / n_gpu) + 900
     window = ccfg.budget_hours * 3600 - ccfg.final_reserve_hours * 3600 - overhead
     if window < 2 * 3600:
         raise SystemExit(f'training window of {window / 3600:.1f} h is too small: raise --budget-hours')
-    steps = PL.plan_steps(window, timings, ccfg.plan_safety)
+    steps = PL.plan_steps(window, timings, ccfg.plan_safety, concurrency=n_gpu)
     teacher_candidates = list(ccfg.teacher_order)
     state = scheduler.new_state(P, ccfg, steps, t, teacher_candidates, timings)
-    state['plan'] = {'training_window_h': round(window / 3600, 2), 'overhead_estimate_h': round(overhead / 3600, 2), 'steps': steps.__dict__}
+    state['plan'] = {'training_window_h': round(window / 3600, 2), 'overhead_estimate_h': round(overhead / 3600, 2),
+                     'planning_gpu_concurrency': n_gpu, 'steps': steps.__dict__}
     return state
 
 
@@ -177,14 +202,24 @@ def cmd_run(a: argparse.Namespace) -> int:
         print(f'a campaign supervisor is already running (pid {alive.get("pid")}); not starting another. `status` shows progress.')
         return 0
     state = read_json(P.campaign, {}) or {}
-    if state.get('phase') == 'done':
+    if P.campaign.exists() and not state:
+        print(f'refusing to replace unreadable or empty existing campaign state: {P.campaign}')
+        return 2
+    if state.get('phase') in ('done', 'complete'):
         print('the campaign is complete. See', P.report)
         return 0
-    if state.get('phase') == 'aborted':
-        print(f'the campaign was aborted: {state.get("abort_reason")}. Fix the cause, then remove {P.campaign} to start a new campaign.')
+    if state.get('phase') in ('aborted', 'failed', 'incomplete'):
+        print(f'the campaign is {state.get("phase")}: {state.get("abort_reason")}. Preserve the state and inspect it before starting another campaign.')
         return 3
-    pf = preflight.valid(P)
-    if not pf['ok'] and not a.skip_preflight:
+    if a.skip_preflight:
+        print('refusing to start: scientifically essential preflight checks cannot be bypassed')
+        return 2
+    ccfg = (C.campaign_from_dict(state['campaign']) if state else
+            C.CampaignConfig(budget_hours=a.budget_hours, final_reserve_hours=a.reserve_hours, max_download_gb=a.max_download_gb,
+                             max_checkpoint_gb=a.max_checkpoint_gb, max_teacher_cache_gb=a.max_teacher_cache_gb,
+                             gpus=tuple(int(x) for x in a.gpus.split(',')), seed=a.seed))
+    pf = preflight.valid(P, ccfg)
+    if not pf['ok']:
         print('refusing to start:', pf['why'])
         return 2
     if disk_free_gib(P.runs) < 100:
@@ -195,12 +230,18 @@ def cmd_run(a: argparse.Namespace) -> int:
         if a.dry_run:
             print(json.dumps({'plan': state['plan'], 'steps': state['steps']}, indent=2))
             return 0
+        if sys.platform == 'darwin':
+            print('refusing to start a GPU campaign on macOS')
+            return 2
         P.state.mkdir(parents=True, exist_ok=True)
         write_json(P.campaign, state)
         event(P, 'campaign_created', f'budget {a.budget_hours} h, steps {state["steps"]}')
     elif a.dry_run:
         print('campaign exists; would resume it')
         return 0
+    elif sys.platform == 'darwin':
+        print('refusing to resume a GPU campaign on macOS')
+        return 2
     elif state.get('phase') == 'stopped':
         state['phase'] = 'running'
         write_json(P.campaign, state)
@@ -219,6 +260,9 @@ def cmd_run(a: argparse.Namespace) -> int:
 
 
 def cmd__supervise(a: argparse.Namespace) -> int:
+    if sys.platform == 'darwin':
+        print('refusing to run the GPU supervisor on macOS')
+        return 2
     from . import scheduler
     return scheduler.Supervisor(_P(a)).run()
 
@@ -237,8 +281,8 @@ def cmd_status(a: argparse.Namespace) -> int:
         return 0
     print(f'phase {st["phase"]} | supervisor {"running pid " + str(alive.get("pid")) if alive else "NOT running"} | elapsed {(now_ts - st["started_ts"]) / 3600:.2f} h | '
           f'training window left {(st["train_end_ts"] - now_ts) / 3600:.2f} h | global deadline in {(st["deadline_ts"] - now_ts) / 3600:.2f} h')
-    if st['phase'] == 'aborted':
-        print('ABORTED:', st.get('abort_reason'))
+    if st['phase'] in ('aborted', 'failed', 'incomplete'):
+        print(st['phase'].upper() + ':', st.get('abort_reason'))
     for gi, g in st['gpus'].items():
         print(f'  GPU {gi}: {g["job"] or "idle"}')
     print('jobs: ' + ', '.join(f'{k}={sum(j["state"] == k for j in st["jobs"].values())}' for k in ('running', 'queued', 'done', 'failed', 'skipped', 'cancelled')))
@@ -262,22 +306,23 @@ def cmd_stop(a: argparse.Namespace) -> int:
         return 0
     P.requests.mkdir(parents=True, exist_ok=True)
     (P.requests / 'stop').write_text(now())
-    pid = alive.get('pid')
-    if pid and pid_alive(pid):
-        os.kill(int(pid), signal.SIGTERM)
+    # The supervisor polls the durable request. Do not signal a possibly stale supervisor PID.
     end = time.time() + a.wait
     while time.time() < end and scheduler.supervisor_alive(P):
         time.sleep(2)
     if scheduler.supervisor_alive(P):
         print('stop requested; the supervisor is still shutting down workers (they get SIGTERM and write checkpoints)')
         return 1
+    state = read_json(P.campaign, {}) or {}
+    if state.get('phase') != 'stopped':
+        print(f'supervisor exited with phase {state.get("phase")}; inspect state and worker cleanup')
+        return 1
     print('stopped. `run` resumes from the checkpoints under the original deadline.')
     return 0
 
 
 def cmd_export(a: argparse.Namespace) -> int:
-    import torch
-    from . import export, gpu
+    from . import gpu, registry, scheduler
     P = _P(a)
     _set_gpu(a)
     st = read_json(P.campaign)
@@ -289,6 +334,25 @@ def cmd_export(a: argparse.Namespace) -> int:
     if not todo:
         print('no tag given and no frozen selection yet')
         return 2
+    ccfg = C.campaign_from_dict(st['campaign'])
+    if C.validate_campaign(ccfg) or st.get('model_scope_digest') != scheduler.model_scope_digest(ccfg):
+        print('invalid or changed campaign model scope')
+        return 2
+    for _, tag in todo:
+        if tag in ('A0S', 'A7'):
+            print(f'{tag}: EXCLUDED by campaign model scope')
+            return 2
+        if tag in registry.REGISTRY:
+            try:
+                registry.require_enabled(tag, ccfg.enabled_models)
+            except ValueError as error:
+                print(str(error))
+                return 2
+    if sys.platform == 'darwin':
+        print('refusing GPU export on macOS')
+        return 2
+    import torch
+    from . import export
     ctx = {k: st[k] for k in ('candidates', 'campaign', 'parents', 'dev', 'tests')}
     lock, _ = gpu.acquire(P)
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
@@ -309,7 +373,9 @@ def cmd_report(a: argparse.Namespace) -> int:
     if not st:
         print('no campaign state')
         return 2
-    report.write(P, st)
+    if not report.write(P, st):
+        print('report write failed or another report writer holds the lock')
+        return 1
     print(P.report)
     return 0
 
@@ -337,7 +403,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument('--gpu', type=int, default=0)
     s.add_argument('--quick', action='store_true', help='skip the ViT-S timing')
     s.add_argument('--teacher', default='moge3_vitl')
-    s.add_argument('--models', help='comma list of registry ids to check (default all)')
+    s.add_argument('--models', help='exact enabled-model list (default initial campaign scope)')
     s = sub.add_parser('run', help='start or resume the campaign (detached)')
     s.add_argument('--budget-hours', type=float, default=20.0)
     s.add_argument('--reserve-hours', type=float, default=1.75)

@@ -271,8 +271,7 @@ def derive_stage3(parent: CandidateConfig, steps: StepPlan) -> CandidateConfig:
     c = replace(parent, id=f'{parent.id}ft', title=f'{parent.title} (controlled fine-tuning)', stage=3,
                 parent=parent.id, parent_rule='', baseline=parent.id, derived_from=parent.id,
                 hypothesis=f'Unfreezing the top encoder blocks of {parent.id} with discriminative learning rates helps.',
-                train=replace(parent.train, steps=steps.stage3, encoder_blocks=4, lr_heads=1e-5, lr_encoder=2e-6,
-                              lr_new=2e-4, warmup=50))
+                train=replace(parent.train, steps=steps.stage3, encoder_blocks=4))
     return c
 
 
@@ -321,6 +320,8 @@ def load_frozen(path: Path) -> CandidateConfig:
 # Campaign
 # ---------------------------------------------------------------------------
 
+INITIAL_ENABLED_MODELS = ('moge3_vitl', 'moge2_vitb_normal')
+
 @dataclass(frozen=True)
 class CampaignConfig:
     budget_hours: float = 20.0               # global wall clock, from the committed plan
@@ -340,9 +341,9 @@ class CampaignConfig:
     near_tie_rel: float = 0.01               # winners closer than this need a bootstrap CI that excludes zero
     bootstrap_resamples: int = 1000
     teacher_order: Tuple[str, ...] = ('moge3_vitl',)
+    enabled_models: Tuple[str, ...] = INITIAL_ENABLED_MODELS
     plan_safety: float = 0.92                # fraction of the training window the step plan may fill
-    benchmark_candidates: Tuple[str, ...] = ('moge3_vitl', 'moge2_vitb_normal', 'moge2_vits_normal', 'da3_metric_large',
-                                             'unidepth_v2_vitl14', 'metric3d_v2_vit_large')
+    benchmark_candidates: Tuple[str, ...] = INITIAL_ENABLED_MODELS
     code_version: str = 'v4-gpsd-1'
 
     def to_dict(self) -> Dict[str, Any]:
@@ -356,6 +357,11 @@ def campaign_from_dict(d: Dict[str, Any]) -> CampaignConfig:
 
 def validate_campaign(c: CampaignConfig) -> List[str]:
     out = []
+    from . import registry
+    if (len(set(c.enabled_models)) != len(c.enabled_models) or not set(INITIAL_ENABLED_MODELS).issubset(c.enabled_models) or
+            not set(c.enabled_models).issubset(registry.REGISTRY) or c.benchmark_candidates != c.enabled_models or
+            c.teacher_order != ('moge3_vitl',)):
+        out.append('enabled models must be distinct known models, include MoGe-3 and MoGe-2 ViT-B, and match benchmarks and teachers')
     if c.budget_hours <= c.final_reserve_hours:
         out.append('budget_hours must exceed final_reserve_hours')
     if c.max_download_gb < 0 or c.max_checkpoint_gb <= 0 or c.max_teacher_cache_gb < 0:

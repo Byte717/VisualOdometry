@@ -33,6 +33,25 @@ TEST_SPLITS = {'nyu_test': ('nyu', 'test'), 'diode_indoor_test': ('diode', 'val_
 TEST_DOMAIN_KEY = {'nyu_test': 'nyu', 'diode_indoor_test': 'diode_indoor', 'diode_outdoor_test': 'diode_outdoor'}
 ZOE_CAPS = {'nyu_test': 10.0, 'diode_indoor_test': 10.0, 'diode_outdoor_test': 80.0}   # secondary protocol, test sets only
 DOWNLOAD_ESTIMATE_GB = {'nyu': 0.45, 'diode_val': 2.8, 'diode_train': 86.8, 'hypersim': 6.0, 'vkitti2': 15.7}
+_IDENTITY_CACHE: Dict[str, Tuple[Tuple, Dict[str, str]]] = {}
+
+
+def cache_content_identity(path: Path) -> Dict[str, str]:
+    """Content hashes cached per process while file identity and timestamps remain unchanged."""
+    from .cache_integrity import dataset_files_identity
+    path = Path(path).resolve()
+    names = ('meta.json', 'manifest.jsonl', 'rgb.npy', 'depth.npy')
+    signature = lambda: tuple((p.stat().st_dev, p.stat().st_ino, p.stat().st_size, p.stat().st_mtime_ns, p.stat().st_ctime_ns)
+                              for p in (path / name for name in names))
+    before = signature()
+    cached = _IDENTITY_CACHE.get(str(path))
+    if cached is not None and cached[0] == before:
+        return dict(cached[1])
+    value = dataset_files_identity(path)
+    if signature() != before:
+        raise DataIntegrityError(f'{path}: dataset changed while computing its content identity')
+    _IDENTITY_CACHE[str(path)] = (before, value)
+    return dict(value)
 
 
 def split_dir(root: Path, dataset: str, split: str) -> Path:
@@ -108,7 +127,7 @@ class EvalSet:
     def identity(self) -> Dict[str, Any]:
         return {'name': self.name, 'kind': self.kind, 'dataset': self.dataset, 'split': self.split, 'count': len(self.rows),
                 'rows_hash': json_hash(self.rows.tolist()), 'official': self.official,
-                'scenes': len({self.scenes[int(r)] for r in self.rows})}
+                'scenes': len({self.scenes[int(r)] for r in self.rows}), 'cache_content_sha256': cache_content_identity(self.path)}
 
 
 def _domain_of(scene: str, meta: Dict[str, Any]) -> str:
@@ -426,6 +445,8 @@ def prepare(P: Paths, datasets: Sequence[str], max_download_gb: float, hypersim_
         t0 = time.time()
         try:
             cap = max(0.0, max_download_gb - ledger_total_gb(P))
+            from .storage import require_space
+            require_space(P.data, int(item['est_gb'] * 2**30))
             if ds == 'nyu':
                 nyu.prepare(P.data, max_gb=cap)
             elif ds == 'diode':

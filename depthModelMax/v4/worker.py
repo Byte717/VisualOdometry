@@ -9,6 +9,7 @@ exit code (``common``). The worker owns its GPU through ``gpu.acquire`` for its 
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 import traceback
@@ -16,20 +17,25 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .common import (EXIT_BAD_USAGE, EXIT_DATA, EXIT_FAILED, EXIT_OK, DataIntegrityError, Paths, classify_exception, git_identity, now,
-                     read_json, sha256_file, write_json)
+                     read_json, register_worker_launch, sha256_file, write_json)
 
 
 def compact_eval(ev: Dict[str, Any]) -> Dict[str, Any]:
     """Summary of ``evaluate_sets`` output without per-image rows."""
     keep = ('abs_rel', 'rmse', 'd1', 'aligned_abs_rel', 'scale_bias', 'scale_spread_log', 'edge_abs_rel', 'edge_f1', 'normal_err_deg', 'normal_11',
             'abs_rel_by_distance', 'abs_rel_by_range', 'images', 'skipped_images', 'scenes', 'pred_valid_fraction', 'per_scene_abs_rel', 'status', 'why',
-            'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap', 'identity', 'depth_range_m')
+            'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap', 'identity', 'depth_range_m', 'coverage', 'validity_policy')
     return {'score': ev.get('score'), 'abs_rel_by_domain': ev.get('abs_rel_by_domain'), 'protocol': ev.get('protocol'), 'camera': ev.get('camera'),
             'seconds': ev.get('seconds'), 'sets': {k: {kk: vv for kk, vv in v.items() if kk in keep} for k, v in ev['sets'].items()}}
 
 
-def per_image_by_domain(ev: Dict[str, Any], sets: List[Any]) -> Dict[str, List[Dict[str, Any]]]:
-    return {es.score_key: ev['sets'][es.name].get('per_image', []) for es in sets if ev['sets'][es.name].get('status') == 'ok'}
+def per_image_by_domain(ev: Dict[str, Any], sets: List[Any]) -> Dict[str, Any]:
+    out = {}
+    for es in sets:
+        result = ev['sets'][es.name]
+        out[es.score_key] = {'expected_ids': result.get('expected_ids', []), 'identity': result.get('identity'),
+                             'records': result.get('per_image', []), 'failures': result.get('coverage', {}).get('failures', [])}
+    return out
 
 
 def selection_sets(sets: List[Any]) -> List[Any]:
@@ -43,7 +49,8 @@ def selection_sets(sets: List[Any]) -> List[Any]:
 # ---------------------------------------------------------------------------
 
 def run_bench(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str, Any]) -> Dict[str, Any]:
-    from . import bench
+    from . import bench, config as C, registry
+    registry.require_enabled(job['spec']['model'], C.campaign_from_dict(ctx['campaign']).enabled_models)
     from .config import DataSpec
     from .datasets import dev_sets
     sets = selection_sets(dev_sets(P.data, DataSpec()))
@@ -78,7 +85,8 @@ def gate_diagnostics(est: Any, sets: List[Any], device: Any, per_set: int = 40) 
     from .evaluation import feed_image
     from .gpsd import cam_features_batch
     from .selection import error_vs_coverage, reliability
-    probs, outs, benefit_px, err_px = [], [], [], []
+    from .integrity import gate_collapsed
+    probs, outs, benefit_px, err_px, gate_all, correction_all = [], [], [], [], [], []
     stu = est.student
     for es in sets:
         rgb_arr, depth_arr = es.open()
@@ -97,6 +105,9 @@ def gate_diagnostics(est: Any, sets: List[Any], device: Any, per_set: int = 40) 
             lb = up((o['log_depth_base'] + o['delta_global'][:, None, None])[:, None])
             dl, gate = up(o['delta_local']), up(o['gate'])
             m = (gt >= lo) & (gt <= hi)
+            if bool(m.any()):
+                gate_all.append(gate[0][m].cpu().numpy())
+                correction_all.append((gate[0] * dl[0]).abs()[m].cpu().numpy())
             tgt, w = L.risk_target(lb, dl[:, None], gt[None], m[None])
             sel = (w[:, 0] > 0.5) & m[None]
             if bool(sel.any()):
@@ -107,11 +118,15 @@ def gate_diagnostics(est: Any, sets: List[Any], device: Any, per_set: int = 40) 
                 benefit_px.append(gain.cpu().numpy())
                 err_px.append(((lb[0] + gate[0] * dl[0] - lg).abs())[sel[0]].cpu().numpy())
     if not probs:
-        return {'available': True, 'note': 'no pixels where the local residual is non-trivial'}
+        return {'available': False, 'collapsed': True, 'note': 'no pixels where the local residual is non-trivial'}
     p, y, gain, err = (np.concatenate(x) for x in (probs, outs, benefit_px, err_px))
+    gate_mean = float(np.concatenate(gate_all).mean())
+    correction = float(np.concatenate(correction_all).mean())
     corr = float(np.corrcoef(p, gain)[0, 1]) if p.std() > 1e-6 and gain.std() > 1e-9 else None
     return {'available': True, 'pixels': int(p.size), 'reliability': reliability(p, y), 'corr_gate_vs_benefit': corr,
-            'error_vs_coverage_by_gate_confidence': error_vs_coverage(p, err), 'gate_mean': float(p.mean()), 'positive_rate': float(y.mean())}
+            'error_vs_coverage_by_gate_confidence': error_vs_coverage(p, err), 'gate_mean': gate_mean,
+            'mean_abs_log_correction': correction, 'collapsed': gate_collapsed(gate_mean, correction),
+            'positive_rate': float(y.mean())}
 
 
 def run_eval(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -153,39 +168,34 @@ def run_teacher(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[
     spec = DataSpec()
     tid, shard, shards = job['spec']['teacher'], job['spec']['shard'], job['spec']['shards']
     ccfg = campaign_from_dict(ctx['campaign'])
+    from . import registry
+    registry.require_enabled(tid, ccfg.enabled_models)
     train, val, _, _ = v3data.build(P.data, spec.datasets, spec.split_seed, spec.max_val, spec.nyu_guard, 0)
-    dev_rows: Dict[str, set] = {}
-    for s in val:                                           # keyed by DATASET (a split 'diode_indoor' holds out rows of the 'diode' train cache)
-        dev_rows.setdefault(s.meta['dataset'], set()).update(int(r) for r in s.indices)
+    expected = T.expected_shards(P, tid, train, val, spec, shards)
     ld = bench.load_candidate(P, tid, device)
     if not ld.ok:
         raise DataIntegrityError(f'teacher {tid} cannot be loaded: {ld.exclusion}')
-    counts = {s.name: len(s.indices) for s in train}
-    weights = v3data.parse_weights(spec.datasets)
-    max_images = spec.max_cache_images
-    bytes_per = lambda s: int(s.meta['height']) * int(s.meta['width']) * 5                # float16 depth + int8x3 normal
-    while True:
-        alloc = T.allocate(counts, weights, max_images)
-        est_gb = sum(alloc[s.name] * bytes_per(s) for s in train) / 2**30
-        if est_gb <= ccfg.max_teacher_cache_gb or max_images < 500:
-            break
-        max_images = int(max_images * 0.8)
-    info = {'teacher': tid, 'checkpoint_sha256': (ld.status or {}).get('sha256'), 'registry': ld.estimator.name, 'allocation': alloc,
-            'estimated_gb': round(est_gb, 2), 'git': git_identity(), 'time': now()}
+    alloc = {s.name: sum(len(i['row_selection']) for i in expected[s.name].values()) for s in train}
+    est_gb = sum(alloc[s.name] * int(s.meta['height']) * int(s.meta['width']) * 5 for s in train) / 2**30
+    if est_gb > ccfg.max_teacher_cache_gb:
+        raise OSError(28, f'declared teacher subset needs {est_gb:.2f} GiB, exceeding the cache limit; do not silently change the subset')
+    from .storage import require_space
+    require_space(P.teacher_cache, int(est_gb * 2**30))
     summary = {}
-    from .teacher import build_shard, select_rows
+    from .teacher import build_shard
     for s in train:
-        rows_all = select_rows(np.array(sorted(set(int(r) for r in s.indices) - dev_rows.get(s.meta['dataset'], set()))), alloc[s.name])
-        rows = rows_all[shard::shards]
-        out_dir = P.teacher_cache / tid / s.name / f'shard{shard}of{shards}'
+        key = f'shard{shard}of{shards}'
+        identity = expected[s.name][key]
+        rows = np.asarray(identity['row_selection'], dtype=np.int64)
+        out_dir = P.teacher_cache / tid / s.name / key
         if (out_dir / 'COMPLETE').exists():
+            T.verify_shard(out_dir, identity)
             summary[s.name] = {'status': 'already complete', 'entries': len(rows)}
             continue
-        summary[s.name] = build_shard(ld.estimator, s, rows, out_dir, {**info, 'shard': shard, 'shards': shards}, device,
-                                    dev_rows=dev_rows.get(s.meta['dataset']))
+        summary[s.name] = build_shard(ld.estimator, s, rows, out_dir, identity, device)
         if summary[s.name]['status'] != 'ok':
             raise RuntimeError(f'teacher shard interrupted: {summary[s.name]}')
-    return {'status': 'ok', 'teacher': tid, 'shard': shard, 'summary': summary, 'estimated_gb': info['estimated_gb']}
+    return {'status': 'ok', 'teacher': tid, 'shard': shard, 'summary': summary, 'estimated_gb': round(est_gb, 2)}
 
 
 def run_test(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -194,18 +204,21 @@ def run_test(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str
     from .datasets import test_sets
     from .evaluation import evaluate_sets, profile_estimator
     tag = job['spec']['tag']
+    if tag in registry.REGISTRY:
+        registry.require_enabled(tag, C.campaign_from_dict(ctx['campaign']).enabled_models)
+    if tag in ('A0S', 'A7'):
+        raise DataIntegrityError(f'{tag}: EXCLUDED by the initial campaign model scope')
     sel = read_json(P.state / 'selection.json')
     if not sel or sel['selection'].get('digest') != job['spec']['selection_digest']:
         raise DataIntegrityError('held-out test is locked: no frozen selection with this digest')
     done = P.state / 'test_done' / f'{tag}.json'
     prior = read_json(done)
     if prior is not None:
-        if prior.get('result') is not None and not (jd / 'result.json').exists():
-            return prior['result']                          # crashed after the evaluation but before result.json: replay, do not re-evaluate
-        raise DataIntegrityError(f'{tag} was already evaluated on the held-out test (one shot per model): {done}')
-    sets = test_sets(P.data)
-    if not sets:
-        raise DataIntegrityError('no official held-out caches (nyu/test, diode/val_indoor, diode/val_outdoor) are prepared')
+        previous = prior.get('result')
+        if previous is not None and previous.get('selection_digest') == job['spec']['selection_digest']:
+            return previous  # replay the one-shot result, even if an earlier attempt also wrote result.json
+        raise DataIntegrityError(f'{tag}: existing held-out result does not match the frozen selection: {done}')
+    sets = selection_sets(test_sets(P.data))
     if tag in registry.REGISTRY:
         ld = bench.load_candidate(P, tag, device)
         if not ld.ok:
@@ -226,6 +239,9 @@ def run_test(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str
     for protocol in ('native', 'common'):
         for cam in cams:
             ev = evaluate_sets(est, sets, protocol, cam, device)
+            import math
+            if not math.isfinite(ev['score']):
+                raise DataIntegrityError(f'held-out {protocol}/{cam}: missing domain, invalid output, or incomplete image coverage')
             out['evals'][f'{protocol}/{cam}'] = compact_eval(ev)
             if protocol == 'native' and cam == cams[0]:
                 write_json(jd / 'per_image.json', per_image_by_domain(ev, sets))
@@ -238,7 +254,11 @@ def run_test(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str
 
 def run_export(P: Paths, job: Dict[str, Any], jd: Path, device: Any, ctx: Dict[str, Any]) -> Dict[str, Any]:
     from . import export
-    return export.export_candidate(P, job['spec']['tag'], job['spec']['role'], ctx, device)
+    from .integrity import export_is_verified
+    result = export.export_candidate(P, job['spec']['tag'], job['spec']['role'], ctx, device)
+    if not result.get('verify', {}).get('passed') or not result.get('path') or not export_is_verified(Path(result['path'])):
+        raise DataIntegrityError('export is missing or its clean-process verification failed')
+    return result
 
 
 KINDS = {'bench': run_bench, 'eval': run_eval, 'teacher': run_teacher, 'test': run_test, 'export': run_export}
@@ -249,6 +269,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return EXIT_BAD_USAGE
+    register_worker_launch()
     spec_path = Path(argv[0])
     ctx = json.loads(spec_path.read_text())
     job = ctx['job']
@@ -262,17 +283,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         t0 = time.time()
         result = KINDS[job['kind']](P, job, jd, device, ctx)
         result.setdefault('status', 'ok')
-        result.update(job=job['id'], seconds=round(time.time() - t0, 1), gpu=ginfo, finished_at=now())
+        result.update(job=job['id'], seconds=round(time.time() - t0, 1), gpu=ginfo, finished_at=now(),
+                      launch_token=os.environ.get('V4_LAUNCH_TOKEN'))
         write_json(jd / 'result.json', result)
         if lock is not None:
             lock.release()
         return EXIT_OK
     except BaseException as error:  # noqa: BLE001
         code = classify_exception(error) if isinstance(error, Exception) else EXIT_FAILED
-        write_json(jd / 'failure.json', {'time': now(), 'type': type(error).__name__, 'message': str(error), 'traceback': traceback.format_exc(), 'exit_code': code})
+        try:
+            write_json(jd / 'failure.json', {'time': now(), 'type': type(error).__name__, 'message': str(error),
+                                             'traceback': traceback.format_exc(), 'exit_code': code,
+                                             'launch_token': os.environ.get('V4_LAUNCH_TOKEN')})
+            if code == EXIT_DATA:
+                write_json(jd / 'result.json', {'status': 'data_integrity', 'message': str(error), 'launch_token': os.environ.get('V4_LAUNCH_TOKEN')})
+        except OSError as state_error:
+            print(f'could not persist failure state: {state_error}', file=sys.stderr, flush=True)
         print(traceback.format_exc(), file=sys.stderr, flush=True)
-        if code == EXIT_DATA:
-            write_json(jd / 'result.json', {'status': 'data_integrity', 'message': str(error)})
         return code
 
 

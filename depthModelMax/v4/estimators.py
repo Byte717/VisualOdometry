@@ -149,44 +149,20 @@ class MoGeEstimator(MetricDepthEstimator):
 # ---------------------------------------------------------------------------
 
 class DA3MetricEstimator(MetricDepthEstimator):
-    """DA3METRIC-LARGE. The network output is CANONICAL depth: metric_m = focal_px * output / 300 with focal_px the mean
-    of fx and fy of K at the processed resolution. The model cannot estimate K: ``IntrinsicsRequired`` without it."""
+    """Blocked until the pinned upstream API and metric-depth convention are verified on Lambda."""
 
     requires_intrinsics = True
     CANONICAL = 300.0
 
     def __init__(self, repo_or_dir: str, device: torch.device, process_res: int = 504, name: str = 'da3_metric') -> None:
-        from depth_anything_3.api import DepthAnything3
-        self.device, self.name, self.process_res = device, name, process_res
-        self.model = DepthAnything3.from_pretrained(repo_or_dir).to(device).eval()
+        raise RuntimeError('DA3 adapter blocked: inspect the exact pinned upstream inference fields and metric units first')
 
     def modules(self):
         return [self.model]
 
     @torch.no_grad()
     def predict(self, image: Any, intrinsics: Optional[Intrinsics] = None) -> Prediction:
-        img = to_rgb01(image)
-        h, w = img.shape[-2:]
-        if intrinsics is None:
-            raise IntrinsicsRequired('DA3 metric needs intrinsics: its metric conversion multiplies by the focal length')
-        K = check_intrinsics(intrinsics, h, w)
-        arr = (img.cpu().permute(1, 2, 0).numpy() * 255.0).round().astype(np.uint8)
-        pred = self.model.inference([arr], process_res=self.process_res)
-        net = torch.as_tensor(pred.depth[0]).float()
-        ph, pw = net.shape[-2:]
-        focal = 0.5 * (K[0] * pw / w + K[1] * ph / h)
-        metric = net * focal / self.CANONICAL
-        conf = getattr(pred, 'conf', None)
-        valid = torch.isfinite(metric) & (metric > 0)
-        depth, valid = finish(torch.where(valid, metric, torch.zeros_like(metric)), valid, (h, w))
-        c = None
-        if conf is not None:
-            c = F.interpolate(torch.as_tensor(conf[0]).float()[None, None], (h, w), mode='bilinear', align_corners=False)[0, 0]
-        depth, valid = depth.to(self.device), valid.to(self.device)
-        meta = {'family': 'da3', 'camera': 'known', 'processed_hw': (ph, pw), 'raw': {'depth': net.cpu(), 'unit': 'canonical'},
-                'conversions': [f'metric = {focal:.3f} px (mean of fx*{pw}/{w}, fy*{ph}/{h}) * net / {self.CANONICAL:g}'],
-                'focal_processed_px': float(focal), 'input_hw': (h, w)}
-        return Prediction(depth, valid, c, meta)
+        raise RuntimeError('DA3 adapter blocked pending upstream metric-depth contract verification')
 
 
 # ---------------------------------------------------------------------------
@@ -260,8 +236,8 @@ class Metric3DV2Estimator(MetricDepthEstimator):
         state = torch.load(str(checkpoint), map_location='cpu')['model_state_dict']
         missing, unexpected = self.model.load_state_dict(state, strict=False)
         self.load_report = {'missing': len(missing), 'unexpected': len(unexpected)}
-        if len(missing) > 0.05 * len(self.model.state_dict()):
-            raise RuntimeError(f'Metric3D checkpoint does not match the model: {len(missing)} missing keys')
+        if missing or unexpected:
+            raise RuntimeError(f'Metric3D checkpoint does not match exactly: {len(missing)} missing and {len(unexpected)} unexpected keys')
         self.model.to(device).eval()
 
     def modules(self):

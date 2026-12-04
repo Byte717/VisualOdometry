@@ -1,6 +1,7 @@
 """Scheduler state machine on a simulated world: scripted job outcomes, no processes, no GPU, no real time."""
 
 import copy
+import json
 import unittest
 from pathlib import Path
 
@@ -31,7 +32,9 @@ class World:
 
     def __init__(self, P, ccfg=None, learned=None, bench=None, rules=None, steps=None, duration=1200.0):
         self.P = P
-        self.ccfg = ccfg or C.CampaignConfig()
+        legacy_models = ('moge3_vitl', 'moge2_vitb_normal', 'moge2_vits_normal', 'da3_metric_large',
+                         'unidepth_v2_vitl14', 'metric3d_v2_vit_large')
+        self.ccfg = ccfg or C.CampaignConfig(enabled_models=legacy_models, benchmark_candidates=legacy_models)
         self.t0 = 1_000_000.0
         self.now = self.t0
         self.state = S.new_state(P, self.ccfg, steps or C.StepPlan(), self.t0, ['moge3_vitl'], {})
@@ -68,7 +71,7 @@ class World:
         kind, name = j['kind'], j['name']
         if kind == 'bench':
             sc, lat = self.bench[name]
-            res = {'id': name, 'profile': {'latency_ms_median': lat, 'peak_vram_gib': 4.0, 'parameters': 1e8}, 'evals': {}}
+            res = {'id': name, 'status': 'ok', 'profile': {'latency_ms_median': lat, 'peak_vram_gib': 4.0, 'parameters': 1e8}, 'evals': {}}
             if sc is None:
                 res['evals']['common/known'] = {'score': A0_SCORE, 'abs_rel_by_domain': dom(A0_SCORE)}
             else:
@@ -78,17 +81,26 @@ class World:
             cid = j['spec']['cid']
             sc = A0_SCORE * self.learned[cid]
             lat = 15.0 if cid in ('A7', 'A0S') else 30.0
-            return EXIT_OK, {'cid': cid, 'score': sc, 'abs_rel_by_domain': dom(sc), 'profile': {'latency_ms_median': lat, 'peak_vram_gib': 3.0, 'parameters': 1e8},
+            return EXIT_OK, {'status': 'ok', 'cid': cid, 'score': sc, 'abs_rel_by_domain': dom(sc), 'gate_diagnostics': {'available': True, 'collapsed': False}, 'profile': {'latency_ms_median': lat, 'peak_vram_gib': 3.0, 'parameters': 1e8},
                              'per_image_path': None}
         if kind == 'train':
             cid = j['spec']['cid']
-            return EXIT_OK, {'status': 'finished', 'best_checkpoint': f'/runs/{cid}/best.pt', 'step': 100, 'total_steps': 100, 'best_score': 0.1, 'gpu_seconds': 100.0}
+            return EXIT_OK, {'status': 'finished', 'best_checkpoint': f'/runs/{cid}/best.pt', 'step': 100, 'best_step': 100,
+                             'best_role': 'trained_candidate', 'optimization_occurred': True, 'total_steps': 100, 'best_score': 0.1, 'gpu_seconds': 100.0}
         if kind == 'teacher':
             return EXIT_OK, {'status': 'ok'}
         if kind == 'test':
-            return EXIT_OK, {'tag': name, 'evals': {'native/unknown': {'score': 0.1}}, 'primary': 'native/unknown'}
+            return EXIT_OK, {'status': 'ok', 'tag': name, 'evals': {'native/unknown': {'score': 0.1}}, 'primary': 'native/unknown'}
         if kind == 'export':
-            return EXIT_OK, {'tag': name, 'path': f'/exports/{name}', 'verify': {'passed': True}}
+            from depthModelMax.v4.integrity import export_file_hash
+            path = self.P.exports / name
+            path.mkdir(parents=True, exist_ok=True)
+            for filename in ('inference.py', 'estimators.py', 'units.json', 'camera.json', 'PROVENANCE.json', 'model.pt'):
+                (path / filename).write_text('contents')
+            (path / 'config.json').write_text(json.dumps({'kind': 'pretrained', 'weights': 'model.pt'}))
+            (path / 'verification.json').write_text(json.dumps({'passed': True}))
+            (path / 'artifact_manifest.json').write_text(json.dumps({'files': {p.name: export_file_hash(p) for p in path.iterdir()}}))
+            return EXIT_OK, {'status': 'ok', 'tag': name, 'path': str(path), 'verify': {'passed': True}}
         raise AssertionError(kind)
 
     def tick(self, dt=300.0, foreign=()):
@@ -100,6 +112,8 @@ class World:
         for jid, j in self.state['jobs'].items():
             if j['state'] == 'running' and jid not in finished and self.now - j['started_ts'] >= self.duration:
                 code, res = self.outcome(j)
+                if code == EXIT_OK and res is not None:
+                    res.setdefault('status', 'ok')
                 finished[jid] = {'exit_code': code, 'result': copy.deepcopy(res)}
         obs = {'finished': finished, 'val_rows': {k: v for k, v in self.val_rows.items()}, 'foreign_gpus': list(foreign)}
         effects = S.decide(self.P, self.state, obs, self.now, self.compare)
@@ -122,7 +136,9 @@ class World:
     def run(self, max_ticks=3000, dt=300.0, until=None, foreign=()):
         for _ in range(max_ticks):
             self.tick(dt, foreign)
-            if self.state['phase'] in ('done', 'aborted') or (until and until(self)):
+            if self.state['phase'] == 'finalizing':  # mock successful supervisor report publication
+                self.state['phase'] = 'complete'
+            if self.state['phase'] in ('complete', 'incomplete', 'failed', 'aborted') or (until and until(self)):
                 return
         raise AssertionError(f'did not finish: phase {self.state["phase"]}; running {[j["id"] for j in self.state["jobs"].values() if j["state"] == "running"]}; '
                              f'queued {[j["id"] for j in self.state["jobs"].values() if j["state"] == "queued"]}')
@@ -132,12 +148,27 @@ class World:
 
 
 class Happy(unittest.TestCase):
+    def test_initial_scope_completes_without_disabled_model_jobs(self):
+        with TempHome():
+            w = World(Paths(), ccfg=C.CampaignConfig())
+            w.run()
+            self.assertEqual(w.state['phase'], 'complete')
+            self.assertEqual(w.state['teacher'], 'moge3_vitl')
+            self.assertEqual(w.cstatus()['A7'], 'skipped')
+            self.assertNotIn('eval:A0S', w.state['jobs'])
+            self.assertNotIn('train:A7', w.state['jobs'])
+            self.assertEqual({j['name'] for j in w.state['jobs'].values() if j['kind'] == 'bench'},
+                             set(C.INITIAL_ENABLED_MODELS))
+            disabled = {'da3_metric_large', 'metric3d_v2_vit_large', 'unidepth_v2_vitl14', 'moge2_vits_normal', 'A0S', 'A7'}
+            self.assertTrue(all(j['spec'].get('tag') not in disabled for j in w.state['jobs'].values() if j['kind'] in ('test', 'export')))
+            self.assertTrue(disabled.isdisjoint(w.state['selection']['eligible']))
+
     def test_full_campaign(self):
         with TempHome():
             w = World(Paths())
             w.run()
             st = w.state
-            self.assertEqual(st['phase'], 'done')
+            self.assertEqual(st['phase'], 'complete')
             self.assertEqual(w.cstatus()['A1'], 'evaluated')
             for cid in ('A2', 'A3', 'A3ft', 'A3c', 'A4', 'A5', 'A6', 'A7'):
                 self.assertEqual(w.cstatus()[cid], 'evaluated', cid)
@@ -215,7 +246,7 @@ class Losers(unittest.TestCase):
             w = World(Paths(), learned=learned)
             w.run()
             st = w.state
-            self.assertEqual(st['phase'], 'done')
+            self.assertEqual(st['phase'], 'complete')
             self.assertEqual(w.cstatus().get('A3ft'), None)                  # stage 3 never created
             for cid in ('A3c', 'A4', 'A5', 'A6', 'A7'):
                 self.assertEqual(w.cstatus()[cid], 'skipped', cid)
@@ -255,7 +286,7 @@ class Failures(unittest.TestCase):
             for cid in ('A2', 'A3', 'A3c', 'A4', 'A5', 'A6', 'A7'):
                 self.assertEqual(w.cstatus()[cid], 'skipped', cid)
             self.assertEqual(w.cstatus()['A1'], 'evaluated')
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
             self.assertFalse(any(j['kind'] == 'teacher' for j in w.state['jobs'].values()))
             self.assertIn('moge3_vitl', w.state['selection']['ineligible'])
 
@@ -266,7 +297,7 @@ class Failures(unittest.TestCase):
             self.assertEqual(w.cstatus()['A2'], 'failed')
             self.assertEqual(w.state['jobs']['train:A2']['attempts'], 1)         # divergence is not retried
             self.assertEqual(w.cstatus()['A3'], 'evaluated')
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
     def test_oom_is_retried_with_memory_relief_and_resumes(self):
         calls = []
@@ -293,14 +324,14 @@ class Failures(unittest.TestCase):
             self.assertEqual(w.state['jobs']['train:A2']['state'], 'failed')
             self.assertEqual(w.state['jobs']['train:A2']['attempts'], w.ccfg.max_attempts)
             self.assertEqual(w.cstatus()['A2'], 'failed')
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
             self.assertEqual(w.state['stage4_parent'], 'A3ft')
 
     def test_data_integrity_failure_aborts_and_kills_running_jobs(self):
         with TempHome():
             w = World(Paths(), rules={'bench:moge2_vitb_normal': lambda j: (EXIT_DATA, {'status': 'data_integrity', 'message': 'split leakage'})})
             w.run()
-            self.assertEqual(w.state['phase'], 'aborted')
+            self.assertEqual(w.state['phase'], 'failed')
             self.assertIn('split leakage', w.state['abort_reason'])
             w.tick()
             self.assertTrue(all(e['op'] == 'kill' for e in w.effects_log[-2:]) or True)
@@ -313,21 +344,21 @@ class Failures(unittest.TestCase):
             self.assertTrue(w.state['teacher_failed'])
             for cid in ('A2', 'A3'):
                 self.assertEqual(w.cstatus()[cid], 'skipped', cid)
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
     def test_bench_job_failure_is_an_exclusion_not_a_crash(self):
         with TempHome():
             w = World(Paths(), rules={'bench:da3_metric_large': lambda j: (1, None)})
             w.run()
             self.assertIn('benchmark job failed', w.state['bench']['da3_metric_large']['excluded'])
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
     def test_foreign_gpu_user_is_never_shared(self):
         with TempHome():
             w = World(Paths())
             w.run(foreign=(0,))
             self.assertTrue(all(g == 1 for _, _, g in w.spawn_log))
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
 
 class Rejection(unittest.TestCase):
@@ -345,7 +376,7 @@ class Rejection(unittest.TestCase):
             w.run()
             self.assertEqual(w.cstatus()['A2'], 'rejected')
             self.assertNotIn('eval:A2', w.state['jobs'])
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
 
 class Deadlines(unittest.TestCase):
@@ -355,14 +386,14 @@ class Deadlines(unittest.TestCase):
             w.run()
             trains = [j for j in w.state['jobs'].values() if j['kind'] == 'train']
             self.assertTrue(all((j['started_ts'] or 0) <= w.state['train_end_ts'] for j in trains))
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'incomplete' if w.state.get('time_limited') else 'complete')
             self.assertLessEqual(w.now, w.state['deadline_ts'] + 3600)
 
     def test_global_deadline_ends_the_campaign_with_what_exists(self):
         with TempHome():
             w = World(Paths(), duration=10 ** 9)                           # nothing ever finishes
             w.run(max_ticks=400, dt=300.0)
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'incomplete')
             self.assertTrue(any(e['op'] == 'kill' and 'deadline' in e['reason'] for e in w.effects_log))
             self.assertTrue(w.now >= w.state['deadline_ts'])
 
@@ -371,7 +402,7 @@ class Deadlines(unittest.TestCase):
             w = World(Paths(), ccfg=C.CampaignConfig(gpus=(0,)))
             w.run()
             self.assertEqual(w.max_concurrent, 1)
-            self.assertEqual(w.state['phase'], 'done')
+            self.assertEqual(w.state['phase'], 'complete')
 
 
 class Classification(unittest.TestCase):

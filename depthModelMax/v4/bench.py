@@ -63,6 +63,7 @@ def module_available(name: str, extra_path: Optional[Path] = None) -> Tuple[bool
 
 def load_candidate(P: Paths, candidate_id: str, device: Any, **kw: Any) -> Loaded:
     """Estimator for a registry id, or an exclusion with the reason."""
+    registry.require_enabled(candidate_id)
     from . import estimators
     spec = registry.get(candidate_id)
     st = verified_status(P, candidate_id)
@@ -87,6 +88,9 @@ def load_candidate(P: Paths, candidate_id: str, device: Any, **kw: Any) -> Loade
 
 def load_student(P: Paths, cfg: Any, checkpoint: Optional[Path], device: Any, num_tokens: Optional[int] = None):
     """GPSD estimator from a V4 checkpoint (``best.pt``). No teacher is touched."""
+    registry.require_enabled(cfg.model.student)
+    if cfg.teacher:
+        registry.require_enabled(cfg.teacher)
     import torch
     from moge.model.v2 import MoGeModel
     from .gpsd import GPSDEstimator, GPSDStudent
@@ -97,7 +101,13 @@ def load_student(P: Paths, cfg: Any, checkpoint: Optional[Path], device: Any, nu
     student = GPSDStudent(base, cfg.model)
     meta: Dict[str, Any] = {'pretrained': st.to_dict()}
     if checkpoint is not None:
+        from .common import sha256_file
+        checksum = checkpoint.with_name(checkpoint.name + '.sha256')
+        if not checksum.is_file() or checksum.read_text().strip() != sha256_file(checkpoint):
+            raise RuntimeError(f'{checkpoint}: checkpoint checksum is missing or mismatched')
         blob = torch.load(checkpoint, map_location='cpu', weights_only=False)
+        if blob.get('config_digest') != cfg.digest() or blob.get('best_step', 0) <= 0 or not blob.get('optimization_occurred'):
+            raise RuntimeError(f'{checkpoint}: wrong config or checkpoint is an untrained parent fallback')
         missing, unexpected = student.load_state_dict(blob['model'], strict=False)
         if unexpected or missing:
             raise RuntimeError(f'{checkpoint}: state mismatch (missing {missing[:3]}, unexpected {unexpected[:3]})')

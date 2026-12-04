@@ -80,7 +80,7 @@ class Promote(unittest.TestCase):
         self.assertIn('improvement', why[0])
 
     def test_clear_win(self):
-        ok, why, info = PL.promote(ent(0.17), ent(0.2), ent(0.2), CC)
+        ok, why, info = PL.promote(ent(0.17), ent(0.2), ent(0.2), CC, lambda: {'ok': True, 'ci95': [-0.2, -0.1]})
         self.assertTrue(ok, why)
         self.assertAlmostEqual(info['relative_improvement'], 0.15)
 
@@ -103,10 +103,10 @@ class Promote(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn('near-tie', why[0])
 
-    def test_large_improvement_skips_bootstrap(self):
+    def test_large_improvement_still_requires_matching_coverage(self):
         called = []
         PL.promote(ent(0.15), ent(0.2), ent(0.2), CC, lambda: called.append(1) or {'ok': False})
-        self.assertEqual(called, [])
+        self.assertEqual(called, [1])
 
 
 class Selection(unittest.TestCase):
@@ -145,7 +145,13 @@ class Selection(unittest.TestCase):
 
 class Verdict(unittest.TestCase):
     def dev(self, a5):
-        return {'A5': {'score': a5}, 'A3c': {'score': 0.2}, 'A4': {'score': 0.2}, 'A6': {'score': 0.2}}
+        return {'A5': {'score': a5, 'gate_diagnostics': {'available': True, 'collapsed': False}},
+                'A3c': {'score': 0.2}, 'A4': {'score': 0.2}, 'A6': {'score': 0.2}}
+
+    def test_collapsed_gate_cannot_support_claim(self):
+        data = self.dev(0.18)
+        data['A5']['gate_diagnostics']['collapsed'] = True
+        self.assertEqual(PL.hypothesis_verdict(data, lambda a, b: {'ok': True, 'ci95': [-0.1, -0.02]})['verdict'], 'inconclusive')
 
     def test_supported_only_with_three_separated_wins(self):
         v = PL.hypothesis_verdict(self.dev(0.18), lambda a, b: {'ok': True, 'ci95': [-0.1, -0.02]})

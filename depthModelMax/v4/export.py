@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import uuid
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict
@@ -127,9 +128,16 @@ def _metrics(ctx: Dict[str, Any], tag: str) -> Dict[str, Any]:
 
 def export_candidate(P: Paths, tag: str, role: str, ctx: Dict[str, Any], device: Any) -> Dict[str, Any]:
     import torch
-    out = P.exports / f'{role}_{tag}'
-    if out.exists():
-        shutil.rmtree(out)
+    if tag in registry.REGISTRY or tag in ('A0', 'A0S'):
+        registry.require_enabled({'A0': 'moge2_vitb_normal', 'A0S': 'moge2_vits_normal'}.get(tag, tag))
+    elif tag == 'A7':
+        raise ValueError('A7: EXCLUDED by the initial campaign model scope')
+    from .storage import require_space
+    require_space(P.exports, 5 * 2**30)
+    final = P.exports / f'{role}_{tag}'
+    if final.exists():
+        raise FileExistsError(f'{final} already exists; refusing to overwrite an existing export')
+    out = P.exports / f'.{role}_{tag}.staging-{uuid.uuid4().hex}'
     out.mkdir(parents=True)
     shutil.copy(V4 / 'estimators.py', out / 'estimators.py')
     (out / 'inference.py').write_text(INFERENCE_PY)
@@ -180,6 +188,7 @@ def export_candidate(P: Paths, tag: str, role: str, ctx: Dict[str, Any], device:
         prov['depends_on_teacher'] = False
         prov['license_note'] = ('derived from MoGe-2 (MIT) and distilled from a teacher; trained on datasets with non-commercial / share-alike '
                                 'terms: review them before any commercial use')
+        del est
         torch.cuda.empty_cache()
     write_json(out / 'config.json', cfg)
     write_json(out / 'preprocessing.json', {'input': 'RGB image; float tensor (3,H,W) in [0,1] or numpy (H,W,3) uint8', 'resize': 'internal (model-specific; see config)',
@@ -199,25 +208,66 @@ def export_candidate(P: Paths, tag: str, role: str, ctx: Dict[str, Any], device:
         See PROVENANCE.json (checkpoint hashes, licences), metrics.json (development + held-out, one shot), config.json.
         This is an internal evaluation; no improvement over the baselines is claimed beyond metrics.json.
         '''))
-    res = {'tag': tag, 'role': role, 'path': str(out), 'bytes': sum(f.stat().st_size for f in out.rglob('*') if f.is_file())}
-    res['verify'] = verify(out, P, tag, device, ctx)
+    verification = verify(out, P, tag, device, ctx)
+    if not verification.get('passed'):
+        raise RuntimeError(f'export verification failed; staging artifact retained at {out}: {verification}')
+    from .integrity import export_file_hash, export_is_verified
+    files = {p.relative_to(out).as_posix(): export_file_hash(p) for p in sorted(out.rglob('*')) if p.is_file()}
+    write_json(out / 'artifact_manifest.json', {'schema': 1, 'files': files})
+    if not export_is_verified(out):
+        raise RuntimeError(f'export manifest verification failed; staging artifact retained at {out}')
+    if final.exists():
+        raise FileExistsError(f'{final} appeared during export; staging artifact retained at {out}')
+    out.rename(final)
+    res = {'tag': tag, 'role': role, 'path': str(final), 'bytes': sum(f.stat().st_size for f in final.rglob('*') if f.is_file()),
+           'verify': verification}
     return res
 
 
 def verify(out: Path, P: Paths, tag: str, device: Any, ctx: Dict[str, Any]) -> Dict[str, Any]:
     """Run the artifact in a clean interpreter on a real dev image; compare with the in-process model."""
     import numpy as np
+    import torch
+    from . import bench, config as C
     from .config import DataSpec
     from .datasets import dev_sets
     es = [e for e in dev_sets(P.data, DataSpec()) if e.score_key == 'nyu'][0]
     rgb_arr, _ = es.open()
     img = np.asarray(rgb_arr[int(es.rows[0])])
+    cfg = json.loads((out / 'config.json').read_text())
+    required = ['config.json', 'inference.py', 'estimators.py', cfg['weights'], 'units.json', 'camera.json', 'PROVENANCE.json']
+    if cfg['kind'] == 'gpsd':
+        required.append('gpsd_model.py')
+    missing = [p for p in required if not (out / p).is_file() or (out / p).stat().st_size == 0]
+    if missing:
+        return {'passed': False, 'reason': f'missing or empty artifact files: {missing}'}
+    if tag in registry.REGISTRY or tag in ('A0', 'A0S'):
+        rid = {'A0': 'moge2_vitb_normal', 'A0S': 'moge2_vits_normal'}.get(tag, tag)
+        ld = bench.load_candidate(P, rid, device, **({'num_tokens': 1800} if tag in ('A0', 'A0S') else {}))
+        if not ld.ok:
+            return {'passed': False, 'reason': f'reference model failed to load: {ld.exclusion}'}
+        reference_est = ld.estimator
+    else:
+        candidate = ctx['candidates'][tag]
+        c = C.load_frozen(Path(candidate['config_path']))
+        reference_est, _ = bench.load_student(P, c, Path(candidate['best_ckpt']), device)
+    needs_k = tag in registry.REGISTRY and registry.get(tag).requires_intrinsics
+    K = es.intrinsics() if needs_k else None
+    if needs_k and K is None:
+        return {'passed': False, 'reason': 'required camera intrinsics unavailable for export verification'}
+    reference = reference_est.predict(img, K)
+    ref_depth = reference.depth.detach().float().cpu().numpy()
+    ref_valid = reference.valid.detach().cpu().numpy()
+    del reference_est, reference
+    if 'ld' in locals():
+        del ld
+    if device.type == 'cuda':
+        torch.cuda.empty_cache()
     np.save(out / '_verify_input.npy', img)
     cmd = [str(P.python) if P.python.exists() else sys.executable, '-I', str(out / 'inference.py'), str(out / '_verify_input.npy'), '--out', str(out / '_verify_depth.npy')]
     kind = json.loads((out / 'config.json').read_text()).get('kind')
-    needs_k = tag in registry.REGISTRY and registry.get(tag).requires_intrinsics
-    if needs_k and es.intrinsics():
-        fx, fy, cx, cy = es.intrinsics()
+    if needs_k and K:
+        fx, fy, cx, cy = K
         cmd += ['--fx', str(fx), '--fy', str(fy), '--cx', str(cx), '--cy', str(cy)]
     env = {'PATH': '/usr/bin:/bin:/usr/local/bin', 'HOME': str(Path.home()), 'HF_HOME': str(P.hf), 'HF_HUB_OFFLINE': '1', 'CUDA_VISIBLE_DEVICES': __import__('os').environ.get('CUDA_VISIBLE_DEVICES', '0')}
     p = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=900)
@@ -225,10 +275,15 @@ def verify(out: Path, P: Paths, tag: str, device: Any, ctx: Dict[str, Any]) -> D
     if p.returncode == 0:
         info = json.loads(p.stdout.strip().splitlines()[-1])
         depth = np.load(out / '_verify_depth.npy')
-        res.update(shape_ok=list(depth.shape) == list(img.shape[:2]), finite=bool(np.isfinite(depth).all()), teacher_loaded=info['teacher_loaded'], clean_process=True,
-                   median_m=info['median_m'])
+        shape_ok = list(depth.shape) == list(img.shape[:2]) == list(ref_depth.shape)
+        finite = bool(np.isfinite(depth).all() and np.isfinite(ref_depth).all())
+        mask_ok = bool(shape_ok and np.array_equal(depth > 0, ref_valid) and ref_valid.any())
+        parity = bool(shape_ok and finite and mask_ok and np.allclose(depth, ref_depth, rtol=2e-3, atol=1e-3))
+        res.update(shape_ok=shape_ok, finite=finite, valid_mask_matches=mask_ok, reference_parity=parity,
+                   tolerance={'rtol': 2e-3, 'atol_m': 1e-3}, declared_unit='meters (physical scale requires independent validation)',
+                   teacher_loaded=info['teacher_loaded'], clean_process=True, median_m=info['median_m'])
         # a pretrained winner may itself BE the teacher model (MoGe-3): the 'no teacher loaded' check only applies to distilled students
-        res['passed'] = bool(res['shape_ok'] and res['finite'] and (kind == 'pretrained' or not info['teacher_loaded']))
+        res['passed'] = bool(parity and (kind == 'pretrained' or not info['teacher_loaded']))
     else:
         res['passed'] = False
     for f in ('_verify_input.npy', '_verify_depth.npy'):

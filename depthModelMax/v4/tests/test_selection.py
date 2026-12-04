@@ -10,7 +10,10 @@ from depthModelMax.v4 import selection as S
 
 def records(base, n=60, per_scene=4, noise=0.0, seed=0):
     rng = np.random.default_rng(seed)
-    return {d: [{'id': i, 'scene': f'{d}-s{i // per_scene}', 'abs_rel': base[d] * (1 + noise * rng.standard_normal())} for i in range(n)] for d in S.SELECTION_DOMAINS}
+    return {d: {'expected_ids': list(range(n)), 'identity': {'domain': d}, 'failures': [],
+                'records': [{'id': i, 'scene': f'{d}-s{i // per_scene}',
+                             'abs_rel': float(base[d] * (1 + noise * rng.standard_normal())), 'rmse': 1.0, 'd1': 0.9}
+                            for i in range(n)]} for d in S.SELECTION_DOMAINS}
 
 
 class Score(unittest.TestCase):
@@ -45,7 +48,7 @@ class Bootstrap(unittest.TestCase):
 
     def test_clear_improvement_separated(self):
         a = records(self.base, noise=0.05)
-        b = {d: [dict(r, abs_rel=r['abs_rel'] * 1.10) for r in v] for d, v in a.items()}
+        b = {d: {**v, 'records': [dict(r, abs_rel=r['abs_rel'] * 1.10) for r in v['records']]} for d, v in a.items()}
         res = S.scene_bootstrap(a, b, 300, seed=1)
         self.assertTrue(res['ok'])
         self.assertLess(res['ci95'][1], 0)

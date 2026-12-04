@@ -160,6 +160,7 @@ class ParentLoading(unittest.TestCase):
         import torch
         p = Path(tmp) / 'best.pt'
         torch.save({'model': state, 'config_digest': 'abc', **meta}, p)
+        p.with_name(p.name + '.sha256').write_text(common.sha256_file(p) + '\n')
         return p
 
     def test_parent_without_new_heads_loads_and_reports(self):

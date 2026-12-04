@@ -7,6 +7,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .integrity import paired_manifest
+
 SELECTION_DOMAINS = ('nyu', 'diode_indoor', 'diode_outdoor')
 
 
@@ -31,7 +33,7 @@ def regression_check(candidate: Dict[str, Optional[float]], reference: Dict[str,
     rel, bad = {}, []
     for d in domains:
         c, r = candidate.get(d), reference.get(d)
-        if c is None or r is None or r <= 0:
+        if c is None or r is None or not math.isfinite(c) or not math.isfinite(r) or c < 0 or r <= 0:
             bad.append(f'{d}: missing')
             continue
         rel[d] = c / r - 1
@@ -40,21 +42,22 @@ def regression_check(candidate: Dict[str, Optional[float]], reference: Dict[str,
     return {'ok': not bad, 'relative_change': rel, 'violations': bad}
 
 
-def scene_bootstrap(a: Dict[str, List[Dict[str, Any]]], b: Dict[str, List[Dict[str, Any]]], n: int = 1000, seed: int = 0,
+def scene_bootstrap(a: Dict[str, Any], b: Dict[str, Any], n: int = 1000, seed: int = 0,
                     metric: str = 'abs_rel', domains: Sequence[str] = SELECTION_DOMAINS) -> Dict[str, Any]:
     """Paired scene-level bootstrap of the relative change of the selection score, (score_a / score_b - 1).
 
-    ``a`` / ``b``: domain -> per-image records ({'id', 'scene', metric}) of two candidates on the SAME images. Scenes are
+    ``a`` / ``b``: domain -> explicit expected_ids, dataset identity and complete per-image records. Scenes are
     resampled with replacement inside each domain; each resample recomputes the per-domain means and the geometric mean.
     Returns the point estimate, a 95% interval, and P(a better than b). An interval excluding 0 separates the two."""
     rng = np.random.default_rng(seed)
+    if n <= 0:
+        return {'ok': False, 'why': 'bootstrap resamples must be positive'}
     prep: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     for d in domains:
-        ra = {r['id']: r for r in a.get(d, [])}
-        rb = {r['id']: r for r in b.get(d, [])}
-        ids = sorted(set(ra) & set(rb))
-        if not ids:
-            return {'ok': False, 'why': f'no common images in {d}'}
+        check = paired_manifest(a.get(d), b.get(d), metric)
+        if not check['ok']:
+            return {'ok': False, 'why': f'{d}: {check["why"]}'}
+        ra, rb, ids = check['a'], check['b'], check['ids']
         scenes = sorted({str(ra[i]['scene']) for i in ids})
         sidx = {s: k for k, s in enumerate(scenes)}
         sc = np.array([sidx[str(ra[i]['scene'])] for i in ids])
@@ -69,6 +72,8 @@ def scene_bootstrap(a: Dict[str, List[Dict[str, Any]]], b: Dict[str, List[Dict[s
         return geomean(sa), geomean(sb)
 
     base = score({d: np.ones(len(np.unique(prep[d][0]))) for d in prep})
+    if not all(math.isfinite(x) and x > 0 for x in base):
+        return {'ok': False, 'why': 'invalid bootstrap score'}
     deltas = []
     for _ in range(n):
         draw = {}
@@ -76,6 +81,8 @@ def scene_bootstrap(a: Dict[str, List[Dict[str, Any]]], b: Dict[str, List[Dict[s
             k = len(np.unique(sc))
             draw[d] = np.bincount(rng.integers(0, k, k), minlength=k).astype(float)
         a_, b_ = score(draw)
+        if not all(math.isfinite(x) and x > 0 for x in (a_, b_)):
+            return {'ok': False, 'why': 'invalid bootstrap resample'}
         deltas.append(a_ / b_ - 1)
     deltas = np.asarray(deltas)
     return {'ok': True, 'point': base[0] / base[1] - 1, 'ci95': [float(np.percentile(deltas, 2.5)), float(np.percentile(deltas, 97.5))],

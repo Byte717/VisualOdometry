@@ -7,6 +7,7 @@ from ``depthModelMax.v3.procs`` (standard-library module); everything V4-specifi
 from __future__ import annotations
 
 import hashlib
+import errno
 import json
 import os
 import subprocess
@@ -30,9 +31,10 @@ EXIT_OOM = 4               # CUDA out of memory
 EXIT_DATA = 5              # data integrity / split-leakage / checksum problem: never retried
 EXIT_GPU_BUSY = 6          # another process owns the GPU
 EXIT_REJECTED = 7          # stopped early by the scheduler's rejection rule (a valid, final outcome)
+EXIT_STORAGE = 8           # storage reserve, quota, or filesystem exhaustion; campaign is incomplete
 EXIT_INTERRUPTED = 75      # SIGTERM / budget stop after a checkpoint was written: resumable
 RETRYABLE = {EXIT_OOM, EXIT_INTERRUPTED, EXIT_GPU_BUSY, EXIT_FAILED}
-NEVER_RETRY = {EXIT_DATA, EXIT_BAD_USAGE, EXIT_REJECTED, EXIT_NONFINITE}
+NEVER_RETRY = {EXIT_DATA, EXIT_BAD_USAGE, EXIT_REJECTED, EXIT_NONFINITE, EXIT_STORAGE}
 
 
 class Paths:
@@ -145,10 +147,12 @@ def classify_exception(error: BaseException) -> int:
     code = getattr(error, 'exit_code', None)
     if isinstance(code, int):
         return code                                         # e.g. gpu.GpuBusy -> EXIT_GPU_BUSY
+    if isinstance(error, OSError) and error.errno in (errno.ENOSPC, getattr(errno, 'EDQUOT', -1)):
+        return EXIT_STORAGE
     msg = str(error).lower()
     if 'out of memory' in msg or type(error).__name__ in ('OutOfMemoryError',):
         return EXIT_OOM
-    if isinstance(error, DataIntegrityError):
+    if isinstance(error, DataIntegrityError) or 'DataIntegrityError' in str(error):
         return EXIT_DATA
     if isinstance(error, NonFiniteError):
         return EXIT_NONFINITE
@@ -161,3 +165,18 @@ class DataIntegrityError(RuntimeError):
 
 class NonFiniteError(RuntimeError):
     """Loss or gradients stayed non-finite past the allowed number of skipped steps."""
+
+
+def register_worker_launch() -> None:
+    """Durably register a scheduler child before it can initialize a model or claim a GPU."""
+    receipt, token = os.environ.get('V4_LAUNCH_RECEIPT'), os.environ.get('V4_LAUNCH_TOKEN')
+    if not receipt and not token:
+        return  # direct, explicitly invoked diagnostic run
+    if not receipt or not token:
+        raise DataIntegrityError('incomplete scheduler launch identity')
+    from .lifecycle import linux_identity
+    pid = os.getpid()
+    identity = linux_identity(pid)
+    if identity is None or os.getpgrp() != pid:
+        raise DataIntegrityError('cannot establish Linux process/session identity for scheduler worker')
+    write_json(Path(receipt), {'token': token, 'identity': identity, 'pgid': os.getpgrp(), 'registered': now()})

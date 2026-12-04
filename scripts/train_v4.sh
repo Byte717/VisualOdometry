@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DepthModelMax V4 (GPSD, autonomous metric-depth campaign): the one launcher.
 #
-#   ./scripts/train_v4.sh setup           install the official model packages next to torch (pinned commits; explicit, optional)
+#   ./scripts/train_v4.sh setup           verify the existing environment and pinned MoGe source; no installation
 #   ./scripts/train_v4.sh audit           dataset caches + split manifest + leakage proof
 #   ./scripts/train_v4.sh prepare [...]   bounded dataset / checkpoint downloads (--models all, --dry-run)
 #   ./scripts/train_v4.sh benchmark       pretrained baselines on development validation
@@ -11,7 +11,7 @@
 #
 # Safe under tmux and over SSH: `run` starts a detached supervisor (own session); a second `run` never starts a second
 # campaign (the supervisor holds an exclusive lock). Environment: $MAX_VENV (default ~/vo_max/venv-cu128), $MAX_HOME
-# (default ~/vo_max). Nothing is downloaded except by `prepare` and `setup`, both explicit.
+# (default ~/vo_max). Nothing is downloaded except by the explicit `prepare` command.
 if [ -z "${BASH_VERSION:-}" ]; then echo "train_v4.sh: run it with bash (./scripts/train_v4.sh)" >&2; exit 2; fi
 set -euo pipefail
 case "$(uname -s)" in
@@ -42,18 +42,28 @@ if [ -z "$cmd" ] || [ "$cmd" = "-h" ] || [ "$cmd" = "--help" ]; then exec "$py" 
 shift
 case "$cmd" in
   setup)
-    # Official packages at the commits recorded in depthModelMax/v4/registry.py, installed WITHOUT touching torch.
-    constraints="$MAX_HOME/torch-constraints-venv-cu128.txt"
-    cargs=(); [ -f "$constraints" ] && cargs=(-c "$constraints")
-    "$py" -m pip install "${cargs[@]}" "git+https://github.com/microsoft/MoGe.git@74fbce054ebed49800de42d0ad0e83495065719a"
-    "$py" -m pip install "${cargs[@]}" --no-deps "git+https://github.com/ByteDance-Seed/depth-anything-3.git@3d835ec1a5802d64a8b8b15f817a1ab54809bfe4" || echo "setup: depth-anything-3 failed (candidate will be excluded)"
-    "$py" -m pip install "${cargs[@]}" --no-deps "git+https://github.com/lpiccinelli-eth/UniDepth.git@8d8cfe4c7ee15297099983607febf0d4f32eb3d6" || echo "setup: UniDepth failed (candidate will be excluded)"
-    mkdir -p "$MAX_HOME/third_party"
-    if [ ! -d "$MAX_HOME/third_party/Metric3D" ]; then
-      git clone https://github.com/YvanYin/Metric3D "$MAX_HOME/third_party/Metric3D" && git -C "$MAX_HOME/third_party/Metric3D" checkout eb5b6fac0dc155e4e52f576e304fbf11655ff339 || echo "setup: Metric3D clone failed (candidate will be excluded)"
-      "$py" -m pip install "${cargs[@]}" mmengine || echo "setup: mmengine failed (Metric3D will be excluded)"
-    fi
-    echo "setup done. Verify with: ./scripts/train_v4.sh preflight"
+    "$py" - <<'PY'
+import importlib.util
+from depthModelMax.v4 import preflight, registry
+
+def main(argc: int, *argv: str) -> int:
+    modules = ('torch', 'torchvision', 'numpy', 'cv2', 'huggingface_hub', 'moge')
+    missing = [name for name in modules if importlib.util.find_spec(name) is None]
+    if missing:
+        print('Existing environment is missing required modules:', ', '.join(missing))
+        return 1
+    try:
+        preflight.verify_installed_source('moge', registry.get('moge3_vitl').code_commit)
+    except Exception as error:
+        print(f'Existing MoGe source failed pinned-source verification: {error}')
+        return 1
+    print('Existing environment and pinned MoGe source verified; no packages were installed.')
+    return 0
+
+if __name__ == '__main__':
+    argv = __import__('sys').argv
+    exit(main(len(argv), *argv))
+PY
     ;;
   run|preflight|benchmark|prepare|audit|status|stop|export|report)
     export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1

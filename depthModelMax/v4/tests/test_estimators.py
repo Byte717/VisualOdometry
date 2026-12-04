@@ -96,29 +96,12 @@ class MoGeAdapter(unittest.TestCase):
 
 
 class DA3Adapter(unittest.TestCase):
-    def make(self, out):
-        class M:
-            def inference(self, images, process_res=504):
-                return types.SimpleNamespace(depth=out, conf=None)
-        return bare(E.DA3MetricEstimator, model=M(), process_res=504, device=torch.device('cpu'), name='da3')
-
-    def test_requires_intrinsics_and_never_guesses(self):
-        est = self.make(np.ones((1, 4, 6), np.float32))
-        self.assertTrue(est.requires_intrinsics)
-        with self.assertRaises(E.IntrinsicsRequired):
-            est.predict(np.zeros((8, 12, 3), np.uint8))
-
-    def test_canonical_to_metric_uses_processed_resolution_focal(self):
-        net = np.full((1, 4, 6), 2.0, np.float32)                          # processed at half resolution of the 8x12 input
-        est = self.make(net)
-        depth, valid, _, meta = est.predict(np.zeros((8, 12, 3), np.uint8), (60.0, 80.0, 6.0, 4.0))
-        focal = 0.5 * (60.0 * 6 / 12 + 80.0 * 4 / 8)                      # mean of the scaled fx, fy = 35
-        self.assertAlmostEqual(meta['focal_processed_px'], focal)
-        self.assertTrue(bool((depth[valid] > 0).all()))
-        self.assertAlmostEqual(float(depth.median()), 2.0 * focal / 300.0, places=5)
-        self.assertEqual(tuple(depth.shape), (8, 12))
-        self.assertIn('/ 300', meta['conversions'][0])
-        self.assertEqual(meta['raw']['unit'], 'canonical')                # raw output labelled canonical, never reinterpreted silently
+    def test_unverified_contract_is_blocked(self):
+        with self.assertRaisesRegex(RuntimeError, 'blocked'):
+            E.DA3MetricEstimator('not-loaded', torch.device('cpu'))
+        est = bare(E.DA3MetricEstimator)
+        with self.assertRaisesRegex(RuntimeError, 'blocked'):
+            est.predict(np.zeros((8, 12, 3), np.uint8), (60, 80, 6, 4))
 
 
 class Metric3DAdapter(unittest.TestCase):

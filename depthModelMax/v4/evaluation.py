@@ -1,9 +1,8 @@
 """Common evaluation of any ``MetricDepthEstimator`` on development-validation or held-out sets, plus selection maths.
 
 Protocol (identical for every model; each metric names its protocol):
-* GT is never resampled. Predictions are resized (bilinear) to the GT grid; pixels the model marks invalid but GT
-  marks valid are FILLED with the image's median valid prediction (a model cannot win by abstaining) and
-  ``pred_valid_fraction`` is reported.
+* GT is never resampled. The evaluable image manifest is fixed from GT before inference. A prediction must be finite,
+  correctly shaped, and valid at every GT-valid pixel; otherwise the candidate has incomplete coverage and no score.
 * Mask = GT inside the dataset's documented range (+ the Eigen crop for NYU).
 * Per-image metrics, then the mean over images of each dataset (the V3 / ZoeDepth convention); distance bands are
   pixel weighted.
@@ -29,6 +28,7 @@ from ..v2.metrics import aligned_metrics, boundary_metrics, depth_metrics, eigen
 from .datasets import ZOE_CAPS, EvalSet
 from .estimators import IntrinsicsRequired, MetricDepthEstimator, to_rgb01
 from .geometry import angular_error_deg, normals_from_depth
+from .integrity import evaluation_coverage
 
 from .selection import (SELECTION_DOMAINS, error_vs_coverage, geomean, regression_check, reliability,  # noqa: F401
                         scene_bootstrap, selection_score)
@@ -88,7 +88,9 @@ def aggregate(records: List[Dict[str, Any]], skipped: int) -> Dict[str, Any]:
     keys = ['abs_rel', 'sq_rel', 'rmse', 'mae', 'log_rmse', 'silog', 'd1', 'd2', 'd3', 'aligned_abs_rel', 'edge_abs_rel', 'edge_f1',
             'normal_err_deg', 'normal_11', 'pred_valid_fraction', 'abs_rel_zoe_cap', 'rmse_zoe_cap', 'd1_zoe_cap']
     for k in keys:
-        v = [r[k] for r in records if k in r and math.isfinite(r[k])]
+        v = [r[k] for r in records if k in r]
+        if any(not math.isfinite(x) for x in v):
+            raise ValueError(f'nonfinite {k} in evaluation records')
         if v:
             out[k] = float(np.mean(v))
     ls = np.array([r['log_scale'] for r in records if 'log_scale' in r])
@@ -141,41 +143,69 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
     """Evaluate on one set. ``camera='known'`` needs the dataset's calibration; ``'unknown'`` passes nothing."""
     if camera not in ('known', 'unknown'):
         raise ValueError(camera)
-    K_cache = eset.intrinsics()
+    from ..v2.camera import quality_for
+    from .common import DataIntegrityError
+    K_cache = eset.intrinsics() if quality_for(eset.meta) in ('calibrated', 'exact') else None
     if camera == 'known' and K_cache is None:
         return {'status': 'skipped', 'why': f'{eset.dataset} has no documented calibration'}
     if camera == 'unknown' and estimator.requires_intrinsics:
         return {'status': 'skipped', 'why': 'model requires intrinsics (no unknown-camera procedure); not given a guessed focal length'}
+    identity = eset.identity()
     rgb_arr, depth_arr = eset.open()
     rows = eset.rows if not max_images or len(eset.rows) <= max_images else eset.rows[np.linspace(0, len(eset.rows) - 1, max_images).astype(int)]
     lo, hi = eset.depth_range
     crop = eigen_crop_mask(int(eset.meta['height']), int(eset.meta['width']), device) if eset.eigen_crop else None
     cap = ZOE_CAPS.get(eset.name) if eset.kind == 'test' else None
+    # Construct the intended image set without consulting any prediction. Corrupt GT is a dataset error,
+    # not a reason to let different models silently evaluate different subsets.
+    expected, gt_excluded = [], []
+    for row in rows:
+        gt = torch.from_numpy(np.asarray(depth_arr[int(row)], dtype=np.float32)).to(device)
+        if not bool(torch.isfinite(gt).all()):
+            raise DataIntegrityError(f'{eset.name} row {int(row)} has nonfinite GT')
+        mask = (gt >= lo) & (gt <= hi)
+        if crop is not None:
+            mask &= crop
+        (expected if int(mask.sum()) >= 10 else gt_excluded).append(int(row))
     records: List[Dict[str, Any]] = []
-    skipped = 0
-    for n, row in enumerate(rows):
+    failures: List[Dict[str, Any]] = []
+    for n, row in enumerate(expected):
         if stopper is not None and n % 8 == 0 and stopper():
             return {'status': 'aborted'}
         rgb = np.asarray(rgb_arr[int(row)])
         gt = torch.from_numpy(np.asarray(depth_arr[int(row)], dtype=np.float32)).to(device)
         img, K_in = feed_image(rgb, protocol, K_cache, device)
-        pred = estimator.predict(img, K_in if camera == 'known' else None)
-        depth, valid = pred.depth, pred.valid
+        try:
+            pred = estimator.predict(img, K_in if camera == 'known' else None)
+            depth, valid = pred.depth, pred.valid
+            if tuple(depth.shape) != tuple(img.shape[-2:]) or tuple(valid.shape) != tuple(img.shape[-2:]):
+                raise ValueError('prediction and validity shapes must equal the fed image')
+            if valid.dtype != torch.bool or not bool(torch.isfinite(depth).all()):
+                raise ValueError('prediction must be finite and validity mask must be boolean')
+            if bool((valid & (depth <= 0)).any()):
+                raise ValueError('valid prediction contains nonpositive depth')
+        except Exception as error:  # a failed image remains in the manifest and disqualifies this candidate
+            if 'out of memory' in str(error).lower():
+                raise
+            failures.append({'id': int(row), 'reason': f'{type(error).__name__}: {error}'})
+            continue
         if tuple(depth.shape) != tuple(gt.shape):
             depth = F.interpolate(depth[None, None].float(), gt.shape, mode='bilinear', align_corners=False)[0, 0]
+            support = F.interpolate(valid[None, None].float(), gt.shape, mode='bilinear', align_corners=False)[0, 0]
             valid = F.interpolate(valid[None, None].float(), gt.shape, mode='nearest')[0, 0] > 0.5
+            valid &= support >= 1.0 - 1e-6  # no invalid neighbour may affect a scored bilinear prediction
         mask = (gt >= lo) & (gt <= hi)
         if crop is not None:
             mask &= crop
-        if not bool(valid.any()):
-            skipped += 1
+        pv = float(valid[mask].float().mean())
+        if not bool(valid[mask].all()):
+            failures.append({'id': int(row), 'reason': 'invalid prediction on GT-valid pixels', 'valid_fraction': pv})
             continue
-        fill = depth[valid].median()
-        pv = float(valid[mask].float().mean()) if bool(mask.any()) else 0.0
-        depth = torch.where(valid, depth, fill)
+        # Invalid pixels outside the scoring mask do not enter the primary metric.
+        depth = torch.where(valid, depth, torch.zeros_like(depth))
         r = image_metrics(depth, gt, mask, K_cache, extra)
         if r is None:
-            skipped += 1
+            failures.append({'id': int(row), 'reason': 'metric computation returned no record'})
             continue
         r.update(id=int(row), scene=str(eset.scenes[int(row)]), pred_valid_fraction=pv)
         if cap is not None:
@@ -183,10 +213,17 @@ def evaluate_set(estimator: MetricDepthEstimator, eset: EvalSet, protocol: str, 
             zr = depth_metrics(depth[None], gt[None], zm[None])
             if zr:
                 r.update(abs_rel_zoe_cap=zr[0]['abs_rel'], rmse_zoe_cap=zr[0]['rmse'], d1_zoe_cap=zr[0]['d1'])
+        if any(not math.isfinite(float(v)) for v in r.values() if isinstance(v, (int, float))):
+            failures.append({'id': int(row), 'reason': 'nonfinite metric'})
+            continue
         records.append(r)
-    res = {'status': 'ok', 'set': eset.name, 'kind': eset.kind, 'protocol': protocol, 'camera': camera, **aggregate(records, skipped),
-           'identity': eset.identity(), 'depth_range_m': [lo, hi], 'eigen_crop': eset.eigen_crop,
-           'fill_policy': 'predicted-invalid pixels filled with the image median prediction'}
+    coverage = evaluation_coverage(expected, records, failures)
+    if eset.identity() != identity:
+        raise DataIntegrityError(f'{eset.name}: evaluation data changed during inference')
+    res = {'status': 'ok' if coverage['complete'] else 'incomplete', 'set': eset.name, 'kind': eset.kind, 'protocol': protocol, 'camera': camera,
+           **aggregate(records, len(gt_excluded)), 'coverage': coverage, 'expected_ids': expected, 'gt_excluded_ids': gt_excluded,
+           'identity': identity, 'depth_range_m': [lo, hi], 'eigen_crop': eset.eigen_crop,
+           'validity_policy': 'all GT-valid pixels require finite positive model-valid depth; otherwise candidate is ineligible'}
     if keep_per_image:
         res['per_image'] = [{k: v for k, v in r.items() if k in ('id', 'scene', 'abs_rel', 'rmse', 'd1', 'log_scale', 'aligned_abs_rel')}
                             for r in records]

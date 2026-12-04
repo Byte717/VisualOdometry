@@ -5,14 +5,8 @@ repository READMEs and source). They are *claims to verify on the workstation*: 
 the benchmark/preflight loads it and runs one forward pass. A candidate that cannot be loaded or verified is excluded
 with an explicit reason (``Status``), never silently replaced.
 
-Conventions that matter (all verified from the official code, not assumed):
-* MoGe-2/3 ``infer`` returns METRIC depth in meters (affine point map + shift, times the predicted metric scale);
-  without ``fov_x`` it recovers the focal length from its own point map (its official unknown-camera procedure);
-  invalid pixels are ``inf``.
-* Depth Anything 3 Metric returns CANONICAL depth: metric = focal_px * net_output / 300, focal_px = mean(fx, fy) of K
-  at the processed resolution. It cannot estimate K, so it REQUIRES intrinsics; it is never given a guessed focal.
-* UniDepthV2 returns metric depth and predicts intrinsics when none are given; optional K is accepted.
-* Metric3D v2 works in a canonical camera (focal 1000 px): metric = canonical * fx_scaled / 1000. It REQUIRES K.
+The adapter conventions below are repository claims, not verified facts. Exact installed upstream source and
+known-scale forward passes must be inspected on Lambda. DA3 is blocked until its actual depth convention is known.
 """
 
 from __future__ import annotations
@@ -111,14 +105,14 @@ REGISTRY: Dict[str, CandidateSpec] = {c.id: c for c in [
         license='Apache-2.0', code_license='Apache-2.0', params_documented='0.35B',
         architecture='plain DINOv2 ViT-L transformer + DPT head, depth-ray representation, monocular metric series',
         camera='required', unknown_camera='',
-        output='canonical_depth', unit='canonical: metric_m = focal_px * net_output / 300, focal_px = mean(fx, fy) at the processed resolution',
-        native_resolution='process_res 504 (upper-bound resize, multiples of 14)',
-        preprocessing='handled by DepthAnything3.inference (resize + ImageNet normalisation)',
-        output_resolution='processed resolution; the adapter resizes the depth to the input size',
-        camera_normalization='K must be scaled to the processed resolution before the focal-length conversion',
+        output='canonical_depth', unit='UNVERIFIED: adapter disabled pending inspection of the pinned upstream implementation',
+        native_resolution='UNVERIFIED: inspect the exact pinned implementation',
+        preprocessing='UNVERIFIED: inspect the exact pinned implementation',
+        output_resolution='UNVERIFIED: inspect the exact pinned implementation',
+        camera_normalization='UNVERIFIED: do not apply a focal conversion until the upstream contract is established',
         module='depth_anything_3',
         pip_hint='pip install "git+https://github.com/ByteDance-Seed/depth-anything-3.git@3d835ec1a5802d64a8b8b15f817a1ab54809bfe4"',
-        notes='No focal estimation in the metric series: evaluated only with known intrinsics; never given a guessed focal.'),
+        notes='BLOCKED: output fields, camera requirements and metric conversion require exact upstream verification.'),
     CandidateSpec(
         id='unidepth_v2_vitl14', name='UniDepthV2 ViT-L/14', family='unidepth', role='camera-aware metric-depth baseline',
         version='UniDepthV2 (2025-02)', source_url='https://huggingface.co/lpiccinelli/unidepth-v2-vitl14',
@@ -166,6 +160,14 @@ def get(candidate_id: str) -> CandidateSpec:
         raise KeyError(f'unknown candidate {candidate_id!r}; known: {sorted(REGISTRY)}') from None
 
 
+def require_enabled(candidate_id: str, enabled: Optional[Tuple[str, ...]] = None) -> None:
+    from .config import INITIAL_ENABLED_MODELS
+    allowed = INITIAL_ENABLED_MODELS if enabled is None else enabled
+    if candidate_id not in allowed:
+        raise ValueError(f'{candidate_id}: EXCLUDED by the initial campaign model scope')
+    get(candidate_id)
+
+
 def local_checkpoint(candidate_id: str, hf_home: Path) -> Optional[Path]:
     """Path of the checkpoint file in the HF cache (``hf_hub_download`` layout), or None if not downloaded."""
     spec = get(candidate_id)
@@ -201,6 +203,9 @@ class Status:
 def verify(candidate_id: str, hf_home: Path, compute_hash: bool = True) -> Status:
     """Is the exact official checkpoint present? Hashes the file (a 1.5 GB read) unless ``compute_hash`` is False."""
     spec = get(candidate_id)
+    from .config import INITIAL_ENABLED_MODELS
+    if candidate_id not in INITIAL_ENABLED_MODELS:
+        return Status(candidate_id, 'excluded', 'EXCLUDED by the initial campaign model scope', expected_sha256=spec.sha256)
     path = local_checkpoint(candidate_id, hf_home)
     if path is None:
         return Status(candidate_id, 'missing', f'{spec.hf_repo}/{spec.hf_file} is not in {hf_home} (run: prepare --models)',
@@ -219,6 +224,7 @@ def verify(candidate_id: str, hf_home: Path, compute_hash: bool = True) -> Statu
 
 def download(candidate_id: str, hf_home: Path, max_bytes: Optional[int] = None) -> Path:
     """Fetch the pinned checkpoint with ``huggingface_hub`` (resumable, cached). Refuses over ``max_bytes``."""
+    require_enabled(candidate_id)
     spec = get(candidate_id)
     if max_bytes is not None and spec.size_bytes > max_bytes:
         raise RuntimeError(f'{candidate_id}: {spec.size_bytes / 2**30:.2f} GiB exceeds the remaining download budget')

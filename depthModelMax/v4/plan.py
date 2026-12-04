@@ -10,31 +10,33 @@ import math
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from .config import CampaignConfig, StepPlan
-from .selection import regression_check
 
 HOUR = 3600.0
 DEFAULT_TIMINGS = {'moge2_vitb_normal': {'step_s': 1.6, 'val_s': 150.0}, 'moge2_vits_normal': {'step_s': 0.8, 'val_s': 110.0}}
 
-# fraction of the training window given to each stage; stage windows hold one job per GPU (stage 4 has two rounds)
+# Fraction of the training window given to each stage.
 STAGE_FRACTIONS = {'stage1': 0.04, 'stage2': 0.24, 'stage3': 0.22, 'stage4': 0.32, 'stage5': 0.18}
 STAGE_STUDENT = {'stage1': 'moge2_vitb_normal', 'stage2': 'moge2_vitb_normal', 'stage3': 'moge2_vitb_normal',
                  'stage4': 'moge2_vitb_normal', 'stage5': 'moge2_vits_normal'}
 STAGE_ROUNDS = {'stage1': 1, 'stage2': 1, 'stage3': 1, 'stage4': 2, 'stage5': 1}
+STAGE_JOBS = {'stage1': 1, 'stage2': 2, 'stage3': 1, 'stage4': 4, 'stage5': 1}
 
 
 def plan_steps(window_s: float, timings: Dict[str, Dict[str, float]], safety: float = 0.92, val_every: int = 250,
-               fractions: Optional[Dict[str, float]] = None, min_steps: int = 500) -> StepPlan:
+               fractions: Optional[Dict[str, float]] = None, min_steps: int = 500, concurrency: int = 2) -> StepPlan:
     """Steps per stage that fit ``window_s`` seconds of training time.
 
     A stage gets ``fraction * window * safety`` seconds per job round; a step costs ``step_s`` plus its share of the
     validations (``val_s`` every ``val_every`` steps). Counts are multiples of ``val_every``, at least ``min_steps``
     (rounded up to one validation interval) so every stage is meaningful even on a short budget; the campaign deadline
     still bounds the wall clock because trainers stop at it."""
+    if concurrency < 1:
+        raise ValueError('planning concurrency must be positive')
     fr = fractions or STAGE_FRACTIONS
     out: Dict[str, int] = {}
     for stage, f in fr.items():
         tm = {**DEFAULT_TIMINGS[STAGE_STUDENT[stage]], **timings.get(STAGE_STUDENT[stage], {})}
-        per_job_s = f * window_s * safety / STAGE_ROUNDS[stage]
+        per_job_s = f * window_s * safety / math.ceil(STAGE_JOBS[stage] / concurrency)
         per_step = tm['step_s'] + tm['val_s'] / val_every
         n = int(per_job_s / per_step)
         n = max(min_steps, (n // val_every) * val_every)
@@ -85,12 +87,16 @@ def promote(candidate: Dict[str, Any], baseline: Dict[str, Any], reference: Dict
     Requires: both evaluations exist; relative improvement >= ``min_improvement_rel``; no selection domain worse than the
     ``reference`` by more than ``domain_regression_limit_rel``; for near-ties (improvement < 2 x margin) the paired
     scene-level bootstrap interval must exclude 0. ``compare()`` returns ``evaluation.scene_bootstrap`` output."""
+    from .selection import regression_check
+
     why: List[str] = []
     info: Dict[str, Any] = {}
-    if not candidate or candidate.get('score') is None or not math.isfinite(candidate['score']):
+    if not candidate or candidate.get('score') is None or not math.isfinite(candidate['score']) or candidate['score'] <= 0:
         return False, ['candidate has no valid development score'], info
-    if not baseline or baseline.get('score') is None or not math.isfinite(baseline['score']):
+    if not baseline or baseline.get('score') is None or not math.isfinite(baseline['score']) or baseline['score'] <= 0:
         return False, ['baseline has no valid development score'], info
+    if not reference or not isinstance(reference.get('abs_rel_by_domain'), dict) or not isinstance(candidate.get('abs_rel_by_domain'), dict):
+        return False, ['candidate or reference is missing selection domains'], info
     gain = 1.0 - candidate['score'] / baseline['score']
     info['relative_improvement'] = gain
     if gain < cfg.min_improvement_rel:
@@ -99,10 +105,14 @@ def promote(candidate: Dict[str, Any], baseline: Dict[str, Any], reference: Dict
     info['regression'] = reg
     if not reg['ok']:
         why.append('domain regression: ' + '; '.join(reg['violations']))
-    if not why and gain < 2 * cfg.min_improvement_rel and compare is not None:
-        boot = compare()
+    if compare is None:
+        why.append('paired evaluation coverage is unavailable')
+    else:
+        boot = compare()  # also verifies the exact intended image manifest, even for a large apparent improvement
         info['bootstrap'] = boot
-        if not boot.get('ok') or boot['ci95'][1] >= 0:
+        if not boot.get('ok'):
+            why.append('paired evaluation coverage is invalid: ' + str(boot.get('why', 'unknown reason')))
+        elif not why and gain < 2 * cfg.min_improvement_rel and boot['ci95'][1] >= 0:
             why.append(f'near-tie: paired bootstrap 95% interval {boot.get("ci95")} does not exclude 0')
     return (not why), why, info
 
@@ -136,8 +146,25 @@ def select_winners(entries: Dict[str, Dict[str, Any]], cfg: CampaignConfig, effi
     caller. Accuracy winner = lowest score; if the runner-up is within ``near_tie_rel`` the bootstrap must separate them,
     otherwise the cheaper (lower latency) of the two wins and the tie is reported. Efficiency winner = lowest latency on
     the Pareto front among entries within ``efficiency_tolerance_rel`` of the best score."""
-    elig = {k: v for k, v in entries.items() if v.get('eligible') and v.get('score') is not None and math.isfinite(v['score'])}
-    out: Dict[str, Any] = {'eligible': sorted(elig), 'ineligible': {k: v.get('why_ineligible', '') for k, v in entries.items() if k not in elig}}
+    from . import registry
+    def excluded(cid: str) -> bool:
+        return ((cid in registry.REGISTRY and cid not in cfg.enabled_models) or
+                (cid in ('A0S', 'A7') and 'moge2_vits_normal' not in cfg.enabled_models))
+    elig = {k: v for k, v in entries.items() if not excluded(k) and v.get('eligible') and v.get('score') is not None and math.isfinite(v['score']) and v['score'] > 0}
+    out: Dict[str, Any] = {'eligible': sorted(elig), 'ineligible': {k: ('EXCLUDED by campaign model scope' if excluded(k) else v.get('why_ineligible', ''))
+                                                                    for k, v in entries.items() if k not in elig}}
+    if len(elig) > 1:
+        if compare is None:
+            return {**out, 'accuracy': None, 'efficiency': None, 'note': 'paired evaluation coverage is unavailable'}
+        anchor = 'A0' if 'A0' in elig else min(elig)
+        for cid in list(elig):
+            if cid == anchor:
+                continue
+            pair = compare(cid, anchor)
+            if not pair.get('ok'):
+                out['ineligible'][cid] = 'paired evaluation coverage invalid: ' + str(pair.get('why', 'unknown reason'))
+                del elig[cid]
+        out['eligible'] = sorted(elig)
     if not elig:
         return {**out, 'accuracy': None, 'efficiency': None, 'note': 'no eligible entry'}
     ranked = sorted(elig, key=lambda k: elig[k]['score'])
@@ -169,6 +196,9 @@ def hypothesis_verdict(dev: Dict[str, Dict[str, Any]], compare: Callable[[str, s
     missing = [k for k in need if not dev.get(k) or dev[k].get('score') is None]
     if missing:
         return {'verdict': 'inconclusive', 'why': f'not evaluated: {missing}', 'comparisons': {}}
+    gate = dev['A5'].get('gate_diagnostics') or {}
+    if not gate.get('available') or gate.get('collapsed') is not False:
+        return {'verdict': 'inconclusive', 'why': 'risk-gate diagnostics are missing or the gate/correction collapsed', 'comparisons': {}}
     comps, wins, losses = {}, 0, 0
     for other in ('A3c', 'A4', 'A6'):
         b = compare('A5', other)
