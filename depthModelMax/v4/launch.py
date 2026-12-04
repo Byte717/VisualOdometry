@@ -38,6 +38,36 @@ def bootstrap_status(P: Paths, phase: str, message: str, **extra: Any) -> None:
     write_json(P.state / 'bootstrap.json', {'phase': phase, 'message': message, 'updated': now(), **extra})
 
 
+def prepare_required_models(P: Paths, ccfg: C.CampaignConfig) -> None:
+    """Reuse verified checkpoints and download only missing enabled models within the campaign budget."""
+    from . import registry
+    statuses = {cid: registry.verify(cid, P.hf) for cid in ccfg.enabled_models}
+    invalid = [f'{cid}: {status.reason}' for cid, status in statuses.items() if status.state not in ('verified', 'missing')]
+    if invalid:
+        raise RuntimeError('Existing checkpoint failed verification and was preserved: ' + '; '.join(invalid))
+    missing = [cid for cid, status in statuses.items() if status.state == 'missing']
+    if not missing:
+        print('Required MoGe checkpoints are already verified.', flush=True)
+        return
+    bootstrap_status(P, 'preparing', 'Downloading missing required MoGe checkpoints: ' + ', '.join(missing), pid=os.getpid())
+    print('Preparing missing required MoGe checkpoints: ' + ', '.join(missing), flush=True)
+    # Run the online preparation in a separate interpreter: Hugging Face caches offline settings at import time.
+    # The bootstrap and preflight remain offline, even if the download library was already imported.
+    env = {**os.environ, 'MAX_HOME': str(P.home), 'MAX_RUNS': str(P.runs), 'HF_HOME': str(P.hf)}
+    env.pop('HF_HUB_OFFLINE', None)
+    env.pop('TRANSFORMERS_OFFLINE', None)
+    command = [str(P.python) if P.python.exists() else sys.executable, '-m', 'depthModelMax.v4.cli',
+               '--runs', str(P.runs), 'prepare', '--datasets', '', '--models', ','.join(missing),
+               '--max-download-gb', str(ccfg.max_download_gb)]
+    result = subprocess.run(command, env=env, cwd=str(Path(__file__).resolve().parents[2]), check=False)
+    if result.returncode != 0:
+        raise RuntimeError('Required checkpoint preparation failed; see startup log for details')
+    for cid in ccfg.enabled_models:
+        status = registry.verify(cid, P.hf)
+        if not status.ok:
+            raise RuntimeError(f'{cid}: checkpoint verification failed after preparation: {status.reason}')
+
+
 def start(P: Paths) -> int:
     """Start exactly one detached bootstrap; never start the campaign without a passing preflight."""
     if sys.platform != 'linux':
@@ -117,6 +147,7 @@ def bootstrap(P: Paths) -> int:
         result = preflight.valid(P, ccfg)
         if not result['ok']:
             print(f'Preflight required: {result["why"]}', flush=True)
+            prepare_required_models(P, ccfg)
             devices = gpu.snapshot(ccfg.gpus)
             unavailable = {i: devices.get(i, {}).get('reason', 'GPU observation missing') for i in ccfg.gpus
                            if devices.get(i, {}).get('status') != 'free'}
@@ -128,8 +159,12 @@ def bootstrap(P: Paths) -> int:
             bootstrap_status(P, 'preflight', f'Running required preflight on GPU {chosen}.', pid=os.getpid())
             checked = preflight.run(P)
             if not checked.get('passed'):
-                failed = [r['name'] for r in checked.get('checks', []) if r.get('critical') and r.get('status') != 'pass']
-                raise RuntimeError(f'Preflight did not pass: {failed}. See {P.state / "preflight.json"}')
+                failed = [f'{r["name"]}: {r.get("detail", "")}' for r in checked.get('checks', [])
+                          if r.get('critical') and r.get('status') == 'fail']
+                skipped = sum(r.get('critical') and r.get('status') != 'pass' and r.get('status') != 'fail'
+                              for r in checked.get('checks', []))
+                raise RuntimeError(f'Preflight failed: {"; ".join(failed) or "no passing result"}. '
+                                   f'{skipped} checks could not run. See {P.state / "preflight.json"}')
         bootstrap_status(P, 'launching', 'Preflight passed; starting the detached campaign.', pid=os.getpid())
         args = cli.parser().parse_args(['--runs', str(P.runs), 'run'])
         code = cli.cmd_run(args)
@@ -158,7 +193,7 @@ def status_text(P: Paths) -> str:
         lines.append(f'Startup: {boot.get("phase", "starting")} — {boot.get("message", "initializing")}')
     elif boot.get('phase') == 'failed':
         lines.append(f'STARTUP FAILED: {boot.get("message", "see log")}')
-    elif boot.get('phase') in ('starting', 'checking', 'preflight', 'launching'):
+    elif boot.get('phase') in ('starting', 'checking', 'preparing', 'preflight', 'launching'):
         lines.append(f'STARTUP STOPPED during {boot["phase"]}; inspect the startup log before restarting.')
     elif not campaign:
         lines.append('No campaign running. Start it with ./scripts/train_v4.sh')
@@ -178,7 +213,7 @@ def status_text(P: Paths) -> str:
             sel = campaign['selection']
             lines.append(f'Winners: accuracy={sel.get("accuracy")} efficiency={sel.get("efficiency")}')
         lines.append(f'Report: {P.report}')
-    if starting or boot.get('phase') in ('failed', 'starting', 'checking', 'preflight', 'launching'):
+    if starting or boot.get('phase') in ('failed', 'starting', 'checking', 'preparing', 'preflight', 'launching'):
         tail = tail_text(P.state / 'bootstrap.log', lines=10)
         if tail:
             lines.extend(['', 'Recent startup output:', *tail])

@@ -72,6 +72,20 @@ class Dashboard(unittest.TestCase):
             self.assertIn('DepthModelMax V4', output.getvalue())
             self.assertTrue(output.getvalue().isascii())
 
+    def test_preflight_distinguishes_failures_from_skipped_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            P = Paths(Path(tmp) / 'runs')
+            write_json(P.state / 'bootstrap.json', {'phase': 'failed', 'message': 'Preflight did not pass'})
+            write_json(P.state / 'preflight.json', {'checks': [
+                {'name': 'checkpoint', 'status': 'fail', 'critical': True, 'detail': 'missing model'},
+                {'name': 'CUDA', 'status': 'skip', 'critical': True, 'detail': 'blocked'},
+                {'name': 'optional model', 'status': 'excluded', 'critical': False}]})
+            system = type('SystemFixture', (), {'read': lambda self: {**SYSTEM, 'gpus': []}})()
+            output = monitor.plain(monitor.render(monitor.collect(P, system), 80, 40, False))
+            self.assertIn('FAILED checkpoint: missing model', output)
+            self.assertIn('1 checks were not run', output)
+            self.assertNotIn('FAILED CUDA', output)
+
     def test_interactive_dashboard_draws_and_quits_without_stopping_work(self):
         with tempfile.TemporaryDirectory() as tmp:
             drawn = []

@@ -13,7 +13,7 @@
 #
 # Safe under tmux and over SSH: `run` starts a detached supervisor (own session); a second `run` never starts a second
 # campaign (the supervisor holds an exclusive lock). Environment: $MAX_VENV (default ~/vo_max/venv-cu128), $MAX_HOME
-# (default ~/vo_max). Nothing is downloaded except by the explicit `prepare` command.
+# (default ~/vo_max). Startup downloads only missing required MoGe checkpoints; it never downloads datasets.
 if [ -z "${BASH_VERSION:-}" ]; then echo "train_v4.sh: run it with bash (./scripts/train_v4.sh)" >&2; exit 2; fi
 set -euo pipefail
 case "$(uname -s)" in

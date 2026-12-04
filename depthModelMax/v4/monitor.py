@@ -6,6 +6,7 @@ import argparse
 import locale
 import shutil
 import sys
+import textwrap
 import time
 
 from ..v3.monitor import Glyphs, System, bar, fit, fmt, hours, plain, spark, styles, trend
@@ -25,11 +26,12 @@ def collect(P: Paths, system: System) -> dict:
                      'val': [m for m in metrics if m.get('kind') == 'val']})
     jobs.sort(key=lambda r: ({'running': 0, 'queued': 1, 'failed': 2}.get(r['job'].get('state'), 3),
                              r['job'].get('prio', 50), r['id']))
+    preflight = read_json(P.state / 'preflight.json', {}) or {}
     return {'time': time.time(), 'state': state, 'campaign_unreadable': P.campaign.exists() and not state,
             'boot': boot, 'starting': lock_is_held(bootstrap_lock(P)), 'supervisor': lock_is_held(P.lock),
             'jobs': jobs, 'system': system.read(), 'report': str(P.report),
             'startup_log': tail_text(P.state / 'bootstrap.log', lines=6),
-            'events': tail_jsonl(P.events, 4)}
+            'events': tail_jsonl(P.events, 4), 'preflight': preflight}
 
 
 def panel(item: dict, width: int, g: Glyphs, theme: str) -> list:
@@ -87,8 +89,19 @@ def render(model: dict, width: int, height: int, unicode: bool = True) -> list:
     if model['starting']:
         lines.append([(f'STARTUP {str(boot.get("phase", "starting")).upper()}: {boot.get("message", "initializing")}', 'head')])
     elif boot.get('phase') == 'failed':
-        lines.append([(f'STARTUP FAILED: {boot.get("message", "see startup log")}', 'err')])
-    elif boot.get('phase') in ('starting', 'checking', 'preflight', 'launching'):
+        checks = model.get('preflight', {}).get('checks', []) if 'preflight' in str(boot.get('message', '')).lower() else []
+        summary = 'preflight did not pass' if checks else boot.get('message', 'see startup log')
+        for line in textwrap.wrap(f'STARTUP FAILED: {summary}', width=width):
+            lines.append([(line, 'err')])
+        if checks:
+            for check in checks:
+                if check.get('critical') and check.get('status') == 'fail':
+                    message = f'FAILED {check.get("name")}: {check.get("detail", "")}'
+                    lines.extend([[(line, 'err')] for line in textwrap.wrap(message, width=width)])
+            skipped = [c for c in checks if c.get('critical') and c.get('status') == 'skip']
+            if skipped:
+                lines.append([(f'{len(skipped)} checks were not run because an earlier check failed.', 'warn')])
+    elif boot.get('phase') in ('starting', 'checking', 'preparing', 'preflight', 'launching'):
         lines.append([(f'STARTUP STOPPED during {boot["phase"]}; inspect startup log', 'err')])
     elif not state:
         lines.append([('No campaign running. Start it with ./scripts/train_v4.sh', 'warn')])
@@ -145,7 +158,7 @@ def render(model: dict, width: int, height: int, unicode: bool = True) -> list:
                     row += segs + [(' ' * (pw - sum(len(t) for t, _ in segs) + 2), '')]
                 lines.append(row)
             lines.append([(g.h * width, 'dim')])
-    if model['starting'] or boot.get('phase') in ('failed', 'starting', 'checking', 'preflight', 'launching'):
+    if model['starting'] or boot.get('phase') in ('failed', 'starting', 'checking', 'preparing', 'preflight', 'launching'):
         if model['startup_log']:
             lines.append([('Recent startup output:', 'head')])
             lines.extend([[(line, 'dim')] for line in model['startup_log']])

@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depthModelMax.v4 import cli, gpu, launch, preflight, scheduler
+from depthModelMax.v4 import cli, config, gpu, launch, preflight, registry, scheduler
 from depthModelMax.v4.common import FileLock, Paths, read_json
 
 
@@ -80,6 +80,7 @@ class Startup(unittest.TestCase):
         with patch.object(launch.sys, 'platform', 'linux'), patch.dict(os.environ, {'V4_BOOTSTRAP_LOCK_FD': str(fd)}), \
                 patch.object(scheduler, 'supervisor_alive', return_value=None), \
                 patch.object(preflight, 'valid', return_value={'ok': already_valid, 'why': 'no preflight'}), \
+                patch.object(launch, 'prepare_required_models'), \
                 patch.object(preflight, 'run', return_value=preflight_result) as preflight_run, \
                 patch.object(gpu, 'snapshot', return_value=devices) as snapshot, \
                 patch.object(cli, 'cmd_run', return_value=0) as campaign_run, \
@@ -101,6 +102,90 @@ class Startup(unittest.TestCase):
         check.assert_called_once()
         campaign.assert_not_called()
         self.assertIn('checkpoint', read_json(P.state / 'bootstrap.json')['message'])
+
+    def test_skipped_preflight_checks_are_not_reported_as_failures(self):
+        P, code, _, campaign, _ = self.exercise_bootstrap({'passed': False, 'checks': [
+            {'name': 'checkpoint', 'critical': True, 'status': 'fail', 'detail': 'missing'},
+            {'name': 'CUDA', 'critical': True, 'status': 'skip', 'detail': 'blocked'}]})
+        self.assertEqual(code, 1)
+        campaign.assert_not_called()
+        message = read_json(P.state / 'bootstrap.json')['message']
+        self.assertIn('checkpoint: missing', message)
+        self.assertIn('1 checks could not run', message)
+        self.assertNotIn('CUDA', message)
+
+    def test_model_preparation_downloads_only_missing_enabled_checkpoints_then_restores_offline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            ccfg = config.CampaignConfig()
+            first, second = ccfg.enabled_models
+            verified = types.SimpleNamespace(state='verified', reason='ok', ok=True)
+            missing = types.SimpleNamespace(state='missing', reason='missing', ok=False)
+            calls = []
+            def verify(cid, home):
+                calls.append(cid)
+                return missing if cid == first and calls.count(first) == 1 else verified
+            def prepare(args, *, env, **kwargs):
+                self.assertEqual(args[args.index('--datasets') + 1], '')
+                self.assertEqual(args[args.index('--models') + 1], first)
+                self.assertNotIn('HF_HUB_OFFLINE', env)
+                self.assertNotIn('TRANSFORMERS_OFFLINE', env)
+                self.assertEqual(os.environ['HF_HUB_OFFLINE'], '1')
+                return types.SimpleNamespace(returncode=0)
+            with patch.dict(os.environ, {'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'}), \
+                    patch.object(registry, 'verify', side_effect=verify), patch.object(launch.subprocess, 'run', side_effect=prepare), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                launch.prepare_required_models(P, ccfg)
+                self.assertEqual(os.environ['HF_HUB_OFFLINE'], '1')
+                self.assertEqual(os.environ['TRANSFORMERS_OFFLINE'], '1')
+            self.assertEqual(calls, [first, second, first, second])
+
+    def test_bad_existing_checkpoint_is_preserved_and_blocks_prepare(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            bad = types.SimpleNamespace(state='hash_mismatch', reason='wrong hash', ok=False)
+            with patch.object(registry, 'verify', return_value=bad), patch.object(launch.subprocess, 'run') as prepare:
+                with self.assertRaisesRegex(RuntimeError, 'preserved'):
+                    launch.prepare_required_models(P, config.CampaignConfig())
+                prepare.assert_not_called()
+
+    def test_verified_checkpoints_are_reused_without_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            verified = types.SimpleNamespace(state='verified', reason='ok', ok=True)
+            with patch.object(registry, 'verify', return_value=verified), patch.object(launch.subprocess, 'run') as prepare, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                launch.prepare_required_models(P, config.CampaignConfig())
+                prepare.assert_not_called()
+
+    def test_prepare_failure_restores_offline_and_blocks_preflight(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            missing = types.SimpleNamespace(state='missing', reason='missing', ok=False)
+            with patch.dict(os.environ, {'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'}), \
+                    patch.object(registry, 'verify', return_value=missing), \
+                    patch.object(launch.subprocess, 'run', return_value=types.SimpleNamespace(returncode=1)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(RuntimeError, 'preparation failed'):
+                    launch.prepare_required_models(P, config.CampaignConfig())
+                self.assertEqual(os.environ['HF_HUB_OFFLINE'], '1')
+                self.assertEqual(os.environ['TRANSFORMERS_OFFLINE'], '1')
+
+    def test_bootstrap_does_not_run_preflight_or_campaign_when_preparation_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            P.state.mkdir(parents=True)
+            fd = os.open(launch.bootstrap_lock(P), os.O_RDWR | os.O_CREAT, 0o600)
+            with patch.object(launch.sys, 'platform', 'linux'), patch.dict(os.environ, {'V4_BOOTSTRAP_LOCK_FD': str(fd)}), \
+                    patch.object(scheduler, 'supervisor_alive', return_value=None), \
+                    patch.object(preflight, 'valid', return_value={'ok': False, 'why': 'missing'}), \
+                    patch.object(launch, 'prepare_required_models', side_effect=RuntimeError('download failed')), \
+                    patch.object(preflight, 'run') as check, patch.object(cli, 'cmd_run') as campaign, \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(launch.bootstrap(P), 1)
+            check.assert_not_called()
+            campaign.assert_not_called()
+            self.assertIn('download failed', read_json(P.state / 'bootstrap.json')['message'])
 
     def test_busy_or_unknown_gpu_never_starts_preflight_or_campaign(self):
         for devices in ({0: {'status': 'busy', 'reason': 'foreign process'}, 1: {'status': 'free'}},

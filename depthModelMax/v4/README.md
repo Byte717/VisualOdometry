@@ -35,9 +35,10 @@ existing environment before preflight; an existing checkpoint with a wrong size 
 not automatically replaced. The preflight includes bounded forward/backward and checkpoint-resume smoke steps; it never
 starts the autonomous campaign. Do not run the two-GPU check while another user's GPU workload is active.
 
-The default training command detaches before preflight, so startup and training continue after SSH logout. Repeating it
+The default training command detaches before preflight, so startup and training continue after SSH logout. It reuses
+verified checkpoints and downloads only missing required MoGe checkpoints within the download budget. Repeating it
 does not start a second startup or supervisor. The monitor displays startup errors and recent output; use
-`./scripts/monitor_v4.sh --once` for one snapshot, or `--ascii` for ASCII-only output. The launcher does not download datasets or checkpoints.
+`./scripts/monitor_v4.sh --once` for one snapshot, or `--ascii` for ASCII-only output. The launcher does not download datasets.
 
 Everything lives under `~/vo_max/runs/_v4/`: `report.md` (the one human-readable report), `campaign.json` (machine-readable
 state), `events.jsonl`, `configs/` (frozen candidate configs), `jobs/<kind>_<name>/` (logs, `metrics.jsonl`, `result.json`,
