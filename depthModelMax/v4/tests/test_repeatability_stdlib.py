@@ -26,6 +26,20 @@ class RepeatabilityDiagnostic(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 repeatability.summarize_relative(values)
 
+    def test_camera_mode_uses_preflight_horizontal_fov(self):
+        self.assertEqual(repeatability.camera_parameters('unknown', 512, (400, 410, 256, 192)), (None, None))
+        K, fov = repeatability.camera_parameters('known', 512, (400, 410, 256, 192))
+        self.assertEqual(K, (400.0, 410.0, 256.0, 192.0))
+        self.assertAlmostEqual(fov, math.degrees(2 * math.atan(512 / 800)))
+        with self.assertRaises(ValueError):
+            repeatability.camera_parameters('known', 512, (0, 410, 256, 192))
+
+    def test_known_camera_mode_is_passed_to_diagnostic(self):
+        with patch.object(repeatability.sys, 'platform', 'linux'), patch.dict(os.environ, {}), \
+                patch.object(repeatability, 'run_diagnostic', return_value=0) as diagnostic:
+            self.assertEqual(repeatability.main(5, 'repeatability', '--gpu', '0', '--camera', 'known'), 0)
+            diagnostic.assert_called_once_with(0, 'known')
+
     def test_macos_refuses_before_any_diagnostic_or_model_import(self):
         with patch.object(repeatability.sys, 'platform', 'darwin'), \
                 patch.object(repeatability, 'run_diagnostic') as diagnostic, contextlib.redirect_stderr(io.StringIO()):
@@ -41,7 +55,7 @@ class RepeatabilityDiagnostic(unittest.TestCase):
             self.assertEqual(os.environ['MAX_GPU_IDS'], '1')
             self.assertEqual(os.environ['HF_HUB_OFFLINE'], '1')
             self.assertNotIn('MAX_GPU_UUIDS', os.environ)
-            diagnostic.assert_called_once_with(1)
+            diagnostic.assert_called_once_with(1, 'unknown')
 
 
 if __name__ == '__main__':

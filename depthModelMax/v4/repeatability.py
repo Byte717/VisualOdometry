@@ -28,9 +28,22 @@ def summarize_relative(values: Sequence[float]) -> dict:
             'fraction_gt_1_percent': sum(x > 0.01 for x in ordered) / len(ordered)}
 
 
+def camera_parameters(camera: str, width: int, intrinsics: Any) -> tuple:
+    """Use the same horizontal-FOV conversion as the actual MoGe adapter and preflight."""
+    if camera == 'unknown':
+        return None, None
+    if camera != 'known' or intrinsics is None or len(intrinsics) != 4 or width <= 0:
+        raise ValueError('known camera requires four intrinsics and a positive image width')
+    K = tuple(float(value) for value in intrinsics)
+    if not all(math.isfinite(value) for value in K) or K[0] <= 0 or K[1] <= 0:
+        raise ValueError('known camera intrinsics must be finite with positive focal lengths')
+    return K, math.degrees(2 * math.atan(width / (2 * K[0])))
+
+
 def main(argc: int, *argv: str) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gpu', type=int, default=0, help='physical GPU index (default: 0)')
+    parser.add_argument('--camera', choices=('unknown', 'known'), default='unknown', help='camera mode (default: unknown)')
     args = parser.parse_args(argv[1:argc])
     if sys.platform != 'linux':
         print('This diagnostic runs only on Linux/Lambda; no model or GPU work was started.', file=sys.stderr)
@@ -40,10 +53,10 @@ def main(argc: int, *argv: str) -> int:
     os.environ.update({'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'CUDA_VISIBLE_DEVICES': str(args.gpu),
                        'MAX_GPU_IDS': str(args.gpu), 'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'})
     os.environ.pop('MAX_GPU_UUIDS', None)
-    return run_diagnostic(args.gpu)
+    return run_diagnostic(args.gpu, args.camera)
 
 
-def run_diagnostic(index: int) -> int:
+def run_diagnostic(index: int, camera: str) -> int:
     """Load one verified teacher, then run three official inferences at each of two refinement settings."""
     from . import gpu, scheduler
     from .common import Paths, write_json
@@ -74,6 +87,7 @@ def run_diagnostic(index: int) -> int:
         row = int(es.rows[0])
         image_array = np.asarray(rgb_arr[row])
         image = to_rgb01(image_array, torch.device('cuda:0'))
+        intrinsics, fov = camera_parameters(camera, image.shape[-1], es.intrinsics())
         checkpoint = registry.verify('moge3_vitl', P.hf, compute_hash=True)
         if not checkpoint.ok:
             raise RuntimeError(f'MoGe-3 checkpoint verification failed: {checkpoint.reason}')
@@ -96,7 +110,7 @@ def run_diagnostic(index: int) -> int:
         report: dict[str, Any] = {'gpu': gpu_info, 'model': 'moge3_vitl', 'checkpoint_sha256': checkpoint.sha256,
                                   'split': es.name, 'image_row': row,
                                   'image_sha256': hashlib.sha256(image_array.tobytes()).hexdigest(),
-                                  'image_shape': list(image_array.shape), 'camera': 'unknown', 'fov_x': None,
+                                  'image_shape': list(image_array.shape), 'camera': camera, 'intrinsics': intrinsics, 'fov_x': fov,
                                   'eval_mode': True, 'inference_mode': True, 'dtype': str(model.dtype),
                                   'input_dtype': str(image.dtype), 'base_inference_options': original_kw,
                                   'deterministic_algorithms_enabled': torch.are_deterministic_algorithms_enabled(),
@@ -120,8 +134,8 @@ def run_diagnostic(index: int) -> int:
                     if not torch.is_inference_mode_enabled():
                         raise RuntimeError('inference mode is not active')
                     if run == 0:
-                        pred, call = capture_moge_adapter_call(estimator, image_array, None)
-                        if len(call['args']) != 1 or not torch.equal(call['args'][0], image) or call['kwargs'] != {'fov_x': None, **options}:
+                        pred, call = capture_moge_adapter_call(estimator, image_array, intrinsics)
+                        if len(call['args']) != 1 or not torch.equal(call['args'][0], image) or call['kwargs'] != {'fov_x': fov, **options}:
                             raise RuntimeError('adapter input or inference options differ from the official calls')
                         depth, mask = call['depth'], call['mask']
                         valid = torch.isfinite(depth) & (depth > 0)
@@ -133,7 +147,7 @@ def run_diagnostic(index: int) -> int:
                         adapter_detail = {'shape_matches': shape_ok, 'mask_matches': mask_ok, 'max_relative_error': parity,
                                           'passed': bool(mask_ok and math.isfinite(parity) and parity <= 0.002)}
                     else:
-                        output = model.infer(image, fov_x=None, **options)
+                        output = model.infer(image, fov_x=fov, **options)
                         depth, mask = output['depth'], output.get('mask')
                         valid = torch.isfinite(depth) & (depth > 0)
                         if mask is not None:
@@ -163,7 +177,7 @@ def run_diagnostic(index: int) -> int:
         estimator.kw = original_kw
         report['interpretation'] = ('A changed RNG state indicates sampling from an observed RNG. An unchanged state does not '
                                     'prove CUDA or third-party kernels are deterministic. No acceptance threshold is inferred here.')
-        output = P.state / 'moge3_repeatability.json'
+        output = P.state / ('moge3_repeatability_known.json' if camera == 'known' else 'moge3_repeatability.json')
         write_json(output, report)
         print(json.dumps(report, indent=2, sort_keys=True), flush=True)
         print(f'Diagnostic saved to {output}; no campaign was started.', flush=True)
