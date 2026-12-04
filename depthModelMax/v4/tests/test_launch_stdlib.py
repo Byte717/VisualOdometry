@@ -80,6 +80,7 @@ class Startup(unittest.TestCase):
         with patch.object(launch.sys, 'platform', 'linux'), patch.dict(os.environ, {'V4_BOOTSTRAP_LOCK_FD': str(fd)}), \
                 patch.object(scheduler, 'supervisor_alive', return_value=None), \
                 patch.object(preflight, 'valid', return_value={'ok': already_valid, 'why': 'no preflight'}), \
+                patch.object(launch, 'prepare_required_source'), \
                 patch.object(launch, 'prepare_required_models'), \
                 patch.object(preflight, 'run', return_value=preflight_result) as preflight_run, \
                 patch.object(gpu, 'snapshot', return_value=devices) as snapshot, \
@@ -113,6 +114,72 @@ class Startup(unittest.TestCase):
         self.assertIn('checkpoint: missing', message)
         self.assertIn('1 checks could not run', message)
         self.assertNotIn('CUDA', message)
+
+    def test_missing_pinned_source_is_installed_without_upgrading_dependencies(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            def source_spec(name):
+                return object() if name in ('utils3d_moge', 'triton') else None
+            with patch.object(launch.importlib.util, 'find_spec', side_effect=source_spec), \
+                    patch.object(launch.importlib.metadata, 'distribution', side_effect=launch.importlib.metadata.PackageNotFoundError), \
+                    patch.object(launch.importlib, 'invalidate_caches'), \
+                    patch.object(launch.subprocess, 'run', return_value=types.SimpleNamespace(returncode=0)) as pip, \
+                    patch.object(preflight, 'verify_installed_source') as verify, contextlib.redirect_stdout(io.StringIO()):
+                launch.prepare_required_source(P, config.CampaignConfig())
+            command = pip.call_args.args[0]
+            self.assertIn('--no-deps', command)
+            self.assertFalse(any('torch' in value for value in command))
+            self.assertTrue(any('microsoft/MoGe.git@74fbce054ebed49800de42d0ad0e83495065719a' in x for x in command))
+            self.assertTrue(any('FlexGEMM.git@b2fadb29d41846c7981ade6801ffc689fae119cf' in x for x in command))
+            self.assertFalse(any('utils3d-moge.git' in x for x in command))
+            verify.assert_called_once_with('moge', registry.get('moge3_vitl').code_commit)
+
+    def test_existing_unverified_source_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(launch.importlib.util, 'find_spec', return_value=object()), \
+                patch.object(preflight, 'verify_installed_source', side_effect=RuntimeError('unverified')), \
+                patch.object(launch.subprocess, 'run') as pip:
+            with self.assertRaisesRegex(RuntimeError, 'unverified'):
+                launch.prepare_required_source(Paths(Path(temp) / 'runs'), config.CampaignConfig())
+            pip.assert_not_called()
+
+    def test_present_distribution_without_importable_module_is_preserved(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(launch.importlib.util, 'find_spec', side_effect=lambda name: object() if name == 'triton' else None), \
+                patch.object(launch.importlib.metadata, 'distribution', return_value=object()), \
+                patch.object(launch.subprocess, 'run') as pip:
+            with self.assertRaisesRegex(RuntimeError, 'preserve the environment'):
+                launch.prepare_required_source(Paths(Path(temp) / 'runs'), config.CampaignConfig())
+            pip.assert_not_called()
+
+    def test_missing_triton_uses_the_existing_torch_exact_pin(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(launch.importlib.util, 'find_spec', side_effect=lambda name: None if name == 'triton' else object()), \
+                patch.object(launch.importlib.metadata, 'requires', return_value=['triton==3.3.0; platform_system == "Linux"']), \
+                patch.object(launch.importlib.metadata, 'distribution', side_effect=launch.importlib.metadata.PackageNotFoundError), \
+                patch.object(launch.importlib, 'invalidate_caches'), \
+                patch.object(launch.subprocess, 'run', return_value=types.SimpleNamespace(returncode=0)) as pip, \
+                patch.object(preflight, 'verify_installed_source'), contextlib.redirect_stdout(io.StringIO()):
+            launch.prepare_required_source(Paths(Path(temp) / 'runs'), config.CampaignConfig())
+            self.assertIn('triton==3.3.0', pip.call_args.args[0])
+            self.assertIn('--no-deps', pip.call_args.args[0])
+
+    def test_missing_triton_without_a_torch_pin_does_not_guess(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(launch.importlib.util, 'find_spec', side_effect=lambda name: None if name == 'triton' else object()), \
+                patch.object(launch.importlib.metadata, 'requires', return_value=[]), \
+                patch.object(launch.subprocess, 'run') as pip:
+            with self.assertRaisesRegex(RuntimeError, 'does not declare one exact Triton version'):
+                launch.prepare_required_source(Paths(Path(temp) / 'runs'), config.CampaignConfig())
+            pip.assert_not_called()
+
+    def test_preflight_prints_check_name_before_running_it(self):
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as out:
+            def check():
+                self.assertIn('[preflight] RUNNING example check', out.getvalue())
+                return 'pass', 'done'
+            preflight.Checks(Paths(Path(temp) / 'runs')).run('example check', check)
+            self.assertIn('[preflight] PASS example check', out.getvalue())
 
     def test_model_preparation_downloads_only_missing_enabled_checkpoints_then_restores_offline(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -179,6 +246,7 @@ class Startup(unittest.TestCase):
             with patch.object(launch.sys, 'platform', 'linux'), patch.dict(os.environ, {'V4_BOOTSTRAP_LOCK_FD': str(fd)}), \
                     patch.object(scheduler, 'supervisor_alive', return_value=None), \
                     patch.object(preflight, 'valid', return_value={'ok': False, 'why': 'missing'}), \
+                    patch.object(launch, 'prepare_required_source'), \
                     patch.object(launch, 'prepare_required_models', side_effect=RuntimeError('download failed')), \
                     patch.object(preflight, 'run') as check, patch.object(cli, 'cmd_run') as campaign, \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

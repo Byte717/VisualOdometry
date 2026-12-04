@@ -30,7 +30,7 @@ def collect(P: Paths, system: System) -> dict:
     return {'time': time.time(), 'state': state, 'campaign_unreadable': P.campaign.exists() and not state,
             'boot': boot, 'starting': lock_is_held(bootstrap_lock(P)), 'supervisor': lock_is_held(P.lock),
             'jobs': jobs, 'system': system.read(), 'report': str(P.report),
-            'startup_log': tail_text(P.state / 'bootstrap.log', lines=6),
+            'startup_log': tail_text(P.state / 'bootstrap.log', lines=8),
             'events': tail_jsonl(P.events, 4), 'preflight': preflight}
 
 
@@ -105,6 +105,14 @@ def render(model: dict, width: int, height: int, unicode: bool = True) -> list:
         lines.append([(f'STARTUP STOPPED during {boot["phase"]}; inspect startup log', 'err')])
     elif not state:
         lines.append([('No campaign running. Start it with ./scripts/train_v4.sh', 'warn')])
+    if model['starting'] or boot.get('phase') in ('failed', 'starting', 'checking', 'preparing', 'preflight', 'launching'):
+        if model['startup_log']:
+            lines.append([('Recent startup output:', 'head')])
+            for line in model['startup_log']:
+                style = 'err' if '[preflight] FAIL' in line or line.startswith('ERROR:') else (
+                    'ok' if '[preflight] PASS' in line else ('head' if '[preflight] RUNNING' in line else 'dim'))
+                lines.extend([[(part, style)] for part in textwrap.wrap(line, width=width)[:2]])
+            lines.append([(g.h * width, 'dim')])
     if state:
         phase = str(state.get('phase', 'unknown'))
         sup = 'running' if model['supervisor'] else 'not running'
@@ -158,10 +166,6 @@ def render(model: dict, width: int, height: int, unicode: bool = True) -> list:
                     row += segs + [(' ' * (pw - sum(len(t) for t, _ in segs) + 2), '')]
                 lines.append(row)
             lines.append([(g.h * width, 'dim')])
-    if model['starting'] or boot.get('phase') in ('failed', 'starting', 'checking', 'preparing', 'preflight', 'launching'):
-        if model['startup_log']:
-            lines.append([('Recent startup output:', 'head')])
-            lines.extend([[(line, 'dim')] for line in model['startup_log']])
     for event in model['events']:
         lines.append([(f'{event.get("time", "")} {event.get("text", "")}', 'dim')])
     if state:

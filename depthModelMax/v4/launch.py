@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import importlib
+import importlib.metadata
+import importlib.util
 import os
+import re
 import subprocess
 import sys
 import time
@@ -38,10 +42,59 @@ def bootstrap_status(P: Paths, phase: str, message: str, **extra: Any) -> None:
     write_json(P.state / 'bootstrap.json', {'phase': phase, 'message': message, 'updated': now(), **extra})
 
 
+def prepare_required_source(P: Paths, ccfg: C.CampaignConfig) -> None:
+    """Install absent pinned MoGe source and helpers, without replacing existing packages or dependencies."""
+    from . import preflight, registry
+    specs = [registry.get(cid) for cid in ccfg.enabled_models]
+    commits = {spec.code_commit for spec in specs if spec.family == 'moge'}
+    if len(commits) != 1 or any(spec.family != 'moge' for spec in specs):
+        raise RuntimeError('enabled models do not share the pinned MoGe source')
+    commit = commits.pop()
+    sources = [('moge', 'moge', f'git+https://github.com/microsoft/MoGe.git@{commit}'),
+               ('utils3d_moge', 'utils3d_moge', 'git+https://github.com/EasternJournalist/utils3d-moge.git@62f09d58509485564e24d5d9f6aac9ee9ebc0c37'),
+               ('flex_gemm', 'flex_gemm', 'git+https://github.com/JeffreyXiang/FlexGEMM.git@b2fadb29d41846c7981ade6801ffc689fae119cf')]
+    if importlib.util.find_spec('triton') is None:
+        requirements = importlib.metadata.requires('torch') or []
+        pins = [match.group(1) for req in requirements if (match := re.match(r'^\s*triton\s*(==\s*[^;\s]+)', req, re.I))]
+        if len(set(pins)) != 1:
+            raise RuntimeError('Triton is missing and the existing PyTorch does not declare one exact Triton version; '
+                               'inspect the V3 environment before installing it')
+        sources.append(('triton', 'triton', 'triton' + pins[0].replace(' ', '')))
+    missing = []
+    for module, distribution, url in sources:
+        found = importlib.util.find_spec(module)
+        if found is not None:
+            if module == 'moge':
+                preflight.verify_installed_source('moge', commit)
+            continue
+        try:
+            importlib.metadata.distribution(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            missing.append((module, url))
+        else:
+            raise RuntimeError(f'{distribution} distribution exists but {module} is not importable; preserve the environment and inspect it')
+    if missing:
+        names = ', '.join(module for module, _ in missing)
+        bootstrap_status(P, 'preparing', 'Installing missing pinned MoGe source packages: ' + names, pid=os.getpid())
+        print('Installing missing pinned MoGe source packages without changing dependencies: ' + names, flush=True)
+        command = [str(P.python) if P.python.exists() else sys.executable, '-m', 'pip', 'install', '--no-deps',
+                   '--disable-pip-version-check', *[url for _, url in missing]]
+        result = subprocess.run(command, check=False)
+        if result.returncode != 0:
+            raise RuntimeError('MoGe source installation failed; see startup log for details')
+        importlib.invalidate_caches()
+    # Existing unverified source is never replaced or accepted; preflight applies the same check again.
+    preflight.verify_installed_source('moge', commit)
+
+
 def prepare_required_models(P: Paths, ccfg: C.CampaignConfig) -> None:
     """Reuse verified checkpoints and download only missing enabled models within the campaign budget."""
     from . import registry
-    statuses = {cid: registry.verify(cid, P.hf) for cid in ccfg.enabled_models}
+    statuses = {}
+    for cid in ccfg.enabled_models:
+        bootstrap_status(P, 'checking', f'Verifying cached checkpoint: {cid}.', pid=os.getpid())
+        print(f'Verifying cached checkpoint: {cid}', flush=True)
+        statuses[cid] = registry.verify(cid, P.hf)
     invalid = [f'{cid}: {status.reason}' for cid, status in statuses.items() if status.state not in ('verified', 'missing')]
     if invalid:
         raise RuntimeError('Existing checkpoint failed verification and was preserved: ' + '; '.join(invalid))
@@ -147,7 +200,10 @@ def bootstrap(P: Paths) -> int:
         result = preflight.valid(P, ccfg)
         if not result['ok']:
             print(f'Preflight required: {result["why"]}', flush=True)
+            bootstrap_status(P, 'checking', 'Checking the existing MoGe source and required packages.', pid=os.getpid())
+            prepare_required_source(P, ccfg)
             prepare_required_models(P, ccfg)
+            bootstrap_status(P, 'checking', 'Checking GPU availability before preflight.', pid=os.getpid())
             devices = gpu.snapshot(ccfg.gpus)
             unavailable = {i: devices.get(i, {}).get('reason', 'GPU observation missing') for i in ccfg.gpus
                            if devices.get(i, {}).get('status') != 'free'}

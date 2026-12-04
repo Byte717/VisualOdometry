@@ -103,6 +103,7 @@ def cmd_prepare(a: argparse.Namespace) -> int:
                 print(f'{cid}: would download {spec.hf_repo}/{spec.hf_file} ({spec.size_bytes / 2**30:.2f} GiB)')
                 continue
             try:
+                print(f'{cid}: downloading required checkpoint ({spec.size_bytes / 2**30:.2f} GiB)', flush=True)
                 path = registry.download(cid, P.hf, int(remaining))
                 st = registry.verify(cid, P.hf)
                 print(f'{cid}: {st.state}: {st.reason}')

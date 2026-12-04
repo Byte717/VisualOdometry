@@ -86,6 +86,22 @@ class Dashboard(unittest.TestCase):
             self.assertIn('1 checks were not run', output)
             self.assertNotIn('FAILED CUDA', output)
 
+    def test_monitor_shows_setup_and_current_preflight_check_before_gpu_details(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            P = Paths(Path(tmp) / 'runs')
+            write_json(P.state / 'bootstrap.json', {'phase': 'preflight', 'message': 'Running required preflight on GPU 0.'})
+            (P.state / 'bootstrap.log').write_text('[preflight] PASS source: verified\n[preflight] RUNNING CUDA\n')
+            lock = FileLock(P.state / 'bootstrap.lock')
+            self.assertTrue(lock.acquire())
+            try:
+                system = type('SystemFixture', (), {'read': lambda self: SYSTEM})()
+                output = monitor.plain(monitor.render(monitor.collect(P, system), 100, 40, False))
+            finally:
+                lock.release()
+            self.assertIn('STARTUP PREFLIGHT: Running required preflight on GPU 0.', output)
+            self.assertIn('[preflight] RUNNING CUDA', output)
+            self.assertLess(output.index('[preflight] RUNNING CUDA'), output.index('GPU 0 RTX'))
+
     def test_interactive_dashboard_draws_and_quits_without_stopping_work(self):
         with tempfile.TemporaryDirectory() as tmp:
             drawn = []

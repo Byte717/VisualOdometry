@@ -105,6 +105,7 @@ class Checks:
 
     def run(self, name: str, fn: Callable[[], Any], critical: bool = True) -> Any:
         t0 = time.time()
+        print(f'[preflight] RUNNING {name}', flush=True)
         row: Dict[str, Any] = {'name': name, 'critical': critical}
         out = None
         try:

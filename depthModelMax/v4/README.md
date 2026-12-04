@@ -36,7 +36,9 @@ not automatically replaced. The preflight includes bounded forward/backward and 
 starts the autonomous campaign. Do not run the two-GPU check while another user's GPU workload is active.
 
 The default training command detaches before preflight, so startup and training continue after SSH logout. It reuses
-verified checkpoints and downloads only missing required MoGe checkpoints within the download budget. Repeating it
+verified checkpoints and downloads only missing required MoGe checkpoints within the download budget. It also installs
+missing pinned MoGe, utils3d-moge and FlexGEMM source packages with `--no-deps` into the existing environment; existing
+packages and PyTorch are not replaced. Existing MoGe source must pass the pinned provenance check. Repeating it
 does not start a second startup or supervisor. The monitor displays startup errors and recent output; use
 `./scripts/monitor_v4.sh --once` for one snapshot, or `--ascii` for ASCII-only output. The launcher does not download datasets.
 
