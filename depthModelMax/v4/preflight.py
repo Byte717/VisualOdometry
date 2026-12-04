@@ -410,6 +410,26 @@ raise SystemExit(s.Supervisor(Paths(Path(sys.argv[1]))).run())
                 owner.kill('bench:fixture', 'preflight final cleanup', recovered)
 
 
+def capture_moge_adapter_call(estimator: Any, image: Any, intrinsics: Any) -> Any:
+    """Capture the actual official result used by the adapter, without an extra model execution."""
+    from unittest.mock import patch
+    original = estimator.model.infer
+    calls = []
+
+    def capture(*args: Any, **kwargs: Any) -> Any:
+        result = original(*args, **kwargs)
+        mask = result.get('mask')
+        calls.append({'args': args, 'kwargs': dict(kwargs), 'depth': result['depth'].detach().clone(),
+                      'mask': mask.detach().clone() if mask is not None else None})
+        return result
+
+    with patch.object(estimator.model, 'infer', new=capture):
+        prediction = estimator.predict(image, intrinsics)
+    if len(calls) != 1:
+        raise RuntimeError(f'adapter must call the official inference exactly once; called {len(calls)} times')
+    return prediction, calls[0]
+
+
 def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
     """Verify each enabled MoGe adapter against official known/unknown-camera inference and metric GT scale."""
     import numpy as np
@@ -441,10 +461,21 @@ def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
             details = {}
             for known in (False, True):
                 K = es.intrinsics() if known else None
-                pred = estimator.predict(img, K)
-                errs = bench.sanity(pred)
                 image = to_rgb01(img, device)
                 fov = math.degrees(2 * math.atan(image.shape[-1] / (2 * K[0]))) if K else None
+                pred, call = capture_moge_adapter_call(estimator, img, K)
+                errs = bench.sanity(pred)
+                if len(call['args']) != 1 or not torch.equal(call['args'][0], image) or call['kwargs'] != {'fov_x': fov, **estimator.kw}:
+                    raise RuntimeError('adapter did not pass the expected image, camera and options to official inference')
+                same_ref = call['depth']
+                same_valid = torch.isfinite(same_ref) & (same_ref > 0)
+                if call['mask'] is not None:
+                    same_valid &= call['mask']
+                if tuple(same_ref.shape) != tuple(pred.depth.shape) or not bool(torch.equal(same_valid, pred.valid)) or not bool(same_valid.any()):
+                    raise RuntimeError('adapter output differs from its own official inference shape or mask')
+                same_rel = float(((pred.depth[same_valid] - same_ref[same_valid]).abs() / same_ref[same_valid].clamp_min(1e-6)).max())
+                if not math.isfinite(same_rel) or same_rel > 2e-3:
+                    raise RuntimeError(f'adapter differs from its own official inference: max relative {same_rel}')
                 with torch.no_grad():
                     official = estimator.model.infer(image, fov_x=fov, **estimator.kw)
                 ref = official['depth']
@@ -459,8 +490,12 @@ def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
                     raise RuntimeError('not enough shared valid ground-truth pixels for a metric-unit check')
                 scale = float(torch.median(pred.depth[common] / gt[common]))
                 if not math.isfinite(rel) or rel > 2e-3 or not math.isfinite(scale) or not 0.05 < scale < 20:
-                    raise RuntimeError(f'official numerical parity or metric scale failed: max relative {rel}, median ratio {scale}')
-                details['known' if known else 'unknown'] = {'max_relative_error': rel, 'median_depth_to_gt_ratio': scale}
+                    repeat = float(((same_ref[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).max())
+                    raise RuntimeError(f'official numerical parity or metric scale failed ({"known" if known else "unknown"} camera): '
+                                       f'adapter vs same call {same_rel}, official repeat {repeat}, '
+                                       f'adapter vs second call {rel}, median ratio {scale}')
+                details['known' if known else 'unknown'] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
+                                                             'median_depth_to_gt_ratio': scale}
             out[cid] = 'loaded'
             out[cid + '_meta'] = details
         except Exception as error:  # noqa: BLE001

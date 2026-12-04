@@ -17,6 +17,46 @@ from depthModelMax.v4.common import Paths, write_json
 
 
 class PreflightPolicies(unittest.TestCase):
+    def test_capture_observes_official_output_before_adapter_mutation_and_restores_method(self):
+        class FakeTensor:
+            def __init__(self, value):
+                self.value = value
+            def detach(self):
+                return self
+            def clone(self):
+                return FakeTensor(self.value)
+
+        class FakeOfficial:
+            def infer(self, image, **kwargs):
+                return {'depth': FakeTensor(1), 'mask': FakeTensor(True)}
+
+        class FakeEstimator:
+            def __init__(self):
+                self.model = FakeOfficial()
+            def predict(self, image, intrinsics):
+                out = self.model.infer(image, fov_x=intrinsics)
+                out['depth'].value = 2
+                return out
+
+        estimator = FakeEstimator()
+        original = estimator.model.infer
+        prediction, call = preflight.capture_moge_adapter_call(estimator, 'image', 50)
+        self.assertEqual(prediction['depth'].value, 2)
+        self.assertEqual(call['depth'].value, 1)
+        self.assertTrue(call['mask'].value)
+        self.assertEqual(call['args'], ('image',))
+        self.assertEqual(call['kwargs'], {'fov_x': 50})
+        self.assertEqual(estimator.model.infer, original)
+
+    def test_capture_requires_one_official_call(self):
+        class FakeEstimator:
+            def __init__(self):
+                self.model = types.SimpleNamespace(infer=lambda *_: None)
+            def predict(self, *_):
+                return None
+        with self.assertRaisesRegex(RuntimeError, 'exactly once'):
+            preflight.capture_moge_adapter_call(FakeEstimator(), None, None)
+
     def test_disk_and_deadline_fixtures(self):
         self.assertEqual(preflight.check_budget_policies()[0], 'pass')
 
