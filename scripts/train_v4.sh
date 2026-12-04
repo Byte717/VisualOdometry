@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # DepthModelMax V4 (GPSD, autonomous metric-depth campaign): the one launcher.
 #
+#   ./scripts/train_v4.sh                 check/run preflight, then start the campaign in the background
+#   ./scripts/monitor_v4.sh               watch startup and campaign progress
 #   ./scripts/train_v4.sh setup           verify the existing environment and pinned MoGe source; no installation
 #   ./scripts/train_v4.sh audit           dataset caches + split manifest + leakage proof
 #   ./scripts/train_v4.sh prepare [...]   bounded dataset / checkpoint downloads (--models all, --dry-run)
@@ -38,9 +40,18 @@ export TORCH_HOME="${TORCH_HOME:-$MAX_HOME/torch_cache}"
 export HF_HUB_DISABLE_TELEMETRY=1
 cd "$repo"
 cmd="${1:-}"
-if [ -z "$cmd" ] || [ "$cmd" = "-h" ] || [ "$cmd" = "--help" ]; then exec "$py" -m depthModelMax.v4.cli --help; fi
+if [ -z "$cmd" ]; then
+  export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+  exec "$py" -m depthModelMax.v4.launch start
+fi
+if [ "$cmd" = "-h" ] || [ "$cmd" = "--help" ]; then exec "$py" -m depthModelMax.v4.cli --help; fi
 shift
 case "$cmd" in
+  run)
+    export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+    if [ "$#" -eq 0 ]; then exec "$py" -m depthModelMax.v4.launch start; fi
+    exec "$py" -m depthModelMax.v4.cli run "$@"
+    ;;
   setup)
     "$py" - <<'PY'
 import importlib.util
@@ -65,7 +76,7 @@ if __name__ == '__main__':
     exit(main(len(argv), *argv))
 PY
     ;;
-  run|preflight|benchmark|prepare|audit|status|stop|export|report)
+  preflight|benchmark|prepare|audit|status|stop|export|report)
     export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
     [ "$cmd" = "prepare" ] && unset HF_HUB_OFFLINE TRANSFORMERS_OFFLINE
     exec "$py" -m depthModelMax.v4.cli "$cmd" "$@"

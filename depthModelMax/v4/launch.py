@@ -1,0 +1,214 @@
+"""Detached preflight-and-campaign startup and a read-only terminal monitor."""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+from . import config as C
+from .common import FileLock, Paths, now, read_json, tail_text, write_json
+
+
+def bootstrap_lock(P: Paths) -> Path:
+    return P.state / 'bootstrap.lock'
+
+
+def lock_is_held(path: Path) -> bool:
+    """Inspect an existing lock without creating a file or directory."""
+    try:
+        with path.open('r') as handle:
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            return False
+    except FileNotFoundError:
+        return False
+
+
+def bootstrap_status(P: Paths, phase: str, message: str, **extra: Any) -> None:
+    write_json(P.state / 'bootstrap.json', {'phase': phase, 'message': message, 'updated': now(), **extra})
+
+
+def start(P: Paths) -> int:
+    """Start exactly one detached bootstrap; never start the campaign without a passing preflight."""
+    if sys.platform != 'linux':
+        print('V4 training requires Linux; refusing to start on this machine.')
+        return 2
+    from . import scheduler
+    if scheduler.supervisor_alive(P):
+        print('V4 is already running. Monitor it with ./scripts/monitor_v4.sh')
+        return 0
+    state = read_json(P.campaign, {}) or {}
+    if P.campaign.exists() and not state:
+        print('Campaign state is unreadable; inspect it before restarting.')
+        return 2
+    if state.get('phase') in ('complete', 'done'):
+        print(f'V4 is already complete. Report: {P.report}')
+        return 0
+    if state.get('phase') in ('failed', 'incomplete', 'aborted'):
+        print(f'V4 is {state["phase"]}: {state.get("abort_reason")}. Inspect the saved state before restarting.')
+        return 3
+    lock = FileLock(bootstrap_lock(P))
+    if not lock.acquire():
+        print('V4 startup is already running. Monitor it with ./scripts/monitor_v4.sh')
+        return 0
+    try:
+        # Recheck after taking the startup lock so concurrent invocations cannot both launch a campaign.
+        if scheduler.supervisor_alive(P):
+            print('V4 is already running. Monitor it with ./scripts/monitor_v4.sh')
+            return 0
+        bootstrap_status(P, 'starting', 'Starting detached preflight and campaign launcher.')
+        fd = lock.f.fileno()
+        env = {**os.environ, 'MAX_RUNS': str(P.runs), 'MAX_HOME': str(P.home), 'HF_HOME': str(P.hf),
+               'TORCH_HOME': str(P.torch_home), 'PYTHONUNBUFFERED': '1', 'HF_HUB_OFFLINE': '1',
+               'TRANSFORMERS_OFFLINE': '1', 'V4_BOOTSTRAP_LOCK_FD': str(fd)}
+        root = str(Path(__file__).resolve().parents[2])
+        env['PYTHONPATH'] = root + os.pathsep + env.get('PYTHONPATH', '')
+        with (P.state / 'bootstrap.log').open('ab') as log:
+            proc = subprocess.Popen([str(P.python) if P.python.exists() else sys.executable, '-m',
+                                     'depthModelMax.v4.launch', '_bootstrap'], stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=subprocess.STDOUT, cwd=root, env=env,
+                                    start_new_session=True, pass_fds=(fd,))
+        print(f'V4 startup was requested in the background (pid {proc.pid}).')
+        print('It will run preflight if needed, then start training only if all checks pass.')
+        print('Monitor it with ./scripts/monitor_v4.sh')
+        return 0
+    except Exception as error:
+        bootstrap_status(P, 'failed', f'Could not start launcher: {type(error).__name__}: {error}')
+        print(f'Could not start V4: {error}', file=sys.stderr)
+        return 1
+    finally:
+        # The child inherited this open file description; closing our copy leaves its lock held.
+        lock.release()
+
+
+def bootstrap(P: Paths) -> int:
+    """Run in a detached session while holding the startup lock inherited from start()."""
+    if sys.platform != 'linux':
+        print('V4 startup requires Linux.', file=sys.stderr)
+        return 2
+    raw_fd = os.environ.get('V4_BOOTSTRAP_LOCK_FD', '')
+    if not raw_fd.isdigit():
+        print('Missing inherited startup lock; use ./scripts/train_v4.sh.', file=sys.stderr)
+        return 2
+    fd = int(raw_fd)
+    try:
+        actual = os.fstat(fd)
+        expected = bootstrap_lock(P).stat()
+        if (actual.st_dev, actual.st_ino) != (expected.st_dev, expected.st_ino):
+            raise RuntimeError('inherited startup lock does not match the campaign')
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        from . import cli, gpu, preflight, scheduler
+        state = read_json(P.campaign, {}) or {}
+        if scheduler.supervisor_alive(P):
+            bootstrap_status(P, 'running', 'Campaign supervisor is already running.')
+            return 0
+        ccfg = C.campaign_from_dict(state['campaign']) if state else C.CampaignConfig()
+        bootstrap_status(P, 'checking', 'Checking the saved preflight and campaign configuration.', pid=os.getpid())
+        result = preflight.valid(P, ccfg)
+        if not result['ok']:
+            print(f'Preflight required: {result["why"]}', flush=True)
+            devices = gpu.snapshot(ccfg.gpus)
+            unavailable = {i: devices.get(i, {}).get('reason', 'GPU observation missing') for i in ccfg.gpus
+                           if devices.get(i, {}).get('status') != 'free'}
+            if unavailable:
+                raise RuntimeError(f'Full preflight requires the configured GPUs to be free: {unavailable}')
+            chosen = ccfg.gpus[0]
+            os.environ.update({'MAX_GPU_IDS': str(chosen), 'CUDA_VISIBLE_DEVICES': str(chosen), 'CUDA_DEVICE_ORDER': 'PCI_BUS_ID'})
+            os.environ.pop('MAX_GPU_UUIDS', None)
+            bootstrap_status(P, 'preflight', f'Running required preflight on GPU {chosen}.', pid=os.getpid())
+            checked = preflight.run(P)
+            if not checked.get('passed'):
+                failed = [r['name'] for r in checked.get('checks', []) if r.get('critical') and r.get('status') != 'pass']
+                raise RuntimeError(f'Preflight did not pass: {failed}. See {P.state / "preflight.json"}')
+        bootstrap_status(P, 'launching', 'Preflight passed; starting the detached campaign.', pid=os.getpid())
+        args = cli.parser().parse_args(['--runs', str(P.runs), 'run'])
+        code = cli.cmd_run(args)
+        if code != 0:
+            raise RuntimeError(f'Campaign launcher returned exit code {code}; see bootstrap.log')
+        bootstrap_status(P, 'running', 'Campaign launch completed; see campaign status and report.')
+        return 0
+    except Exception as error:
+        message = f'{type(error).__name__}: {error}'
+        print(message, file=sys.stderr, flush=True)
+        bootstrap_status(P, 'failed', message)
+        return 1
+    finally:
+        os.close(fd)
+
+
+def status_text(P: Paths) -> str:
+    """Render startup and campaign state without importing a model or modifying any files."""
+    lines = ['DepthModelMax V4', '']
+    boot = read_json(P.state / 'bootstrap.json', {}) or {}
+    starting = lock_is_held(bootstrap_lock(P))
+    campaign = read_json(P.campaign, {}) or {}
+    if P.campaign.exists() and not campaign:
+        lines.append(f'CAMPAIGN STATE UNREADABLE: {P.campaign}')
+    if starting:
+        lines.append(f'Startup: {boot.get("phase", "starting")} — {boot.get("message", "initializing")}')
+    elif boot.get('phase') == 'failed':
+        lines.append(f'STARTUP FAILED: {boot.get("message", "see log")}')
+    elif boot.get('phase') in ('starting', 'checking', 'preflight', 'launching'):
+        lines.append(f'STARTUP STOPPED during {boot["phase"]}; inspect the startup log before restarting.')
+    elif not campaign:
+        lines.append('No campaign running. Start it with ./scripts/train_v4.sh')
+    if campaign:
+        running = lock_is_held(P.lock)
+        lines.append(f'Campaign: {campaign.get("phase", "unknown")} | supervisor: {"running" if running else "not running"}')
+        if campaign.get('deadline_ts'):
+            lines.append(f'Wall-clock budget remaining: {max(0, (campaign["deadline_ts"] - time.time()) / 3600):.2f} h')
+        for index, info in campaign.get('gpus', {}).items():
+            lines.append(f'GPU {index}: {info.get("job") or "idle"}')
+        jobs = campaign.get('jobs', {})
+        lines.append('Jobs: ' + ', '.join(f'{status}={sum(j.get("state") == status for j in jobs.values())}'
+                                          for status in ('running', 'queued', 'done', 'failed', 'skipped', 'cancelled')))
+        if campaign.get('abort_reason'):
+            lines.append(f'Reason: {campaign["abort_reason"]}')
+        if campaign.get('selection'):
+            sel = campaign['selection']
+            lines.append(f'Winners: accuracy={sel.get("accuracy")} efficiency={sel.get("efficiency")}')
+        lines.append(f'Report: {P.report}')
+    if starting or boot.get('phase') in ('failed', 'starting', 'checking', 'preflight', 'launching'):
+        tail = tail_text(P.state / 'bootstrap.log', lines=10)
+        if tail:
+            lines.extend(['', 'Recent startup output:', *tail])
+    return '\n'.join(lines)
+
+
+def monitor(P: Paths, once: bool = False) -> int:
+    if once or not sys.stdout.isatty():
+        print(status_text(P))
+        return 0
+    try:
+        while True:
+            print('\033[H\033[2J' + status_text(P) + '\n\nCtrl-C closes the monitor; training keeps running.', flush=True)
+            time.sleep(5)
+    except KeyboardInterrupt:
+        return 0
+
+
+def main(argc: int, *argv: str) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('start', '_bootstrap', 'monitor'))
+    parser.add_argument('--once', action='store_true', help='print one monitoring snapshot')
+    args = parser.parse_args(argv[1:argc])
+    P = Paths()
+    if args.action == 'start':
+        return start(P)
+    if args.action == '_bootstrap':
+        return bootstrap(P)
+    return monitor(P, args.once)
+
+
+if __name__ == '__main__':
+    argv = __import__('sys').argv
+    exit(main(len(argv), *argv))

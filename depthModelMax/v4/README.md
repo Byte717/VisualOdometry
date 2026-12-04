@@ -19,6 +19,8 @@ Read `IMPLEMENTATION_AUDIT.md` for what was found in the existing code and what 
 ## Workflow
 
 ```bash
+./scripts/train_v4.sh                 # detached startup; runs preflight if needed, then starts on success
+./scripts/monitor_v4.sh               # live progress; Ctrl-C only closes the monitor
 ./scripts/train_v4.sh setup            # verify the existing environment and pinned MoGe source; installs nothing
 ./scripts/train_v4.sh prepare --datasets '' --models all --dry-run   # plan only the two enabled checkpoints
 ./scripts/train_v4.sh prepare --datasets '' --models all   # fetch only missing enabled checkpoints, never datasets
@@ -32,6 +34,10 @@ Setup does not install or download anything. A missing dependency or nonmatching
 existing environment before preflight; an existing checkpoint with a wrong size or SHA-256 is preserved and reported,
 not automatically replaced. The preflight includes bounded forward/backward and checkpoint-resume smoke steps; it never
 starts the autonomous campaign. Do not run the two-GPU check while another user's GPU workload is active.
+
+The default training command detaches before preflight, so startup and training continue after SSH logout. Repeating it
+does not start a second startup or supervisor. The monitor displays startup errors and recent output; use
+`./scripts/monitor_v4.sh --once` for one snapshot. The launcher does not download datasets or checkpoints.
 
 Everything lives under `~/vo_max/runs/_v4/`: `report.md` (the one human-readable report), `campaign.json` (machine-readable
 state), `events.jsonl`, `configs/` (frozen candidate configs), `jobs/<kind>_<name>/` (logs, `metrics.jsonl`, `result.json`,
