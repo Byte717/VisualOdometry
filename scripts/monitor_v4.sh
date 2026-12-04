@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only V4 startup and campaign monitor. Ctrl-C closes it without stopping training.
+# Read-only V4 dashboard. q / Esc / Ctrl-C close it without stopping training.
 if [ -z "${BASH_VERSION:-}" ]; then echo "monitor_v4.sh: run it with bash" >&2; exit 2; fi
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -13,4 +13,4 @@ fi
 if [ -z "$py" ]; then echo "monitor_v4.sh: no Python 3 found" >&2; exit 2; fi
 export PYTHONPATH="$repo${PYTHONPATH:+:$PYTHONPATH}"
 cd "$repo"
-exec "$py" -m depthModelMax.v4.launch monitor "$@"
+exec "$py" -m depthModelMax.v4.monitor "$@"
