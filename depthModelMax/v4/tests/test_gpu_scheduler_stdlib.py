@@ -30,15 +30,23 @@ class GpuObservations(unittest.TestCase):
                         'p99': 0.00015067, 'fraction_gt_0_2_percent': 8 / 196608, 'fraction_gt_1_percent': 1 / 196608}
             write_json(paths.state / 'moge3_repeatability.json', {'image_sha256': 'imagehash', 'checkpoint_sha256': 'ckpthash',
                        'gpu': {'name': 'RTX 3090'}, 'modes': {'3': {'pairwise': {'1_vs_3': measured}}}})
+            known = {**measured, 'max': 0.003059, 'fraction_gt_0_2_percent': 2 / 196608}
+            write_json(paths.state / 'moge3_repeatability_known.json', {'image_sha256': 'knownimage', 'checkpoint_sha256': 'ckpthash',
+                       'gpu': {'name': 'RTX 3090'}, 'modes': {'3': {'pairwise': {'2_vs_3': known}}}})
             write_json(paths.state / 'preflight.json', {'model_metrics': {'moge3_vitl': {
-                       'unknown': {'official_repeatability': {**measured, 'status': 'warn'}}}}})
+                       'unknown': {'official_repeatability': {**measured, 'status': 'warn'}},
+                       'known': {'official_repeatability': {**known, 'status': 'warn'}}}}})
             state = scheduler.new_state(paths, config.CampaignConfig(), config.StepPlan(), 100, [], {})
             output = report.build(paths, state, now_ts=121)
         self.assertIn('MoGe-3 official inference repeatability', output)
         self.assertIn('imagehash', output)
         self.assertIn('ckpthash', output)
+        self.assertIn('knownimage', output)
         self.assertIn('1_vs_3', output)
+        self.assertIn('2_vs_3', output)
         self.assertIn('0.010015', output)
+        self.assertIn('0.003059', output)
+        self.assertIn('Scoped preflight known-camera repeatability', output)
         self.assertIn('**warn**', output)
         self.assertIn('do not establish stability across other images or devices', output)
 

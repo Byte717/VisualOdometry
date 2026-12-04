@@ -31,6 +31,12 @@ class PreflightPolicies(unittest.TestCase):
         self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'fraction_gt_0_2_percent': 0.01}), 'fail')
         self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'p99': 0.003}), 'fail')
         self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'mean': math.nan}), 'fail')
+        known = {'pixels': 196608, 'max': 0.0030590803, 'median': 0.0000064056,
+                 'mean': 0.0000151546, 'p99': 0.0001365605,
+                 'fraction_gt_0_2_percent': 2 / 196608, 'fraction_gt_1_percent': 0.0}
+        self.assertEqual(preflight.classify_moge3_repeatability(known), 'warn')
+        self.assertEqual(preflight.classify_moge3_repeatability({**known, 'fraction_gt_0_2_percent': 0.01}), 'fail')
+        self.assertEqual(preflight.classify_moge3_repeatability({**known, 'max': 0.03}), 'fail')
         stable = {'pixels': 196608, 'max': 0.001, 'median': 0.0002, 'mean': 0.0002, 'p99': 0.0005,
                   'fraction_gt_0_2_percent': 0.0, 'fraction_gt_1_percent': 0.0}
         self.assertEqual(preflight.classify_moge3_repeatability(stable), 'pass')

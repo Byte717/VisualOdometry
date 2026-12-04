@@ -95,7 +95,8 @@ class CampaignScope(unittest.TestCase):
                 patches = {name: (lambda *args: success) for name in names}
                 checks = {'moge3_vitl': 'loaded' if adapter_passes else 'same-call parity failed',
                           'moge2_vitb_normal': 'loaded', 'moge3_vitl_meta': {'unknown': {
-                              'official_repeatability': {'status': 'warn', 'max': 0.01}}}}
+                              'official_repeatability': {'status': 'warn', 'max': 0.01}}, 'known': {
+                              'official_repeatability': {'status': 'warn', 'max': 0.003}}}}
                 fake_torch = types.SimpleNamespace(device=lambda name: name, cuda=types.SimpleNamespace(empty_cache=lambda: None))
                 with patch.object(preflight.sys, 'platform', 'linux'), patch.dict('sys.modules', {'torch': fake_torch}), \
                         patch.object(scheduler, 'supervisor_alive', return_value=None), \
@@ -111,6 +112,8 @@ class CampaignScope(unittest.TestCase):
                 self.assertEqual(rows['candidate moge3_vitl']['status'], 'pass' if adapter_passes else 'fail')
                 self.assertEqual(rows['official repeatability moge3_vitl unknown camera']['status'], 'warn')
                 self.assertFalse(rows['official repeatability moge3_vitl unknown camera']['critical'])
+                self.assertEqual(rows['official repeatability moge3_vitl known camera']['status'], 'warn')
+                self.assertFalse(rows['official repeatability moge3_vitl known camera']['critical'])
                 self.assertIn('MoGe-3 official inference repeatability', paths.report.read_text())
 
     def _exercise_mock_preflight(self, fail_one, report_fails=False):

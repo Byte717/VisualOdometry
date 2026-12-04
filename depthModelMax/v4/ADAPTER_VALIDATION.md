@@ -20,13 +20,15 @@ One Lambda diagnostic on a single NYU development image, RTX 3090, unknown camer
 official MoGe-3 calls. Same-call adapter parity and masks were exact. With three refinement steps, 3–9 of 196,608 valid
 pixels exceeded 0.2% between pairs; p99 was at most 0.000164 and maximum 0.010015 in relative depth. With refinement
 disabled all three outputs matched exactly. Observed RNG states did not change; this does not prove which kernel caused
-the variation or establish stability on other images or devices.
+the variation or establish stability on other images or devices. A second diagnostic on the same image with known
+intrinsics found exactly 2 of 196,608 pixels above 0.2% for each pair, p99 at most 0.000137, and maximum 0.003060;
+same-call parity and masks were exact, the zero-refinement outputs matched, and observed RNG states did not change.
 
-The unknown-camera MoGe-3 self-repeat check reports a warning only when at most 0.01% of valid pixels exceed 0.2%, p99
+The known- and unknown-camera MoGe-3 self-repeat checks report a warning only when at most 0.01% of valid pixels exceed 0.2%, p99
 does not exceed 0.2%, and the maximum does not exceed 2%. These limits provide roughly twice the observed outlier count
 and maximum; larger or more widespread differences fail closed. The 0.2% same-call adapter parity limit, camera,
-shape, mask, metric-scale and clean-process export checks remain strict. MoGe-2 and MoGe-3 known-camera repeat checks
-retain their previous strict limit. The full diagnostic and scoped preflight numbers are recorded in `report.md`.
+shape, mask, metric-scale and clean-process export checks remain strict. MoGe-2 repeat checks retain their previous strict
+limit. Both standalone diagnostics and scoped preflight numbers are recorded in `report.md`.
 
 The evaluation validity policy requires valid positive depth at every GT-scored pixel; measure its coverage on the
 real baseline before assuming any candidate is eligible. Old teacher-cache shards and unchecksummed checkpoints are

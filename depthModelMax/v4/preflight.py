@@ -433,9 +433,9 @@ def capture_moge_adapter_call(estimator: Any, image: Any, intrinsics: Any) -> An
 def classify_moge3_repeatability(stats: Dict[str, Any]) -> str:
     """Keep 0.2% strict for parity; warn only for tightly bounded, localized official-run differences.
 
-    One Lambda diagnostic observed at most 9/196608 pixels above 0.2%, p99 below 0.000164,
-    and a 0.010015 maximum. The warning limits give about 2x headroom; they are not a claim
-    that other images, devices or camera modes are stable. Larger/broader variation fails.
+    Lambda diagnostics on one image with known and unknown intrinsics observed at most
+    9/196608 pixels above 0.2%, p99 below 0.000164, and a 0.010015 maximum. The warning
+    limits give about 2x headroom and do not establish stability on other images or devices.
     """
     fields = ('max', 'median', 'mean', 'p99', 'fraction_gt_0_2_percent', 'fraction_gt_1_percent')
     if any(not isinstance(stats.get(k), (int, float)) or not math.isfinite(stats[k]) or stats[k] < 0 for k in fields):
@@ -519,18 +519,19 @@ def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
                 scale = float(torch.median(pred.depth[common] / gt[common]))
                 if not math.isfinite(scale) or not 0.05 < scale < 20:
                     raise RuntimeError(f'metric scale failed: median ratio {scale}')
-                if cid == 'moge3_vitl' and not known:
+                if cid == 'moge3_vitl':
                     from .repeatability import summarize_relative
                     repeat_tensor = ((same_ref[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).float()
                     stats = summarize_relative(repeat_tensor.cpu().tolist())
                     status = classify_moge3_repeatability(stats)
                     stats['status'] = status
-                    details['unknown'] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
-                                          'median_depth_to_gt_ratio': scale, 'official_repeatability': stats}
+                    camera_mode = 'known' if known else 'unknown'
+                    details[camera_mode] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
+                                            'median_depth_to_gt_ratio': scale, 'official_repeatability': stats}
                     if status == 'fail':
-                        raise RuntimeError(f'official MoGe-3 repeatability is too large or widespread: {stats}')
+                        raise RuntimeError(f'official MoGe-3 repeatability ({camera_mode} camera) is too large or widespread: {stats}')
                     if status == 'warn':
-                        print(f'[preflight] WARN official MoGe-3 repeatability (unknown camera): {stats}', flush=True)
+                        print(f'[preflight] WARN official MoGe-3 repeatability ({camera_mode} camera): {stats}', flush=True)
                 elif not math.isfinite(rel) or rel > 2e-3:
                     repeat = float(((same_ref[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).max())
                     raise RuntimeError(f'official numerical parity or metric scale failed ({"known" if known else "unknown"} camera): '
@@ -1048,10 +1049,11 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
                 model_metrics[cid] = res.get(cid + '_meta')
                 ch.rows.append({'name': f'candidate {cid}', 'critical': True, 'status': 'pass' if status == 'loaded' else 'fail',
                                 'detail': status if status != 'loaded' else str(res.get(cid + '_meta')), 'seconds': 0})
-                repeat = ((model_metrics[cid] or {}).get('unknown') or {}).get('official_repeatability')
-                if repeat:
-                    ch.rows.append({'name': f'official repeatability {cid} unknown camera', 'critical': False,
-                                    'status': repeat['status'], 'detail': str(repeat), 'metrics': repeat, 'seconds': 0})
+                for camera_mode in ('unknown', 'known'):
+                    repeat = ((model_metrics[cid] or {}).get(camera_mode) or {}).get('official_repeatability')
+                    if repeat:
+                        ch.rows.append({'name': f'official repeatability {cid} {camera_mode} camera', 'critical': False,
+                                        'status': repeat['status'], 'detail': str(repeat), 'metrics': repeat, 'seconds': 0})
             ch.run('upstream source and metric-depth contracts',
                    lambda: ('pass', 'every enabled adapter passed official known/unknown-camera numerical and metric-scale checks')
                    if all(loaded.get(cid) == 'loaded' for cid in ids) else ('fail', 'an enabled adapter failed its runtime contract'))
