@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import DEFAULT, patch
 
 from depthModelMax.v4 import cli, config, gpu, lifecycle, plan, registry, report, scheduler, storage
-from depthModelMax.v4.common import EXIT_GPU_BUSY, FileLock, Paths
+from depthModelMax.v4.common import EXIT_GPU_BUSY, FileLock, Paths, write_json
 
 
 INVENTORY_BUSY = '0, GPU-aaaa, RTX 3090, 18944, 24576, 80\n1, GPU-bbbb, RTX 3090, 293, 24576, 0\n'
@@ -23,6 +23,41 @@ def answers(inventory, applications):
 
 
 class GpuObservations(unittest.TestCase):
+    def test_report_records_standalone_and_preflight_repeatability(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = Paths(Path(tmp))
+            measured = {'pixels': 196608, 'max': 0.01001486, 'median': 0.0000068, 'mean': 0.0000163,
+                        'p99': 0.00015067, 'fraction_gt_0_2_percent': 8 / 196608, 'fraction_gt_1_percent': 1 / 196608}
+            write_json(paths.state / 'moge3_repeatability.json', {'image_sha256': 'imagehash', 'checkpoint_sha256': 'ckpthash',
+                       'gpu': {'name': 'RTX 3090'}, 'modes': {'3': {'pairwise': {'1_vs_3': measured}}}})
+            write_json(paths.state / 'preflight.json', {'model_metrics': {'moge3_vitl': {
+                       'unknown': {'official_repeatability': {**measured, 'status': 'warn'}}}}})
+            state = scheduler.new_state(paths, config.CampaignConfig(), config.StepPlan(), 100, [], {})
+            output = report.build(paths, state, now_ts=121)
+        self.assertIn('MoGe-3 official inference repeatability', output)
+        self.assertIn('imagehash', output)
+        self.assertIn('ckpthash', output)
+        self.assertIn('1_vs_3', output)
+        self.assertIn('0.010015', output)
+        self.assertIn('**warn**', output)
+        self.assertIn('do not establish stability across other images or devices', output)
+
+    def test_preflight_report_updates_one_section_and_preserves_existing_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = Paths(Path(tmp))
+            paths.state.mkdir(parents=True)
+            paths.report.write_text('# Existing report\n\n## Other section\n\nPreserve this content.\n')
+            write_json(paths.state / 'preflight.json', {'model_metrics': {'moge3_vitl': {'unknown': {
+                'official_repeatability': {'status': 'warn', 'max': 0.010015, 'p99': 0.00015,
+                                           'fraction_gt_0_2_percent': 8 / 196608}}}}})
+            self.assertTrue(report.write_preflight(paths))
+            self.assertTrue(report.write_preflight(paths))
+            output = paths.report.read_text()
+        self.assertIn('Preserve this content.', output)
+        self.assertEqual(output.count('## MoGe-3 official inference repeatability'), 1)
+        self.assertIn('**warn**', output)
+        self.assertIn('0.010015', output)
+
     def test_foreign_compute_and_light_idle_memory(self):
         with patch('depthModelMax.v4.gpu.subprocess.run', side_effect=answers(INVENTORY_BUSY, FOREIGN_PROCESS)):
             observed = gpu.snapshot([0, 1])

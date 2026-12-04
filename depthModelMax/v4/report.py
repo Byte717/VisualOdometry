@@ -58,6 +58,36 @@ def dir_size_gb(path: Path) -> float:
         return 0.0
 
 
+def repeatability_report(P: Paths) -> str:
+    """Report measured variability without treating a standalone diagnostic as a passed preflight."""
+    result = read_json(P.state / 'moge3_repeatability.json', {}) or {}
+    if not isinstance(result, dict):
+        result = {}
+    rows = []
+    for mode, data in sorted((result.get('modes') or {}).items()):
+        for pair, stats in sorted((data.get('pairwise') or {}).items()):
+            rows.append([mode, pair, stats.get('pixels', 'n/a'), f(stats.get('max'), 6), f(stats.get('median'), 6),
+                         f(stats.get('mean'), 6), f(stats.get('p99'), 6), f(stats.get('fraction_gt_0_2_percent'), 8),
+                         f(stats.get('fraction_gt_1_percent'), 8)])
+    text = '## MoGe-3 official inference repeatability\n\n'
+    if rows:
+        text += ('Standalone diagnostic on one development image, unknown camera; relative differences are fractions. '
+                 'These observations do not establish stability across other images or devices.\n\n'
+                 f'Image SHA-256: `{result.get("image_sha256", "n/a")}`; checkpoint SHA-256: '
+                 f'`{result.get("checkpoint_sha256", "n/a")}`; GPU: {(result.get("gpu") or {}).get("name", "n/a")}.\n\n')
+        text += table(['refine steps', 'runs', 'common pixels', 'max', 'median', 'mean', 'p99', 'fraction >0.2%', 'fraction >1%'], rows)
+    else:
+        text += '_No standalone diagnostic recorded._\n'
+    preflight = read_json(P.state / 'preflight.json', {}) or {}
+    stats = (((preflight.get('model_metrics') or {}).get('moge3_vitl') or {}).get('unknown') or {}).get('official_repeatability')
+    if stats:
+        text += (f'\nScoped preflight unknown-camera repeatability: **{stats.get("status", "unknown")}**; '
+                 f'max {f(stats.get("max"), 6)}, p99 {f(stats.get("p99"), 6)}, '
+                 f'fraction above 0.2% {f(stats.get("fraction_gt_0_2_percent"), 8)}. '
+                 'Adapter parity and export verification use separate strict checks.\n')
+    return text
+
+
 def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> str:  # noqa: C901
     now_ts = now_ts or time.time()
     L: List[str] = []
@@ -71,6 +101,7 @@ def build(P: Paths, state: Dict[str, Any], now_ts: Optional[float] = None) -> st
         L.append(f'> **ABORTED: {state.get("abort_reason")}**\n')
     if state.get('time_limited'):
         L.append('> **Time-limited campaign:** the selected fallback and verified outputs do not mean all planned research completed.\n')
+    L.append(repeatability_report(P))
     # ---- phase / processes / GPUs
     L.append('## Current phase and processes\n')
     running = [j for j in jobs.values() if j['state'] == 'running']
@@ -278,6 +309,31 @@ def write(P: Paths, state: Dict[str, Any]) -> bool:
             write_text(P.state / 'report_error.txt', f'{now()}: {type(error).__name__}: {error}\n')
         except OSError:
             pass
+        return False
+    finally:
+        lock.release()
+
+
+def write_preflight(P: Paths) -> bool:
+    """Update the diagnostic section even when a campaign has not yet been created."""
+    state = read_json(P.campaign)
+    if state:
+        return write(P, state)
+    if P.campaign.exists():
+        return False
+    lock = FileLock(P.state / 'report.lock')
+    if not lock.acquire():
+        return False
+    try:
+        current = P.report.read_text() if P.report.exists() else '# DepthModelMax V4 report\n\n_Preflight only; no campaign has started._\n'
+        heading = '## MoGe-3 official inference repeatability\n'
+        start = current.find(heading)
+        if start >= 0:
+            end = current.find('\n## ', start + len(heading))
+            current = current[:start] + (current[end + 1:] if end >= 0 else '')
+        write_text(P.report, current.rstrip() + '\n\n' + repeatability_report(P).rstrip() + '\n')
+        return True
+    except (OSError, ValueError, TypeError):
         return False
     finally:
         lock.release()

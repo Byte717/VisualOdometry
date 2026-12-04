@@ -14,7 +14,19 @@ registry entries describe assumptions; none of the following has been verified h
 The initial campaign enables only MoGe-3 ViT-L and MoGe-2 ViT-B. DA3, Metric3D, UniDepthV2, and MoGe-2 ViT-S are
 EXCLUDED and do not block this scope. Preflight verifies enabled checkpoint/source identity, then requires actual MoGe
 official-inference parity and plausible metric scale in known- and unknown-camera modes. No GPU checks run while a critical
-CPU prerequisite fails. None of those runtime checks has been executed on Lambda; the campaign must not launch until they pass.
+CPU prerequisite fails. The scoped preflight has not passed on Lambda; the campaign must not launch until it passes.
+
+One Lambda diagnostic on a single NYU development image, RTX 3090, unknown camera, FP32 and 3600 tokens compared three
+official MoGe-3 calls. Same-call adapter parity and masks were exact. With three refinement steps, 3–9 of 196,608 valid
+pixels exceeded 0.2% between pairs; p99 was at most 0.000164 and maximum 0.010015 in relative depth. With refinement
+disabled all three outputs matched exactly. Observed RNG states did not change; this does not prove which kernel caused
+the variation or establish stability on other images or devices.
+
+The unknown-camera MoGe-3 self-repeat check reports a warning only when at most 0.01% of valid pixels exceed 0.2%, p99
+does not exceed 0.2%, and the maximum does not exceed 2%. These limits provide roughly twice the observed outlier count
+and maximum; larger or more widespread differences fail closed. The 0.2% same-call adapter parity limit, camera,
+shape, mask, metric-scale and clean-process export checks remain strict. MoGe-2 and MoGe-3 known-camera repeat checks
+retain their previous strict limit. The full diagnostic and scoped preflight numbers are recorded in `report.md`.
 
 The evaluation validity policy requires valid positive depth at every GT-scored pixel; measure its coverage on the
 real baseline before assuming any candidate is eligible. Old teacher-cache shards and unchecksummed checkpoints are

@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 import subprocess
 import tempfile
 import types
@@ -17,6 +18,23 @@ from depthModelMax.v4.common import Paths, write_json
 
 
 class PreflightPolicies(unittest.TestCase):
+    def test_adapter_parity_and_official_repeatability_are_independent(self):
+        measured = {'pixels': 196608, 'max': 0.010014860890805721, 'median': 0.0000068355123,
+                    'mean': 0.0000163076543, 'p99': 0.0001506703,
+                    'fraction_gt_0_2_percent': 8 / 196608, 'fraction_gt_1_percent': 1 / 196608}
+        self.assertTrue(preflight.adapter_parity_valid(0.0))
+        self.assertTrue(preflight.adapter_parity_valid(0.002))
+        for value in (0.00201, math.nan, math.inf, -0.1):
+            self.assertFalse(preflight.adapter_parity_valid(value))
+        self.assertEqual(preflight.classify_moge3_repeatability(measured), 'warn')
+        self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'max': 0.03}), 'fail')
+        self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'fraction_gt_0_2_percent': 0.01}), 'fail')
+        self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'p99': 0.003}), 'fail')
+        self.assertEqual(preflight.classify_moge3_repeatability({**measured, 'mean': math.nan}), 'fail')
+        stable = {'pixels': 196608, 'max': 0.001, 'median': 0.0002, 'mean': 0.0002, 'p99': 0.0005,
+                  'fraction_gt_0_2_percent': 0.0, 'fraction_gt_1_percent': 0.0}
+        self.assertEqual(preflight.classify_moge3_repeatability(stable), 'pass')
+
     def test_capture_observes_official_output_before_adapter_mutation_and_restores_method(self):
         class FakeTensor:
             def __init__(self, value):

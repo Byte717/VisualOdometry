@@ -430,6 +430,32 @@ def capture_moge_adapter_call(estimator: Any, image: Any, intrinsics: Any) -> An
     return prediction, calls[0]
 
 
+def classify_moge3_repeatability(stats: Dict[str, Any]) -> str:
+    """Keep 0.2% strict for parity; warn only for tightly bounded, localized official-run differences.
+
+    One Lambda diagnostic observed at most 9/196608 pixels above 0.2%, p99 below 0.000164,
+    and a 0.010015 maximum. The warning limits give about 2x headroom; they are not a claim
+    that other images, devices or camera modes are stable. Larger/broader variation fails.
+    """
+    fields = ('max', 'median', 'mean', 'p99', 'fraction_gt_0_2_percent', 'fraction_gt_1_percent')
+    if any(not isinstance(stats.get(k), (int, float)) or not math.isfinite(stats[k]) or stats[k] < 0 for k in fields):
+        return 'fail'
+    if (stats['median'] > stats['p99'] or stats['p99'] > stats['max'] or stats['mean'] > stats['max'] or
+            not 0 <= stats['fraction_gt_1_percent'] <= stats['fraction_gt_0_2_percent'] <= 1 or
+            not isinstance(stats.get('pixels'), int) or stats['pixels'] <= 0):
+        return 'fail'
+    if stats['max'] <= 0.002:
+        return 'pass'
+    if stats['max'] <= 0.02 and stats['p99'] <= 0.002 and stats['fraction_gt_0_2_percent'] <= 0.0001:
+        return 'warn'
+    return 'fail'
+
+
+def adapter_parity_valid(relative_error: float) -> bool:
+    """Adapter parity stays independently fail-closed at the original 0.2% limit."""
+    return math.isfinite(relative_error) and 0 <= relative_error <= 0.002
+
+
 def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
     """Verify each enabled MoGe adapter against official known/unknown-camera inference and metric GT scale."""
     import numpy as np
@@ -474,7 +500,7 @@ def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
                 if tuple(same_ref.shape) != tuple(pred.depth.shape) or not bool(torch.equal(same_valid, pred.valid)) or not bool(same_valid.any()):
                     raise RuntimeError('adapter output differs from its own official inference shape or mask')
                 same_rel = float(((pred.depth[same_valid] - same_ref[same_valid]).abs() / same_ref[same_valid].clamp_min(1e-6)).max())
-                if not math.isfinite(same_rel) or same_rel > 2e-3:
+                if not adapter_parity_valid(same_rel):
                     raise RuntimeError(f'adapter differs from its own official inference: max relative {same_rel}')
                 with torch.no_grad():
                     official = estimator.model.infer(image, fov_x=fov, **estimator.kw)
@@ -485,17 +511,34 @@ def check_models(P: Paths, device: Any, ids: List[str]) -> Dict[str, Any]:
                 if errs or tuple(ref.shape) != tuple(pred.depth.shape) or not bool(torch.equal(valid, pred.valid)) or not bool(valid.any()):
                     raise RuntimeError(f'official output shape/mask or adapter validity mismatch: {errs}')
                 rel = float(((pred.depth[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).max())
+                if not math.isfinite(rel):
+                    raise RuntimeError('adapter-to-repeat relative error is non-finite')
                 common = valid & torch.isfinite(gt) & (gt >= es.depth_range[0]) & (gt <= es.depth_range[1])
                 if int(common.sum()) < 10:
                     raise RuntimeError('not enough shared valid ground-truth pixels for a metric-unit check')
                 scale = float(torch.median(pred.depth[common] / gt[common]))
-                if not math.isfinite(rel) or rel > 2e-3 or not math.isfinite(scale) or not 0.05 < scale < 20:
+                if not math.isfinite(scale) or not 0.05 < scale < 20:
+                    raise RuntimeError(f'metric scale failed: median ratio {scale}')
+                if cid == 'moge3_vitl' and not known:
+                    from .repeatability import summarize_relative
+                    repeat_tensor = ((same_ref[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).float()
+                    stats = summarize_relative(repeat_tensor.cpu().tolist())
+                    status = classify_moge3_repeatability(stats)
+                    stats['status'] = status
+                    details['unknown'] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
+                                          'median_depth_to_gt_ratio': scale, 'official_repeatability': stats}
+                    if status == 'fail':
+                        raise RuntimeError(f'official MoGe-3 repeatability is too large or widespread: {stats}')
+                    if status == 'warn':
+                        print(f'[preflight] WARN official MoGe-3 repeatability (unknown camera): {stats}', flush=True)
+                elif not math.isfinite(rel) or rel > 2e-3:
                     repeat = float(((same_ref[valid] - ref[valid]).abs() / ref[valid].clamp_min(1e-6)).max())
                     raise RuntimeError(f'official numerical parity or metric scale failed ({"known" if known else "unknown"} camera): '
                                        f'adapter vs same call {same_rel}, official repeat {repeat}, '
                                        f'adapter vs second call {rel}, median ratio {scale}')
-                details['known' if known else 'unknown'] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
-                                                             'median_depth_to_gt_ratio': scale}
+                else:
+                    details['known' if known else 'unknown'] = {'max_relative_error': rel, 'same_call_relative_error': same_rel,
+                                                                 'median_depth_to_gt_ratio': scale}
             out[cid] = 'loaded'
             out[cid + '_meta'] = details
         except Exception as error:  # noqa: BLE001
@@ -980,6 +1023,7 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
             ch.rows.append({'name': f'candidate {cid}', 'critical': False, 'status': 'excluded',
                             'detail': 'EXCLUDED by immutable campaign model scope', 'seconds': 0})
     lock = None
+    model_metrics: Dict[str, Any] = {}
     if ch.passed:
         ch.run('GPU lock refuses a second owner', lambda: check_gpu_lock(P))
     if ch.passed:
@@ -1001,8 +1045,13 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
             loaded = {k: v for k, v in res.items() if not k.endswith('_meta')}
             for cid in ids:
                 status = loaded.get(cid, 'not run')
+                model_metrics[cid] = res.get(cid + '_meta')
                 ch.rows.append({'name': f'candidate {cid}', 'critical': True, 'status': 'pass' if status == 'loaded' else 'fail',
                                 'detail': status if status != 'loaded' else str(res.get(cid + '_meta')), 'seconds': 0})
+                repeat = ((model_metrics[cid] or {}).get('unknown') or {}).get('official_repeatability')
+                if repeat:
+                    ch.rows.append({'name': f'official repeatability {cid} unknown camera', 'critical': False,
+                                    'status': repeat['status'], 'detail': str(repeat), 'metrics': repeat, 'seconds': 0})
             ch.run('upstream source and metric-depth contracts',
                    lambda: ('pass', 'every enabled adapter passed official known/unknown-camera numerical and metric-scale checks')
                    if all(loaded.get(cid) == 'loaded' for cid in ids) else ('fail', 'an enabled adapter failed its runtime contract'))
@@ -1034,9 +1083,19 @@ def run(P: Paths, quick: bool = False, teacher: str = 'moge3_vitl', models: Opti
     for name in sorted(expected - present):
         ch.rows.append({'name': name, 'critical': True, 'status': 'skip', 'detail': 'blocked by an earlier critical check', 'seconds': 0})
     result = {'created': now(), 'passed': ch.passed, 'code_digest': code_digest(), 'runtime_identity': identity,
-              'git': git_identity(), 'checks': ch.rows, 'timings': timings,
+              'git': git_identity(), 'checks': ch.rows, 'timings': timings, 'model_metrics': model_metrics,
               'note': 'step_s is measured default-microbatch time times the configured accumulation count'}
     write_json(P.state / 'preflight.json', result)
+    from . import report
+    try:
+        report_ok = report.write_preflight(P)
+    except Exception:  # noqa: BLE001  report failure must never leave a passing preflight
+        report_ok = False
+    if not report_ok:
+        result['passed'] = False
+        result['checks'].append({'name': 'preflight repeatability report written', 'critical': True, 'status': 'fail',
+                                 'detail': 'could not safely update report.md', 'seconds': 0})
+        write_json(P.state / 'preflight.json', result)
     return result
 
 

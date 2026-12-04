@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from depthModelMax.v4 import bench, cli, config, gpu, plan, preflight, registry, scheduler, train
+from depthModelMax.v4 import bench, cli, config, gpu, plan, preflight, registry, report, scheduler, train
 from depthModelMax.v4.common import Paths
 
 
@@ -81,8 +81,39 @@ class CampaignScope(unittest.TestCase):
     def test_scoped_preflight_only_qualifies_executed_enabled_models(self):
         self._exercise_mock_preflight(fail_one=False)
         self._exercise_mock_preflight(fail_one=True)
+        self._exercise_mock_preflight(fail_one=False, report_fails=True)
 
-    def _exercise_mock_preflight(self, fail_one):
+    def test_repeatability_warning_does_not_override_candidate_failure(self):
+        for adapter_passes in (True, False):
+            with self.subTest(adapter_passes=adapter_passes), tempfile.TemporaryDirectory() as tmp:
+                paths = Paths(Path(tmp) / 'runs')
+                success = ('pass', 'fixture')
+                names = ('check_config', 'check_disk', 'check_dataset_reads', 'check_splits', 'check_report',
+                         'check_source_contracts', 'check_process_recovery', 'check_budget_policies', 'check_gpu_lock',
+                         'check_cuda', 'check_full_coverage', 'check_identity', 'measure', 'check_risk_gate',
+                         'check_teacher_cache', 'check_export_parity', 'check_two_gpu_workers', 'check_resume')
+                patches = {name: (lambda *args: success) for name in names}
+                checks = {'moge3_vitl': 'loaded' if adapter_passes else 'same-call parity failed',
+                          'moge2_vitb_normal': 'loaded', 'moge3_vitl_meta': {'unknown': {
+                              'official_repeatability': {'status': 'warn', 'max': 0.01}}}}
+                fake_torch = types.SimpleNamespace(device=lambda name: name, cuda=types.SimpleNamespace(empty_cache=lambda: None))
+                with patch.object(preflight.sys, 'platform', 'linux'), patch.dict('sys.modules', {'torch': fake_torch}), \
+                        patch.object(scheduler, 'supervisor_alive', return_value=None), \
+                        patch.object(preflight, 'runtime_identity', return_value={'fixture': True}), \
+                        patch.object(preflight, 'code_digest', return_value='digest'), \
+                        patch.object(preflight, 'git_identity', return_value={}), \
+                        patch.multiple(preflight, **patches), patch.object(preflight, 'check_models', return_value=checks), \
+                        patch.object(gpu, 'acquire', return_value=(types.SimpleNamespace(release=lambda: None), {})), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    result = preflight.run(paths)
+                self.assertEqual(result['passed'], adapter_passes)
+                rows = {row['name']: row for row in result['checks']}
+                self.assertEqual(rows['candidate moge3_vitl']['status'], 'pass' if adapter_passes else 'fail')
+                self.assertEqual(rows['official repeatability moge3_vitl unknown camera']['status'], 'warn')
+                self.assertFalse(rows['official repeatability moge3_vitl unknown camera']['critical'])
+                self.assertIn('MoGe-3 official inference repeatability', paths.report.read_text())
+
+    def _exercise_mock_preflight(self, fail_one, report_fails=False):
         with tempfile.TemporaryDirectory() as tmp:
             paths = Paths(Path(tmp) / 'runs')
             enabled = config.CampaignConfig().enabled_models
@@ -104,11 +135,14 @@ class CampaignScope(unittest.TestCase):
                     patch.object(preflight, 'code_digest', return_value='digest'), \
                     patch.object(preflight, 'git_identity', return_value={}), \
                     patch.multiple(preflight, **patches), patch.object(preflight, 'check_models', side_effect=model_checks), \
+                    (patch.object(report, 'write_preflight', return_value=False) if report_fails else contextlib.nullcontext()), \
                     patch.object(gpu, 'acquire', return_value=(fake_lock, {})), contextlib.redirect_stdout(io.StringIO()):
                 result = preflight.run(paths)
             self.assertEqual(tuple(called), enabled)
-            self.assertEqual(result['passed'], not fail_one)
+            self.assertEqual(result['passed'], not fail_one and not report_fails)
             rows = {r['name']: r for r in result['checks']}
+            if report_fails:
+                self.assertEqual(rows['preflight repeatability report written']['status'], 'fail')
             for cid in set(registry.REGISTRY) - set(enabled):
                 self.assertEqual(rows[f'candidate {cid}']['status'], 'excluded')
                 self.assertFalse(rows[f'candidate {cid}']['critical'])
