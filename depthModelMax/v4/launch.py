@@ -11,12 +11,27 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 from . import config as C
 from .common import FileLock, Paths, now, read_json, tail_text, write_json
+
+RUNTIME_PACKAGES = {
+    'scipy': ('scipy', 'scipy>=1.8'), 'numpy': ('numpy', 'numpy>=2'),
+    'cv2': ('opencv-python-headless', 'opencv-python-headless'), 'PIL': ('Pillow', 'Pillow'),
+    'huggingface_hub': ('huggingface-hub', 'huggingface-hub'), 'requests': ('requests', 'requests'),
+    'tqdm': ('tqdm', 'tqdm'), 'filelock': ('filelock', 'filelock'), 'fsspec': ('fsspec', 'fsspec'),
+    'yaml': ('PyYAML', 'PyYAML'), 'packaging': ('packaging', 'packaging'), 'httpx': ('httpx', 'httpx'),
+    'certifi': ('certifi', 'certifi'), 'urllib3': ('urllib3', 'urllib3'), 'idna': ('idna', 'idna'),
+    'charset_normalizer': ('charset-normalizer', 'charset-normalizer'),
+    'typing_extensions': ('typing_extensions', 'typing_extensions'), 'safetensors': ('safetensors', 'safetensors'),
+    'einops': ('einops', 'einops'), 'sympy': ('sympy', 'sympy'), 'networkx': ('networkx', 'networkx'),
+    'jinja2': ('Jinja2', 'Jinja2'), 'markupsafe': ('MarkupSafe', 'MarkupSafe'), 'mpmath': ('mpmath', 'mpmath'),
+    'matplotlib': ('matplotlib', 'matplotlib'), 'trimesh': ('trimesh', 'trimesh'), 'moderngl': ('moderngl', 'moderngl'),
+}
 
 
 def bootstrap_lock(P: Paths) -> Path:
@@ -85,6 +100,69 @@ def prepare_required_source(P: Paths, ccfg: C.CampaignConfig) -> None:
         importlib.invalidate_caches()
     # Existing unverified source is never replaced or accepted; preflight applies the same check again.
     preflight.verify_installed_source('moge', commit)
+
+
+def install_missing_runtime(P: Paths, module: str) -> None:
+    """Install a known missing import without changing the versions already in the V3 environment."""
+    root = module.split('.')[0]
+    if root not in RUNTIME_PACKAGES:
+        raise RuntimeError(f'Missing module {module!r} is not in the supported MoGe runtime package list')
+    distribution, requirement = RUNTIME_PACKAGES[root]
+    if importlib.util.find_spec(root) is not None:
+        raise RuntimeError(f'{module}: an existing {root} package is present but incomplete; it was not replaced')
+    try:
+        importlib.metadata.distribution(distribution)
+    except importlib.metadata.PackageNotFoundError:
+        pass
+    else:
+        raise RuntimeError(f'{distribution} distribution already exists but {module} is unavailable; it was not replaced')
+    bootstrap_status(P, 'preparing', f'Installing missing runtime dependency: {distribution}.', pid=os.getpid())
+    print(f'Installing missing runtime dependency: {distribution} (existing package versions are protected)', flush=True)
+    installed = {}
+    for dist in importlib.metadata.distributions():
+        name = dist.metadata.get('Name')
+        if name and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name):
+            installed.setdefault(name.lower().replace('_', '-').replace('.', '-'), (name, dist.version))
+    with tempfile.TemporaryDirectory(prefix='v4-pip-constraints-') as tmp:
+        constraint = Path(tmp) / 'installed.txt'
+        constraint.write_text(''.join(f'{name}=={version}\n' for name, version in installed.values()), encoding='utf-8')
+        command = [str(P.python) if P.python.exists() else sys.executable, '-m', 'pip', 'install',
+                   '--disable-pip-version-check', '--constraint', str(constraint), requirement]
+        result = subprocess.run(command, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f'Installing {distribution} failed; existing package versions were protected. See startup log.')
+    importlib.invalidate_caches()
+
+
+def prepare_runtime_imports(P: Paths) -> None:
+    """Probe the two MoGe imports in a fresh process and install supported missing dependencies."""
+    bootstrap_status(P, 'checking', 'Checking MoGe runtime imports (no model initialization).', pid=os.getpid())
+    code = ('import importlib,sys,traceback\n'
+            'try:\n'
+            ' importlib.import_module("moge.model.v2")\n'
+            ' importlib.import_module("moge.model.v3")\n'
+            'except ModuleNotFoundError as error:\n'
+            ' print("V4_MISSING_MODULE:" + str(error.name), flush=True); sys.exit(42)\n'
+            'except Exception:\n'
+            ' traceback.print_exc(); sys.exit(1)\n'
+            'print("MoGe runtime imports available", flush=True)\n')
+    attempted = set()
+    while True:
+        proc = subprocess.run([str(P.python) if P.python.exists() else sys.executable, '-c', code],
+                              capture_output=True, text=True, timeout=120, check=False)
+        if proc.stdout.strip():
+            print(proc.stdout.strip(), flush=True)
+        if proc.returncode == 0:
+            return
+        missing = next((line.partition(':')[2].strip() for line in proc.stdout.splitlines()
+                        if line.startswith('V4_MISSING_MODULE:')), None)
+        if proc.returncode != 42 or not missing:
+            raise RuntimeError(f'MoGe runtime import failed: {(proc.stderr or proc.stdout)[-1500:]}')
+        if missing in attempted:
+            raise RuntimeError(f'MoGe runtime import still cannot find {missing} after installation')
+        attempted.add(missing)
+        install_missing_runtime(P, missing)
+        bootstrap_status(P, 'checking', 'Rechecking MoGe runtime imports (no model initialization).', pid=os.getpid())
 
 
 def prepare_required_models(P: Paths, ccfg: C.CampaignConfig) -> None:
@@ -202,6 +280,7 @@ def bootstrap(P: Paths) -> int:
             print(f'Preflight required: {result["why"]}', flush=True)
             bootstrap_status(P, 'checking', 'Checking the existing MoGe source and required packages.', pid=os.getpid())
             prepare_required_source(P, ccfg)
+            prepare_runtime_imports(P)
             prepare_required_models(P, ccfg)
             bootstrap_status(P, 'checking', 'Checking GPU availability before preflight.', pid=os.getpid())
             devices = gpu.snapshot(ccfg.gpus)
@@ -212,8 +291,25 @@ def bootstrap(P: Paths) -> int:
             chosen = ccfg.gpus[0]
             os.environ.update({'MAX_GPU_IDS': str(chosen), 'CUDA_VISIBLE_DEVICES': str(chosen), 'CUDA_DEVICE_ORDER': 'PCI_BUS_ID'})
             os.environ.pop('MAX_GPU_UUIDS', None)
-            bootstrap_status(P, 'preflight', f'Running required preflight on GPU {chosen}.', pid=os.getpid())
-            checked = preflight.run(P)
+            retried_modules = set()
+            while True:
+                bootstrap_status(P, 'preflight', f'Running required preflight on GPU {chosen}.', pid=os.getpid())
+                checked = preflight.run(P)
+                if checked.get('passed'):
+                    break
+                missing = set()
+                for row in checked.get('checks', []):
+                    if row.get('critical') and row.get('status') == 'fail':
+                        match = re.search(r"ModuleNotFoundError: No module named ['\"]([^'\"]+)['\"]", str(row.get('detail', '')))
+                        if match and match.group(1).split('.')[0] in RUNTIME_PACKAGES:
+                            missing.add(match.group(1))
+                missing -= retried_modules
+                if not missing:
+                    break
+                for module in sorted(missing):
+                    install_missing_runtime(P, module)
+                    retried_modules.add(module)
+                print('Retrying the complete preflight after installing missing runtime dependencies.', flush=True)
             if not checked.get('passed'):
                 failed = [f'{r["name"]}: {r.get("detail", "")}' for r in checked.get('checks', [])
                           if r.get('critical') and r.get('status') == 'fail']

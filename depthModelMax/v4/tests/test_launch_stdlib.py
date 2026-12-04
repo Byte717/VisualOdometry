@@ -81,6 +81,7 @@ class Startup(unittest.TestCase):
                 patch.object(scheduler, 'supervisor_alive', return_value=None), \
                 patch.object(preflight, 'valid', return_value={'ok': already_valid, 'why': 'no preflight'}), \
                 patch.object(launch, 'prepare_required_source'), \
+                patch.object(launch, 'prepare_runtime_imports'), \
                 patch.object(launch, 'prepare_required_models'), \
                 patch.object(preflight, 'run', return_value=preflight_result) as preflight_run, \
                 patch.object(gpu, 'snapshot', return_value=devices) as snapshot, \
@@ -181,6 +182,68 @@ class Startup(unittest.TestCase):
             preflight.Checks(Paths(Path(temp) / 'runs')).run('example check', check)
             self.assertIn('[preflight] PASS example check', out.getvalue())
 
+    def test_missing_scipy_installs_with_existing_torch_and_numpy_versions_protected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            installed = [types.SimpleNamespace(metadata={'Name': 'torch'}, version='2.7.1+cu128'),
+                         types.SimpleNamespace(metadata={'Name': 'numpy'}, version='1.26.4')]
+            def pip(command, **kwargs):
+                constraint = Path(command[command.index('--constraint') + 1]).read_text()
+                self.assertIn('torch==2.7.1+cu128\n', constraint)
+                self.assertIn('numpy==1.26.4\n', constraint)
+                self.assertIn('scipy>=1.8', command)
+                self.assertNotIn('--upgrade', command)
+                return types.SimpleNamespace(returncode=0)
+            with patch.object(launch.importlib.util, 'find_spec', return_value=None), \
+                    patch.object(launch.importlib.metadata, 'distribution', side_effect=launch.importlib.metadata.PackageNotFoundError), \
+                    patch.object(launch.importlib.metadata, 'distributions', return_value=installed), \
+                    patch.object(launch.subprocess, 'run', side_effect=pip) as run, \
+                    patch.object(launch.importlib, 'invalidate_caches'), contextlib.redirect_stdout(io.StringIO()):
+                launch.install_missing_runtime(P, 'scipy')
+            run.assert_called_once()
+
+    def test_runtime_import_probe_installs_missing_dependencies_and_retries_without_loading_models(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            responses = [types.SimpleNamespace(returncode=42, stdout='V4_MISSING_MODULE:scipy\n', stderr=''),
+                         types.SimpleNamespace(returncode=42, stdout='V4_MISSING_MODULE:yaml\n', stderr=''),
+                         types.SimpleNamespace(returncode=0, stdout='MoGe runtime imports available\n', stderr='')]
+            with patch.object(launch.subprocess, 'run', side_effect=responses) as probe, \
+                    patch.object(launch, 'install_missing_runtime') as install, contextlib.redirect_stdout(io.StringIO()):
+                launch.prepare_runtime_imports(P)
+            self.assertEqual(probe.call_count, 3)
+            self.assertEqual([call.args[1] for call in install.call_args_list], ['scipy', 'yaml'])
+            self.assertIn('importlib.import_module', probe.call_args.args[0][-1])
+            self.assertNotIn('from_pretrained', probe.call_args.args[0][-1])
+
+    def test_unknown_missing_module_never_invokes_pip(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(launch.subprocess, 'run') as pip:
+            with self.assertRaisesRegex(RuntimeError, 'not in the supported'):
+                launch.install_missing_runtime(Paths(Path(temp) / 'runs'), 'untrusted_unknown')
+            pip.assert_not_called()
+
+    def test_preflight_missing_dependency_is_installed_then_full_preflight_is_retried(self):
+        with tempfile.TemporaryDirectory() as temp:
+            P = Paths(Path(temp) / 'runs')
+            P.state.mkdir(parents=True)
+            fd = os.open(launch.bootstrap_lock(P), os.O_RDWR | os.O_CREAT, 0o600)
+            failure = {'passed': False, 'checks': [{'name': 'candidate', 'critical': True, 'status': 'fail',
+                       'detail': "load failed: ModuleNotFoundError: No module named 'scipy'"}]}
+            devices = {0: {'status': 'free'}, 1: {'status': 'free'}}
+            with patch.object(launch.sys, 'platform', 'linux'), patch.dict(os.environ, {'V4_BOOTSTRAP_LOCK_FD': str(fd)}), \
+                    patch.object(scheduler, 'supervisor_alive', return_value=None), \
+                    patch.object(preflight, 'valid', return_value={'ok': False, 'why': 'missing'}), \
+                    patch.object(launch, 'prepare_required_source'), patch.object(launch, 'prepare_runtime_imports'), \
+                    patch.object(launch, 'prepare_required_models'), patch.object(launch, 'install_missing_runtime') as install, \
+                    patch.object(gpu, 'snapshot', return_value=devices), \
+                    patch.object(preflight, 'run', side_effect=[failure, {'passed': True}]) as check, \
+                    patch.object(cli, 'cmd_run', return_value=0) as campaign, \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(launch.bootstrap(P), 0)
+            install.assert_called_once_with(P, 'scipy')
+            self.assertEqual(check.call_count, 2)
+            campaign.assert_called_once()
+
     def test_model_preparation_downloads_only_missing_enabled_checkpoints_then_restores_offline(self):
         with tempfile.TemporaryDirectory() as temp:
             P = Paths(Path(temp) / 'runs')
@@ -247,6 +310,7 @@ class Startup(unittest.TestCase):
                     patch.object(scheduler, 'supervisor_alive', return_value=None), \
                     patch.object(preflight, 'valid', return_value={'ok': False, 'why': 'missing'}), \
                     patch.object(launch, 'prepare_required_source'), \
+                    patch.object(launch, 'prepare_runtime_imports'), \
                     patch.object(launch, 'prepare_required_models', side_effect=RuntimeError('download failed')), \
                     patch.object(preflight, 'run') as check, patch.object(cli, 'cmd_run') as campaign, \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
