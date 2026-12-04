@@ -1,6 +1,7 @@
 """Detached-start and monitor tests; no GPU, model or download."""
 
 import contextlib
+import fcntl
 import io
 import os
 import select
@@ -132,6 +133,19 @@ class Startup(unittest.TestCase):
 
 
 class Monitor(unittest.TestCase):
+    def test_read_only_lock_probe_uses_shared_lock_and_detects_exclusive_owner(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'monitor.lock'
+            owner = FileLock(path)
+            self.assertTrue(owner.acquire())
+            try:
+                self.assertTrue(launch.lock_is_held(path))
+            finally:
+                owner.release()
+            with patch.object(launch.fcntl, 'flock', wraps=fcntl.flock) as flock:
+                self.assertFalse(launch.lock_is_held(path))
+                self.assertEqual(flock.call_args_list[0].args[1], fcntl.LOCK_SH | fcntl.LOCK_NB)
+
     def test_empty_monitor_is_read_only(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'not-created'

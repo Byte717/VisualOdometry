@@ -24,7 +24,8 @@ def lock_is_held(path: Path) -> bool:
     try:
         with path.open('r') as handle:
             try:
-                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                # A shared probe conflicts with the launcher's exclusive lock and works on read-only Linux descriptors.
+                fcntl.flock(handle.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError:
                 return True
             fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
