@@ -121,3 +121,7 @@ python -B -m unittest depthModelMax.v4.tests.test_integrity_stdlib
 Tensor tests and all CUDA, official-package, dataset, process-group and clean-export checks remain to be executed on Lambda.
 The preflight checks numerical parity for enabled MoGe models, but those checks have not yet executed on Lambda and cannot
 certify a campaign until they pass there.
+
+## A1 image inference and frontier evaluation
+
+See [FRONTIER.md](FRONTIER.md) for the A1 single-image command, depth encoding, benchmark protocol, baseline adapter status, and pending target-host verification. These tools do not launch training or downloads.
