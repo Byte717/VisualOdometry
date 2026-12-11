@@ -5,6 +5,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$repo"
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   echo 'Usage: ./scripts/train_v5.sh [--hours 72|120|168] [--gpus 0,1] [--max-download-gib 160] [--no-optional-baselines]'
+  echo '       ./scripts/train_v5.sh --resume-final   Recover evaluation of the frozen selection within the original budget'
   echo '       ./scripts/train_v5.sh stop'
   exit 0
 fi

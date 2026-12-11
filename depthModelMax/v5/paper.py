@@ -439,6 +439,7 @@ def build(paths, spec, stop):
                 if row.get('status') != 'ok':
                     continue
                 metrics.append({'model': name, 'mode': mode, 'domain': domain, 'images': row['images'],
+                                'camera_excluded_images': len(row.get('missing_camera_ids', [])),
                                 'abs_rel': row['abs_rel'], 'rmse_m': row['rmse'], 'delta1': row['d1'],
                                 'median_aligned_abs_rel': row.get('aligned_abs_rel'), 'metric_scale_bias': row.get('scale_bias'),
                                 'edge_abs_rel': row.get('edge_abs_rel'), 'edge_f1': row.get('edge_f1'),
@@ -483,6 +484,9 @@ def build(paths, spec, stop):
              f'Efficiency objective: **{claims["efficiency"]["outcome"]}**.',
              'Objectives refer to the recorded checkpoints, held-out domains, and hardware. NYU and DIODE are historical evaluations. '
              'iBims-1 and ETH3D were withheld from V5 training and selection. Pretraining overlap remains uncertain.',
+             'Archive images with unsupported calibration remain eligible for unknown-camera depth metrics. '
+             'Known-camera scoring and depth-derived normals use images with supported calibration. '
+             'The benchmark JSON records the rows excluded in known-camera mode.',
              '', '| Model | Mode | Domain | Raw AbsRel | RMSE (m) | δ1 | Aligned AbsRel |',
              '|---|---|---|---:|---:|---:|---:|']
     for row in metrics:

@@ -424,6 +424,18 @@ def eval_sets(paths, frozen, role):
     return result
 
 
+def _archive_camera(k, h, w):
+    """Convert a supported normalized camera to the evaluation pixel convention."""
+    if k is None or not all(math.isfinite(value) for row in k for value in row):
+        return None
+    if max(abs(k[0][1]), abs(k[1][0]), abs(k[2][0]), abs(k[2][1]), abs(k[2][2] - 1)) > 1e-6:
+        return None
+    fx, fy, cx, cy = float(k[0][0] * w), float(k[1][1] * h), float(k[0][2] * w - .5), float(k[1][2] * h - .5)
+    if all(map(math.isfinite, (fx, fy, cx, cy))) and fx > 0 and fy > 0 and 0 <= cx <= w and 0 <= cy <= h:
+        return fx, fy, cx, cy
+    return None
+
+
 class ArchiveSet:
     """MoGe publisher's benchmark format, streamed at original pixel resolution."""
     def __init__(self, record, info):
@@ -441,7 +453,6 @@ class ArchiveSet:
         return self._identity
 
     def sample(self, row, archive):
-        import numpy as np
         from moge.utils.io import read_depth, read_image
 
         info = self.info['rows'][row]
@@ -450,16 +461,9 @@ class ArchiveSet:
         d = read_depth(io.BytesIO(archive.read(depth)))
         if d.shape != rgb.shape[:2]:
             raise DataIntegrityError(f'{self.name}/{info["source"]}: RGB/GT shapes differ')
-        k = info['normalized_k']
-        if k is None:
-            return rgb, d, None
-        h, w = d.shape
-        if max(abs(k[0][1]), abs(k[1][0]), abs(k[2][0]), abs(k[2][1]), abs(k[2][2] - 1)) > 1e-6:
-            raise DataIntegrityError(f'{self.name}/{info["source"]}: source camera is not the supported pinhole matrix')
-        pixels = float(k[0][0] * w), float(k[1][1] * h), float(k[0][2] * w - .5), float(k[1][2] * h - .5)
-        if not np.isfinite(pixels).all() or min(pixels[:2]) <= 0 or not (0 <= pixels[2] <= w and 0 <= pixels[3] <= h):
-            raise DataIntegrityError(f'{self.name}/{info["source"]}: invalid source intrinsics')
-        return rgb, d, pixels
+        # The RGB and GT still support unknown-camera scoring. Known-camera
+        # scoring and depth-derived normals require representable calibration.
+        return rgb, d, _archive_camera(info['normalized_k'], *d.shape)
 
 
 def teacher_complete(paths, data):

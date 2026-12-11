@@ -2,24 +2,29 @@
 import json
 import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
-from depthModelMax.v4.common import EXIT_DATA, EXIT_GPU_BUSY, write_json
-from depthModelMax.v5 import ablations, scheduler
+from depthModelMax.v4.common import DataIntegrityError, EXIT_DATA, EXIT_GPU_BUSY, read_json, write_json
+from depthModelMax.v5 import ablations, launch, preflight, scheduler
 from depthModelMax.v5.config import DEV_DOMAINS, STUDENTS, TEACHER, Paths, Recipe, digest
-from depthModelMax.v5.data import _verify_no_overlap
+from depthModelMax.v5.data import ArchiveSet, _archive_camera, _verify_no_overlap
 
 
 class CampaignTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        with patch.dict('os.environ', {'MAX_HOME': self.tmp.name, 'MAX_RUNS': self.tmp.name}):
+        with patch.dict('os.environ', {'MAX_HOME': self.tmp.name, 'MAX_RUNS': self.tmp.name, 'MAX_VENV': self.tmp.name}):
             self.paths = Paths()
         models = {**{name: {'sha256': 'a' * 64} for name in STUDENTS.values()},
                   TEACHER: {'sha256': 'b' * 64, 'companions': {}}}
-        self.receipt = {'data_digest': 'c' * 64, 'code_digest': 'd' * 64, 'checkpoints': models,
+        self.frozen = {'splits': {}, 'final': {}}
+        self.protocol = {'campaign': 'test fixture'}
+        self.receipt = {'data_digest': digest(self.frozen), 'code_digest': 'd' * 64, 'checkpoints': models,
+                        'research_protocol_digest': digest(self.protocol),
                         'adapters': {TEACHER: {'status': 'ok'}, 'da3_metric_large': {'status': 'excluded', 'reason': 'dependency issue'}},
                         'teacher_shards': 2, 'training': {key: {'average_step_s': 2.} for key in STUDENTS}}
         self.state = scheduler.create(self.paths, self.receipt, 168, (0, 1), at=10000.)
@@ -102,6 +107,98 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(effects, [{'op': 'spawn', 'job': 'paper:final', 'gpu': None}])
         self.assertIn('depthModelMax.v5.worker', scheduler.command(self.paths, state, state['jobs']['paper:final']))
 
+    def _failed_final_state(self):
+        state = self.state
+        candidate = 'G.vitl.s0'
+        entry = {'id': candidate, 'kind': 'student', 'recipe': state['candidates'][candidate]['recipe'],
+                 'sha256': 'f' * 64, 'checkpoint': str(self.paths.job(f'train_{candidate}') / 'ckpt' / 'best.pt')}
+        state['dev'][candidate] = {'entry': entry, 'score': .19, 'domains': {name: .2 for name in DEV_DOMAINS}}
+        for job in state['jobs'].values():
+            job['state'] = 'done'
+        write_json(self.paths.job('profile_development') / 'result.json', {
+            'profiles': {candidate: {'common/unknown': {'status': 'ok', 'latency_ms_median': 50.}}}})
+        scheduler._freeze_selection(self.paths, state, 11600.)
+        crashed = state['jobs'][f'final:{candidate}']
+        crashed.update(state='running', attempts=1, started_ts=11601.)
+        scheduler._finish(self.paths, state, crashed, {'exit_code': EXIT_DATA, 'result': {'message': 'unsupported camera'}}, 11602.)
+        state['jobs']['profile:final'].update(state='cancelled', attempts=1, profile_device=0, note='campaign stopped')
+        for jid in (f'final:{TEACHER}', 'export:accuracy', 'export:efficiency'):
+            state['jobs'][jid]['state'] = 'done'
+        return state
+
+    def test_resume_final_bootstrap_dispatches_only_interrupted_final_jobs(self):
+        state = self._failed_final_state()
+        write_json(self.paths.campaign, state)
+        self.paths.python.parent.mkdir(parents=True)
+        self.paths.python.touch()
+        write_json(self.paths.prepared, {**self.receipt, 'passed': True, 'hardware': {}, 'software': {}})
+        write_json(self.paths.frozen_data, {'manifest': self.frozen, 'digest': self.receipt['data_digest']})
+        write_json(self.paths.state / 'research_protocol.json', {'protocol': self.protocol, 'digest': digest(self.protocol)})
+        selection = (self.paths.state / 'selection.json').read_bytes()
+        with (patch.object(launch.sys, 'platform', 'linux'), patch.object(launch, 'Paths', return_value=self.paths),
+              patch.object(launch, 'code_identity', return_value='e' * 64), patch.object(launch.time, 'time', return_value=11610.),
+              patch.object(preflight, 'hardware_identity', return_value={}), patch.object(preflight, 'software_identity', return_value={}),
+              patch.object(launch.subprocess, 'Popen') as child, redirect_stdout(StringIO())):
+            argv = ('launch', 'start', '--resume-final')
+            self.assertEqual(launch.main(len(argv), *argv), 0)
+            detached = child.call_args.args[0]
+            self.assertEqual(detached[2:5], ['depthModelMax.v5.launch', '_bootstrap', 'start'])
+            self.assertIn('--resume-final', detached)
+            self.assertTrue(child.call_args.kwargs['start_new_session'])
+            child.reset_mock()
+            child.return_value.wait.return_value = 0
+            argv = tuple(detached[2:])
+            self.assertEqual(launch.main(len(argv), *argv), 0)
+        self.assertEqual(child.call_count, 1)
+        self.assertEqual(child.call_args.args[0], [str(self.paths.python), '-m', 'depthModelMax.v5.scheduler'])
+        self.assertTrue(child.call_args.kwargs['start_new_session'])
+        resumed = read_json(self.paths.campaign)
+        self.assertEqual(resumed['phase'], 'running')
+        self.assertEqual(resumed['plan'], state['plan'])
+        self.assertEqual(resumed['deadline_ts'], state['deadline_ts'])
+        self.assertEqual(resumed['candidates'], state['candidates'])
+        self.assertEqual((self.paths.state / 'selection.json').read_bytes(), selection)
+        self.assertEqual(resumed['jobs']['export:accuracy'], state['jobs']['export:accuracy'])
+        self.assertEqual(resumed['jobs'][f'final:{TEACHER}'], state['jobs'][f'final:{TEACHER}'])
+        self.assertEqual(resumed['final_recoveries'][-1]['code_digest'], 'e' * 64)
+        self.assertEqual(resumed['final_recoveries'][-1]['reason'], state['abort_reason'])
+        self.assertNotIn('abort_reason', resumed)
+        self.assertEqual(scheduler.decide(self.paths, resumed, {}, 11611.), [
+            {'op': 'spawn', 'job': 'profile:final', 'gpu': 0}, {'op': 'spawn', 'job': 'final:G.vitl.s0', 'gpu': 1}])
+        self.assertEqual(resumed['jobs']['final:G.vitl.s0']['attempts'], 2)
+
+    def test_resume_final_rejects_timeout_and_unfinished_training(self):
+        state = self._failed_final_state()
+        with self.assertRaisesRegex(RuntimeError, 'deadline'):
+            scheduler.resume_final(self.paths, state, state['deadline_ts'], 'e' * 64)
+        state['jobs']['train:G.vitl.s0']['state'] = 'queued'
+        with self.assertRaisesRegex(RuntimeError, 'unfinished earlier jobs'):
+            scheduler.resume_final(self.paths, state, 11610., 'e' * 64)
+        self.assertEqual(state['phase'], 'failed')
+        self.assertEqual(state['jobs']['final:G.vitl.s0']['state'], 'failed')
+
+    def test_archive_keeps_depth_with_unsupported_camera(self):
+        skewed = [[.8, .01, .5], [0., .9, .5], [0., 0., 1.]]
+        record = {'name': 'ibims_final', 'depth_range': [.1, 10.], 'path': 'fixture.zip', 'rows': [0], 'image_ids': ['lab_11']}
+        info = {'rows': [{'source': 'lab_11', 'scene': 'lab', 'files': ['rgb', 'gt'], 'normalized_k': skewed}],
+                'archive': {'sha256': 'fixture'}}
+        rgb, depth = SimpleNamespace(shape=(480, 640, 3)), SimpleNamespace(shape=(480, 640))
+        reader = SimpleNamespace(read_image=Mock(return_value=rgb), read_depth=Mock(return_value=depth))
+        archive = SimpleNamespace(read=Mock(return_value=b'fixture'))
+        with patch.dict('sys.modules', {'moge.utils.io': reader}):
+            eset = ArchiveSet(record, info)
+            self.assertEqual(eset.sample(0, archive), (rgb, depth, None))
+            depth.shape = (480, 320)
+            with self.assertRaisesRegex(DataIntegrityError, 'RGB/GT shapes differ'):
+                eset.sample(0, archive)
+
+    def test_archive_preserves_supported_camera_pixel_convention(self):
+        k = [[.8, 0., .5], [0., .9, .5], [0., 0., 1.]]
+        self.assertEqual(_archive_camera(k, 480, 640), (512., 432., 319.5, 239.5))
+        self.assertIsNone(_archive_camera(None, 480, 640))
+        k[0][0] = float('nan')
+        self.assertIsNone(_archive_camera(k, 480, 640))
+
     def test_plan_duration_and_capacities_are_frozen(self):
         state = self.state
         self.assertEqual(state['deadline_ts'] - state['started_ts'], 168 * 3600)
@@ -116,7 +213,6 @@ class CampaignTests(unittest.TestCase):
     def test_renamed_cross_dataset_image_cannot_leak_into_final_split(self):
         train = {'dataset': 'diode', 'split': 'train', 'scenes': ['outside-0'], 'rows': [17], 'rgb_sha256': ['same image']}
         final = {'dataset': 'eth3d', 'split': 'reserved', 'scenes': ['building-1'], 'rows': [1], 'rgb_sha256': ['same image']}
-        from depthModelMax.v4.common import DataIntegrityError
         with self.assertRaises(DataIntegrityError):
             _verify_no_overlap({'train': [train], 'final': [final]})
 

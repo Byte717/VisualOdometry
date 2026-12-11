@@ -325,6 +325,53 @@ def _freeze_selection(paths, state, at):
             _worker(state, 'export', role, at, priority=118, role=role, entry=roster[cid], selection=selection['digest'])
 
 
+def resume_final(paths, state, at, evaluator_code):
+    """Requeue interrupted final jobs under the original selection and deadline."""
+    if state['stage'] != 'final evaluation' or state['phase'] not in ('failed', 'incomplete', 'stopped'):
+        raise RuntimeError('final recovery requires a stopped campaign at final evaluation')
+    plan, plan_digest = state['plan'], state['plan_digest']
+    if (digest(plan) != plan_digest or state['deadline_ts'] != plan['deadline_ts']
+            or read_json(paths.state / 'campaign_plan.json') != {'digest': plan_digest, 'plan': plan}):
+        raise RuntimeError('cannot recover final evaluation: campaign plan or deadline changed')
+    saved = read_json(paths.state / 'selection.json') or {}
+    selection = saved.get('selection') or {}
+    if (not selection or saved != state['selection'] or digest(selection) != saved.get('digest')
+            or selection.get('plan_digest') != plan_digest or selection.get('data_digest') != plan['data_digest']):
+        raise RuntimeError('cannot recover final evaluation: frozen selection or dataset identity changed')
+    if any(gpu['job'] is not None for gpu in state['gpus'].values()):
+        raise RuntimeError('cannot recover final evaluation while GPU jobs are still active')
+
+    roster = selection['roster']
+    specs = {f'final:{name}': {'entry': entry} for name, entry in roster.items()}
+    specs['profile:final'] = {'final': True, 'entries': roster}
+    for role in ('accuracy', 'efficiency'):
+        if selection[role]:
+            specs[f'export:{role}'] = {'entry': roster[selection[role]], 'role': role}
+    jobs = state['jobs']
+    if any(job['state'] not in TERMINAL for jid, job in jobs.items() if jid not in specs):
+        raise RuntimeError('cannot recover final evaluation with unfinished earlier jobs')
+    retried = {}
+    for jid, expected in specs.items():
+        job = jobs.get(jid)
+        if (not job or job['kind'] != jid.split(':', 1)[0] or job['state'] not in TERMINAL | {'queued'}
+                or job['spec'].get('selection') != saved['digest'] or job['spec'].get('data_digest') != plan['data_digest']
+                or any(job['spec'].get(key) != value for key, value in expected.items())):
+            raise RuntimeError(f'cannot recover final evaluation: invalid frozen job {jid}')
+        if job['state'] in ('failed', 'cancelled', 'skipped'):
+            retried[jid] = job.get('note', '')
+    if at >= job_deadline(state, jobs['profile:final']):
+        raise RuntimeError('the original campaign deadline leaves no time for final evaluation')
+
+    for jid in retried:
+        jobs[jid].update(state='queued', not_before=at, pid=None, gpu=None, exit_code=None,
+                         started_ts=None, ended_ts=None, note='', kill_sent=False)
+    state.setdefault('final_recoveries', []).append({'at': at, 'code_digest': evaluator_code,
+                                                     'selection_digest': saved['digest'], 'requeued': retried,
+                                                     'prior_phase': state['phase'], 'reason': state.get('abort_reason')})
+    state.pop('abort_reason', None)
+    state['phase'] = 'running'
+
+
 def _advance(paths, state, at):
     if state['stage'] == 'matched training' and terminal(state, {'teacher', 'train', 'fit', 'dev'}):
         _pick_continuations(paths, state, at)

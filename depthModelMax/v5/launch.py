@@ -40,7 +40,14 @@ def launch(paths, options):
     if v4_launch.lock_is_held(paths.lock):
         print('V5 campaign is already running. Inspect it with ./scripts/monitor_v5.sh')
         return 0
-    if options.command == 'start' and state and state['phase'] in ('complete', 'failed', 'incomplete'):
+    resume_final = getattr(options, 'resume_final', False)
+    if resume_final:
+        if v4_launch.lock_is_held(v4_launch.bootstrap_lock(paths)):
+            print('V5 launcher is already active. Inspect it with ./scripts/monitor_v5.sh')
+            return 0
+        if not state or state['stage'] != 'final evaluation' or state['phase'] not in ('failed', 'incomplete', 'stopped'):
+            raise RuntimeError('--resume-final requires a stopped campaign at final evaluation')
+    elif options.command == 'start' and state and state['phase'] in ('complete', 'failed', 'incomplete'):
         print(f"V5 is {state['phase']}: {state.get('abort_reason', '')}\nResults: {paths.paper}")
         return 0 if state['phase'] == 'complete' else 1
     if options.command == 'prepare' and v4_launch.lock_is_held(v4_launch.bootstrap_lock(paths)):
@@ -57,6 +64,8 @@ def launch(paths, options):
         cmd += ['--gpus', ','.join(map(str, options.gpus))]
     if options.no_optional_baselines:
         cmd += ['--no-optional-baselines']
+    if resume_final:
+        cmd += ['--resume-final']
     env = {**os.environ, 'MAX_HOME': str(paths.home), 'MAX_VENV': str(paths.venv), 'MAX_RUNS': str(paths.runs),
            'MAX_DATA': str(paths.data), 'HF_HOME': str(paths.hf), 'TORCH_HOME': str(paths.torch_home),
            'PYTHONUNBUFFERED': '1', 'HF_HUB_DISABLE_TELEMETRY': '1'}
@@ -66,7 +75,8 @@ def launch(paths, options):
     with log_path.open('ab') as log:
         proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, start_new_session=True)
-    print(f'V5 {options.command} queued in a detached session (pid {proc.pid}).')
+    action = 'final evaluation recovery' if resume_final else options.command
+    print(f'V5 {action} queued in a detached session (pid {proc.pid}).')
     print(f'Log: {log_path}\nReconnect and run ./scripts/monitor_v5.sh')
     return 0
 
@@ -87,7 +97,7 @@ def _bootstrap(paths, options):
             (paths.requests / 'stop').unlink()
             preflight.phase(paths, 'stopped', 'A stop was requested before this launcher acquired the lock.')
             return 0
-        if state and state['phase'] in ('complete', 'failed', 'incomplete'):
+        if state and state['phase'] in ('complete', 'failed', 'incomplete') and not options.resume_final:
             return 0 if state['phase'] == 'complete' else 1
         indices = options.gpus or tuple(state['plan']['gpu_indices'] if state else (0, 1))
         hours = options.hours or (state['plan']['duration_hours'] if state else 72)
@@ -97,6 +107,8 @@ def _bootstrap(paths, options):
             preflight.phase(paths, 'prepared', 'The existing campaign owns the frozen data and preflight records.')
             return 0
         try:
+            if options.resume_final and (not state or not paths.python.is_file()):
+                raise RuntimeError('final recovery requires the original campaign state and CUDA environment')
             if not paths.python.exists():
                 preflight.phase(paths, 'preparing dependencies', 'Creating the existing project’s standard CUDA environment.')
                 subprocess.run([sys.executable, '-m', 'depthModelMax.v2.cli', 'setup', '--cpu'], cwd=REPO, check=True)
@@ -108,10 +120,17 @@ def _bootstrap(paths, options):
                 os.execv(str(paths.python), args)
             if state:
                 prepared = read_json(paths.prepared)
-                if (not prepared or state['plan']['code_digest'] != code_identity() or prepared['data_digest'] != state['plan']['data_digest']
+                code = code_identity()
+                training_code = state['plan']['code_digest']
+                expected_code = training_code
+                if state.get('final_recoveries') and state['stage'] in ('final evaluation', 'writing paper artifacts'):
+                    expected_code = state['final_recoveries'][-1]['code_digest']
+                if (not prepared or not prepared.get('passed') or prepared.get('code_digest') != training_code
+                        or (not options.resume_final and code != expected_code)
+                        or prepared.get('data_digest') != state['plan']['data_digest']
                         or state['plan']['research_protocol_digest'] != prepared.get('research_protocol_digest')
                         or not preflight.protocol_matches(paths, prepared) or digest(state['plan']) != state['plan_digest']):
-                    raise RuntimeError('existing campaign code, prepared data or frozen plan differs; retain the original checkout for resume')
+                    raise RuntimeError('existing campaign code, prepared data or frozen plan differs from the saved records')
                 from .data import load_frozen
                 load_frozen(paths, prepared['data_digest'])
                 if prepared['hardware'] != preflight.hardware_identity(indices) or prepared['software'] != preflight.software_identity():
@@ -121,17 +140,22 @@ def _bootstrap(paths, options):
                 prepared = preflight.ready(paths, indices, optional)
                 if prepared is None:
                     prepared = preflight.prepare(paths, indices, options.max_download_gib, optional)
-            preflight.phase(paths, 'prepared', 'V5 dataset, model, optimizer, checkpoint and resume preflight passed.')
+            if not options.resume_final:
+                preflight.phase(paths, 'prepared', 'V5 dataset, model, optimizer, checkpoint and resume preflight passed.')
             if options.mode == 'prepare':
                 return 0
             if (paths.requests / 'stop').exists():
                 raise InterruptedError('start cancelled before campaign dispatch')
-            if state:
+            if options.resume_final:
+                scheduler.resume_final(paths, state, time.time(), code)
+            elif state:
                 state['phase'] = 'running'
             else:
                 state = scheduler.create(paths, prepared, hours, indices)
             write_json(paths.campaign, state)
-            preflight.phase(paths, 'running', f'V5 campaign running with an authorized {hours}-hour wall-clock budget.')
+            message = ('V5 final evaluation resumed from the frozen selection under the original deadline.'
+                       if state.get('final_recoveries') else f'V5 campaign running with an authorized {hours}-hour wall-clock budget.')
+            preflight.phase(paths, 'running', message)
             # The detached launcher can replace an abruptly terminated supervisor. V4's
             # process receipts distinguish still-running workers from interrupted work.
             for attempt in range(3):
@@ -160,9 +184,10 @@ def status_text(paths):
     state = read_json(paths.campaign) or {}
     boot = read_json(paths.state / 'bootstrap.json') or {}
     lines = ['DepthModelMax V5']
-    if boot:
+    stale_running = boot.get('phase') == 'running' and state.get('phase') in ('complete', 'failed', 'incomplete', 'stopped')
+    if boot and not stale_running:
         lines.append(f'[{boot.get("phase", "?")}] {boot.get("message", "")}')
-    else:
+    elif not boot:
         lines.append('Start preparation with ./scripts/prepare_v5.sh or start training with ./scripts/train_v5.sh.')
     if (paths.requests / 'stop').exists():
         lines.append('Stop requested.')
@@ -225,15 +250,20 @@ def main(argc: int, *argv: str) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     _arguments(sub.add_parser('prepare'))
-    _arguments(sub.add_parser('start'))
+    start = sub.add_parser('start')
+    _arguments(start)
+    start.add_argument('--resume-final', action='store_true', help='recover final evaluation from a stopped campaign')
     boot = sub.add_parser('_bootstrap', help=argparse.SUPPRESS)
     boot.add_argument('mode', choices=('prepare', 'start'))
     _arguments(boot)
+    boot.add_argument('--resume-final', action='store_true')
     watch = sub.add_parser('monitor')
     watch.add_argument('--once', action='store_true')
     watch.add_argument('--interval', type=float, default=5.)
     sub.add_parser('stop')
     args = parser.parse_args(argv[1:argc])
+    if args.command == '_bootstrap' and args.resume_final and args.mode != 'start':
+        parser.error('--resume-final requires start mode')
     paths = Paths()
     try:
         if args.command == 'monitor':
