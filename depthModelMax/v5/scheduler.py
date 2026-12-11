@@ -19,6 +19,7 @@ from .config import (ACCURACY_MARGIN, CONTROLLED_SHORT, CONTROLLED_TOKENS, DEV_D
 TERMINAL = set(v4.TERMINAL_JOB)
 HOUR = 3600
 POLL_SECONDS = 5
+IDENTITY_RECHECK_SECONDS = 30
 MAX_ATTEMPTS = 3
 CHECKPOINT_LIMIT_GIB = 120
 TEACHER_LIMIT_GIB = 60
@@ -369,6 +370,7 @@ def resume_final(paths, state, at, evaluator_code):
                                                      'selection_digest': saved['digest'], 'requeued': retried,
                                                      'prior_phase': state['phase'], 'reason': state.get('abort_reason')})
     state.pop('abort_reason', None)
+    state.pop('identity_uncertain_since', None)
     state['phase'] = 'running'
 
 
@@ -398,13 +400,26 @@ def decide(paths, state, observation, at):
     """One recoverable scheduling cycle. GPU assignment is one independent process per physical device."""
     if state['phase'] != 'running':
         return []
-    if observation.get('resource_error') or observation.get('unresolved') or digest(state['plan']) != state['plan_digest']:
-        state.update(phase='failed', abort_reason=str(observation.get('resource_error') or observation.get('unresolved') or 'campaign plan changed'))
+    if observation.get('resource_error') or digest(state['plan']) != state['plan_digest']:
+        state.update(phase='failed', abort_reason=str(observation.get('resource_error') or 'campaign plan changed'))
         return []
     for jid, outcome in observation.get('finished', {}).items():
         _finish(paths, state, state['jobs'][jid], outcome, at)
     if state['phase'] != 'running':
         return []
+    unresolved = observation.get('unresolved') or {}
+    if unresolved:
+        since = state.setdefault('identity_uncertain_since', {})
+        for jid in list(since):
+            if jid not in unresolved:
+                del since[jid]
+        for jid in unresolved:
+            since.setdefault(jid, at)
+        expired = {jid: reason for jid, reason in unresolved.items() if at - since[jid] >= IDENTITY_RECHECK_SECONDS}
+        if expired:
+            state.update(phase='failed', abort_reason=str(expired))
+        return []
+    state.pop('identity_uncertain_since', None)
     effects = []
     for job in state['jobs'].values():
         deadline = job_deadline(state, job)

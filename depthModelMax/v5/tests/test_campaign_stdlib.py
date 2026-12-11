@@ -51,6 +51,63 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(job['state'], 'failed')
         self.assertEqual(state['phase'], 'running')
 
+    def test_transient_identity_uncertainty_does_not_stop_other_completed_job(self):
+        state = self.state
+        uncertain = scheduler._worker(state, 'final', 'uncertain', at=10000.)
+        finished = scheduler._worker(state, 'final', 'finished', at=10000.)
+        for jid in (uncertain, finished):
+            state['jobs'][jid].update(state='running', attempts=1, started_ts=10000.)
+        outcome = {'exit_code': 0, 'result': {'status': 'ok'}}
+        observation = {'unresolved': {uncertain: 'process identity uncertain'}, 'finished': {finished: outcome}}
+        self.assertEqual(scheduler.decide(self.paths, state, observation, 10005.), [])
+        self.assertEqual(state['phase'], 'running')
+        self.assertEqual(state['jobs'][finished]['state'], 'done')
+        self.assertEqual(state['jobs'][uncertain]['state'], 'running')
+        observation = {'finished': {uncertain: outcome}, 'foreign_gpus': [0, 1]}
+        self.assertEqual(scheduler.decide(self.paths, state, observation, 10010.), [])
+        self.assertEqual(state['phase'], 'running')
+        self.assertEqual(state['jobs'][uncertain]['state'], 'done')
+        self.assertNotIn('identity_uncertain_since', state)
+
+    def test_worker_exit_between_process_checks_is_reconciled(self):
+        state = self.state
+        jid = scheduler._worker(state, 'final', 'example', at=10000.)
+        job = state['jobs'][jid]
+        job.update(state='running', attempts=1, started_ts=10000., pid=42, gpu=0, launch_token='example-token')
+        state['gpus']['0']['job'] = jid
+        directory = self.paths.job('final_example')
+        identity = {'pid': 42, 'start_ticks': 10, 'boot_id': 'fixture'}
+        write_json(directory / 'launch-example-token.json', {'token': 'example-token', 'identity': identity})
+        write_json(directory / 'result.json', {'status': 'ok', 'launch_token': 'example-token'})
+        supervisor = scheduler.Supervisor(self.paths)
+        supervisor.children[jid] = SimpleNamespace(poll=Mock(side_effect=[None, 0]))
+        free = {index: {'status': 'free', 'reason': 'free'} for index in (0, 1)}
+        with (patch.object(scheduler.v4, 'check_campaign_budget'), patch.object(scheduler.v4, 'v2_claims', return_value={}),
+              patch.object(scheduler.v4, 'v3_claims', return_value={}), patch.object(scheduler.v4.gpu, 'snapshot', return_value=free),
+              patch.object(scheduler.v4.lifecycle, 'linux_identity', return_value=None),
+              patch.object(scheduler.v4.lifecycle, 'group_alive', side_effect=[True, False])):
+            first = supervisor.observe(state)
+            self.assertIn(jid, first['unresolved'])
+            self.assertEqual(scheduler.decide(self.paths, state, first, 10005.), [])
+            second = supervisor.observe(state)
+            self.assertEqual(second['finished'][jid]['exit_code'], 0)
+            scheduler.decide(self.paths, state, {**second, 'foreign_gpus': [0, 1]}, 10010.)
+        self.assertEqual(state['phase'], 'running')
+        self.assertEqual(job['state'], 'done')
+        self.assertNotIn('identity_uncertain_since', state)
+
+    def test_persistent_identity_uncertainty_stops_scheduling(self):
+        state = self.state
+        jid = scheduler._worker(state, 'final', 'uncertain', at=10000.)
+        state['jobs'][jid].update(state='running', attempts=1, started_ts=10000.)
+        observation = {'unresolved': {jid: 'process identity uncertain'}}
+        self.assertEqual(scheduler.decide(self.paths, state, observation, 10005.), [])
+        self.assertEqual(scheduler.decide(self.paths, state, observation, 10034.), [])
+        self.assertEqual(state['phase'], 'running')
+        self.assertEqual(scheduler.decide(self.paths, state, observation, 10035.), [])
+        self.assertEqual(state['phase'], 'failed')
+        self.assertIn('process identity uncertain', state['abort_reason'])
+
     def test_matched_optimizer_to_continuation_and_final_roster(self):
         state = self.state
         ctl = state['plan']['capacity_policy']
@@ -176,6 +233,19 @@ class CampaignTests(unittest.TestCase):
             scheduler.resume_final(self.paths, state, 11610., 'e' * 64)
         self.assertEqual(state['phase'], 'failed')
         self.assertEqual(state['jobs']['final:G.vitl.s0']['state'], 'failed')
+
+    def test_resume_preserves_selected_evaluation_completed_during_shutdown(self):
+        state = self._failed_final_state()
+        selected = state['jobs']['final:G.vitl.s0']
+        selected.update(state='done', result_status='ok', note='')
+        selected_before = selected.copy()
+        interrupted = state['jobs'][f'final:{TEACHER}']
+        interrupted.update(state='cancelled', note='campaign stopped', attempts=1)
+        scheduler.resume_final(self.paths, state, 11610., 'e' * 64)
+        self.assertEqual(selected, selected_before)
+        self.assertEqual(interrupted['state'], 'queued')
+        self.assertEqual(interrupted['attempts'], 1)
+        self.assertNotIn('final:G.vitl.s0', state['final_recoveries'][-1]['requeued'])
 
     def test_archive_keeps_depth_with_unsupported_camera(self):
         skewed = [[.8, .01, .5], [0., .9, .5], [0., 0., 1.]]

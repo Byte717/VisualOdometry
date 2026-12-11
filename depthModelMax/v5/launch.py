@@ -197,6 +197,8 @@ def status_text(paths):
         done = sum(job['state'] in ('done', 'failed', 'skipped', 'cancelled') for job in state['jobs'].values())
         remaining = max(0., (state['deadline_ts'] - time.time()) / 3600)
         lines.append(f'{state["phase"]} | {state["stage"]} | {remaining:.1f}h remaining | {done} finished, {pending} queued')
+        if state['phase'] == 'running' and state.get('identity_uncertain_since'):
+            lines.append('Checking worker process identity: ' + ', '.join(state['identity_uncertain_since']))
         if state['phase'] == 'running' and not live:
             lines.append('Supervisor exited. Rerun ./scripts/train_v5.sh to adopt live workers and resume under the saved deadline.')
         for index, device in state['gpus'].items():
