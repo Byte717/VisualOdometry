@@ -1,0 +1,62 @@
+{
+  "scope": "retrospective precision diagnostic",
+  "gpu": {
+    "gpu": 0,
+    "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+    "name": "NVIDIA GeForce RTX 3090"
+  },
+  "models": {
+    "E.vitb.s0": {
+      "domain": "eth3d_final",
+      "row": 211,
+      "camera": "unknown",
+      "checkpoint_sha256": "d179a97734be20a844920aafe88747533cc1e7745161075ea7c0688c4fcc5399",
+      "diagnostics": {
+        "campaign_fp16_autocast": {
+          "z_at_or_behind_camera": 3825,
+          "nonfinite_z": 0,
+          "z_min": -1.8606503009796143,
+          "shift": -4.504636764526367,
+          "focal": -0.0038663989398628473,
+          "invalid_gt_pixels": 14187,
+          "gt_pixels": 1538740
+        },
+        "fp32": {
+          "z_at_or_behind_camera": 3812,
+          "nonfinite_z": 0,
+          "z_min": -1.8493189811706543,
+          "shift": -4.503960132598877,
+          "focal": -0.005028946325182915,
+          "invalid_gt_pixels": 14134,
+          "gt_pixels": 1538740
+        }
+      }
+    },
+    "F.vitb.s0": {
+      "domain": "diode_outdoor_test",
+      "row": 362,
+      "camera": "known",
+      "checkpoint_sha256": "9a9a5d5d565fcbfd12a02993082aa4e7ed01fde9ba956c6cb086755df728bd0d",
+      "diagnostics": {
+        "campaign_fp16_autocast": {
+          "z_at_or_behind_camera": 113,
+          "nonfinite_z": 0,
+          "z_min": -0.607503354549408,
+          "shift": -1.5395259857177734,
+          "focal": 1.3856405019760132,
+          "invalid_gt_pixels": 386,
+          "gt_pixels": 180351
+        },
+        "fp32": {
+          "z_at_or_behind_camera": 112,
+          "nonfinite_z": 0,
+          "z_min": -0.6077992916107178,
+          "shift": -1.5395021438598633,
+          "focal": 1.3856405019760132,
+          "invalid_gt_pixels": 382,
+          "gt_pixels": 180351
+        }
+      }
+    }
+  }
+}

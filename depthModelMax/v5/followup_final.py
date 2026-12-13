@@ -1,6 +1,9 @@
 """Frozen selection, fresh benchmark measurements, and verified standalone packaging."""
 from __future__ import annotations
 
+import json
+import math
+import os
 import shutil
 import subprocess
 import tempfile
@@ -68,6 +71,8 @@ def export_selected(paths, out, entry, est, frozen, rgb, camera, device, deadlin
     write_json(stage / 'units.json', {'depth': 'planar metric z', 'unit': 'meters', 'invalid': 0})
     write_json(stage / 'camera.json', {'known': ['fx', 'fy', 'cx', 'cy'], 'unknown': 'estimated focal'})
     write_json(stage / 'PROVENANCE.json', {'entry': entry, 'selection': frozen['digest'], 'base_sha256': models.SPECS[STUDENTS[capacity]].sha256})
+    write_text(stage / 'README.txt', 'Run python inference.py INPUT.jpg --output depth.npy --mask valid.npy.\n'
+               'Use the existing Lambda inference environment with the pinned MoGe runtime.\n')
     parity = []
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         temp = Path(tmp)
@@ -160,10 +165,78 @@ def evaluate_final(paths, out, source_data, plan, name, device, gpu, deadline):
                 raise ValueError('fresh archive no longer matches the frozen asset')
             dataset = data.ArchiveSet(item['record'], item)
             print(name, mode, domain, flush=True)
+            qualitative = out / 'qualitative' / name if mode == 'unknown' and (
+                name in (frozen['selection']['accuracy'], frozen['selection'].get('efficiency'))
+                or entry['kind'] == 'pretrained') else None
             result = benchmark.evaluate(est, dataset, 'common', mode, device, stopper=stop, recovery=True,
+                                        samples_dir=qualitative,
                                         rgb_hashes=dict(zip(dataset.rows, item['record']['rgb_sha256'])))
             write_json(path, {'selection': frozen['digest'], 'entry': entry, 'cell': result, 'gpu': gpu})
     return 0
+
+
+def _paper_package(out, selected, data, profiles):
+    target = out / 'paper_artifacts'
+    if target.is_dir():
+        return
+    stage = Path(tempfile.mkdtemp(prefix='.paper-', dir=out))
+    for name in ('REPORT.md', 'summary.json', 'protocol.json', 'selection.json', 'accuracy.csv',
+                 'paired.csv', 'comparisons.json', 'training.csv', 'timeline.json', 'admitted.json'):
+        path = out / name
+        if path.is_file():
+            os.link(path, stage / name)
+    for name in ('final', 'exports', 'parity', 'failures', 'qualitative'):
+        if (out / name).is_dir():
+            shutil.copytree(out / name, stage / name, copy_function=os.link)
+    curves = []
+    for name in ('pilots', 'sustained'):
+        for file in sorted((out / name).glob('*/training.jsonl')):
+            for line in file.read_text().splitlines():
+                try:
+                    curves.append({'candidate': file.parent.name, **json.loads(line)})
+                except ValueError:
+                    continue
+    _table(stage / 'training_curves.csv', curves)
+    failures = [{'name': name, 'mode': mode, 'domain': domain, **item}
+                for (name, mode), rows in data.items() for domain, row in rows.items()
+                for item in row.get('coverage', {}).get('failures', [])]
+    _table(stage / 'image_failures.csv', failures)
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        import numpy as np
+
+        winner = selected['accuracy']
+        fig, ax = plt.subplots(figsize=(8, 5), constrained_layout=True)
+        for name, receipt in profiles.items():
+            latency = receipt.get('profiles', {}).get('unknown', {}).get('latency_ms_median')
+            cells = list(data[name, 'unknown'].values())
+            if latency and cells and all(r.get('status') == 'ok' and r['abs_rel'] > 0 for r in cells):
+                accuracy = math.exp(sum(math.log(r['abs_rel']) for r in cells) / len(cells))
+                ax.scatter(latency, accuracy)
+                ax.annotate(name, (latency, accuracy), fontsize=7)
+        ax.set(xlabel='Batch-one inference (ms, RTX 3090)', ylabel='Reserved AbsRel', xscale='log')
+        fig.savefig(stage / 'accuracy_vs_compute.png', dpi=160)
+        plt.close(fig)
+        for domain, row in data[winner, 'unknown'].items():
+            example_ids = set(row.get('qualitative_ids', []))
+            scored = [r for r in row.get('per_image', []) if r['id'] in example_ids]
+            if not scored:
+                continue
+            samples = [min(scored, key=lambda r: r['abs_rel']), max(scored, key=lambda r: r['abs_rel'])]
+            fig, axes = plt.subplots(1, 2, figsize=(9, 4), constrained_layout=True)
+            for ax, sample in zip(axes, samples):
+                with np.load(out / 'qualitative' / winner / f'{domain}-{sample["id"]}.npz', allow_pickle=False) as img:
+                    shown = ax.imshow(np.where(img['valid'], img['depth'], np.nan), cmap='viridis')
+                ax.set_title(f'Image {sample["id"]}, AbsRel {sample["abs_rel"]:.3f}')
+                ax.axis('off')
+                fig.colorbar(shown, ax=ax, label='Meters')
+            fig.savefig(stage / f'{domain}_examples.png', dpi=160)
+            plt.close(fig)
+    except Exception as error:
+        write_text(stage / 'figure_failure.txt', f'{type(error).__name__}: {error}\n')
+    stage.rename(target)
 
 
 def summarize(out, protocol, saved, began, training_started, final_started):
@@ -232,4 +305,5 @@ def summarize(out, protocol, saved, began, training_started, final_started):
             '', 'The reserved HAMMER and DDAD measurements use the frozen selection. Pretraining overlap remains unknown.',
             '', 'See accuracy.csv, paired.csv, training.csv, summary.json, and verified standalone exports.']
     write_text(out / 'REPORT.md', '\n'.join(text) + '\n')
+    _paper_package(out, selected, data, profiles)
     return int(bool(summary['incomplete'] or not summary['export_verified'] or summary['efficiency_export_verified'] is False))

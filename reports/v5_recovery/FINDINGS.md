@@ -20,7 +20,7 @@ The reserved comparisons pair all 100 iBims-1 images and all 454 ETH3D images. T
 | MoGe-3 ViT-L | 0.08958 | 0.21424 | 0.41639 | 0.13004 | 0.10953 |
 | MoGe-3 ViT-G | 0.10276 | 0.22532 | 0.43284 | 0.10785 | 0.13127 |
 
-On the reserved composite, V5 had 57.1% higher raw AbsRel than MoGe-3 ViT-L [27.4%, 93.0%] and 57.6% higher than MoGe-3 ViT-G [24.2%, 99.7%]. The point estimate versus V4 A1 was 3.3% lower with an interval from 18.8% lower to 13.0% higher. This table reflects the measurements verified before Lambda SSH access was lost.
+On the reserved composite, V5 had 57.1% higher raw AbsRel than MoGe-3 ViT-L [27.4%, 93.0%] and 57.6% higher than MoGe-3 ViT-G [24.2%, 99.7%]. The point estimate versus V4 A1 was 3.3% lower with an interval from 18.8% lower to 13.0% higher. The recovered UniDepthV2 ViT-L comparison increased V5 raw AbsRel by 40.2% [13.7%, 71.6%]. DA3 Metric Large and Metric3D appear in the known-camera tables. [All four benchmark modes](REPORT.md)
 
 ## LoRA and conventional fine-tuning
 
@@ -43,6 +43,8 @@ E.vitb.s0 completed all 3,230 scheduled updates and retains its matched final ch
 F versus E at ViT-B seed zero improved historical raw AbsRel by **41.7%** [35.2%, 52.5% reduction]. A retrospective invalid-pixel cost of 1.0 retains all 454 ETH3D images and gives a reserved seed-zero reduction of **34.2%** [20.1%, 45.0% reduction]. The strict reserved seed-zero comparison stays unavailable. The strict reserved raw results for seeds one and two are +4.8% [−8.1%, +18.8%] and −8.2% [−26.9%, +14.6%]. Across seeds the independent-supervision ablation has mixed raw metric-depth outcomes.
 
 The original supervisor recorded a separate iBims-1 camera failure for lab_11. Its published normalized intrinsics contain a nonzero skew term. The image has legitimate unknown-camera scoring and is outside the known-camera cohort. The known-camera iBims-1 benchmark has 99 images. E.vitl.s0 completed matched training and failed the full development coverage requirement. Its evaluation is retrospective and its measurements cannot change either selection role.
+
+The Lambda recovery completed all 750 benchmark cells. There are 707 complete metrics cells, 23 cells with documented failed predictions, and 20 camera-inapplicable cells. Both full-precision retries reproduced invalid geometry. E.vitb.s0 on ETH3D row 211 still had 14,134 invalid GT pixels in FP32, and F.vitb.s0 on DIODE row 362 still had 382. The recorded base-depth solver placed pixels at or behind the camera. [Coverage and failure records](image_failures.csv) · [Precision diagnostics](precision_diagnostic.json)
 
 ## Campaign accounting
 

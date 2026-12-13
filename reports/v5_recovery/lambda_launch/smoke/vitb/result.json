@@ -1,0 +1,155 @@
+{
+  "gpu": {
+    "gpu": 0,
+    "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+    "name": "NVIDIA GeForce RTX 3090"
+  },
+  "capacity": "vitb",
+  "method": "scale",
+  "optimizer_steps": 2,
+  "frozen_base_parameters": 104743592,
+  "trainable_head_parameters": 106127,
+  "checks": [
+    {
+      "row": 0,
+      "loss": 0.06279353052377701,
+      "preclip_norm": 0.2426685243844986
+    },
+    {
+      "row": 1,
+      "loss": 0.035605188459157944,
+      "preclip_norm": 0.0803908109664917
+    }
+  ],
+  "checkpoint": "/home/dsarvaiya/vo_max/runs/_v5_followup_20261213/smoke/vitb/checkpoint.pt",
+  "sha256": "8ca6f13b88d1790bb736c15aeb565d80ae0a6a40176ffbc3b3eff2b6c7d971de",
+  "checkpoint_reloaded": true,
+  "development": {
+    "nyu": {
+      "identity": {
+        "name": "nyu",
+        "cohort": "smoke development",
+        "count": 2
+      },
+      "status": "ok",
+      "coverage": {
+        "complete": true,
+        "expected": 2,
+        "scored": 2,
+        "missing_ids": [],
+        "unexpected_ids": [],
+        "failures": [],
+        "problems": []
+      },
+      "expected_ids": [
+        41,
+        42
+      ],
+      "gt_excluded_ids": [],
+      "missing_camera_ids": [],
+      "depth_range_m": [
+        0.001,
+        10.0
+      ],
+      "eigen_crop": true,
+      "per_image": [
+        {
+          "abs_rel": 0.10257641226053238,
+          "sq_rel": 0.026526719331741333,
+          "rmse": 0.2279282659292221,
+          "mae": 0.19193296134471893,
+          "log_rmse": 0.12767215073108673,
+          "silog": 6.88779878616333,
+          "d1": 0.9945706725120544,
+          "d2": 1.0,
+          "d3": 1.0,
+          "log_scale": -0.14883744716644287,
+          "aligned_abs_rel": 0.06688936799764633,
+          "bin0_sum": 7992.58447265625,
+          "bin0_n": 92899.0,
+          "bin1_sum": 7631.853515625,
+          "bin1_n": 59421.0,
+          "near_sum": 15624.439453125,
+          "near_n": 152320.0,
+          "edge_abs_rel": 0.06697196513414383,
+          "edge_f1": 0.6572401282274297,
+          "normal_err_deg": 35.79009246826172,
+          "normal_11": 0.11354592442512512,
+          "id": 41,
+          "scene": "block003",
+          "gt_valid_pixels": 152320,
+          "pred_valid_fraction": 1.0,
+          "model_mask_valid_fraction": 1.0
+        },
+        {
+          "abs_rel": 0.029854532331228256,
+          "sq_rel": 0.003635285422205925,
+          "rmse": 0.08741714060306549,
+          "mae": 0.059859588742256165,
+          "log_rmse": 0.04348819702863693,
+          "silog": 4.346960544586182,
+          "d1": 0.9985819458961487,
+          "d2": 1.0,
+          "d3": 1.0,
+          "log_scale": 0.001133561134338379,
+          "aligned_abs_rel": 0.029907796531915665,
+          "bin0_sum": 2246.703125,
+          "bin0_n": 63912.0,
+          "bin1_sum": 2300.73974609375,
+          "bin1_n": 88408.0,
+          "near_sum": 4547.4423828125,
+          "near_n": 152320.0,
+          "edge_abs_rel": 0.0617310106754303,
+          "edge_f1": 0.5717584559117969,
+          "normal_err_deg": 33.27166748046875,
+          "normal_11": 0.13420599699020386,
+          "id": 42,
+          "scene": "block003",
+          "gt_valid_pixels": 152320,
+          "pred_valid_fraction": 1.0,
+          "model_mask_valid_fraction": 1.0
+        }
+      ],
+      "external_input": "common",
+      "internal_sizes_px": [
+        [
+          518,
+          686
+        ]
+      ],
+      "qualitative_ids": [],
+      "images": 2,
+      "skipped_images": 0,
+      "abs_rel": 0.06621547229588032,
+      "sq_rel": 0.015081002376973629,
+      "rmse": 0.1576727032661438,
+      "mae": 0.12589627504348755,
+      "log_rmse": 0.08558017387986183,
+      "silog": 5.617379665374756,
+      "d1": 0.9965763092041016,
+      "d2": 1.0,
+      "d3": 1.0,
+      "aligned_abs_rel": 0.048398582264781,
+      "edge_abs_rel": 0.06435148790478706,
+      "edge_f1": 0.6144992920696133,
+      "normal_err_deg": 34.530879974365234,
+      "normal_11": 0.12387596070766449,
+      "pred_valid_fraction": 1.0,
+      "model_mask_valid_fraction": 1.0,
+      "scale_bias": -0.0711907996494967,
+      "scale_spread_log": 0.07498550415039062,
+      "scale_err_abs_log": 0.07498550415039062,
+      "abs_rel_by_distance": {
+        "0-2m": 0.06529699828236699,
+        "2-5m": 0.06718974803129799
+      },
+      "abs_rel_by_range": {
+        "near": 0.06621547346355534
+      },
+      "per_scene_abs_rel": {
+        "block003": 0.06621547229588032
+      },
+      "scenes": 1
+    }
+  }
+}

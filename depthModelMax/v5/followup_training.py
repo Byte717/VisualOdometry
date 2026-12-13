@@ -4,8 +4,10 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 from ..v4.common import DataIntegrityError, append_line, write_json
+from ..v4.storage import load_verified
 from ..v4.config import ModelSpec
 from .config import CONTROLLED_TOKENS, STUDENTS
 from .statistics import paired, score
@@ -127,19 +129,38 @@ def train_variant(paths, run, capacity, method, seed, training, development, ref
     optimizer = torch.optim.AdamW(parameters, lr=RECIPES[method]['lr'], weight_decay=.01)
     run.mkdir(parents=True, exist_ok=True)
     best_file = run / 'best.pt'
-    step = best_step = total = rejected = unproductive = 0
+    step = best_step = total = rejected = unproductive = origin_step = 0
     best = None
     since = time.monotonic()
-    if parent:
-        item = torch.load(parent, map_location='cpu', weights_only=True)
+    latest = run / 'latest.pt'
+
+    def validate(item):
         if item['spec'] != spec or item['seed'] != seed:
-            raise DataIntegrityError('continuation differs from its admitted pilot')
+            raise DataIntegrityError('continuation differs from its admitted recipe')
+
+    def restore(source):
+        item, _ = load_verified(source, lambda file: torch.load(file, map_location='cpu', weights_only=True), validate)
+        return item
+
+    if latest.is_file() or latest.with_name('latest.pt.prev').is_file():
+        item = restore(latest)
+        step = item['step']
+        origin_step = item.get('origin_step', 0)
+        total, rejected = item.get('images_processed', 0), item.get('rejected_images', 0)
+        unproductive = item.get('unproductive', 0)
+        if best_file.is_file() or best_file.with_name('best.pt.prev').is_file():
+            retained = restore(best_file)
+            best, best_step = retained['validation'], retained['step']
         model.heads.load_state_dict(item['heads'], strict=True)
         optimizer.load_state_dict(item['optimizer'])
-        step = best_step = item['step']
+    elif parent:
+        item = restore(Path(parent))
+        model.heads.load_state_dict(item['heads'], strict=True)
+        optimizer.load_state_dict(item['optimizer'])
+        step = best_step = origin_step = item['step']
         best = item['validation']
-        atomic_save(item, best_file)
-    start_step = latest_step = step
+        atomic_save(item, best_file, keep_prev=True)
+    latest_step = step
     log = run / 'training.jsonl'
     stop = lambda: time.time() >= deadline
     atomic_save_path = run / 'latest.pt'
@@ -152,7 +173,7 @@ def train_variant(paths, run, capacity, method, seed, training, development, ref
 
     train_sets = [ds for ds, _ in training]
     buffers = [ds.open() for ds in train_sets]
-    limit = start_step + PILOT_STEPS if parent is None else math.inf
+    limit = PILOT_STEPS if parent is None else math.inf
     attempt, batch_attempt = 0, 0
     termination = 'pilot exposure'
     record('start', method=method, seed=seed, trainable_parameters=count, effective_batch=EFFECTIVE_BATCH,
@@ -201,16 +222,18 @@ def train_variant(paths, run, capacity, method, seed, training, development, ref
         verdict = qualify(val, reference)
         record('validation', gate=verdict)
         payload = {'heads': model.heads.state_dict(), 'optimizer': optimizer.state_dict(), 'step': step,
-                   'spec': spec, 'seed': seed, 'validation': verdict}
-        atomic_save(payload, atomic_save_path)
+                   'spec': spec, 'seed': seed, 'validation': verdict, 'images_processed': total,
+                   'rejected_images': rejected, 'unproductive': unproductive, 'origin_step': origin_step}
         latest_step = step
         better = verdict['passed'] and (best is None or verdict['point'] < best['point'] - .002)
         if better:
-            atomic_save(payload, best_file)
+            atomic_save(payload, best_file, keep_prev=True)
             best, best_step, unproductive = verdict, step, 0
             write_json(run / 'best_development.json', val)
         else:
             unproductive += 1
+        payload['unproductive'] = unproductive
+        atomic_save(payload, atomic_save_path, keep_prev=True)
         if parent is None and unproductive >= 2 and best is None and verdict.get('point', .0) > .03:
             termination = 'early rejection on pilot development'
             break
@@ -233,7 +256,7 @@ def train_variant(paths, run, capacity, method, seed, training, development, ref
             write_json(run / 'confirmation.json', checked)
             check = qualify(checked, check_reference, minimum=.01)
     result = {'name': run.name, 'capacity': capacity, 'method': method, 'spec': spec, 'seed': seed, 'step': step,
-              'new_optimizer_steps': step - start_step, 'selected_step': best_step, 'latest_validated_step': latest_step, 'images_processed': total,
+              'new_optimizer_steps': step - origin_step, 'selected_step': best_step, 'latest_validated_step': latest_step, 'images_processed': total,
               'rejected_images': rejected, 'checkpoint': str(best_file) if best else None,
               'development': best, 'confirmation': check, 'gpu_seconds': time.monotonic() - since,
               'termination': termination}

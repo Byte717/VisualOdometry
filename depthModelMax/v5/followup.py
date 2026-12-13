@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 from threading import Lock
 
@@ -22,6 +23,15 @@ HOUR = 3600
 PREPARATION_HOURS = 3
 PILOT_HOURS = 3
 FINAL_HOURS = 16
+DEFAULT_FINISH = '2026-12-16T17:00:00+00:00'
+FINAL_RESERVE_HOURS = 13
+
+
+def finish_timestamp(value):
+    timestamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if timestamp.tzinfo is None:
+        raise ValueError('absolute deadline requires a timezone')
+    return timestamp.timestamp()
 
 
 def phase(out, name, **values):
@@ -177,6 +187,12 @@ def schedule(paths, out, kind, jobs, indices, deadline):
             if kind == 'final' and name in ADAPTER_DEPS:
                 python = paths.runs / '_v5_recovery' / 'envs' / name / 'bin/python'
             log = out / 'logs' / f'{kind}-{name}.log'
+            attempts_file = out / 'attempts' / f'{kind}-{name}.json'
+            attempts = read(attempts_file, {'runs': 0})
+            if attempts.get('succeeded') or attempts['runs'] >= 2:
+                continue
+            attempts['runs'] += 1
+            write_json(attempts_file, attempts)
             print(f'{kind} {name} on GPU {idx}. Log {log}', flush=True)
             cmd = [str(python), '-m', 'depthModelMax.v5.followup', '--output', str(out), '--worker',
                    kind, name, '--deadline', str(deadline)]
@@ -187,11 +203,19 @@ def schedule(paths, out, kind, jobs, indices, deadline):
                 except subprocess.TimeoutExpired:
                     rc = 75
             if rc == 6:
+                attempts['runs'] -= 1
+                write_json(attempts_file, attempts)
                 with gate:
                     queue.insert(0, name)
                 time.sleep(5)
             elif rc:
                 write_json(out / 'failures' / f'{kind}-{name}.json', {'exit': rc, 'log': str(log)})
+                if attempts['runs'] < 2 and time.time() + 30 < deadline:
+                    with gate:
+                        queue.append(name)
+                    time.sleep(15)
+            else:
+                write_json(attempts_file, {**attempts, 'succeeded': True})
     (out / 'logs').mkdir(exist_ok=True)
     with ThreadPoolExecutor(max_workers=len(indices)) as pool:
         list(pool.map(device_worker, indices))
@@ -238,7 +262,7 @@ def select(paths, out, protocol):
     return {'selection': selected, 'digest': digest(selected)}
 
 
-def run(paths, out, indices, hours):
+def run(paths, out, indices, hours, finish_by=None):
     from .followup_final import summarize
 
     recovery = paths.runs / '_v5_recovery'
@@ -249,12 +273,16 @@ def run(paths, out, indices, hours):
         raise RuntimeError('waiting for the complete V5 recovery receipts before follow-up preparation')
     timeline_path = out / 'timeline.json'
     timeline = read(timeline_path, {'started': time.time()})
+    if finish_by is not None:
+        if timeline.setdefault('finish_by', finish_by) != finish_by:
+            raise ValueError('the persisted absolute deadline is immutable')
+    finish = timeline.get('finish_by', float('inf'))
     began = timeline['started']
     write_json(timeline_path, timeline)
     protocol = read(out / 'protocol.json')
     if not protocol:
         phase(out, 'preparation', started=began)
-        remaining = began + PREPARATION_HOURS * HOUR - time.time()
+        remaining = min(began + PREPARATION_HOURS * HOUR, finish - FINAL_RESERVE_HOURS * HOUR) - time.time()
         if remaining <= 0:
             raise InterruptedError('preparation allowance exhausted')
         subprocess.run([str(paths.python), '-m', 'depthModelMax.v5.followup', '--output', str(out), '--prepare',
@@ -265,12 +293,13 @@ def run(paths, out, indices, hours):
         raise ValueError('the frozen follow-up protocol or its implementation changed')
     trained_began = timeline.setdefault('training_started', time.time())
     write_json(timeline_path, timeline)
-    train_deadline = trained_began + hours * HOUR
+    train_deadline = min(trained_began + hours * HOUR, finish - FINAL_RESERVE_HOURS * HOUR)
+    final_deadline = finish - 600
     frozen_path = out / 'selection.json'
     measured = read(frozen_path)
     if measured is None:
         pilot_deadline = min(train_deadline, trained_began + PILOT_HOURS * HOUR)
-        phase(out, 'short GPU pilots', deadline=pilot_deadline)
+        phase(out, 'short GPU pilots', deadline=pilot_deadline, train_deadline=train_deadline, finish_by=timeline.get('finish_by'))
         schedule(paths, out, 'pilot', STUDENTS, indices, pilot_deadline)
         admitted = {}
         for capacity in STUDENTS:
@@ -288,7 +317,7 @@ def run(paths, out, indices, hours):
             phase(out, 'retained pretrained fallback', sustained_jobs=0)
         measured = select(paths, out, protocol)
         write_json(out / 'provisional_selection.json', measured)
-        profiling_deadline = min(train_deadline, time.time() + 900)
+        profiling_deadline = min(final_deadline, time.time() + 900)
         if time.time() < profiling_deadline:
             phase(out, 'development inference profiling', deadline=profiling_deadline)
             schedule(paths, out, 'profile', ['selection'], indices, profiling_deadline)
@@ -306,8 +335,8 @@ def run(paths, out, indices, hours):
         raise ValueError('the frozen selection no longer matches the follow-up protocol')
     final_began = timeline.setdefault('final_started', time.time())
     write_json(timeline_path, timeline)
-    phase(out, 'reserved final evaluation', selection=measured['selection']['accuracy'])
-    schedule(paths, out, 'final', measured['selection']['roster'], indices, final_began + FINAL_HOURS * HOUR)
+    phase(out, 'reserved final evaluation', selection=measured['selection']['accuracy'], finish_by=timeline.get('finish_by'))
+    schedule(paths, out, 'final', measured['selection']['roster'], indices, min(final_began + FINAL_HOURS * HOUR, final_deadline))
     result = summarize(out, protocol, measured, began, trained_began, final_began)
     phase(out, 'finished' if result == 0 else 'finished with incomplete coverage', report=str(out / 'REPORT.md'))
     return result
@@ -318,6 +347,7 @@ def main(argc: int, *argv: str) -> int:
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--gpus', default='0,1')
     parser.add_argument('--hours', type=int, choices=(60,), default=60, help='training wall-clock budget')
+    parser.add_argument('--finish-by', default=DEFAULT_FINISH, help='absolute completion deadline in ISO 8601')
     parser.add_argument('--prepare', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--worker', nargs=2, help=argparse.SUPPRESS)
     parser.add_argument('--deadline', type=float, help=argparse.SUPPRESS)
@@ -345,7 +375,9 @@ def main(argc: int, *argv: str) -> int:
     if not lock.acquire():
         raise RuntimeError('follow-up controller already running')
     try:
-        return run(paths, out, indices, args.hours)
+        write_json(out / 'supervisor.json', {'pid': os.getpid(), 'session': os.getsid(0), 'started': time.time(),
+                                             'finish_by': args.finish_by, 'gpus': indices})
+        return run(paths, out, indices, args.hours, finish_timestamp(args.finish_by))
     finally:
         lock.release()
 

@@ -6,7 +6,7 @@ export MAX_VENV="${MAX_VENV:-$MAX_HOME/venv-cu128}"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-  echo 'Usage: scripts/train_v5_followup.sh RUN_DIRECTORY [--hours 60] [--gpus 0,1]'
+  echo 'Usage: scripts/train_v5_followup.sh RUN_DIRECTORY [--hours 60] [--gpus 0,1] [--finish-by ISO8601]'
   echo '       scripts/train_v5_followup.sh monitor RUN_DIRECTORY [--once]'
   exit 0
 fi
@@ -49,9 +49,16 @@ nohup setsid bash -c '
   out=$1
   shift
   echo "Started V5 follow-up at $(date -Is)"
-  "$MAX_VENV/bin/python" -m depthModelMax.v5.followup --output "$out" "$@"
-  rc=$?
+  for attempt in 1 2 3; do
+    "$MAX_VENV/bin/python" -m depthModelMax.v5.followup --output "$out" "$@"
+    rc=$?
+    if [[ $rc == 0 ]] || grep -q finished "$out/status.json" 2>/dev/null; then break; fi
+    if [[ $attempt != 3 ]]; then
+      echo "Supervisor exited $rc. Retrying in 30 seconds from persisted state."
+      sleep 30
+    fi
+  done
   echo "V5 follow-up exited $rc at $(date -Is)"
   exit "$rc"
 ' followup "$out" "$@" >>"$out/campaign.log" 2>&1 </dev/null &
-echo "Detached V5 follow-up. Log $out/campaign.log"
+echo "Detached V5 follow-up PID $!. Log $out/campaign.log"
