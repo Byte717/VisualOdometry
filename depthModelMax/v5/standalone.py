@@ -20,6 +20,13 @@ def load(device='cuda:0', resolution='native'):
     device = torch.device(device)
     if device.type == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('CUDA is unavailable; use --device cpu explicitly')
+    if cfg['kind'] == 'moge':
+        if __package__:
+            from ..v4.estimators import MoGeEstimator
+        else:
+            from estimators import MoGeEstimator
+        return MoGeEstimator(root / cfg['weights'], 'MoGe-2', device,
+                             name=cfg['name'], num_tokens=cfg['tokens'][resolution])
     blob = torch.load(root / cfg['weights'], map_location='cpu', weights_only=True)
     base = MoGeModel(**blob['moge_model_config']).to(device)
     student = make_student(base, cfg['spec'], cfg['arm'])

@@ -223,6 +223,8 @@ def prepare(paths, indices, cap_gib, include_optional):
     from .protocol import validate
 
     start = time.monotonic()
+    from .tests.test_recovery_stdlib import paired_receipt_smoke
+    paired_receipt_smoke()
     cap = int(cap_gib * 2**30)
     software_prepared_at = time.monotonic()
     required = v4_config.CampaignConfig()

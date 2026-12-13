@@ -118,6 +118,22 @@ class DA3Metric(MetricDepthEstimator):
 class Metric3D(Metric3DV2Estimator):
     """The ViT Hub demo's preprocessing and canonical conversion with dense metric output."""
 
+    def __init__(self, checkpoint, source, device, name):
+        from mmengine import Config
+        from mono.model.monodepth_model import get_configured_monodepth_model
+
+        cfg = Config.fromfile(str(source / 'mono/configs/HourglassDecoder/vit.raft5.large.py'))
+        self.device, self.name = device, name
+        self.model = get_configured_monodepth_model(cfg)
+        weights = torch.load(checkpoint, map_location='cpu', weights_only=True)['model_state_dict']
+        missing, unexpected = self.model.load_state_dict(weights, strict=False)
+        # The official Hub loads with strict=False. This one omitted parameter is
+        # used only with explicitly masked encoder inputs. Dense inference passes none.
+        if set(missing) - {'depth_model.encoder.mask_token'} or unexpected:
+            raise RuntimeError(f'Metric3D checkpoint mismatch: missing={missing}, unexpected={unexpected}')
+        self.load_report = {'missing': list(missing), 'unexpected': list(unexpected)}
+        self.model.to(device).eval()
+
     @torch.inference_mode()
     def predict(self, image, intrinsics=None):
         import cv2
@@ -172,12 +188,18 @@ def set_resolution(estimator, protocol):
         estimator.set_resolution(protocol)
 
 
+def snapshot_arguments(args):
+    # UniDepth wraps the supplied tensor in Pinhole, which can mutate its storage.
+    return tuple(arg.detach().clone() if torch.is_tensor(arg) else arg for arg in args)
+
+
 def _call_and_capture(est, img, K, owner, method):
     call = getattr(owner, method)
     calls = []
     def saved(*args, **kwargs):
+        before = snapshot_arguments(args)
         result = call(*args, **kwargs)
-        calls.append((args, kwargs, result))
+        calls.append((before, kwargs, result))
         return result
     with patch.object(owner, method, new=saved):
         pred = est.predict(to_rgb01(img, est.device), K)
@@ -261,7 +283,7 @@ def verify_parity(est, images):
                 if not math.isfinite(maximum) or maximum > .002:
                     raise RuntimeError(f'adapter and reference differ by {maximum:.3g} relative')
                 checks.append({'camera': 'known' if K else 'unknown', 'protocol': protocol, 'input_hw': [h, w],
-                               'max_relative_difference': maximum})
+                               'max_relative_difference': maximum, **({'checkpoint_load': est.load_report} if isinstance(est, Metric3D) else {})})
     required = {(p, c) for p in ('native', 'common') for c in (('known',) if est.requires_intrinsics else ('known', 'unknown'))}
     if {(check['protocol'], check['camera']) for check in checks} != required:
         raise RuntimeError('reference parity requires documented test camera calibration')

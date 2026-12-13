@@ -83,6 +83,11 @@ class StudentEstimator(MetricDepthEstimator):
         effective = (round((self.tokens / aspect) ** .5) * 14, round((self.tokens * aspect) ** .5) * 14)
         meta = {'camera': 'known' if intrinsics else 'estimated', 'model_valid_mask': model_mask,
                 'input_hw': tuple(depth.shape), 'internal_hw': effective}
+        if getattr(self, 'inspect_validity', False):
+            meta['validity_diagnostics'] = {
+                'nonpositive_or_nonfinite_base_pixels': int((~out['raw_depth_valid'][0]).sum()),
+                'nonfinite_log_output_pixels': int((~torch.isfinite(out['log_depth'][0])).sum()),
+                'precision': 'fp16 autocast' if self.device.type == 'cuda' else 'fp32'}
         if getattr(self, 'collect_diagnostics', False) and out.get('gate_logit') is not None:
             meta['correction_diagnostics'] = {key: out[key] for key in ('gate', 'log_depth_base', 'delta_local')}
         return Prediction(depth, valid, None, meta)

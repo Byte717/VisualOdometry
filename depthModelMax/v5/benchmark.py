@@ -17,19 +17,12 @@ from ..v2.metrics import eigen_crop_mask
 from ..v4.estimators import IntrinsicsRequired
 from ..v4.evaluation import aggregate, feed_image, image_metrics
 from ..v4.integrity import evaluation_coverage
-from ..v4.selection import scene_bootstrap
-from .config import CONTROLLED_SHORT, DEV_DOMAINS
+from .statistics import fully_valid, paired, score
+from .config import CONTROLLED_SHORT
 from .data import ArchiveSet
 
 CAMERAS = ('unknown', 'known')
 RESOLUTIONS = ('common', 'native')
-
-
-def score(results, domains):
-    measures = [results.get(d, {}) for d in domains]
-    if any(x.get('status') != 'ok' or 'abs_rel' not in x for x in measures):
-        return None
-    return math.exp(sum(math.log(max(x['abs_rel'], 1e-12)) for x in measures) / len(measures))
 
 
 def _unpack(eset, row, reader):
@@ -85,7 +78,7 @@ def _viz_ids(eset):
 
 
 @torch.inference_mode()
-def evaluate(est, eset, protocol, camera, device, samples_dir=None, stopper=None, diagnostics=False):
+def evaluate(est, eset, protocol, camera, device, samples_dir=None, stopper=None, diagnostics=False, reuse=None, recovery=False, verified_identity=None, rgb_hashes=None):
     """Same raw GT grid, range and crop for all models. Missing predictions never narrow the scoring mask."""
     if camera == 'unknown' and est.requires_intrinsics:
         return {'status': 'not_applicable', 'reason': 'official model requires calibrated focal length'}
@@ -94,38 +87,57 @@ def evaluate(est, eset, protocol, camera, device, samples_dir=None, stopper=None
     runtime_sizes = set()
     if hasattr(est, 'forward_rgb'):
         est.collect_diagnostics = diagnostics
-    identity = eset.identity()
+    identity = eset.identity() if verified_identity is None else verified_identity
     lo, hi = eset.depth_range
     gate_count, gate_sum, gate_hits = (np.zeros(10, dtype=float) for _ in range(3))
     with sample_reader(eset) as reader:
         for row in map(int, eset.rows):
             if stopper and stopper():
                 raise InterruptedError('benchmark deadline or stop request')
-            rgb, raw_gt, K = _unpack(eset, row, reader)
-            if camera == 'known' and K is None:
-                missing_k.append(row)
-                continue
-            gt = torch.from_numpy(np.array(raw_gt, dtype=np.float32, copy=True)).to(device)
-            mask = torch.isfinite(gt) & (gt >= lo) & (gt <= hi)
-            if eset.eigen_crop:
-                mask &= eigen_crop_mask(*gt.shape, device)
-            if int(mask.sum()) < 10:
-                excluded.append(row)
-                continue
-            expected.append(row)
+            detail = {}
+            stage = 'read RGB, depth and camera'
             try:
+                rgb, raw_gt, K = _unpack(eset, row, reader)
+                if rgb_hashes is not None and hashlib.sha256(rgb.tobytes()).hexdigest() != rgb_hashes[row]:
+                    raise ValueError('decoded RGB differs from frozen image fingerprint')
+                if camera == 'known' and K is None:
+                    missing_k.append(row)
+                    continue
+                gt = torch.from_numpy(np.array(raw_gt, dtype=np.float32, copy=True)).to(device)
+                mask = torch.isfinite(gt) & (gt >= lo) & (gt <= hi)
+                if eset.eigen_crop:
+                    mask &= eigen_crop_mask(*gt.shape, device)
+                if int(mask.sum()) < 10:
+                    excluded.append(row)
+                    continue
+                expected.append(row)
+                if reuse and row in reuse:
+                    previous = reuse[row]
+                    if (previous['scene'] == str(eset.scenes[row]) and previous['gt_valid_pixels'] == int(mask.sum())
+                            and fully_valid(previous)):
+                        records.append(previous)
+                        continue
+                stage = 'predict on fixed GT grid'
                 depth, valid, model_mask, img, meta = pipeline(est, rgb, K if camera == 'known' else None, protocol, device)
-                valid_fraction = float(valid[mask].float().mean())
-                if not bool(valid[mask].all()):
-                    raise ValueError(f'valid prediction on only {valid_fraction:.4f} of fixed GT pixels')
+                gt_pixels = int(mask.sum())
+                invalid = int((~valid & mask).sum())
+                if invalid:
+                    if recovery:
+                        detail = {'gt_pixels': gt_pixels, 'invalid_pixels': invalid,
+                                  'valid_absrel_sum': float((((depth[mask & valid] - gt[mask & valid]).abs()
+                                                             / gt[mask & valid]).double()).sum()),
+                                  'adapter_grid': list(img.shape[-2:]), 'gt_grid': list(gt.shape),
+                                  'scene': str(eset.scenes[row]),
+                                  **meta.get('validity_diagnostics', {})}
+                    raise ValueError(f'{invalid}/{gt_pixels} fixed GT pixels lack finite positive supported depth')
                 if model_mask is not None and (model_mask.shape != gt.shape or model_mask.dtype != torch.bool):
                     raise ValueError('model validity mask has the wrong shape or dtype')
                 safe_gt = torch.where(mask, gt, 0.)
+                stage = 'score depth'
                 metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
                 if metrics is None or any(not math.isfinite(x) for x in metrics.values()):
-                    raise ValueError('metric computation was empty or nonfinite')
-                metrics.update(id=row, scene=str(eset.scenes[row]), gt_valid_pixels=int(mask.sum()),
-                               pred_valid_fraction=valid_fraction)
+                    raise ValueError(f'empty or nonfinite metrics: {[k for k, v in (metrics or {}).items() if not math.isfinite(v)]}')
+                metrics.update(id=row, scene=str(eset.scenes[row]), gt_valid_pixels=gt_pixels, pred_valid_fraction=1.0)
                 if model_mask is not None:
                     metrics['model_mask_valid_fraction'] = float(model_mask[mask].float().mean())
                 internal = meta.get('internal_hw')
@@ -135,7 +147,7 @@ def evaluate(est, eset, protocol, camera, device, samples_dir=None, stopper=None
                     samples_dir.mkdir(parents=True, exist_ok=True)
                     np.savez_compressed(samples_dir / f'{eset.name}-{row}.npz', depth=depth.cpu().numpy().astype(np.float32),
                                         valid=valid.cpu().numpy())
-                records.append(metrics)
+                stage = 'correction diagnostics'
                 out = meta.get('correction_diagnostics') if diagnostics else None
                 if out is not None and img.shape[-2:] == gt.shape:
                     from .decomposition import correction_benefit
@@ -146,11 +158,17 @@ def evaluate(est, eset, protocol, camera, device, samples_dir=None, stopper=None
                     gate_count += np.bincount(bins, minlength=10)
                     gate_sum += np.bincount(bins, weights=probability, minlength=10)
                     gate_hits += np.bincount(bins, weights=targets, minlength=10)
-            except IntrinsicsRequired as error:
-                failures.append({'id': row, 'reason': str(error)})
-            except (ValueError, FloatingPointError) as error:
-                failures.append({'id': row, 'reason': str(error)})
-            if len(expected) % 100 == 0:
+                records.append(metrics)
+            except Exception as error:
+                if isinstance(error, InterruptedError) or (not recovery and not isinstance(
+                        error, (IntrinsicsRequired, ValueError, FloatingPointError))):
+                    raise
+                if not expected or expected[-1] != row:
+                    expected.append(row)
+                import traceback
+                failures.append({'id': row, 'stage': stage, 'type': type(error).__name__,
+                                 'reason': str(error), 'traceback': traceback.format_exc(), **detail})
+            if expected and len(expected) % 100 == 0:
                 print(f'{eset.name} {protocol}/{camera}: {len(expected)}/{len(eset.rows)}', flush=True)
     coverage = evaluation_coverage(expected, records, failures)
     if not expected and missing_k and camera == 'known':
@@ -205,24 +223,3 @@ def profile(est, image, K, protocol, device, warmups=8, repetitions=25, flops=Tr
         except Exception as error:
             out['flops_status'] = f'unavailable: {type(error).__name__}: {error}'
     return out
-
-
-def paired(a, b, domains=DEV_DOMAINS, seed=2026):
-    """Paired scene bootstrap, with explicitly conditional image estimates if scene IDs are unavailable."""
-    left, right = dict(a), dict(b)
-    units = {}
-    for d in domains:
-        lrow, rrow = a.get(d, {}), b.get(d, {})
-        scenes = {row['scene'] for row in lrow.get('per_image', [])}
-        if scenes == {'single_scene'} and len(lrow['per_image']) >= 2:
-            for target, src in ((left, lrow), (right, rrow)):
-                if not src.get('per_image'):
-                    return {'ok': False, 'why': f'{d}: missing paired measurements'}
-                target[d] = {**src, 'per_image': [{**row, 'scene': f'archive_image:{row["id"]}'} for row in src['per_image']]}
-            units[d] = 'paired images (scene grouping unavailable; conditional on this archive)'
-        elif len(scenes) >= 2:
-            units[d] = 'scene'
-        else:
-            return {'ok': False, 'why': f'{d}: insufficient independently grouped scenes'}
-    result = scene_bootstrap(left, right, n=2000, seed=seed, domains=domains)
-    return {**result, 'resampling_unit': units}

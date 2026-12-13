@@ -54,7 +54,7 @@ def _comparable_grid(a, b):
 
 
 def conclusions(final, profiles, selection, state):
-    from .benchmark import paired, score
+    from .statistics import paired, score
 
     mode = 'common/unknown'
     domains = NOVEL_DOMAINS
@@ -112,14 +112,15 @@ def conclusions(final, profiles, selection, state):
         for capacity in ('vitb', 'vitl'):
             for seed in (0, 1, 2):
                 left, right = f'{a}.{capacity}.s{seed}', f'{b}.{capacity}.s{seed}'
-                if scores.get(left) is None or scores.get(right) is None:
+                if left not in data or right not in data or left not in roster or right not in roster:
                     continue
                 if roster[left]['recipe']['steps'] != roster[right]['recipe']['steps']:
                     continue
+                external = paired(data[left], data[right], domains)
                 entries.append({'left': left, 'right': right, 'capacity': capacity, 'seed': seed,
-                                'external': paired(data[left], data[right], domains),
+                                'external': external,
                                 'historical': paired(data[left], data[right], HISTORICAL_DOMAINS),
-                                'relative_gap': scores[left] / scores[right] - 1})
+                                'relative_gap': external.get('point')})
         claims['ablations'][label] = entries
     left, right = 'G.vitl.s0.lora', 'G.vitl.s0'
     if scores.get(left) is not None and scores.get(right) is not None:
@@ -127,7 +128,8 @@ def conclusions(final, profiles, selection, state):
             'left': left, 'right': right, 'external': paired(data[left], data[right], domains),
             'historical': paired(data[left], data[right], HISTORICAL_DOMAINS),
             'relative_gap': scores[left] / scores[right] - 1}]
-    claims['principal_independent_seeds'] = sum(row['capacity'] == 'vitb' for row in claims['ablations']['independent supervision'])
+    claims['principal_independent_seeds'] = sum(row['capacity'] == 'vitb' and row['external']['ok']
+                                                for row in claims['ablations']['independent supervision'])
     return claims
 
 
