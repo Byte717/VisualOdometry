@@ -11,21 +11,8 @@ if [[ ${1:-} == --help || ${1:-} == -h ]]; then
   exit 0
 fi
 if [[ ${1:-} == monitor ]]; then
-  [[ $# -ge 2 ]] || { echo 'Supply the separate run directory.' >&2; exit 2; }
-  shopt -s nullglob
-  while true; do
-    date -Is
-    if [[ -f "$2/status.json" ]]; then cat "$2/status.json"; echo; fi
-    if [[ -f "$2/campaign.log" ]]; then tail -n 6 "$2/campaign.log"; fi
-    for log in "$2"/logs/*.log; do
-      [[ -s "$log" ]] || continue
-      printf '%s  ' "${log##*/}"
-      tail -n 1 "$log"
-    done
-    if [[ ${3:-} == --once ]]; then break; fi
-    sleep 20
-  done
-  exit 0
+  shift
+  exec ./scripts/monitor_v5_followup.sh "$@"
 fi
 [[ $(uname -s) == Linux && $# -ge 1 ]] || { echo 'Supply a separate run directory on Lambda.' >&2; exit 2; }
 [[ -x "$MAX_VENV/bin/python" ]] || { echo "Missing $MAX_VENV/bin/python" >&2; exit 2; }

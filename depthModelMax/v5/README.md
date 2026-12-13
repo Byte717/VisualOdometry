@@ -45,8 +45,12 @@ The follow-up uses a new run directory and starts from the pinned unmodified MoG
 
 ```sh
 ./scripts/train_v5_followup.sh "$HOME/vo_max/runs/_v5_followup" --hours 60 --gpus 0,1
-./scripts/train_v5_followup.sh monitor "$HOME/vo_max/runs/_v5_followup"
+./scripts/monitor_v5_followup.sh "$HOME/vo_max/runs/_v5_followup"
 ```
+
+The monitor refreshes GPU telemetry, live worker progress, and the current phase in a separate terminal screen.
+Press `q` to exit the dashboard. Use `--once` to print a snapshot or `--interval` to adjust the refresh interval.
+With no run path, the monitor picks the most recently updated follow-up run.
 
 The launcher detaches before preparation. The controller checks for completed V5 recovery receipts, freezes
 scene-grouped development and confirmation cohorts, and reserves the public HAMMER and DDAD archive identities.
