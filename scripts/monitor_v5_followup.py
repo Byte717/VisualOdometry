@@ -16,7 +16,7 @@ from pathlib import Path
 
 STAGES = (
     ('Prepare', ('preparation',)),
-    ('Pilot', ('short GPU pilots',)),
+    ('Pilot', ('short GPU pilots', 'waiting for previous final evaluation')),
     ('Train', ('sustained training', 'retained pretrained fallback')),
     ('Profile', ('development inference profiling',)),
     ('Evaluate', ('reserved final evaluation',)),
@@ -25,7 +25,7 @@ STAGES = (
 SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 STYLES = {'head': '1;37', 'accent': '1;36', 'good': '1;32', 'warn': '1;33', 'bad': '1;31', 'muted': '2;37'}
 ANSI = re.compile(r'\x1b\[[0-?]*[ -/]*[@-~]')
-LAUNCH = re.compile(r'^(pilot|sustain|profile|final) (\S+) on GPU (\d+)\b')
+LAUNCH = re.compile(r'^(pilot|sustain|adapt|profile|final) (\S+) on GPU (\d+)\b')
 EVAL = re.compile(r'^(\S+) (?:common|native)/(?:known|unknown): (\d+)/(\d+)')
 EXCEPTION = re.compile(r'(?:^Traceback\b|\b[A-Za-z]+Error:|exited [1-9]|\bfail(?:ed|ure)\b)', re.I)
 
@@ -132,7 +132,7 @@ def training_log(root, kind, job, admitted):
         capacity = job.split('.')[0]
         method = admitted.get(f'{capacity}.sustained', {}).get('method')
         return root / 'pilots' / f'{capacity}.{method}.s1' / 'training.jsonl' if method else None
-    if kind == 'sustain':
+    if kind in ('sustain', 'adapt'):
         return root / 'sustained' / job / 'training.jsonl'
     return None
 
@@ -229,6 +229,11 @@ def dashboard(root, frame, width, height, color, now, live=True):
     phase = status.get('phase', 'waiting for startup')
     phase_index = next((i for i, (_, keys) in enumerate(STAGES) if phase in keys), -1)
     alive, workers = controller_workers(supervisor)
+    work_root = root
+    predecessor = status.get('previous') if phase == 'waiting for previous final evaluation' else None
+    if predecessor:
+        work_root = Path(predecessor)
+        _, workers = controller_workers(read_json(work_root / 'supervisor.json'))
     complete = phase.startswith('finished')
     badge = 'DONE' if complete else 'RUNNING' if alive else 'OFFLINE'
     marker = SPINNER[frame % len(SPINNER)] if alive else '●'
@@ -253,7 +258,7 @@ def dashboard(root, frame, width, height, color, now, live=True):
         lines.append(paint('No campaign state found at this run directory.', 'warn'))
     lines.append('')
 
-    recent_log = [clean(line) for line in tail(root / 'campaign.log')]
+    recent_log = [clean(line) for line in tail(work_root / 'campaign.log')]
     assignments = {}
     for line in recent_log:
         if match := LAUNCH.match(line):
@@ -272,10 +277,10 @@ def dashboard(root, frame, width, height, color, now, live=True):
         else:
             lines.append(paint('  GPU telemetry unavailable', 'warn'))
         for kind, job, _ in active:
-            log = training_log(root, kind, job, admitted)
+            log = training_log(work_root, kind, job, admitted)
             goal = protocol.get('pilot_steps') if kind == 'pilot' or job.endswith('.replicate') else None
             detail = training_status(log, goal, now) if log else ''
-            detail = detail or worker_status(root / 'logs' / f'{kind}-{job}.log', job, protocol.get('final', {}))
+            detail = detail or worker_status(work_root / 'logs' / f'{kind}-{job}.log', job, protocol.get('final', {}))
             lines.append(f'  {detail}')
     if not (supervisor.get('gpus') or gpus):
         lines.append(paint('GPU telemetry unavailable', 'warn'))
@@ -284,6 +289,16 @@ def dashboard(root, frame, width, height, color, now, live=True):
             lines.append(f'  {kind} {job}  [PID {pid}]')
 
     lines.append('')
+    if predecessor:
+        previous_selection = read_json(work_root / 'selection.json').get('selection', {})
+        domains = read_json(work_root / 'protocol.json').get('plan', {}).get('final', {})
+        expected = len(previous_selection.get('roster', {})) * len(domains) * 2
+        receipts = sum(1 for _ in (work_root / 'final').glob('*/*/*.json'))
+        lines.append(paint('PRIOR BENCHMARKS', 'accent') + f'  {bar(receipts, expected)} {receipts}/{expected} receipts')
+        early = read_json(root / 'early_pilot.json')
+        if name := early.get('name'):
+            detail = training_status(root / 'sustained' / name / 'training.jsonl', protocol.get('pilot_steps'), now)
+            lines.append(paint('DECODER PILOT', 'accent') + '  ' + (detail or clean(early.get('status', ''))))
     if phase_index == 0:
         for archive in sorted((root / 'assets').rglob('*.zip*')):
             if not archive.name.endswith(('.zip', '.zip.part')):
@@ -313,7 +328,7 @@ def dashboard(root, frame, width, height, color, now, live=True):
     if (root / 'paper_artifacts' / 'REPORT.md').is_file():
         lines.append(paint('REPORT READY', 'good') + '  paper_artifacts/REPORT.md')
 
-    recent = events(root, recent_log[-24:], workers, now)
+    recent = events(work_root, recent_log[-24:], workers, now)
     if recent and len(lines) + 3 < height:
         lines += ['', paint('LATEST ACTIVITY', 'head')]
         for line in recent[:max(0, height - len(lines) - 2)]:

@@ -1,0 +1,5584 @@
+{
+  "prep_wall_hours": 0.007264086339208815,
+  "training_wall_hours": 41.147880850434305,
+  "final_wall_hours": 1.0113560072580974,
+  "total_wall_hours": 42.16650094403161,
+  "training_worker_gpu_hours": 78.47917310313089,
+  "total_worker_gpu_hours": 80.35928436467373,
+  "optimizer_steps": 328064,
+  "training_draws": 1312440,
+  "incomplete": [],
+  "selection": {
+    "protocol": "66cbaedcdd1f8033a9848961244fd6a401bd0f4d7dbce4aa7e5145b820669768",
+    "selection_source": "untouched confirmation cohort",
+    "accuracy": "vitl.decoder.w0411",
+    "eligible": {
+      "A.vitb": 0.22908361329967747,
+      "A.vitl": 0.188348786845794,
+      "V5-calibration-reference": 0.18326349484420748,
+      "vitl.decoder.w0411": 0.1800855022394546,
+      "vitl.joint.w0415": 0.18051798576590014,
+      "vitl.lora.w0267": 0.18035095781102795
+    },
+    "roster": {
+      "A.vitb": {
+        "id": "A.vitb",
+        "kind": "pretrained",
+        "model": "moge2_vitb_normal",
+        "sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6",
+        "companions": {}
+      },
+      "A.vitl": {
+        "id": "A.vitl",
+        "kind": "pretrained",
+        "model": "moge2_vitl_normal",
+        "sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+        "companions": {}
+      },
+      "V5-calibration-reference": {
+        "id": "V5-calibration-reference",
+        "kind": "guarded",
+        "capacity": "vitl",
+        "method": "scale",
+        "checkpoint": "/home/dsarvaiya/vo_max/runs/_v5_followup_20261213/pilots/vitl.scale.s1/best.pt",
+        "sha256": "248b6a0370cedf00ce928744ca17aaad2b8e007b07e064c2025f5fbd5c1b728c",
+        "seed": 1,
+        "step": 192
+      },
+      "vitl.decoder.w0411": {
+        "id": "vitl.decoder.w0411",
+        "kind": "guarded",
+        "capacity": "vitl",
+        "method": "decoder",
+        "checkpoint": "/home/dsarvaiya/vo_max/runs/_v5_followup_vitl_fullwindow/sustained/vitl.decoder.w0411/best.pt",
+        "sha256": "5d0f7c8508b868b8cd8d0701261d3af60ad1e6afb7c09f5e153a57b41fd58a31",
+        "seed": 26,
+        "step": 128
+      },
+      "vitl.joint.w0415": {
+        "id": "vitl.joint.w0415",
+        "kind": "guarded",
+        "capacity": "vitl",
+        "method": "joint",
+        "checkpoint": "/home/dsarvaiya/vo_max/runs/_v5_followup_vitl_fullwindow/sustained/vitl.joint.w0415/best.pt",
+        "sha256": "0baee0185ebb2fbddfd204e96503306ab062e6c59fd0fa733da7be6354272b20",
+        "seed": 26,
+        "step": 128
+      },
+      "vitl.lora.w0267": {
+        "id": "vitl.lora.w0267",
+        "kind": "guarded",
+        "capacity": "vitl",
+        "method": "lora",
+        "checkpoint": "/home/dsarvaiya/vo_max/runs/_v5_followup_vitl_fullwindow/sustained/vitl.lora.w0267/best.pt",
+        "sha256": "d44fcd4eeb70bd12abc83598868f5d1ca79e72c7aafa21ed89bcfe59c9eec659",
+        "seed": 17,
+        "step": 256
+      },
+      "moge3_vitl": {
+        "id": "moge3_vitl",
+        "kind": "frontier",
+        "model": "moge3_vitl",
+        "sha256": "9b41b7b9f65ad80aab7ad686f5e9cc0d1fd33f1964022618dfbcd52fc1fb7925",
+        "companions": {}
+      },
+      "da3_metric_large": {
+        "id": "da3_metric_large",
+        "kind": "frontier",
+        "model": "da3_metric_large",
+        "sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+        "companions": {
+          "config.json": "a336f3e76fe375aaae17a9aed9130c9f2aa061535d317ec57dcb2f1f02e1dd53"
+        }
+      },
+      "unidepth_v2_vitl14": {
+        "id": "unidepth_v2_vitl14",
+        "kind": "frontier",
+        "model": "unidepth_v2_vitl14",
+        "sha256": "ba73d3de735302ccc64a50f1e557122050c4b1893e6060b28dba05d6af3e67c6",
+        "companions": {
+          "config.json": "09eb0ea8de53a6c9a1d428ac98c79847fe2602ea417701261f3f628099a30816"
+        }
+      },
+      "metric3d_v2_vit_large": {
+        "id": "metric3d_v2_vit_large",
+        "kind": "frontier",
+        "model": "metric3d_v2_vit_large",
+        "sha256": "15328ffc42b528b95f188687418f6f03b3f123eb34ccdbd686c112abbea6d972",
+        "companions": {}
+      },
+      "moge3_vitg": {
+        "id": "moge3_vitg",
+        "kind": "frontier",
+        "model": "moge3_vitg",
+        "sha256": "ce7c15417e9105c2ace7b4272e2cc69e36940921211eb7fa05d4d0bb03f0a00c",
+        "companions": {}
+      },
+      "V4-A1": {
+        "id": "V4-A1",
+        "kind": "a1",
+        "directory": "/home/dsarvaiya/vo_max/runs/_v4/exports/accuracy_A1",
+        "sha256": "07305eae7889f725e9bc8314b4d1cabc8acfbb90c7ee42e0d35b97778ab7738f"
+      }
+    },
+    "pretrained_weight_adaptation": "vitl.decoder.w0411",
+    "efficiency": "A.vitl"
+  },
+  "export_verified": true,
+  "efficiency_export_verified": true,
+  "adapted_export_verified": true,
+  "workers": [
+    {
+      "worker": "vitl.decoder.w0000",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.0757699906826
+    },
+    {
+      "worker": "vitl.decoder.w0002",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.1622985349968
+    },
+    {
+      "worker": "vitl.decoder.w0005",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.2886581970379
+    },
+    {
+      "worker": "vitl.decoder.w0010",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 456.5056451652199
+    },
+    {
+      "worker": "vitl.decoder.w0014",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 654.9661207571626
+    },
+    {
+      "worker": "vitl.decoder.w0015",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 443.94177543744445
+    },
+    {
+      "worker": "vitl.decoder.w0016",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 652.4511935338378
+    },
+    {
+      "worker": "vitl.decoder.w0021",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 442.86577650066465
+    },
+    {
+      "worker": "vitl.decoder.w0022",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 649.7201880672947
+    },
+    {
+      "worker": "vitl.decoder.w0027",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.77191486023366
+    },
+    {
+      "worker": "vitl.decoder.w0030",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.2114066379145
+    },
+    {
+      "worker": "vitl.decoder.w0033",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.4665257325396
+    },
+    {
+      "worker": "vitl.decoder.w0036",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.5297696441412
+    },
+    {
+      "worker": "vitl.decoder.w0039",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.53670406434685
+    },
+    {
+      "worker": "vitl.decoder.w0040",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 651.6994356708601
+    },
+    {
+      "worker": "vitl.decoder.w0045",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.69941725954413
+    },
+    {
+      "worker": "vitl.decoder.w0051",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.6998079717159
+    },
+    {
+      "worker": "vitl.decoder.w0052",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 650.7980230199173
+    },
+    {
+      "worker": "vitl.decoder.w0057",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.02123980782926
+    },
+    {
+      "worker": "vitl.decoder.w0058",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 654.9388191960752
+    },
+    {
+      "worker": "vitl.decoder.w0063",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 443.60560395382345
+    },
+    {
+      "worker": "vitl.decoder.w0064",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.7181400088593
+    },
+    {
+      "worker": "vitl.decoder.w0069",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.3173251571134
+    },
+    {
+      "worker": "vitl.decoder.w0074",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.552078592591
+    },
+    {
+      "worker": "vitl.decoder.w0077",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.8954099714756
+    },
+    {
+      "worker": "vitl.decoder.w0082",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.95491881482303
+    },
+    {
+      "worker": "vitl.decoder.w0085",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 476.30662000831217
+    },
+    {
+      "worker": "vitl.decoder.w0088",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 663.8131999820471
+    },
+    {
+      "worker": "vitl.decoder.w0091",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.0624196007848
+    },
+    {
+      "worker": "vitl.decoder.w0095",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 527.6263049710542
+    },
+    {
+      "worker": "vitl.decoder.w0098",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 660.3431741958484
+    },
+    {
+      "worker": "vitl.decoder.w0101",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 474.7958181835711
+    },
+    {
+      "worker": "vitl.decoder.w0106",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.9207780417055
+    },
+    {
+      "worker": "vitl.decoder.w0111",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 434.0859279036522
+    },
+    {
+      "worker": "vitl.decoder.w0112",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 657.64918870572
+    },
+    {
+      "worker": "vitl.decoder.w0117",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 551.104382137768
+    },
+    {
+      "worker": "vitl.decoder.w0121",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 505.3816050598398
+    },
+    {
+      "worker": "vitl.decoder.w0125",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 538.9869784694165
+    },
+    {
+      "worker": "vitl.decoder.w0128",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 663.9641657499596
+    },
+    {
+      "worker": "vitl.decoder.w0129",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 469.5881980089471
+    },
+    {
+      "worker": "vitl.decoder.w0134",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 657.122910020873
+    },
+    {
+      "worker": "vitl.decoder.w0135",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 479.49949494563043
+    },
+    {
+      "worker": "vitl.decoder.w0138",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 663.0507657881826
+    },
+    {
+      "worker": "vitl.decoder.w0141",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 547.8374314429238
+    },
+    {
+      "worker": "vitl.decoder.w0142",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.8421257529408
+    },
+    {
+      "worker": "vitl.decoder.w0147",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.66855571232736
+    },
+    {
+      "worker": "vitl.decoder.w0148",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 669.4596166182309
+    },
+    {
+      "worker": "vitl.decoder.w0153",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.07285440154374
+    },
+    {
+      "worker": "vitl.decoder.w0154",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.8369886940345
+    },
+    {
+      "worker": "vitl.decoder.w0159",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 473.09795669373125
+    },
+    {
+      "worker": "vitl.decoder.w0160",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 671.8375027431175
+    },
+    {
+      "worker": "vitl.decoder.w0165",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.13535990193486
+    },
+    {
+      "worker": "vitl.decoder.w0171",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.7820665873587
+    },
+    {
+      "worker": "vitl.decoder.w0172",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.1433707708493
+    },
+    {
+      "worker": "vitl.decoder.w0177",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.0938603579998
+    },
+    {
+      "worker": "vitl.decoder.w0181",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.2394179943949
+    },
+    {
+      "worker": "vitl.decoder.w0186",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.3001295775175
+    },
+    {
+      "worker": "vitl.decoder.w0189",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.18991934414953
+    },
+    {
+      "worker": "vitl.decoder.w0192",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 666.1980371177197
+    },
+    {
+      "worker": "vitl.decoder.w0195",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.992509576492
+    },
+    {
+      "worker": "vitl.decoder.w0196",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.0571598447859
+    },
+    {
+      "worker": "vitl.decoder.w0201",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.8296640831977
+    },
+    {
+      "worker": "vitl.decoder.w0202",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.0323548605666
+    },
+    {
+      "worker": "vitl.decoder.w0207",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 461.18322157207876
+    },
+    {
+      "worker": "vitl.decoder.w0208",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 665.4092810656875
+    },
+    {
+      "worker": "vitl.decoder.w0213",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.76284824032336
+    },
+    {
+      "worker": "vitl.decoder.w0219",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.5617829253897
+    },
+    {
+      "worker": "vitl.decoder.w0223",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 439.3480592556298
+    },
+    {
+      "worker": "vitl.decoder.w0228",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.51837333198637
+    },
+    {
+      "worker": "vitl.decoder.w0231",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.3697428945452
+    },
+    {
+      "worker": "vitl.decoder.w0236",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 434.3065477060154
+    },
+    {
+      "worker": "vitl.decoder.w0239",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.117964993231
+    },
+    {
+      "worker": "vitl.decoder.w0244",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.6732626138255
+    },
+    {
+      "worker": "vitl.decoder.w0248",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 435.3885438023135
+    },
+    {
+      "worker": "vitl.decoder.w0251",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.5911180842668
+    },
+    {
+      "worker": "vitl.decoder.w0257",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.6025489838794
+    },
+    {
+      "worker": "vitl.decoder.w0261",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 453.64185791742057
+    },
+    {
+      "worker": "vitl.decoder.w0262",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 661.1075533181429
+    },
+    {
+      "worker": "vitl.decoder.w0266",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.21071352716535
+    },
+    {
+      "worker": "vitl.decoder.w0271",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.5910065555945
+    },
+    {
+      "worker": "vitl.decoder.w0276",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.7450481848791
+    },
+    {
+      "worker": "vitl.decoder.w0277",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 432.5174174550921
+    },
+    {
+      "worker": "vitl.decoder.w0282",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.88657605461776
+    },
+    {
+      "worker": "vitl.decoder.w0285",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.37226452305913
+    },
+    {
+      "worker": "vitl.decoder.w0290",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.7894184915349
+    },
+    {
+      "worker": "vitl.decoder.w0292",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 654.5926291309297
+    },
+    {
+      "worker": "vitl.decoder.w0295",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 445.2341165887192
+    },
+    {
+      "worker": "vitl.decoder.w0296",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 652.6509062144905
+    },
+    {
+      "worker": "vitl.decoder.w0301",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.6958026252687
+    },
+    {
+      "worker": "vitl.decoder.w0307",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 453.0936572533101
+    },
+    {
+      "worker": "vitl.decoder.w0308",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 658.5937894508243
+    },
+    {
+      "worker": "vitl.decoder.w0313",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.78405901324004
+    },
+    {
+      "worker": "vitl.decoder.w0314",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 654.5576859954745
+    },
+    {
+      "worker": "vitl.decoder.w0317",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.1003842521459
+    },
+    {
+      "worker": "vitl.decoder.w0320",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 655.2036032471806
+    },
+    {
+      "worker": "vitl.decoder.w0323",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.41361598763615
+    },
+    {
+      "worker": "vitl.decoder.w0324",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 657.1473636459559
+    },
+    {
+      "worker": "vitl.decoder.w0329",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 432.34135641530156
+    },
+    {
+      "worker": "vitl.decoder.w0335",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 445.33111881744117
+    },
+    {
+      "worker": "vitl.decoder.w0336",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 652.2402535574511
+    },
+    {
+      "worker": "vitl.decoder.w0341",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.44390621688217
+    },
+    {
+      "worker": "vitl.decoder.w0342",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 657.6395859494805
+    },
+    {
+      "worker": "vitl.decoder.w0347",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 445.5341813778505
+    },
+    {
+      "worker": "vitl.decoder.w0348",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 652.8685102369636
+    },
+    {
+      "worker": "vitl.decoder.w0353",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.27380121219903
+    },
+    {
+      "worker": "vitl.decoder.w0354",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 655.361534181051
+    },
+    {
+      "worker": "vitl.decoder.w0359",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.46873659081757
+    },
+    {
+      "worker": "vitl.decoder.w0360",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 661.1094395592809
+    },
+    {
+      "worker": "vitl.decoder.w0365",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.0187017749995
+    },
+    {
+      "worker": "vitl.decoder.w0366",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 655.1848926814273
+    },
+    {
+      "worker": "vitl.decoder.w0371",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.41836724150926
+    },
+    {
+      "worker": "vitl.decoder.w0372",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.2305022608489
+    },
+    {
+      "worker": "vitl.decoder.w0377",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.2576523059979
+    },
+    {
+      "worker": "vitl.decoder.w0378",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.4545683665201
+    },
+    {
+      "worker": "vitl.decoder.w0383",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.9982972359285
+    },
+    {
+      "worker": "vitl.decoder.w0384",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.9361607395113
+    },
+    {
+      "worker": "vitl.decoder.w0389",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.19588012155145
+    },
+    {
+      "worker": "vitl.decoder.w0390",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.2829715628177
+    },
+    {
+      "worker": "vitl.decoder.w0395",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.8436534870416
+    },
+    {
+      "worker": "vitl.decoder.w0399",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.7771195806563
+    },
+    {
+      "worker": "vitl.decoder.w0403",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.7590386485681
+    },
+    {
+      "worker": "vitl.decoder.w0407",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.75657672062516
+    },
+    {
+      "worker": "vitl.decoder.w0411",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.73343619983643
+    },
+    {
+      "worker": "vitl.decoder.w0412",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.9147881465033
+    },
+    {
+      "worker": "vitl.decoder.w0416",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 654.8755858633667
+    },
+    {
+      "worker": "vitl.decoder.w0417",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.94187484588474
+    },
+    {
+      "worker": "vitl.decoder.w0418",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.2191564664245
+    },
+    {
+      "worker": "vitl.decoder.w0423",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.0913714263588
+    },
+    {
+      "worker": "vitl.decoder.w0424",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 653.494337361306
+    },
+    {
+      "worker": "vitl.decoder.w0429",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.4870907468721
+    },
+    {
+      "worker": "vitl.decoder.w0435",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.9059477047995
+    },
+    {
+      "worker": "vitl.decoder.w0436",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 655.523797291331
+    },
+    {
+      "worker": "vitl.decoder.w0441",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 431.1452191825956
+    },
+    {
+      "worker": "vitl.decoder.w0446",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.56612480338663
+    },
+    {
+      "worker": "vitl.decoder.w0449",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.5045786993578
+    },
+    {
+      "worker": "vitl.decoder.w0454",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.12588847987354
+    },
+    {
+      "worker": "vitl.decoder.w0456",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.705169419758
+    },
+    {
+      "worker": "vitl.decoder.w0459",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.2691610241309
+    },
+    {
+      "worker": "vitl.decoder.w0460",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.2000653054565
+    },
+    {
+      "worker": "vitl.decoder.w0465",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 445.83364289533347
+    },
+    {
+      "worker": "vitl.decoder.w0466",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.386918310076
+    },
+    {
+      "worker": "vitl.decoder.w0471",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 434.7309427894652
+    },
+    {
+      "worker": "vitl.decoder.w0476",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.0949388789013
+    },
+    {
+      "worker": "vitl.decoder.w0480",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.9370852233842
+    },
+    {
+      "worker": "vitl.decoder.w0483",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.94223437458277
+    },
+    {
+      "worker": "vitl.decoder.w0486",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 658.2280247909948
+    },
+    {
+      "worker": "vitl.decoder.w0489",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.9937954666093
+    },
+    {
+      "worker": "vitl.decoder.w0494",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.0173975629732
+    },
+    {
+      "worker": "vitl.decoder.w0496",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 656.9977295408025
+    },
+    {
+      "worker": "vitl.decoder.w0499",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.40965352673084
+    },
+    {
+      "worker": "vitl.decoder.w0503",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.61645593401045
+    },
+    {
+      "worker": "vitl.decoder.w0507",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.0509264068678
+    },
+    {
+      "worker": "vitl.decoder.w0510",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.4470938369632
+    },
+    {
+      "worker": "vitl.decoder.w0513",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.2886041859165
+    },
+    {
+      "worker": "vitl.decoder.w0518",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.73092328291386
+    },
+    {
+      "worker": "vitl.decoder.w0521",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.5819401042536
+    },
+    {
+      "worker": "vitl.decoder.w0526",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.5453688753769
+    },
+    {
+      "worker": "vitl.decoder.w0528",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 657.6610381538048
+    },
+    {
+      "worker": "vitl.joint.w0003",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.41127253044397
+    },
+    {
+      "worker": "vitl.joint.w0006",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.6455820994452
+    },
+    {
+      "worker": "vitl.joint.w0009",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.9962652977556
+    },
+    {
+      "worker": "vitl.joint.w0012",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 685.3429055344313
+    },
+    {
+      "worker": "vitl.joint.w0013",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.48671309649944
+    },
+    {
+      "worker": "vitl.joint.w0019",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 461.4800955094397
+    },
+    {
+      "worker": "vitl.joint.w0020",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.2267600167543
+    },
+    {
+      "worker": "vitl.joint.w0025",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 460.6638081315905
+    },
+    {
+      "worker": "vitl.joint.w0026",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 677.8629266601056
+    },
+    {
+      "worker": "vitl.joint.w0028",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.0528852166608
+    },
+    {
+      "worker": "vitl.joint.w0031",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 467.468279376626
+    },
+    {
+      "worker": "vitl.joint.w0034",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.495589655824
+    },
+    {
+      "worker": "vitl.joint.w0037",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.3304141070694
+    },
+    {
+      "worker": "vitl.joint.w0038",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 685.1576709290966
+    },
+    {
+      "worker": "vitl.joint.w0043",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.67404076922685
+    },
+    {
+      "worker": "vitl.joint.w0044",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 676.9961522845551
+    },
+    {
+      "worker": "vitl.joint.w0049",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.35728786420077
+    },
+    {
+      "worker": "vitl.joint.w0050",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.2535716574639
+    },
+    {
+      "worker": "vitl.joint.w0055",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 461.65831978432834
+    },
+    {
+      "worker": "vitl.joint.w0056",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 677.8471569949761
+    },
+    {
+      "worker": "vitl.joint.w0061",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.15492202714086
+    },
+    {
+      "worker": "vitl.joint.w0062",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.8308758120984
+    },
+    {
+      "worker": "vitl.joint.w0067",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 461.2056529680267
+    },
+    {
+      "worker": "vitl.joint.w0068",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 679.018012534827
+    },
+    {
+      "worker": "vitl.joint.w0073",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.10196343809366
+    },
+    {
+      "worker": "vitl.joint.w0076",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.0193694708869
+    },
+    {
+      "worker": "vitl.joint.w0081",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.6994335288182
+    },
+    {
+      "worker": "vitl.joint.w0084",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.44826117530465
+    },
+    {
+      "worker": "vitl.joint.w0089",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 613.8057623356581
+    },
+    {
+      "worker": "vitl.joint.w0092",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.2775843152776
+    },
+    {
+      "worker": "vitl.joint.w0094",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 449.3866319702938
+    },
+    {
+      "worker": "vitl.joint.w0099",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 543.0795635748655
+    },
+    {
+      "worker": "vitl.joint.w0102",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 756.1788682406768
+    },
+    {
+      "worker": "vitl.joint.w0105",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 469.24702277965844
+    },
+    {
+      "worker": "vitl.joint.w0108",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.212948217988
+    },
+    {
+      "worker": "vitl.joint.w0109",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 514.728228431195
+    },
+    {
+      "worker": "vitl.joint.w0110",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 714.0150755131617
+    },
+    {
+      "worker": "vitl.joint.w0115",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.4318324904889
+    },
+    {
+      "worker": "vitl.joint.w0119",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 525.2631914801896
+    },
+    {
+      "worker": "vitl.joint.w0123",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 511.8973868666217
+    },
+    {
+      "worker": "vitl.joint.w0127",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 524.1575053930283
+    },
+    {
+      "worker": "vitl.joint.w0130",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.840446091257
+    },
+    {
+      "worker": "vitl.joint.w0133",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.62378572579473
+    },
+    {
+      "worker": "vitl.joint.w0136",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 709.3280914565548
+    },
+    {
+      "worker": "vitl.joint.w0139",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 483.9140568030998
+    },
+    {
+      "worker": "vitl.joint.w0140",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 724.1144951432943
+    },
+    {
+      "worker": "vitl.joint.w0145",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.37712311465293
+    },
+    {
+      "worker": "vitl.joint.w0146",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.1311661722139
+    },
+    {
+      "worker": "vitl.joint.w0151",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.749719790183
+    },
+    {
+      "worker": "vitl.joint.w0152",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 679.3127203015611
+    },
+    {
+      "worker": "vitl.joint.w0157",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.5977414138615
+    },
+    {
+      "worker": "vitl.joint.w0163",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.66126850340515
+    },
+    {
+      "worker": "vitl.joint.w0164",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.7229470768943
+    },
+    {
+      "worker": "vitl.joint.w0166",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 679.5659915367141
+    },
+    {
+      "worker": "vitl.joint.w0169",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.2773114228621
+    },
+    {
+      "worker": "vitl.joint.w0170",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.0504842791706
+    },
+    {
+      "worker": "vitl.joint.w0175",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.9549165982753
+    },
+    {
+      "worker": "vitl.joint.w0176",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.6659180531278
+    },
+    {
+      "worker": "vitl.joint.w0180",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.9572145631537
+    },
+    {
+      "worker": "vitl.joint.w0185",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.15330307837576
+    },
+    {
+      "worker": "vitl.joint.w0188",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.7663032868877
+    },
+    {
+      "worker": "vitl.joint.w0193",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.53829341661185
+    },
+    {
+      "worker": "vitl.joint.w0194",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.1352972090244
+    },
+    {
+      "worker": "vitl.joint.w0199",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.05684049986303
+    },
+    {
+      "worker": "vitl.joint.w0200",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.7367214756086
+    },
+    {
+      "worker": "vitl.joint.w0205",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.66272200923413
+    },
+    {
+      "worker": "vitl.joint.w0206",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.5953824957833
+    },
+    {
+      "worker": "vitl.joint.w0211",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.98093868792057
+    },
+    {
+      "worker": "vitl.joint.w0212",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.058030448854
+    },
+    {
+      "worker": "vitl.joint.w0217",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.8680815845728
+    },
+    {
+      "worker": "vitl.joint.w0218",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.6583727495745
+    },
+    {
+      "worker": "vitl.joint.w0221",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.5869058733806
+    },
+    {
+      "worker": "vitl.joint.w0224",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.3329006601125
+    },
+    {
+      "worker": "vitl.joint.w0227",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.6029209429398
+    },
+    {
+      "worker": "vitl.joint.w0230",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.10481560695916
+    },
+    {
+      "worker": "vitl.joint.w0235",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.3536422131583
+    },
+    {
+      "worker": "vitl.joint.w0238",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.19875279348344
+    },
+    {
+      "worker": "vitl.joint.w0243",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.3283944046125
+    },
+    {
+      "worker": "vitl.joint.w0247",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.34020988084376
+    },
+    {
+      "worker": "vitl.joint.w0250",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.8439501291141
+    },
+    {
+      "worker": "vitl.joint.w0255",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.32396774273366
+    },
+    {
+      "worker": "vitl.joint.w0256",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.7541243862361
+    },
+    {
+      "worker": "vitl.joint.w0259",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.9615243822336
+    },
+    {
+      "worker": "vitl.joint.w0265",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.54253585170954
+    },
+    {
+      "worker": "vitl.joint.w0268",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.5943059977144
+    },
+    {
+      "worker": "vitl.joint.w0269",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.2364512057975
+    },
+    {
+      "worker": "vitl.joint.w0272",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.8392501985654
+    },
+    {
+      "worker": "vitl.joint.w0275",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.2957156319171
+    },
+    {
+      "worker": "vitl.joint.w0278",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.3304209001362
+    },
+    {
+      "worker": "vitl.joint.w0281",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 443.86887757573277
+    },
+    {
+      "worker": "vitl.joint.w0284",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.2059962050989
+    },
+    {
+      "worker": "vitl.joint.w0289",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.38664207141846
+    },
+    {
+      "worker": "vitl.joint.w0293",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.28343521244824
+    },
+    {
+      "worker": "vitl.joint.w0299",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.00695868302137
+    },
+    {
+      "worker": "vitl.joint.w0300",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.7069838438183
+    },
+    {
+      "worker": "vitl.joint.w0302",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.1411442831159
+    },
+    {
+      "worker": "vitl.joint.w0305",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.70038907416165
+    },
+    {
+      "worker": "vitl.joint.w0306",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.4747984837741
+    },
+    {
+      "worker": "vitl.joint.w0311",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.3769438471645
+    },
+    {
+      "worker": "vitl.joint.w0312",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.032238772139
+    },
+    {
+      "worker": "vitl.joint.w0316",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.7701793741435
+    },
+    {
+      "worker": "vitl.joint.w0318",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.7900103619322
+    },
+    {
+      "worker": "vitl.joint.w0321",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.79308899026364
+    },
+    {
+      "worker": "vitl.joint.w0326",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.9943120637909
+    },
+    {
+      "worker": "vitl.joint.w0327",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.89992448780686
+    },
+    {
+      "worker": "vitl.joint.w0328",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.2175474241376
+    },
+    {
+      "worker": "vitl.joint.w0333",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.7200604211539
+    },
+    {
+      "worker": "vitl.joint.w0339",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.2672059731558
+    },
+    {
+      "worker": "vitl.joint.w0340",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.9672608878464
+    },
+    {
+      "worker": "vitl.joint.w0345",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.748904815875
+    },
+    {
+      "worker": "vitl.joint.w0346",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.8907794589177
+    },
+    {
+      "worker": "vitl.joint.w0351",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.0904503762722
+    },
+    {
+      "worker": "vitl.joint.w0352",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.8893173625693
+    },
+    {
+      "worker": "vitl.joint.w0357",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.02685692347586
+    },
+    {
+      "worker": "vitl.joint.w0358",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 698.6067703031003
+    },
+    {
+      "worker": "vitl.joint.w0363",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.6358222318813
+    },
+    {
+      "worker": "vitl.joint.w0364",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.7502517318353
+    },
+    {
+      "worker": "vitl.joint.w0369",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.2112648766488
+    },
+    {
+      "worker": "vitl.joint.w0370",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 685.625555805862
+    },
+    {
+      "worker": "vitl.joint.w0375",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.75087272562087
+    },
+    {
+      "worker": "vitl.joint.w0376",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 680.2342089992017
+    },
+    {
+      "worker": "vitl.joint.w0381",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.1128344712779
+    },
+    {
+      "worker": "vitl.joint.w0382",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.7418556278571
+    },
+    {
+      "worker": "vitl.joint.w0387",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.7758149923757
+    },
+    {
+      "worker": "vitl.joint.w0388",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.0259155202657
+    },
+    {
+      "worker": "vitl.joint.w0393",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.5683270227164
+    },
+    {
+      "worker": "vitl.joint.w0394",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.4265934042633
+    },
+    {
+      "worker": "vitl.joint.w0397",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.92589594144374
+    },
+    {
+      "worker": "vitl.joint.w0401",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 450.12477042898536
+    },
+    {
+      "worker": "vitl.joint.w0405",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.1214480055496
+    },
+    {
+      "worker": "vitl.joint.w0409",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.8180059362203
+    },
+    {
+      "worker": "vitl.joint.w0415",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.0030032163486
+    },
+    {
+      "worker": "vitl.joint.w0420",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.2385307392105
+    },
+    {
+      "worker": "vitl.joint.w0421",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.90000344254076
+    },
+    {
+      "worker": "vitl.joint.w0422",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.2394660003483
+    },
+    {
+      "worker": "vitl.joint.w0426",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.6432213233784
+    },
+    {
+      "worker": "vitl.joint.w0427",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.11822547670454
+    },
+    {
+      "worker": "vitl.joint.w0428",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.6677697747946
+    },
+    {
+      "worker": "vitl.joint.w0433",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 466.63238837290555
+    },
+    {
+      "worker": "vitl.joint.w0434",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.2367079975083
+    },
+    {
+      "worker": "vitl.joint.w0439",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 465.7757006548345
+    },
+    {
+      "worker": "vitl.joint.w0440",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 684.5802114699036
+    },
+    {
+      "worker": "vitl.joint.w0445",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 448.1768533401191
+    },
+    {
+      "worker": "vitl.joint.w0448",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.2587406858802
+    },
+    {
+      "worker": "vitl.joint.w0453",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.59283458441496
+    },
+    {
+      "worker": "vitl.joint.w0457",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.21619034186006
+    },
+    {
+      "worker": "vitl.joint.w0463",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 469.54693535808474
+    },
+    {
+      "worker": "vitl.joint.w0464",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 685.4917943039909
+    },
+    {
+      "worker": "vitl.joint.w0468",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 683.9451344832778
+    },
+    {
+      "worker": "vitl.joint.w0469",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.61053314898163
+    },
+    {
+      "worker": "vitl.joint.w0470",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 682.6549468012527
+    },
+    {
+      "worker": "vitl.joint.w0475",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 450.84927129838616
+    },
+    {
+      "worker": "vitl.joint.w0479",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.2218719869852
+    },
+    {
+      "worker": "vitl.joint.w0482",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.77450326178223
+    },
+    {
+      "worker": "vitl.joint.w0487",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 462.95386860426515
+    },
+    {
+      "worker": "vitl.joint.w0488",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.1135778427124
+    },
+    {
+      "worker": "vitl.joint.w0493",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.67348988913
+    },
+    {
+      "worker": "vitl.joint.w0497",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 463.34064732305706
+    },
+    {
+      "worker": "vitl.joint.w0498",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 681.3852335913107
+    },
+    {
+      "worker": "vitl.joint.w0502",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.9920059014112
+    },
+    {
+      "worker": "vitl.joint.w0505",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.3389763170853
+    },
+    {
+      "worker": "vitl.joint.w0509",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 444.56369249522686
+    },
+    {
+      "worker": "vitl.joint.w0512",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 446.99554122798145
+    },
+    {
+      "worker": "vitl.joint.w0517",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.1986657856032
+    },
+    {
+      "worker": "vitl.joint.w0520",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.67127124313265
+    },
+    {
+      "worker": "vitl.joint.w0525",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 447.570647533983
+    },
+    {
+      "worker": "vitl.joint.w0529",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 464.0469900164753
+    },
+    {
+      "worker": "vitl.joint.w0530",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.7613274883479
+    },
+    {
+      "worker": "vitl.lora.w0001",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.02698395587504
+    },
+    {
+      "worker": "vitl.lora.w0004",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.6455827960745
+    },
+    {
+      "worker": "vitl.lora.w0007",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 423.52808033209294
+    },
+    {
+      "worker": "vitl.lora.w0008",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 623.081445290707
+    },
+    {
+      "worker": "vitl.lora.w0011",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.93844504561275
+    },
+    {
+      "worker": "vitl.lora.w0017",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.6977182608098
+    },
+    {
+      "worker": "vitl.lora.w0018",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.945294931531
+    },
+    {
+      "worker": "vitl.lora.w0023",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.31850023474544
+    },
+    {
+      "worker": "vitl.lora.w0024",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.9625026900321
+    },
+    {
+      "worker": "vitl.lora.w0029",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.5611355016008
+    },
+    {
+      "worker": "vitl.lora.w0032",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 623.7468705698848
+    },
+    {
+      "worker": "vitl.lora.w0035",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.0356826921925
+    },
+    {
+      "worker": "vitl.lora.w0041",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.63257283717394
+    },
+    {
+      "worker": "vitl.lora.w0042",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.7466709548607
+    },
+    {
+      "worker": "vitl.lora.w0046",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.4657146940008
+    },
+    {
+      "worker": "vitl.lora.w0047",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.3904524156824
+    },
+    {
+      "worker": "vitl.lora.w0048",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 623.4067674856633
+    },
+    {
+      "worker": "vitl.lora.w0053",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.56946511380374
+    },
+    {
+      "worker": "vitl.lora.w0054",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.2286615874618
+    },
+    {
+      "worker": "vitl.lora.w0059",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.23563609085977
+    },
+    {
+      "worker": "vitl.lora.w0060",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 623.8909446932375
+    },
+    {
+      "worker": "vitl.lora.w0065",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.59204697515815
+    },
+    {
+      "worker": "vitl.lora.w0066",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.7690255520865
+    },
+    {
+      "worker": "vitl.lora.w0070",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.2569161644205
+    },
+    {
+      "worker": "vitl.lora.w0071",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.1370200542733
+    },
+    {
+      "worker": "vitl.lora.w0072",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.7800457663834
+    },
+    {
+      "worker": "vitl.lora.w0075",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 432.6777403857559
+    },
+    {
+      "worker": "vitl.lora.w0078",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.1890581352636
+    },
+    {
+      "worker": "vitl.lora.w0079",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.8675913279876
+    },
+    {
+      "worker": "vitl.lora.w0080",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.2038657553494
+    },
+    {
+      "worker": "vitl.lora.w0083",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 453.97313512302935
+    },
+    {
+      "worker": "vitl.lora.w0086",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.316787308082
+    },
+    {
+      "worker": "vitl.lora.w0087",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 494.35948244668543
+    },
+    {
+      "worker": "vitl.lora.w0090",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 760.6812936188653
+    },
+    {
+      "worker": "vitl.lora.w0093",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 555.7054932415485
+    },
+    {
+      "worker": "vitl.lora.w0096",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.275647610426
+    },
+    {
+      "worker": "vitl.lora.w0097",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 506.9418172435835
+    },
+    {
+      "worker": "vitl.lora.w0100",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.3621410643682
+    },
+    {
+      "worker": "vitl.lora.w0103",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.7649414325133
+    },
+    {
+      "worker": "vitl.lora.w0104",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.2682396546006
+    },
+    {
+      "worker": "vitl.lora.w0107",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 458.1488925209269
+    },
+    {
+      "worker": "vitl.lora.w0113",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 478.4777013650164
+    },
+    {
+      "worker": "vitl.lora.w0114",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 774.2776430137455
+    },
+    {
+      "worker": "vitl.lora.w0116",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.7397499866784
+    },
+    {
+      "worker": "vitl.lora.w0118",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.8125606253743
+    },
+    {
+      "worker": "vitl.lora.w0120",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 632.7601413615048
+    },
+    {
+      "worker": "vitl.lora.w0122",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.42100250534713
+    },
+    {
+      "worker": "vitl.lora.w0124",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.4078682223335
+    },
+    {
+      "worker": "vitl.lora.w0126",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.6392178013921
+    },
+    {
+      "worker": "vitl.lora.w0131",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 443.35645047947764
+    },
+    {
+      "worker": "vitl.lora.w0132",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 647.2410052204505
+    },
+    {
+      "worker": "vitl.lora.w0137",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.81527081131935
+    },
+    {
+      "worker": "vitl.lora.w0143",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 455.00158377178013
+    },
+    {
+      "worker": "vitl.lora.w0144",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 643.2366128237918
+    },
+    {
+      "worker": "vitl.lora.w0149",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 440.1217301003635
+    },
+    {
+      "worker": "vitl.lora.w0150",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 686.9975046105683
+    },
+    {
+      "worker": "vitl.lora.w0155",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.2437769146636
+    },
+    {
+      "worker": "vitl.lora.w0156",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 623.9816322559491
+    },
+    {
+      "worker": "vitl.lora.w0158",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.7331556752324
+    },
+    {
+      "worker": "vitl.lora.w0161",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.97344589419663
+    },
+    {
+      "worker": "vitl.lora.w0162",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 630.9844707325101
+    },
+    {
+      "worker": "vitl.lora.w0167",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.15321260504425
+    },
+    {
+      "worker": "vitl.lora.w0168",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 630.6318010026589
+    },
+    {
+      "worker": "vitl.lora.w0173",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.9348834855482
+    },
+    {
+      "worker": "vitl.lora.w0174",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.4509657127783
+    },
+    {
+      "worker": "vitl.lora.w0178",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.1601957790554
+    },
+    {
+      "worker": "vitl.lora.w0179",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.2802936481312
+    },
+    {
+      "worker": "vitl.lora.w0182",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 642.9829651731998
+    },
+    {
+      "worker": "vitl.lora.w0183",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.90049615036696
+    },
+    {
+      "worker": "vitl.lora.w0184",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.3371640555561
+    },
+    {
+      "worker": "vitl.lora.w0187",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.2806361531839
+    },
+    {
+      "worker": "vitl.lora.w0190",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.7783222161233
+    },
+    {
+      "worker": "vitl.lora.w0191",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.13303029723465
+    },
+    {
+      "worker": "vitl.lora.w0197",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.2428572103381
+    },
+    {
+      "worker": "vitl.lora.w0198",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.0601824447513
+    },
+    {
+      "worker": "vitl.lora.w0203",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.0091104572639
+    },
+    {
+      "worker": "vitl.lora.w0204",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.9795655766502
+    },
+    {
+      "worker": "vitl.lora.w0209",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.49066548328847
+    },
+    {
+      "worker": "vitl.lora.w0210",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.2797077512369
+    },
+    {
+      "worker": "vitl.lora.w0214",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.6661050403491
+    },
+    {
+      "worker": "vitl.lora.w0215",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.95789184980094
+    },
+    {
+      "worker": "vitl.lora.w0216",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.6615507574752
+    },
+    {
+      "worker": "vitl.lora.w0220",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.8068275032565
+    },
+    {
+      "worker": "vitl.lora.w0222",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.3272834662348
+    },
+    {
+      "worker": "vitl.lora.w0225",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.18574468884617
+    },
+    {
+      "worker": "vitl.lora.w0226",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.8136832807213
+    },
+    {
+      "worker": "vitl.lora.w0229",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.30009235907346
+    },
+    {
+      "worker": "vitl.lora.w0232",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.2719594277442
+    },
+    {
+      "worker": "vitl.lora.w0233",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.78349120914936
+    },
+    {
+      "worker": "vitl.lora.w0234",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.1253157760948
+    },
+    {
+      "worker": "vitl.lora.w0237",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 432.3191547365859
+    },
+    {
+      "worker": "vitl.lora.w0240",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.8122956976295
+    },
+    {
+      "worker": "vitl.lora.w0241",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.15302448067814
+    },
+    {
+      "worker": "vitl.lora.w0242",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.5402100374922
+    },
+    {
+      "worker": "vitl.lora.w0245",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 424.67884696274996
+    },
+    {
+      "worker": "vitl.lora.w0246",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.4625796368346
+    },
+    {
+      "worker": "vitl.lora.w0249",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.1752664949745
+    },
+    {
+      "worker": "vitl.lora.w0252",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 632.7256873100996
+    },
+    {
+      "worker": "vitl.lora.w0253",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.2007360048592
+    },
+    {
+      "worker": "vitl.lora.w0254",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.1629444742575
+    },
+    {
+      "worker": "vitl.lora.w0258",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.7838222142309
+    },
+    {
+      "worker": "vitl.lora.w0260",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.5181205803528
+    },
+    {
+      "worker": "vitl.lora.w0263",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.01201872806996
+    },
+    {
+      "worker": "vitl.lora.w0264",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.1379429195076
+    },
+    {
+      "worker": "vitl.lora.w0267",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.89800083544105
+    },
+    {
+      "worker": "vitl.lora.w0270",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.9524745326489
+    },
+    {
+      "worker": "vitl.lora.w0273",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.6597045036033
+    },
+    {
+      "worker": "vitl.lora.w0274",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.4172956803814
+    },
+    {
+      "worker": "vitl.lora.w0279",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.60378581285477
+    },
+    {
+      "worker": "vitl.lora.w0280",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.618486462161
+    },
+    {
+      "worker": "vitl.lora.w0283",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.9291134811938
+    },
+    {
+      "worker": "vitl.lora.w0286",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.6053208503872
+    },
+    {
+      "worker": "vitl.lora.w0287",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.65111139789224
+    },
+    {
+      "worker": "vitl.lora.w0288",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.8702767733485
+    },
+    {
+      "worker": "vitl.lora.w0291",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.8003464685753
+    },
+    {
+      "worker": "vitl.lora.w0294",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.5232694586739
+    },
+    {
+      "worker": "vitl.lora.w0297",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.2820091275498
+    },
+    {
+      "worker": "vitl.lora.w0298",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.04413714353
+    },
+    {
+      "worker": "vitl.lora.w0303",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.3786673396826
+    },
+    {
+      "worker": "vitl.lora.w0304",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.0888472767547
+    },
+    {
+      "worker": "vitl.lora.w0309",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.74854557588696
+    },
+    {
+      "worker": "vitl.lora.w0310",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.097165578045
+    },
+    {
+      "worker": "vitl.lora.w0315",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.17366973590106
+    },
+    {
+      "worker": "vitl.lora.w0319",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.44016859214753
+    },
+    {
+      "worker": "vitl.lora.w0322",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.0879702009261
+    },
+    {
+      "worker": "vitl.lora.w0325",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.4818703038618
+    },
+    {
+      "worker": "vitl.lora.w0330",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.6076118061319
+    },
+    {
+      "worker": "vitl.lora.w0331",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.72318796347827
+    },
+    {
+      "worker": "vitl.lora.w0332",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.2110230764374
+    },
+    {
+      "worker": "vitl.lora.w0334",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.0726404581219
+    },
+    {
+      "worker": "vitl.lora.w0337",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.9091388406232
+    },
+    {
+      "worker": "vitl.lora.w0338",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.9389971457422
+    },
+    {
+      "worker": "vitl.lora.w0343",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.56664621829987
+    },
+    {
+      "worker": "vitl.lora.w0344",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.446157774888
+    },
+    {
+      "worker": "vitl.lora.w0349",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.65515287127346
+    },
+    {
+      "worker": "vitl.lora.w0350",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.507484678179
+    },
+    {
+      "worker": "vitl.lora.w0355",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.734078255482
+    },
+    {
+      "worker": "vitl.lora.w0356",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.2060766639188
+    },
+    {
+      "worker": "vitl.lora.w0361",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.48286282271147
+    },
+    {
+      "worker": "vitl.lora.w0362",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.9237116780132
+    },
+    {
+      "worker": "vitl.lora.w0367",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.7991860238835
+    },
+    {
+      "worker": "vitl.lora.w0368",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.2827447187155
+    },
+    {
+      "worker": "vitl.lora.w0373",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.4364269254729
+    },
+    {
+      "worker": "vitl.lora.w0374",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.6847508735955
+    },
+    {
+      "worker": "vitl.lora.w0379",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.8889693953097
+    },
+    {
+      "worker": "vitl.lora.w0380",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 624.8673064326867
+    },
+    {
+      "worker": "vitl.lora.w0385",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 430.5028114086017
+    },
+    {
+      "worker": "vitl.lora.w0386",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.6650753086433
+    },
+    {
+      "worker": "vitl.lora.w0391",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.4057796159759
+    },
+    {
+      "worker": "vitl.lora.w0392",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.8090769331902
+    },
+    {
+      "worker": "vitl.lora.w0396",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.2461570510641
+    },
+    {
+      "worker": "vitl.lora.w0398",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.3138417480513
+    },
+    {
+      "worker": "vitl.lora.w0400",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.04478929936886
+    },
+    {
+      "worker": "vitl.lora.w0402",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 728.4451018422842
+    },
+    {
+      "worker": "vitl.lora.w0404",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.2293912200257
+    },
+    {
+      "worker": "vitl.lora.w0406",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.4607097012922
+    },
+    {
+      "worker": "vitl.lora.w0408",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.7435035239905
+    },
+    {
+      "worker": "vitl.lora.w0410",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.1224468527362
+    },
+    {
+      "worker": "vitl.lora.w0413",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.3194724721834
+    },
+    {
+      "worker": "vitl.lora.w0414",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.4373732842505
+    },
+    {
+      "worker": "vitl.lora.w0419",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.9563037380576
+    },
+    {
+      "worker": "vitl.lora.w0425",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.7574556209147
+    },
+    {
+      "worker": "vitl.lora.w0430",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.092875694856
+    },
+    {
+      "worker": "vitl.lora.w0431",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.4237071527168
+    },
+    {
+      "worker": "vitl.lora.w0432",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.2558772163466
+    },
+    {
+      "worker": "vitl.lora.w0437",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.7028517127037
+    },
+    {
+      "worker": "vitl.lora.w0438",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 630.4948592027649
+    },
+    {
+      "worker": "vitl.lora.w0442",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 629.5845875255764
+    },
+    {
+      "worker": "vitl.lora.w0443",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.59455120097846
+    },
+    {
+      "worker": "vitl.lora.w0444",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.0002153208479
+    },
+    {
+      "worker": "vitl.lora.w0447",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.21240775845945
+    },
+    {
+      "worker": "vitl.lora.w0450",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.8006897121668
+    },
+    {
+      "worker": "vitl.lora.w0451",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.41837424226105
+    },
+    {
+      "worker": "vitl.lora.w0452",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.8512655720115
+    },
+    {
+      "worker": "vitl.lora.w0455",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.8118901597336
+    },
+    {
+      "worker": "vitl.lora.w0458",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.1650006882846
+    },
+    {
+      "worker": "vitl.lora.w0461",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.62994038965553
+    },
+    {
+      "worker": "vitl.lora.w0462",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 632.8540646964684
+    },
+    {
+      "worker": "vitl.lora.w0467",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 429.61970853060484
+    },
+    {
+      "worker": "vitl.lora.w0472",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 635.3118656398728
+    },
+    {
+      "worker": "vitl.lora.w0473",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.2598762847483
+    },
+    {
+      "worker": "vitl.lora.w0474",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 627.6306083891541
+    },
+    {
+      "worker": "vitl.lora.w0477",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.00223118811846
+    },
+    {
+      "worker": "vitl.lora.w0478",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.2679293109104
+    },
+    {
+      "worker": "vitl.lora.w0481",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.2692466555163
+    },
+    {
+      "worker": "vitl.lora.w0484",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.6451406283304
+    },
+    {
+      "worker": "vitl.lora.w0485",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 428.21492224931717
+    },
+    {
+      "worker": "vitl.lora.w0490",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.8875639690086
+    },
+    {
+      "worker": "vitl.lora.w0491",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.1674138503149
+    },
+    {
+      "worker": "vitl.lora.w0492",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.8009400470182
+    },
+    {
+      "worker": "vitl.lora.w0495",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.48069008346647
+    },
+    {
+      "worker": "vitl.lora.w0500",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.7941432138905
+    },
+    {
+      "worker": "vitl.lora.w0501",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 411.1498578963801
+    },
+    {
+      "worker": "vitl.lora.w0504",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.7340258648619
+    },
+    {
+      "worker": "vitl.lora.w0506",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.4762333333492
+    },
+    {
+      "worker": "vitl.lora.w0508",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 413.6251655202359
+    },
+    {
+      "worker": "vitl.lora.w0511",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.1806923719123
+    },
+    {
+      "worker": "vitl.lora.w0514",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 628.7710712086409
+    },
+    {
+      "worker": "vitl.lora.w0515",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.6637224955484
+    },
+    {
+      "worker": "vitl.lora.w0516",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 626.0423059277236
+    },
+    {
+      "worker": "vitl.lora.w0519",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 426.0315617425367
+    },
+    {
+      "worker": "vitl.lora.w0522",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 631.5778240449727
+    },
+    {
+      "worker": "vitl.lora.w0523",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 425.7779389144853
+    },
+    {
+      "worker": "vitl.lora.w0524",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 625.8726129466668
+    },
+    {
+      "worker": "vitl.lora.w0527",
+      "kind": "adapt",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 427.60625195596367
+    },
+    {
+      "worker": "A.vitb",
+      "kind": "final",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 222.53009798005223
+    },
+    {
+      "worker": "A.vitl",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 356.25968159362674
+    },
+    {
+      "worker": "V4-A1",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 218.9460584903136
+    },
+    {
+      "worker": "V5-calibration-reference",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 304.4968139696866
+    },
+    {
+      "worker": "da3_metric_large",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 158.65252787433565
+    },
+    {
+      "worker": "metric3d_v2_vit_large",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 830.3624968109652
+    },
+    {
+      "worker": "moge3_vitg",
+      "kind": "final",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 1626.914107274264
+    },
+    {
+      "worker": "moge3_vitl",
+      "kind": "final",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 1104.852332368493
+    },
+    {
+      "worker": "moge3_vitg",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 643.1608786219731,
+      "domain": "gso_reserved",
+      "mode": "known"
+    },
+    {
+      "worker": "unidepth_v2_vitl14",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 330.85192061495036
+    },
+    {
+      "worker": "vitl.decoder.w0411",
+      "kind": "final",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 357.5308492667973
+    },
+    {
+      "worker": "vitl.joint.w0415",
+      "kind": "final",
+      "gpu": {
+        "gpu": 0,
+        "uuid": "c92e3220-60c9-ba46-4867-5e4c1fdca390",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 308.02307221572846
+    },
+    {
+      "worker": "vitl.lora.w0267",
+      "kind": "final",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 305.81970447301865
+    },
+    {
+      "worker": "selection",
+      "kind": "profile",
+      "gpu": {
+        "gpu": 1,
+        "uuid": "f78f6523-21d0-de20-7387-7706a8a9698b",
+        "name": "NVIDIA GeForce RTX 3090"
+      },
+      "gpu_seconds": 44.38309137895703
+    }
+  ]
+}

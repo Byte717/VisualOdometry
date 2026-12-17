@@ -21,7 +21,7 @@ from .statistics import paired
 
 def load(paths, entry, device):
     import torch
-    from .followup_training import build
+    from .followup_training import ADAPTATION, build, restore_adaptation
     from .worker import load_entry
 
     if entry['kind'] != 'guarded':
@@ -33,7 +33,10 @@ def load(paths, entry, device):
     item = torch.load(checkpoint, map_location='cpu', weights_only=True)
     if item['spec'] != spec:
         raise ValueError('follow-up checkpoint head configuration changed')
-    est.model.heads.load_state_dict(item['heads'], strict=True)
+    restore_adaptation(est.model, entry['method'], item)
+    if entry['method'] in ADAPTATION and ADAPTATION[entry['method']]['lora']:
+        from .decomposition import merge_lora
+        merge_lora(est.model)
     return est
 
 
@@ -146,7 +149,8 @@ def evaluate_final(paths, out, source_data, plan, name, device, gpu, deadline):
     for mode in ('unknown', 'known'):
         prof[mode] = benchmark.profile(est, rgb, camera if mode == 'known' else None, 'common', device, flops=False)
     write_json(out / 'profiles' / f'{name}.json', {'profiles': prof, 'gpu': gpu, 'selection': frozen['digest']})
-    if name in (frozen['selection']['accuracy'], frozen['selection'].get('efficiency')):
+    if name in (frozen['selection']['accuracy'], frozen['selection'].get('efficiency'),
+                frozen['selection'].get('pretrained_weight_adaptation')):
         try:
             export_selected(paths, out, entry, est, frozen, rgb, camera, device, deadline)
         except Exception as error:
@@ -181,7 +185,7 @@ def _paper_package(out, selected, data, profiles):
         return
     stage = Path(tempfile.mkdtemp(prefix='.paper-', dir=out))
     for name in ('REPORT.md', 'summary.json', 'protocol.json', 'selection.json', 'accuracy.csv',
-                 'paired.csv', 'comparisons.json', 'training.csv', 'timeline.json', 'admitted.json'):
+                 'paired.csv', 'comparisons.json', 'training.csv', 'timeline.json', 'admitted.json', 'window_shortlist.json'):
         path = out / name
         if path.is_file():
             os.link(path, stage / name)
@@ -262,9 +266,10 @@ def summarize(out, protocol, saved, began, training_started, final_started):
     _table(out / 'accuracy.csv', rows)
     winner = selected['accuracy']
     efficiency = selected.get('efficiency')
+    adapted = selected.get('pretrained_weight_adaptation')
     profiles = {name: read(out / 'profiles' / f'{name}.json', {}) for name in selected['roster']}
     comparisons = []
-    pairs = [(a, b, 'frozen selection vs comparator') for a in dict.fromkeys((winner, efficiency)) if a
+    pairs = [(a, b, 'frozen selection vs comparator') for a in dict.fromkeys((winner, efficiency, adapted)) if a
              for b in selected['roster'] if a != b]
     for capacity in STUDENTS:
         for left, right in (('scale_local', 'scale'), ('scale', 'scalar')):
@@ -297,6 +302,7 @@ def summarize(out, protocol, saved, began, training_started, final_started):
                'incomplete': [r for r in rows if r['status'] in ('missing', 'incomplete')], 'selection': selected,
                'export_verified': export_is_verified(out / 'exports' / winner),
                'efficiency_export_verified': export_is_verified(out / 'exports' / efficiency) if efficiency else None,
+               'adapted_export_verified': export_is_verified(out / 'exports' / adapted) if adapted else None,
                'workers': accounting}
     write_json(out / 'summary.json', summary)
     text = ['# V5 follow-up', '', f'Development-selected export **{winner}**.',

@@ -69,14 +69,15 @@ def freeze_internal(frozen):
     return sets
 
 
-def freeze_final(out, old):
+def freeze_final(out, old, archives=FRESH, previously_reserved=()):
     from moge.utils.io import read_image
     import io
 
     known_rgb = {sha for splits in old['splits'].values() for row in splits for sha in row['rgb_sha256']}
+    known_rgb.update(previously_reserved)
     final = {}
     allowance = 2 * 2**30
-    for label, (name, limits, expected) in FRESH.items():
+    for label, (name, limits, expected) in archives.items():
         print('Preparing reserved archive', name, flush=True)
         src, charge = data._dataset_archive(SimpleNamespace(data=out / 'assets'), data.FINAL_SOURCE,
                                             data.FINAL_REVISION, name, allowance)
