@@ -42,9 +42,9 @@ def feature_vector(inp, regime, log_f_solver):
 
 
 class V6Estimator:
-    def __init__(self, foundation, ckpt, device, regime='U'):
+    def __init__(self, foundation, ckpt, device, regime='U', fm=None):
         self.regime = regime
-        self.fm = FD.load(foundation, device)
+        self.fm = fm if fm is not None else FD.load(foundation, device)
         self.name = foundation
         blob = torch.load(ckpt, map_location='cpu', weights_only=True)
         h = blob[regime]

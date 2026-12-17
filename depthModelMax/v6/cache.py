@@ -51,7 +51,7 @@ def depth_at(fm, raw, mapping, K_fed, focal, gt_shape, yx_idx, solver='lm'):
     return torch.log(out).numpy().astype(np.float32), m
 
 
-def extract(fm, tokens, rgb, depth, K, rec_id, lo=0.1, hi=200.0, solver='lm'):
+def extract(fm, tokens, rgb, depth, K, rec_id, lo=0.1, hi=200.0, solver='lm', pick=None):
     """One view -> dict of arrays/scalars (see module docstring). rgb (H,W,3) u8, depth (H,W) m (0 invalid), K pixel intrinsics on that grid."""
     from depthModelMax.v5 import diagnostics as dg
     h, w = depth.shape
@@ -62,7 +62,7 @@ def extract(fm, tokens, rgb, depth, K, rec_id, lo=0.1, hi=200.0, solver='lm'):
         return None
     rng = np.random.default_rng(int(__import__('hashlib').sha256(rec_id.encode()).hexdigest()[:8], 16))
     flat = torch.nonzero(mask.flatten()).squeeze(1).numpy()
-    pick = np.sort(rng.choice(flat, min(N_PIX, len(flat)), replace=False))
+    pick = np.sort(rng.choice(flat, min(N_PIX, len(flat)), replace=False)) if pick is None else np.asarray(pick)     # `pick`: explicit flat pixel indices (paired crops)
     img, Kf = feed(rgb, depth, K)
     fh, fw = img.shape[-2:]
     t = {}
