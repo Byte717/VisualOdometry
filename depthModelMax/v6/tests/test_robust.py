@@ -38,6 +38,6 @@ def test_paired_term_runs():
 def test_family_of_and_aggregate():
     assert S2.family_of('av2', 'av2/ring_front_left') == 'av2_ring'
     assert S2.family_of('sunrgbd', 'sunrgbd/kv2/529.5') == 'sun_kv2'
-    rows = {'a': {'rel': -0.2, 'n_groups': 30, '_samp': np.full(20, -0.2)}, 'b': {'rel': 0.1, 'n_groups': 5, '_samp': np.full(20, 0.1)}}
+    rows = {'a': {'rel': -0.2, 'n_groups': 30, 'ci_hi': -0.1, '_samp': np.full(20, -0.2)}, 'b': {'rel': 0.1, 'n_groups': 5, 'ci_hi': 0.2, '_samp': np.full(20, 0.1)}}
     out = R.aggregate_rows(rows)
     assert out['adequate']['n_families'] == 1 and abs(out['adequate']['rel'] + 0.2) < 1e-9 and out['all']['n_families'] == 2
