@@ -28,11 +28,11 @@ from depthModelMax.v6.rep import model as M, views as VW, losses as L, evaluate 
 
 S4 = C.CAMPAIGN / 'session4'
 DEFAULTS = dict(steps=200, views_per_step=8, n_pix=4096, lr_dec=1e-3, lr_lora=3e-4, wd=0.01, clip=1.0, warmup=10, w_rel=0.5, w_loc=0.1, w_distill=1.0, w_pts=0.0, w_cons=0.0,
-                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12, fullmap_n=0)
+                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12, fullmap_n=0, center=0.0)
 
 ARM_TABLE = {'T2': ('T2', {}), 'T2b': ('T2b', {}), 'T3': ('T3', {}), 'T3u': ('T3u', {}), 'T4a': ('T3', {'w_pts': 1.0}), 'T4b': ('T3', {'w_cons': 0.5}),
              'T4': ('T3', {'w_pts': 1.0, 'w_cons': 0.5}), 'T5': ('T3', {'w_pts': 1.0, 'w_cons': 0.5, 'w_cam': 0.5}),
-             'T2bc': ('T2b', {'w_pts': 1.0})}
+             'T2bc': ('T2b', {'w_pts': 1.0}), 'T2o': ('T2', {'center': 1.0}), 'T3o': ('T3', {'center': 1.0})}
 STOP = {'flag': False}
 
 
@@ -83,7 +83,7 @@ def load_pair(rec, rng, cfg, pair):
     return vs
 
 
-def forward_loss(model, arch, vs, cfg, device):
+def forward_loss(model, arch, vs, cfg, device, off=(0.0, 0.0)):
     parts, total = {}, 0.0
     outs, shifts = [], []
     pts_grad = cfg['w_pts'] > 0 or arch == 'T2b'
@@ -99,7 +99,7 @@ def forward_loss(model, arch, vs, cfg, device):
         lm_, lr_ = 0.0, 0.0
         for t, reg in ((tu, 'U'), (tk, 'K')):
             d = M.RepModel.depth_map(out, t, reg)
-            logD = torch.log(VW.sample_at(d, pix).clamp_min(1e-3))
+            logD = torch.log(VW.sample_at(d, pix).clamp_min(1e-3)) + (off[0] if reg == 'U' else off[1])     # off: training-only family-mean oracle log-scale (center=1)
             a, b, e = L.metric_terms(logD, gt)
             lm_, lr_ = lm_ + 0.5 * a, lr_ + 0.5 * b
         loss_v = lm_ + cfg['w_rel'] * lr_
@@ -335,6 +335,18 @@ def main(argc, *argv):
             'monitor_partition_id': ident([r['view_id'] for r in mon_recs]), 'code_identity': code_identity(), 'torch': torch.__version__, 'buckets_used': sorted({r['bucket'] for r in fit + ev})}
     (out / 'config.json').write_text(json.dumps(info, indent=1))
     log(f'{run_id}: fit {len(fit_recs)} views / {info["n_fit_groups"]} groups, monitor {len(mon_recs)}, eval {len(ev)}/{n_ev_all}; params {info["params"]}')
+    offsets = {}
+    if cfg['center'] > 0:
+        from depthModelMax.v6 import cachedata as cd
+        bfit = EV.baseline_from_cache(fit_recs)
+        fam_fit = np.array([r['family'] for r in fit_recs])
+        ysU, ysK = cd.oracle_log_scale(bfit['logD_u'], bfit['gt']), cd.oracle_log_scale(bfit['logD_k'], bfit['gt'])
+        for f in sorted(set(fam_fit)):
+            m = fam_fit == f
+            offsets[f] = (float(np.nanmean(ysU[m])), float(np.nanmean(ysK[m])))
+        info['family_offsets_U_K'] = offsets
+        (out / 'config.json').write_text(json.dumps(info, indent=1))
+        log(f'center=1: training-only family offsets (mean oracle log-scale U,K): { {k: tuple(round(x, 3) for x in v) for k, v in offsets.items()} }')
     sampler = VW.BalancedSampler(fit_recs, seed)
     pool = ThreadPoolExecutor(3)
     pair = cfg['w_cons'] > 0
@@ -374,7 +386,7 @@ def main(argc, *argv):
         agg, nfail = {}, 0
         for fu in futs:
             rec, vs = fu.result()
-            r = forward_loss(model, arch, vs, cfg, device)
+            r = forward_loss(model, arch, vs, cfg, device, offsets.get(rec['family'], (0.0, 0.0)))
             images += len(vs)
             if r is None:
                 nfail += 1; continue
