@@ -32,7 +32,8 @@ DEFAULTS = dict(steps=200, views_per_step=8, n_pix=4096, lr_dec=1e-3, lr_lora=3e
 
 ARM_TABLE = {'T2': ('T2', {}), 'T2b': ('T2b', {}), 'T3': ('T3', {}), 'T3u': ('T3u', {}), 'T4a': ('T3', {'w_pts': 1.0}), 'T4b': ('T3', {'w_cons': 0.5}),
              'T4': ('T3', {'w_pts': 1.0, 'w_cons': 0.5}), 'T5': ('T3', {'w_pts': 1.0, 'w_cons': 0.5, 'w_cam': 0.5}),
-             'T2bc': ('T2b', {'w_pts': 1.0}), 'T2o': ('T2', {'center': 1.0}), 'T3o': ('T3', {'center': 1.0})}
+             'T2bc': ('T2b', {'w_pts': 1.0}), 'T2o': ('T2', {'center': 1.0}), 'T3o': ('T3', {'center': 1.0}),
+             'T4o': ('T3', {'center': 1.0, 'w_pts': 1.0, 'w_cons': 0.5}), 'T5o': ('T3', {'center': 1.0, 'w_pts': 1.0, 'w_cons': 0.5, 'w_cam': 0.5})}
 STOP = {'flag': False}
 
 
