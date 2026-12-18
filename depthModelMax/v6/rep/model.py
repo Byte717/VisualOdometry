@@ -1,7 +1,7 @@
 """Representation-learning wrapper around a MoGe-2 model.
 
 Metric depth (identical to the foundation at initialisation, g = 0, l = 0):
-    D(u) = (z(u) + t) * exp(log_s_cls + g) * exp(l(u))
+    D(u) = (z(u) + t) * exp(log_s_cls + g_r) * exp(l_r(u)),   r in {U, K} (separate decoder outputs per camera regime; the regime selects an output, it is not an input)
   z(u)       affine-invariant depth channel of the (possibly adapted) point map; t = shift solved from the point map (never differentiated, as in MoGe training)
   log_s_cls  the foundation's scale head on the class token
   g          global log-scale correction pooled from a dense decoder over the neck pyramid (levels 0-2)
@@ -31,8 +31,8 @@ class MetricDecoder(nn.Module):
         self.cam = nn.Sequential(nn.Linear(c, c), nn.SiLU(), nn.Linear(c, 1)) if with_cam else None
         self.proj = nn.ModuleList([nn.Conv2d(d, c, 1) for d in dims])
         self.body = nn.Sequential(nn.GroupNorm(8, c), nn.SiLU(), nn.Conv2d(c, c, 3, padding=1), nn.GroupNorm(8, c), nn.SiLU(), nn.Conv2d(c, c, 3, padding=1))
-        self.local = nn.Conv2d(c, 1, 1)
-        self.glob = nn.Sequential(nn.Linear(c, c), nn.SiLU(), nn.Linear(c, 1))
+        self.local = nn.Conv2d(c, 2, 1)                     # channel 0: unknown-camera (U) solve, channel 1: known-camera (K) solve
+        self.glob = nn.Sequential(nn.Linear(c, c), nn.SiLU(), nn.Linear(c, 2))
         for m in (self.local, self.glob[-1]):
             nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
         self.max_local, self.max_global = max_local, max_global
@@ -43,7 +43,7 @@ class MetricDecoder(nn.Module):
         l = self.max_local * torch.tanh(self.local(x))
         l = l - l.mean((2, 3), keepdim=True)
         pooled = x.mean((2, 3))
-        g = self.max_global * torch.tanh(self.glob(pooled))[:, 0]
+        g = self.max_global * torch.tanh(self.glob(pooled))      # (B, 2)
         if self.cam is not None:
             self.last_cam = self.cam(pooled)[:, 0]          # auxiliary log-focal (MoGe convention) prediction; supervision only, never used for depth
         return g, l
@@ -185,17 +185,18 @@ class RepModel(nn.Module):
             out['g'], out['l'] = self.decoder(neck[0], neck[1], neck[2])
             out['cam'] = getattr(self.decoder, 'last_cam', None) if self.decoder.cam is not None else None
         else:
-            out['g'], out['l'], out['cam'] = torch.zeros_like(log_s), None, None
+            out['g'], out['l'], out['cam'] = torch.zeros(log_s.shape[0], 2, device=log_s.device, dtype=log_s.dtype), None, None
         return out
 
     @staticmethod
-    def depth_map(out, shift):
-        """Metric depth map (B,H,W) from a forward output and a (B,) shift tensor (detached by the caller)."""
+    def depth_map(out, shift, regime='U'):
+        """Metric depth map (B,H,W) from a forward output, a (B,) shift tensor (detached by the caller) and the regime ('U' unknown / 'K' known camera) selecting the decoder output."""
         z = out['points'][..., 2] + shift[:, None, None]
-        s = torch.exp(out['log_s_cls'] + out['g'])[:, None, None]
+        r = 0 if regime == 'U' else 1
+        s = torch.exp(out['log_s_cls'] + out['g'][:, r])[:, None, None]
         d = z * s
         if out['l'] is not None:
-            d = d * torch.exp(F.interpolate(out['l'], d.shape[-2:], mode='bilinear', align_corners=False)[:, 0])
+            d = d * torch.exp(F.interpolate(out['l'][:, r:r + 1], d.shape[-2:], mode='bilinear', align_corners=False)[:, 0])
         return d
 
 

@@ -26,11 +26,11 @@ def cache_pick(foundation, view_id, h, w):
     return r * w + c, z
 
 
-def _logD_at(model, out, t, shape, idx):
+def _logD_at(model, out, t, shape, idx, regime='U'):
     from depthModelMax.v5 import diagnostics as dg
     if not np.isfinite(t):
         return None
-    d = RepModel.depth_map(out, torch.tensor([t], device=out['points'].device, dtype=out['points'].dtype))[0].cpu()
+    d = RepModel.depth_map(out, torch.tensor([t], device=out['points'].device, dtype=out['points'].dtype), regime)[0].cpu()
     valid = torch.isfinite(d) & (d > 0)
     pred, pv = dg.to_gt_grid(d, valid, shape)
     v = pred.flatten()[torch.from_numpy(idx)]
@@ -44,8 +44,9 @@ def predict(model, recs, device, foundation='A.vitb', num_tokens=1800, keep_maps
     model.eval()
     V = len(recs)
     res = {k: np.full((V, N_PIX), np.nan, np.float32) for k in ('logD_u', 'logD_k', 'gt')}
-    for k in ('focal_u', 'focal_true', 'shift_u', 'shift_k', 'g', 'l_std', 'sec', 'cam'):
+    for k in ('focal_u', 'focal_true', 'shift_u', 'shift_k', 'l_std', 'sec', 'cam'):
         res[k] = np.full(V, np.nan, np.float64)
+    res['g'] = np.full((V, 2), np.nan, np.float64)
     res['fail_u'] = np.zeros(V, bool); res['fail_k'] = np.zeros(V, bool)
     maps = []
     t0 = time.time()
@@ -61,14 +62,14 @@ def predict(model, recs, device, foundation='A.vitb', num_tokens=1800, keep_maps
         fu, tu = solve_camera(out, None)
         fk, tk = solve_camera(out, [f_true])
         ru = _logD_at(model, out, float(tu[0]), (h, w), idx)
-        rk = _logD_at(model, out, float(tk[0]), (h, w), idx)
+        rk = _logD_at(model, out, float(tk[0]), (h, w), idx, 'K')
         res['gt'][i, :len(idx)] = z['gt']
         if ru is None: res['fail_u'][i] = True
         else: res['logD_u'][i, :len(idx)] = ru[0]
         if rk is None: res['fail_k'][i] = True
         else: res['logD_k'][i, :len(idx)] = rk[0]
         res['focal_u'][i], res['shift_u'][i], res['shift_k'][i] = float(fu[0]), float(tu[0]), float(tk[0])
-        res['g'][i] = float(out['g'][0])
+        res['g'][i] = out['g'][0].cpu().numpy()
         res['focal_true'][i] = f_true
         if out.get('cam') is not None:
             res['cam'][i] = float(out['cam'][0])

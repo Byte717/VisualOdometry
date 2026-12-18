@@ -28,7 +28,7 @@ from depthModelMax.v6.rep import model as M, views as VW, losses as L, evaluate 
 
 S4 = C.CAMPAIGN / 'session4'
 DEFAULTS = dict(steps=200, views_per_step=8, n_pix=4096, lr_dec=1e-3, lr_lora=3e-4, wd=0.01, clip=1.0, warmup=10, w_rel=0.5, w_loc=0.1, w_distill=1.0, w_pts=0.0, w_cons=0.0,
-                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12)
+                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12, fullmap_n=0)
 
 ARM_TABLE = {'T2': ('T2', {}), 'T2b': ('T2b', {}), 'T3': ('T3', {}), 'T3u': ('T3u', {}), 'T4a': ('T3', {'w_pts': 1.0}), 'T4b': ('T3', {'w_cons': 0.5}),
              'T4': ('T3', {'w_pts': 1.0, 'w_cons': 0.5}), 'T5': ('T3', {'w_pts': 1.0, 'w_cons': 0.5, 'w_cam': 0.5}),
@@ -97,8 +97,8 @@ def forward_loss(model, arch, vs, cfg, device):
             return None
         pix, gt = v['pix'].to(device), v['gt'].to(device)
         lm_, lr_ = 0.0, 0.0
-        for t in (tu, tk):
-            d = M.RepModel.depth_map(out, t)
+        for t, reg in ((tu, 'U'), (tk, 'K')):
+            d = M.RepModel.depth_map(out, t, reg)
             logD = torch.log(VW.sample_at(d, pix).clamp_min(1e-3))
             a, b, e = L.metric_terms(logD, gt)
             lm_, lr_ = lm_ + 0.5 * a, lr_ + 0.5 * b
@@ -136,9 +136,9 @@ def forward_loss(model, arch, vs, cfg, device):
         pc = torch.stack([xs * 2 - 1, ys * 2 - 1], 1)
         pf = torch.stack([(xs * wc + crop['off'][1]) / wf * 2 - 1, (ys * hc + crop['off'][0]) / hf * 2 - 1], 1)
         lc = 0.0
-        for k in (0, 1):
-            dc = M.RepModel.depth_map(o_c, shifts[1][k])
-            df = M.RepModel.depth_map(o_f, shifts[0][k])
+        for k, reg in ((0, 'U'), (1, 'K')):
+            dc = M.RepModel.depth_map(o_c, shifts[1][k], reg)
+            df = M.RepModel.depth_map(o_f, shifts[0][k], reg)
             lc = lc + 0.5 * L.consistency(torch.log(VW.sample_at(dc, pc).clamp_min(1e-3)), torch.log(VW.sample_at(df, pf).clamp_min(1e-3)))
         total = total + cfg['w_cons'] * lc
         parts['cons'] = float(lc.detach())
@@ -205,7 +205,7 @@ def monitor(model, mon_recs, mon_base, bm, device, drift_n=12, cam=True):
            'focal_abs_log_err': float(np.nanmean(m['focal_err'])), 'focal_abs_log_err_base': float(np.nanmean(bm['focal_err'])),
            'bias_logratio_U': float(np.nanmean(m['bias_U'])), 'bias_logratio_U_base': float(np.nanmean(bm['bias_U'])),
            'fam_rel_U': per_family(m['U'], bm['U'], fam), 'fam_rel_K': per_family(m['K'], bm['K'], fam),
-           'g_mean': float(np.nanmean(res['g'])), 'l_std': float(np.nanmean(res['l_std'])), 'fail': int(res['fail_u'].sum() + res['fail_k'].sum())}
+           'g_mean': float(np.nanmean(res['g'][:, 0])), 'g_mean_K': float(np.nanmean(res['g'][:, 1])), 'l_std': float(np.nanmean(res['l_std'])), 'fail': int(res['fail_u'].sum() + res['fail_k'].sum())}
     out['worst_family_rel_U'] = max(out['fam_rel_U'].values())
     if res.get('cam') is not None and np.isfinite(res['cam']).any():
         out['cam_head_abs_log_err'] = float(np.nanmean(np.abs(res['cam'] - np.log(res['focal_true']))))
@@ -229,6 +229,26 @@ def drift(model, recs, device):
         dz = (torch.log(o['points'][..., 2]) - torch.log(t['points'][..., 2]))
         zd.append(float((dz - dz.median()).abs().mean()))
     return {'drift_feat': float(np.mean(fd)), 'drift_logz': float(np.mean(zd))}
+
+
+def fullmap_eval(model, ev, device, n_per_family, out_path, log):
+    """Full valid-GT-pixel metrics (U and K) of T0 and the adapted model on <= n_per_family dev views per held-out family (stable subset): raw/median/scalar/affine-aligned
+    AbsRel, depth-ratio bias, delta1, boundary F1 and normals where the dataset allows. T0 is recomputed through the same code path."""
+    sel = []
+    for f in sorted({r['family'] for r in ev}):
+        fr = [r for r in ev if r['family'] == f and r['bucket'] == 'dev']
+        sel += VW.D.stable_pick(fr, lambda r: r['view_id'], n_per_family, 'fullmap')
+    if not sel:
+        return
+    base, _ = M.load_base(device)
+    t0 = M.RepModel(base, 'T0')
+    rows = {}
+    for name, mdl in (('T0', t0), ('model', model)):
+        res = EV.predict(mdl, sel, device, keep_maps=True)
+        rows[name] = {reg: EV.fullmap_metrics(res['maps'], reg) for reg in ('U', 'K')}
+        del res
+    out_path.write_text(json.dumps({'views': [r['view_id'] for r in sel], 'rows': rows}))
+    log(f'full-map metrics written ({len(sel)} views)')
 
 
 def append(path, row):
@@ -420,6 +440,8 @@ def main(argc, *argv):
     res = EV.predict(model, ev, device, log=log)
     np.savez_compressed(out / 'predictions.npz', view_id=np.array([r['view_id'] for r in ev]), family=np.array([r['family'] for r in ev]), dataset=np.array([r['dataset'] for r in ev]),
                         gkey=np.array([r['gkey'] for r in ev]), bucket=np.array([r['bucket'] for r in ev]), **{k: v for k, v in res.items() if k != 'maps'})
+    if cfg['fullmap_n']:
+        fullmap_eval(model, ev if scheme != 'indist' else ev, device, cfg['fullmap_n'], out / 'fullmap.json', log)
     (out / 'summary.json').write_text(json.dumps({**info, 'final_ckpt_sha256': sha_final, 'train_seconds': train_seconds, 'nonfinite_steps': nonfinite_steps, 'eval_seconds': float(res['sec'].sum()),
                                                   'images_processed_this_session': images, 'effective_batch_views': cfg['views_per_step'] * (2 if pair else 1), 'optimizer_updates': cfg['steps'],
                                                   'eval_fail_u': int(res['fail_u'].sum()), 'eval_fail_k': int(res['fail_k'].sum()), 'peak_mem': mem_report(device)}, indent=1))
