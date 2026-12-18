@@ -28,7 +28,7 @@ from depthModelMax.v6.rep import model as M, views as VW, losses as L, evaluate 
 
 S4 = C.CAMPAIGN / 'session4'
 DEFAULTS = dict(steps=200, views_per_step=8, n_pix=4096, lr_dec=1e-3, lr_lora=3e-4, wd=0.01, clip=1.0, warmup=10, w_rel=0.5, w_loc=0.1, w_distill=1.0, w_pts=0.0, w_cons=0.0,
-                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12, fullmap_n=0, center=0.0)
+                crop_lo=0.5, crop_hi=0.85, monitor_every=50, ckpt_every=25, n_monitor=48, lora_blocks=4, lora_r=8, dec_channels=64, tokens=1800, max_eval=0, eval_n=0, lr_enc=2e-5, w_cam=0.0, unfreeze_blocks=2, ckpt_minutes=15.0, deadline=0.0, drift_n=12, fullmap_n=0, center=0.0, init_from='')
 
 ARM_TABLE = {'T2': ('T2', {}), 'T2b': ('T2b', {}), 'T3': ('T3', {}), 'T3u': ('T3u', {}), 'T4a': ('T3', {'w_pts': 1.0}), 'T4b': ('T3', {'w_cons': 0.5}),
              'T4': ('T3', {'w_pts': 1.0, 'w_cons': 0.5}), 'T5': ('T3', {'w_pts': 1.0, 'w_cons': 0.5, 'w_cam': 0.5}),
@@ -54,10 +54,10 @@ def mem_report(device):
 
 def split_units(scheme, unit):
     allr = VW.load_records(('train', 'dev'))
-    key = (lambda r: r['family']) if scheme == 'lofo' else (lambda r: r['dataset'])
+    key = (lambda r: r['family']) if scheme in ('lofo', 'lofosun') else (lambda r: r['dataset'])
     if scheme == 'indist':
         return [r for r in allr if r['bucket'] == 'train'], [r for r in allr if r['bucket'] == 'dev']
-    fit = [r for r in allr if r['bucket'] == 'train' and key(r) != unit]
+    fit = [r for r in allr if r['bucket'] == 'train' and key(r) != unit and (scheme != 'lofosun' or r['dataset'] == 'sunrgbd')]   # lofosun: fit on the OTHER SUN RGB-D sensors only (one dataset, one labelling style)
     ev = [r for r in allr if key(r) == unit]
     assert fit and ev and not ({r['gkey'] for r in fit} & {r['gkey'] for r in ev}), 'fit/eval scene groups must be disjoint'
     return fit, ev
@@ -318,7 +318,12 @@ def main(argc, *argv):
     opt = torch.optim.AdamW(groups, weight_decay=cfg['wd'])
     mpath = out / 'metrics.jsonl'
     start, best = 0, float('inf')
-    if (ck / 'final.pt').exists():
+    if cfg['init_from'] and not (ck / 'final.pt').exists():
+        src = torch.load(S4 / 'checkpoints' / cfg['init_from'] / 'final.pt', map_location='cpu', weights_only=True)
+        assert src['fit_partition_id'] == ident([r['view_id'] for r in fit_recs]), 'init_from checkpoint was trained on a different fit partition'
+        model.load_train_state(src['train_state']); start = cfg['steps']
+        log(f'evaluation-only run: weights from {cfg["init_from"]} (same fit partition verified)')
+    elif (ck / 'final.pt').exists():
         start = cfg['steps']
         model.load_train_state(torch.load(ck / 'final.pt', map_location='cpu', weights_only=True)['train_state'])
         log('final checkpoint present: skipping training, evaluating')
