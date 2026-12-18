@@ -1,0 +1,74 @@
+{
+  "manifest_version": "research_reset/1",
+  "created": "2026-12-18",
+  "status": "PROPOSED - nothing listed here was downloaded in this session",
+  "principle": "Inherit the published MoGe-2 training mixture and sampling weights (arXiv 2507.02546, Table A.1) unchanged for every controlled architecture comparison; add FoundationGeo-style focal-diverse renders only as a fixed component of ALL arms if used at all.",
+  "fields": {
+    "frames": "frames used by MoGe-2 (Table A.1, verified this session)",
+    "weight": "MoGe-2 sampling weight (Table A.1, verified)",
+    "depth_type_raw": "convention of the distributed label; the loader converts everything to planar z in metres",
+    "metric": "label has metric scale (MoGe-2 Table A.1 check-mark)",
+    "licence": "[K] = recalled, MUST be verified by the owner before download/use",
+    "pilot_frames": "frames proposed for the controlled GPU pilot (~1.5 % stratified subset, see TRAINING_PLAN.md)",
+    "est_pilot_GB": "rough storage for the pilot subset (RGB jpg + depth), an ESTIMATE"
+  },
+  "local_inventory": [
+    {"name": "V5 macOS diagnostic cohort", "path": "DepthModelMax_Research/.scratch/v5_macos_20261216/cohort", "bytes_on_disk": "645 MB",
+     "content": "200 images: NYU 40, KITTI 40, ETH3D 40, DIODE indoor 40, DIODE outdoor 40; RGB + planar metric GT + K; scene groups NYU 40, KITTI 28, ETH3D 13, DIODE-in 3, DIODE-out 3; 9 ETH3D images in V6-locked scenes are excluded by the loader (191 usable)", "role": "exposed diagnostic only (AGENTS.md section 10)"},
+    {"name": "MoGe-2 ViT-L normal checkpoint", "path": "DepthModelMax_Research/models/v5_continuation/hf_cache/hub/models--Ruicheng--moge-2-vitl-normal", "bytes_on_disk": "1.32 GB", "role": "base model"},
+    {"name": "MoGe-2 ViT-B normal checkpoint", "path": "DepthModelMax_Research/models/v4_a1/pretrained/model.pt", "bytes_on_disk": "419 MB", "role": "ablation base"},
+    {"name": "Historical per-image benchmark records", "path": "DepthModelMax_Research/benchmarks/raw", "role": "diagnosis only (Lambda measurements)"},
+    {"name": "V6 per-view metrics (archived)", "path": "DepthModelMax_Research/archives/DepthModelMax_V6_V7_research_archive_20261218.tar.xz", "role": "diagnosis only; V6 datasets and feature caches were deleted at closeout"},
+    {"name": "research_reset feature caches", "path": "DepthModelMax_Research/.scratch/research_reset_20261218/cache_t1200", "bytes_on_disk": "~2.6 GB", "role": "campaign scratch; disposable"}
+  ],
+  "lambda_inventory_unverified": "Original V4/V5 run artefacts and training caches (NYU, DIODE, Hypersim 2,000, VKITTI2 2,590, TartanAir 3,224 frames per the V5 reconnaissance) remain on the Lambda machine; their reuse must be checked there.",
+  "training": [
+    {"name": "A2D2", "domain": "outdoor/driving", "frames": "196K", "weight": 0.008, "gt": "lidar", "metric": true, "depth_type_raw": "lidar points -> planar", "licence": "CC BY-ND 4.0 [K]", "pilot_frames": 3000, "est_pilot_GB": 4},
+    {"name": "Argoverse2", "domain": "outdoor/driving", "frames": "1.1M", "weight": 0.071, "gt": "lidar", "metric": true, "depth_type_raw": "lidar points -> planar (pinhole, undistorted verified in V6)", "licence": "CC BY-NC-SA 4.0 [K]", "pilot_frames": 9000, "est_pilot_GB": 18, "note": "V6 confirm/final AV2 groups are LOCKED and must be excluded by log id"},
+    {"name": "ARKitScenes", "domain": "indoor", "frames": "449K", "weight": 0.083, "gt": "laser-scan mesh render", "metric": true, "depth_type_raw": "planar", "licence": "Apple ARKitScenes licence, non-commercial [K]", "pilot_frames": 10000, "est_pilot_GB": 10, "note": "V6 confirm/final ARKit visits are LOCKED and must be excluded by visit id"},
+    {"name": "BlendedMVS", "domain": "in-the-wild", "frames": "115K", "weight": 0.115, "gt": "mvs", "metric": false, "depth_type_raw": "planar, arbitrary scale", "licence": "CC BY 4.0 [K]", "pilot_frames": 12000, "est_pilot_GB": 12},
+    {"name": "MegaDepth", "domain": "outdoor/in-the-wild", "frames": "92K", "weight": 0.054, "gt": "sfm", "metric": false, "depth_type_raw": "planar, arbitrary scale", "licence": "CC BY 4.0 (data), Flickr image terms [K]", "pilot_frames": 6000, "est_pilot_GB": 6},
+    {"name": "ScanNet++", "domain": "indoor", "frames": "176K", "weight": 0.046, "gt": "laser-scan mesh render", "metric": true, "depth_type_raw": "planar (DSLR undistortion required)", "licence": "ScanNet++ terms, application required [K]", "pilot_frames": 5000, "est_pilot_GB": 8},
+    {"name": "Taskonomy", "domain": "indoor", "frames": "3.6M", "weight": 0.141, "gt": "scan mesh render", "metric": true, "depth_type_raw": "depth_zbuffer (planar) and depth_euclidean (RANGE) both distributed; use zbuffer or convert", "licence": "Taskonomy terms [K]", "pilot_frames": 15000, "est_pilot_GB": 15},
+    {"name": "Waymo", "domain": "outdoor/driving", "frames": "788K", "weight": 0.062, "gt": "lidar", "metric": true, "depth_type_raw": "lidar points -> planar", "licence": "Waymo Open Dataset licence, non-commercial, registration [K]", "pilot_frames": 7000, "est_pilot_GB": 14},
+    {"name": "ApolloSynthetic", "domain": "outdoor/driving", "frames": "194K", "weight": 0.038, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "research [K]", "pilot_frames": 4000, "est_pilot_GB": 6},
+    {"name": "EDEN", "domain": "outdoor/garden", "frames": "369K", "weight": 0.012, "gt": "synthetic", "metric": false, "depth_type_raw": "planar [K]", "licence": "research [K]", "pilot_frames": 1500, "est_pilot_GB": 2},
+    {"name": "GTA-SfM", "domain": "outdoor/in-the-wild", "frames": "19K", "weight": 0.027, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "research [K]", "pilot_frames": 3000, "est_pilot_GB": 3},
+    {"name": "Hypersim", "domain": "indoor", "frames": "75K", "weight": 0.048, "gt": "synthetic", "metric": true, "depth_type_raw": "RANGE (distance to camera centre) - must be converted to planar with the per-scene camera", "licence": "CC BY-SA 3.0 [K]; some assets restricted", "pilot_frames": 5000, "est_pilot_GB": 8},
+    {"name": "IRS", "domain": "indoor", "frames": "101K", "weight": 0.054, "gt": "synthetic", "metric": true, "depth_type_raw": "disparity -> depth = f*B/disp", "licence": "research [K]", "pilot_frames": 6000, "est_pilot_GB": 8},
+    {"name": "KenBurns", "domain": "in-the-wild", "frames": "76K", "weight": 0.015, "gt": "synthetic", "metric": false, "depth_type_raw": "planar [K]", "licence": "CC BY-NC-SA 4.0 [K]", "pilot_frames": 1500, "est_pilot_GB": 2},
+    {"name": "MatrixCity", "domain": "outdoor/driving", "frames": "390K", "weight": 0.013, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "research [K]", "pilot_frames": 1500, "est_pilot_GB": 3},
+    {"name": "MidAir", "domain": "outdoor/in-the-wild", "frames": "423K", "weight": 0.038, "gt": "synthetic", "metric": true, "depth_type_raw": "RANGE in metres (verify) [K]", "licence": "CC BY-NC-SA 4.0 [K]", "pilot_frames": 4000, "est_pilot_GB": 5},
+    {"name": "MVS-Synth", "domain": "outdoor/driving", "frames": "12K", "weight": 0.012, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "research [K]", "pilot_frames": 1500, "est_pilot_GB": 3},
+    {"name": "Structured3D", "domain": "indoor", "frames": "77K", "weight": 0.046, "gt": "synthetic", "metric": true, "depth_type_raw": "planar (perspective renders) [K]", "licence": "research, application [K]", "pilot_frames": 5000, "est_pilot_GB": 5},
+    {"name": "Synthia", "domain": "outdoor/driving", "frames": "96K", "weight": 0.011, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "CC BY-NC-SA 3.0 [K]", "pilot_frames": 1500, "est_pilot_GB": 2},
+    {"name": "Synscapes", "domain": "outdoor/driving", "frames": "25K", "weight": 0.019, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "research, registration [K]", "pilot_frames": 2000, "est_pilot_GB": 4},
+    {"name": "UnrealStereo4K", "domain": "in-the-wild", "frames": "8K", "weight": 0.016, "gt": "synthetic", "metric": true, "depth_type_raw": "disparity -> depth [K]", "licence": "research [K]", "pilot_frames": 1500, "est_pilot_GB": 6},
+    {"name": "TartanAir", "domain": "in-the-wild", "frames": "306K", "weight": 0.048, "gt": "synthetic", "metric": true, "depth_type_raw": "planar", "licence": "CC BY 4.0 [K]", "pilot_frames": 5000, "est_pilot_GB": 5},
+    {"name": "UrbanSyn", "domain": "outdoor/driving", "frames": "7K", "weight": 0.020, "gt": "synthetic", "metric": true, "depth_type_raw": "planar [K]", "licence": "CC BY-SA 4.0 [K]", "pilot_frames": 2000, "est_pilot_GB": 4},
+    {"name": "ObjaverseV1 renders", "domain": "object", "frames": "167K", "weight": 0.046, "gt": "synthetic", "metric": false, "depth_type_raw": "planar renders [K]", "licence": "per-asset CC licences [K]", "pilot_frames": 5000, "est_pilot_GB": 3}
+  ],
+  "optional_fixed_component": [
+    {"name": "FoundationGeo focal-diverse Blender renders (FGD)", "frames": "23.7K", "role": "camera-coverage repair; include in ALL arms or in none", "availability": "release not verified", "licence": "MIT project [K]"}
+  ],
+  "development_unseen_families": [
+    {"name": "SUN RGB-D non-NYU sensors (kv1, kv2, RealSense, Xtion)", "role": "dev ranking, family-held-out", "exposure": "not in MoGe-2/FoundationGeo training lists; V6 train/dev buckets only (V6 confirm/final LOCKED)", "est_GB": 7},
+    {"name": "TUM RGB-D (V6 train/dev buckets)", "role": "dev ranking (underpowered family)", "exposure": "not in MoGe-2 training; V6-exposed", "est_GB": 3},
+    {"name": "nuScenes (val scenes, keyframes)", "role": "dev ranking outdoor", "exposure": "not in MoGe-2 Table A.1; DA3/MetricAnything exposure to check", "est_GB": 15}
+  ],
+  "evaluation_standard_benchmarks": [
+    {"name": "NYUv2", "role": "community comparison (exposed for this project)"},
+    {"name": "KITTI", "role": "community comparison (exposed)"},
+    {"name": "ETH3D", "role": "community comparison (exposed); V6 locked scenes 'pipes'/'terrace' excluded from any dev use"},
+    {"name": "iBims-1", "role": "community comparison (exposed)"},
+    {"name": "DIODE", "role": "community comparison (exposed)"},
+    {"name": "DDAD", "role": "community comparison (exposed); NOT zero-shot for DA3-Metric (trained on it)"},
+    {"name": "HAMMER", "role": "community comparison (exposed)"},
+    {"name": "Sintel, Spring, GSO", "role": "relative-geometry comparison (exposed)"}
+  ],
+  "excluded": [
+    {"name": "Virtual KITTI 2", "reason": "synthetic clones of KITTI test drives (documented provenance leak)"},
+    {"name": "Any V6 confirm/final partition", "reason": "locked"},
+    {"name": "NYU, KITTI, DIODE, ETH3D, iBims, HAMMER, DDAD as training data", "reason": "standard zero-shot evaluation sets of the base models"}
+  ]
+}

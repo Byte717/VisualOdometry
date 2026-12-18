@@ -1,0 +1,175 @@
+{
+ "name": "moge2_vitb",
+ "path": "DepthModelMax_Research/models/v4_a1/pretrained/model.pt",
+ "config": {
+  "encoder": {
+   "backbone": "dinov2_vitb14",
+   "intermediate_layers": [
+    5,
+    11
+   ],
+   "dim_out": 768
+  },
+  "neck": {
+   "dim_in": [
+    770,
+    2,
+    2,
+    2,
+    2
+   ],
+   "dim_out": null,
+   "dim_res_blocks": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "num_res_blocks": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "res_block_in_norm": "none",
+   "res_block_hidden_norm": "none",
+   "resamplers": [
+    "conv_transpose",
+    "conv_transpose",
+    "conv_transpose",
+    "bilinear"
+   ]
+  },
+  "points_head": {
+   "dim_in": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "dim_out": [
+    null,
+    null,
+    null,
+    null,
+    3
+   ],
+   "dim_res_blocks": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "num_res_blocks": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "res_block_in_norm": "none",
+   "res_block_hidden_norm": "none",
+   "resamplers": [
+    "conv_transpose",
+    "conv_transpose",
+    "conv_transpose",
+    "bilinear"
+   ]
+  },
+  "normal_head": {
+   "dim_in": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "dim_out": [
+    null,
+    null,
+    null,
+    null,
+    3
+   ],
+   "dim_res_blocks": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "num_res_blocks": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "res_block_in_norm": "none",
+   "res_block_hidden_norm": "none",
+   "resamplers": [
+    "conv_transpose",
+    "conv_transpose",
+    "conv_transpose",
+    "bilinear"
+   ]
+  },
+  "mask_head": {
+   "dim_in": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "dim_out": [
+    null,
+    null,
+    null,
+    null,
+    1
+   ],
+   "dim_res_blocks": [
+    768,
+    256,
+    128,
+    64,
+    32
+   ],
+   "num_res_blocks": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "res_block_in_norm": "none",
+   "res_block_hidden_norm": "none",
+   "resamplers": [
+    "conv_transpose",
+    "conv_transpose",
+    "conv_transpose",
+    "bilinear"
+   ]
+  },
+  "scale_head": {
+   "dims": [
+    768,
+    768,
+    768,
+    1
+   ]
+  },
+  "remap_output": "exp",
+  "num_tokens_range": [
+   1200,
+   3600
+  ]
+ },
+ "params": 104743592,
+ "sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6"
+}

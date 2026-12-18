@@ -1,0 +1,21 @@
+moge2_vitb: composite raw U 0.1403 K 0.1264 | t1200 U 0.1420 | oracle-scalar U 0.0474 | median-aligned U 0.0519
+   nyu            U absrel 0.0868 opt 0.0437 share 0.46 |y*| 0.070 bias +0.020 edge nan/nan K 0.0718
+   diode_indoor   U absrel 0.1636 opt 0.0449 share 0.65 |y*| 0.162 bias +0.107 edge nan/nan K 0.1584
+   eth3d          U absrel 0.1481 opt 0.0420 share 0.61 |y*| 0.137 bias +0.009 edge 0.239/0.197 K 0.1485
+   kitti          U absrel 0.1329 opt 0.0473 share 0.57 |y*| 0.129 bias +0.129 edge 0.162/0.107 K 0.0921
+   diode_outdoor  U absrel 0.1943 opt 0.0616 share 0.61 |y*| 0.161 bias +0.031 edge nan/nan K 0.2075
+   reproduction vs V5 D001: {'U': {'n': 200, 'max_abs_diff': 0.029183030128479004, 'median_abs_diff': 0.0008634142577648163, 'mean_new': 0.14372660177759827, 'mean_v5': 0.14400533405132593}, 'K': {'n': 200, 'max_abs_diff': 0.045451074838638306, 'median_abs_diff': 0.0006515718996524811, 'mean_new': 0.1358453144459054, 'mean_v5': 0.13631903312634677}}
+   coupling t1200: corr(y*,zrel)=-0.01 corr(y*,logs)=-0.27 corr(zrel,logs)=+0.25 beta_zrel=+0.035±0.044 sd zrel 0.258 sd logs 0.441 sd y* 0.155
+   zoom1.5: {"U": {"n": 191, "mean_delta": -0.06796868753786352, "mean_abs_delta": 0.12352297353534412, "per_domain_mean_delta": {"nyu": 0.07748486822910305, "diode_indoor": -0.16868206887579337, "eth3d": -0.0753195618977022, "kitti": -0.12018357451150344, "diode_outdoor": -0.05479704736438529}}, "K": {"n": 191, "mean_delta": 0.00768430329020245, "mean_abs_delta": 0.06995188093193208, "per_domain_mean_delta": {"nyu": 0.02602077167813529, "diode_indoor": 0.0006784681227838485, "eth3d": -0.007687926700084031, "kitti": 0.0061728717957380665, "diode_outdoor": 0.009778579806624615}}}
+   latency: {'t1800_median': 0.37042537499999995, 't1200_median': 0.23003308299999503, 'mps_driver_bytes_max': 2866593792}
+moge2_vitl: composite raw U 0.1216 K 0.1012 | t1200 U 0.1189 | oracle-scalar U 0.0418 | median-aligned U 0.0454
+   nyu            U absrel 0.0684 opt 0.0369 share 0.38 |y*| 0.053 bias +0.024 edge nan/nan K 0.0560
+   diode_indoor   U absrel 0.1946 opt 0.0381 share 0.75 |y*| 0.212 bias +0.175 edge nan/nan K 0.1416
+   eth3d          U absrel 0.1249 opt 0.0335 share 0.61 |y*| 0.123 bias +0.034 edge 0.178/0.172 K 0.1100
+   kitti          U absrel 0.1025 opt 0.0421 share 0.49 |y*| 0.095 bias +0.094 edge 0.131/0.093 K 0.0891
+   diode_outdoor  U absrel 0.1560 opt 0.0645 share 0.60 |y*| 0.140 bias +0.103 edge nan/nan K 0.1368
+   reproduction vs V5 D001: {'U': {'n': 200, 'max_abs_diff': 0.022869527339935303, 'median_abs_diff': 0.0007432475686073303, 'mean_new': 0.1261460539093241, 'mean_v5': 0.12649841150734573}, 'K': {'n': 200, 'max_abs_diff': 0.03201711177825928, 'median_abs_diff': 0.0004835398867726326, 'mean_new': 0.10509946173988283, 'mean_v5': 0.10542960877995938}}
+   coupling t1200: corr(y*,zrel)=-0.10 corr(y*,logs)=-0.22 corr(zrel,logs)=+0.26 beta_zrel=-0.025±0.043 sd zrel 0.247 sd logs 0.445 sd y* 0.144
+   zoom1.5: {"U": {"n": 191, "mean_delta": -0.05224228099055795, "mean_abs_delta": 0.10275810320626191, "per_domain_mean_delta": {"nyu": 0.04947179223452366, "diode_indoor": -0.14531685643507336, "eth3d": -0.03958390677075816, "kitti": -0.10921355756404645, "diode_outdoor": -0.013720742217980452}}, "K": {"n": 191, "mean_delta": 0.01611394122759765, "mean_abs_delta": 0.06187106182887999, "per_domain_mean_delta": {"nyu": 0.010233778234578106, "diode_indoor": 0.015431648159824576, "eth3d": 0.022163823934849294, "kitti": -0.004882410566299988, "diode_outdoor": 0.03898408998416787}}}
+   latency: {'t1800_median': 0.8041722909999862, 't1200_median': 0.48073952100003225, 'mps_driver_bytes_max': 3797827584}
+cross-model corr(y*_B, y*_L) pooled 0.72; per domain nyu 0.82, diode_indoor 0.80, eth3d 0.62, kitti 0.63, diode_outdoor 0.75

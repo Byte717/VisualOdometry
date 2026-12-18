@@ -1,0 +1,43 @@
+{
+  "id": "research_reset/pilot_P1",
+  "status": "DRAFT - requires explicit owner approval before any GPU use or data download",
+  "inherits": {
+    "upstream_config": "configs/upstream_moge2_train_v2.json (microsoft/MoGe@74fbce05, sha256 e913609fd36fc3861a64964e2816686595cacfadeb14700d226c5008cc1f3e35)",
+    "trainer": "moge/train/train_moge12.py (pinned copy) + research_reset hook (models/losses.py::zoom_consistency_loss)",
+    "unchanged_from_upstream": ["data.aspect_ratio_range", "data.area_range", "data.center_augmentation", "data.fov_range_absolute",
+      "data.fov_range_relative (per dataset)", "data.image_augmentation", "data.datasets[*].weight (subset, renormalised)",
+      "loss.A/B/C (global, local patch, edge, normal, mask, metric_scale weight 0.1)", "optimizer param groups (head / backbone)",
+      "remap_output exp", "num_tokens_range [1200, 3600]"]
+  },
+  "base_checkpoints": {
+    "P1_vitb": "Ruicheng/moge-2-vitb-normal (local copy DepthModelMax_Research/models/v4_a1/pretrained/model.pt)",
+    "P2_vitl": "Ruicheng/moge-2-vitl-normal @ b135031bae30b5ac2ae141a0e68717795ce38340",
+    "P3_transfer": "FoundationGeo-1.1 (re-download required; checksum in the V6 deletion ledger)"
+  },
+  "fine_tuning_overrides": {
+    "why": "fine-tuning a converged checkpoint; rates follow MetricAnything's published MoGe-2 fine-tuning recipe",
+    "lr_backbone": 2.5e-6, "lr_head": 2.5e-5, "lr_new_modules": 2.5e-5,
+    "warmup_steps": 1000, "schedule": "cosine to 0 after warm-up",
+    "iterations": 10000, "global_batch": 32, "batch_size_forward": 8, "gradient_accumulation_steps": 1,
+    "precision": "mixed_bf16 (encoder), fp32 neck/heads as upstream enable_mixed_precision", "gradient_clip_norm": 1.0,
+    "ema": true, "gradient_checkpointing": true, "low_resolution_training_steps": 0,
+    "seeds": [0, 1],
+    "checkpoint_every": 2000, "rolling_checkpoint_every": 500, "validate_every": 2000
+  },
+  "zoom_consistency": {
+    "applies_to": "every training image (labelled or not); the original view is the supervised forward pass",
+    "k_range": [1.25, 2.0], "offset": "uniform over the free margin", "tokens_zoomed_view": "same as the original view",
+    "weight": 0.1, "weight_note": "matched to the metric_scale_loss weight (0.1) of the upstream recipe; not tuned",
+    "mode_default": "asym", "w_dense": 0.0,
+    "depth_definition": "D = exp(log s) * (z + t), t from the model's own detached focal/shift solve (no GT, no intrinsics)"
+  },
+  "arms": [
+    {"arm": "B1", "desc": "identically fine-tuned baseline (upstream losses only)", "trainable": "all", "new_params": 0},
+    {"arm": "B1x", "desc": "equal-compute control: B1 with a second supervised forward pass on an independently FOV-augmented view of the same image (same extra images/s cost as E)", "new_params": 0},
+    {"arm": "E", "desc": "B1 + zoom-consistency (asym)", "new_params": 0},
+    {"arm": "E-sym", "desc": "ablation: symmetric consistency (both views receive gradient)", "new_params": 0},
+    {"arm": "E-scaleonly", "desc": "ablation: consistency gradient reaches only the scale MLP (points detached)", "new_params": 0},
+    {"arm": "A+E", "desc": "OPTIONAL, only if the local screen supports it: GLX module + zoom-consistency", "new_params": "~1.9M (ViT-L)"}
+  ],
+  "evaluation": "see EXPERIMENTAL_PROTOCOL.md (dev families x zoom factors {1, 1.5, 2}; standard benchmarks as a gate only)"
+}
