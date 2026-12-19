@@ -1,0 +1,119 @@
+{
+ "campaign": "research_reset session 2",
+ "authorization": "owner, 2026-12-19: <= 7,000,000,000 B cumulative public pretrained weights for E020; no datasets",
+ "cap_bytes": 7000000000,
+ "entries": [
+  {
+   "t": "2026-12-19",
+   "what": "FoundationGeo source (git clone)",
+   "source": "https://github.com/mx-liu6/FoundationGeo.git @ 66cf25886b34808405049a8b4579ed9c583a22e9",
+   "bytes_on_disk": 34426880,
+   "counted_bytes": 34426880,
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/src/FoundationGeo",
+   "note": "V6 py39 patch re-applied (163 files)",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "FoundationGeo-1.1.pt",
+   "source": "https://huggingface.co/mxliu-hku/FoundationGeo-1.1/resolve/main/FoundationGeo.pt",
+   "expected_bytes": 1252454886,
+   "actual_bytes": 1252454886,
+   "counted_bytes": 1252454886,
+   "sha256": "029f04f3afeafc223886ae92d136f0257d8e341ec31883351123890947301ea5",
+   "sha256_expected_from": "V6 download ledger / archive DELETION_LEDGER",
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/weights/FoundationGeo-1.1.pt",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "Depth-Anything-3 source (git clone --depth 1)",
+   "source": "https://github.com/ByteDance-Seed/Depth-Anything-3 @ 3d835ec",
+   "bytes_on_disk": 49172480,
+   "counted_bytes": 49172480,
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/src/Depth-Anything-3",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "pip wheels/sdist for DA3 (einops 0.8.1, addict 2.4.0, omegaconf 2.3.0, antlr4-python3-runtime 4.9.3)",
+   "source": "PyPI",
+   "counted_bytes": 264725,
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/wheels -> pip --target DepthModelMax_Research/.scratch/research_reset_s2_20261219/pylibs (shared environment untouched)",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "DA3METRIC-LARGE model.safetensors",
+   "source": "https://huggingface.co/depth-anything/DA3METRIC-LARGE/resolve/main/model.safetensors",
+   "expected_bytes": 1336734448,
+   "actual_bytes": 1336734448,
+   "counted_bytes": 1336734448,
+   "sha256": "bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776",
+   "sha256_expected_from": "Hugging Face LFS oid (API tree listing)",
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/weights/DA3METRIC-LARGE.safetensors",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "DA3METRIC-LARGE config.json",
+   "source": "huggingface",
+   "counted_bytes": 847,
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "MetricAnything student_pointmap.pt (fine-tuned from MoGe-2 ViT-L)",
+   "source": "https://huggingface.co/yjh001/metricanything_student_pointmap/resolve/main/student_pointmap.pt",
+   "expected_bytes": 1304997680,
+   "actual_bytes": 1304997680,
+   "counted_bytes": 1304997680,
+   "sha256": "f3b49bf78bc2699e79a7c8a53498d4520b30d2c1620c5c4f6f02cc7e94229d58",
+   "sha256_expected_from": "Hugging Face LFS oid",
+   "licence": "Apache-2.0 (model card)",
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s2_20261219/weights/metricanything_student_pointmap.pt",
+   "note": "loaded with torch.load(weights_only=True)",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "UniDepth source (git clone --depth 1)",
+   "source": "https://github.com/lpiccinelli-eth/UniDepth @ 8d8cfe4",
+   "counted_bytes": 46051328,
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "timm 1.0.15 wheel (scratch --target)",
+   "source": "PyPI",
+   "counted_bytes": 2361373,
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "unidepth-v2-vitl14 config.json",
+   "source": "huggingface",
+   "counted_bytes": 3848,
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  },
+  {
+   "t": "2026-12-19",
+   "what": "unidepth-v2-vitl14 model.safetensors",
+   "source": "https://huggingface.co/lpiccinelli/unidepth-v2-vitl14/resolve/main/model.safetensors",
+   "expected_bytes": 1415383604,
+   "counted_bytes": 1415383604,
+   "sha256_expected": "ba73d3de735302ccc64a50f1e557122050c4b1893e6060b28dba05d6af3e67c6",
+   "sha256_expected_from": "Hugging Face LFS oid; identical to the V5 follow-up record",
+   "licence": "CC BY-NC 4.0 (repository)",
+   "cleanup": "deleted 2026-12-19 after validation (re-download: source URL + sha256 / commit above)"
+  }
+ ],
+ "cumulative_counted_bytes": 5441852099,
+ "remaining_bytes": 1558147901,
+ "scratch_peak_kib": 5337712,
+ "cleanup": {
+  "deleted": "DepthModelMax_Research/.scratch/research_reset_s2_20261219 (weights, source clones, pylibs, wheels)",
+  "kept": "research_reset/ records, adapters and scripts; no checkpoint retained",
+  "note": "FoundationGeo/DA3/MetricAnything/UniDepthV2 adapters need the scratch files re-created to run again"
+ }
+}

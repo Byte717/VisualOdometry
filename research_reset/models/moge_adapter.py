@@ -83,8 +83,45 @@ def encode(model, image: torch.Tensor, num_tokens: int) -> Dict[str, torch.Tenso
     return {'features': feat, 'cls': cls, 'base_h': bh, 'base_w': bw, 'image_hw': (h, w)}
 
 
+def encode_layers(model, image: torch.Tensor, num_tokens: int, layers=None) -> Dict[str, torch.Tensor]:
+    """As `encode`, but also returns the per-layer ViT token maps that MoGe-2 projects and SUMS into its single 1/14
+    feature map.  `layers` (0-based block indices) defaults to the tapped layers; extra layers may be requested.
+    The returned 'features' is bit-identical to `encode`'s (same layers, same projections, same order)."""
+    import torch.nn.functional as F_
+    enc_mod = model.encoder
+    b, _, h, w = image.shape
+    bh, bw = token_grid(num_tokens, h, w)
+    tapped = list(enc_mod.intermediate_layers) if not isinstance(enc_mod.intermediate_layers, int) else \
+        list(range(len(enc_mod.backbone.blocks) - enc_mod.intermediate_layers, len(enc_mod.backbone.blocks)))
+    want = sorted(set(tapped) | set(layers or []))
+    img14 = F_.interpolate(image, (bh * 14, bw * 14), mode='bilinear', align_corners=False, antialias=True)
+    img14 = (img14 - enc_mod.image_mean) / enc_mod.image_std
+    outs = enc_mod.backbone.get_intermediate_layers(img14, n=want, return_class_token=True)
+    maps = {l: o[0].permute(0, 2, 1).unflatten(2, (bh, bw)).contiguous() for l, o in zip(want, outs)}
+    feat = torch.stack([proj(maps[l]) for proj, l in zip(enc_mod.output_projections, tapped)], dim=1).sum(dim=1)
+    cls = outs[want.index(tapped[-1])][1]
+    return {'features': feat, 'cls': cls, 'layers': maps, 'tapped': tapped, 'base_h': bh, 'base_w': bw, 'image_hw': (h, w)}
+
+
+def neck_forward(neck, in_features, inject=None):
+    """Replica of moge ConvStack.forward with an optional additive term per level (added after the level's input
+    block, before its residual blocks).  inject=None reproduces ConvStack.forward exactly."""
+    out = []
+    x = None
+    for i in range(len(neck.res_blocks)):
+        feature = neck.input_blocks[i](in_features[i])
+        x = feature if i == 0 else x + feature
+        if inject is not None and inject[i] is not None:
+            x = x + inject[i]
+        x = neck.res_blocks[i](x)
+        out.append(neck.output_blocks[i](x))
+        if i < len(neck.res_blocks) - 1:
+            x = neck.resamplers[i](x)
+    return out
+
+
 def decode(model, enc: Dict[str, torch.Tensor], features: Optional[torch.Tensor] = None,
-           cls: Optional[torch.Tensor] = None, neck=None, return_neck: bool = False) -> Dict[str, torch.Tensor]:
+           cls: Optional[torch.Tensor] = None, neck=None, return_neck: bool = False, inject=None) -> Dict[str, torch.Tensor]:
     """Replicates ``MoGeModel.forward`` after the encoder, optionally with a replaced feature map / CLS token / neck.
 
     Returns the affine-invariant ``points`` (B,H,W,3), ``mask`` probability (B,H,W), ``normal`` (if present), and the
@@ -104,7 +141,7 @@ def decode(model, enc: Dict[str, torch.Tensor], features: Optional[torch.Tensor]
                                       dtype=feat.dtype, device=feat.device)
         uv = uv.permute(2, 0, 1).unsqueeze(0).expand(bsz, -1, -1, -1)
         levels[level] = uv if levels[level] is None else torch.cat([levels[level], uv], dim=1)
-    neck_feats = (neck or model.neck)(levels)
+    neck_feats = (neck or model.neck)(levels) if inject is None else neck_forward(neck or model.neck, levels, inject)
     out = {}
     for head in ('points_head', 'normal_head', 'mask_head'):
         if hasattr(model, head):

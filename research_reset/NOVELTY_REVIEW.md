@@ -20,3 +20,16 @@ Scope of the search: primary papers and code listed in LITERATURE_REVIEW.md (rea
 1. Search for "scale equivariance" / "zoom consistency" / "crop consistency" losses in metric depth 2024–2026 (CVPR/ICCV/ECCV/NeurIPS/ICLR, arXiv).
 2. Read UniDepthV2's invariance loss definition (feature vs output level; which augmentations).
 3. Check whether MoGe-3, MetricAnything or Depth Pro 2 report zoom/crop-consistency metrics.
+
+---
+
+## Session 2 update (2026-12-19)
+
+| Candidate | Closest published work | Already published | Possibly new | Classification |
+|---|---|---|---|---|
+| P1 layer-separated multi-resolution fusion in MoGe-family decoders | DPT reassemble/fusion (Ranftl et al., ICCV 2021); Depth Anything V2/V3 DPT heads; MetricAnything inverted skips (deep → fine); Depth Pro multi-scale patch fusion | separate multi-resolution use of ViT layers | the controlled comparison inside a decoupled affine-point-map model (MoGe-2/FoundationGeo sum their layers) with a parameter-matched "same paths, summed input" control | **Engineering transplant**; value would be empirical only |
+| P2 normal-guided geometric refinement | IronDepth (Bae et al., BMVC 2022; depth propagation with predicted normals); Metric3D v2 joint depth–normal ConvGRU; GeoNet (CVPR 2018); NDDepth (ICCV 2023); P3Depth (CVPR 2022) | normal-guided depth propagation and joint depth–normal refinement | applying it in affine point-map space after the model's own focal/shift solve, identity-initialised on a pretrained checkpoint | **Engineering transplant** |
+| P3 explicit camera-aware scale | Metric3D canonical camera, DA3-Metric (d·f/300), UniDepth/UniDepthV2 camera prompting | yes | — | **Published** |
+| E zoom-consistency objective | UniDepth geometric-invariance loss; self-supervised multi-resolution consistency | partially | E020 measurement across MoGe-2 B/L, FoundationGeo, DA3 with interpolation controls; output-level, solver-aware loss | **Empirical finding possibly new; method novelty moderate/uncertain** (search still incomplete) |
+
+No session-2 candidate is novel as a mechanism. A publishable contribution would have to rest on controlled evidence (Stages 2–4 of STAGED_PILOT.md) or on the camera-consistency analysis, not on the modules themselves.

@@ -51,3 +51,7 @@ Interpretation bands from the campaign prompt apply to the confirmed effect size
 - The protocol file, data manifest, code digest (`git rev-parse HEAD` of a commit containing `research_reset/`) and seeds are recorded before launch.
 - Ranking uses development families only; gate sets may veto but never rank; final results never feed back.
 - Every failure, exclusion and incomplete run is reported.
+
+
+---
+**Session 2 (2026-12-19):** the single-pilot cost plan is superseded by STAGED_PILOT.md (first decision point after ≈ 15–35 GPU-h, Stages 0–3). The arms and gates here still define the zoom-consistency test; the upstream-recipe trainer now exists (`training/trainer.py`, TRAINING_PIPELINE_REPORT.md). E020 results: E020_AUDIT_REPORT.md.

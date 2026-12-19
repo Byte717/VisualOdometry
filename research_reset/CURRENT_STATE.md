@@ -1,26 +1,21 @@
-# CURRENT STATE — research_reset_20261218 (session 1 COMPLETE, 2026-12-18 ~17:40 EST)
+# CURRENT STATE — research_reset, session 2 COMPLETE (2026-12-19)
 
-**Conclusion: A. NOT READY** (FINAL_RECOMMENDATION.md). No GPU pilot or large-scale training is recommended yet. Next step: the inference-only camera-consistency audit E020, which needs owner approval for ≈ 5–7 GB of public weight downloads.
+**Decision (FINAL_RECOMMENDATION.md):** architectural modifications **A. NOT READY**; training pipeline + zoom-consistency objective **B. READY FOR CONTROLLED GPU PILOT** (Stages 0–3 of STAGED_PILOT.md, ≤ 35 GPU-h, needs authorisation); large-scale training **no**.
 
-## What exists
-- Reports: PREVIOUS_RESEARCH_REVIEW, LITERATURE_REVIEW, FOUNDATION_MODEL_COMPARISON, DATA_METHODOLOGY (+ DATASET_MANIFEST.json), FAILURE_MODE_ANALYSIS, ARCHITECTURE_CANDIDATES, NOVELTY_REVIEW, ARCHITECTURE_DECISION, LOCAL_EXPERIMENT_REPORT, EXPERIMENTAL_PROTOCOL, TRAINING_PLAN, COMPUTE_BUDGET, FINAL_RECOMMENDATION, NEXT_EXPERIMENTS, RESEARCH_JOURNAL, RULES (full prompt).
-- Code: `models/` (MoGe-2 adapter with exact parity, GLX / LocalControl / RegionalField modules, batched zoom-consistency loss), `data/interface.py` (unified sample interface, locked-scene exclusion), `evaluation/` (metric suite, historical cross-model analysis), `experiments/` (E001, screen harness, E013, E014, analyses), `scripts/` (figures, overhead, E012 driver), `configs/` (upstream MoGe-2 config with hash, pilot draft).
-- Tests: `python -B -m pytest -p no:cacheprovider research_reset/tests` → 32 pass (needs the local MoGe-2 ViT-B checkpoint and the V5 cohort for the integration tests; they skip otherwise).
-- Results: `results.csv` (110 rows, source-tagged), `events.jsonl`, per-image JSONL in each experiment directory, 14 figures with their data JSON in `figures/` (PNG files are git-ignored by the repository rules and are reproducible with `scripts/make_figures_*.py` and `experiments/screen_analysis.py`).
+## Done this session
+- **E020 audit** (E020_AUDIT_REPORT.md): MoGe-2 B/L, MetricAnything, FoundationGeo, UniDepthV2 (U and K) and DA3-Metric (K) on 191 non-locked images. Gate: stop rule not triggered; proceed rule met. Camera inconsistency is universal under unknown intrinsics (|Δ| 0.10–0.22 at 1.5×); known intrinsics remove its systematic part.
+- **Training infrastructure** (TRAINING_PIPELINE_REPORT.md, DATASET_READINESS.md): upstream MoGe-2 data/loss/optimiser code runs unmodified via `training/compat.py`; trainer port with exact resume, freezing, accumulation, EMA and research hooks; format writer, split isolation, 24-dataset conversion specs and primitives.
+- **Architecture investigation** (ARCHITECTURE_INVESTIGATION.md): source-level review of seven models. Prototypes P1 `lsf`/`lsf_ctrl`, P2 `ngr` implemented and tested; both rejected by preregistered checks (E021, E022). P3 (camera-coupled scale) and the UniDepthV2-style camera module rejected by E020 evidence.
+- Staged pilot (STAGED_PILOT.md); novelty update (NOVELTY_REVIEW.md); decision record (ARCHITECTURE_DECISION.md).
+- Tests: `python -B -m pytest -p no:cacheprovider research_reset/tests` → **54 pass** (the integration and trainer tests need the local MoGe-2 ViT-B checkpoint).
 
-## Key measured facts (details in the reports)
-- Reproduced V5: MoGe-2 ViT-L composite raw AbsRel 0.1184 (U) / 0.0997 (K) on the 200-image cohort; 0.1216 / 0.1012 on the 191 non-locked images.
-- Scale errors are shared across 5 frontier families (HAMMER corr 0.84–0.85; historical records).
-- MoGe-2 metric depth is zoom-inconsistent: |Δ| 0.10 (ViT-L) / 0.12 (ViT-B) log under a 1.5× zoom; zoomed views 50 % less accurate.
-- Screens: GLX worse than plain fine-tuning (+5.7 %); zoom-consistency objective −0.3 % (n.s.), consistency barely moved at weight 0.5, accuracy cost at high weight.
+## Integrity and resources
+- Downloads: 5,441,852,099 B of the 7 GB allowance: FoundationGeo-1.1, DA3METRIC-LARGE, MetricAnything student_pointmap, UniDepthV2-L, three source clones, five small wheels. All are SHA-256-verified and recorded in `manifests/download_ledger_s2.json`.
+- Scratch `DepthModelMax_Research/.scratch/research_reset_s2_20261219/` (peak ≈ 5.3 GB) has been **deleted**. The adapters for the four external models need it re-created (URLs and checksums are in the ledger).
+- The shared Python environment is untouched: dependencies went to a scratch `--target` directory, now deleted. No dataset downloads. No remote or paid compute. Nothing pushed.
+- The 9 ETH3D images in V6-locked scenes stay excluded and documented as contaminated by sessions 1–2.
+- Pre-existing uncommitted edit `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched.
 
-## Integrity notes
-- 9 ETH3D cohort images lie in V6-locked scenes; used inadvertently in E001/E010, then excluded everywhere (`manifests/LOCKED_PARTITION_DISCLOSURE.md`).
-- No dataset or weight downloads; no remote or paid compute; no subagents. One 23 kB upstream config file retrieved.
-- Scratch `DepthModelMax_Research/.scratch/research_reset_20261218/` created (peak ≈ 3.2 GB) and deleted; ledger in `manifests/storage_ledger.json`.
-- Pre-existing uncommitted edit in `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched. Historical code and evidence untouched.
-
-## Resume checklist
-1. Read RULES.md, this file, RESEARCH_JOURNAL.md, FINAL_RECOMMENDATION.md.
-2. `ps aux | grep screen.py` — nothing should be running.
-3. If the owner approves E020 downloads: record them in a new ledger entry before fetching; reuse `experiments/E001_foundation_diagnostics.py` measurement code (adapters for the new models are needed).
+## Resume
+1. Read RULES.md (session 2 section), this file, FINAL_RECOMMENDATION.md, RESEARCH_JOURNAL.md.
+2. Nothing is running. Any GPU work needs the authorisation listed in FINAL_RECOMMENDATION.md §8.

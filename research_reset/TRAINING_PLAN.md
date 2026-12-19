@@ -65,3 +65,7 @@ loss = loss + 0.1 * zoom_consistency_loss(d_o, v_o, d_z, v_z, k, off, mode='asym
 - The upstream data pipeline for the 24 datasets (download/conversion scripts) — must be prepared on the GPU machine; the inherited `dataloader.py` expects MoGe's converted format (`depth_completed.png` etc.).
 - The nuScenes/SUN/TUM development loaders for the research_reset interface.
 - Measured GPU throughput (COMPUTE_BUDGET.md gives ranges only).
+
+
+---
+**Session 2 (2026-12-19):** the single-pilot cost plan is superseded by STAGED_PILOT.md (first decision point after ≈ 15–35 GPU-h, Stages 0–3). The arms and gates here still define the zoom-consistency test; the upstream-recipe trainer now exists (`training/trainer.py`, TRAINING_PIPELINE_REPORT.md). E020 results: E020_AUDIT_REPORT.md.

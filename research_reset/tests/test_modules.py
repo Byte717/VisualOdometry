@@ -98,3 +98,36 @@ def test_regional_field_is_bounded_zero_mean_and_zero_at_init():
     assert r.abs().max() <= 0.5 + 1e-5                               # |r - mean| <= 2 r_max
     mean = (r * valid).sum((1, 2)) / valid.sum((1, 2))
     assert torch.allclose(mean, torch.zeros(2), atol=1e-5)           # cannot duplicate the global scale
+
+
+def _plane_geometry(h=24, w=32, focal=1.2, shift=0.3):
+    import sys as _s
+    from research_reset.models import moge_adapter as MA
+    MA.add_pinned_moge()
+    from moge.utils.geometry_torch import normalized_view_plane_uv
+    uv = normalized_view_plane_uv(width=w, height=h, aspect_ratio=w / h, dtype=torch.float32, device='cpu')
+    rays = torch.cat([uv / focal, torch.ones(h, w, 1)], -1)
+    n = torch.nn.functional.normalize(torch.tensor([0.2, -0.3, 1.0]), dim=0)
+    z = 2.0 / (rays @ n)                                             # plane n . X = 2
+    X = z[..., None] * rays
+    points = X - torch.tensor([0.0, 0.0, shift])                      # affine-invariant convention: z_pred = z - t
+    normals = n.expand(h, w, 3)
+    return points[None], normals[None], torch.tensor([focal]), torch.tensor([shift]), n
+
+
+def test_normal_refine_keeps_an_exact_plane_and_denoises_a_perturbed_one():
+    from research_reset.models.modules import NormalRefine
+    points, normals, focal, shift, n = _plane_geometry()
+    m = NormalRefine(feat_ch=4, iterations=3)
+    feat = torch.zeros(1, 4, 24, 32); img = torch.zeros(1, 3, 24, 32); mask = torch.ones(1, 24, 32)
+    out = m(points, normals, mask, feat, img, focal, shift, gate_override=1.0)
+    assert torch.allclose(out, points, atol=1e-4)                     # fixed point
+    g = torch.Generator().manual_seed(0)
+    noisy = points.clone(); noisy[..., 2] += 0.05 * torch.randn(1, 24, 32, generator=g)
+    def plane_err(p):
+        X = p + torch.tensor([0.0, 0.0, 0.3])
+        return float(((X @ n) - 2.0).abs().mean())
+    ref = m(noisy, normals, mask, feat, img, focal, shift, gate_override=1.0)
+    assert plane_err(ref) < 0.5 * plane_err(noisy)
+    ident = m(noisy, normals, mask, feat, img, focal, shift)          # learned gate is zero at init -> identity
+    assert torch.allclose(ident, noisy, atol=1e-6)

@@ -144,6 +144,90 @@ class RegionalField(nn.Module):
         return r - mean                                                       # weighted mean exactly 0
 
 
+class LayerFusion(nn.Module):
+    """Candidate P1 (component transplant from DPT): instead of seeing only the SUM of projected ViT layers at 1/14,
+    the neck additionally receives selected layers SEPARATELY at their own decoder level (shallow layer -> finer level),
+    as in DPT's reassemble stage.  Each path: 1x1 projection, transposed-conv upsampling by 2^level, zero-initialised 1x1
+    output conv added to the neck level input (exact identity at initialisation).
+    ``source='layers'`` uses the separate layer token maps (new information); ``source='sum'`` is the parameter-matched
+    control that feeds the already-available summed map through identical paths (same capacity, no new information)."""
+
+    def __init__(self, vit_dim: int, sum_dim: int, neck_dims, assign: Dict[int, int], source: str = 'layers', width: int = 128):
+        super().__init__()
+        self.assign, self.source = dict(assign), source
+        self.paths = nn.ModuleDict()
+        for layer, level in self.assign.items():
+            c_in = vit_dim if source == 'layers' else sum_dim
+            c = min(width, neck_dims[level]) if level > 0 else width
+            up = nn.ConvTranspose2d(c, c, kernel_size=2 ** level, stride=2 ** level) if level > 0 else nn.Identity()
+            out = nn.Conv2d(c, neck_dims[level], 1)
+            nn.init.zeros_(out.weight); nn.init.zeros_(out.bias)
+            self.paths[str(layer)] = nn.Sequential(nn.Conv2d(c_in, c, 1), nn.GELU(), up, nn.Conv2d(c, c, 3, padding=1, padding_mode='replicate'), nn.GELU(), out)
+
+    def forward(self, enc: Dict, n_levels: int = 5):
+        inject = [None] * n_levels
+        for layer, level in self.assign.items():
+            x = enc['layers'][layer] if self.source == 'layers' else enc['features']
+            y = self.paths[str(layer)](x)
+            inject[level] = y if inject[level] is None else inject[level] + y
+        return inject
+
+
+class NormalRefine(nn.Module):
+    """Candidate P2 (geometry-aware decoding): propagate the normal head's prediction into the point map.
+    With rays r(u) of the solved focal and relative depth z(u) = P_z(u) + t, every 8-neighbour q proposes the depth at
+    which ray r(p) meets q's tangent plane:  z_pq = (n_q . z_q r_q) / (n_q . r_p).  The refined depth is
+    z'(p) = z(p) + g(p) * (sum_q w_pq z_pq - z(p)), with w = softmax of learned logits (uniform at init) and a learned
+    gate g (zero at init: exact identity).  Points are rescaled along their own direction, P' = (P + t e_z) z'/z - t e_z,
+    so x, y move consistently with z.  Focal and shift come from the model's own detached solve (no GT)."""
+
+    def __init__(self, feat_ch: int, iterations: int = 2, eps: float = 0.05):
+        super().__init__()
+        self.iterations, self.eps = iterations, eps
+        self.logits = nn.Conv2d(feat_ch + 3, 8, 3, padding=1)
+        self.gate = nn.Conv2d(feat_ch + 3, 1, 3, padding=1)
+        for m in (self.logits, self.gate):
+            nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
+
+    @staticmethod
+    def neighbours(x: torch.Tensor) -> torch.Tensor:
+        """(B,C,H,W) -> (B,C,8,H,W) replicate-padded 8-neighbourhood."""
+        p = F.pad(x, (1, 1, 1, 1), mode='replicate')
+        h, w = x.shape[-2:]
+        offs = [(dy, dx) for dy in (0, 1, 2) for dx in (0, 1, 2) if (dy, dx) != (1, 1)]
+        return torch.stack([p[..., dy:dy + h, dx:dx + w] for dy, dx in offs], dim=2)
+
+    def forward(self, points: torch.Tensor, normals: torch.Tensor, mask: torch.Tensor, feat: torch.Tensor,
+                image: torch.Tensor, focal: torch.Tensor, shift: torch.Tensor, gate_override: Optional[float] = None,
+                weight_fn=None) -> torch.Tensor:
+        from moge.utils.geometry_torch import normalized_view_plane_uv
+        b, h, w, _ = points.shape
+        uv = normalized_view_plane_uv(width=w, height=h, aspect_ratio=w / h, dtype=points.dtype, device=points.device)
+        rays = torch.cat([uv[None] / focal[:, None, None, None], torch.ones_like(uv[None, ..., :1]).expand(b, -1, -1, -1)], -1)
+        rays = rays.permute(0, 3, 1, 2)                                     # (B,3,H,W)
+        z = (points[..., 2] + shift[:, None, None]).clamp_min(1e-4)[:, None]  # (B,1,H,W)
+        n = F.normalize(normals.permute(0, 3, 1, 2), dim=1)
+        f = F.interpolate(feat, (h, w), mode='bilinear', align_corners=False) if feat.shape[-2:] != (h, w) else feat
+        x_in = torch.cat([f, image], 1)
+        logits = self.logits(x_in)
+        g = self.gate(x_in) if gate_override is None else torch.full_like(z, gate_override)
+        for _ in range(self.iterations):
+            X = z * rays                                                    # (B,3,H,W) camera-frame points
+            nq, Xq = self.neighbours(n), self.neighbours(X)                 # (B,3,8,H,W)
+            num = (nq * Xq).sum(1)                                          # n_q . X_q
+            den = (nq * rays[:, :, None]).sum(1)                            # n_q . r_p
+            ok = den.abs() > self.eps
+            zpq = torch.where(ok, num / torch.where(ok, den, torch.ones_like(den)), z.expand_as(num))
+            wl = logits if weight_fn is None else weight_fn(image)
+            wq = torch.softmax(wl.masked_fill(~ok, -1e4), dim=1)
+            z = z + g * ((wq * zpq).sum(1, keepdim=True) - z)
+            z = z.clamp_min(1e-4)
+        z0 = (points[..., 2] + shift[:, None, None]).clamp_min(1e-4)
+        ratio = (z[:, 0] / z0)[..., None]
+        rel = points + torch.stack([torch.zeros_like(shift), torch.zeros_like(shift), shift], -1)[:, None, None, :]
+        return rel * ratio - torch.stack([torch.zeros_like(shift), torch.zeros_like(shift), shift], -1)[:, None, None, :]
+
+
 def count_params(m: nn.Module, trainable_only: bool = False) -> int:
     return sum(p.numel() for p in m.parameters() if (p.requires_grad or not trainable_only))
 
@@ -168,6 +252,19 @@ class ModifiedMoGe(nn.Module):
             self.module = LocalControl(C, hidden=local_hidden or 128)
         elif variant == 'field':
             self.field = RegionalField(in_ch=base.neck.input_blocks[1].out_channels, grid=field_grid)
+        elif variant in ('lsf', 'lsf_ctrl'):
+            enc = base.encoder
+            vit_dim = enc.backbone.embed_dim
+            n_blocks = len(enc.backbone.blocks)
+            neck_dims = [blk.out_channels for blk in base.neck.input_blocks]
+            # DPT-style assignment of four evenly spaced layers, shallow -> fine: e.g. ViT-B {2: 2, 5: 1, 8: 0}, ViT-L {5: 2, 11: 1, 17: 0}
+            q = n_blocks // 4
+            assign = {q - 1: 2, 2 * q - 1: 1, 3 * q - 1: 0}
+            self.module = LayerFusion(vit_dim, C, neck_dims, assign, source='layers' if variant == 'lsf' else 'sum')
+        elif variant == 'ngr':
+            if not hasattr(base, 'normal_head'):
+                raise ValueError('normal-guided refinement needs a checkpoint with a normal head')
+            self.module = NormalRefine(feat_ch=base.neck.input_blocks[-1].out_channels)
         elif variant != 'base':
             raise ValueError(variant)
 
@@ -175,10 +272,38 @@ class ModifiedMoGe(nn.Module):
         mods = [m for m in (self.module, self.field) if m is not None]
         return [p for m in mods for p in m.parameters()]
 
+    def forward(self, image: torch.Tensor, num_tokens: int) -> Dict[str, torch.Tensor]:
+        """Same output contract as `MoGeModel.forward` (points, normal, mask, metric_scale) so that the upstream training
+        losses apply unchanged; adds 'log_field' for the regional-field variant."""
+        from research_reset.models import moge_adapter as MA
+        if isinstance(self.module, LayerFusion):
+            enc = MA.encode_layers(self.base, image, num_tokens, layers=list(self.module.assign))
+        else:
+            enc = MA.encode(self.base, image, num_tokens)
+        enc['image'] = image
+        dec = self.forward_features(enc)
+        out = {'points': dec['points'], 'mask': dec['mask'], 'metric_scale': dec['log_scale'].exp()}
+        for k in ('normal', 'log_field'):
+            if k in dec:
+                out[k] = dec[k]
+        return out
+
     def forward_features(self, enc: Dict, need_neck: bool = False) -> Dict[str, torch.Tensor]:
         from research_reset.models import moge_adapter as MA
         feat, cls = enc['features'], enc['cls']
         extra = {}
+        if isinstance(self.module, LayerFusion):
+            dec = MA.decode(self.base, enc, inject=self.module(enc))
+            return dec
+        if isinstance(self.module, NormalRefine):
+            from moge.utils.geometry_torch import recover_focal_shift
+            dec = MA.decode(self.base, enc, return_neck=True)
+            with torch.no_grad():
+                focal, shift = recover_focal_shift(dec['points'].detach().float(), dec['mask'] > 0.5)
+            img = enc.get('image')
+            img = torch.zeros(dec['points'].shape[0], 3, *dec['points'].shape[1:3], device=feat.device) if img is None else img
+            dec['points'] = self.module(dec['points'], dec['normal'], dec['mask'], dec['neck'][-1], img, focal, shift)
+            return dec
         if self.module is not None:
             o = self.module(feat, cls)
             feat = o['features']

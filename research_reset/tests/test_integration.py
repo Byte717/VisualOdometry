@@ -33,16 +33,20 @@ def image_tensor(s):
     return torch.from_numpy(s.rgb).permute(2, 0, 1)[None].float().div(255)
 
 
-@pytest.mark.parametrize('variant', ['base', 'local', 'glx', 'glx_noscale', 'glx_oneway', 'field'])
+@pytest.mark.parametrize('variant', ['base', 'local', 'glx', 'glx_noscale', 'glx_oneway', 'field', 'lsf', 'lsf_ctrl', 'ngr'])
 def test_variants_reproduce_pretrained_predictions_at_init(base, sample, variant):
     torch.manual_seed(0)
     m = ModifiedMoGe(base, variant).eval()
     with torch.no_grad():
-        enc = MA.encode(base, image_tensor(sample), 600)
         ref = base.forward(image_tensor(sample), num_tokens=600)
-        out = m.forward_features(enc)
-    assert torch.equal(out['points'], ref['points'])
-    assert torch.allclose(out['log_scale'].exp(), ref['metric_scale'])
+        out = m.forward(image_tensor(sample), num_tokens=600)
+        if variant == 'field':
+            out = m.forward_features(MA.encode(base, image_tensor(sample), 600))
+    if variant == 'ngr':                                  # z' = z exactly; x, y rescaled by z'/z = 1 (floating point)
+        assert torch.allclose(out['points'], ref['points'], rtol=1e-6, atol=1e-6)
+    else:
+        assert torch.equal(out['points'], ref['points'])
+    assert torch.allclose(out.get('metric_scale', out.get('log_scale', torch.zeros(1)).exp()), ref['metric_scale'])
     if variant == 'field':
         assert torch.equal(out['log_field'], torch.zeros_like(out['log_field']))
 
@@ -106,3 +110,28 @@ def test_checkpoint_roundtrip_of_modified_model(base, sample):
         enc = MA.encode(base, image_tensor(sample), 600)
         a, b = m.forward_features(enc), m2.forward_features(enc)
     assert torch.equal(a['points'], b['points']) and torch.equal(a['log_scale'], b['log_scale'])
+
+
+def test_encode_layers_matches_encode_exactly(base, sample):
+    with torch.no_grad():
+        a = MA.encode(base, image_tensor(sample), 600)
+        b = MA.encode_layers(base, image_tensor(sample), 600, layers=[2, 8])
+    assert torch.equal(a['features'], b['features']) and torch.equal(a['cls'], b['cls'])
+    assert set(b['layers']) == {2, 5, 8, 11} and b['layers'][2].shape[1] == base.encoder.backbone.embed_dim
+
+
+@pytest.mark.parametrize('variant', ['lsf', 'lsf_ctrl', 'ngr'])
+def test_new_variants_receive_gradients(base, sample, variant):
+    from research_reset.models.modules import count_params
+    m = ModifiedMoGe(base, variant).train()
+    out = m.forward(image_tensor(sample), num_tokens=600)
+    (out['points'][..., 2].mean() + out['metric_scale'].sum()).backward()
+    zero_init = [p for n, p in m.module.named_parameters() if n.endswith(('5.weight', 'gate.weight', 'logits.weight'))]
+    assert zero_init and any(p.grad is not None and p.grad.abs().sum() > 0 for p in zero_init), variant
+    base.zero_grad(set_to_none=True)
+
+
+def test_layer_fusion_control_is_parameter_matched(base):
+    from research_reset.models.modules import count_params
+    a, b = ModifiedMoGe(base, 'lsf'), ModifiedMoGe(base, 'lsf_ctrl')
+    assert count_params(a.module) == count_params(b.module) > 0

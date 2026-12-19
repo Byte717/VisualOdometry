@@ -60,3 +60,29 @@
 - Conclusion **A. NOT READY**; next experiment E020 (camera-consistency audit of FoundationGeo, UniDepthV2, MetricAnything, DA3-Metric; inference only; needs download approval) with a pre-registered gate (FINAL_RECOMMENDATION.md §20).
 - E011 overhead: all modules ≤ 1.9 M params (≤ 0.6 % of ViT-L), ≤ 1 % MPS latency.
 - Scratch deleted (≈ 3.2 GB peak); ledger written; 32 tests pass.
+
+## 2026-12-19 — session 2
+
+### Preregistration of E021 and E022 (written before either was run; frozen models, no training, no tuning)
+- **E021 representation probe (for P1, layer-separated fusion).** Question: does MoGe-2's projection-and-sum of tapped ViT layers discard geometric information that separate layers carry? Frozen ViT-B, 191 non-locked images, 1,200 tokens, targets per 14×14 token cell from GT: relative log-depth (cell median minus image mean), GT surface normal (dense-GT domains), discontinuity indicator (cell log-depth range > 0.1). Ridge probes, scene5 folds, held-out scores. Feature sets: summed map (what the neck sees), concat of tapped layers {5, 11}, concat {2, 5, 8, 11}, and a control: random projection of concat {2, 5, 8, 11} to 768 dims (same width as the sum). **Rule:** P1 mechanistically supported if concat {2, 5, 8, 11} beats the summed map by ≥ 0.05 held-out R² on relative log-depth or ≥ 1° normal error, AND the 768-dim random projection keeps ≥ half of that gain. Linear probes bound linear information only; a negative result does not refute an end-to-end mechanism.
+- **E022 geometry consistency (for P2, normal-guided refinement).** Question: do MoGe-2's normal-head predictions contain geometry its point map does not express? On dense-GT images (NYU, DIODE-in, DIODE-out, ETH3D), angular error vs GT normals of (a) the normal head and (b) normals of the predicted point map; then a training-free refinement (gate 1, image-edge-aware fixed weights, 3 iterations). **Rule:** P2 mechanistically supported if (a) is ≥ 3° better than (b) AND the training-free refinement reduces (b)'s error by ≥ 1° without raising oracle-scalar AbsRel by > 1 %.
+
+### E020 (camera-consistency audit) — protocol and results so far
+- Downloads (ledger `manifests/download_ledger_s2.json`): FoundationGeo-1.1 (verified against the V6 checksum), DA3METRIC-LARGE and MetricAnything student_pointmap (verified against Hugging Face LFS SHA-256); sources FoundationGeo @ 66cf2588 (+ archived py39 patch), Depth-Anything-3 @ 3d835ec; four small wheels into a scratch `--target` (shared environment untouched). Cumulative 3.98 GB of 7 GB.
+- Protocol upgrades over session 1: exact native-pixel correspondence; zoom view = native crop → resize (K updated by the interface); interpolation control B_k (same FoV, same degradation); no-upsampling subset; U and K separate; locked scenes removed from the index before loading.
+- FoundationGeo parity with V6's per-image record on this cohort: K within 0.3 %, U within ~3 % (FoundationGeo's own solver vs MoGe's).
+- k = 1.5: FoundationGeo |Δ| 0.149 (U) / 0.083 (K), scale error +52 % / +24 %; MoGe-2 ViT-L 0.105 / 0.063 (+54 % / +26 %); ViT-B 0.126 / 0.070; DA3-Metric (K only) 0.070, scale error +12 %. Interpolation controls 0.004–0.015. Stop rule (FG < 0.04) not triggered; proceed rule not yet met (FG only; DA3 fails the +25 % criterion) → MetricAnything audited next, as authorised.
+- Mechanisms: MoGe-2 scale MLP −0.12 vs relative +0.05…+0.14 (imperfect cancellation); FoundationGeo scale field nearly zoom-invariant (−0.017) with the relative pathway following the under-responding focal (U); DA3 scale term exactly +log k by construction, canonical depth −0.385.
+
+### E021 / E022 (preregistered) — both NOT supported
+- E021: summed MoGe-2 map is the best linear representation (R² 0.878 vs 0.864 for 4 separate layers; normals 14.6° vs 16.3°) → P1 lacks its mechanistic motivation.
+- E022: normal head 3.0° better than point-map normals, but training-free propagation −0.1° and shape +2.9 % → P2 not supported in training-free form.
+
+### Training infrastructure
+- Upstream MoGe training modules import unmodified via `training/compat.py` (PEP 563 import hook; ParamSpec/Concatenate/Unpack, EllipsisType/NoneType shims; stub `pipeline`). Two bugs found in my own code during validation: infinite retry on all-invalid batches (now raises after 50) and test-level RNG sharing between trainers in one process. CPU backward is not bitwise deterministic multithreaded (grad-norm 7th digit); resume is bitwise exact single-threaded.
+
+### E020 completed; decision
+- MetricAnything (U, 1.5×): |Δ| 0.107, scale error +45 % → **proceed rule met** (FoundationGeo + MetricAnything). UniDepthV2 then audited for the architecture question: |Δ| 0.218 (U), 0.121 (K); focal follows 37 % of the zoom → camera-module transplant not supported. Downloads stopped at 5.44 GB.
+- P3 coupling check (existing records): α·log(f̂/f_ref) removes ≤ 0.015 of |Δ| → not supported.
+- Interpretation: all U-capable models' focal estimates under-respond (37–89 %) although MoGe-2 trains with FoV crops → part of the inconsistency is focal/scale ambiguity; K removes the systematic part.
+- Decision: architecture modules A (not ready); pipeline + zoom-consistency objective B (Stages 0–3, ≤ 35 GPU-h); no large-scale training. 54 tests pass.
