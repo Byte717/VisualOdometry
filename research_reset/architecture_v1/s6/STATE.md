@@ -1,5 +1,11 @@
 # S6 · baseline 6fde97c
 
+S6c complete, 21aae1b exit 0 for each invocation, 1,920 updates. 128 dev, common U raw AbsRel: FT .14029 vs high FT .12627, best augmented .13878 DA concat, interpolation attention .13903; untouched L high .10998. All live checks passed. 3,200 scored rows verified. Peak sampled MPS 7.17 GB; swap down. No claim of learned gain.
+
+S6d follow-up, fixed **before** second seed: seed 73, same groups, all 160 updates with changed scene order and adapter init. Repeat ft, high_ft, capacity, B_tiles, L_attention, DA_concat, DA_attention, bins, transport and add same-parameter `capacity_concat` (interpolated B). 40 min cap. S6e transfer challenge (post hoc, same dev, not independent evidence): keep best untouched L1728 as primary, fit ordinary L, DA3 concat (best B raw), interpolation concat, ordered transport and plain bins on L1728 with seed 73. Same loss, no tuning, 20 min/cache job, 40 min training. Explicitly test whether the low-grid gain survives stronger pretraining and resolution. Stop there. Use separate matched tables to retain S6c unchanged.
+
+S6b exit 0, `ea89569`, 887.29 s, RSS peak 4.53 GB, no swap growth, all six cache stages completed. S6c start `21aae1b` (only documentation/logs pending): run ft separately as control then remaining 11 arms; fixed seed 61, 160 updates per arm, no retuning.
+
 S6c before launch: in addition to frozen protocol, hash endpoint trainable tensors, reattach each frozen tower and compare recomputed vs cached point/scale/mask outputs at identical output size on first panel image. Check native RGB-only `infer` separately. No fitted checkpoints kept. S6b feature pass is independent of this audit.
 
 Independent check `411b2f4`: AV2 all 144 labels reproduced, zero finite-mask changes, max z discrepancy 9.54e−7 m. No resampling. Add GPU option to exclude all current learn/dev groups from future development frame selection and to budget a higher-resolution ordinary arm.

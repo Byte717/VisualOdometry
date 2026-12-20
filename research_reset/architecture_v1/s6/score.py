@@ -13,7 +13,7 @@ import torch
 from depthModelMax.v2.metrics import boundary_metrics
 from .assets import HERE
 from .cache import CACHE, PRED, init, read, rows
-from .learn import ARMS, order
+from .learn import PRIMARY, REPEAT, TRANSFER, order
 
 FIELDS = ('raw', 'aligned', 'scale', 'edge_f1', 'coverage', 'native_raw')
 REFS = ['B432', 'L432', 'B1728', 'L1728', 'B2592']
@@ -112,9 +112,13 @@ def main(argc: int, *argv: str) -> int:
     t = time.monotonic()
     items = rows()
     _, panel, dev = order(items, 61)
-    runs = {61: list(ARMS)}
-    if argc > 2:
-        runs[73] = list(argv[2:])
+    runs = {61: PRIMARY}
+    if argv[2:] == ('repeat',):
+        runs[73] = REPEAT
+    elif argv[2:] == ('transfer',):
+        runs = {73: TRANSFER}
+    elif argc > 2:
+        runs[73] = argv[2:]
     records = list(evaluate(items, panel, dev, runs))
     output = HERE/argv[1]
     output.mkdir(exist_ok=False)

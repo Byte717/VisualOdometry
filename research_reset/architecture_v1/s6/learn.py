@@ -27,6 +27,19 @@ ARMS = {
     'bins': dict(mode='ordered', routing=False),
     'transport': dict(mode='ordered'),
 }
+PRIMARY = tuple(ARMS)
+ARMS['capacity_concat'] = dict(mode='concat', source='interpolate', detail=False)
+REPEAT = ('ft', 'high_ft', 'capacity', 'B_tiles', 'L_attention', 'DA_concat', 'DA_attention',
+          'bins', 'transport', 'capacity_concat')
+TRANSFER = ('XL_ft', 'XL_DA_concat', 'XL_capacity_concat', 'XL_bins', 'XL_transport')
+for _name in TRANSFER:
+    ARMS[_name] = ARMS[_name[3:]]
+
+
+def grid(arm):
+    if arm in TRANSFER:
+        return 'L', HIGH
+    return 'B', HIGH if arm == 'high_ft' else LOW
 
 
 def order(items, seed):
@@ -62,7 +75,7 @@ def order(items, seed):
 
 
 def make(arm, seed):
-    base = load('vitb', 'cpu')
+    base = load('vit'+grid(arm)[0].lower(), 'cpu')
     base.requires_grad_(True)
     base.encoder.requires_grad_(False)
     opts = ARMS[arm]
@@ -78,15 +91,15 @@ def make(arm, seed):
 
 
 def forward(model, arm, i):
-    n = HIGH if arm == 'high_ft' else LOW
-    enc = read(CACHE/f'B{n}'/str(i), DEVICE)
+    primary, n = grid(arm)
+    enc = read(CACHE/f'{primary}{n}'/str(i), DEVICE)
     if not ARMS[arm]:
         return decode(model, enc)
     source = model.source
     if source == 'interpolate':
         dense = model.dense_features(None, enc['features'], enc['base_h'], enc['base_w'])
     elif source is not None:
-        dense = read(CACHE/source/str(i), DEVICE)
+        dense = read(CACHE/(source+'_high' if arm in TRANSFER else source)/str(i), DEVICE)
     else:
         dense = None
     return model.forward_features(dict(enc, source=source, dense=dense))
@@ -123,7 +136,7 @@ def check_live(model, tower, arm, i):
     if tower is not None:
         model.dense_encoder = tower.to(DEVICE).eval()
     rgb = read(CACHE/'rgb'/str(i), DEVICE)[None].float()/255.
-    n = HIGH if arm == 'high_ft' else LOW
+    _, n = grid(arm)
     enc = model.encode(rgb, n) if ARMS[arm] else ma.encode(model, rgb, n)
     enc['image_hw'] = cached['mask'].shape[-2:]
     live = model.forward_features(enc) if ARMS[arm] else decode(model, enc)
@@ -154,7 +167,7 @@ def run(arm, seed, items, deadline):
     event('arm', name=arm, seed=seed, options=ARMS[arm], **params(model), train=train,
           new=sum(p.numel() for p in new))
     with torch.no_grad():
-        ref = 'B1728' if arm == 'high_ft' else 'B432'
+        ref = '%s%d' % grid(arm)
         d0, m0 = read(PRED/ref/str(panel[0]))
         d1, m1 = prediction(forward(model.eval(), arm, panel[0]))
         torch.testing.assert_close(d0, d1, rtol=0, atol=0)
@@ -187,7 +200,8 @@ def main(argc: int, *argv: str) -> int:
     t = time.monotonic()
     items = rows()
     seed = int(argv[1]) if argc > 1 else SEED
-    for arm in argv[2:] or ARMS:
+    selected = {'repeat': REPEAT, 'transfer': TRANSFER}.get(argv[2] if argc == 3 else '', argv[2:] or PRIMARY)
+    for arm in selected:
         run(arm, seed, items, t+2400)
         release()
     event('complete', elapsed=time.monotonic()-t)

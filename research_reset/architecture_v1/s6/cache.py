@@ -156,12 +156,18 @@ def features(name, items, deadline):
     global_pass = name in ('B', 'L')
     if global_pass:
         model = load('vit'+name.lower(), DEVICE)
+    elif name == 'L_high':
+        model = load('vitl', DEVICE)
     else:
-        model = Architecture(load('vitb', 'cpu'), 'attention', source=name).to(DEVICE).eval()
+        model = Architecture(load('vitb', 'cpu'), 'attention', source=name.removesuffix('_high')).to(DEVICE).eval()
     t = time.monotonic()
     for i, r in enumerate(items):
         rgb = read(CACHE/'rgb'/str(i), DEVICE)[None].float()/255.
-        if global_pass:
+        if name == 'L_high':
+            enc = ma.encode(model, rgb, HIGH)
+            enc['image_hw'] = tuple(read(CACHE/'label'/str(i))[0].shape)
+            save(CACHE/f'L{HIGH}'/str(i), {k: v.cpu() if torch.is_tensor(v) else v for k, v in enc.items()})
+        elif global_pass:
             for n in (LOW, HIGH, MATCH):
                 train = r['subset'] == 'train'
                 if n == MATCH and name == 'L' or train and (name == 'L' or n == MATCH):
@@ -175,7 +181,7 @@ def features(name, items, deadline):
                 if not train:
                     save(PRED/key/str(i), prediction(decode(model, enc)))
         else:
-            h, w = ma.token_grid(LOW, *rgb.shape[-2:])
+            h, w = ma.token_grid(HIGH if name.endswith('_high') else LOW, *rgb.shape[-2:])
             dense = model.dense_features(rgb, None, h, w)
             if not dense.isfinite().all():
                 raise ValueError(f'Nonfinite {name} {i}')
