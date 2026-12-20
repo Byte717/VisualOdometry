@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+import hashlib
 import random
 import time
 
@@ -67,12 +68,13 @@ def make(arm, seed):
     opts = ARMS[arm]
     torch.manual_seed(seed)
     model = Architecture(base, **opts, tune_heads=True) if opts else base
-    # Frozen second tower is needed for deployment, never copied to device during replay.
-    if opts:
+    # Keep an offline reference for the endpoint live vs cached check.
+    tower = getattr(model, 'dense_encoder', None)
+    if tower is not None:
         model.dense_encoder = None
     for head in (model.normal_head, model.mask_head):
         head.requires_grad_(False)  # no direct supervision in this screen
-    return model.to(DEVICE)
+    return model.to(DEVICE), tower
 
 
 def forward(model, arm, i):
@@ -112,10 +114,38 @@ def objective(output, name, depth, k):
     return compute_loss({k: v.cpu() for k, v in output.items()}, batch, cfg, 'cpu')
 
 
+@torch.no_grad()
+def check_live(model, tower, arm, i):
+    """Validate the paired feature experiment against an actual trained, single-RGB forward."""
+    from ..model import ma
+    model.eval()
+    cached = forward(model, arm, i)
+    if tower is not None:
+        model.dense_encoder = tower.to(DEVICE).eval()
+    rgb = read(CACHE/'rgb'/str(i), DEVICE)[None].float()/255.
+    n = HIGH if arm == 'high_ft' else LOW
+    enc = model.encode(rgb, n) if ARMS[arm] else ma.encode(model, rgb, n)
+    enc['image_hw'] = cached['mask'].shape[-2:]
+    live = model.forward_features(enc) if ARMS[arm] else decode(model, enc)
+    for key in ('points', 'metric_scale', 'mask'):
+        torch.testing.assert_close(cached[key], live[key], rtol=1e-5, atol=1e-5)
+    difference = max((cached[k]-live[k]).abs().max().item() for k in ('points', 'metric_scale', 'mask'))
+    native = model.infer(rgb[0], n, use_fp16=False)
+    valid = (native['depth'].isfinite() & (native['depth'] > 0)).sum().item()
+    if not valid:
+        raise ValueError(f'No valid RGB-only inference: {arm}')
+    digest = hashlib.sha256()
+    for name, p in model.named_parameters():
+        if p.requires_grad:
+            digest.update(name.encode())
+            digest.update(p.detach().cpu().numpy().tobytes())
+    return dict(cached_max_abs=difference, native_valid=valid, trainable_sha256=digest.hexdigest())
+
+
 def run(arm, seed, items, deadline):
     t = time.monotonic()
     train, panel, dev = order(items, seed)
-    model = make(arm, seed)
+    model, tower = make(arm, seed)
     old, new = [], []
     for name, p in model.named_parameters():
         if p.requires_grad:
@@ -146,7 +176,10 @@ def run(arm, seed, items, deadline):
         if step in (40, 80) and step < len(train):
             evaluate(model, arm, seed, str(step), panel)
     evaluate(model, arm, seed, 'end', dev)
-    event('completed_arm', name=arm, seed=seed, seconds=time.monotonic()-t)
+    opt.zero_grad(set_to_none=True)
+    del opt, out, loss
+    audit = check_live(model, tower, arm, panel[0])
+    event('completed_arm', name=arm, seed=seed, seconds=time.monotonic()-t, **audit)
 
 
 def main(argc: int, *argv: str) -> int:

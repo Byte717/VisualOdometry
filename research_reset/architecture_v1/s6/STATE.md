@@ -1,5 +1,7 @@
 # S6 · baseline 6fde97c
 
+S6c before launch: in addition to frozen protocol, hash endpoint trainable tensors, reattach each frozen tower and compare recomputed vs cached point/scale/mask outputs at identical output size on first panel image. Check native RGB-only `infer` separately. No fitted checkpoints kept. S6b feature pass is independent of this audit.
+
 Independent check `411b2f4`: AV2 all 144 labels reproduced, zero finite-mask changes, max z discrepancy 9.54e−7 m. No resampling. Add GPU option to exclude all current learn/dev groups from future development frame selection and to budget a higher-resolution ordinary arm.
 
 S6b prepared 288 unique original RGB hashes. S4 AV2 projection issued BLAS RuntimeWarnings during preparation; verify every cached sparse label with independent solve/einsum arithmetic before training. Split and synthetic scoring tests passed. `score.py` precommitted to equal scenes, paired intervals, fixed curves. Per-image metrics and irregularities will be retained, cache files removed.
