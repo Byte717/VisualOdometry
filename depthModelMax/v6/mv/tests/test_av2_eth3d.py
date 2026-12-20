@@ -45,3 +45,19 @@ def test_colmap_pose_parsing(tmp_path):
     im = eth3d.read_images(tmp_path / 'images.txt')['A.JPG']
     assert np.allclose(im['T_cw'][:3, 3], [1, 2, 3]) and np.allclose(im['T_wc'][:3, 3], [-1, -2, -3])
     assert np.allclose(im['T_wc'] @ im['T_cw'], np.eye(4))
+
+
+def test_epipolar_matrix_zero_on_true_correspondences():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'DepthModelMax_Research/campaigns/v6_development_20261216/session5/src'))
+    import s5tri
+    rng = np.random.default_rng(0)
+    R = av2.quat_to_R(np.array([0.99, 0.05, -0.08, 0.03])); t = np.array([0.4, -0.1, 0.3])
+    K = (500.0, 500.0, 320.0, 240.0)
+    X = rng.uniform([-1, -1, 2], [1, 1, 6], (50, 3))
+    Xb = X @ R.T + t
+    pa = np.c_[K[0] * X[:, 0] / X[:, 2] + K[2], K[1] * X[:, 1] / X[:, 2] + K[3]]
+    pb = np.c_[K[0] * Xb[:, 0] / Xb[:, 2] + K[2], K[1] * Xb[:, 1] / Xb[:, 2] + K[3]]
+    good, la, ang, rep = s5tri.triangulate(pa, pb, K, K, R, t, epi_px=0.01, min_deg=0.0)
+    assert good.all() and np.allclose(la, X[:, 2], atol=1e-6)               # metric depth recovered exactly from noise-free correspondences
