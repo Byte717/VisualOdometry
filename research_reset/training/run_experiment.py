@@ -64,6 +64,14 @@ def load_data_config(data_root: Path) -> dict:
     return cfg
 
 
+def primary_checkpoint(exp, args):
+    # The legacy shell wrappers always supply a ViT-B path. Never interpret it as L.
+    if exp.get('backbone') == 'vitl':
+        from research_reset.models.moge_adapter import CHECKPOINTS
+        return str(os.environ.get('RR_CKPT_VITL') or CHECKPOINTS['moge2_vitl'])
+    return args.get('ckpt') or os.environ.get('RR_CKPT_VITB') or str(ROOT / 'DepthModelMax_Research/models/v4_a1/pretrained/model.pt')
+
+
 def lr_schedule(steps: int, warmup: int) -> dict:
     expr = f'Min(1.0, (epoch + 1) / {warmup}) * 0.5 * (1 + cos(pi * Min(1.0, epoch / {steps})))'
     return {'type': 'LambdaLR', 'params': {'lr_lambda': [expr, expr]}}
@@ -266,11 +274,16 @@ def main(argc: int, *argv: str) -> int:
     max_usd, rate, max_hours = float(a.get('max_usd', 0)), float(a.get('usd_per_hour', 0)), float(a.get('max_hours', 0))
     if max_usd <= 0 and max_hours <= 0:
         log('REFUSING TO START: give an explicit spending cap (max_usd=... usd_per_hour=...) or max_hours=...'); return 3
+    if max_usd > 0 and rate <= 0:
+        log('REFUSING TO START: a dollar cap requires a positive hourly rate'); return 3
+    if 'max_hours' in exp['budget']:
+        max_hours = min(max_hours if max_hours > 0 else math.inf, exp['budget']['max_hours'])
     budget = Budget(out, max_hours, max_usd, rate)
     remaining_h = budget.cap_hours - budget.elapsed_h()
     plan = choose_tier(exp, pf, budget.cap_hours, exp['budget']['reserve_fraction'], a.get('tier', 'auto'))
     plan['config_sha256'] = pf.get('config_sha256')
     plan['eval'] = exp['eval']
+    plan['backbone'] = exp.get('backbone', 'vitb')
     plan.update({'experiment': exp['id'], 'device': device, 'max_usd': max_usd, 'usd_per_hour': rate, 'cap_hours': budget.cap_hours, 'projected_usd': round(plan['projected_hours'] * rate, 2),
                  'preflight_step_s': pf['throughput']['step_s'], 'created': now()})
     plan['plan_sha256'] = hashlib.sha256(json.dumps({k: plan[k] for k in ('tier', 'runs')}, sort_keys=True).encode()).hexdigest()[:16]
@@ -292,7 +305,7 @@ def main(argc: int, *argv: str) -> int:
         signal.signal(s, lambda sig, fr: STOP.update(flag=True, why=signal.Signals(sig).name))
     from research_reset.training.monitor import ResourceMonitor
     mon = ResourceMonitor(out, 30.0).start()
-    ckpt = a.get('ckpt') or os.environ.get('RR_CKPT_VITB') or str(ROOT / 'DepthModelMax_Research/models/v4_a1/pretrained/model.pt')
+    ckpt = primary_checkpoint(exp, a)
     data_cfg = load_data_config(data_root)
     names = [d['name'] for d in data_cfg['datasets']]
     args = {'out': str(out), 'data_root': str(data_root), 'device': device, 'ckpt': ckpt, 'data_cfg': data_cfg, 'eval_datasets': names, 'data_mode': a.get('data_mode')}

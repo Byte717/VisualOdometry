@@ -64,7 +64,7 @@ def init(argv):
     torch.set_num_threads(4)
     torch.manual_seed(SEED)
     event('start', argv=argv, revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-          code_identity=code_identity(), device=DEVICE, torch=torch.__version__, precision='fp32', seed=SEED,
+          code_identity=code_identity(), device=DEVICE, torch=torch.__version__, precision='fp32', setup_seed=SEED,
           frames=ma.sha256_file(MANIFEST) if MANIFEST.exists() else None,
           weights={k: ma.sha256_file(p) for k, p in ma.CHECKPOINTS.items()})
 

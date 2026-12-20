@@ -58,3 +58,59 @@ def test_scene_exclusion_precedes_dev_selection(tmp_path):
         (tmp_path/family/'.index.dev.txt').write_text('v1/f1\nv1/f2\nv2/f1\n')
     frames = dev_frames(tmp_path, ['one', 'two'], 3, exclude_groups=['one/v1', 'two/v2'])
     assert sorted(frames) == ['one/v2/f1', 'two/v1/f1', 'two/v1/f2']
+
+
+def test_gpu_control_budget_and_backbone(monkeypatch):
+    import json
+    from .gpu import build, HERE
+    from research_reset.training.run_experiment import primary_checkpoint, choose_tier, build_cfg
+    from research_reset.training import preflight
+    monkeypatch.setenv('RR_CKPT_VITL', '/staged/large.pt')
+    for stage in ('short', 'extend'):
+        cfg = build(stage, json.loads((HERE/'gpu.json').read_text()))
+        assert primary_checkpoint(cfg, {'ckpt': 'base.pt'}) == '/staged/large.pt'
+        assert len(cfg['eval']['exclude_groups']) == 72
+        assert cfg['training']['num_tokens_range'] == [1728, 1728]
+        assert build_cfg(cfg, 'L_high', 0, 80, {}, '', 1, 8, True, 'fp32')['model']['num_tokens_range'] == [3456]*2
+        times = {'B1': 2, 'L_high': 4, 'XL_DA_concat': 5, 'XL_capacity_concat': 2.2}
+        pf = {'throughput': {'step_s': times}, 'eval_s': 10}
+        plan = choose_tier(cfg, pf, cfg['budget']['max_hours'], .2, 'auto')
+        assert len(plan['runs']) == 5*len(cfg['seeds'])
+        steps = {x['arm']: x['steps'] for x in plan['runs']}
+        assert steps['equal_XL_DA_concat'] * 2 == steps['XL_DA_concat'] * 5
+        assert not choose_tier(cfg, pf, .01, .2, 'auto')['fits']
+
+
+def test_selected_pretrained_gpu_arm_on_cpu():
+    import json
+    import pytest
+    import torch
+    from .assets import WEIGHTS, TEMP, setup
+    from .gpu import build, HERE
+    from ..model import ma
+    from research_reset.training.run_experiment import build_cfg
+    from research_reset.training.trainer import build_model
+    if not (TEMP/'src/depth_anything_3').is_dir() or not (WEIGHTS/'da3').is_file():
+        pytest.skip('Staged DA3 code and checkpoint required')
+    setup()
+    cfg = build('short', json.loads((HERE/'gpu.json').read_text()))
+    rgb = torch.rand(1, 3, 84, 112)
+    expected = None
+    for arm in ('B1', 'XL_capacity_concat', 'XL_DA_concat'):
+        one = build_cfg(cfg, arm, 0, 80, {}, str(ma.CHECKPOINTS['moge2_vitl']), 1, 8, True, 'fp32')
+        model, _ = build_model(one, 'cpu')
+        blocks = model.encoder.backbone.blocks
+        assert len(blocks) == 24 and [b.attn.qkv.weight.requires_grad for b in blocks] == [False]*20+[True]*4
+        outputs = model.train()(rgb, 48)
+        if expected is None:
+            expected = {k: v.detach().clone() for k, v in outputs.items()}
+            controls = {k for k, p in model.named_parameters() if p.requires_grad}
+        else:
+            assert controls == {k for k, p in model.named_parameters() if p.requires_grad and not k.startswith('adapter.')}
+            for k in expected:
+                torch.testing.assert_close(outputs[k], expected[k], rtol=0., atol=0.)
+            assert sum(p.numel() for p in model.adapter.parameters()) == 414560
+            (outputs['points'].abs().mean()+outputs['metric_scale'].log().mean()).backward()
+            assert blocks[-1].attn.qkv.weight.grad.norm() > 0
+            assert model.adapter.geometry.weight.grad.norm() > 0
+        del outputs, blocks, model

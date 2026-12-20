@@ -20,29 +20,34 @@ def build(stage, spec):
     targets = tier['targets']
     if not 1 <= len(targets) <= 2 or not set(targets) <= set(spec['selected']) or len(spec['selected']) > 2:
         raise ValueError('Only screen the shortlisted candidates')
-    arms = {'B1': cfg['arms']['B1'], 'B_high': {'research': {'token_factor': 2}}}
+    arms = {'B1': cfg['arms']['B1'], 'L_high': {'research': {'token_factor': 2}}}
     for arm in tier['controls'] + targets:
         kwargs = ARMS[arm]
         if not kwargs or arm in arms:
             raise ValueError(arm)
-        research = dict(variant='architecture_v1', variant_kwargs=dict(kwargs, tune_blocks=4, tune_heads=True))
+        research = dict(variant='architecture_v1', backbone='vitl',
+                        variant_kwargs=dict(kwargs, tune_blocks=4, tune_heads=True))
         if kwargs['mode'] == 'ordered':
             research['distribution_weight'] = .05
         arms[arm] = {'research': research}
     for arm in targets:
         arms['equal_'+arm] = {'research': {}, 'time_match': arm}
     training = cfg['training']
-    training.update(global_batch=spec['global_batch'], num_tokens_range=[1200, 1200],
+    training['freeze'] = ['encoder.backbone.'+part for part in (
+        'patch_embed.*', 'cls_token', 'pos_embed', 'mask_token', 'blocks.[0-9].*', 'blocks.1[0-9].*')]
+    training.update(global_batch=spec['global_batch'], num_tokens_range=[1728, 1728],
+                    trainable='ViT-L blocks 20–23, final norm, projections, neck, all heads and any new adapter',
                     warmup_steps=min(40, tier['steps']//10))
     blocked = [r['dataset']+'/'+r['scene'] for r in json.loads((HERE/'groups.json').read_text())]
-    evaluation = dict(cfg['eval'], zooms=[1.], n_per_dataset=tier['n_dev'], tokens=1200,
+    evaluation = dict(cfg['eval'], zooms=[1.], n_per_dataset=tier['n_dev'], tokens=1728,
                       max_area=800000, exclude_groups=sorted(blocked))
     early = cfg['early_termination']
     early['futility']['applies_to'] = targets
-    return dict(id='S6_'+stage, architecture_v1=True, seeds=tier['seeds'], training=training,
+    return dict(id='S6_'+stage, architecture_v1=True, backbone='vitl', seeds=tier['seeds'], training=training,
                 arms=arms, tiers={stage: dict(steps=tier['steps'], eval_every=tier['every'], arms=list(arms))},
-                eval=evaluation, early_termination=early, probe_arm='B_high', eval_probes=['B_high', *targets],
-                budget=dict(cfg['budget'], reserve_fraction=.2, checkpoint_every=tier['every']))
+                eval=evaluation, early_termination=early, probe_arm='L_high', eval_probes=['L_high', *targets],
+                budget=dict(cfg['budget'], reserve_fraction=.2, checkpoint_every=tier['every'],
+                            max_hours=tier['max_hours']))
 
 
 def main(argc: int, *argv: str) -> int:

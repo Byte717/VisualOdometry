@@ -1,5 +1,11 @@
 # S6 · baseline 6fde97c
 
+GPU configs generated and CPU tests passed, including staged real ViT-L + DA3 pretrained forward, exact initialization and checkpointed backward in the proposed freeze regime. `start.seed` in historical logs is setup seed 61; arm/step seed and actual argv govern replay, now called `setup_seed`. No CUDA executed. Next: verify cleanup and finalize report.
+
+S6e e8ec994 exit 0: 800 updates on L1728, all 1,856 score rows verified. Common U raw AbsRel L pretrained .10998 → ordinary .09885, DA concat .10024, capacity .10093, plain bins .09985, transport .09990. Primary choice ordinary adaptation at high resolution. Only conditional challenger DA3 concat, marginal contribution over capacity, worse than ordinary; no claim of architectural improvement. Final configs in gpu.json. No further fitting.
+
+S6d e8ec994 exit 0, 1,600 more updates, 1,285.56 s; 5,120 paired rows verified. Common U raw AbsRel seed 73: ordinary .13906, high .12521, DA concat .13749 vs capacity concat .13676, bins .13774 vs transport .13791. Density benefit stable; no advantage attributable to second tower. S6e proceeding as frozen: separate L_high and da3_high cache invocations then five transfer arms, no extra downloads.
+
 S6c complete, 21aae1b exit 0 for each invocation, 1,920 updates. 128 dev, common U raw AbsRel: FT .14029 vs high FT .12627, best augmented .13878 DA concat, interpolation attention .13903; untouched L high .10998. All live checks passed. 3,200 scored rows verified. Peak sampled MPS 7.17 GB; swap down. No claim of learned gain.
 
 S6d follow-up, fixed **before** second seed: seed 73, same groups, all 160 updates with changed scene order and adapter init. Repeat ft, high_ft, capacity, B_tiles, L_attention, DA_concat, DA_attention, bins, transport and add same-parameter `capacity_concat` (interpolated B). 40 min cap. S6e transfer challenge (post hoc, same dev, not independent evidence): keep best untouched L1728 as primary, fit ordinary L, DA3 concat (best B raw), interpolation concat, ordered transport and plain bins on L1728 with seed 73. Same loss, no tuning, 20 min/cache job, 40 min training. Explicitly test whether the low-grid gain survives stronger pretraining and resolution. Stop there. Use separate matched tables to retain S6c unchanged.

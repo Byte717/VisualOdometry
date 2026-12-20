@@ -100,7 +100,8 @@ def main(argc: int, *argv: str) -> int:
     compat.install()
     import research_reset.training.run_experiment as RE
     from research_reset.training import trainer as TR
-    ck = Path(a.get('ckpt') or os.environ.get('RR_CKPT_VITB') or ROOT / 'DepthModelMax_Research/models/v4_a1/pretrained/model.pt')
+    ck = Path(RE.primary_checkpoint(exp, a))
+    backbone = exp.get('backbone', 'vitb')
     if quick:                                           # CPU integration mode: tiny global batch and token counts (logic only; timings are meaningless for planning)
         exp['training']['global_batch'] = int(a.get('global_batch', 2))
         exp['training']['num_tokens_range'] = [256, 320]
@@ -164,9 +165,19 @@ def main(argc: int, *argv: str) -> int:
             raise Blocker(f'checkpoint not found: {ck} (stage it with deploy/setup_environment.sh)')
         sums = {l.split()[1]: l.split()[0] for l in (ROOT / 'research_reset/deploy/checksums.txt').read_text().splitlines() if l.strip() and not l.startswith('#')}
         h = sha256_file(ck)
-        if h != sums.get('moge-2-vitb-normal/model.pt'):
-            raise Blocker(f'checkpoint sha256 {h[:16]}... != expected {sums.get("moge-2-vitb-normal/model.pt", "?")[:16]}...')
-        return {'path': str(ck), 'sha256': h, 'bytes': ck.stat().st_size}
+        expected = sums[f'moge-2-{backbone}-normal/model.pt']
+        if h != expected:
+            raise Blocker(f'checkpoint sha256 {h[:16]}... != expected {expected[:16]}...')
+        info = {'path': str(ck), 'sha256': h, 'bytes': ck.stat().st_size}
+        if any(s.get('research', {}).get('variant_kwargs', {}).get('source') == 'da3'
+               for s in exp['arms'].values()):
+            from research_reset.models.foundation_adapters import DA3_SHA256
+            da3 = Path(os.environ.get('RR_DA3_WEIGHTS', ''))
+            if not da3.is_file() or sha256_file(da3) != DA3_SHA256:
+                raise Blocker('Stage the verified DA3METRIC-LARGE file at RR_DA3_WEIGHTS')
+            from depth_anything_3 import cfg as da3_cfg
+            info['da3'] = {'sha256': DA3_SHA256, 'bytes': da3.stat().st_size, 'cfg': da3_cfg.__file__}
+        return info
     R.run('weights_checksum', weights)
 
     # ---------------------------------------------------------------- 3. data
@@ -227,30 +238,45 @@ def main(argc: int, *argv: str) -> int:
 
     # ---------------------------------------------------------------- 5. inference parity
     def parity():
-        from research_reset.models import moge_adapter as MA
         import cv2
-        fx = ROOT / 'research_reset/fixtures/parity'
-        man = json.loads((fx / 'MANIFEST.json').read_text())
-        ref = np.load(fx / 'reference.npz')
-        if sha256_file(ck) != man['checkpoint_sha256']:
-            raise Blocker('fixture was made with a different checkpoint')
-        os.environ['RR_CKPT_VITB'] = str(ck)
-        MA.CHECKPOINTS['moge2_vitb'] = ck
-        model, _ = MA.load_moge2('moge2_vitb', device)
+        model, _ = TR.build_model({'research': {'init_checkpoint': str(ck)}}, 'cpu', runtime_features=False)
         model.eval()
+        if backbone == 'vitl':
+            # The shipped static reference is for B. Compute independent L CPU
+            # references on the same host before transferring the model.
+            from research_reset.architecture_v1.scenes import render
+            images = [render(seed, h, w)['image'][0] for seed, h, w in
+                      ((86, 288, 384), (87, 288, 384), (88, 384, 288))]
+            ref = {}
+            for i, t in enumerate(images):
+                cpu = model.infer(t, num_tokens=1800, use_fp16=False)
+                ref[f'depth_{i}'] = cpu['depth'].numpy()[::4, ::4].copy()
+                ref[f'fov_x_{i}'] = math.degrees(2 * math.atan(.5 / float(cpu['intrinsics'][0, 0])))
+        else:
+            fx = ROOT / 'research_reset/fixtures/parity'
+            man = json.loads((fx / 'MANIFEST.json').read_text())
+            ref = np.load(fx / 'reference.npz')
+            if sha256_file(ck) != man['checkpoint_sha256']:
+                raise Blocker('fixture was made with a different checkpoint')
+            images = []
+            for fr in man['frames']:
+                im = cv2.cvtColor(cv2.imread(str(fx / fr['file'])), cv2.COLOR_BGR2RGB)
+                images.append(torch.from_numpy(im).permute(2, 0, 1).float().div(255))
+        model.to(device)
         res = {}
         for mode, fp16 in (('fp32', False), ('fp16_autocast', cuda)):
             if mode != 'fp32' and not fp16:
                 continue
             d_med, d_fov = [], []
-            for i, fr in enumerate(man['frames']):
-                im = cv2.cvtColor(cv2.imread(str(fx / fr['file'])), cv2.COLOR_BGR2RGB)
-                t = torch.from_numpy(im).permute(2, 0, 1).float().div(255).to(device)
+            for i, image in enumerate(images):
+                t = image.to(device)
                 with torch.no_grad():
                     o = model.infer(t, num_tokens=1800, use_fp16=fp16)
                 d = o['depth'].float().cpu().numpy()[::4, ::4]
                 r = ref[f'depth_{i}']
                 m = np.isfinite(d) & np.isfinite(r) & (d > 0) & (r > 0)
+                if m.sum() < 50 or not torch.isfinite(o['intrinsics']).all():
+                    raise Blocker('Insufficient common depth or nonfinite camera during parity')
                 d_med.append(float(np.median(np.abs(np.log(d[m] / r[m])))))
                 d_fov.append(abs(math.degrees(2 * math.atan(0.5 / float(o['intrinsics'][0, 0]))) - float(ref[f'fov_x_{i}'])))
             tol = (0.004, 0.3) if (mode == 'fp32' and not cuda) else (0.01, 0.5) if mode == 'fp32' else (0.03, 1.0)
@@ -279,9 +305,10 @@ def main(argc: int, *argv: str) -> int:
             changed = [k for k in before if not torch.equal(before[k], after[k].cpu())]
             if not changed:
                 raise Blocker('optimizer update changed no parameter')
-            if any('.backbone.blocks.0.' in k or '.backbone.blocks.7.' in k for k in changed):
+            last = len(tr.model.encoder.backbone.blocks) - 1
+            if any('.backbone.blocks.0.' in k or f'.backbone.blocks.{last-4}.' in k for k in changed):
                 raise Blocker('frozen backbone blocks changed (selective freezing broken)')
-            if not any('.backbone.blocks.11.' in k for k in changed):
+            if not any(f'.backbone.blocks.{last}.' in k for k in changed):
                 raise Blocker('trainable last block did not change')
             out_r.update({'loss': l1['train/loss'], 'grad_norm': l1['train/grad_norm'], 'tensors_changed': len(changed), 'frozen_blocks_unchanged': True})
             ema_key = next(k for k in tr.ema.module.state_dict() if k.startswith('neck'))
@@ -290,9 +317,9 @@ def main(argc: int, *argv: str) -> int:
             ck_path = tr.save('pf.pt')
             l_ref = [tr.train_step()['train/loss'] for _ in range(2)]
             out_r['checkpoint_mb'] = round(ck_path.stat().st_size / 2 ** 20, 1)
-            sd_after = {k: v.detach().cpu().clone() for k, v in tr.model.state_dict().items()}
         finally:
             tr.close()
+        del tr, before, after
         tr2 = make_trainer('B1', fwd, max(1, gb // fwd), False, 'fp32', 'mech32')            # same workspace -> resume
         try:
             for g in tr2.optimizer.param_groups:
@@ -312,6 +339,7 @@ def main(argc: int, *argv: str) -> int:
                 raise Blocker(f'resume equivalence failed: {l_ref} vs {l_res}')
         finally:
             tr2.close()
+        del tr2
         if cuda:                                       # bf16 vs fp32 on the same batch
             trb = make_trainer('B1', fwd, max(1, gb // fwd), False, prec, 'mechbf', seed=0)
             try:

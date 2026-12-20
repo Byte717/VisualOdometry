@@ -28,12 +28,15 @@ def matched(samples, predictions):
         common = torch.stack(list(masks.values())).all(0)
         for name, ps in predictions.items():
             metrics = score(ps[idx], common, gt, valid)
+            if metrics:
+                ratio = ps[idx][common].double()/gt[common].double()
+                metrics['abs_log_scale'] = float(abs(np.median(ratio.log().numpy())))
             if metrics and sample.dataset == 'Argoverse2':
                 metrics['edge_f1'] = None   # no dense discontinuity labels
             rows.append(dict(arm=name, dataset=sample.dataset, scene=sample.scene, sample_id=sample.sample_id,
                              native_valid=int(masks[name].sum()), gt_valid=int(valid.sum()),
                              common_valid=int(common.sum()), failed=metrics is None,
-                             **{k: (metrics or {}).get(k) for k in ('abs_rel', 'aligned_abs_rel', 'edge_f1', 'log_scale')}))
+                             **{k: (metrics or {}).get(k) for k in ('abs_rel', 'aligned_abs_rel', 'edge_f1', 'abs_log_scale')}))
     return rows
 
 
@@ -46,7 +49,9 @@ def main(argc: int, *argv: str) -> int:
         raise FileExistsError(output)
     families = [d['name'] for d in load_data_config(data)['datasets']]
     prepared = data/'prepared'
-    plan = json.loads((run/'plan.json').read_text()).get('eval', {})
+    run_plan = json.loads((run/'plan.json').read_text())
+    primary = 'moge2_'+run_plan.get('backbone', 'vitb')
+    plan = run_plan.get('eval', {})
     frames = dev_eval.dev_frames(prepared, families, plan.get('n_per_dataset', 12),
                                  exclude_groups=plan.get('exclude_groups', ()))
     samples = [dev_eval._prep(dev_eval.load_instance(prepared, f), plan.get('max_area', 400_000)) for f in frames]
@@ -64,7 +69,7 @@ def main(argc: int, *argv: str) -> int:
             if json.loads((root/'done.json').read_text())['state'] != 'completed':
                 raise ValueError(f'{name} incomplete')
             cfg = json.loads((root/'config.json').read_text())
-            cfg['research'].update(init_checkpoint=str(ma.CHECKPOINTS['moge2_vitb']),
+            cfg['research'].update(init_checkpoint=str(ma.CHECKPOINTS[primary]),
                                    gradient_checkpointing=False, precision=precision)
         model, _ = build_model(cfg, device)
         if name in names:

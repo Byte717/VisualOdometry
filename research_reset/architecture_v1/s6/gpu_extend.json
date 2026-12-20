@@ -1,0 +1,200 @@
+{
+ "id": "S6_extend",
+ "architecture_v1": true,
+ "backbone": "vitl",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "training": {
+  "trainable": "ViT-L blocks 20\u201323, final norm, projections, neck, all heads and any new adapter",
+  "freeze": [
+   "encoder.backbone.patch_embed.*",
+   "encoder.backbone.cls_token",
+   "encoder.backbone.pos_embed",
+   "encoder.backbone.mask_token",
+   "encoder.backbone.blocks.[0-9].*",
+   "encoder.backbone.blocks.1[0-9].*"
+  ],
+  "lr_head": 2.5e-05,
+  "lr_backbone": 2.5e-06,
+  "warmup_steps": 40,
+  "schedule": "linear warm-up then cosine to 0",
+  "global_batch": 8,
+  "gradient_clip_norm": 1.0,
+  "ema": true,
+  "precision": "mixed_bf16",
+  "gradient_checkpointing": "chosen by preflight (on unless memory allows off)",
+  "low_resolution_training_steps": 0,
+  "num_tokens_range": [
+   1728,
+   1728
+  ],
+  "lr_note": "fine-tuning rates follow MetricAnything's published MoGe-2 fine-tuning recipe (configs/pilot_P1.json); the from-scratch published rates (1e-4 / 1e-5) are not used for fine-tuning a converged checkpoint"
+ },
+ "arms": {
+  "B1": {
+   "desc": "ordinary fine-tuning control (published losses only)",
+   "research": {}
+  },
+  "L_high": {
+   "research": {
+    "token_factor": 2
+   }
+  },
+  "XL_capacity_concat": {
+   "research": {
+    "variant": "architecture_v1",
+    "backbone": "vitl",
+    "variant_kwargs": {
+     "mode": "concat",
+     "source": "interpolate",
+     "detail": false,
+     "tune_blocks": 4,
+     "tune_heads": true
+    }
+   }
+  },
+  "XL_DA_concat": {
+   "research": {
+    "variant": "architecture_v1",
+    "backbone": "vitl",
+    "variant_kwargs": {
+     "mode": "concat",
+     "source": "da3",
+     "detail": false,
+     "tune_blocks": 4,
+     "tune_heads": true
+    }
+   }
+  },
+  "equal_XL_DA_concat": {
+   "research": {},
+   "time_match": "XL_DA_concat"
+  }
+ },
+ "tiers": {
+  "extend": {
+   "steps": 400,
+   "eval_every": 100,
+   "arms": [
+    "B1",
+    "L_high",
+    "XL_capacity_concat",
+    "XL_DA_concat",
+    "equal_XL_DA_concat"
+   ]
+  }
+ },
+ "eval": {
+  "zooms": [
+   1.0
+  ],
+  "n_per_dataset": 32,
+  "tokens": 1728,
+  "max_area": 800000,
+  "regimes": [
+   "U",
+   "K"
+  ],
+  "exclude_groups": [
+   "ARKitScenes/423452",
+   "ARKitScenes/423511",
+   "ARKitScenes/426166",
+   "ARKitScenes/435724",
+   "ARKitScenes/437221",
+   "ARKitScenes/464792",
+   "ARKitScenes/466111",
+   "ARKitScenes/466234",
+   "ARKitScenes/466876",
+   "ARKitScenes/466896",
+   "ARKitScenes/467128",
+   "ARKitScenes/467135",
+   "ARKitScenes/467159",
+   "ARKitScenes/467160",
+   "ARKitScenes/467345",
+   "ARKitScenes/468111",
+   "ARKitScenes/469825",
+   "ARKitScenes/469831",
+   "ARKitScenes/469837",
+   "ARKitScenes/470313",
+   "ARKitScenes/470314",
+   "ARKitScenes/470812",
+   "ARKitScenes/470819",
+   "ARKitScenes/470995",
+   "ARKitScenes/471148",
+   "ARKitScenes/471672",
+   "ARKitScenes/472310",
+   "ARKitScenes/472335",
+   "ARKitScenes/472473",
+   "ARKitScenes/472484",
+   "ARKitScenes/472625",
+   "ARKitScenes/481477",
+   "ARKitScenes/482857",
+   "ARKitScenes/482984",
+   "ARKitScenes/482992",
+   "ARKitScenes/484445",
+   "Argoverse2/0d9e4cff-73ff-33eb-9981-795475e62faf",
+   "Argoverse2/0f257dcc-8606-3ef9-b17e-b022a3fc72c7",
+   "Argoverse2/1886b0d1-9c5e-326f-99df-30b64044638f",
+   "Argoverse2/1a10b0e6-569f-32db-95e8-10c074e353e8",
+   "Argoverse2/1bf2bf1c-64d1-308f-afd1-220de9d30290",
+   "Argoverse2/23808d42-e4df-3a0d-b713-fe20e09a4f39",
+   "Argoverse2/2501c6d0-071c-3a7a-b51f-c8cbd37abe25",
+   "Argoverse2/256c185c-284a-343e-93f4-894eed474edd",
+   "Argoverse2/2a9b2658-097e-3f8b-a817-22f2553c5de8",
+   "Argoverse2/2b6d18dc-4c95-3301-a498-3ed152798d5b",
+   "Argoverse2/3153b5b3-d381-3664-8f82-1d3c5ca841d2",
+   "Argoverse2/382dfbe0-836e-385c-86f2-f1afcf57a402",
+   "Argoverse2/3e7c4d87-dba1-3e22-a303-4f402f89cd20",
+   "Argoverse2/5d55a63a-3146-32d9-89ec-e207e95ecbde",
+   "Argoverse2/5f2b8881-3447-3905-99f8-def9d72aae42",
+   "Argoverse2/6bae6c0c-5296-376d-96bc-6c8dbe6693a5",
+   "Argoverse2/718a2f8d-954a-3cd8-89e6-43898cf21fee",
+   "Argoverse2/78cbd619-8ded-35b8-87a1-38c4f4aeb82d",
+   "Argoverse2/81700b3c-2db4-3f72-935c-274d3607d6d2",
+   "Argoverse2/8606d399-57d4-3ae9-938b-db7b8fb7ef8c",
+   "Argoverse2/8f317f00-f8b4-325e-a5c7-e4045427a610",
+   "Argoverse2/9158b740-6527-3194-9953-6b7b3b28d544",
+   "Argoverse2/91923e20-9a05-32e0-ac53-8c09b0b60341",
+   "Argoverse2/931b76ee-63df-36f6-9f2e-7fb16f2ee721",
+   "Argoverse2/988ab841-c422-3d08-bb52-a09f8fdb6ab2",
+   "Argoverse2/a146ab19-f4f3-334f-b830-fc68de83e26c",
+   "Argoverse2/a359e053-a350-36cf-ab1d-a7980afaffa2",
+   "Argoverse2/a783b484-437b-3569-bd44-4f83ad9e05cf",
+   "Argoverse2/b5a1b0b0-a7fc-3a47-af82-9b25a81a8c0b",
+   "Argoverse2/ce0575bf-c2fc-38bd-9947-ea7494a799f9",
+   "Argoverse2/dc3d4b79-6cd8-324b-bc70-cbd0e2a066da",
+   "Argoverse2/dc4d148d-f84c-307c-b2b7-f0cd7c267f57",
+   "Argoverse2/ede387f4-f390-3f0e-a071-eb543b73ed73",
+   "Argoverse2/ee27a871-85cf-494c-8519-f54815040af5",
+   "Argoverse2/eec8ae97-8de4-354a-b11a-d3a14b276479",
+   "Argoverse2/f7cf93d8-f7bd-3799-8500-fbe842a96f63"
+  ]
+ },
+ "early_termination": {
+  "nonfinite_steps_abort": 10,
+  "loss_explosion_factor": 5.0,
+  "futility": {
+   "after_fraction_of_steps": 0.4,
+   "arm_worse_than_B1_same_step_by": 0.05,
+   "metric": "abs_rel_U_composite at zoom 1.0",
+   "applies_to": [
+    "XL_DA_concat"
+   ]
+  }
+ },
+ "probe_arm": "L_high",
+ "eval_probes": [
+  "L_high",
+  "XL_DA_concat"
+ ],
+ "budget": {
+  "reserve_fraction": 0.2,
+  "checkpoint_every": 100,
+  "keep_rolling": 2,
+  "heartbeat_every_steps": 10,
+  "max_hours": 16
+ }
+}

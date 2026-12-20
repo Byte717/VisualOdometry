@@ -1,5 +1,68 @@
 # Session 6 — Real-scene architecture screen
 
+**Choose MoGe-2 ViT-L at 1,728 tokens with ordinary fine-tuning.** It achieved **0.09885** common U raw AbsRel versus **0.10998** untouched, a 10.12% reduction on these development scenes. This is an adaptation result, not a fusion win. The sole GPU challenger is **L + frozen DA3-Metric concatenation**. It added a small signal relative to an equally sized interpolation adapter but still lost to ordinary adaptation. Run the short comparison only; there is no case yet for large-scale training.
+
+## Decision evidence
+
+**Strong-backbone challenge (S6e).** Post hoc transfer to the best untouched model after the B screen. One seed (73), same dev scenes, no new tuning. `XL_` in artifacts means L at 1,728 tokens, not a new backbone. All values below are single-RGB U. Raw = common metric AbsRel ↓; in/out = ARKitScenes/AV2 raw ↓; shape = common median-aligned AbsRel ↓; scale = absolute median log error ↓; F1 = raw ARKit boundary F1 ↑.
+
+| L, 1,728 tokens | Raw | In | Out | Shape | Scale | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Pretrained | .10998 | .06307 | .19178 | .05843 | .06831 | .50031 |
+| **Ordinary FT** | **.09885** | **.05711** | **.17109** | .05804 | **.05384** | .48849 |
+| DA3 concat | .10024 | .05759 | .17448 | .05821 | .05853 | .49210 |
+| Interpolation concat | .10093 | .05807 | .17540 | .05824 | .05918 | .48745 |
+| Plain bins | .09985 | .05802 | .17185 | **.05796** | .05572 | .48978 |
+| Ordered transport | .09990 | .05832 | .17110 | .05811 | .05516 | .48755 |
+
+* FT vs untouched L: 10.12% relative raw reduction, paired scene-bootstrap 95% interval **[6.77, 13.53]%**. Most of the improvement was in metric scale. Shape changed little and edge F1 **fell**. There is no controlled evidence of a simultaneous improvement on all targets.
+* DA3 vs interpolation: **+0.68% [0.39, 0.98]** raw reduction at identical initialization and 414,560 additional trainable parameters. Against FT: **−1.41% [−3.70, 0.36]**. The larger frozen encoder and its extra sampling remain bundled. The DA3 result supports a narrow test of whether more training can exploit that information, not adopting it now.
+* Transport vs plain bins: **−0.04% [−0.62, 0.52]**; same 672,464 added parameters and supervision. No reproducible reason to pay for this arm next. Retain both implementations.
+
+**B screen (S6c/d).** Full dev endpoints, same protocol as above, shared mask across the combined ranking/replication table. Secondary columns are seed 61 except where only 73 was run (†). Dashes = not run. Fixed `geo` = pixelwise geometric mean of B and L. Arm names and every score are in [endpoints](s6/resultsPaired/endpoints.json).
+
+| Model | Raw 61 or fixed | Raw 73 | In | Out | Shape | Scale | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| B 432 pretrained | .14366 | — | .09392 | .21974 | .07810 | .07397 | .38311 |
+| L 432 pretrained | .12667 | — | .08916 | .17995 | .06572 | .06240 | .39740 |
+| B 1,728 pretrained | .13030 | — | .08682 | .19557 | .06900 | .07921 | .49334 |
+| L 1,728 pretrained | .10998 | — | .06307 | .19179 | .05843 | .06831 | .50031 |
+| B 2,592 pretrained | .13227 | — | .08727 | .20048 | .06923 | .08674 | .52536 |
+| geo 432 | .12403 | — | .08152 | .18872 | .06853 | .05947 | .37353 |
+| geo 1,728 | .11377 | — | .06810 | .19007 | .06009 | .07021 | .49281 |
+| B FT 432 | .14029 | .13906 | .09688 | .20316 | .07744 | .07204 | .35324 |
+| **B FT 1,728** | **.12627** | **.12521** | .08576 | .18592 | .06873 | .07462 | .47621 |
+| Interpolation attention | .13903 | .13686 | .09641 | .20049 | .07729 | .07424 | .35469 |
+| B tiles attention | .13932 | .13699 | .09665 | .20082 | .07726 | .07423 | .35922 |
+| L concat | .13936 | — | .09674 | .20077 | .07726 | .07431 | .36949 |
+| L gate | .13899 | — | .09643 | .20032 | .07726 | .07353 | .36236 |
+| L attention | .13925 | .13733 | .09664 | .20067 | .07711 | .07411 | .36090 |
+| DA3 concat | .13878 | .13749 | .09594 | .20075 | .07705 | .07380 | .35135 |
+| Interpolation concat † | — | .13676 | .09347 | .20010 | .07642 | .07238 | .36824 |
+| DA3 attention | .13892 | .13714 | .09615 | .20074 | .07706 | .07403 | .35684 |
+| Depth Pro attention | .13891 | — | .09613 | .20074 | .07714 | .07437 | .36056 |
+| Plain bins | .13911 | .13774 | .09591 | .20178 | .07730 | .07329 | .35652 |
+| Ordered transport | .13902 | .13791 | .09602 | .20128 | .07734 | .07399 | .36192 |
+
+**What the controls establish.** With ordinary B adaptation, increasing resolution reduced raw error by **10.00% [2.41, 16.71]** and **9.96% [2.23, 16.91]**. Denser tiles did not outperform just increasing the single-encoder resolution. Even B 2,592 improved boundaries further while slightly worsening raw error vs B 1,728. L at higher resolution substantially helped indoors but worsened untouched outdoor raw error. The fixed ensemble that won the procedural screen lost to L 1,728 here.
+
+At 432 tokens, attention arms all add 374,112 trainable weights. DA3 vs interpolated B changed raw error reduction from +0.075% to −0.200% across seeds. B tiles and L tiles also failed to beat that control consistently. With simple concat (340,320 new weights), DA3 lost by 0.53% to interpolation on seed 73. Ordered vs plain bins changed sign (+0.065%, −0.122%). Depth Pro, gate and L concat were screened once. These are negative **short frozen-encoder** results; they do not rule out a stronger training recipe or native Depth Pro pyramid.
+
+**Learning curves:** common U raw AbsRel on the fixed 32-image panel, one per dev group. Do not compare the panel values directly to the 128-image means. DA3 led briefly on L, then ordinary FT overtook it. This is why the GPU plan compares curves rather than selecting a favorable checkpoint.
+
+| Arm and seed | 0 | 40 | 80 | 160 |
+|---|---:|---:|---:|---:|
+| B FT 61 | .12452 | .12319 | .12223 | .11765 |
+| B high FT 61 | .10382 | .10125 | .10073 | .09747 |
+| B + DA3 concat 61 | .12452 | .12280 | .11900 | .11410 |
+| L FT 73 | .09420 | .09222 | .08804 | .08412 |
+| L + DA3 concat 73 | .09420 | .09254 | .08488 | .08657 |
+| L + interpolation concat 73 | .09420 | .09314 | .08508 | .08721 |
+| L + bins 73 | .09420 | .09277 | .08682 | .08558 |
+| L + transport 73 | .09420 | .09296 | .08673 | .08544 |
+
+**Coverage:** 128/128 dev images, no failed predictions or excluded scenes. Of 6,917,261 labelled pixels, 6,908,071 were jointly valid in the paired B table and 6,908,096 in the L challenge. Masks include intermediate checkpoints on panel frames, so intervals only compare within a table. Native coverage averaged 100% ARKit and 99.02–99.18% AV2. F1 available on 58/64 indoor frames covering all 16 visits; six lacked sufficient evaluable jump support. No outdoor F1. The repeated seed uses the same scenes, not another independent cohort.
+
 ## What was actually compared
 
 The question is whether a second pretrained encoder or distribution-guided decoder improves on spending the same opportunity on MoGe itself. This is a **development comparison**, not a zero-shot benchmark. [Frozen protocol](s6/PROTOCOL.md) · [pre-fetch group assignments](s6/groups.json) · [sample manifest](s6/frames.jsonl) · [per-frame audit](s6/audit.jsonl). The session 5 record and decoder equations below are historical.

@@ -14,6 +14,22 @@ def main(argc: int, *argv: str) -> int:
     check(HERE/argv[1])
     if ROOT.resolve() != ROOT or TEMP.is_symlink() or TEMP.parent != ROOT:
         raise ValueError('Unexpected scratch location')
+    if argv[1] == 'resultsPaired':
+        # Release low-resolution dense maps before creating the transfer cache.
+        paths = [TEMP/'features'/name/str(i) for name in ('vitb', 'vitl', 'da3', 'pro') for i in range(288)]
+        if not all(p.resolve() == p and p.is_file() for p in paths):
+            raise ValueError('Unexpected low-resolution cache')
+        ledger = ROOT/'low_features.json'
+        with ledger.open('x') as f:
+            json.dump({str(p.relative_to(TEMP)): p.stat().st_size for p in paths}, f)
+        for p in paths:
+            p.unlink()
+        assert not any(p.exists() for p in paths)
+        info = dict(manifest_sha256=sha256_file(ledger), count=len(paths),
+                    removed_bytes=sum(json.loads(ledger.read_text()).values()))
+        (HERE/'released.json').write_text(json.dumps(info))
+        print(info)
+        return 0
     allowed = {'features', 'predictions', 'data', 'src', 'libs', 'torch', 'hf', 'tmp', 'audit.jsonl', DA3+'.zip', PRO+'.zip'}
     files, dirs, totals = {}, [], {}
     for p in TEMP.rglob('*'):
