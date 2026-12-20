@@ -50,7 +50,13 @@ def build_model(cfg: dict, device: str, runtime_features: bool = True):
     blob = torch.load(r['init_checkpoint'], map_location='cpu', weights_only=True)
     base = MoGeModel(**blob['model_config'])
     base.load_state_dict(blob['model'], strict=True)
-    model = base if r.get('variant', 'baseline') == 'baseline' else ModifiedMoGe(base, r['variant'], **r.get('variant_kwargs', {}))
+    if r.get('variant') == 'architecture_v1':
+        from research_reset.architecture_v1.model import Architecture
+        from research_reset.architecture_v1.branches import verify_moge
+        verify_moge(r['init_checkpoint'], r.get('backbone', 'vitb'))
+        model = Architecture(base, **r['variant_kwargs'])
+    else:
+        model = base if r.get('variant', 'baseline') == 'baseline' else ModifiedMoGe(base, r['variant'], **r.get('variant_kwargs', {}))
     for name, p in model.named_parameters():
         if any(fnmatch.fnmatch(name, pat) for pat in r.get('freeze', [])):
             p.requires_grad_(False)
@@ -125,7 +131,13 @@ def compute_loss(output: Dict[str, torch.Tensor], batch: Dict[str, Any], loss_cf
         losses.append(sum([wd[k] * ld[k] for k in ld], start=torch.tensor(0.0, device=device)))
         for k, v in ld.items():
             logs[f'loss/{k}'] = logs.get(f'loss/{k}', 0.0) + float(v.detach().mean()) / gt_depth.shape[0]
-    return sum(losses) / len(losses), logs
+    loss = sum(losses) / len(losses)
+    if loss_cfg.get('distribution_weight', 0):
+        from research_reset.architecture_v1.decoders import distribution_loss
+        auxiliary = distribution_loss(output, batch)
+        loss = loss + loss_cfg['distribution_weight'] * auxiliary
+        logs['loss/distribution'] = float(auxiliary.detach())
+    return loss, logs
 
 
 def _metric_depth(output, image_hw):

@@ -82,8 +82,11 @@ def build_cfg(exp: dict, arm: str, seed: int, steps: int, data_cfg: dict, ckpt: 
     assert forward_batch * accum == tr['global_batch'], (forward_batch, accum, tr['global_batch'])
     if 'area_range' in tr:                              # CPU smoke configs only; the published area range is the default
         data_cfg = {**data_cfg, 'area_range': tr['area_range']}
+    loss = copy.deepcopy(UPSTREAM['loss'])
+    if 'distribution_weight' in research:
+        loss['distribution_weight'] = research['distribution_weight']
     return {'data': data_cfg, 'model': {'num_tokens_range': tr['num_tokens_range']}, 'optimizer': opt,
-            'lr_scheduler': lr_schedule(steps, min(tr['warmup_steps'], max(1, steps // 10))), 'loss': copy.deepcopy(UPSTREAM['loss']),
+            'lr_scheduler': lr_schedule(steps, min(tr['warmup_steps'], max(1, steps // 10))), 'loss': loss,
             'low_resolution_training_steps': tr['low_resolution_training_steps'], 'research': research}
 
 
