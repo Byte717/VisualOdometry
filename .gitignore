@@ -1,37 +1,53 @@
-archive
-__pycache__
-*.jpg
-*.png
-checkpoints
-checkpoints_small_sigma01
+# Python and tooling caches
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Local dataset, image, and run directories
 /train/data/
 /train/data_nyu/
 /train/Images/
 /train/teacher-*/
-/train/*.pt
-/train/**/*.pt
-/depthModelMax/reports/
-/depthModelMax/*.pt
 /depthModelMax/data/
+/depthModelMax/reports/
+/data/
+/vo_max/
+/runs/
+**/hf_cache/
+**/torch_cache/
+/depthModelMax/v2/**/runs/
+/reports/v2-*/visuals/
+*.jpg
+*.jpeg
 
-# DepthModelMax V2: never commit weights, datasets, caches, runs, or logs
+# Weights, checkpoints, exports, and large binary archives (never commit)
+checkpoints/
+checkpoints_small_sigma01/
 *.pt
 *.pth
 *.safetensors
 *.ckpt
 *.npy
-*.npz
 *.h5
 *.hdf5
 *.tar
 *.tar.gz
+*.tar.xz
 *.zip
 *.part
+*.partial
+
+# Logs, PNG figures, and NPZ figure data are ignored by default
 *.log
-/vo_max/
-/runs/
-/data/
-**/hf_cache/
-**/torch_cache/
-/depthModelMax/v2/**/runs/
-/reports/v2-*/visuals/
+*.png
+*.npz
+
+# Findings stay tracked: figures, logs, and figure data under these trees
+!reports/**/*.png
+!reports/**/*.log
+!research_reset/**/*.png
+!research_reset/**/*.log
+!research_reset/**/*.npz
+!DepthModelMax_Research/**/*.png
+!DepthModelMax_Research/**/*.log
+!DepthModelMax_Research/**/*.npz
