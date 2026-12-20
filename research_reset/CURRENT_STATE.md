@@ -1,4 +1,8 @@
-# CURRENT STATE - research_reset, session 4 COMPLETE (2026-12-20)
+# CURRENT STATE - research_reset, session 5 COMPLETE (2026-12-20)
+
+**B — two credible architectures for a controlled screen.** [Architecture report](architecture_v1/ARCHITECTURE_REPORT.md) · [state](architecture_v1/STATE.md) · [stage matrix](architecture_v1/screen.json). MoGe B/L split fusion and a distribution-guided MoGe decoder ran locally. Neither beat the fixed ensemble on the procedural smoke set. Real dev staging, matched preflight and owner authorization precede GPU work. The optional DA3 branch requires its absent checkpoint and source dependencies. No jobs active.
+
+## Session 4 handoff (historical)
 
 **Decision (FINAL_RECOMMENDATION.md):** NOT yet ready to rent a GPU for training. Stage data on a CPU machine first (~47 GB download, persistent storage), then the 10-20 minute startup check (~$0.5 on an A100) and experiment E1 under an explicit spending cap. Architecture: A. NOT READY (not disproven). Large-scale training: no.
 

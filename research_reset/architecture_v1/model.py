@@ -40,15 +40,15 @@ class Architecture(MoGeModel):
         if mode == 'ordered':
             self.adapter = OrderedDecoder(dim, width, **options)
         else:
+            # Initialize before loading optional towers: their constructors consume different
+            # amounts of RNG even though every pretrained parameter is replaced from disk.
+            self.adapter = SplitFusion(dim, 1024, width, mode, **options)
             if source in ('vitl', 'vitb'):
                 self.dense_encoder = load_encoder(source)
             elif source == 'da3':
                 self.dense_encoder = DA3Features()
             elif source not in ('interpolate', 'shared'):
                 raise ValueError(source)
-            # Matched controls reuse all channels cyclically (no extra learned projection).
-            aux_dim = 768 if source == 'vitb' else 1024
-            self.adapter = SplitFusion(dim, aux_dim, width, mode, **options)
         self.train(base.training)
 
     def train(self, mode=True):
@@ -81,7 +81,8 @@ class Architecture(MoGeModel):
         elif self.source is not None:
             branch = self.encoder if self.source == 'shared' else self.dense_encoder
             dense = tiled(branch, image, h, w)
-        if self.source in ('interpolate', 'shared') and dense.shape[1] < 1024:
+        if self.source in ('interpolate', 'shared', 'vitb') and dense.shape[1] < 1024:
+            # Matched controls reuse channels cyclically (no extra learned projection).
             dense = torch.cat((dense, dense[:, :1024-dense.shape[1]]), 1)
         return {**enc, 'dense': dense, 'source': self.source}
 

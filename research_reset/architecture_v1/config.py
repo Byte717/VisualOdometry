@@ -14,7 +14,7 @@ def experiment(stage, fusion='gate'):
         raise ValueError(fusion)
     if stage == 'fusion' and fusion == 'attention':
         tier['arms'][-1] = 'attention'
-        for arm in ('matched', 'shared', 'coarse', 'no_scale'):
+        for arm in ('matched', 'Btiles', 'shared', 'coarse', 'no_scale'):
             plan['variants'][arm]['mode'] = fusion
     base = json.loads((HERE.parent/'configs/experiment_E1.json').read_text())
     arms = {'B1': base['arms']['B1']}

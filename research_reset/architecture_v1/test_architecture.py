@@ -133,6 +133,34 @@ def test_trainer_stage_updates_geometry_scale_and_distribution(tmp_path):
 
 
 @pytest.mark.skipif(not ma.CHECKPOINTS['moge2_vitb'].is_file(), reason='local ViT-B required')
+def test_frozen_tile_control_has_matching_capacity_and_live_cache_parity():
+    cfg = {'research': {'init_checkpoint': str(ma.CHECKPOINTS['moge2_vitb']),
+                        'variant': 'architecture_v1', 'variant_kwargs': dict(mode='gate', source='vitb')}}
+    torch.manual_seed(19)
+    model, _ = build_model(cfg, 'cpu')
+    cfg['research']['variant_kwargs']['source'] = 'interpolate'
+    torch.manual_seed(19)
+    control, _ = build_model(cfg, 'cpu')
+    for k, p in model.adapter.state_dict().items():
+        assert torch.equal(p, control.adapter.state_dict()[k])
+    del control
+    model.train()
+    assert not model.dense_encoder.training
+    assert sum(p.numel() for p in model.parameters() if p.requires_grad) == 383424
+    image = torch.rand(1, 3, 112, 154)
+    cache = model.cache(image, 48)
+    assert cache['dense'].shape[1] == 1024
+    with torch.no_grad():
+        model.adapter.geometry.weight.normal_(std=.01)
+        model.adapter.scale.weight.normal_(std=.01)
+        model.adapter.detail.weight.normal_(std=.01)
+        live = model(image, 48)
+        cached = model.forward_features(cache)
+        for k in live:
+            torch.testing.assert_close(live[k], cached[k], rtol=0, atol=0)
+
+
+@pytest.mark.skipif(not ma.CHECKPOINTS['moge2_vitb'].is_file(), reason='local ViT-B required')
 def test_real_checkpoint_inference_cache_and_checkpointed_backward():
     path = str(ma.CHECKPOINTS['moge2_vitb'])
     base, _ = build_model({'research': {'init_checkpoint': path}}, 'cpu')

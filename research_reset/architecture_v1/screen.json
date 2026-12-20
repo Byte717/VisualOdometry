@@ -1,8 +1,8 @@
 {
   "seeds": [0, 1],
   "stages": {
-    "screen": {"steps": 160, "eval_every": 40, "arms": ["B1", "concat", "gate", "attention", "plain_bins", "ordered"]},
-    "fusion": {"steps": 600, "eval_every": 150, "arms": ["B1", "equal", "concat", "matched", "shared", "coarse", "no_scale", "gate"]},
+    "screen": {"steps": 160, "eval_every": 40, "arms": ["B1", "concat", "gate", "attention", "Btiles", "plain_bins", "ordered"]},
+    "fusion": {"steps": 600, "eval_every": 150, "arms": ["B1", "equal", "concat", "matched", "Btiles", "shared", "coarse", "no_scale", "gate"]},
     "decoder": {"steps": 600, "eval_every": 150, "arms": ["B1", "equal", "plain_bins", "no_ce", "no_moments", "ordered"]},
     "da3": {"steps": 160, "eval_every": 40, "arms": ["B1", "da3_concat", "da3_gate", "da3_attention"]}
   },
@@ -11,6 +11,7 @@
     "gate": {"mode": "gate"},
     "attention": {"mode": "attention"},
     "matched": {"mode": "gate", "source": "interpolate"},
+    "Btiles": {"mode": "gate", "source": "vitb"},
     "shared": {"mode": "gate", "source": "shared"},
     "coarse": {"mode": "gate", "detail": false},
     "no_scale": {"mode": "gate", "scale": false},
