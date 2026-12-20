@@ -20,8 +20,10 @@ def ap(label, score):
     order = np.argsort(-score, kind='stable')
     t = label[order].cumsum()
     end = np.r_[score[order][1:] != score[order][:-1], True]
-    precision = t[end] / (np.flatnonzero(end)+1)
-    return float(precision @ np.diff(np.r_[0, t[end]]) / t[-1])
+    # At each positive, take precision after the LAST sample at its threshold.
+    last = np.flatnonzero(end)
+    indices = last[np.searchsorted(last, np.flatnonzero(label[order]))]
+    return float(np.mean(t[indices] / (indices+1)))
 
 
 def evaluate(depth, features):
