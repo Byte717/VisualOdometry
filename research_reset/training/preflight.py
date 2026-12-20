@@ -404,16 +404,27 @@ def main(argc: int, *argv: str) -> int:
     def projection():
         from research_reset.evaluation import dev_eval
         from research_reset.training.trainer import build_model
-        probe = exp['arms'][exp['probe_arm']]['research'] if exp.get('probe_arm') else {}
-        model, _ = build_model({'research': {'init_checkpoint': str(ck), 'variant': 'baseline', **probe}}, device, runtime_features=False)
+        probes = exp.get('eval_probes', [exp.get('probe_arm')])
         n_probe = 2
-        t0 = time.time()
-        ev = dev_eval.evaluate(model, data_root / 'prepared', state['names'], n_probe, tuple(exp['eval']['zooms']), exp['eval']['tokens'] if not quick else 400, device, exp['eval']['max_area'] if not quick else 100_000)
-        dt = time.time() - t0
-        n_frames = max(1, len({r['frame'] for r in ev['rows']}))
-        eval_s = dt / n_frames * exp['eval']['n_per_dataset'] * len(state['names'])
-        if ev['summary']['n_errors']:
-            raise Blocker(f'dev evaluation had {ev["summary"]["n_errors"]} prediction failures: {[r for r in ev["rows"] if "error" in r][:2]}')
+        estimates = {}
+        for name in probes:
+            probe = exp['arms'][name]['research'] if name else {}
+            model, _ = build_model({'research': {'init_checkpoint': str(ck), 'variant': 'baseline', **probe}}, device, runtime_features=False)
+            t0 = time.time()
+            tokens = (exp['eval']['tokens'] if not quick else 400) * probe.get('token_factor', 1)
+            ev = dev_eval.evaluate(model, data_root / 'prepared', state['names'], n_probe, tuple(exp['eval']['zooms']), tokens,
+                                   device, exp['eval']['max_area'] if not quick else 100_000,
+                                   exclude_groups=exp['eval'].get('exclude_groups', ()))
+            dt = time.time() - t0
+            del model
+            if ev['summary']['n_errors']:
+                raise Blocker(f'dev evaluation had {ev["summary"]["n_errors"]} prediction failures: {[r for r in ev["rows"] if "error" in r][:2]}')
+            if exp['eval'].get('exclude_groups') and {r.get('dataset') for r in ev['rows'] if r.get('U')} != set(state['names']):
+                raise Blocker('No usable independent development frames for one or more families')
+            n_frames = max(1, len({r['frame'] for r in ev['rows']}))
+            estimates[name or 'baseline'] = dt / n_frames * exp['eval']['n_per_dataset'] * len(state['names'])
+        R.data['eval_projections'] = estimates
+        eval_s = max(estimates.values())
         R.data['eval_s'] = eval_s
         pfd = {'passed': True, 'throughput': R.data['throughput'], 'eval_s': eval_s}
         proj = {}

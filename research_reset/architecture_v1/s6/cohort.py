@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 import dataclasses
 import hashlib
 import json
-from pathlib import Path
 import threading
 
 import requests
@@ -26,7 +25,7 @@ CAMERAS = ['ring_front_left', 'ring_front_right', 'ring_side_left', 'ring_side_r
 class Meter(requests.Session):
     """Reserve response bytes before reading, including S3 listings, probes and range requests."""
     lock = threading.Lock()
-    ledger = HERE/'data_bytes.jsonl'
+    ledger = RAW/'data_bytes.jsonl'
     used = 0
 
     def get(self, url, **kw):
@@ -40,6 +39,7 @@ class Meter(requests.Session):
                 r.close()
                 raise net.BudgetExceeded((n, Meter.used))
             Meter.used += n
+            self.ledger.parent.mkdir(exist_ok=True, parents=True)
             with self.ledger.open('a') as f:
                 print(json.dumps([r.request.url, r.request.headers.get('Range'), n, r.status_code]), file=f)
         if not stream:
@@ -135,7 +135,8 @@ def main(argc: int, *argv: str) -> int:
         text = ''.join(json.dumps(i, sort_keys=True)+'\n' for i in frames)
         if MANIFEST.exists() and MANIFEST.read_text() != text:
             raise ValueError('Sample identities changed')
-        MANIFEST.write_text(text)
+        if not MANIFEST.exists():
+            MANIFEST.write_text(text)
         print('frames', len(frames), 'sha256', hashlib.sha256(text.encode()).hexdigest())
     else:
         raise ValueError(argv[1])

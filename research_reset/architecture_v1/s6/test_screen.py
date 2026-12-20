@@ -49,3 +49,12 @@ def test_common_and_native_scale_metrics():
     assert rec['raw'] == 1. and rec['aligned'] == 0 and rec['edge_f1'] is None
     assert rec['scale'] == pytest.approx(math.log(2))
     assert rec['native_raw'] == pytest.approx(1.4)
+
+
+def test_scene_exclusion_precedes_dev_selection(tmp_path):
+    from research_reset.evaluation.dev_eval import dev_frames
+    for family in ('one', 'two'):
+        (tmp_path/family).mkdir()
+        (tmp_path/family/'.index.dev.txt').write_text('v1/f1\nv1/f2\nv2/f1\n')
+    frames = dev_frames(tmp_path, ['one', 'two'], 3, exclude_groups=['one/v1', 'two/v2'])
+    assert sorted(frames) == ['one/v2/f1', 'two/v1/f1', 'two/v1/f2']

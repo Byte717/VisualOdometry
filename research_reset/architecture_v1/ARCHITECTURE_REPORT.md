@@ -1,4 +1,46 @@
-# Session 5 — A controlled test of two MoGe-2 architectures
+# Session 6 — Real-scene architecture screen
+
+## What was actually compared
+
+The question is whether a second pretrained encoder or distribution-guided decoder improves on spending the same opportunity on MoGe itself. This is a **development comparison**, not a zero-shot benchmark. [Frozen protocol](s6/PROTOCOL.md) · [pre-fetch group assignments](s6/groups.json) · [sample manifest](s6/frames.jsonl) · [per-frame audit](s6/audit.jsonl). The session 5 record and decoder equations below are historical.
+
+```text
+RGB, long side 896 ─┬─ MoGe-2 B full frame → X[768,18,24], CLS[768] ──────────┐
+                    │                                                         │
+                    └─ frozen tower → aligned V[1024,36,48] ──→ mix X,V       │
+                         B / L: projected MoGe layer sum         ├→ ΔX + ΔCLS ─┤
+                         DA3-Metric: mean of 4 pre-DPT taps      └→ centred    │
+                         Depth Pro: overlapping patch ViT             Δfine   ↓
+                                                               MoGe neck and heads
+Alternative: B → point decoder + 48 log-depth bins → CDF-weighted messages → neck/CLS
+All paths: predicted point map + learned scale → original unknown-focal solve → z (m)
+```
+
+Shapes omit batch and transpose spatial axes in portrait. The same RGB supplies all tiles. Neither camera calibration nor depth enters prediction. The cached decoder resizes outputs to the scoring grid before recovery. The untouched higher-resolution controls change the **internal sampling**, not the input file or scoring raster. B and L mean MoGe-2 normal ViT-B and ViT-L.
+
+### Source choice, compatibility and prior art
+
+* Before downloading, compared the official [DA3-Large](https://github.com/ByteDance-Seed/Depth-Anything-3/blob/3d835ec/src/depth_anything_3/configs/da3-large.yaml) (1.644 GB, alternating attention, concatenated 2,048-channel representation, dual DPT and camera pathways) and [DA3-Metric-Large](https://github.com/ByteDance-Seed/Depth-Anything-3/blob/3d835ec/src/depth_anything_3/configs/da3metric-large.yaml) (1.337 GB, single-image canonical depth with aligned teacher). Chose the latter for matching patch geometry and direct sharp-depth supervision. This is a source-based hypothesis, **not** a measured win over DA3-Large. Strictly loaded the entire official checkpoint. Average the four normalized 1,024-channel maps from blocks 4,11,17,23 before DPT, removing the single-view axis. There is no canonical depth multiplied by a supplied focal length.
+* [Apple Depth Pro](https://github.com/apple/ml-depth-pro/tree/9e65e4dbe9568d23c546fcec53302b10445e109e/src/depth_pro/network) fits the remaining budget (1.904 GB). Strictly loaded the **patch encoder** namespace only. Instead of the 35-patch pyramid, use four 384² crops with stride 288 on 672² RGB in [−1,1]. Remove CLS, discard three tokens at each inner seam, assemble 42² and bilinearly map to the fusion grid. This stretches the aspect ratio inside this tower, unlike MoGe tiles. It tests a distinct patch-pretrained signal, not standalone Depth Pro or native-resolution quality. The absent 1.305 GB MetricAnything student would exceed 4 GB combined; no MetricAnything result.
+* [S6a smoke](s6/smoke.txt): CPU shape probes then MPS RGB-only `infer`, exact initial depth parity, nonzero output changes after moving the zero projections, finite nonzero checkpointed gradients in all adapter tensors. Total parameters B+DA3 **409,485,320**, B+Pro **408,857,608**; each attention module **374,112**. The synthetic perturbation was discarded.
+* The session 5 overlap review still applies. [PatchFusion](https://arxiv.org/abs/2312.02284) uses global-to-local guidance, [PatchRefiner V2](https://arxiv.org/abs/2501.01121) coarse-to-fine refinement and gradient matching, [HyDen](https://openreview.net/forum?id=2eL6yXLCh8) local/global and pooled scale fusion, and [FuseDepth](https://doi.org/10.1016/j.mlwa.2026.101010) gated geometric cues. Neither more tiles, another ViT, nor generic attention establishes novelty. Our tests isolate a within-cell contrast route with zero direct CLS contribution and a parameter-free ordered-distribution affinity.
+
+### Data and exposure
+
+* **288 distinct RGB hashes**: four views from each of 36 ARKitScenes visits and four cameras at one sweep in each of 36 Argoverse 2 logs. Both from official training folds. Per family: 20 learning groups (80 images), 16 dev groups (64). The statistical unit is the visit/log, not an independent camera frame. Physical site/route overlap across IDs is unknown.
+* `ec0be55` fixed groups before fetching, `3d215de` fixed the comparison before real predictions. S4 train/dev hash split, no held buckets. V6 confirm/final excluded at **both** visit/video and log level before sample requests; training restricted to V6 training groups. Also skipped S4 samples and conservative prefixes of V6 train/dev download order (see `s6/cohort.py`). Historical evaluation images were not read. This exclusion is not proof against unrecorded reuse.
+* [MoGe-2 Table A.1](https://arxiv.org/abs/2507.02546) includes both families. [DA3 §4.4](https://arxiv.org/abs/2511.10647) lists ARKitScenes and Argoverse citing AV2. [Depth Pro appendix](https://arxiv.org/abs/2410.02073) includes ARKitScenes training; AV2 not found there, exposure unknown. Exact inherited scene/frame overlap is unknown throughout. This screen cannot establish unseen-family transfer.
+* S4 loader: rotate indoor RGB and mesh depth upright; convert mm to planar metres. Outdoor single-sweep LiDAR projected at camera time, nearest z-buffer when reducing; no hole filling, occlusion/motion errors possible. GT calibration for labels/loss only. After NumPy BLAS warnings, an [independent solve and einsum check](s6/projection.txt) reproduced all 144 outdoor label masks and depths within 0.000001 m. A stalled ZIP range read was stopped, fixed and regression tested; earlier transfers remain charged.
+
+### Learning and measurement
+
+All local measurements use MPS fp32, CPU upstream losses, one image at a time. The S6c control trains the pretrained neck, point and scale heads (AdamW 2.5e−6). Every augmented arm trains these plus its adapter (1e−4). Encoders, normal and mask head weights frozen. Identical one-pass, scene-balanced order, no augmentation, clip 1. Upstream global point and metric-scale terms; dense edge term for ARKit, no edge loss on sparse AV2. Bin variants add 0.05 × soft-bin CE. The evaluation is at a long side of 384; coarse/fine tokens are 432/1,728. The 2,592 B control approximates the aggregate B-plus-tiles token count, **not** equal compute. A capacity control uses interpolated B features without a second encoder. The tiled B control uses another frozen copy of the same weights. No deployment latency claim.
+
+Primary: **common, unknown intrinsics (U), raw planar metric AbsRel**. Evaluate on the intersection of GT and valid predictions including model masks. Average frames within scene, scenes within family, geometric mean of family means. Also measure per-model native valid support. Shape is oracle median-aligned U AbsRel, never used at inference. Scale is absolute median log prediction/GT per image, then equal family mean. Boundary F1 uses raw log-depth jumps >0.1 with two-pixel tolerance, ARKit only. Intervals resample paired scenes within families 4,000 times; they are descriptive, not multiple-comparison-adjusted. The fixed intermediate panel is one frame per dev scene, not the entire endpoint cohort.
+
+---
+
+# Session 5 — A controlled test of two MoGe-2 architectures (historical)
 
 **B. Credible architecture ready for controlled GPU screening, conditional on staging and preflight.** There is a reason to test denser features, but no evidence yet that the learned models beat a fixed ensemble. Start with short curves. Do not scale training based on these results.
 

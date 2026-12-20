@@ -121,7 +121,7 @@ def inputs(sample):
 def prepare(items):
     ds = readers()
     seen = set()
-    with (HERE/'audit.jsonl').open('w') as f:
+    with (TEMP/'audit.jsonl').open('w') as f:
         for i, r in enumerate(items):
             s, _ = ds[r['dataset']].load(Item(r['dataset'], r['scene'], r['frame'], r['info']))
             rgb, depth, k = inputs(s)
@@ -134,6 +134,8 @@ def prepare(items):
                                   raw_valid=int(s.valid.sum()), valid=int(depth.isfinite().sum()))), file=f, flush=True)
             save(CACHE/'rgb'/str(i), rgb)
             save(CACHE/'label'/str(i), (depth, k))
+    if (HERE/'audit.jsonl').is_file() and (TEMP/'audit.jsonl').read_bytes() != (HERE/'audit.jsonl').read_bytes():
+        raise ValueError('Raw or projected label digest changed; review the replay audit before using this cache')
 
 
 def prediction(out):

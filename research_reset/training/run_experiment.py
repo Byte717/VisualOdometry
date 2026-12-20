@@ -85,7 +85,8 @@ def build_cfg(exp: dict, arm: str, seed: int, steps: int, data_cfg: dict, ckpt: 
     loss = copy.deepcopy(UPSTREAM['loss'])
     if 'distribution_weight' in research:
         loss['distribution_weight'] = research['distribution_weight']
-    return {'data': data_cfg, 'model': {'num_tokens_range': tr['num_tokens_range']}, 'optimizer': opt,
+    tokens = [n * research.get('token_factor', 1) for n in tr['num_tokens_range']]
+    return {'data': data_cfg, 'model': {'num_tokens_range': tokens}, 'optimizer': opt,
             'lr_scheduler': lr_schedule(steps, min(tr['warmup_steps'], max(1, steps // 10))), 'loss': loss,
             'low_resolution_training_steps': tr['low_resolution_training_steps'], 'research': research}
 
@@ -173,8 +174,9 @@ def run_arm(exp, arm, seed, steps, tier_cfg, args, budget: Budget, log: Log, sta
 
     def do_eval(tag: int):
         t0 = time.time()
-        ev = dev_eval.evaluate(tr.model, Path(args['data_root']) / 'prepared', args['eval_datasets'], exp['eval']['n_per_dataset'], tuple(exp['eval']['zooms']), exp['eval']['tokens'],
-                               args['device'], exp['eval']['max_area'], use_fp16=False)
+        tokens = exp['eval']['tokens'] * cfg['research'].get('token_factor', 1)
+        ev = dev_eval.evaluate(tr.model, Path(args['data_root']) / 'prepared', args['eval_datasets'], exp['eval']['n_per_dataset'], tuple(exp['eval']['zooms']), tokens,
+                               args['device'], exp['eval']['max_area'], use_fp16=False, exclude_groups=exp['eval'].get('exclude_groups', ()))
         ev['seconds'], ev['step'] = time.time() - t0, tag
         atomic_json(ev_dir / f'step_{tag:06d}.json', ev)
         s = ev['summary']
@@ -268,6 +270,7 @@ def main(argc: int, *argv: str) -> int:
     remaining_h = budget.cap_hours - budget.elapsed_h()
     plan = choose_tier(exp, pf, budget.cap_hours, exp['budget']['reserve_fraction'], a.get('tier', 'auto'))
     plan['config_sha256'] = pf.get('config_sha256')
+    plan['eval'] = exp['eval']
     plan.update({'experiment': exp['id'], 'device': device, 'max_usd': max_usd, 'usd_per_hour': rate, 'cap_hours': budget.cap_hours, 'projected_usd': round(plan['projected_hours'] * rate, 2),
                  'preflight_step_s': pf['throughput']['step_s'], 'created': now()})
     plan['plan_sha256'] = hashlib.sha256(json.dumps({k: plan[k] for k in ('tier', 'runs')}, sort_keys=True).encode()).hexdigest()[:16]
@@ -308,7 +311,8 @@ def main(argc: int, *argv: str) -> int:
             (out / 'arms' / 'B0').mkdir(parents=True, exist_ok=True)
             # B0 is evaluated with the SAME precision path as the trained arms (bf16 encoder on CUDA), otherwise B0-vs-arm differences would include a precision confound
             m, _ = build_model({'research': {'init_checkpoint': ckpt, 'variant': 'baseline', 'precision': pf['throughput']['precision'] if device.startswith('cuda') else 'fp32'}}, device, runtime_features=True)
-            ev = dev_eval.evaluate(m, data_root / 'prepared', names, exp['eval']['n_per_dataset'], tuple(exp['eval']['zooms']), exp['eval']['tokens'], device, exp['eval']['max_area'])
+            ev = dev_eval.evaluate(m, data_root / 'prepared', names, exp['eval']['n_per_dataset'], tuple(exp['eval']['zooms']), exp['eval']['tokens'], device, exp['eval']['max_area'],
+                                   exclude_groups=exp['eval'].get('exclude_groups', ()))
             atomic_json(out / 'arms' / 'B0' / 'eval_B0.json', ev)
             atomic_json(b0, {'state': 'completed', 'time': now()})
             log(f'[eval] B0: U composite mean over zooms {ev["summary"]["abs_rel_U_composite_mean_over_zooms"]}')

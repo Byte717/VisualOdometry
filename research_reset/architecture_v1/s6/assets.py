@@ -1,7 +1,6 @@
 """Session-owned paths, bounded public downloads. No model hub, shared cache or environment writes."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,7 +19,8 @@ PRO = '9e65e4dbe9568d23c546fcec53302b10445e109e'
 FILES = {
     'da3': ('https://huggingface.co/depth-anything/DA3METRIC-LARGE/resolve/4010e39f3634a45bc60553321fb49fb760bd594e/model.safetensors',
             1336734448, 'bbea5b0b3ee389849cffa7ddae89de064a90abd2b055fc5aa99aac68db324776'),
-    'pro': ('https://ml-site.cdn-apple.com/models/depth-pro/depth_pro.pt', 1904446787, None),
+    'pro': ('https://ml-site.cdn-apple.com/models/depth-pro/depth_pro.pt', 1904446787,
+            '3eb35ca68168ad3d14cb150f8947a4edf85589941661fdb2686259c80685c0ce'),
 }
 
 
@@ -36,7 +36,8 @@ def setup():
 def download(url, path, cap, kind, expected=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix('.part')
-    ledger = HERE/'downloads.jsonl'
+    # Checked-in acquisition records are evidence, never the quota state of a replay.
+    ledger = ROOT/'downloads.jsonl'
     if not path.exists():
         offset = part.stat().st_size if part.exists() else 0
         if shutil.disk_usage(ROOT).free < cap + 8_000_000_000:
@@ -82,9 +83,12 @@ def main(argc: int, *argv: str) -> int:
         for name, (url, size, sha) in FILES.items():
             download(url, WEIGHTS/name, size, 'weights', sha)
     elif argv[1] == 'source':
-        for repo, rev in [('ByteDance-Seed/Depth-Anything-3', DA3), ('apple/ml-depth-pro', PRO)]:
+        for repo, rev, sha in [
+            ('ByteDance-Seed/Depth-Anything-3', DA3, 'a19b31f64ed11d5c38438ea0f3e0864eecc299044967026749304c3a03dcf053'),
+            ('apple/ml-depth-pro', PRO, '12371b8026598bc64594c07595935945778a17f9af1909f19c481d58aa95318e'),
+        ]:
             path = TEMP/f'{rev}.zip'
-            download(f'https://codeload.github.com/{repo}/zip/{rev}', path, 75_000_000, 'source')
+            download(f'https://codeload.github.com/{repo}/zip/{rev}', path, 75_000_000, 'source', sha)
             with zipfile.ZipFile(path) as z:
                 total = 0
                 for ent in z.infolist():

@@ -39,13 +39,15 @@ def load_instance(root: Path, rel: str) -> DI.DepthSample:
                           sample_id=meta['sample_id'], split='dev', exposure='dev-heldout-scene', gt_source=meta.get('gt_source', ''))
 
 
-def dev_frames(data_root: Path, datasets: List[str], n_per_dataset: int, seed: str = 'devframes1') -> List[str]:
+def dev_frames(data_root: Path, datasets: List[str], n_per_dataset: int, seed: str = 'devframes1',
+               exclude_groups=()) -> List[str]:
+    excluded = set(exclude_groups)
     out = []
     for name in datasets:
         idx = Path(data_root) / name / '.index.dev.txt'
         if not idx.exists():
             continue
-        rels = [l for l in idx.read_text().split() if l]
+        rels = [l for l in idx.read_text().split() if l and f"{name}/{l.rsplit('/', 1)[0]}" not in excluded]
         rels = sorted(rels, key=lambda r: hashlib.sha256(f'{seed}:{name}:{r}'.encode()).hexdigest())[:n_per_dataset]
         out += [f'{name}/{r}' for r in rels]
     return out
@@ -78,11 +80,11 @@ def _metrics(pred, s: DI.DepthSample) -> Optional[Dict]:
 
 
 def evaluate(model, data_root: Path, datasets: List[str], n_per_dataset: int = 16, zooms=(1.0, 1.5, 2.0), tokens: int = 1800, device='cpu', max_area: int = 400_000,
-             use_fp16: bool = False) -> Dict:
+             use_fp16: bool = False, exclude_groups=()) -> Dict:
     was_training = model.training
     model.eval()
     rows = []
-    for rel in dev_frames(Path(data_root), datasets, n_per_dataset):
+    for rel in dev_frames(Path(data_root), datasets, n_per_dataset, exclude_groups=exclude_groups):
         s0 = _prep(load_instance(Path(data_root), rel), max_area)
         base_depth = None
         for k in zooms:

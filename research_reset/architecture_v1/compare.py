@@ -28,10 +28,12 @@ def matched(samples, predictions):
         common = torch.stack(list(masks.values())).all(0)
         for name, ps in predictions.items():
             metrics = score(ps[idx], common, gt, valid)
+            if metrics and sample.dataset == 'Argoverse2':
+                metrics['edge_f1'] = None   # no dense discontinuity labels
             rows.append(dict(arm=name, dataset=sample.dataset, scene=sample.scene, sample_id=sample.sample_id,
                              native_valid=int(masks[name].sum()), gt_valid=int(valid.sum()),
                              common_valid=int(common.sum()), failed=metrics is None,
-                             **{k: (metrics or {}).get(k) for k in ('abs_rel', 'aligned_abs_rel', 'edge_f1')}))
+                             **{k: (metrics or {}).get(k) for k in ('abs_rel', 'aligned_abs_rel', 'edge_f1', 'log_scale')}))
     return rows
 
 
@@ -44,8 +46,10 @@ def main(argc: int, *argv: str) -> int:
         raise FileExistsError(output)
     families = [d['name'] for d in load_data_config(data)['datasets']]
     prepared = data/'prepared'
-    frames = dev_eval.dev_frames(prepared, families, 12)
-    samples = [dev_eval._prep(dev_eval.load_instance(prepared, f), 400_000) for f in frames]
+    plan = json.loads((run/'plan.json').read_text()).get('eval', {})
+    frames = dev_eval.dev_frames(prepared, families, plan.get('n_per_dataset', 12),
+                                 exclude_groups=plan.get('exclude_groups', ()))
+    samples = [dev_eval._prep(dev_eval.load_instance(prepared, f), plan.get('max_area', 400_000)) for f in frames]
     if {s.dataset for s in samples} != set(families):
         raise ValueError('Missing dev family; stage the complete registered cohort first')
     precision = 'mixed_bf16' if device.startswith('cuda') else 'fp32'
@@ -66,7 +70,8 @@ def main(argc: int, *argv: str) -> int:
         if name in names:
             model.load_state_dict(torch.load(root/'final_model.pt', weights_only=True, map_location='cpu'), strict=True)
         model.eval()
-        predictions[name] = [torch.from_numpy(dev_eval._infer(model, s, 1800, device)[0]) for s in samples]
+        tokens = plan.get('tokens', 1800) * cfg['research'].get('token_factor', 1)
+        predictions[name] = [torch.from_numpy(dev_eval._infer(model, s, tokens, device)[0]) for s in samples]
         del model
     predictions['ensemble'] = [torch.where((a > 0) & (b > 0), (a*b).sqrt(), torch.inf)
                                for a, b in zip(predictions['vitb'], predictions['vitl'])]

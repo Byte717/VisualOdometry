@@ -1,5 +1,7 @@
 # S6 · baseline 6fde97c
 
+Independent check `411b2f4`: AV2 all 144 labels reproduced, zero finite-mask changes, max z discrepancy 9.54e−7 m. No resampling. Add GPU option to exclude all current learn/dev groups from future development frame selection and to budget a higher-resolution ordinary arm.
+
 S6b prepared 288 unique original RGB hashes. S4 AV2 projection issued BLAS RuntimeWarnings during preparation; verify every cached sparse label with independent solve/einsum arithmetic before training. Split and synthetic scoring tests passed. `score.py` precommitted to equal scenes, paired intervals, fixed curves. Per-image metrics and irregularities will be retained, cache files removed.
 
 Fetch 99a9c6b exit 0; 583,598,871 B reserved including first attempt, 288 frames in 72 disjoint groups; 80+80 train, 64+64 dev, 32 intermediate panel. S6b cache next: `python -m research_reset.architecture_v1.s6.cache prepare B L vitb vitl da3 pro`, bounded by PROTOCOL.md. S6c: 12 matched arms, 160 updates each, 40 min cap per invocation.
