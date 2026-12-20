@@ -1,0 +1,167 @@
+"""Bounded one-pass comparison. Same backbone cache, labels, optimizer, order and endpoints."""
+from __future__ import annotations
+
+from collections import defaultdict
+import json
+import random
+import time
+
+import torch
+
+from .cache import (CACHE, DEVICE, HIGH, LOW, PRED, SEED, decode, event, init,
+                    load, params, prediction, read, release, rows, save)
+from ..model import Architecture
+from research_reset.training.run_experiment import UPSTREAM
+from research_reset.training.trainer import compute_loss
+
+ARMS = {
+    'ft': {}, 'high_ft': {},
+    'capacity': dict(mode='attention', source='interpolate'),
+    'B_tiles': dict(mode='attention', source='vitb'),
+    'L_concat': dict(mode='concat', source='vitl', detail=False),
+    'L_gate': dict(mode='gate', source='vitl'),
+    'L_attention': dict(mode='attention', source='vitl'),
+    'DA_concat': dict(mode='concat', source='da3', detail=False),
+    'DA_attention': dict(mode='attention', source='da3'),
+    'Pro_attention': dict(mode='attention', source='pro'),
+    'bins': dict(mode='ordered', routing=False),
+    'transport': dict(mode='ordered'),
+}
+
+
+def order(items, seed):
+    """Round robin by scene; alternate indoor and outdoor at every round."""
+    groups = defaultdict(lambda: defaultdict(list))
+    panel, dev, seen = [], [], set()
+    for i, row in enumerate(items):
+        scene = (row['dataset'], row['scene'])
+        if row['subset'] == 'train':
+            groups[scene[0]][scene[1]].append(i)
+        elif row['subset'] == 'dev':
+            dev.append(i)
+            if scene not in seen:
+                panel.append(i)
+                seen.add(scene)
+        else:
+            raise ValueError('Unexpected partition')
+    rng = random.Random(seed)
+    for family, scenes in groups.items():
+        for sc, ids in scenes.items():
+            if (family, sc) in seen:
+                raise ValueError('Scene leakage')
+            rng.shuffle(ids)
+    train = []
+    for j in range(4):
+        queues = [[v[j] for v in g.values() if len(v) > j] for g in groups.values()]
+        for q in queues:
+            rng.shuffle(q)
+        while any(queues):
+            train.extend(q.pop() for q in queues if q)
+    assert len(train)+len(dev) == len(items) and len(train) <= 160
+    return train, panel, dev
+
+
+def make(arm, seed):
+    base = load('vitb', 'cpu')
+    base.requires_grad_(True)
+    base.encoder.requires_grad_(False)
+    opts = ARMS[arm]
+    torch.manual_seed(seed)
+    model = Architecture(base, **opts, tune_heads=True) if opts else base
+    # Frozen second tower is needed for deployment, never copied to device during replay.
+    if opts:
+        model.dense_encoder = None
+    for head in (model.normal_head, model.mask_head):
+        head.requires_grad_(False)  # no direct supervision in this screen
+    return model.to(DEVICE)
+
+
+def forward(model, arm, i):
+    n = HIGH if arm == 'high_ft' else LOW
+    enc = read(CACHE/f'B{n}'/str(i), DEVICE)
+    if not ARMS[arm]:
+        return decode(model, enc)
+    source = model.source
+    if source == 'interpolate':
+        dense = model.dense_features(None, enc['features'], enc['base_h'], enc['base_w'])
+    elif source is not None:
+        dense = read(CACHE/source/str(i), DEVICE)
+    else:
+        dense = None
+    return model.forward_features(dict(enc, source=source, dense=dense))
+
+
+@torch.no_grad()
+def evaluate(model, arm, seed, mark, indices):
+    model.eval()
+    key = f'{arm}_{seed}_{mark}'
+    for i in indices:
+        out = forward(model, arm, i)
+        save(PRED/key/str(i), prediction(out))
+    model.train()
+    event('eval', key=key, n=len(indices))
+
+
+def objective(output, name, depth, k):
+    typ = 'B' if name == 'ARKitScenes' else 'C'
+    recipe = UPSTREAM['loss'][typ]
+    keys = ('global', 'normal') if typ == 'B' else ('global',)
+    terms = {'points': {key: recipe['points'][key] for key in keys}, 'metric_scale': recipe['metric_scale']}
+    cfg = {typ: terms, 'distribution_weight': .05 if 'bin_logits' in output else 0}
+    batch = dict(depth=depth[None], normal=None, intrinsics=k[None], is_metric=[True],
+                 depth_mask_fin=depth[None].isfinite(), label_type=[typ])
+    return compute_loss({k: v.cpu() for k, v in output.items()}, batch, cfg, 'cpu')
+
+
+def run(arm, seed, items, deadline):
+    t = time.monotonic()
+    train, panel, dev = order(items, seed)
+    model = make(arm, seed)
+    old, new = [], []
+    for name, p in model.named_parameters():
+        if p.requires_grad:
+            (new if name.startswith('adapter.') else old).append(p)
+    opt = torch.optim.AdamW([dict(params=old, lr=2.5e-6), dict(params=new, lr=1e-4)])
+    event('arm', name=arm, seed=seed, options=ARMS[arm], **params(model), train=train,
+          new=sum(p.numel() for p in new))
+    with torch.no_grad():
+        ref = 'B1728' if arm == 'high_ft' else 'B432'
+        d0, m0 = read(PRED/ref/str(panel[0]))
+        d1, m1 = prediction(forward(model.eval(), arm, panel[0]))
+        torch.testing.assert_close(d0, d1, rtol=0, atol=0)
+        assert torch.equal(m0, m1)
+    model.train()
+    for step, i in enumerate(train, 1):
+        if time.monotonic() > deadline:
+            raise TimeoutError(arm)
+        opt.zero_grad(set_to_none=True)
+        out = forward(model, arm, i)
+        loss, terms = objective(out, items[i]['dataset'], *read(CACHE/'label'/str(i)))
+        if not torch.isfinite(loss):
+            raise ValueError((arm, step, i))
+        loss.backward()
+        norm = torch.nn.utils.clip_grad_norm_(old+new, 1., error_if_nonfinite=True)
+        opt.step()
+        event('step', arm=arm, seed=seed, step=step, index=i, loss=float(loss.detach()),
+              norm=float(norm), seconds=time.monotonic()-t, **terms)
+        if step in (40, 80) and step < len(train):
+            evaluate(model, arm, seed, str(step), panel)
+    evaluate(model, arm, seed, 'end', dev)
+    event('completed_arm', name=arm, seed=seed, seconds=time.monotonic()-t)
+
+
+def main(argc: int, *argv: str) -> int:
+    init(argv)
+    t = time.monotonic()
+    items = rows()
+    seed = int(argv[1]) if argc > 1 else SEED
+    for arm in argv[2:] or ARMS:
+        run(arm, seed, items, t+2400)
+        release()
+    event('complete', elapsed=time.monotonic()-t)
+    return 0
+
+
+if __name__ == '__main__':
+    argv = __import__('sys').argv
+    exit(main(len(argv), *argv))

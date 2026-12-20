@@ -1,5 +1,7 @@
 # S6 · baseline 6fde97c
 
+Fetch 99a9c6b exit 0; 583,598,871 B reserved including first attempt, 288 frames in 72 disjoint groups; 80+80 train, 64+64 dev, 32 intermediate panel. S6b cache next: `python -m research_reset.architecture_v1.s6.cache prepare B L vitb vitl da3 pro`, bounded by PROTOCOL.md. S6c: 12 matched arms, 160 updates each, 40 min cap per invocation.
+
 S6a 3d215de exit 0: both strict external towers and RGB-only inference passed; `smoke.txt`. S6 data fetch first attempt terminated after 48,777,708 reserved bytes: S4 RangeFile cached a truncated nonterminal block, causing subsequent reads to loop without advancing. Fix rounds up block boundaries; retry uses completed files and same frozen groups and cumulative meter.
 
 Before acquisition: choose DA3-Metric-Large (1,336,734,448 B) for single-frame sharp canonical supervision and four aligned 1024-channel taps, no focal input; DA3-Large (1,643,843,860 B) invests in cross-view attention and a 2048-channel dual readout. No measured superiority assumed. Apple's original Depth Pro (1,904,446,787 B) fits; MetricAnything (1,304,997,680 B) is absent and cannot fit as a third. Source/metadata and dependencies isolated. Owner accepted ARKitScenes and AV2 terms in S4. Only fresh unlocked training-family groups usable, no unseen-family claim. 32 GiB arm64, MPS torch 2.8, 605 GiB disk free, 3433 MiB swap used initially. Scratch under `DepthModelMax_Research/.scratch/research_reset_s6`.
