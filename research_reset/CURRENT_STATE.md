@@ -1,4 +1,8 @@
-# CURRENT STATE - research_reset, session 5 COMPLETE (2026-12-20)
+# CURRENT STATE - research_reset, session 6 COMPLETE
+
+**Independent review next.** [Architecture report](architecture_v1/ARCHITECTURE_REPORT.md) · [protocol](architecture_v1/s6/PROTOCOL.md) · [short GPU config](architecture_v1/s6/gpu_short.json). Best local result: MoGe-2 ViT-L 1,728-token ordinary adaptation, common raw U AbsRel .09885 vs .10998 untouched on 128 scene-separated dev images (one seed, exposed families; boundary F1 declined). DA3 concat .10024: only conditional challenger. 288 real frames, 27 fitted runs, all individual records in `architecture_v1/s6/`. Caches removed, verified DA3/Depth Pro weights retained under `DepthModelMax_Research/.scratch/research_reset_s6/weights/`. No active jobs. No GPU work authorized or performed.
+
+## Session 5 handoff (historical)
 
 **B — two credible architectures for a controlled screen.** [Architecture report](architecture_v1/ARCHITECTURE_REPORT.md) · [state](architecture_v1/STATE.md) · [stage matrix](architecture_v1/screen.json). MoGe B/L split fusion and a distribution-guided MoGe decoder ran locally. Neither beat the fixed ensemble on the procedural smoke set. Real dev staging, matched preflight and owner authorization precede GPU work. The optional DA3 branch requires its absent checkpoint and source dependencies. No jobs active.
 

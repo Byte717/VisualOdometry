@@ -123,7 +123,7 @@ def main(argc: int, *argv: str) -> int:
     output = HERE/argv[1]
     output.mkdir(exist_ok=False)
     with (output/'per_image.csv').open('w') as f:
-        w = csv.DictWriter(f, list(records[0]))
+        w = csv.DictWriter(f, list(records[0]), lineterminator='\n')
         w.writeheader()
         w.writerows(records)
     final, vectors = aggregate(records, False)

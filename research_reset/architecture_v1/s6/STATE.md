@@ -1,5 +1,7 @@
 # S6 · baseline 6fde97c
 
+Closed. Measurements, decision, reproduction path and GPU controls in `../ARCHITECTURE_REPORT.md`. No job running. All disposable scratch verified removed; two approved weights and inventory ledgers retained. Independent review is next, not training.
+
 GPU configs generated and CPU tests passed, including staged real ViT-L + DA3 pretrained forward, exact initialization and checkpointed backward in the proposed freeze regime. `start.seed` in historical logs is setup seed 61; arm/step seed and actual argv govern replay, now called `setup_seed`. No CUDA executed. Next: verify cleanup and finalize report.
 
 S6e e8ec994 exit 0: 800 updates on L1728, all 1,856 score rows verified. Common U raw AbsRel L pretrained .10998 → ordinary .09885, DA concat .10024, capacity .10093, plain bins .09985, transport .09990. Primary choice ordinary adaptation at high resolution. Only conditional challenger DA3 concat, marginal contribution over capacity, worse than ordinary; no claim of architectural improvement. Final configs in gpu.json. No further fitting.
