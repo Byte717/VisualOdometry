@@ -122,9 +122,17 @@ def plan_runs(exp: dict, tier: str, pf: dict, budget_h: float, reserve: float) -
     runs = []
     for seed in exp['seeds']:
         for arm in t['arms']:
-            n_eval = t['steps'] // t['eval_every'] + 1
-            hours = (t['steps'] * step_s[key(arm)] + n_eval * eval_s + 30) / 3600
-            runs.append({'arm': arm, 'seed': seed, 'steps': t['steps'], 'hours': round(hours, 3)})
+            steps = t['steps']
+            if exp.get('architecture_v1'):
+                match = exp['arms'][arm].get('time_match')
+                if match:
+                    steps = max(1, round(steps * step_s[match] / step_s['B1']))
+                seconds = step_s['B1' if match else arm]
+            else:
+                seconds = step_s[key(arm)]
+            n_eval = math.ceil(steps / t['eval_every']) + 1
+            hours = (steps * seconds + n_eval * eval_s + 30) / 3600
+            runs.append({'arm': arm, 'seed': seed, 'steps': steps, 'hours': round(hours, 3)})
     total = sum(r['hours'] for r in runs) + eval_s * 2 / 3600                # + B0 evaluation
     return {'tier': tier, 'runs': runs, 'projected_hours': round(total, 2), 'budget_hours': round(budget_h * (1 - reserve), 2), 'fits': total <= budget_h * (1 - reserve)}
 
@@ -132,7 +140,8 @@ def plan_runs(exp: dict, tier: str, pf: dict, budget_h: float, reserve: float) -
 def choose_tier(exp: dict, pf: dict, budget_h: float, reserve: float, want: str) -> dict:
     if want != 'auto':
         return plan_runs(exp, want, pf, budget_h, reserve)
-    plans = [plan_runs(exp, t, pf, budget_h, reserve) for t in ('full', 'lite', 'short')]
+    tiers = exp['tiers'] if exp.get('architecture_v1') else ('full', 'lite', 'short')
+    plans = [plan_runs(exp, t, pf, budget_h, reserve) for t in tiers]
     for p in plans:
         if p['fits']:
             return p
@@ -244,6 +253,12 @@ def main(argc: int, *argv: str) -> int:
     if not pf_path.exists():
         log('REFUSING TO START: no preflight report (run deploy/preflight.sh first)'); return 3
     pf = json.loads(pf_path.read_text())
+    if exp.get('architecture_v1'):
+        digest = hashlib.sha256(Path(a['config']).read_bytes()).hexdigest()[:16]
+        if pf.get('config_sha256') != digest or pf.get('device') != device or pf.get('quick'):
+            log('Architecture stage requires a matching full preflight'); return 3
+        if (out / 'plan.json').exists() and json.loads((out/'plan.json').read_text()).get('config_sha256') != digest:
+            log('Use a separate run directory for each architecture stage'); return 3
     if not pf.get('passed') and a.get('allow_failed_preflight') != '1':
         log('REFUSING TO START: preflight did not pass'); return 3
     max_usd, rate, max_hours = float(a.get('max_usd', 0)), float(a.get('usd_per_hour', 0)), float(a.get('max_hours', 0))
@@ -252,6 +267,7 @@ def main(argc: int, *argv: str) -> int:
     budget = Budget(out, max_hours, max_usd, rate)
     remaining_h = budget.cap_hours - budget.elapsed_h()
     plan = choose_tier(exp, pf, budget.cap_hours, exp['budget']['reserve_fraction'], a.get('tier', 'auto'))
+    plan['config_sha256'] = pf.get('config_sha256')
     plan.update({'experiment': exp['id'], 'device': device, 'max_usd': max_usd, 'usd_per_hour': rate, 'cap_hours': budget.cap_hours, 'projected_usd': round(plan['projected_hours'] * rate, 2),
                  'preflight_step_s': pf['throughput']['step_s'], 'created': now()})
     plan['plan_sha256'] = hashlib.sha256(json.dumps({k: plan[k] for k in ('tier', 'runs')}, sort_keys=True).encode()).hexdigest()[:16]
@@ -316,7 +332,8 @@ def main(argc: int, *argv: str) -> int:
     atomic_json(out / 'status.json', status)
     try:
         from research_reset.training import analysis
-        analysis.write_report(out, exp, plan)
+        if not exp.get('architecture_v1'):
+            analysis.write_report(out, exp, plan)
     except Exception as e:
         log('analysis not written:', type(e).__name__, e)
     log(f'END state={final}')

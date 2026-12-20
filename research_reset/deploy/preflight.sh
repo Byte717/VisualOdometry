@@ -7,7 +7,7 @@ need_venv
 DEV="${1:-cuda}"; QUICK=""; [ "$DEV" = cpu ] && QUICK="quick=1"
 [ -f "$RR_DATA/DATA_READY" ] || { echo "corpus not prepared (prepare_data.sh pilot)"; exit 2; }
 mkdir -p "$RR_RUN"
-if run_logged preflight py -W ignore -m research_reset.training.preflight data_root="$RR_DATA" out="$RR_RUN" device="$DEV" $QUICK usd_per_hour="${USD_PER_HOUR:-0}" max_usd="${MAX_USD:-0}" ckpt="$RR_CKPT_VITB"; then
+if run_logged preflight py -W ignore -m research_reset.training.preflight config="${RR_CONFIG:-$REPO/research_reset/configs/experiment_E1.json}" data_root="$RR_DATA" out="$RR_RUN" device="$DEV" $QUICK usd_per_hour="${USD_PER_HOUR:-0}" max_usd="${MAX_USD:-0}" ckpt="$RR_CKPT_VITB"; then
   log "PREFLIGHT PASSED: $RR_RUN/preflight_report.json"; py - <<PY
 import json; r=json.load(open("$RR_RUN/preflight_report.json")); print(json.dumps(r.get('projection'),indent=1)); print('complete-step seconds:', r['throughput']['step_s'], 'images/s:', r['throughput']['images_per_s'])
 PY

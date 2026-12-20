@@ -8,7 +8,7 @@ from torch.utils.checkpoint import checkpoint
 from research_reset.models import moge_adapter as ma
 from research_reset.training import compat
 from .branches import DA3Features, load_encoder, tiled
-from .decoders import OrderedDecoder, SplitFusion, expand
+from .decoders import OrderedDecoder, SplitFusion
 
 compat.install()
 from moge.model.v2 import MoGeModel
@@ -44,7 +44,7 @@ class Architecture(MoGeModel):
                 self.dense_encoder = load_encoder(source)
             elif source == 'da3':
                 self.dense_encoder = DA3Features()
-            elif source not in ('repeat', 'shared'):
+            elif source not in ('interpolate', 'shared'):
                 raise ValueError(source)
             # Matched controls reuse all channels cyclically (no extra learned projection).
             aux_dim = 768 if source == 'vitb' else 1024
@@ -75,12 +75,13 @@ class Architecture(MoGeModel):
         enc = ma.encode(self, image, num_tokens)
         h, w = enc['base_h'], enc['base_w']
         dense = None
-        if self.source == 'repeat':
-            dense = expand(enc['features'])
+        if self.source == 'interpolate':
+            # Give the detail and attention weights nonconstant subcells without new image evidence.
+            dense = nn.functional.interpolate(enc['features'], scale_factor=2., mode='bilinear', align_corners=False)
         elif self.source is not None:
             branch = self.encoder if self.source == 'shared' else self.dense_encoder
             dense = tiled(branch, image, h, w)
-        if self.source in ('repeat', 'shared') and dense.shape[1] < 1024:
+        if self.source in ('interpolate', 'shared') and dense.shape[1] < 1024:
             dense = torch.cat((dense, dense[:, :1024-dense.shape[1]]), 1)
         return {**enc, 'dense': dense, 'source': self.source}
 

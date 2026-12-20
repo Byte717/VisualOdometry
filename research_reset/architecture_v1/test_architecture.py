@@ -7,6 +7,8 @@ from .branches import tiled
 from .decoders import SplitFusion, OrderedDecoder, transport, distribution_loss
 from .model import Architecture, ma
 from research_reset.training.trainer import build_model
+from research_reset.training.run_experiment import build_cfg, choose_tier
+from .config import experiment
 
 
 def test_tile_registration_on_odd_grid():
@@ -64,6 +66,72 @@ def test_sparse_soft_ce_ignores_nonmetric_and_invalid():
     assert torch.isfinite(logits.grad).all() and not logits.grad[1].any()
 
 
+def test_stage_cost_uses_measured_arm_times_and_carries_ce():
+    exp = experiment('decoder')
+    seconds = {k: 2. for k in exp['arms'] if k != 'equal'}
+    seconds['ordered'] = 3.
+    plan = choose_tier(exp, {'throughput': {'step_s': seconds}}, 10, .2, 'auto')
+    assert [r['steps'] for r in plan['runs'] if r['arm'] == 'equal'] == [900, 900]
+    assert [r['steps'] for r in plan['runs'] if r['arm'] == 'B1'] == [600, 600]
+    for arm in ('no_ce', 'ordered'):
+        cfg = build_cfg(exp, arm, 1, 600, {}, '', 1, 16, True, 'fp32')
+        assert cfg['loss'].get('distribution_weight', 0) == (0 if arm == 'no_ce' else .05)
+    assert experiment('fusion', 'attention')['arms']['matched']['research']['variant_kwargs']['mode'] == 'attention'
+
+
+def test_endpoint_comparison_intersects_masks_and_records_failures():
+    from .compare import matched
+    from .scenes import render
+    from research_reset.data.interface import DepthSample
+    s = render(94, 32, 48)
+    gt = s['depth'][0]
+    sample = DepthSample(rgb=s['image'][0].numpy(), depth=gt.numpy(), valid=gt.isfinite().numpy(), K=None)
+    other = 2*gt
+    other[0] = torch.inf
+    a, b = matched([sample], {'base': [gt], 'other': [other]})
+    assert a['common_valid'] == b['common_valid'] == gt.numel()-48
+    assert a['native_valid'] > b['native_valid'] and b['abs_rel'] == pytest.approx(1.)
+    assert b['aligned_abs_rel'] == pytest.approx(0.)
+    assert matched([sample], {'invalid': [gt*0]})[0]['failed']
+
+
+@pytest.mark.skipif(not ma.CHECKPOINTS['moge2_vitb'].is_file(), reason='local ViT-B required')
+def test_trainer_stage_updates_geometry_scale_and_distribution(tmp_path):
+    from research_reset.training.trainer import Trainer
+    from research_reset.training.moge_format import write_instance, write_index
+    from research_reset.data.interface import DepthSample, K_from_vector
+    from .scenes import render
+    import numpy as np
+    s = render(98, 96, 128)
+    k = s['intrinsics'][0]
+    sample = DepthSample(rgb=(s['image'][0].permute(1, 2, 0).numpy()*255).astype(np.uint8),
+                         depth=s['depth'][0].numpy(), valid=s['depth_mask_fin'][0].numpy(),
+                         K=K_from_vector([128*float(k[0, 0]), 96*float(k[1, 1]), 63.5, 47.5]),
+                         dataset='boxes', depth_type='planar', scene='98', sample_id='98',
+                         split='train', exposure='synthetic', gt_source='synthetic')
+    write_instance(tmp_path, 'fixture', sample)
+    write_index(tmp_path, ['fixture'])
+    data = dict(aspect_ratio_range=[1., 1.3], area_range=[6000, 8000], clamp_max_depth=1000.,
+                center_augmentation=.5, fov_range_absolute=[1, 179], fov_range_relative=[.7, 1.],
+                image_augmentation=[], datasets=[dict(name='boxes', path=str(tmp_path),
+                                                       label_type='A', weight=1., depth_unit=1)])
+    stage = experiment('screen')
+    stage['training'].update(global_batch=1, num_tokens_range=[48, 48])
+    cfg = build_cfg(stage, 'ordered', 0, 160, data, str(ma.CHECKPOINTS['moge2_vitb']), 1, 1, True, 'fp32')
+    tr = Trainer(cfg, tmp_path/'work')
+    try:
+        adapter = tr.model.adapter
+        before = adapter.logits.weight.detach().clone()
+        for _ in range(2):
+            metrics = tr.train_step()
+            assert metrics['loss/distribution'] > 0 and np.isfinite(metrics['train/grad_norm'])
+        assert adapter.geometry.weight.any() and adapter.scale.weight.any()
+        assert not torch.equal(before, adapter.logits.weight)
+        assert tr.ema.n_averaged == 2
+    finally:
+        tr.close()
+
+
 @pytest.mark.skipif(not ma.CHECKPOINTS['moge2_vitb'].is_file(), reason='local ViT-B required')
 def test_real_checkpoint_inference_cache_and_checkpointed_backward():
     path = str(ma.CHECKPOINTS['moge2_vitb'])
@@ -72,7 +140,7 @@ def test_real_checkpoint_inference_cache_and_checkpointed_backward():
     with torch.no_grad():
         ref = base.eval()(image, 48)
         ref_d = base.infer(image[0], 48, use_fp16=False, apply_mask=False)['depth']
-    for opts in (dict(mode='gate', source='repeat'), dict(mode='ordered')):
+    for opts in (dict(mode='gate', source='interpolate'), dict(mode='ordered')):
         model = Architecture(base, **opts)
         enc = model.cache(image, 48)
         with torch.no_grad():

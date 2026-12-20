@@ -13,7 +13,7 @@ while [ $# -gt 0 ]; do case "$1" in --max-usd) MAXUSD="$2"; shift 2;; --usd-per-
 [ "$MAXUSD" != 0 ] || [ "$MAXH" != 0 ] || { echo "give an explicit cap: --max-usd N --usd-per-hour R, or --max-hours H"; exit 2; }
 [ -f "$RR_RUN/preflight_report.json" ] || { echo "no preflight report: run deploy/preflight.sh"; exit 2; }
 py -c "import json,sys; r=json.load(open('$RR_RUN/preflight_report.json')); sys.exit(0 if (r['passed'] and not r.get('quick')) else 1)" || { echo "preflight did not pass (or was a CPU quick run): refuse to train"; exit 2; }
-ARGS=(config="$REPO/research_reset/configs/experiment_E1.json" data_root="$RR_DATA" out="$RR_RUN" device=cuda preflight="$RR_RUN/preflight_report.json" max_usd="$MAXUSD" usd_per_hour="$RATE" max_hours="$MAXH" tier="$TIER" ckpt="$RR_CKPT_VITB")
+ARGS=(config="${RR_CONFIG:-$REPO/research_reset/configs/experiment_E1.json}" data_root="$RR_DATA" out="$RR_RUN" device=cuda preflight="$RR_RUN/preflight_report.json" max_usd="$MAXUSD" usd_per_hour="$RATE" max_hours="$MAXH" tier="$TIER" ckpt="$RR_CKPT_VITB")
 case "$CMD" in
   plan) py -W ignore -m research_reset.training.run_experiment "${ARGS[@]}" plan_only=1 ;;
   start|resume)

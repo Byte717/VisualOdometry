@@ -337,6 +337,7 @@ def main(argc: int, *argv: str) -> int:
     # ---------------------------------------------------------------- 10. throughput of the complete step
     def throughput():
         prec = 'mixed_bf16' if cuda else 'fp32'
+        probe = exp.get('probe_arm', 'B1')
         cands = [(2, False)] if quick else [(8, False), (8, True), (4, False), (4, True), (2, True), (1, True)]
         chosen, tried = None, []
         for fwd, gc in cands:
@@ -345,11 +346,12 @@ def main(argc: int, *argv: str) -> int:
             try:
                 if cuda:
                     torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
-                tr = make_trainer('B1', fwd, gb // fwd, gc, prec, 'tp_probe')
+                tr = make_trainer(probe, fwd, gb // fwd, gc, prec, 'tp_probe')
                 try:
                     tr.train_step(); tr.train_step()
                 finally:
                     tr.close()
+                    del tr
                 peak = torch.cuda.max_memory_allocated() / 2 ** 30 if cuda else None
                 total = torch.cuda.get_device_properties(0).total_memory / 2 ** 30 if cuda else None
                 tried.append({'forward_batch': fwd, 'gc': gc, 'ok': True, 'peak_gb': peak})
@@ -365,7 +367,9 @@ def main(argc: int, *argv: str) -> int:
         fwd, gc, peak = chosen
         step_s, imgs = {}, {}
         n_meas = 4 if quick else 12
-        for arm, key in (('B1', 'B1'), ('B1x', 'B1x'), ('E_w0.1', 'E')):
+        profiles = [(a, a) for a, spec in exp['arms'].items() if 'time_match' not in spec] if exp.get('architecture_v1') else (
+            ('B1', 'B1'), ('B1x', 'B1x'), ('E_w0.1', 'E'))
+        for arm, key in profiles:
             if cuda:
                 torch.cuda.reset_peak_memory_stats()
             tr = make_trainer(arm, fwd, gb // fwd, gc, prec, f'tp_{key}')
@@ -376,18 +380,22 @@ def main(argc: int, *argv: str) -> int:
                     torch.cuda.synchronize()
                 ts = []
                 for _ in range(n_meas):
-                    t0 = time.time(); tr.train_step()
+                    t0 = time.time(); metrics = tr.train_step()
+                    if not all(math.isfinite(metrics[k]) for k in ('train/loss', 'train/grad_norm')):
+                        raise Blocker(f'non-finite {arm} throughput step')
                     if cuda:
                         torch.cuda.synchronize()
                     ts.append(time.time() - t0)
             finally:
+                mode = tr.data_mode
                 tr.close()
+                del tr
             step_s[key] = float(np.median(ts)); imgs[key] = gb / step_s[key]
             R.log(f'    {arm}: complete optimizer step {step_s[key]:.3f} s (median of {n_meas}, warm-up excluded) = {imgs[key]:.2f} images/s, p10-p90 {np.percentile(ts, 10):.3f}-{np.percentile(ts, 90):.3f}')
             if cuda:
                 peak = max(peak, torch.cuda.max_memory_allocated() / 2 ** 30)
         pf = {'forward_batch': fwd, 'accum': gb // fwd, 'global_batch': gb, 'gradient_checkpointing': gc, 'precision': prec, 'step_s': step_s, 'images_per_s': imgs, 'peak_mem_gb': peak,
-              'candidates_tried': tried, 'data_mode': tr.data_mode}
+               'candidates_tried': tried, 'data_mode': mode}
         R.data['throughput'] = pf
         return {k: v for k, v in pf.items() if k != 'candidates_tried'} | {'tried': tried}
     R.run('throughput_complete_step', throughput)
@@ -396,7 +404,8 @@ def main(argc: int, *argv: str) -> int:
     def projection():
         from research_reset.evaluation import dev_eval
         from research_reset.training.trainer import build_model
-        model, _ = build_model({'research': {'init_checkpoint': str(ck), 'variant': 'baseline'}}, device, runtime_features=False)
+        probe = exp['arms'][exp['probe_arm']]['research'] if exp.get('probe_arm') else {}
+        model, _ = build_model({'research': {'init_checkpoint': str(ck), 'variant': 'baseline', **probe}}, device, runtime_features=False)
         n_probe = 2
         t0 = time.time()
         ev = dev_eval.evaluate(model, data_root / 'prepared', state['names'], n_probe, tuple(exp['eval']['zooms']), exp['eval']['tokens'] if not quick else 400, device, exp['eval']['max_area'] if not quick else 100_000)
@@ -408,7 +417,7 @@ def main(argc: int, *argv: str) -> int:
         R.data['eval_s'] = eval_s
         pfd = {'passed': True, 'throughput': R.data['throughput'], 'eval_s': eval_s}
         proj = {}
-        for t in ('full', 'lite', 'short'):
+        for t in exp['tiers']:
             p = RE.plan_runs(exp, t, pfd, 1e9, 0.0)
             proj[t] = {'runs': len(p['runs']), 'hours': p['projected_hours'], 'usd': round(p['projected_hours'] * rate, 2) if rate else None}
         R.data['projection'] = proj
