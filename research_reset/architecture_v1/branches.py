@@ -67,5 +67,42 @@ class DA3Features(nn.Module):
     def forward(self, image, h, w):
         x = F.interpolate(image, (h*14, w*14), mode='bilinear', align_corners=False, antialias=True)
         taps, _ = self.backbone(((x-self.mean)/self.std)[:, None])
+        if len(taps) != 4 or any(t[0].shape != (len(image), 1, h*w, 1024) for t in taps):
+            raise ValueError('Expected four DA3-Metric patch grids, without camera or CLS tokens')
         maps = [tokens[:, 0].transpose(1, 2).unflatten(-1, (h, w)) for tokens, _ in taps]
         return torch.stack(maps).mean(0)
+
+
+class DepthProFeatures(nn.Module):
+    """Use Apple's dedicated local ViT, not its global image or FoV encoders.
+
+    A two-by-two crop lattice keeps native 384px patches, 25% overlap and the
+    original 3-token seam trim. This is a smaller lattice than Apple's 5x5.
+    """
+
+    SHA = '3eb35ca68168ad3d14cb150f8947a4edf85589941661fdb2686259c80685c0ce'
+
+    def __init__(self):
+        super().__init__()
+        path = Path(os.environ['RR_DEPTH_PRO_WEIGHTS'])
+        if ma.sha256_file(path) != self.SHA:
+            raise ValueError('Depth Pro checkpoint checksum mismatch')
+        from depth_pro.network.vit_factory import create_vit
+        self.backbone = create_vit('dinov2l16_384', use_pretrained=False)
+        prefix = 'encoder.patch_encoder.'
+        state = torch.load(path, weights_only=True, map_location='cpu')
+        self.backbone.load_state_dict({k[len(prefix):]: v for k, v in state.items() if k.startswith(prefix)},
+                                      strict=True)
+        self.backbone.eval().requires_grad_(False)
+
+    def forward(self, image, h, w):
+        x = F.interpolate(image, (672, 672), mode='bilinear', align_corners=False, antialias=True)*2-1
+        rows = []
+        for i in (0, 1):
+            cols = []
+            for j in (0, 1):
+                tile = x[..., i*288:i*288+384, j*288:j*288+384]
+                tokens = self.backbone(tile)[:, 1:].transpose(1, 2).unflatten(-1, (24, 24))
+                cols.append(tokens[..., 3*i:3*i+21, 3*j:3*j+21])
+            rows.append(torch.cat(cols, dim=-1))
+        return F.interpolate(torch.cat(rows, dim=-2), (2*h, 2*w), mode='bilinear', align_corners=False)

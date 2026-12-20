@@ -7,7 +7,7 @@ from torch.utils.checkpoint import checkpoint
 
 from research_reset.models import moge_adapter as ma
 from research_reset.training import compat
-from .branches import DA3Features, load_encoder, tiled
+from .branches import DA3Features, DepthProFeatures, load_encoder, tiled
 from .decoders import OrderedDecoder, SplitFusion
 
 compat.install()
@@ -47,6 +47,8 @@ class Architecture(MoGeModel):
                 self.dense_encoder = load_encoder(source)
             elif source == 'da3':
                 self.dense_encoder = DA3Features()
+            elif source == 'pro':
+                self.dense_encoder = DepthProFeatures()
             elif source not in ('interpolate', 'shared'):
                 raise ValueError(source)
         self.train(base.training)
@@ -74,17 +76,23 @@ class Architecture(MoGeModel):
     def encode(self, image, num_tokens):
         enc = ma.encode(self, image, num_tokens)
         h, w = enc['base_h'], enc['base_w']
+        dense = self.dense_features(image, enc['features'], h, w)
+        return {**enc, 'dense': dense, 'source': self.source}
+
+    def dense_features(self, image, features, h, w):
         dense = None
         if self.source == 'interpolate':
             # Give the detail and attention weights nonconstant subcells without new image evidence.
-            dense = nn.functional.interpolate(enc['features'], scale_factor=2., mode='bilinear', align_corners=False)
+            dense = nn.functional.interpolate(features, scale_factor=2., mode='bilinear', align_corners=False)
+        elif self.source == 'pro':
+            dense = self.dense_encoder(image, h, w)
         elif self.source is not None:
             branch = self.encoder if self.source == 'shared' else self.dense_encoder
             dense = tiled(branch, image, h, w)
         if self.source in ('interpolate', 'shared', 'vitb') and dense.shape[1] < 1024:
             # Matched controls reuse channels cyclically (no extra learned projection).
             dense = torch.cat((dense, dense[:, :1024-dense.shape[1]]), 1)
-        return {**enc, 'dense': dense, 'source': self.source}
+        return dense
 
     @torch.no_grad()
     def cache(self, image, num_tokens):
