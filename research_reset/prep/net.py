@@ -164,7 +164,9 @@ class RangeFile:
         while p < end:
             blk = p // self.BLOCK
             if blk not in self._cache:
-                span_end = min(max(end, (blk + 1) * self.BLOCK), self.size)
+                # Never cache a truncated interior block. A later zip member can
+                # start in its missing tail, giving a zero-length read forever.
+                span_end = min(((end + self.BLOCK - 1) // self.BLOCK) * self.BLOCK, self.size)
                 data = self.store.get_range(self.url, blk * self.BLOCK, span_end)
                 for i in range(0, len(data), self.BLOCK):
                     self._cache[blk + i // self.BLOCK] = data[i:i + self.BLOCK]
