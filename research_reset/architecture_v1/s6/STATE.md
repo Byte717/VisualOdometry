@@ -1,5 +1,7 @@
 # S6 · baseline 6fde97c
 
+S6b prepared 288 unique original RGB hashes. S4 AV2 projection issued BLAS RuntimeWarnings during preparation; verify every cached sparse label with independent solve/einsum arithmetic before training. Split and synthetic scoring tests passed. `score.py` precommitted to equal scenes, paired intervals, fixed curves. Per-image metrics and irregularities will be retained, cache files removed.
+
 Fetch 99a9c6b exit 0; 583,598,871 B reserved including first attempt, 288 frames in 72 disjoint groups; 80+80 train, 64+64 dev, 32 intermediate panel. S6b cache next: `python -m research_reset.architecture_v1.s6.cache prepare B L vitb vitl da3 pro`, bounded by PROTOCOL.md. S6c: 12 matched arms, 160 updates each, 40 min cap per invocation.
 
 S6a 3d215de exit 0: both strict external towers and RGB-only inference passed; `smoke.txt`. S6 data fetch first attempt terminated after 48,777,708 reserved bytes: S4 RangeFile cached a truncated nonterminal block, causing subsequent reads to loop without advancing. Fix rounds up block boundaries; retry uses completed files and same frozen groups and cumulative meter.
