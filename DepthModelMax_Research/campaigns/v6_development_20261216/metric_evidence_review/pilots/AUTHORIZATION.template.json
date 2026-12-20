@@ -1,0 +1,16 @@
+{
+  "_comment": "Copy to AUTHORIZATION.json ONLY when the owner grants these actions. Nothing in pilots/ runs a model, downloads or installs without this file AND a passing preflight (no other V6 compute running).",
+  "granted_by": "<owner name>",
+  "date": "<YYYY-MM-DD>",
+  "primary_session_idle_confirmed": false,
+  "actions": [
+    "download_geocalib",
+    "download_groundingdino_sam2",
+    "download_kornia_target",
+    "inference_cpu",
+    "inference_mps",
+    "foundation_dense_pass",
+    "foundation_weights_read"
+  ],
+  "notes": "Grant only the actions needed for the next step. primary_session_idle_confirmed must be true and must be true in fact."
+}

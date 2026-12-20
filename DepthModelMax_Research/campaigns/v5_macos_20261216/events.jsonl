@@ -1,0 +1,24 @@
+{"t": "2026-12-16T19:23:55-0500", "kind": "download", "name": "NYUv2.zip", "bytes": 245955535, "ok": true}
+{"t": "2026-12-16T19:23:58-0500", "kind": "download", "name": "KITTI.zip", "bytes": 248798343, "ok": true}
+{"t": "2026-12-16T19:24:08-0500", "kind": "download", "name": "DIODE.zip", "bytes": 572740140, "ok": true}
+{"t": "2026-12-16T19:24:22-0500", "kind": "download", "name": "ETH3D.zip", "bytes": 1358222402, "ok": true}
+{"t": "2026-12-16T19:27:52-0500", "kind": "d001_start", "out": "experiments/D001_pilot", "models": ["A.vitl", "vitl.scale.s1", "vitl.decoder.w0411"], "domains": ["kitti", "nyu"], "per_domain": 2}
+{"t": "2026-12-16T19:27:54-0500", "kind": "parity", "model": "A.vitl", "max_abs_diff_m": 7.62939453125e-05}
+{"t": "2026-12-16T19:27:56-0500", "kind": "parity", "model": "vitl.scale.s1", "max_abs_diff_m": 7.62939453125e-05}
+{"t": "2026-12-16T19:27:58-0500", "kind": "parity", "model": "vitl.decoder.w0411", "max_abs_diff_m": 9.1552734375e-05}
+{"t": "2026-12-16T19:28:09-0500", "kind": "d001_end", "out": "experiments/D001_pilot", "seconds": 17.142512798309326}
+{"t": "2026-12-16T19:28:33-0500", "kind": "d001_start", "out": "experiments/D001_main", "models": ["A.vitl", "A.vitb", "V4-A1", "vitl.scale.s1", "vitl.decoder.w0411"], "domains": ["nyu", "diode_indoor", "diode_outdoor", "kitti", "eth3d"], "per_domain": 40}
+{"t": "2026-12-16T19:28:35-0500", "kind": "parity", "model": "A.vitl", "max_abs_diff_m": 1.430511474609375e-06}
+{"t": "2026-12-16T19:28:36-0500", "kind": "parity", "model": "A.vitb", "max_abs_diff_m": 1.430511474609375e-06}
+{"t": "2026-12-16T19:28:37-0500", "kind": "parity", "model": "V4-A1", "max_abs_diff_m": 1.9073486328125e-06}
+{"t": "2026-12-16T19:28:39-0500", "kind": "parity", "model": "vitl.scale.s1", "max_abs_diff_m": 1.9073486328125e-06}
+{"t": "2026-12-16T19:28:40-0500", "kind": "parity", "model": "vitl.decoder.w0411", "max_abs_diff_m": 1.9073486328125e-06}
+{"t": "2026-12-16T19:55:47-0500", "kind": "d001_end", "out": "experiments/D001_main", "seconds": 1633.8424179553986}
+{"t": "2026-12-16T19:59:45-0500", "kind": "d003_real_done", "rows": 3400, "seconds": 193.7284858226776}
+{"t": "2026-12-16T20:00:00-0500", "kind": "d001_start", "out": "experiments/D004_tokens_2400", "models": ["A.vitl", "A.vitb", "V4-A1", "vitl.scale.s1", "vitl.decoder.w0411"], "domains": ["nyu", "diode_indoor", "diode_outdoor", "kitti", "eth3d"], "per_domain": 10}
+{"t": "2026-12-16T20:07:53-0500", "kind": "d001_end", "out": "experiments/D004_tokens_2400", "seconds": 472.58561396598816}
+{"t": "2026-12-16T20:08:04-0500", "kind": "d001_start", "out": "experiments/D004_tokens_3600", "models": ["A.vitl", "A.vitb", "V4-A1", "vitl.scale.s1", "vitl.decoder.w0411"], "domains": ["nyu", "diode_indoor", "diode_outdoor", "kitti", "eth3d"], "per_domain": 10}
+{"t": "2026-12-16T20:18:41-0500", "kind": "d001_end", "out": "experiments/D004_tokens_3600", "seconds": 636.5431170463562}
+{"t": "2026-12-16T20:18:52-0500", "kind": "d001_start", "out": "experiments/D004_tokens_1200", "models": ["A.vitl", "A.vitb", "V4-A1", "vitl.scale.s1", "vitl.decoder.w0411"], "domains": ["nyu", "diode_indoor", "diode_outdoor", "kitti", "eth3d"], "per_domain": 10}
+{"t": "2026-12-16T20:24:19-0500", "kind": "d001_end", "out": "experiments/D004_tokens_1200", "seconds": 327.0263149738312}
+{"t": "2026-12-16T20:31:40-0500", "kind": "cleanup", "removed": [["MoGe source at pinned commit (git fetch --depth 1)", 25264547], ["utils3d-moge source at pinned commit (git fetch --depth 1)", 1669538], ["NYUv2.zip", 245955535], ["KITTI.zip", 248798343], ["DIODE.zip", 572740140], ["ETH3D.zip", 1358222402]]}

@@ -1,0 +1,2 @@
+# Session 1 summary
+Executed D000–D009; see INVESTIGATION_REPORT.md. Failed/blocked: local-branch evaluation (no weights), historical failing-solver reproduction (no weights), original V5 winner, fresh-cohort evaluation (not attempted by design), per-image archive checks for NYU/DIODE/ETH3D (not performed). Errors encountered and resolved: zsh word splitting in a shell loop (scratch directories created and removed), numpy warnings from Accelerate matmul in D007 (results finite), pandas column name clash ('shift') in an analysis snippet (fixed).

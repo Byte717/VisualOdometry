@@ -1,0 +1,73 @@
+{
+  "config": {
+    "id": "E_real_s29",
+    "title": "Real indoor and outdoor supervision, keeping the existing domain-balanced sampler",
+    "hypothesis": "A zero-initialised bounded global log-scale correction removes the metric-scale bias of the frozen student.",
+    "stage": 1,
+    "model": {
+      "student": "moge2_vitb_normal",
+      "global_calib": true,
+      "local": "none",
+      "max_global_log": 0.7,
+      "max_local_log": 0.25,
+      "hidden": 64,
+      "local_level": 2,
+      "known_camera_prob": 0.5,
+      "gate_bias": 0.0
+    },
+    "loss": {
+      "gt": 1.0,
+      "teacher": 0.0,
+      "structure": 0.0,
+      "edge": 0.0,
+      "normal": 0.0,
+      "calib": 1.0,
+      "risk": 0.0,
+      "reg": 0.01
+    },
+    "train": {
+      "steps": 1250,
+      "batch": 2,
+      "accum": 8,
+      "crop": [
+        384,
+        512
+      ],
+      "train_groups": [
+        "calib"
+      ],
+      "encoder_blocks": 0,
+      "lr_new": 0.001,
+      "lr_heads": 2e-05,
+      "lr_encoder": 5e-06,
+      "weight_decay": 0.01,
+      "warmup": 100,
+      "clip": 1.0,
+      "val_every": 250,
+      "tokens_train": [
+        1200,
+        1800
+      ],
+      "tokens_eval": 1800,
+      "seed": 29,
+      "max_bad_steps": 8
+    },
+    "data": {
+      "datasets": "nyu:1,diode:2",
+      "nyu_guard": 5,
+      "max_val": 300,
+      "split_seed": 17,
+      "max_cache_images": 12000,
+      "flip": true,
+      "color_aug": true
+    },
+    "teacher": null,
+    "parent": null,
+    "parent_rule": "",
+    "baseline": "A0",
+    "derived_from": "A1 recipe",
+    "schema": 1
+  },
+  "digest": "8e5f152e00b24a52",
+  "schema": 1
+}

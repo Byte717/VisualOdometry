@@ -1,0 +1,13 @@
+# DepthModelMax V2 Python packages (installed by ./scripts/max setup).
+# torch==2.9.1 and torchvision==0.24.1 (CUDA 12.8 wheels) are NOT listed here: setup installs them together from
+# https://download.pytorch.org/whl/cu128 first, pins that whole CUDA stack in ~/vo_max/torch-constraints-venv-cu128.txt, and
+# installs this file with "-c" so nothing here can replace torch. timm needs torchvision; installing torchvision
+# from PyPI is what previously pulled in a different torch (2.14.1+cu130). After a verified setup the full
+# environment is frozen to ~/vo_max/requirements-venv-cu128.lock and later setups install exactly that (--relock rebuilds it).
+timm==1.0.22
+huggingface_hub==0.36.0
+safetensors==0.6.2
+numpy==2.2.6
+opencv-python-headless==4.12.0.88
+h5py==3.14.0
+tqdm==4.67.1

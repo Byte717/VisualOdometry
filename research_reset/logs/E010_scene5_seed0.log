@@ -1,0 +1,57 @@
+E010_screen_vitb scene5 B0 seed0 fold0 new=0 train 1s
+E010_screen_vitb scene5 B0 seed0 fold1 new=0 train 1s
+E010_screen_vitb scene5 B0 seed0 fold2 new=0 train 1s
+E010_screen_vitb scene5 B0 seed0 fold3 new=0 train 1s
+E010_screen_vitb scene5 B0 seed0 fold4 new=0 train 1s
+E010_screen_vitb scene5 B1 seed0 fold0 new=0 train 91s
+E010_screen_vitb scene5 B1 seed0 fold1 new=0 train 90s
+E010_screen_vitb scene5 B1 seed0 fold2 new=0 train 91s
+E010_screen_vitb scene5 B1 seed0 fold3 new=0 train 91s
+E010_screen_vitb scene5 B1 seed0 fold4 new=0 train 87s
+E010_screen_vitb scene5 B2 seed0 fold0 new=1749768 train 89s
+E010_screen_vitb scene5 B2 seed0 fold1 new=1749768 train 89s
+E010_screen_vitb scene5 B2 seed0 fold2 new=1749768 train 89s
+E010_screen_vitb scene5 B2 seed0 fold3 new=1749768 train 89s
+E010_screen_vitb scene5 B2 seed0 fold4 new=1749768 train 89s
+E010_screen_vitb scene5 C1 seed0 fold0 new=1714689 train 88s
+E010_screen_vitb scene5 C1 seed0 fold1 new=1714689 train 88s
+E010_screen_vitb scene5 C1 seed0 fold2 new=1714689 train 88s
+E010_screen_vitb scene5 C1 seed0 fold3 new=1714689 train 88s
+E010_screen_vitb scene5 C1 seed0 fold4 new=1714689 train 88s
+E010_screen_vitb scene5 C2 seed0 fold0 new=1648128 train 88s
+E010_screen_vitb scene5 C2 seed0 fold1 new=1648128 train 88s
+E010_screen_vitb scene5 C2 seed0 fold2 new=1648128 train 88s
+E010_screen_vitb scene5 C2 seed0 fold3 new=1648128 train 88s
+E010_screen_vitb scene5 C2 seed0 fold4 new=1648128 train 88s
+E010_screen_vitb scene5 C2b seed0 fold0 new=1253121 train 87s
+E010_screen_vitb scene5 C2b seed0 fold1 new=1253121 train 87s
+E010_screen_vitb scene5 C2b seed0 fold2 new=1253121 train 87s
+E010_screen_vitb scene5 C2b seed0 fold3 new=1253121 train 88s
+E010_screen_vitb scene5 C2b seed0 fold4 new=1253121 train 88s
+E010_screen_vitb scene5 C3 seed0 fold0 new=147585 train 87s
+E010_screen_vitb scene5 C3 seed0 fold1 new=147585 train 87s
+E010_screen_vitb scene5 C3 seed0 fold2 new=147585 train 87s
+E010_screen_vitb scene5 C3 seed0 fold3 new=147585 train 87s
+E010_screen_vitb scene5 C3 seed0 fold4 new=147585 train 87s
+E010_screen_vitb scene5 C4 seed0 fold0 new=0 train 258s
+Traceback (most recent call last):
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/experiments/screen.py", line 326, in <module>
+    exit(main(len(argv), *argv))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/experiments/screen.py", line 310, in main
+    m, curve = train(arm, model_name, train_ids, views, device, seed, steps, accum, lr_pre, lr_new, glx_params)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/experiments/screen.py", line 200, in train
+    loss = loss + 0.5 * zoom_consistency(m, views.data[sid]['orig'], views.data[sid]['z1.5'], 1.5, device)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/experiments/screen.py", line 163, in zoom_consistency
+    do = m.forward_features(enc_of(vo, device)); dz = m.forward_features(enc_of(vz, device))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/models/modules.py", line 187, in forward_features
+    dec = MA.decode(self.base, enc, features=feat, return_neck=(self.field is not None or need_neck))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/models/moge_adapter.py", line 111, in decode
+    v = getattr(model, head)(neck_feats)[-1]
+  File "/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/nn/modules/module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/third_party/moge_pinned/moge/model/modules/conv_stack.py", line 166, in forward
+    x = x + feature
+RuntimeError: MPS backend out of memory (MPS allocated: 6.91 GiB, other allocations: 35.50 GiB, max allowed: 42.43 GiB). Tried to allocate 37.50 MiB on private pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
+exit=1

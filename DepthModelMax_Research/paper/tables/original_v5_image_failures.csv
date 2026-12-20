@@ -1,0 +1,472 @@
+model,role,mode,domain,phase,image_source,id,reason,stage,type,traceback,gt_pixels,invalid_pixels,valid_absrel_sum,adapter_grid,gt_grid,nonpositive_or_nonfinite_base_pixels,nonfinite_log_output_pixels,precision,scene
+E.vitb.s0,final,common/unknown,eth3d_final,original,kicker/DSC_6496,211,valid prediction on only 0.9908 of fixed GT pixels,,,,,,,,,,,,
+E.vitb.s0,final,common/unknown,eth3d_final,recovery,kicker/DSC_6496,211,14187/1538740 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 136, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 14187/1538740 fixed GT pixels lack finite positive supported depth
+",1538740,14187,344923.7172152228,"[384, 577]","[1364, 2048]",3825,0,fp16 autocast,
+E.vitb.s0,final,native/unknown,eth3d_final,original,kicker/DSC_6496,211,valid prediction on only 0.9909 of fixed GT pixels,,,,,,,,,,,,
+E.vitb.s0,final,native/unknown,eth3d_final,recovery,kicker/DSC_6496,211,13991/1538740 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 136, in evaluate
+    **meta.get('validity_diagnostics', {})}
+ValueError: 13991/1538740 fixed GT pixels lack finite positive supported depth
+",1538740,13991,350289.00940196076,"[1364, 2048]","[1364, 2048]",50448,0,fp16 autocast,
+F.vitb.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9979 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,386/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 386/180351 fixed GT pixels lack finite positive supported depth
+",180351,386,67994.91467703762,"[384, 512]","[768, 1024]",113,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9980 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,360/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 360/180351 fixed GT pixels lack finite positive supported depth
+",180351,360,66529.64309663969,"[768, 1024]","[768, 1024]",472,0,fp16 autocast,outdoor/scene_00023
+Gshared.vitb.s0,historical,native/unknown,diode_indoor_test,original,val/indoors/scene_00020/scan_00186/00020_00186_indoors_220_040,297,valid prediction on only 0.9998 of fixed GT pixels,,,,,,,,,,,,
+Gshared.vitb.s0,historical,native/unknown,diode_indoor_test,recovery,val/indoors/scene_00020/scan_00186/00020_00186_indoors_220_040,297,184/782176 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 184/782176 fixed GT pixels lack finite positive supported depth
+",782176,184,425608.5620017856,"[768, 1024]","[768, 1024]",184,0,fp16 autocast,indoors/scene_00020
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_050,120,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,valid prediction on only 0.9992 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_290_040,147,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,valid prediction on only 0.9995 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9983 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_150_040,444,valid prediction on only 0.8095 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,6/677090 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6/677090 fixed GT pixels lack finite positive supported depth
+",677090,6,109688.31518596178,"[384, 512]","[768, 1024]",128,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_050,120,42/556429 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 42/556429 fixed GT pixels lack finite positive supported depth
+",556429,42,181271.32410393746,"[384, 512]","[768, 1024]",77,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,565/671955 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 565/671955 fixed GT pixels lack finite positive supported depth
+",671955,565,172094.4638770079,"[384, 512]","[768, 1024]",1120,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_290_040,147,26/766891 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 26/766891 fixed GT pixels lack finite positive supported depth
+",766891,26,121752.59883441312,"[384, 512]","[768, 1024]",55,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,337/708713 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 337/708713 fixed GT pixels lack finite positive supported depth
+",708713,337,98091.14461417467,"[384, 512]","[768, 1024]",467,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,6/260343 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6/260343 fixed GT pixels lack finite positive supported depth
+",260343,6,72075.81576516532,"[384, 512]","[768, 1024]",6167,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,44/694748 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 44/694748 fixed GT pixels lack finite positive supported depth
+",694748,44,184321.02619244007,"[384, 512]","[768, 1024]",5,0,fp16 autocast,outdoor/scene_00023
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,315/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 315/180351 fixed GT pixels lack finite positive supported depth
+",180351,315,44619.66566543063,"[384, 512]","[768, 1024]",78,0,fp16 autocast,outdoor/scene_00023
+B.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_150_040,444,26913/141312 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 26913/141312 fixed GT pixels lack finite positive supported depth
+",141312,26913,49483.161532278275,"[384, 512]","[768, 1024]",12865,0,fp16 autocast,outdoor/scene_00024
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_250_050,109,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_180_040,143,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9982 of fixed GT pixels,,,,,,,,,,,,
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_250_050,109,21/595072 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 21/595072 fixed GT pixels lack finite positive supported depth
+",595072,21,205845.84666319378,"[768, 1024]","[768, 1024]",1777,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,13/677090 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 13/677090 fixed GT pixels lack finite positive supported depth
+",677090,13,109604.14202297974,"[768, 1024]","[768, 1024]",131,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,14/712436 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 14/712436 fixed GT pixels lack finite positive supported depth
+",712436,14,141942.46162461134,"[768, 1024]","[768, 1024]",14,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,44/671955 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 44/671955 fixed GT pixels lack finite positive supported depth
+",671955,44,178947.43188907387,"[768, 1024]","[768, 1024]",487,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_180_040,143,74/720660 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 74/720660 fixed GT pixels lack finite positive supported depth
+",720660,74,129400.1583961871,"[768, 1024]","[768, 1024]",234,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,6/260343 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6/260343 fixed GT pixels lack finite positive supported depth
+",260343,6,101985.33465273814,"[768, 1024]","[768, 1024]",14846,0,fp16 autocast,outdoor/scene_00022
+B.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,331/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 331/180351 fixed GT pixels lack finite positive supported depth
+",180351,331,44745.61725362347,"[768, 1024]","[768, 1024]",442,0,fp16 autocast,outdoor/scene_00023
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00195/00022_00195_outdoor_320_040,54,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_290_040,147,valid prediction on only 0.9910 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_320_030,158,valid prediction on only 0.9996 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_260_030,197,valid prediction on only 0.9976 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_250_040,209,valid prediction on only 0.9976 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9975 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00024/scan_00201/00024_00201_outdoor_090_030,391,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_170_040,425,valid prediction on only 0.7905 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00195/00022_00195_outdoor_320_040,54,15/484386 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 15/484386 fixed GT pixels lack finite positive supported depth
+",484386,15,110470.85203163244,"[384, 512]","[768, 1024]",219,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,21/677090 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 21/677090 fixed GT pixels lack finite positive supported depth
+",677090,21,122044.92449119472,"[384, 512]","[768, 1024]",278,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_220_040,123,8/671955 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 8/671955 fixed GT pixels lack finite positive supported depth
+",671955,8,169290.3159985037,"[384, 512]","[768, 1024]",377,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_290_040,147,6902/766891 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6902/766891 fixed GT pixels lack finite positive supported depth
+",766891,6902,203510.2212574596,"[384, 512]","[768, 1024]",5529,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,49/708713 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 49/708713 fixed GT pixels lack finite positive supported depth
+",708713,49,130569.92336395399,"[384, 512]","[768, 1024]",224,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_320_030,158,219/538946 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 219/538946 fixed GT pixels lack finite positive supported depth
+",538946,219,233786.96604968177,"[384, 512]","[768, 1024]",684,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_260_030,197,1714/705219 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 1714/705219 fixed GT pixels lack finite positive supported depth
+",705219,1714,244122.30144017396,"[384, 512]","[768, 1024]",2661,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_250_040,209,1346/557840 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 1346/557840 fixed GT pixels lack finite positive supported depth
+",557840,1346,236858.9913370441,"[384, 512]","[768, 1024]",2848,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,6/260343 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6/260343 fixed GT pixels lack finite positive supported depth
+",260343,6,105663.70952480713,"[384, 512]","[768, 1024]",120026,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,450/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 450/180351 fixed GT pixels lack finite positive supported depth
+",180351,450,33066.53877169527,"[384, 512]","[768, 1024]",144,0,fp16 autocast,outdoor/scene_00023
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00024/scan_00201/00024_00201_outdoor_090_030,391,83/699456 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 83/699456 fixed GT pixels lack finite positive supported depth
+",699456,83,127391.91492534243,"[384, 512]","[768, 1024]",833,0,fp16 autocast,outdoor/scene_00024
+F.vitl.s0,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_170_040,425,27308/130345 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 27308/130345 fixed GT pixels lack finite positive supported depth
+",130345,27308,55330.875343811625,"[384, 512]","[768, 1024]",29549,0,fp16 autocast,outdoor/scene_00024
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00195/00022_00195_outdoor_320_040,54,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,valid prediction on only 0.9995 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_180_040,143,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_060_040,204,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,valid prediction on only 1.0000 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_010_020,294,valid prediction on only 0.9993 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,valid prediction on only 0.9993 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9975 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00024/scan_00201/00024_00201_outdoor_090_030,391,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_230_010,435,valid prediction on only 0.9912 of fixed GT pixels,,,,,,,,,,,,
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00195/00022_00195_outdoor_320_040,54,9/484386 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 9/484386 fixed GT pixels lack finite positive supported depth
+",484386,9,104087.07300720786,"[768, 1024]","[768, 1024]",114,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_240_040,116,12/677090 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 12/677090 fixed GT pixels lack finite positive supported depth
+",677090,12,110913.31772467986,"[768, 1024]","[768, 1024]",1296,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,368/712436 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 368/712436 fixed GT pixels lack finite positive supported depth
+",712436,368,102308.24515433784,"[768, 1024]","[768, 1024]",373,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_180_040,143,78/720660 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 78/720660 fixed GT pixels lack finite positive supported depth
+",720660,78,109311.50399615448,"[768, 1024]","[768, 1024]",274,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_300_030,154,22/708713 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 22/708713 fixed GT pixels lack finite positive supported depth
+",708713,22,151663.85643249057,"[768, 1024]","[768, 1024]",417,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_060_040,204,21/402244 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 21/402244 fixed GT pixels lack finite positive supported depth
+",402244,21,136832.16391590546,"[768, 1024]","[768, 1024]",90,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_000_040,258,6/260343 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6/260343 fixed GT pixels lack finite positive supported depth
+",260343,6,93581.52525485388,"[768, 1024]","[768, 1024]",402593,0,fp16 autocast,outdoor/scene_00022
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_010_020,294,541/780384 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 541/780384 fixed GT pixels lack finite positive supported depth
+",780384,541,138783.71520515054,"[768, 1024]","[768, 1024]",541,0,fp16 autocast,outdoor/scene_00023
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,516/694748 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 516/694748 fixed GT pixels lack finite positive supported depth
+",694748,516,163176.90440452646,"[768, 1024]","[768, 1024]",771,0,fp16 autocast,outdoor/scene_00023
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,459/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 459/180351 fixed GT pixels lack finite positive supported depth
+",180351,459,33090.76708323113,"[768, 1024]","[768, 1024]",718,0,fp16 autocast,outdoor/scene_00023
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00024/scan_00201/00024_00201_outdoor_090_030,391,77/699456 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 77/699456 fixed GT pixels lack finite positive supported depth
+",699456,77,120045.17706268668,"[768, 1024]","[768, 1024]",930,0,fp16 autocast,outdoor/scene_00024
+F.vitl.s0,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_230_010,435,6614/750580 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 6614/750580 fixed GT pixels lack finite positive supported depth
+",750580,6614,296553.23746372096,"[768, 1024]","[768, 1024]",6616,0,fp16 autocast,outdoor/scene_00024
+E.vitb.s1,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9989 of fixed GT pixels,,,,,,,,,,,,
+E.vitb.s1,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,203/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 203/180351 fixed GT pixels lack finite positive supported depth
+",180351,203,61455.646707862434,"[384, 512]","[768, 1024]",41,0,fp16 autocast,outdoor/scene_00023
+E.vitb.s1,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9987 of fixed GT pixels,,,,,,,,,,,,
+E.vitb.s1,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,228/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 228/180351 fixed GT pixels lack finite positive supported depth
+",180351,228,62777.84281960782,"[768, 1024]","[768, 1024]",242,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,valid prediction on only 0.9989 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_080_040,184,valid prediction on only 0.9990 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_080_040,241,valid prediction on only 0.9998 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_080_030,261,valid prediction on only 0.9918 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_250_030,278,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,valid prediction on only 0.9995 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9975 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,802/712436 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 802/712436 fixed GT pixels lack finite positive supported depth
+",712436,802,279872.92616244,"[384, 512]","[768, 1024]",133,0,fp16 autocast,outdoor/scene_00022
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_080_040,184,580/561495 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 580/561495 fixed GT pixels lack finite positive supported depth
+",561495,580,98186.79478494039,"[384, 512]","[768, 1024]",114,0,fp16 autocast,outdoor/scene_00022
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_080_040,241,162/723306 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 162/723306 fixed GT pixels lack finite positive supported depth
+",723306,162,171653.0520667411,"[384, 512]","[768, 1024]",31,0,fp16 autocast,outdoor/scene_00022
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_080_030,261,2484/302659 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 2484/302659 fixed GT pixels lack finite positive supported depth
+",302659,2484,90915.00846809766,"[384, 512]","[768, 1024]",19824,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_250_030,278,44/427684 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 44/427684 fixed GT pixels lack finite positive supported depth
+",427684,44,126525.84084242233,"[384, 512]","[768, 1024]",5,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,375/694748 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 375/694748 fixed GT pixels lack finite positive supported depth
+",694748,375,216506.39796682636,"[384, 512]","[768, 1024]",111,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,449/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 449/180351 fixed GT pixels lack finite positive supported depth
+",180351,449,80093.37529141204,"[384, 512]","[768, 1024]",137,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,valid prediction on only 0.9993 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_080_040,241,valid prediction on only 0.9998 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_080_030,261,valid prediction on only 0.9912 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,valid prediction on only 0.9997 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9977 of fixed GT pixels,,,,,,,,,,,,
+F.vitb.s2,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00197/00022_00197_outdoor_160_040,122,468/712436 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 468/712436 fixed GT pixels lack finite positive supported depth
+",712436,468,254048.89097112895,"[768, 1024]","[768, 1024]",473,0,fp16 autocast,outdoor/scene_00022
+F.vitb.s2,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00022/scan_00193/00022_00193_outdoor_080_040,241,128/723306 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 128/723306 fixed GT pixels lack finite positive supported depth
+",723306,128,171538.84200904105,"[768, 1024]","[768, 1024]",128,0,fp16 autocast,outdoor/scene_00022
+F.vitb.s2,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00198/00023_00198_outdoor_080_030,261,2660/302659 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 2660/302659 fixed GT pixels lack finite positive supported depth
+",302659,2660,106071.47146008095,"[768, 1024]","[768, 1024]",92731,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00200/00023_00200_outdoor_350_030,295,198/694748 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 198/694748 fixed GT pixels lack finite positive supported depth
+",694748,198,215250.25274131206,"[768, 1024]","[768, 1024]",399,0,fp16 autocast,outdoor/scene_00023
+F.vitb.s2,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,407/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 407/180351 fixed GT pixels lack finite positive supported depth
+",180351,407,79326.7880088783,"[768, 1024]","[768, 1024]",559,0,fp16 autocast,outdoor/scene_00023
+main.vitb,historical,common/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9979 of fixed GT pixels,,,,,,,,,,,,
+main.vitb,historical,common/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,386/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 386/180351 fixed GT pixels lack finite positive supported depth
+",180351,386,67994.91467703762,"[384, 512]","[768, 1024]",113,0,fp16 autocast,outdoor/scene_00023
+main.vitb,historical,native/known,diode_outdoor_test,original,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,valid prediction on only 0.9980 of fixed GT pixels,,,,,,,,,,,,
+main.vitb,historical,native/known,diode_outdoor_test,recovery,val/outdoor/scene_00023/scan_00199/00023_00199_outdoor_210_030,362,360/180351 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{int(mask.sum())} fixed GT pixels lack finite positive supported depth')
+ValueError: 360/180351 fixed GT pixels lack finite positive supported depth
+",180351,360,66529.64309663969,"[768, 1024]","[768, 1024]",472,0,fp16 autocast,outdoor/scene_00023
+E.vitl.s0,development,common/unknown,diode_indoor,original,train/indoors/scene_00000/scan_00006/00000_00006_indoors_120_020,1038,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+E.vitl.s0,development,common/unknown,diode_indoor,original,train/indoors/scene_00000/scan_00006/00000_00006_indoors_130_000,1042,valid prediction on only 0.9995 of fixed GT pixels,,,,,,,,,,,,
+E.vitl.s0,development,common/unknown,diode_indoor,original,train/indoors/scene_00000/scan_00006/00000_00006_indoors_290_000,1128,valid prediction on only 0.9997 of fixed GT pixels,,,,,,,,,,,,
+E.vitl.s0,development,common/unknown,diode_indoor,original,train/indoors/scene_00000/scan_00007/00000_00007_indoors_150_040,1237,valid prediction on only 0.9999 of fixed GT pixels,,,,,,,,,,,,
+E.vitl.s0,development,common/unknown,diode_indoor,recovery,train/indoors/scene_00000/scan_00006/00000_00006_indoors_120_020,1038,13/196364 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{gt_pixels} fixed GT pixels lack finite positive supported depth')
+ValueError: 13/196364 fixed GT pixels lack finite positive supported depth
+",196364,13,138405.057827021,"[384, 512]","[384, 512]",13,0,fp16 autocast,indoors/scene_00000
+E.vitl.s0,development,common/unknown,diode_indoor,recovery,train/indoors/scene_00000/scan_00006/00000_00006_indoors_130_000,1042,106/196367 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{gt_pixels} fixed GT pixels lack finite positive supported depth')
+ValueError: 106/196367 fixed GT pixels lack finite positive supported depth
+",196367,106,147625.1093739053,"[384, 512]","[384, 512]",106,0,fp16 autocast,indoors/scene_00000
+E.vitl.s0,development,common/unknown,diode_indoor,recovery,train/indoors/scene_00000/scan_00006/00000_00006_indoors_290_000,1128,62/196598 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{gt_pixels} fixed GT pixels lack finite positive supported depth')
+ValueError: 62/196598 fixed GT pixels lack finite positive supported depth
+",196598,62,158305.98716205359,"[384, 512]","[384, 512]",62,0,fp16 autocast,indoors/scene_00000
+E.vitl.s0,development,common/unknown,diode_indoor,recovery,train/indoors/scene_00000/scan_00007/00000_00007_indoors_150_040,1237,21/187563 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    raise ValueError(f'{invalid}/{gt_pixels} fixed GT pixels lack finite positive supported depth')
+ValueError: 21/187563 fixed GT pixels lack finite positive supported depth
+",187563,21,135317.9582724981,"[384, 512]","[384, 512]",21,0,fp16 autocast,indoors/scene_00000
+E.vitl.s0,development,common/unknown,vkitti2,original,Scene20/30-deg-right/frames/rgb/Camera_0/rgb_00680.jpg,640,valid prediction on only 0.9990 of fixed GT pixels,,,,,,,,,,,,
+E.vitl.s0,development,common/unknown,vkitti2,recovery,Scene20/30-deg-right/frames/rgb/Camera_0/rgb_00680.jpg,640,461/450112 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    'scene': str(eset.scenes[row]),
+ValueError: 461/450112 fixed GT pixels lack finite positive supported depth
+",450112,461,380148.4178905189,"[384, 1264]","[384, 1264]",477,0,fp16 autocast,Scene20
+E.vitl.s0,historical,common/unknown,diode_indoor_test,recovery,val/indoors/scene_00021/scan_00191/00021_00191_indoors_220_000,55,68/786267 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 68/786267 fixed GT pixels lack finite positive supported depth
+",786267,68,625494.9106410146,"[384, 512]","[768, 1024]",11,0,fp16 autocast,indoors/scene_00021
+E.vitl.s0,historical,common/unknown,diode_indoor_test,recovery,val/indoors/scene_00020/scan_00185/00020_00185_indoors_270_000,270,46/786274 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 46/786274 fixed GT pixels lack finite positive supported depth
+",786274,46,678115.3627456077,"[384, 512]","[768, 1024]",5,0,fp16 autocast,indoors/scene_00020
+E.vitl.s0,final,common/unknown,ibims_final,recovery,livingroom_02,48,110/306415 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 110/306415 fixed GT pixels lack finite positive supported depth
+",306415,110,246257.9271428287,"[384, 512]","[480, 640]",62,0,fp16 autocast,single_scene
+E.vitl.s0,final,common/unknown,eth3d_final,recovery,electro/DSC_9273,98,31/2450145 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 31/2450145 fixed GT pixels lack finite positive supported depth
+",2450145,31,1940280.3959934115,"[384, 577]","[1364, 2048]",1,0,fp16 autocast,electro
+E.vitl.s0,historical,native/unknown,diode_indoor_test,recovery,val/indoors/scene_00021/scan_00190/00021_00190_indoors_100_010,40,10/779533 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 10/779533 fixed GT pixels lack finite positive supported depth
+",779533,10,589524.5011898424,"[768, 1024]","[768, 1024]",10,0,fp16 autocast,indoors/scene_00021
+E.vitl.s0,historical,native/unknown,diode_indoor_test,recovery,val/indoors/scene_00021/scan_00191/00021_00191_indoors_220_000,55,57/786267 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 57/786267 fixed GT pixels lack finite positive supported depth
+",786267,57,617272.5864054561,"[768, 1024]","[768, 1024]",57,0,fp16 autocast,indoors/scene_00021
+E.vitl.s0,historical,native/unknown,diode_indoor_test,recovery,val/indoors/scene_00020/scan_00187/00020_00187_indoors_200_010,221,64/786315 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 64/786315 fixed GT pixels lack finite positive supported depth
+",786315,64,640913.082696706,"[768, 1024]","[768, 1024]",64,0,fp16 autocast,indoors/scene_00020
+E.vitl.s0,historical,native/unknown,diode_indoor_test,recovery,val/indoors/scene_00020/scan_00185/00020_00185_indoors_270_000,270,241/786274 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 241/786274 fixed GT pixels lack finite positive supported depth
+",786274,241,678375.1303340988,"[768, 1024]","[768, 1024]",241,0,fp16 autocast,indoors/scene_00020
+E.vitl.s0,final,native/unknown,ibims_final,recovery,restaurant_12,89,6/305166 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 6/305166 fixed GT pixels lack finite positive supported depth
+",305166,6,262983.2127107978,"[480, 640]","[480, 640]",6,0,fp16 autocast,single_scene
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,electro/DSC_9259,84,5/2189221 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 5/2189221 fixed GT pixels lack finite positive supported depth
+",2189221,5,1714029.7293749452,"[1364, 2048]","[1364, 2048]",21,0,fp16 autocast,electro
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,electro/DSC_9267,92,29/1275714 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 29/1275714 fixed GT pixels lack finite positive supported depth
+",1275714,29,833526.564458184,"[1364, 2048]","[1364, 2048]",155,0,fp16 autocast,electro
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,electro/DSC_9273,98,130/2450145 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 130/2450145 fixed GT pixels lack finite positive supported depth
+",2450145,130,1905405.961742878,"[1364, 2048]","[1364, 2048]",137,0,fp16 autocast,electro
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,relief/DSC_0438,338,5/2436150 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 5/2436150 fixed GT pixels lack finite positive supported depth
+",2436150,5,1856559.4097346067,"[1365, 2048]","[1365, 2048]",5,0,fp16 autocast,relief
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,relief/DSC_0439,339,1/2304641 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 1/2304641 fixed GT pixels lack finite positive supported depth
+",2304641,1,1687877.336643517,"[1365, 2048]","[1365, 2048]",1,0,fp16 autocast,relief
+E.vitl.s0,final,native/unknown,eth3d_final,recovery,relief_2/DSC_0478,378,21/2269013 fixed GT pixels lack finite positive supported depth,predict on fixed GT grid,ValueError,"Traceback (most recent call last):
+  File ""/home/dsarvaiya/snap/snapd-desktop-integration/391/Documents/code/VisualOdometry/depthModelMax/v5/benchmark.py"", line 137, in evaluate
+    metrics = image_metrics(torch.where(valid, depth, 0.), safe_gt, mask, K)
+ValueError: 21/2269013 fixed GT pixels lack finite positive supported depth
+",2269013,21,1246066.5807065177,"[1365, 2048]","[1365, 2048]",23,0,fp16 autocast,relief_2
