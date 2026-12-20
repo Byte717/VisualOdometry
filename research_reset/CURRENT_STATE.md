@@ -9,6 +9,9 @@
 - **Experiment E1 prepared** (zoom consistency vs B0 / B1 / B1x, 2 seeds, tiers, budget enforcement, evaluation, early stops, resume, gate analysis); CPU smoke runs verified resume, budget stop and futility; startup check passes in CPU quick mode.
 - **Deliverables:** GPU_READINESS.md, DEPLOYMENT.md, DATASET_READINESS.md, COMPUTE_BUDGET.md, FINAL_RECOMMENDATION.md, deploy/ package, tests.
 
+## Tests (before scratch deletion)
+Shared environment (stub `pipeline`, no h5py/OpenEXR): 77 passed, 4 skipped. Session-4 venv (real `pipeline`, h5py, OpenEXR): 79 passed, 2 skipped (the real-sample tests skip when their samples are absent). The skipped tests are environment-gated, not failing.
+
 ## Not done
 - No CUDA execution of anything; no Linux execution of the shell scripts; no container build; no pilot-scale download; IRS real-sample validation; unseen-family dev sets (SUN RGB-D, TUM, nuScenes) not staged; no GPU provisioned, nothing pushed.
 
