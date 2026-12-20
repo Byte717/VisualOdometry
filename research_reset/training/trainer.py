@@ -32,14 +32,17 @@ import torch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from research_reset.training import compat  # noqa: E402
-from research_reset.training.data import UpstreamBatches  # noqa: E402
+from research_reset.training.data import ThreadedBatches, UpstreamBatches  # noqa: E402
 
 
 def config_hash(cfg: dict) -> str:
     return hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def build_model(cfg: dict, device: str):
+def build_model(cfg: dict, device: str, runtime_features: bool = True):
+    """Model from the init checkpoint (strict load), selective freezing, and (runtime_features) gradient checkpointing / bf16 autocast.
+    Upstream order is: build -> EMA copy -> gradient checkpointing -> mixed precision; `Trainer` therefore calls this with runtime_features=False and then
+    `enable_runtime_features` after creating the EMA, so that the EMA copy is a plain module."""
     compat.install()
     from moge.model.v2 import MoGeModel
     from research_reset.models.modules import ModifiedMoGe
@@ -51,11 +54,29 @@ def build_model(cfg: dict, device: str):
     for name, p in model.named_parameters():
         if any(fnmatch.fnmatch(name, pat) for pat in r.get('freeze', [])):
             p.requires_grad_(False)
+    model = model.to(device)
+    if runtime_features:
+        enable_runtime_features(model, cfg, device)
+    return model, blob['model_config']
+
+
+def enable_runtime_features(model, cfg: dict, device: str) -> None:
+    r = cfg['research']
+    base = getattr(model, 'module', model)
     if r.get('gradient_checkpointing', False):
         base.enable_gradient_checkpointing()
-    if r.get('precision', 'fp32') == 'mixed_bf16' and device.startswith('cuda'):
+    if r.get('precision', 'fp32') == 'mixed_bf16':
+        if not str(device).startswith('cuda'):
+            raise RuntimeError('mixed_bf16 uses upstream enable_mixed_precision, which hard-codes device_type="cuda"')
         base.enable_mixed_precision()
-    return model.to(device), blob['model_config']
+
+
+def cuda_setup() -> None:
+    """Process-wide flags that `train_moge12.py` sets at import time (the port does not import that module)."""
+    torch._dynamo.config.disable = True
+    torch.backends.cudnn.benchmark = False                       # varying input sizes
+    if hasattr(torch.backends.cuda, 'enable_cudnn_sdp'):
+        torch.backends.cuda.enable_cudnn_sdp(False)              # upstream: cuDNN attention on H100 sm90 can produce NaN gradients
 
 
 def compute_loss(output: Dict[str, torch.Tensor], batch: Dict[str, Any], loss_cfg: dict, device) -> (torch.Tensor, Dict[str, float]):
@@ -126,7 +147,8 @@ class Trainer:
         r = cfg['research']
         self.seed = int(r.get('seed', 0))
         random.seed(self.seed); np.random.seed(self.seed); torch.manual_seed(self.seed)
-        self.model, self.model_config = build_model(cfg, device)
+        cuda_setup()
+        self.model, self.model_config = build_model(cfg, device, runtime_features=False)
         model_cfg = {**self.model_config, **cfg.get('model', {})}
         self.num_tokens_range = model_cfg['num_tokens_range']
         self.optimizer = build_optimizer(self.model, cfg['optimizer'])
@@ -134,7 +156,12 @@ class Trainer:
         self.ema = None
         if r.get('ema', True):
             self.ema = torch.optim.swa_utils.AveragedModel(self.model, device=device, avg_fn=lambda a, c, _: 0.999 * a + 0.001 * c)
-        self.data = UpstreamBatches(cfg['data'], int(r.get('batch_size_forward', 8)), seed=self.seed, workspace=self.ws)
+        enable_runtime_features(self.model, cfg, device)                  # after the EMA copy, as upstream
+        mode = r.get('data_mode') or ('threaded' if (str(device).startswith('cuda') and compat.REAL_PIPELINE[0]) else 'sync')
+        Loader = ThreadedBatches if mode == 'threaded' else UpstreamBatches
+        self.data_mode = mode
+        self.data = Loader(cfg['data'], int(r.get('batch_size_forward', 8)), seed=self.seed, workspace=self.ws)
+        self.data2 = Loader(cfg['data'], int(r.get('batch_size_forward', 8)), seed=self.seed, workspace=self.ws, alt_view=True) if r.get('second_view') else None
         self.accum = int(r.get('gradient_accumulation_steps', 1))
         # The upstream local loss calls torch.multinomial; on torch 2.8 / macOS (MPS) this segfaults in MPSGraph for some inputs
         # (session 3, reproduced).  On MPS the loss therefore runs on the CPU (autograd flows through .cpu()); same maths, same code.
@@ -167,7 +194,7 @@ class Trainer:
     def state(self) -> dict:
         return {'step': self.step, 'model': self.model.state_dict(), 'optimizer': self.optimizer.state_dict(),
                 'lr_scheduler': self.scheduler.state_dict(), 'ema': self.ema.state_dict() if self.ema else None,
-                'data': self.data.state_dict(), 'config_hash': config_hash(self.cfg),
+                'data': self.data.state_dict(), 'data2': self.data2.state_dict() if self.data2 is not None else None, 'config_hash': config_hash(self.cfg),
                 'rng': {'python': random.getstate(), 'numpy': np.random.get_state(), 'torch': torch.get_rng_state()}}
 
     def save(self, name: Optional[str] = None) -> Path:
@@ -195,6 +222,8 @@ class Trainer:
         if self.ema and st['ema']:
             self.ema.load_state_dict(st['ema'])
         self.data.load_state_dict(st['data']); self.step = st['step']
+        if self.data2 is not None and st.get('data2') is not None:
+            self.data2.load_state_dict(st['data2'])                      # B1x: both views must stay aligned on the same instances
         random.setstate(st['rng']['python']); np.random.set_state(st['rng']['numpy']); torch.set_rng_state(st['rng']['torch'])
         return True
 
@@ -224,6 +253,19 @@ class Trainer:
             else:
                 loss, ll = compute_loss(output, batch, self.cfg['loss'], self.device)
             self._tick('loss')
+            if self.data2 is not None:
+                # equal-compute control B1x: a second SUPERVISED view of the same images (independent FoV/crop/rotation/flip/colour augmentation);
+                # loss = mean of the two views, so the gradient scale matches B1 and only the extra compute / augmentation sampling differs
+                b2 = self.data2.get()
+                b2 = {k: (v.to(self.device) if torch.is_tensor(v) else v) for k, v in b2.items()}
+                out2 = self.model(b2['image'], num_tokens=num_tokens)
+                if self.loss_device != self.device:
+                    l2, ll2 = compute_loss({k: (v.to(self.loss_device) if torch.is_tensor(v) else v) for k, v in out2.items()},
+                                           {k: (v.to(self.loss_device) if torch.is_tensor(v) else v) for k, v in b2.items()}, self.cfg['loss'], self.loss_device)
+                else:
+                    l2, ll2 = compute_loss(out2, b2, self.cfg['loss'], self.device)
+                loss = (loss + l2) / 2
+                ll['loss/view2_total'] = float(l2.detach())
             if zc.get('weight', 0) > 0:
                 g = torch.Generator().manual_seed(hash((self.seed, self.step, i_acc)) % (2 ** 31))
                 k, off = sample_zoom(batch['image'].shape[0], tuple(zc.get('k_range', (1.25, 2.0))), g, self.device)
@@ -255,6 +297,11 @@ class Trainer:
         with open(self.log_path, 'a') as fh:
             fh.write(json.dumps(logs) + '\n')
         return logs
+
+    def close(self) -> None:
+        for d in (self.data, getattr(self, 'data2', None)):
+            if d is not None:
+                d.close()
 
     def run(self, num_iterations: int, checkpoint_every: int = 0) -> None:
         while self.step < num_iterations:

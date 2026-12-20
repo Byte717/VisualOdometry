@@ -1,0 +1,161 @@
+{
+  "id": "E1_zoom_consistency_vs_controls",
+  "status": "PREPARED - NOT APPROVED FOR EXECUTION (the owner must approve the spend explicitly: deploy/train.sh start --max-usd N)",
+  "question": "H1 (EXPERIMENTAL_PROTOCOL.md): does adding the label-free zoom-consistency objective to the published MoGe-2 recipe lower raw metric AbsRel under unknown intrinsics, averaged over zoom factors {1, 1.5, 2}, relative to BOTH the identically fine-tuned baseline (B1) and the equal-compute control (B1x)?",
+  "base_model": {
+    "name": "MoGe-2 ViT-B normal",
+    "checkpoint_env": "RR_CKPT_VITB",
+    "sha256": "see deploy/checksums.txt",
+    "variant": "baseline"
+  },
+  "data": {
+    "manifest": "<DATA_ROOT>/manifests/data_config.json",
+    "note": "identical mixture and published renormalised weights for every arm; scene-level train / dev / held split from the preparation tool"
+  },
+  "training": {
+    "trainable": "last 4 ViT blocks + output projections + neck + all heads (blocks 0-7, patch embedding, cls/pos/mask tokens frozen)",
+    "freeze": [
+      "encoder.backbone.patch_embed.*",
+      "encoder.backbone.cls_token",
+      "encoder.backbone.pos_embed",
+      "encoder.backbone.mask_token",
+      "encoder.backbone.blocks.[0-7].*"
+    ],
+    "lr_head": 2.5e-05,
+    "lr_backbone": 2.5e-06,
+    "warmup_steps": 200,
+    "schedule": "linear warm-up then cosine to 0",
+    "global_batch": 16,
+    "gradient_clip_norm": 1.0,
+    "ema": true,
+    "precision": "mixed_bf16",
+    "gradient_checkpointing": "chosen by preflight (on unless memory allows off)",
+    "low_resolution_training_steps": 0,
+    "num_tokens_range": [
+      1200,
+      3600
+    ],
+    "lr_note": "fine-tuning rates follow MetricAnything's published MoGe-2 fine-tuning recipe (configs/pilot_P1.json); the from-scratch published rates (1e-4 / 1e-5) are not used for fine-tuning a converged checkpoint"
+  },
+  "arms": {
+    "B0": {
+      "desc": "original pretrained checkpoint, no training (evaluation only)",
+      "train": false
+    },
+    "B1": {
+      "desc": "ordinary fine-tuning control (published losses only)",
+      "research": {}
+    },
+    "B1x": {
+      "desc": "equal-compute control: second SUPERVISED, independently augmented view of the same images; loss = mean of the two views",
+      "research": {
+        "second_view": true
+      }
+    },
+    "E_w0.1": {
+      "desc": "B1 + label-free zoom-consistency objective, weight 0.1 (matched to the metric-scale loss weight)",
+      "research": {
+        "zoom_consistency": {
+          "weight": 0.1,
+          "k_range": [
+            1.25,
+            2.0
+          ],
+          "mode": "asym"
+        }
+      }
+    },
+    "E_w1.0": {
+      "desc": "B1 + zoom-consistency, weight 1.0 (dose arm)",
+      "research": {
+        "zoom_consistency": {
+          "weight": 1.0,
+          "k_range": [
+            1.25,
+            2.0
+          ],
+          "mode": "asym"
+        }
+      }
+    }
+  },
+  "seeds": [
+    0,
+    1
+  ],
+  "tiers": {
+    "full": {
+      "steps": 5000,
+      "arms": [
+        "B1",
+        "B1x",
+        "E_w0.1",
+        "E_w1.0"
+      ],
+      "eval_every": 1000
+    },
+    "lite": {
+      "steps": 3000,
+      "arms": [
+        "B1",
+        "B1x",
+        "E_w0.1"
+      ],
+      "eval_every": 1000
+    },
+    "short": {
+      "steps": 2000,
+      "arms": [
+        "B1",
+        "B1x",
+        "E_w0.1",
+        "E_w1.0"
+      ],
+      "eval_every": 500
+    }
+  },
+  "order": "seed-major (seed 0: B1, B1x, E_w0.1, E_w1.0; then seed 1), so that an early stop leaves paired complete seeds",
+  "eval": {
+    "zooms": [
+      1.0,
+      1.5,
+      2.0
+    ],
+    "n_per_dataset": 24,
+    "tokens": 1800,
+    "max_area": 400000,
+    "regimes": [
+      "U",
+      "K"
+    ]
+  },
+  "early_termination": {
+    "nonfinite_steps_abort": 10,
+    "loss_explosion_factor": 5.0,
+    "futility": {
+      "after_fraction_of_steps": 0.4,
+      "arm_worse_than_B1_same_step_by": 0.05,
+      "metric": "abs_rel_U_composite at zoom 1.0",
+      "applies_to": [
+        "B1x",
+        "E_w0.1",
+        "E_w1.0"
+      ]
+    }
+  },
+  "budget": {
+    "reserve_fraction": 0.1,
+    "checkpoint_every": 500,
+    "keep_rolling": 2,
+    "heartbeat_every_steps": 10
+  },
+  "gate_S3": {
+    "primary": "composite raw AbsRel (U), geometric mean over datasets, mean over zoom factors; improvement of E vs BOTH B1 and B1x >= 2 %",
+    "interval": "scene-clustered bootstrap, 4000 resamples, 95 % interval excludes 0",
+    "seeds": "same sign in both seeds",
+    "no_harm_zoom1": "not more than 1 % worse than B1 at zoom 1.0",
+    "no_family_worse_than": 0.03,
+    "mechanism_H2": "zoom inconsistency |delta log| reduced by >= 25 % vs B1",
+    "caveat": "dev frames are scene-held-out WITHIN the training mixture (same dataset families as MoGe-2's training data): this is a screening gate, not unseen-family evidence (INDEPENDENCE_AUDIT.md)"
+  }
+}

@@ -21,11 +21,60 @@ from typing import Dict, Optional
 from research_reset.training import compat
 
 
+def pipeline_class(alt_view: bool = False):
+    """`TrainDataLoaderPipeline`, or (alt_view) a subclass that samples the SAME instances in the same order but re-seeds the per-instance augmentation, giving an
+    independently augmented view (aspect/area, FoV, crop, rotation, flip, colour) of every image: the second supervised view of the equal-compute control B1x."""
+    compat.install()
+    from moge.train.dataloader import TrainDataLoaderPipeline
+    if not alt_view:
+        return TrainDataLoaderPipeline
+
+    class AltViewPipeline(TrainDataLoaderPipeline):
+        def _process_instance(self, instance):
+            instance = dict(instance)
+            instance['seed'] = (int(instance['seed']) * 2654435761 + 97) % (2 ** 31)
+            return super()._process_instance(instance)
+    return AltViewPipeline
+
+
+class ThreadedBatches:
+    """The upstream threaded loader (real `pipeline` package: load workers, process workers, prefetch buffer), as `train_moge12.py` uses it.  Worker counts:
+    MOGE_NUM_LOAD_WORKERS (default 4) / MOGE_NUM_PROCESS_WORKERS (default 8).  Batch contents/order equal the synchronous driver's (verified in session 3).  Resume restores the
+    sampler RNG only, so data order restarts a few batches later than the consumed position - the same approximation as upstream's checkpoints."""
+
+    def __init__(self, data_config: dict, batch_size: int, seed: Optional[int] = 0, workspace=None, alt_view: bool = False, buffer_size: int = 8):
+        self.pipe = pipeline_class(alt_view)(deepcopy(data_config), batch_size, buffer_size=buffer_size, workspace=workspace, seed=seed)
+        self.batch_size, self._started = batch_size, False
+        self.incomplete_batches = 0
+        self.dropped_instances = 0
+
+    def _start(self):
+        if not self._started:
+            self.pipe.__enter__()
+            self._started = True
+
+    def get(self, max_failed_batches: int = 50) -> Dict:
+        self._start()
+        return self.pipe.get()
+
+    def state_dict(self) -> dict:
+        return self.pipe.state_dict()
+
+    def load_state_dict(self, state: dict) -> None:
+        if self._started:
+            raise RuntimeError('load the data state before the first batch is requested')
+        self.pipe.load_state_dict(state)
+
+    def close(self) -> None:
+        if self._started:
+            self.pipe.__exit__(None, None, None)
+            self._started = False
+
+
 class UpstreamBatches:
-    def __init__(self, data_config: dict, batch_size: int, seed: Optional[int] = 0, workspace=None):
+    def __init__(self, data_config: dict, batch_size: int, seed: Optional[int] = 0, workspace=None, alt_view: bool = False):
         compat.install()
-        from moge.train.dataloader import TrainDataLoaderPipeline
-        self.pipe = TrainDataLoaderPipeline(deepcopy(data_config), batch_size, workspace=workspace, seed=seed)
+        self.pipe = pipeline_class(alt_view)(deepcopy(data_config), batch_size, workspace=workspace, seed=seed)
         self.batch_size = batch_size
         self._gen = None
         self.incomplete_batches = 0
@@ -56,3 +105,6 @@ class UpstreamBatches:
     def load_state_dict(self, state: dict) -> None:
         self.pipe.load_state_dict(state)
         self._gen = None
+
+    def close(self) -> None:
+        return None

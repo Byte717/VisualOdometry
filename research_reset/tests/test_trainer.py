@@ -136,3 +136,79 @@ def test_resume_works_on_a_non_cpu_device(root, tmp_path):
     assert b.loss_device == 'cpu'                    # upstream local loss (torch.multinomial) segfaults in MPSGraph (torch 2.8): runs on CPU
     logs = b.train_step()
     assert b.step == 2 and logs['train/loss'] == logs['train/loss']      # finite
+
+
+# ---- session 4: B1x second view, threaded loader, CUDA-path logic that can be exercised on CPU ---------------------------------
+def test_second_view_control_runs_and_uses_independent_augmentation(root, tmp_path):
+    tr = Trainer(cfg(root, second_view=True, freeze=['*backbone*']), tmp_path / 'b1x')
+    b1, b2 = tr.data.get(), tr.data2.get()
+    assert b1['image'].shape[0] == b2['image'].shape[0]
+    assert b1['info'] == b2['info']                                                                    # the SAME instances (dataset + filename), different augmentation
+    assert not torch.equal(b1['image'], b2['image'])                                                    # independently augmented
+    logs = Trainer(cfg(root, second_view=True, freeze=['*backbone*']), tmp_path / 'b1x2').train_step()
+    assert 'loss/view2_total' in logs and logs['train/loss'] == logs['train/loss']
+
+
+def test_threaded_loader_matches_sync_loader(root, tmp_path):
+    from research_reset.training import compat
+    from research_reset.training.data import ThreadedBatches, UpstreamBatches
+    compat.install()
+    if not compat.REAL_PIPELINE[0]:
+        pytest.skip('real `pipeline` package not installed')
+    c = cfg(root)
+    a = UpstreamBatches(c['data'], 2, seed=3, workspace=tmp_path)
+    b = ThreadedBatches(c['data'], 2, seed=3, workspace=tmp_path)
+    try:
+        for _ in range(3):
+            assert torch.equal(a.get()['image'], b.get()['image'])
+    finally:
+        b.close()
+    tr = Trainer(cfg(root, data_mode='threaded', freeze=['*backbone*']), tmp_path / 'thr')
+    try:
+        l1 = tr.train_step()['train/loss']
+        assert tr.data_mode == 'threaded' and l1 == l1
+        tr.save()
+    finally:
+        tr.close()
+    tr2 = Trainer(cfg(root, data_mode='threaded', freeze=['*backbone*']), tmp_path / 'thr')
+    try:
+        assert tr2.resume() and tr2.step == 1 and tr2.train_step()['step'] == 2
+    finally:
+        tr2.close()
+
+
+def test_runtime_features_come_after_the_ema_copy_and_mixed_precision_path_runs_on_cpu(root, tmp_path, monkeypatch):
+    """Upstream order: model -> EMA -> checkpointing -> autocast.  CUDA bf16 cannot run here; the wrapper logic is exercised with device_type patched to cpu."""
+    import moge.model.v2 as V2
+    from research_reset.training import trainer as TR
+    orig = V2.wrap_module_with_autocast
+    monkeypatch.setattr(V2, 'wrap_module_with_autocast', lambda m, device_type, dtype: orig(m, device_type='cpu', dtype=dtype))
+    tr = Trainer(cfg(root, freeze=['*backbone*'], gradient_checkpointing=True), tmp_path / 'o')
+    assert not getattr(tr.ema.module, '_autocast_handles', [])                 # EMA copy was taken before any runtime wrapper
+    tr.model.enable_mixed_precision()                                           # the upstream call, run on CPU autocast
+    logs = tr.train_step()
+    assert logs['train/loss'] == logs['train/loss']
+    sd = tr.model.state_dict()
+    assert not any('autocast' in k or 'handle' in k for k in sd)               # no wrapper state leaks into checkpoints
+
+
+def test_mixed_bf16_refuses_non_cuda_devices(root, tmp_path):
+    with pytest.raises(RuntimeError, match='cuda'):
+        Trainer(cfg(root, precision='mixed_bf16'), tmp_path / 'm')
+
+
+def test_cuda_flags_set_like_upstream():
+    from research_reset.training import trainer as TR
+    TR.cuda_setup()
+    assert TR.torch.backends.cudnn.benchmark is False
+    if hasattr(TR.torch.backends.cuda, 'cudnn_sdp_enabled'):
+        assert TR.torch.backends.cuda.cudnn_sdp_enabled() is False
+
+
+def test_second_view_stays_aligned_after_resume(root, tmp_path):
+    a = Trainer(cfg(root, second_view=True, freeze=['*backbone*']), tmp_path / 'al')
+    a.train_step(); a.save()
+    b = Trainer(cfg(root, second_view=True, freeze=['*backbone*']), tmp_path / 'al')
+    assert b.resume()
+    for _ in range(3):
+        assert b.data.get()['info'] == b.data2.get()['info']

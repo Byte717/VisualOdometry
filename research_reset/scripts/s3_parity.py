@@ -6,6 +6,7 @@ a unit one (both groups lr x1: every parameter updated), so that backbone gradie
 usage: s3_parity.py [steps=2] [accum=2] [batch=2] [grad_ckpt=0] [device=cpu]   (cpu: bitwise; cuda: reports tolerances only)
 """
 import copy
+import os
 import json
 import subprocess
 import sys
@@ -16,8 +17,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-SCRATCH = ROOT / 'DepthModelMax_Research/.scratch/research_reset_s3_20261219'
-OUT = ROOT / 'research_reset/experiments/S3_parity'
+import os
+SCRATCH = Path(os.environ.get('RR_SCRATCH', ROOT / 'DepthModelMax_Research/.scratch/research_reset_s3_20261219'))
+DATA = Path(os.environ.get('RR_PARITY_DATA', SCRATCH / 'moge_data'))
+PY = Path(os.environ.get('RR_PY', SCRATCH / 'venv/bin/python'))
+OUT = Path(os.environ.get('RR_PARITY_OUT', ROOT / 'research_reset/experiments/S3_parity'))   # session-3 evidence is never overwritten: session 4 sets RR_PARITY_OUT
 CKPT = ROOT / 'DepthModelMax_Research/models/v4_a1/pretrained/model.pt'
 UPSTREAM = json.loads((ROOT / 'research_reset/configs/upstream_moge2_train_v2.json').read_text())
 
@@ -31,7 +35,7 @@ def make_config(unit_lr: bool) -> dict:
     data = c['data']
     data['datasets'] = [d for d in data['datasets'] if d['name'] in ('Hypersim', 'TartanAir')]
     for d in data['datasets']:
-        d['path'] = str(SCRATCH / 'moge_data' / d['name'])
+        d['path'] = str(DATA / d['name'])
     data['area_range'] = [60000, 90000]
     if unit_lr:
         c['lr_scheduler']['params']['schedulers'][0]['params']['lr_lambda'] = ['1.0', '1.0']
@@ -44,10 +48,9 @@ def main(argc: int, *argv: str) -> int:
     bs = int(argv[3]) if argc > 3 else 2
     gc = int(argv[4]) if argc > 4 else 0
     dev = argv[5] if argc > 5 else 'cpu'
-    import os
     os.environ['S3_DEVICE'] = dev
     OUT.mkdir(parents=True, exist_ok=True)
-    py = SCRATCH / 'venv/bin/python'
+    py = PY
     report = {'device': dev, 'steps': steps, 'accum': accum, 'batch_forward': bs, 'grad_ckpt': gc, 'runs': {}}
     for tag, unit in (('published_schedule', False), ('unit_lr', True)):
         cfg = make_config(unit)

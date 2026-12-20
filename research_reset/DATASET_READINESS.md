@@ -1,4 +1,49 @@
-# Dataset preparation readiness (updated session 3, 2026-12-19)
+# Dataset preparation readiness (updated session 4, 2026-12-20)
+
+**Verdict: 5 of 6 pilot datasets are validated on real files and prepared by one automated, resumable tool; IRS is not (manual download pending; adapter tested on a synthetic EXR only).** The owner accepted the ARKitScenes, Argoverse 2 and Taskonomy licences in the session-4 conversation (recorded in RULES.md; the agent accepted nothing); `deploy/prepare_data.sh accept` makes the owner's acceptance a precondition on every new host.
+
+## S4.1 Result table (sample mode: 2-3 scenes, 6-9 frames per dataset; evidence `experiments/S4_real_data/<dataset>.json`, `figures/fig_s4_<dataset>.png`)
+| Dataset | Real data used (scenes / frames) | Source and access (verified) | Raw -> converted convention | Checks passed |
+|---|---|---|---|---|
+| Hypersim | 2 / 6 (+ S3: 3 / 7) | per-scene zip members via range requests (CC BY-SA 3.0) | float16 RANGE metres -> planar z in a virtual pinhole frame; NaN -> unknown | range-vs-planar 6/6; GT-normal agreement 2.8-6.8 deg; edge alignment peak within 1 px 6/6 |
+| TartanAir | 2 / 6 (+ S3: 2 / 5) | HF zip members via range requests (BSD-3-Clause) | float32 planar z (float16-quantised); sky 16128 m -> +inf | planar>range 6/6; sky 0-95 % of pixels -> mask_inf; edge peak 5/6 |
+| ARKitScenes | 3 / 9 (one video per sky direction: Up, Left, Down) | Apple CDN: `upsampling/<fold>/<video>.zip` members (`wide`, `highres_depth`) + raw `wide_intrinsics.zip` (5 KB) | uint16 mm, 0 invalid -> planar metres; frames rotated UPRIGHT by `sky_direction`, K rotated | **rotation check: back-projected points equal the original rotated about the optical axis to 1e-16 m** (Left 90 deg, Down 180 deg); planar>range 9/9; edge corr(0) > far 9/9, peak within 1 px 4/9 |
+| Taskonomy | 2 buildings / 8 (+ per-view FoV 46.9-74.4 deg) | `datasets.epfl.ch/taskonomy/<building>_{rgb,depth_zbuffer,point_info}.tar`, direct public URLs, no form (owner's choice) | uint16 1/512 m planar z, 65535 invalid; K from per-view `field_of_view_rads` | planar>range 8/8; model-vs-GT FoV ratio 0.96-1.11; edge corr(0) > far 7/8 |
+| Argoverse 2 | 2 logs / 6 (3 ring cameras each) | anonymous S3 over HTTPS (calibration, pose, one lidar sweep, ring JPEGs) | single LiDAR sweep -> city frame -> camera at its own timestamp -> sparse planar z (0.4-0.6 % of pixels) | model FoV ratio 1.04-1.16, depth ratio 0.88-1.03; camera/lidar offset <= 22 ms; images are rectified per the AV2 documentation ("provided in an undistorted format"); **alignment evidence weak** (edge statistic positive in 4/6 frames) - visual overlays only |
+| IRS | none | OneDrive only (anonymous API returns `unauthenticated`; browser download by the owner) | disparity EXR -> z = 480 x 0.1 / d | adapter tested on a synthetic EXR; **unvalidated on real files** |
+
+Common checks (all five real datasets): RGB/depth shapes equal; metric units (independent check: MoGe-2 ViT-B predicted median depth / ground truth = 0.74-1.18 over all 35 frames, so no unit or scale error of any order of magnitude; MoGe-2 saw these datasets, so this is not a precision check); predicted vs ground-truth horizontal FoV ratio 0.85-1.16 (no intrinsics error of the order of tens of percent); 16-bit log-depth round trip <= 4.1e-5 relative; depth-derived normals face the camera >= 96.8 % (dense sets); unmodified upstream perspective augmentation on the prepared data: 3D consistency P' = R P, per-draw median relative error <= 7e-4 over 12 draws per dataset (Argoverse 2: 8.6e-8), roughly half of the draws horizontally flipped.
+
+## S4.2 Decisions and defects found with real data
+1. **ARKitScenes frames are stored sideways** (`sky_direction` Left 43 %, Down 18 %, Up 39 % of videos). Rotated upright (exactly invertible; documented: MoGe-2's own preprocessing is unknown).
+2. **Published `depth_unit: 0.001` for ARKitScenes would silently scale our metre labels by 1/1000** (the 3D-consistency check returned a relative error of 999). The generated training config therefore forces `depth_unit: 1` for every dataset (we store metres) and drops the published `depth: depth_completed.png` keys (MoGe-2's refined labels are not available).
+3. **Mask semantics for raw (non-completed) labels.** Upstream defaults treat NaN as "finite", i.e. unknown pixels would be taught as valid foreground (sparse LiDAR: everything but 0.5 % of the image). Set `finite_depth_mask: only_known` for ARKitScenes and Argoverse 2 (Hypersim, Taskonomy already had it), so unknown pixels are ignored by the mask loss.
+4. **Taskonomy tars are unindexed and their member order differs per modality**; frames are found by intersecting prefixes (cost ~1.5 MB per matched frame at 80 frames per building; 10 MB per frame at 4 frames per building, i.e. sample mode is expensive per frame, pilot mode is not). FoV varies per view (0.79-1.31 rad), so `point_info` is required.
+5. **Argoverse 2 k1-k3 are large (-0.24, -0.21, 0.32) but the images are already undistorted** (documentation); they are recorded, not applied. LiDAR labels are raw single sweeps (no completion, occlusion leakage and motion not filtered).
+6. **Hypersim/TartanAir findings from session 3 still apply** (tilt-shift cameras, unreliable GT normals, sky sentinel).
+7. A stalled connection hung the tool twice (>10 min at 99 % CPU, not reproducible): every group is now under a watchdog (default 600 s) and retried on the next run; HTTP timeouts are (15 s connect, 90 s read).
+8. `plan`/`run` are deterministic (SHA-256 selection with fixed salts) and exclude V6 confirm/final buckets (ARKitScenes visit_id and video_id, Argoverse 2 log_id) before anything is fetched.
+
+## S4.3 Pilot-scale plan (network listing only; nothing downloaded for it beyond 90 MB of directory/size metadata)
+`prepare_data.py plan --mode pilot --frames 30000` (five available datasets, published weights renormalised over them; IRS excluded until it exists):
+| Dataset | Weight | Groups | Target frames | Estimated download | Prepared size (estimate) |
+|---|---|---|---|---|---|
+| Hypersim | 0.139 | 457 scenes | 4,167 | 1.4 GB | ~2.6 GB |
+| TartanAir | 0.139 | 42 trajectories | 4,167 | 9.0 GB | ~1.3 GB |
+| ARKitScenes | 0.239 | 598 videos | 7,167 | 20.8 GB | ~6 GB |
+| Taskonomy | 0.278 | 105 buildings | 8,333 | ~12.5 GB | ~3.3 GB |
+| Argoverse 2 | 0.206 | 147 logs | 6,167 | 2.9 GB | ~2.2 GB |
+| **Total** | 1.0 | | 30,000 | **~47 GB** | **~15 GB** (peak disk ~20 GB; raw files are deleted per group) |
+With IRS (published weight 0.135 of the six-dataset mixture) the other weights would be multiplied by 0.865. Wall-clock for the download is unmeasured (network dependent; 6 parallel shard processes by default).
+**This pilot-scale acquisition was NOT run** (the 2 GB allowance applies; the owner can run `deploy/prepare_data.sh pilot` on a CPU instance with persistent storage; see DEPLOYMENT.md). Pilot mode has therefore been tested only through planning and through the 2-shard sample run.
+
+## S4.4 What still blocks "all six datasets ready"
+IRS real-sample validation (owner's manual download; `deploy/validate_irs.sh <dir>`); a full pilot-scale acquisition run; the preregistered unseen-family dev sets (SUN RGB-D non-NYU, TUM, nuScenes) are not staged, so the experiment's dev split is scene-held-out within the training families (INDEPENDENCE_AUDIT.md).
+
+---
+
+# Session 3 section (kept)
+
 
 ## Session 3 result in one table (the six pilot datasets)
 Evidence: `experiments/S3_real_data/results.json`, `figures/fig_s3_real_samples.png`, `figures/fig_s3_real_augmented.png` (data in `experiments/S3_real_data/figure_data.npz`), `manifests/real_data_access_s3.json`, `manifests/real_samples_s3.json` (URL, member, size, SHA-256 of every file used). Renormalised weights: six-dataset pilot Hypersim 0.120, TartanAir 0.120, IRS 0.135, ARKitScenes 0.207, Taskonomy 0.240, Argoverse 2 0.178 (published weights 5.0, 5.0, 5.6, 8.6, 10.0, 7.4; sum 41.6); the two validated datasets alone: 0.5 / 0.5 (upstream sampler, 4,000 draws: 0.490 / 0.510, within 1.3 sigma).

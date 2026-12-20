@@ -1,26 +1,22 @@
-# CURRENT STATE - research_reset, session 3 COMPLETE (2026-12-19)
+# CURRENT STATE - research_reset, session 4 COMPLETE (2026-12-20)
 
-**Decision (FINAL_RECOMMENDATION.md):** architectural modifications **A. NOT READY** (not disproven; see its section 4); training pipeline **correct on CPU/MPS for real Hypersim + TartanAir data, identical to upstream; CUDA unvalidated**; real data **2 of 6 datasets validated**; zoom-consistency pilot **not authorised, budget revised**; large-scale training **no**.
+**Decision (FINAL_RECOMMENDATION.md):** NOT yet ready to rent a GPU for training. Stage data on a CPU machine first (~47 GB download, persistent storage), then the 10-20 minute startup check (~$0.5 on an A100) and experiment E1 under an explicit spending cap. Architecture: A. NOT READY (not disproven). Large-scale training: no.
 
 ## Done this session
-- **Isolated environment** (scratch venv, shared env untouched and verified): accelerate 1.10.1, MoGe `pipeline` 1.0.0 (real threaded loader), h5py 3.14.0, OpenEXR 3.5.2 (import only), pyarrow 21.0.0 (shared, import only).
-- **Real data** (Hypersim, TartanAir; 41.9 MB network, openly licensed): all adapter checks + figures (DATASET_READINESS.md; `experiments/S3_real_data/`).
-- **Upstream-vs-port parity on real data: bit-identical** (`experiments/S3_parity/`). Inference parity, loading, freezing, accumulation, EMA, resume, zoom hook, sanity learning (`experiments/S3_engineering/`).
-- **Three pipeline defects fixed with regression tests** (RNG alignment, non-CPU resume, MPS multinomial segfault -> CPU loss). Tests: 62 pass + 1 skip (shared env) and 63 pass (venv) before cleanup; after scratch deletion 61 pass + 2 skip in the shared env (the real-sample tests skip when the samples are absent).
-- **Costs**: exact FLOPs, MacBook profile, loader rate, scenario model; E-test does not fit 30 GPU-h except on an A100 (optimistic) (COMPUTE_BUDGET.md).
-- **Independence audit** (INDEPENDENCE_AUDIT.md); **GPU launcher + monitor** for Stage 0-1 (`scripts/s3_gpu_stage0.sh`, dry-run verified on the Mac).
+- **Datasets:** ARKitScenes, Taskonomy, Argoverse 2 validated on real files (with Hypersim and TartanAir from session 3: 5 of 6); IRS pending the owner's manual archive (`deploy/validate_irs.sh`). One CLI (`prep/cli.py`, `deploy/prepare_data.sh`) does acquisition, selective download, resumable/checksummed transfer, conversion, splits, weights, integrity checks, provenance and manifests; sample mode run end to end, pilot mode planned (47 GB) but not downloaded (DATASET_READINESS.md).
+- **Environment:** pinned Python 3.10 / torch 2.8.0 (cu126, cu128) / dependency lock resolved for Linux x86_64; vendored MoGe + utils3d verified byte-identical to upstream commits; weights checksums match the official repos; setup script, Dockerfile (unbuilt) - none executed on Linux (GPU_READINESS.md).
+- **Trainer:** three upstream-faithfulness gaps closed (CUDA flags, construction order, threaded loader), B1x arm added, B0 evaluation precision confound fixed; bit-identical parity with upstream `train_moge12.py` re-verified (`experiments/S4_parity/`).
+- **Experiment E1 prepared** (zoom consistency vs B0 / B1 / B1x, 2 seeds, tiers, budget enforcement, evaluation, early stops, resume, gate analysis); CPU smoke runs verified resume, budget stop and futility; startup check passes in CPU quick mode.
+- **Deliverables:** GPU_READINESS.md, DEPLOYMENT.md, DATASET_READINESS.md, COMPUTE_BUDGET.md, FINAL_RECOMMENDATION.md, deploy/ package, tests.
 
-## Not done (authorisation boundaries)
-- No GPU work (no GPU host reachable; no cloud provisioned; owner's RTX 3090/4080 not accessible from here).
-- IRS, ARKitScenes, Taskonomy, Argoverse 2: not downloaded (access/licence); no agreement accepted.
-- No Stage 2-3, no new weights, no new architecture, nothing pushed.
+## Not done
+- No CUDA execution of anything; no Linux execution of the shell scripts; no container build; no pilot-scale download; IRS real-sample validation; unseen-family dev sets (SUN RGB-D, TUM, nuScenes) not staged; no GPU provisioned, nothing pushed.
 
 ## Integrity and resources
-- Downloads this session: 41,867,591 B dataset sample bytes (range requests) + 4,519,661 B wheels + ~0.3 MB source clone + ~1.9 MB of web pages/papers (a 29.8 MB arXiv PDF was fetched to read one number, found not to contain it, and deleted; an HTML copy of the paper, 1.2 MB, was used instead) - ledger `manifests/download_ledger_s3.json`. Peak scratch ~4.3 GB; scratch deleted at closeout; retained < 25 MB (`manifests/storage_ledger_s3.json`).
-- Shared Python environment: no file modified. Credentials: not opened.
-- Nine contaminated ETH3D images remain excluded and documented (manifests/LOCKED_PARTITION_DISCLOSURE.md); V6 locked partitions untouched; historical evidence untouched; pre-existing uncommitted edit `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched.
+- Downloads ~0.33 GB of the 2 GB allowance (`manifests/download_ledger_s4.json`); no weights downloaded; peak scratch ~14.5 GB (smoke-run checkpoints), deleted at closeout except the manual IRS drop folder (`manifests/storage_ledger_s4.json`).
+- Locked partitions untouched: V6 confirm/final buckets of ARKitScenes visits/videos and Argoverse 2 logs are never listed for fetching; the nine contaminated ETH3D images remain excluded; historical evidence untouched; session-3 evidence not overwritten (parity re-run wrote `experiments/S4_parity/`). Shared Python environment untouched. Credentials not opened.
+- Pre-existing uncommitted edit `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched.
 
 ## Resume
-1. Read RULES.md (session 3 section), this file, FINAL_RECOMMENDATION.md, COMPUTE_BUDGET.md, STAGED_PILOT.md.
-2. Re-creating the scratch environment: `scripts/s3_gpu_stage0.sh` phases 2-4 do it (venv + pip + sample re-fetch + conversion); or see the ledger for exact sources and checksums.
-3. Nothing is running. Next authorised step needs the owner: GPU for Stage 0-1 and decisions on the gated datasets.
+1. Read RULES.md (session 4), this file, FINAL_RECOMMENDATION.md, DEPLOYMENT.md, GPU_READINESS.md.
+2. Nothing is running. Next actions need the owner: a CPU staging host (+ volume), the IRS decision, then GPU hardware and a spending cap.

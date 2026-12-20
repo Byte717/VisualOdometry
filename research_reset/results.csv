@@ -170,3 +170,13 @@ S3-ENG,done,MacBook-new,moge2_vitb,full 1200tok bs2,,"MPS fp32, loss on CPU, rea
 S3-ENG,done,MacBook-new,moge2_vitb,"upstream threaded loader, 8 workers",,"CPU M5, 250k-1M px",samples_per_s,15.39,
 S3-COST,scenario,cost_model,moge2_vitb,E-test 8x5k x16,,A100 optimistic/central/pessimistic,gpu_hours,12.1/32.4/159.9,assumption-based bracket; NOT measured
 S3-COST,scenario,cost_model,moge2_vitb,E-test 8x5k x16,,3090 optimistic/central/pessimistic,gpu_hours,52.9/141.9/701.4,assumption-based bracket; NOT measured
+S4-REAL,done,MacBook-new,moge2_vitb,Hypersim,,"6 real frames, 2 scenes (sample mode)",pred_over_gt_fov_ratio_range,0.85-1.01,"independent plausibility check, MoGe-2 saw these datasets"
+S4-REAL,done,MacBook-new,moge2_vitb,TartanAir,,"6 real frames, 2 scenes (sample mode)",pred_over_gt_fov_ratio_range,1.04-1.14,"independent plausibility check, MoGe-2 saw these datasets"
+S4-REAL,done,MacBook-new,moge2_vitb,ARKitScenes,,"9 real frames, 3 scenes (sample mode)",pred_over_gt_fov_ratio_range,0.91-1.07,"independent plausibility check, MoGe-2 saw these datasets"
+S4-REAL,done,MacBook-new,moge2_vitb,Taskonomy,,"8 real frames, 2 scenes (sample mode)",pred_over_gt_fov_ratio_range,0.96-1.11,"independent plausibility check, MoGe-2 saw these datasets"
+S4-REAL,done,MacBook-new,moge2_vitb,Argoverse2,,"6 real frames, 2 scenes (sample mode)",pred_over_gt_fov_ratio_range,1.04-1.16,"independent plausibility check, MoGe-2 saw these datasets"
+S4-REAL,done,MacBook-new,-,ARKitScenes,,upright rotation (Left/Down) back-projection check,median_point_error_m,5.6e-17,exact
+S4-REAL,done,MacBook-new,-,all five datasets,,"upstream augmentation, 12 draws each",max_per_draw_median_rel_3d_err,0.00057,
+S4-PARITY,done,MacBook-new,moge2_vitb,upstream train_moge12 vs port (after S4 trainer changes),,"CPU, accum 2, grad ckpt, prepared Hypersim+TartanAir",max_abs_diff_params_ema_optimizer_loss,0.0,bitwise
+S4-PREFLIGHT-CPU,done,MacBook-new,moge2_vitb,B1 / B1x / E complete step,,"CPU 1 thread, quick mode, global batch 2",step_s,9.20 / 18.40 / 9.98,"B1x = 2.0x B1; integration only, not planning numbers"
+S4-PLAN,plan-only,MacBook-new,-,"pilot corpus 30k frames, 5 datasets",,network listing only,estimated_download_gb,47,"Hypersim 1.4, TartanAir 9.0, ARKit 20.8, Taskonomy ~12.5, AV2 2.9"

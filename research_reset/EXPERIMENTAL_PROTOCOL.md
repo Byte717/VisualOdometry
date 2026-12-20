@@ -59,3 +59,5 @@ Interpretation bands from the campaign prompt apply to the confirmed effect size
 
 ---
 **Session 3 (2026-12-19):** arms, hypotheses and thresholds above are unchanged. Budget and design options: STAGED_PILOT.md section 2 and COMPUTE_BUDGET.md section 5 (the 8 x 5,000-step design exceeds 30 GPU-h on RTX cards). Independence wording for every evaluation family: INDEPENDENCE_AUDIT.md (dataset family unseen for MoGe-2 only; image/scene/camera independence not shown). The six-dataset training mixture is only 2/6 validated (DATASET_READINESS.md).
+
+**Session 4 (2026-12-20):** the protocol is implemented as `configs/experiment_E1.json` + `training/run_experiment.py` + `training/analysis.py` (paired, scene-clustered bootstrap, both controls, seed agreement, zoom-1 no-harm, family no-harm, H2). Deviation: the dev frames are scene-held-out frames of the training families (not SUN RGB-D / TUM / nuScenes, which are not staged); the result is a screening gate (GPU_READINESS.md section 3).

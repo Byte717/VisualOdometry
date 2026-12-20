@@ -121,3 +121,23 @@ INDEPENDENCE_AUDIT.md: four distinct levels (images / scenes / cameras / familie
 
 ### Decision
 Architecture A (not ready; not disproven - taxonomy in FINAL_RECOMMENDATION section 4); pipeline: correct on CPU/MPS, CUDA open; data 2/6; pilot Stages 2-3 not authorised; Stage 0-1 launcher prepared and dry-run on the Mac (detach + status verified).
+
+## 2026-12-20 - session 4: pre-GPU preparation
+
+### Decisions recorded first
+Owner (via the question tool): accepts ARKitScenes (Apple), Argoverse 2 (CC BY-NC-SA + ToU), Taskonomy (EULA) licences; Taskonomy via direct public URLs without the name/email form; IRS will be downloaded manually (OneDrive: anonymous API returns `unauthenticated`, browser page 403 to scripts; no mirror). Allowance 2 GB (used ~0.33 GB). No Docker daemon on the Mac: no container build, no Linux execution.
+
+### Dataset tool
+- Official sources read: ARKitScenes `download_data.py` (public Apple CDN; `upsampling` zips of 12-30 MB with 1920x1440 wide RGB + highres depth; intrinsics only in the RAW `wide_intrinsics.zip`, 5 KB); Argoverse 2 (anonymous S3 over HTTPS; per-file access; images "provided in an undistorted format"); Taskonomy (`datasets.epfl.ch` tars with Range support, md5 list; omnitools' clickwrap POSTs name/email to a Google Form - not used); IRS (OneDrive only).
+- Written: `prep/` (net: resumable/budgeted/checksummed range + file downloads, tar prefix indexing; per-dataset modules; CLI with plan/run/verify/manifest/status/validate, shards, watchdog). Sample run: 5 datasets, 35 frames, ~180 MB incl. directories; independent checks against MoGe-2 (FoV/scale), plane tests, upstream augmentation 3D consistency, ARKit rotation exactness.
+- Bugs/findings: first ARKit augmentation check returned relative error 999 -> published `depth_unit: 0.001` applied to our metre labels (forced 1); 43 % of ARKit videos are sideways (rotated upright, exact); raw sparse/holey labels need `only_known` masks (else unknown pixels are taught as valid); Taskonomy tar member order differs per modality (prefix intersection, per-view FoV); my edge-alignment statistic is weak on sparse/real labels (reported as such); a stalled connection hung the tool twice (watchdog added; not reproducible).
+- Pilot plan (listing only): ~47 GB download / ~15 GB prepared for 30k frames over five datasets.
+
+### Training/deployment
+- Verified that the vendored MoGe tree is byte-identical to microsoft/MoGe @ 74fbce05 and utils3d_moge to @ 62f09d58 (session 2 had listed the upstream status as unverified); `pipeline` @ 1c51139 is what MoGe pins. Weights: official repos moved to `microsoft/moge-2-*`; local checkpoints have the same sha256; licence CC BY-NC-SA 4.0.
+- CUDA failure-point review of upstream source found three gaps in the port: process flags (cuDNN SDP off etc.), EMA/autocast ordering, and the synchronous loader. Also found: B0 evaluated in fp32 against bf16 arms; the B1x second loader was not checkpointed (misaligned views after resume). All fixed with tests; parity with upstream re-verified bitwise.
+- Built: `training/{preflight,run_experiment,analysis,monitor}.py`, `evaluation/dev_eval.py`, `configs/experiment_E1.json`, `deploy/*`. CPU checks: preflight quick mode passes (B1 9.2 s, B1x 18.4 s = 2.0x, E 10.0 s per step at global batch 2), runner smoke: SIGTERM checkpoint + resume at step 2, budget stop at the cumulative cap and refusal on rerun, futility abort, gate analysis on synthetic data (real improvement detected, null rejected).
+- Linux resolution: `pip install --dry-run --report --platform manylinux_2_28_x86_64 --python-version 3.10 --only-binary=:all:` resolves 51 pinned packages; torch 2.8.0 / torchvision 0.23.0 cu126 and cu128 wheels exist (HEAD). Markers are evaluated on the host, so torch's nvidia-* pins are not in the lock (they come with the wheel).
+
+### Decision
+NOT ready to rent a GPU for training yet: stage data on CPU first; then startup check (~$0.5) and E1 under an explicit cap.

@@ -1,0 +1,11 @@
+{
+  "campaign": "research_reset session 4 (2026-12-20)",
+  "scratch_root": "DepthModelMax_Research/.scratch/research_reset_s4_20261220",
+  "peak_scratch_kib": 14610848,
+  "peak_scratch_note": "du -sk immediately before cleanup; dominated by CPU smoke-run workspaces (checkpoints of 1.1 GB each, final models 0.42 GB, parity upstream workspaces) ~13 GB, plus prep sample/plan roots ~0.25 GB, venvs ~35 MB, upstream clones 27 MB",
+  "retained_scratch": "DepthModelMax_Research/.scratch/research_reset_s4_manual/irs/ (empty drop folder for the owner's manually downloaded IRS sample; delete it after validation)",
+  "retained_in_research_reset_kib": 36792,
+  "retained_note": "includes the vendored MoGe/utils3d sources (3.0 MB), parity fixture (0.4 MB), experiments/S3 and S4 evidence, figures (PNG git-ignored but on disk), scripts, deploy package",
+  "cleanup": {"scratch_deleted": true, "shared_environment_modified": false, "pre_existing_data_touched": false},
+  "re_creation": "deploy/setup_environment.sh + deploy/prepare_data.sh sample (a few minutes, ~0.2 GB)"
+}

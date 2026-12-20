@@ -1,0 +1,141 @@
+{
+ "device": "cpu",
+ "steps": 2,
+ "accum": 2,
+ "batch_forward": 2,
+ "grad_ckpt": 1,
+ "runs": {
+  "published_schedule": {
+   "upstream_files": [
+    "final.pt",
+    "final_ema.pt",
+    "final_optimizer.pt",
+    "latest.pt",
+    "latest_ma_buffer.pt"
+   ],
+   "seconds": {
+    "upstream_subprocess_incl_import": 47.6,
+    "port_incl_init": 44.8
+   },
+   "data_batch_sums_equal": true,
+   "n_batches": [
+    4,
+    4
+   ],
+   "micro_batch_loss_upstream": [
+    0.08716533333063126,
+    0.08611424267292023,
+    0.08850843459367752,
+    0.09692492336034775
+   ],
+   "micro_batch_loss_port": [
+    0.08716533333063126,
+    0.08611424267292023,
+    0.08850843459367752,
+    0.09692492336034775
+   ],
+   "micro_batch_loss_max_abs_diff": 0.0,
+   "params": {
+    "n_tensors": 337,
+    "max_abs_diff": 0.0,
+    "worst3": [
+     [
+      "encoder.image_mean",
+      0.0
+     ],
+     [
+      "encoder.image_std",
+      0.0
+     ],
+     [
+      "encoder.backbone.cls_token",
+      0.0
+     ]
+    ],
+    "tensors_changed_vs_init": {
+     "upstream": 160,
+     "port": 160
+    },
+    "backbone_changed_upstream": false,
+    "backbone_changed_port": false,
+    "max_abs_update_head": 0.00020116567611694336
+   },
+   "ema": {
+    "n_tensors": 337,
+    "max_abs_diff": 0.0
+   },
+   "optimizer_state": {
+    "n_tensors": 668,
+    "max_abs_diff": 0.0,
+    "upstream_scheduler_last_epoch": 2,
+    "port_scheduler_last_epoch": 2
+   }
+  },
+  "unit_lr": {
+   "upstream_files": [
+    "final.pt",
+    "final_ema.pt",
+    "final_optimizer.pt",
+    "latest.pt",
+    "latest_ma_buffer.pt"
+   ],
+   "seconds": {
+    "upstream_subprocess_incl_import": 52.5,
+    "port_incl_init": 44.9
+   },
+   "data_batch_sums_equal": true,
+   "n_batches": [
+    4,
+    4
+   ],
+   "micro_batch_loss_upstream": [
+    0.08716533333063126,
+    0.08611424267292023,
+    0.09238380193710327,
+    0.10637719929218292
+   ],
+   "micro_batch_loss_port": [
+    0.08716533333063126,
+    0.08611424267292023,
+    0.09238380193710327,
+    0.10637719929218292
+   ],
+   "micro_batch_loss_max_abs_diff": 0.0,
+   "params": {
+    "n_tensors": 337,
+    "max_abs_diff": 0.0,
+    "worst3": [
+     [
+      "encoder.image_mean",
+      0.0
+     ],
+     [
+      "encoder.image_std",
+      0.0
+     ],
+     [
+      "encoder.backbone.cls_token",
+      0.0
+     ]
+    ],
+    "tensors_changed_vs_init": {
+     "upstream": 334,
+     "port": 334
+    },
+    "backbone_changed_upstream": true,
+    "backbone_changed_port": true,
+    "max_abs_update_head": 0.00020122528076171875
+   },
+   "ema": {
+    "n_tensors": 337,
+    "max_abs_diff": 0.0
+   },
+   "optimizer_state": {
+    "n_tensors": 668,
+    "max_abs_diff": 0.0,
+    "upstream_scheduler_last_epoch": 2,
+    "port_scheduler_last_epoch": 2
+   }
+  }
+ }
+}

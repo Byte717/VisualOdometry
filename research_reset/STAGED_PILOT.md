@@ -1,3 +1,8 @@
+# Staged GPU pilot (session 4 note first, session-3 text below)
+
+**Session 4 (2026-12-20):** Stages 0-1 are replaced by the automated 10-20 minute startup check (`deploy/preflight.sh`; GPU_READINESS.md, DEPLOYMENT.md) run after CPU-only staging of environment, data and weights on persistent storage. Stage 2-3 is prepared as experiment E1 (`configs/experiment_E1.json`, `training/run_experiment.py`): arms B0 / B1 / B1x / E(w = 0.1, 1.0), seeds 0 and 1, tiers full / lite / short chosen automatically from the measured step time and the owner's cap. Arms, controls and Gate S3 thresholds are unchanged (the gate is implemented in `training/analysis.py`). **Still not started and still requiring the owner's explicit spending approval** (`train.sh start --max-usd N`).
+
+---
 # Staged GPU pilot (revised in session 3, 2026-12-19)
 
 **Nothing here is authorised or has been run on a GPU.** Stages 0-1 are now *prepared and dry-run* (CPU/MPS); Stages 2-3 are *not to be started* and need separate authorisation after the Stage 0-1 numbers are reviewed. The arms, controls, statistics and thresholds below are **unchanged from session 2** (EXPERIMENTAL_PROTOCOL.md is the pre-registration); only the budget and the Stage 0-1 content change.

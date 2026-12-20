@@ -1,4 +1,35 @@
-# Compute budget (rewritten in session 3, 2026-12-19; sessions 1-2 text kept below as history)
+# Compute budget (session 4 update, 2026-12-20)
+
+**What changed.** The session-3 proposal of a <= 5 GPU-hour engineering validation (Stages 0-1) is replaced by an automated **startup check of 10-20 minutes** (`deploy/preflight.sh`, `training/preflight.py`), after the environment, data and weights are staged on persistent storage *without a GPU*. At $1.99 per GPU-hour (Lambda A100 PCIe 40 GB list price read 2026-12-19; availability not checked) the check costs **about $0.35-0.70** instead of up to $9.95; on the owner's own RTX cards it costs electricity. The check measures the **complete optimiser step** (real data pipeline, bf16, checkpointing, accumulation) for B1, B1x and E, and the runner turns those numbers into a plan (tier, hours, dollars) before any training.
+
+**Still unmeasured on any GPU:** step times, memory, loader throughput. The tables below are the session-3 *scenario brackets* (assumed utilisation; MacBook measurements are upper bounds on time) re-expressed for the E1 tiers; they are replaced by the preflight measurement on the first GPU host.
+
+## S4.1 Projected cost of experiment E1 (GPU-hours; evaluations add ~5-8 %)
+Tiers (`configs/experiment_E1.json`): **full** = 4 arms x 2 seeds x 5,000 steps (8 runs; the session-2 "E-test"), **lite** = B1, B1x, E(0.1) x 2 seeds x 3,000 steps (6 runs), **short** = 4 arms x 2 seeds x 2,000 steps (8 runs); global batch 16, ViT-B, last 4 blocks + decoder trainable. B1x costs 2x B1 per step; E costs 1 + (model share) per step; the share depends on the unmeasured loss/data overhead (scenario multiplier m).
+| Hardware / scenario | full | lite | short |
+|---|---|---|---|
+| A100 40 GB, optimistic | 12.1 h ($24) | 5.3 h ($11) | 4.8 h ($10) |
+| A100 40 GB, **central** | **32.4 h ($64)** | **14.9 h ($30)** | **12.9 h ($26)** |
+| A100 40 GB, pessimistic | 160 h ($318) | 75 h ($150) | 64 h ($127) |
+| RTX 3090, central (own hardware) | 142 h | 65 h | 57 h |
+| RTX 4080, central (own hardware) | 104 h | 48 h | 42 h |
+(A100 dollars at $1.99/h; 3090/4080 hours are wall-clock on the owner's card; optimistic/pessimistic for those cards: 3090 full 53-701 h, lite 23-331 h; 4080 full 39-512 h, lite 17-242 h.) Example: `--max-usd 60 --usd-per-hour 1.99` = a 30 h cap, 27 h after the 10 % reserve: the central estimate fits `lite` (14.9 h) but not `full` (32.4 h); the runner makes this choice automatically from the measured step times (the optimistic estimate would fit `full`). Evaluation: 24 dev frames x 5 datasets x 3 zooms x 2 regimes = 720 forward passes per evaluation, 6 evaluations per run (full tier) - about 1-3 minutes each on an A100 [estimate].
+
+## S4.2 Fixed costs and storage
+| Item | Amount |
+|---|---|
+| Startup check | 10-20 min GPU (CPU quick mode on the laptop: 5 min, all logic paths except CUDA) |
+| Environment + weights on a fresh host | ~10 min and ~3 GB (torch CUDA wheels ~2.5 GB) + 419 MB weights; avoided by reusing the persistent volume |
+| Data staging (CPU instance, no GPU) | ~47 GB download, ~15 GB prepared (peak ~20 GB), wall-clock unmeasured (6 parallel shards) |
+| Persistent volume to provision | >= 50 GB: corpus 15 GB + 8 final models 3.4 GB + rolling checkpoints 1.9 GB + weights/venv 4 GB + exports |
+| Checkpoints | 0.94 GB per ViT-B training checkpoint (model + AdamW + EMA), 0.42 GB final model per arm |
+
+## S4.3 Do not read the numbers as promises
+The central scenario assumes the upstream loss and data path cost twice the model compute (m = 3). On the laptop the loss alone cost 3-5 x the model compute (CPU), so the pessimistic column is not unreasonable. If the preflight measures a complete B1 step far above ~2 s per 16 images on an A100-class GPU the plan will select `short` or refuse; **the owner decides the cap with the measurement in hand, which is why the check precedes the approval.**
+
+---
+# Session 3 update (kept)
+
 
 **Read this first.** No GPU was available to this session, so **no GPU throughput or GPU memory was measured**. What exists: exact FLOP counts, a measured MacBook (M5, MPS + CPU loss) profile, a measured upstream-loader rate, and a scenario model whose assumptions are labelled. The scenario column is a bracket, not a measurement; Stage 0-1 (<= 5 GPU-h, `scripts/s3_gpu_stage0.sh`) exists to replace it. Data: `experiments/S3_cost_model/cost_model.json`, `experiments/S3_engineering/*.json`; model: `scripts/s3_cost_model.py`.
 

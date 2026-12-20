@@ -81,15 +81,15 @@ def load_hypersim(root: Path, scene: str, frame: int, cam: str = 'cam_00', rgb: 
     K, Rq, N = hypersim_pinhole(cp['M_gl'], W, H)
     g = root / scene / 'images' / f'scene_{cam}_geometry_hdf5' / f'frame.{frame:04d}.'
     rng = _h5(Path(str(g) + 'depth_meters.hdf5')).astype(np.float32)          # float16 on disk
-    nrm = _h5(Path(str(g) + 'normal_cam.hdf5')).astype(np.float32)
-    ent = _h5(Path(str(g) + 'render_entity_id.hdf5'))
+    have_extras = Path(str(g) + 'normal_cam.hdf5').exists() and Path(str(g) + 'render_entity_id.hdf5').exists()   # validation-only files
+    nrm = _h5(Path(str(g) + 'normal_cam.hdf5')).astype(np.float32) if have_extras else None
+    ent = _h5(Path(str(g) + 'render_entity_id.hdf5')) if have_extras else None
     img = np.array(Image.open(root / scene / 'images' / f'scene_{cam}_final_preview' / f'frame.{frame:04d}.{rgb}.jpg').convert('RGB'))
     assert img.shape[:2] == rng.shape == (H, W), (img.shape, rng.shape, (H, W))
     valid = np.isfinite(rng)
     rays = hypersim_rays(N, Rq, W, H)
     z_virtual = np.where(valid, rng * (rays @ Rq.T)[..., 2], 0).astype(np.float32)     # planar depth along the virtual optical axis
-    nrm_cv = nrm * np.array([1.0, -1.0, -1.0], dtype=np.float32)
-    nrm_virtual = nrm_cv @ Rq.T.astype(np.float32)
+    nrm_virtual = (nrm * np.array([1.0, -1.0, -1.0], dtype=np.float32)) @ Rq.T.astype(np.float32) if have_extras else None
     s = DI.DepthSample(rgb=img, depth=z_virtual, valid=valid, K=K, depth_type='planar', dataset='Hypersim', scene=scene, camera=cam,
                        sample_id=f'Hypersim/{scene}/{cam}/{frame:04d}', gt_source='synthetic', split='train', exposure='training',
                        meta={'raw_depth_type': 'range', 'virtual_rotation_deg': float(np.degrees(np.arccos(np.clip((np.trace(Rq) - 1) / 2, -1, 1)))),

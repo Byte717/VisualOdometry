@@ -1,3 +1,8 @@
+# Training pipeline report (session 4 addendum first, session-3 report below)
+
+**Session 4 changes to the trainer (all CPU-tested, bit-parity with upstream re-verified afterwards: `experiments/S4_parity/`):** (1) the process flags `train_moge12.py` sets at import (cuDNN fused attention off - an upstream workaround for NaN gradients on H100 -, `cudnn.benchmark=False`, dynamo off) are now applied (`cuda_setup`); the port had missed them. (2) Construction order now follows upstream (model -> EMA copy -> gradient checkpointing -> bf16 autocast). (3) The upstream *threaded* loader is the default on CUDA (the synchronous driver managed 3.7 samples/s). (4) New arm option `second_view` = equal-compute control B1x (a second supervised, independently augmented view of the SAME instances; both loaders' states are checkpointed so the views stay aligned after resume). (5) Experiment runner, startup check, gate analysis, resource monitor, dev evaluation (see GPU_READINESS.md). Not changed: the loss, optimiser, scheduler, EMA, accumulation and clipping code paths.
+
+---
 # Training pipeline report (updated session 3, 2026-12-19)
 
 **Question 1: does the actual training pipeline work?** On the MacBook (CPU, MPS), with real converted Hypersim and TartanAir files: **yes, and it is step-for-step identical to the unmodified upstream `train_moge12.py`** in the configuration tested. What is *not* established: anything that needs CUDA (bf16 mixed precision, multi-GPU/DDP, GPU throughput and memory), the four gated datasets, and MoGe-2's refined real-data labels. No GPU was available (no GPU host is configured on this machine; no remote connection was attempted).

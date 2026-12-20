@@ -27,12 +27,17 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / 'DepthModelMax_Research'
-THIRD_PARTY = RESEARCH / 'campaigns' / 'v5_macos_20261216' / 'third_party'
+_VENDORED = Path(__file__).resolve().parents[1] / 'third_party'      # verified byte-identical to the upstream commits (third_party/THIRD_PARTY.json)
+THIRD_PARTY = _VENDORED if (_VENDORED / 'moge_pinned').is_dir() else RESEARCH / 'campaigns' / 'v5_macos_20261216' / 'third_party'
+import os  # noqa: E402
 CHECKPOINTS = {
     'moge2_vitl': RESEARCH / 'models' / 'v5_continuation' / 'hf_cache' / 'hub' / 'models--Ruicheng--moge-2-vitl-normal'
                   / 'snapshots' / 'b135031bae30b5ac2ae141a0e68717795ce38340' / 'model.pt',
     'moge2_vitb': RESEARCH / 'models' / 'v4_a1' / 'pretrained' / 'model.pt',
 }
+for _k, _env in (('moge2_vitb', 'RR_CKPT_VITB'), ('moge2_vitl', 'RR_CKPT_VITL')):   # GPU hosts: point at the staged weights
+    if os.environ.get(_env):
+        CHECKPOINTS[_k] = Path(os.environ[_env])
 
 
 def add_pinned_moge() -> None:

@@ -1,0 +1,15 @@
+{
+  "campaign": "research_reset session 4 (2026-12-20)",
+  "authorization": "owner, 2026-12-20: <= 2 GB additional local download allowance; owner accepted the ARKitScenes, Argoverse 2 and Taskonomy licences (RULES.md); Taskonomy by direct URLs; IRS manual",
+  "allowance_bytes": 2000000000,
+  "entries": [
+    {"what": "dataset sample files and directory/size metadata, via the new prep tool (sample mode, plan mode, two-shard test)", "sources": ["docs-assets.developer.apple.com (Hypersim, ARKitScenes)", "huggingface.co/datasets/theairlabcmu/tartanair", "datasets.epfl.ch/taskonomy", "argoverse.s3.amazonaws.com"], "counted_bytes": 298253000, "breakdown_bytes": {"sample run (5 datasets, incl. Tartan/Hypersim directories)": 179256471, "pilot-scale plan listing (TartanAir directories, Taskonomy size probes, AV2 listings)": 90072008, "two-shard test": 18279623, "early probes (ARKit/Taskonomy/IRS-less exploration)": 10645000}, "dest": "DepthModelMax_Research/.scratch/research_reset_s4_20261220/prep_*", "cleanup": "deleted at closeout; per-file URL/size/sha256 in provenance.jsonl of each root (not retained); re-created by deploy/prepare_data.sh"},
+    {"what": "PyPI wheels (--no-deps): accelerate 1.10.1, h5py 3.14.0, OpenEXR 3.5.2", "counted_bytes": 4520045, "cleanup": "deleted"},
+    {"what": "pip dry-run metadata for the Linux/cp310 resolution (pip 26 self-upgrade in a throwaway venv, wheel metadata files)", "counted_bytes": null, "note": "a few MB, not recorded; no wheel was downloaded"},
+    {"what": "microsoft/MoGe @ 74fbce05 (shallow fetch, comparison only), EasternJournalist/utils3d-moge @ 62f09d58, EasternJournalist/pipeline @ 1c511390", "counted_bytes": 14000000, "cleanup": "deleted; vendored copies (3 MB) retained in research_reset/third_party after verification"},
+    {"what": "index/metadata text: Taskonomy links.txt + md5sum.txt (1.2 MB), ARKitScenes CSVs (0.25 MB), Hypersim CSVs (3 MB), GitHub/HF API JSON, web pages (docs, licences, Lambda-independent)", "counted_bytes": 6500000, "cleanup": "deleted"}
+  ],
+  "approx_total_bytes": 330000000,
+  "model_weight_downloads_bytes": 0,
+  "note": "No weights were downloaded (the two local MoGe-2 checkpoints were hashed in place and compared with the Hugging Face LFS oids). The 47 GB pilot corpus was NOT downloaded."
+}
