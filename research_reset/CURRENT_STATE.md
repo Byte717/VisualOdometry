@@ -1,21 +1,26 @@
-# CURRENT STATE — research_reset, session 2 COMPLETE (2026-12-19)
+# CURRENT STATE - research_reset, session 3 COMPLETE (2026-12-19)
 
-**Decision (FINAL_RECOMMENDATION.md):** architectural modifications **A. NOT READY**; training pipeline + zoom-consistency objective **B. READY FOR CONTROLLED GPU PILOT** (Stages 0–3 of STAGED_PILOT.md, ≤ 35 GPU-h, needs authorisation); large-scale training **no**.
+**Decision (FINAL_RECOMMENDATION.md):** architectural modifications **A. NOT READY** (not disproven; see its section 4); training pipeline **correct on CPU/MPS for real Hypersim + TartanAir data, identical to upstream; CUDA unvalidated**; real data **2 of 6 datasets validated**; zoom-consistency pilot **not authorised, budget revised**; large-scale training **no**.
 
 ## Done this session
-- **E020 audit** (E020_AUDIT_REPORT.md): MoGe-2 B/L, MetricAnything, FoundationGeo, UniDepthV2 (U and K) and DA3-Metric (K) on 191 non-locked images. Gate: stop rule not triggered; proceed rule met. Camera inconsistency is universal under unknown intrinsics (|Δ| 0.10–0.22 at 1.5×); known intrinsics remove its systematic part.
-- **Training infrastructure** (TRAINING_PIPELINE_REPORT.md, DATASET_READINESS.md): upstream MoGe-2 data/loss/optimiser code runs unmodified via `training/compat.py`; trainer port with exact resume, freezing, accumulation, EMA and research hooks; format writer, split isolation, 24-dataset conversion specs and primitives.
-- **Architecture investigation** (ARCHITECTURE_INVESTIGATION.md): source-level review of seven models. Prototypes P1 `lsf`/`lsf_ctrl`, P2 `ngr` implemented and tested; both rejected by preregistered checks (E021, E022). P3 (camera-coupled scale) and the UniDepthV2-style camera module rejected by E020 evidence.
-- Staged pilot (STAGED_PILOT.md); novelty update (NOVELTY_REVIEW.md); decision record (ARCHITECTURE_DECISION.md).
-- Tests: `python -B -m pytest -p no:cacheprovider research_reset/tests` → **54 pass** (the integration and trainer tests need the local MoGe-2 ViT-B checkpoint).
+- **Isolated environment** (scratch venv, shared env untouched and verified): accelerate 1.10.1, MoGe `pipeline` 1.0.0 (real threaded loader), h5py 3.14.0, OpenEXR 3.5.2 (import only), pyarrow 21.0.0 (shared, import only).
+- **Real data** (Hypersim, TartanAir; 41.9 MB network, openly licensed): all adapter checks + figures (DATASET_READINESS.md; `experiments/S3_real_data/`).
+- **Upstream-vs-port parity on real data: bit-identical** (`experiments/S3_parity/`). Inference parity, loading, freezing, accumulation, EMA, resume, zoom hook, sanity learning (`experiments/S3_engineering/`).
+- **Three pipeline defects fixed with regression tests** (RNG alignment, non-CPU resume, MPS multinomial segfault -> CPU loss). Tests: 62 pass + 1 skip (shared env) and 63 pass (venv) before cleanup; after scratch deletion 61 pass + 2 skip in the shared env (the real-sample tests skip when the samples are absent).
+- **Costs**: exact FLOPs, MacBook profile, loader rate, scenario model; E-test does not fit 30 GPU-h except on an A100 (optimistic) (COMPUTE_BUDGET.md).
+- **Independence audit** (INDEPENDENCE_AUDIT.md); **GPU launcher + monitor** for Stage 0-1 (`scripts/s3_gpu_stage0.sh`, dry-run verified on the Mac).
+
+## Not done (authorisation boundaries)
+- No GPU work (no GPU host reachable; no cloud provisioned; owner's RTX 3090/4080 not accessible from here).
+- IRS, ARKitScenes, Taskonomy, Argoverse 2: not downloaded (access/licence); no agreement accepted.
+- No Stage 2-3, no new weights, no new architecture, nothing pushed.
 
 ## Integrity and resources
-- Downloads: 5,441,852,099 B of the 7 GB allowance: FoundationGeo-1.1, DA3METRIC-LARGE, MetricAnything student_pointmap, UniDepthV2-L, three source clones, five small wheels. All are SHA-256-verified and recorded in `manifests/download_ledger_s2.json`.
-- Scratch `DepthModelMax_Research/.scratch/research_reset_s2_20261219/` (peak ≈ 5.3 GB) has been **deleted**. The adapters for the four external models need it re-created (URLs and checksums are in the ledger).
-- The shared Python environment is untouched: dependencies went to a scratch `--target` directory, now deleted. No dataset downloads. No remote or paid compute. Nothing pushed.
-- The 9 ETH3D images in V6-locked scenes stay excluded and documented as contaminated by sessions 1–2.
-- Pre-existing uncommitted edit `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched.
+- Downloads this session: 41,867,591 B dataset sample bytes (range requests) + 4,519,661 B wheels + ~0.3 MB source clone + ~1.9 MB of web pages/papers (a 29.8 MB arXiv PDF was fetched to read one number, found not to contain it, and deleted; an HTML copy of the paper, 1.2 MB, was used instead) - ledger `manifests/download_ledger_s3.json`. Peak scratch ~4.3 GB; scratch deleted at closeout; retained < 25 MB (`manifests/storage_ledger_s3.json`).
+- Shared Python environment: no file modified. Credentials: not opened.
+- Nine contaminated ETH3D images remain excluded and documented (manifests/LOCKED_PARTITION_DISCLOSURE.md); V6 locked partitions untouched; historical evidence untouched; pre-existing uncommitted edit `depthModelMax/v6/mv/tests/test_av2_eth3d.py` untouched.
 
 ## Resume
-1. Read RULES.md (session 2 section), this file, FINAL_RECOMMENDATION.md, RESEARCH_JOURNAL.md.
-2. Nothing is running. Any GPU work needs the authorisation listed in FINAL_RECOMMENDATION.md §8.
+1. Read RULES.md (session 3 section), this file, FINAL_RECOMMENDATION.md, COMPUTE_BUDGET.md, STAGED_PILOT.md.
+2. Re-creating the scratch environment: `scripts/s3_gpu_stage0.sh` phases 2-4 do it (venv + pip + sample re-fetch + conversion); or see the ledger for exact sources and checksums.
+3. Nothing is running. Next authorised step needs the owner: GPU for Stage 0-1 and decisions on the gated datasets.

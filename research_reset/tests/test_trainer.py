@@ -107,3 +107,32 @@ def test_accumulation_and_zoom_hook_run(root, tmp_path):
     logs = tr.train_step()
     assert 'loss/zoom_consistency' in logs and logs['loss/zoom_consistency'] >= 0
     assert (tmp_path / 'z' / 'metrics.jsonl').exists()
+
+
+# ---- session 3 regression tests (defects found by running on real data / a non-CPU device) -----------------------------------
+def test_rng_is_realigned_with_upstream_after_construction(root, tmp_path):
+    """Upstream calls set_seed(seed + initial_step) right before the loop (after model construction consumed RNG); the losses draw
+    random patches from the torch and Python global generators, so the port must do the same or its losses differ at step 0."""
+    import random
+    Trainer(cfg(root, seed=7), tmp_path / 'r')
+    a = (torch.rand(3).tolist(), random.random())
+    torch.manual_seed(7); random.seed(7)
+    assert a == (torch.rand(3).tolist(), random.random())
+
+
+def test_loss_device_policy(root, tmp_path):
+    assert Trainer(cfg(root), tmp_path / 'p').loss_device == 'cpu'
+    assert Trainer(cfg(root, loss_device='cpu'), tmp_path / 'p2').loss_device == 'cpu'
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason='needs MPS')
+def test_resume_works_on_a_non_cpu_device(root, tmp_path):
+    """Regression: torch.load(map_location=<device>) turned the saved torch RNG state into a device tensor -> 'RNG state must be a
+    torch.ByteTensor' on resume (found on MPS; would equally hit CUDA)."""
+    a = Trainer(cfg(root, freeze=['*backbone*']), tmp_path / 'm', 'mps')
+    a.train_step(); a.save()
+    b = Trainer(cfg(root, freeze=['*backbone*']), tmp_path / 'm', 'mps')
+    assert b.resume() and b.step == 1
+    assert b.loss_device == 'cpu'                    # upstream local loss (torch.multinomial) segfaults in MPSGraph (torch 2.8): runs on CPU
+    logs = b.train_step()
+    assert b.step == 2 and logs['train/loss'] == logs['train/loss']      # finite

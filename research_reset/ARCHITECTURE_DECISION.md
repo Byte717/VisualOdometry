@@ -22,3 +22,7 @@ The measured error budget is dominated by a per-image global scale error shared 
 
 ## Reserve architectural variant (only if E020 implicates the scale pathway)
 *Camera-aware scale readout:* log s = MLP([c ; g(f̂, P̃)]) where f̂ is the detached solved focal and g pools the detached normalised relative point map, trained with the zoom-consistency objective, so that the scale pathway can represent the cancellation explicitly instead of inferring zoom from the CLS token. Zero-initialised residual on the original head (identity at init). Its local proxy (C2b, dense-evidence readout without camera input) did not help on small data (+4.0 %, E010), so it is not proposed without new evidence.
+
+
+## Session 3 addendum (2026-12-19): scope of the negative evidence
+No new architecture was implemented. The rejections above are rejections of *particular implementations under particular test conditions* (frozen-encoder small-data screens, a linear probe, a training-free propagation, analyses of existing records). They do not establish that layer-wise decoding, geometry-aware refinement, camera modules, global-local exchange or consistency objectives cannot help when trained end-to-end on a diverse mixture. FINAL_RECOMMENDATION.md section 4 tabulates, per experiment, what level of claim the evidence supports.

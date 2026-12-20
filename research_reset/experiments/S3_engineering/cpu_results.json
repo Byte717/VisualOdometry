@@ -1,0 +1,197 @@
+{
+ "device": "cpu",
+ "results": {
+  "inference_parity": {
+   "status": "PASS",
+   "seconds": 25.4,
+   "n_images": 12,
+   "median_abs_diff": 8.419156074523926e-07,
+   "max_abs_diff": 3.039836883544922e-06,
+   "criterion": "median |dAbsRel| < 0.002 (E001 recorded on MPS)",
+   "per_image": [
+    {
+     "sample": "nyu_000",
+     "abs_rel_now": 0.08195966482162476,
+     "abs_rel_E001": 0.0819588154554367,
+     "abs": 8.493661880493164e-07
+    },
+    {
+     "sample": "nyu_015",
+     "abs_rel_now": 0.05209355801343918,
+     "abs_rel_E001": 0.05209408700466156,
+     "abs": 5.289912223815918e-07
+    },
+    {
+     "sample": "nyu_030",
+     "abs_rel_now": 0.06721779704093933,
+     "abs_rel_E001": 0.06721854954957962,
+     "abs": 7.525086402893066e-07
+    },
+    {
+     "sample": "diode_indoor_005",
+     "abs_rel_now": 0.11247728765010834,
+     "abs_rel_E001": 0.11247888207435608,
+     "abs": 1.5944242477416992e-06
+    },
+    {
+     "sample": "diode_indoor_020",
+     "abs_rel_now": 0.05269300192594528,
+     "abs_rel_E001": 0.05269233137369156,
+     "abs": 6.705522537231445e-07
+    },
+    {
+     "sample": "diode_indoor_035",
+     "abs_rel_now": 0.2626643776893616,
+     "abs_rel_E001": 0.2626652121543884,
+     "abs": 8.344650268554688e-07
+    },
+    {
+     "sample": "diode_outdoor_010",
+     "abs_rel_now": 0.6614386439323425,
+     "abs_rel_E001": 0.661435604095459,
+     "abs": 3.039836883544922e-06
+    },
+    {
+     "sample": "diode_outdoor_025",
+     "abs_rel_now": 0.22284671664237976,
+     "abs_rel_E001": 0.22284896671772003,
+     "abs": 2.250075340270996e-06
+    },
+    {
+     "sample": "kitti_000",
+     "abs_rel_now": 0.1579008549451828,
+     "abs_rel_E001": 0.1579020917415619,
+     "abs": 1.2367963790893555e-06
+    },
+    {
+     "sample": "kitti_015",
+     "abs_rel_now": 0.2240677773952484,
+     "abs_rel_E001": 0.22406825423240662,
+     "abs": 4.76837158203125e-07
+    },
+    {
+     "sample": "kitti_030",
+     "abs_rel_now": 0.10840163379907608,
+     "abs_rel_E001": 0.10840161144733429,
+     "abs": 2.2351741790771484e-08
+    },
+    {
+     "sample": "eth3d_008",
+     "abs_rel_now": 0.4206450581550598,
+     "abs_rel_E001": 0.42064622044563293,
+     "abs": 1.1622905731201172e-06
+    }
+   ]
+  },
+  "real_data_loading": {
+   "status": "PASS",
+   "seconds": 13.6,
+   "batches": 12,
+   "samples": 48,
+   "samples_per_s_single_thread_full_res": 3.71,
+   "unique_batch_shapes": 12,
+   "label_types": {
+    "A": 48
+   },
+   "incomplete_batches": 0,
+   "dropped_instances": 0,
+   "nonfinite_tensors": 0,
+   "area_range": [
+    250000,
+    1000000
+   ],
+   "note": "single Python thread, CPU; upstream uses threaded workers"
+  },
+  "forward_backward_and_freeze": {
+   "status": "PASS",
+   "seconds": 43.7,
+   "freeze_backbone": {
+    "loss": 0.12541627883911133,
+    "grad_norm": 0.9393232464790344,
+    "finite": true,
+    "tensors_changed": 160,
+    "backbone_tensors_changed": 0,
+    "n_trainable_params": 18163112
+   },
+   "train_all": {
+    "loss": 0.6029402017593384,
+    "grad_norm": 41.92592239379883,
+    "finite": true,
+    "tensors_changed": 334,
+    "backbone_tensors_changed": 174,
+    "n_trainable_params": 104743592
+   }
+  },
+  "accumulation_equivalence": {
+   "status": "PASS",
+   "seconds": 33.9,
+   "loss_full": 0.11296587437391281,
+   "loss_accumulated": 0.11296587437391281,
+   "grad_rel_diff": 5.634314561575593e-07,
+   "criterion": "relative L2 < 1e-4 (fp32)"
+  },
+  "optimizer_and_ema": {
+   "status": "PASS",
+   "seconds": 22.3,
+   "param_moved_step1": 0.00010006129741668701,
+   "ema_step1_equals_model": 0.0,
+   "ema_step2_formula_error": 0.0
+  },
+  "checkpoint_resume": {
+   "status": "PASS",
+   "seconds": 96.8,
+   "param_max_abs_diff_resume_vs_straight": 0.0,
+   "ema_max_abs_diff": 0.0,
+   "determinism_floor_straight_vs_straight": 0.0,
+   "bitwise_exact": true,
+   "checkpoint_mb": 938.1,
+   "config_mismatch_refused": true,
+   "criterion": "cpu (1 thread): bitwise; other devices: resume-vs-straight <= 2x the straight-vs-straight floor measured on the same device"
+  },
+  "mixed_precision": {
+   "status": "PASS",
+   "seconds": 74.1,
+   "path": "cpu-patched",
+   "loss_fp32": 0.19409984350204468,
+   "loss_bf16": 0.19431260228157043,
+   "loss_rel_diff": 0.0010961306082841618,
+   "grad_norm_fp32": 5.069178581237793,
+   "grad_norm_bf16": 5.506211280822754,
+   "points_dtype": "torch.float32",
+   "criterion": "finite, |dloss|/loss < 5 %",
+   "caveat": "CPU bf16 autocast stand-in; CUDA validation still required"
+  },
+  "zoom_consistency_hook": {
+   "status": "PASS",
+   "seconds": 47.6,
+   "baseline": {
+    "loss": 0.12541627883911133,
+    "grad_norm": 0.9393232464790344,
+    "step_s": 10.246037721633911,
+    "zoom_loss": null
+   },
+   "zoom_w0.1": {
+    "loss": 0.1211603432893753,
+    "grad_norm": 0.6952753067016602,
+    "step_s": 11.019964218139648,
+    "zoom_loss": 0.0031153906602412462
+   },
+   "step_cost_ratio": 1.0755342228412488
+  }
+ },
+ "env": {
+  "torch": "2.8.0",
+  "device": "cpu",
+  "python": "3.9.6",
+  "cuda_available": false,
+  "mps_available": true,
+  "platform": "darwin",
+  "packages": {
+   "accelerate": "1.10.1",
+   "h5py": "3.14.0",
+   "OpenEXR": "3.5.2",
+   "pyarrow": "21.0.0"
+  },
+  "pipeline": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/research_reset_s3_20261219/venv/lib/python3.9/site-packages/pipeline/__init__.py"
+ }
+}

@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-19",
+  "purpose": "Access / licence status and the smallest real sample needed to validate each of the six pilot dataset adapters (session 3). Nothing marked BLOCKED was downloaded.",
+  "policy": "Only openly licensed, login-free, form-free sources were fetched, via HTTP range requests, under a 1 GB cumulative cap. Agreement-gated sources are listed for the owner and were not touched.",
+  "datasets": {
+    "Hypersim": {
+      "status": "VALIDATED on real files",
+      "licence": "CC BY-SA 3.0 (apple/ml-hypersim README); no click-through; files on Apple's public CDN (docs-assets.developer.apple.com)",
+      "fetched": "3 scenes (ai_001_001, ai_037_002, ai_023_005), cam_00, 7 frames: tonemap/color preview JPEG, depth_meters.hdf5, normal_cam.hdf5, render_entity_id.hdf5 + scene metadata + per-scene camera CSV",
+      "method": "zip central directory + single-member range requests (per-scene zips are 2.2 GB; only members were read)",
+      "published_weight": 5.0
+    },
+    "TartanAir": {
+      "status": "VALIDATED on real files",
+      "licence": "BSD-3-Clause per the Hugging Face dataset card (theairlabcmu/tartanair, not gated); the tools repo is BSD-3-Clause. Earlier session notes recalled CC BY 4.0: that recollection was WRONG.",
+      "fetched": "abandonedfactory/Easy/P000 frames 0,200,400 and neighborhood/Easy/P000 frames 0,300: image_left PNG + depth_left npy",
+      "method": "range requests into 3-11 GB zips",
+      "published_weight": 5.0
+    },
+    "IRS": {
+      "status": "BLOCKED (no scriptable public source; data licence not stated)",
+      "licence": "code repository: Apache-2.0; the dataset's own terms are not stated in the repository",
+      "access": "OneDrive shared folder only (https://1drv.ms/f/s!AmN7U9URpGVGem0coY8PJMHYg0g?e=nvH5oB); interactive browser download; no Hugging Face mirror found",
+      "owner_action": "download ONE small scene archive (e.g. one Store or Restaurant sub-archive) manually and place it under a path you name; or confirm the dataset terms. Range requests into OneDrive were not attempted.",
+      "minimum_sample": "~10 stereo triplets (left RGB, disparity EXR, normal EXR) from 2 scenes; expected < 200 MB extracted [unverified]",
+      "published_weight": 5.6,
+      "known_convention": "disparity -> depth with f = 480 px, baseline 0.1 m (repository README); the repository README gives 'Focal Length: 480' and 'Baseline: 0.1 meter' -- to be verified on real files"
+    },
+    "ARKitScenes": {
+      "status": "BLOCKED (licence agreement)",
+      "licence": "Apple software licence file in the repository ('IMPORTANT: ... your use ... constitutes acceptance of these terms'); non-commercial terms; contact ARKitScenes-license@group.apple.com",
+      "owner_action": "read and accept (or decline) the licence yourself; then `python download_data.py` from github.com/apple/ARKitScenes for ONE Validation-split visit",
+      "minimum_sample": "one visit, assets lowres_wide, lowres_depth (or highres_depth), wide intrinsics [file sizes unverified, expected a few hundred MB]; MoGe-2 uses refined `depth_completed.png`, whose public availability is unverified",
+      "published_weight": 8.6
+    },
+    "Taskonomy": {
+      "status": "BLOCKED (licence agreement flag)",
+      "licence": "Taskonomy/Omnidata terms; the official downloader requires an explicit `--agree` flag",
+      "owner_action": "read the terms and run the Omnidata downloader (omnitools.download) yourself with the smallest Taskonomy building and components rgb + depth_zbuffer (+ point_info for intrinsics)",
+      "minimum_sample": "one building, ~20 frames [size unverified]",
+      "published_weight": 10.0,
+      "known_convention": "depth_zbuffer PNG16 in 1/512 m, 65535 = invalid; depth_euclidean is RANGE (to be verified on real files)"
+    },
+    "Argoverse2": {
+      "status": "BLOCKED (terms of use)",
+      "licence": "CC BY-NC-SA 4.0 data + Argoverse terms of use (to be accepted by the owner on argoverse.org); code MIT",
+      "owner_action": "accept the terms; then fetch ONE non-locked log of the Sensor dataset (per-file anonymous S3 access is documented by the av2 user guide [unverified here])",
+      "minimum_sample": "calibration feather + 1 lidar sweep + the 7 ring images nearest in time, <= ~30 MB [unverified]; the V6-locked logs must not be used",
+      "published_weight": 7.4
+    }
+  },
+  "renormalised_weights_six_datasets": {
+    "Hypersim": 0.1202,
+    "TartanAir": 0.1202,
+    "IRS": 0.1346,
+    "ARKitScenes": 0.2067,
+    "Taskonomy": 0.2404,
+    "Argoverse2": 0.1779
+  },
+  "renormalised_weights_validated_two": {
+    "Hypersim": 0.5,
+    "TartanAir": 0.5
+  },
+  "six_dataset_weight_sum_published": 41.6
+}

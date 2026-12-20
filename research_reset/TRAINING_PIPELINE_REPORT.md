@@ -1,4 +1,67 @@
-# Training pipeline implementation report (session 2)
+# Training pipeline report (updated session 3, 2026-12-19)
+
+**Question 1: does the actual training pipeline work?** On the MacBook (CPU, MPS), with real converted Hypersim and TartanAir files: **yes, and it is step-for-step identical to the unmodified upstream `train_moge12.py`** in the configuration tested. What is *not* established: anything that needs CUDA (bf16 mixed precision, multi-GPU/DDP, GPU throughput and memory), the four gated datasets, and MoGe-2's refined real-data labels. No GPU was available (no GPU host is configured on this machine; no remote connection was attempted).
+
+## S3.1 Environment (isolated; shared environment untouched)
+| Item | Result |
+|---|---|
+| Virtual environment | `DepthModelMax_Research/.scratch/research_reset_s3_20261219/venv` (Python 3.9.6) with a `.pth` that reads the shared environment's torch 2.8.0 / numpy 2.0.2 / pyarrow 21.0.0 **read-only**; nothing was installed into or changed in the shared environment (verified at closeout: no file under the shared environment was modified on 2026-12-19, and accelerate / h5py / OpenEXR / pipeline are absent from it). |
+| accelerate | 1.10.1, `--no-deps` wheel (374,909 B) - **works**: the unmodified `train_moge12.py` ran on CPU through `Accelerator` |
+| MoGe `pipeline` package | EasternJournalist/pipeline @ 1c51139 (MIT), installed from source - **works** on Python 3.9; the real threaded loader produced the same batches as the synchronous port (identical per-batch image checksums) and ran at 15.4 samples/s on 8 workers |
+| h5py 3.14.0 | **works** (Hypersim HDF5 read) |
+| OpenEXR 3.5.2 | imports; **no EXR file was read** (IRS is blocked) - functional validation still open |
+| pyarrow 21.0.0 | imports (from the shared env); no Argoverse 2 feather file was read (blocked) |
+| Python 3.9 compat | unchanged shims; `compat.install()` now uses the genuine `pipeline` package when importable and falls back to the stub otherwise (`compat.REAL_PIPELINE`) |
+
+## S3.2 Validation results
+All numbers: `experiments/S3_parity/parity_results.json`, `experiments/S3_engineering/{cpu,mps}_results.json`, `experiments/S3_real_data/results.json`, logs in `logs/`. Device column: C = CPU single thread fp32, M = MPS fp32. **CUDA: none of these ran on CUDA.**
+
+| Check | Device | Result | Criterion |
+|---|---|---|---|
+| Original-checkpoint inference parity (trainer-built model, strict load, 12 images of the 191-image cohort, 1800 tokens, U, raw AbsRel vs recorded E001) | C | median \|dAbsRel\| 8.4e-7, max 3.0e-6 | < 0.002 (pre-set) |
+| same | M | **0.0 exactly** (same device as E001) | |
+| **Upstream script vs port, real data** (2 optimiser steps, batch 2 x accumulation 2, gradient checkpointing on, ViT-B, published loss/optimiser; two scheduler settings) | C | data-batch checksums equal (4/4 micro-batches); micro-batch losses **bit-identical**; all 160 (published schedule) / 334 (unit-lr) updated tensors, EMA, AdamW first/second moments (668 tensors) and scheduler step **max abs diff 0.0** | exact |
+| Real-data loading (12 batches x 4, published area range 250k-1M px) | C | 0 incomplete batches, 0 non-finite tensors, 12 distinct batch shapes; single thread 3.7 samples/s; upstream threaded loader 15.4 samples/s (8 workers, M5) | |
+| Forward/backward finite; selective freezing | C, M | frozen backbone: 0/174 backbone tensors changed, 160 others changed; train-all: 334 changed | exact |
+| Gradient accumulation = larger batch (fixed batch of 4 vs 2+2, deterministic loss subset) | C | relative gradient difference **5.6e-7**, loss equal | < 1e-4 |
+| Optimiser update, EMA (first update copies, then 0.999 recursion) | C, M | EMA formula error 0.0; first-step EMA = model | exact |
+| Checkpoint save/restore, **resume equivalence** (4 steps straight vs 2 + save + new Trainer + resume + 2; config-mismatch refusal) | C | parameters and EMA **bitwise identical**; checkpoint 938 MB (model + AdamW + EMA); different config refused | bitwise |
+| same | M | resume-vs-straight 8.7e-5; straight-vs-straight (same device, run twice) 4.6e-4 -> resume is within the device's own non-determinism | <= 2x floor |
+| Mixed precision | C (patched wrapper) | upstream `enable_mixed_precision` logic with `device_type` patched to CPU bf16: loss differs 0.11 % from fp32, finite grads | finite, < 5 % |
+| same | CUDA | **NOT RUN** (upstream hard-codes `device_type='cuda'`) | open |
+| Zoom-consistency hook on real batches | C | finite, gradients reach the model; step cost 1.075x (loss-dominated on CPU; see COMPUTE_BUDGET.md) | |
+| Short sanity training, real-data pipeline, ViT-B head + last-4 blocks, published losses, fine-tuning lrs, 40 steps, batch 2 | M | all losses finite; mean training loss 0.0937 (first 10 steps) -> 0.0641 (last 10); fixed-batch loss 0.0552 -> 0.0481 | engineering only |
+| Fixed-batch note | | in-sample on 12 real frames from 5 scenes; **no generalisation or accuracy claim** | |
+
+Test suite: `python -B -m pytest -p no:cacheprovider research_reset/tests`: **62 passed, 1 skipped** in the shared environment; **63 passed** in the session-3 venv (includes the MPS regression test and the real-sample tests).
+
+## S3.3 Defects found by this session's validation (all fixed, each with a regression test)
+1. **RNG stream mismatch with upstream (first-step loss differed by 0.25 %).** The upstream losses draw random local patches from the torch and Python global generators, and upstream calls `set_seed(seed + initial_step)` after model construction. The port seeded before construction. Fixed with `Trainer.reseed()`; after the fix, losses are bit-identical. (`test_rng_is_realigned_with_upstream_after_construction`)
+2. **Resume crashed on any non-CPU device** (`TypeError: RNG state must be a torch.ByteTensor`): `torch.load(map_location=<device>)` moved the saved RNG state to the device. Would have broken the first GPU resume. Fixed (load on CPU; tensors move through `load_state_dict`). (`test_resume_works_on_a_non_cpu_device`, runs on MPS)
+3. **MPS segfault in the upstream local loss** (`torch.multinomial`, `moge/train/losses.py:209`) on torch 2.8.0 / macOS: reproducible `SIGSEGV` in MPSGraph (crash report `Python-2026-12-19-181803.ips`). Upstream code left unchanged; the port runs the loss on the CPU when the model is on MPS (`research.loss_device`, default `cpu` for MPS). Not a CUDA issue as far as known.
+(Not a pipeline defect: a mistaken test threshold - an absolute 1e-4 parameter bound on MPS, where Adam amplifies kernel non-determinism - was replaced by a measured determinism-floor criterion.)
+
+## S3.4 Is the implementation faithful to the published methodology?
+**Identical to upstream (verified bitwise on real data, CPU):** batch construction (sampling with published weights, aspect/area sampling, perspective warp, depth/normal/mask handling), per-instance loss dispatch and weights, loss/accum scaling, gradient clipping, optimiser groups and schedule, AdamW state, EMA, scheduler stepping, gradient checkpointing, accumulation. **Differences, stated:**
+| Difference | Effect |
+|---|---|
+| single process; no DDP; port checkpoint format differs from upstream's shard files | multi-GPU untested; weights are plain `state_dict`s |
+| bf16 mixed precision / CUDA | untested on CUDA |
+| MoGe-2's refined real-data labels (`depth_completed.png`) | availability unverified; B/C label types would use raw sensor/scan depth (documented deviation) |
+| Hypersim: preview JPEG RGB instead of tone-mapped HDR; tilt-shift cameras handled exactly | upstream treatment unknown |
+| TartanAir sky -> +inf at >= 10,000 m | assumption (published preprocessing undocumented) |
+| fine-tuning learning rates, 1k warm-up, `low_resolution_training_steps = 0` in `configs/pilot_P1.json` | follow MetricAnything's MoGe-2 fine-tuning recipe, not the from-scratch MoGe-2 recipe |
+| tested for 2 optimiser steps (parity) and 40 steps (sanity) only | long-run drift unobserved |
+
+**Not claimed:** reproduction of MoGe-2's training; any accuracy result.
+
+## S3.5 Measured performance and cost
+See COMPUTE_BUDGET.md (MPS numbers, loss share, loader throughput, scenario brackets). Headline: on the MacBook, with the loss on the CPU, one ViT-B step at batch 2 takes 7.9-9.8 s of which **60-72 % is the upstream loss**; the model forward+backward alone takes 1.1-2.8 s. GPU step times are **unmeasured**.
+
+---
+
+# Session 2 report (history; statements about "not tested" are superseded by S3.2 where marked there)
+
 
 Reference implementation: **MoGe-2**, pinned source `DepthModelMax_Research/campaigns/v5_macos_20261216/third_party/moge_pinned` (identified in V5 records as microsoft/MoGe @ 74fbce05; the pinned copy contains maintenance edits such as `_SourceBatchGroup` and reject-and-resample warps whose upstream status was **not verified** this session) and the published training config `configs/upstream_moge2_train_v2.json` (sha256 e913609f…).
 

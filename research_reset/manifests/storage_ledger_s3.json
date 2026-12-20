@@ -1,0 +1,13 @@
+{
+  "campaign": "research_reset session 3 (2026-12-19)",
+  "scratch_root": "DepthModelMax_Research/.scratch/research_reset_s3_20261219",
+  "peak_scratch_kib": 4291660,
+  "peak_scratch_note": "measured immediately before cleanup (du -sk); no later growth. Composition: upstream-run parity workspaces 2 x 1.64 GB (checkpoints), resume-test workspace 0.96 GB, venv 24.6 MB, real samples 20.8 MB, converted MoGe-format data 5.9 MB, wheels 4.4 MB, pipeline source 0.3 MB.",
+  "additional_transient": "tmp probe directory (Hypersim CSV copy, Lambda page, HTML/PDF of the paper): <= 31 MB at its peak, deleted the same session",
+  "peak_total_gb_approx": 4.4,
+  "retained_kib_new_files_in_research_reset": 7148,
+  "retained_note": "experiments/S3_* (2.7 MB incl. figure_data.npz), figures (4.2 MB, PNGs are git-ignored but kept on disk), scripts, tests, manifests, reports, logs (84 KB). Updated report files are small text.",
+  "cleanup": {"scratch_deleted": true, "verified": "DepthModelMax_Research/.scratch contains only the pre-existing v5_macos_20261216", "shared_environment_modified": false, "pre_existing_data_touched": false},
+  "re_creation": "scripts/s3_gpu_stage0.sh phases 2-4 (venv, sample fetch, conversion) rebuild everything needed from public sources; checksums in manifests/real_samples_s3.json and download_ledger_s3.json",
+  "mac_limits": "AGENTS.md section 4 caps (30 GB temporary, 25 GB working) are respected by a wide margin (peak 4.4 GB)"
+}

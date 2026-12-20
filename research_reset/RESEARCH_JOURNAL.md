@@ -86,3 +86,38 @@
 - P3 coupling check (existing records): α·log(f̂/f_ref) removes ≤ 0.015 of |Δ| → not supported.
 - Interpretation: all U-capable models' focal estimates under-respond (37–89 %) although MoGe-2 trains with FoV crops → part of the inconsistency is focal/scale ambiguity; K removes the systematic part.
 - Decision: architecture modules A (not ready); pipeline + zoom-consistency objective B (Stages 0–3, ≤ 35 GPU-h); no large-scale training. 54 tests pass.
+
+## 2026-12-19 - session 3: training-infrastructure validation
+
+### Scope and boundaries (set before work, RULES.md)
+Goal: a trustworthy training pipeline, not new research. No literature review, no residual analysis, no new architecture. Download rule adopted before any download: openly licensed, login-free, form-free sources only, range requests, 1 GB cap; agreement-gated datasets stop at the boundary. No GPU host reachable (no `Host` entries in the SSH config; no connection attempted); cloud not authorised.
+
+### Environment
+Isolated venv in campaign scratch (python 3.9.6) reading the shared torch read-only via `.pth`. accelerate 1.10.1, h5py 3.14.0, OpenEXR 3.5.2 wheels (4.5 MB) and the MoGe `pipeline` package from source (MIT). `compat.install()` now prefers the real `pipeline` package. Shared environment verified unmodified.
+
+### Real data
+- Licences read: Hypersim CC BY-SA 3.0 (public CDN, no click-through); TartanAir **BSD-3-Clause** per the Hugging Face card (session-2 note "CC BY 4.0" corrected); IRS OneDrive-only, data terms unstated; ARKitScenes Apple licence ("use constitutes acceptance"); Taskonomy downloader requires `--agree`; Argoverse 2 terms of use. The last four were not touched.
+- Range-request reader (`data/remote_zip.py`, persistent byte budget, tested): 41.9 MB fetched in total.
+- Findings that synthetic fixtures could not give: Hypersim stores RANGE (float16), NaN = no-hit; **tilt-shift scene ai_037_002 has a 61 x 73 px principal-point offset and 0.53 deg virtual rotation** (naive 886.81-pinhole treatment: 2 % median / 5 % max planar-depth error); **Hypersim GT normals are back-facing for 47 % of pixels in one frame** (upstream's depth-derived normals avoid this); TartanAir sky is a 16128 m float16 sentinel (needs a rule; ours: -> +inf); float16 depth makes far-range normals noisy; TartanAir principal point is at the image centre (319.5, 239.5).
+- The first version of my 3D-consistency check gave errors up to 0.6 on flipped draws: my bug (flipped columns must be un-flipped before back-projection), not the pipeline's. Upstream's target intrinsics always have cx = cy = 0.5 (the augmentation moves the principal point by rotating the camera), so flips are exact. After the fix: 48/48 draws <= 9.5e-4.
+
+### Pipeline validation
+- First upstream-vs-port run: data batches identical but first-step loss differed by 0.25 % (0.19468 vs 0.19419). Cause: the upstream losses draw random local patches from torch/Python global RNGs and upstream re-seeds (`set_seed(seed + step)`) after model construction; the port seeded before it. After `Trainer.reseed()`: bitwise equality (losses, params, EMA, AdamW state, scheduler) over 2 steps with accumulation 2 and gradient checkpointing, for both the published and a unit lr schedule.
+- First MPS run: `SIGSEGV` inside MPSGraph from `torch.multinomial` in the upstream local loss (crash report inspected: `encodeConstantOp`); reproduced at step 0 on one batch; model forward/backward and AdamW on MPS are fine. Decision: do not edit upstream; run the loss on CPU for MPS (`loss_device`). Consequence: MPS timings are loss-bound and are not GPU proxies.
+- First MPS resume test: `TypeError: RNG state must be a torch.ByteTensor` (resume loaded the checkpoint with `map_location=<device>`). Would have broken the first GPU resume. Fixed + regression test.
+- First MPS resume equivalence criterion (1e-4 absolute) failed spuriously: Adam amplifies kernel non-determinism (straight-vs-straight floor 4.6e-4). Replaced by a measured floor.
+- Sanity learning on MPS first crashed again (my eval helper called the loss on MPS); fixed by using the trainer's loss device.
+- A 40-step sanity run on 12 real frames reduces the training loss (engineering only).
+
+### Costs
+- Exact FLOPs by FlopCounterMode: ViT-B 0.50/0.98/1.46 TFLOP, ViT-L 1.08/2.12/3.17 TFLOP per image forward at 1,200/2,400/3,600 tokens; decoder = 47 % of ViT-B forward at 1,200 tokens.
+- MacBook step profile: loss = 60-72 % of a ViT-B step (CPU loss). Zoom term costs ~1.08x on CPU, B1x 2x.
+- A GPU number cannot be produced without a GPU: reported a scenario bracket (m = 1.5/3/8) and the MacBook figures as upper bounds. **The E-test as proposed (8 x 5k x 16) does not fit 30 GPU-h on RTX 3090/4080 even optimistically (39-53 h), nor on an A100 beyond the optimistic scenario (12 / 32 / 160 h).**
+- Found a probable mis-transcription in V5_RECONNAISSANCE.md (line 792: "2.38 s per step at batch 8 on 3090" is the 2.38 GiB VRAM value of the table at line 500); not used.
+- Lambda list price read for the cloud proposal: A100 PCIe 40 GB $1.99/h (not provisioned).
+
+### Independence
+INDEPENDENCE_AUDIT.md: four distinct levels (images / scenes / cameras / families); only the family level can be argued from published lists; the pilot's training data are inside MoGe-2's own mixture.
+
+### Decision
+Architecture A (not ready; not disproven - taxonomy in FINAL_RECOMMENDATION section 4); pipeline: correct on CPU/MPS, CUDA open; data 2/6; pilot Stages 2-3 not authorised; Stage 0-1 launcher prepared and dry-run on the Mac (detach + status verified).

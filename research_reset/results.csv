@@ -152,3 +152,21 @@ E022,done,MacBook-new,moge2_vitl,err_points,,"U, 1800 tok, 151 dense-GT imgs",er
 E022,done,MacBook-new,moge2_vitl,err_refined,,"U, 1800 tok, 151 dense-GT imgs",err_refined,20.5398,
 E022,done,MacBook-new,moge2_vitl,shape_points,,"U, 1800 tok, 151 dense-GT imgs",shape_points,0.0438,
 E022,done,MacBook-new,moge2_vitl,shape_refined,,"U, 1800 tok, 151 dense-GT imgs",shape_refined,0.0451,
+S3-REAL,done,MacBook-new,-,Hypersim,,"7 real frames, 3 scenes",range_vs_planar_test_correct_hypothesis_frames,7/7,range wins (stored values are RANGE)
+S3-REAL,done,MacBook-new,-,TartanAir,,"5 real frames, 2 envs",range_vs_planar_test_correct_hypothesis_frames,5/5,planar wins (stored values are planar z)
+S3-REAL,done,MacBook-new,-,Hypersim ai_037_002,,tilt-shift scene,principal_point_offset_px,61 x 73,virtual rotation 0.53 deg; naive pinhole planar-depth error median 2.0% max 5.2%
+S3-REAL,done,MacBook-new,-,upstream augmentation,,"48 real draws (Hypersim 22, TartanAir 26)",3d_consistency_max_median_rel_err,0.00095,26 flipped; P_target = R P_raw
+S3-PARITY,done,MacBook-new,moge2_vitb,upstream train_moge12 vs port,,"CPU 1 thread fp32, 2 steps, accum 2, grad ckpt, real data",max_abs_diff_params_ema_optimizer_loss,0.0,bitwise; two scheduler settings; seed 0
+S3-ENG,done,MacBook-new,moge2_vitb,inference parity vs E001,,"12 images, 1800 tok, U, raw; CPU",median_abs_diff_abs_rel,8.4e-07,MPS: 0.0
+S3-ENG,done,MacBook-new,moge2_vitb,accumulation equivalence,,"fixed batch 4 vs 2+2, deterministic loss subset, CPU",grad_rel_diff,5.6e-07,
+S3-ENG,done,MacBook-new,moge2_vitb,resume equivalence,,"CPU 1 thread, 4 vs 2+2",param_max_abs_diff,0.0,MPS: 8.7e-5 vs determinism floor 4.6e-4
+S3-ENG,done,MacBook-new,moge2_vitb,mixed precision (CPU bf16 stand-in),,1 batch,loss_rel_diff_vs_fp32,0.0011,CUDA NOT RUN
+S3-ENG,done,MacBook-new,moge2_vitb,sanity learning (engineering only),,"MPS, 40 steps, bs 2, head+last4, real data, in-sample",train_loss_first10_to_last10,0.0937->0.0641,fixed-batch loss 0.0552->0.0481; no accuracy claim
+S3-ENG,done,MacBook-new,moge2_vitb,frozen_encoder 1200tok bs2,,"MPS fp32, loss on CPU, real data 250k-1M px",step_s,8.63,loss share 0.72; driver mem 10.88 GB; NOT comparable with GPUs
+S3-ENG,done,MacBook-new,moge2_vitb,frozen_encoder 2400tok bs2,,"MPS fp32, loss on CPU, real data 250k-1M px",step_s,9.76,loss share 0.62; driver mem 12.4 GB; NOT comparable with GPUs
+S3-ENG,done,MacBook-new,moge2_vitb,last4 1200tok bs2,,"MPS fp32, loss on CPU, real data 250k-1M px",step_s,7.9,loss share 0.70; driver mem 13.89 GB; NOT comparable with GPUs
+S3-ENG,done,MacBook-new,moge2_vitb,last4 2400tok bs2,,"MPS fp32, loss on CPU, real data 250k-1M px",step_s,11.66,loss share 0.61; driver mem 17.12 GB; NOT comparable with GPUs
+S3-ENG,done,MacBook-new,moge2_vitb,full 1200tok bs2,,"MPS fp32, loss on CPU, real data 250k-1M px",step_s,8.81,loss share 0.67; driver mem 17.97 GB; NOT comparable with GPUs
+S3-ENG,done,MacBook-new,moge2_vitb,"upstream threaded loader, 8 workers",,"CPU M5, 250k-1M px",samples_per_s,15.39,
+S3-COST,scenario,cost_model,moge2_vitb,E-test 8x5k x16,,A100 optimistic/central/pessimistic,gpu_hours,12.1/32.4/159.9,assumption-based bracket; NOT measured
+S3-COST,scenario,cost_model,moge2_vitb,E-test 8x5k x16,,3090 optimistic/central/pessimistic,gpu_hours,52.9/141.9/701.4,assumption-based bracket; NOT measured

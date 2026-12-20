@@ -1,6 +1,6 @@
 # research_reset — monocular metric depth research reset (2026-12-18)
 
-Start with `FINAL_RECOMMENDATION.md` (decision: **A. NOT READY**), then `CURRENT_STATE.md`.
+Start with `FINAL_RECOMMENDATION.md` (session 3: architecture **A. NOT READY** and not disproven; pipeline correct on CPU/MPS, CUDA open; 2 of 6 datasets validated), then `CURRENT_STATE.md`.
 Campaign rules and the full prompt: `RULES.md`. Chronology: `RESEARCH_JOURNAL.md`.
 
 | Topic | Document |
@@ -15,3 +15,6 @@ Campaign rules and the full prompt: `RULES.md`. Chronology: `RESEARCH_JOURNAL.md
 | Pilot design (conditional) | EXPERIMENTAL_PROTOCOL.md, TRAINING_PLAN.md, COMPUTE_BUDGET.md, configs/pilot_P1.json |
 
 Environment: `source /Users/Shared/Code/Globals/globalEnv/bin/activate`; tests: `python -B -m pytest -p no:cacheprovider research_reset/tests`.
+
+Session 3 additions: `INDEPENDENCE_AUDIT.md`, `TRAINING_PIPELINE_REPORT.md` (S3), `DATASET_READINESS.md` (S3), `COMPUTE_BUDGET.md` (S3), `STAGED_PILOT.md` (revised), `manifests/real_data_access_s3.json`, `manifests/download_ledger_s3.json`, `manifests/storage_ledger_s3.json`, `scripts/s3_*`, `experiments/S3_*`.
+GPU Stage 0-1: `bash research_reset/scripts/s3_gpu_stage0.sh start | status`. Tests: shared env `python -B -m pytest -p no:cacheprovider research_reset/tests`; the session-3 venv additionally covers real-sample and MPS tests.

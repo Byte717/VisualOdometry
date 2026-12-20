@@ -1,0 +1,110 @@
+{
+ "campaign": "research_reset session 3",
+ "authorization": "RULES.md session-3 interpretation: openly licensed, login-free, form-free sources only; range requests; 1 GB cap for dataset samples; no model weights; no agreement accepted",
+ "dataset_cap_bytes": 1000000000,
+ "entries": [
+  {
+   "what": "Hypersim + TartanAir + camera-metadata range-request samples",
+   "source": "docs-assets.developer.apple.com (CC BY-SA 3.0); huggingface.co/datasets/theairlabcmu/tartanair (BSD-3-Clause); raw.githubusercontent.com/apple/ml-hypersim (CSV)",
+   "counted_bytes": 41867591,
+   "requests": 128,
+   "sample_file_bytes": 21219397,
+   "files": 52,
+   "per_url_bytes": {
+    "https://docs-assets.developer.apple.com/ml-research/datasets/hypersim/v1/scenes/ai_001_001.zip": {
+     "bytes": 4996305,
+     "requests": 36
+    },
+    "https://huggingface.co/datasets/theairlabcmu/tartanair/resolve/main/abandonedfactory/Easy/depth_left.zip": {
+     "bytes": 4748588,
+     "requests": 12
+    },
+    "https://huggingface.co/datasets/theairlabcmu/tartanair/resolve/main/abandonedfactory/Easy/image_left.zip": {
+     "bytes": 5580089,
+     "requests": 12
+    },
+    "https://huggingface.co/datasets/theairlabcmu/tartanair/resolve/main/neighborhood/Easy/depth_left.zip": {
+     "bytes": 8217343,
+     "requests": 10
+    },
+    "https://huggingface.co/datasets/theairlabcmu/tartanair/resolve/main/neighborhood/Easy/image_left.zip": {
+     "bytes": 8237138,
+     "requests": 10
+    },
+    "https://docs-assets.developer.apple.com/ml-research/datasets/hypersim/v1/scenes/ai_037_002.zip": {
+     "bytes": 4172946,
+     "requests": 24
+    },
+    "https://docs-assets.developer.apple.com/ml-research/datasets/hypersim/v1/scenes/ai_023_005.zip": {
+     "bytes": 5602660,
+     "requests": 23
+    },
+    "https://raw.githubusercontent.com/apple/ml-hypersim/master/contrib/mikeroberts3000/metadata_camera_parameters.csv": {
+     "bytes": 312522,
+     "requests": 1
+    }
+   },
+   "manifest": "research_reset/manifests/real_samples_s3.json (URL, member, bytes, SHA-256 per file)",
+   "dest": "DepthModelMax_Research/.scratch/research_reset_s3_20261219/real",
+   "cleanup": "deleted at closeout; re-fetch with scripts/s3_fetch_samples.py"
+  },
+  {
+   "what": "PyPI wheels (--no-deps): accelerate 1.10.1, h5py 3.14.0, OpenEXR 3.5.2",
+   "counted_bytes": 4519661,
+   "sha256": {
+    "accelerate-1.10.1-py3-none-any.whl": "3621cff60b9a27ce798857ece05e2b9f56fcc71631cfb31ccf71f0359c311f11",
+    "h5py-3.14.0-cp39-cp39-macosx_11_0_arm64.whl": "5e59d2136a8b302afd25acdf7a89b634e0eb7c66b1a211ef2d0457853768a2ef",
+    "openexr-3.5.2-cp39-cp39-macosx_11_0_arm64.whl": "3429feafbec4d69576f9e91461ba040ec8b0eca5f454f63e794568472c46bc18"
+   },
+   "dest": "scratch venv",
+   "cleanup": "deleted at closeout"
+  },
+  {
+   "what": "setuptools/wheel for the isolated build of `pipeline` (pip build isolation)",
+   "counted_bytes": null,
+   "note": "size not recorded (< ~2 MB, pip cache)",
+   "cleanup": "scratch venv deleted; pip cache is the user's pre-existing one"
+  },
+  {
+   "what": "MoGe `pipeline` package (git clone)",
+   "source": "https://github.com/EasternJournalist/pipeline.git @ 1c511390d90226c00c101f34b84df26a0f8789b4 (MIT)",
+   "bytes_on_disk": 278528,
+   "cleanup": "deleted at closeout"
+  },
+  {
+   "what": "Hypersim camera CSV (duplicate probe copy)",
+   "counted_bytes": 312522,
+   "cleanup": "deleted (tmp probe dir)"
+  },
+  {
+   "what": "arXiv 2507.02546 PDF (fetched to read one number; did not contain it)",
+   "counted_bytes": 29755913,
+   "cleanup": "deleted immediately"
+  },
+  {
+   "what": "arXiv 2507.02546 HTML",
+   "counted_bytes": 1166916,
+   "cleanup": "deleted immediately"
+  },
+  {
+   "what": "Lambda pricing page (text)",
+   "counted_bytes": 88845,
+   "cleanup": "deleted immediately"
+  },
+  {
+   "what": "GitHub README/LICENSE/script texts and API listings, HF dataset API JSON, Hypersim/TartanAir download-script text",
+   "counted_bytes": null,
+   "note": "read-only licence/access verification; each well under 1 MB; not stored"
+  }
+ ],
+ "dataset_sample_bytes_total": 41867591,
+ "approx_total_network_bytes_measured_only": 77711448,
+ "model_weight_downloads_bytes": 0,
+ "blocked_not_downloaded": [
+  "IRS",
+  "ARKitScenes",
+  "Taskonomy",
+  "Argoverse2"
+ ],
+ "note": "No existing checkpoint was copied; the two MoGe-2 checkpoints already in the research archive were read in place."
+}

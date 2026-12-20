@@ -1,92 +1,46 @@
-# Final recommendation — research_reset session 2 (2026-12-19)
+# Final recommendation - research_reset session 3 (2026-12-19): training-infrastructure validation
 
-Session 1's recommendation (A. NOT READY; next step E020) is preserved in git history (commit 70537a6) and summarised in RESEARCH_JOURNAL.md.
+Earlier recommendations are preserved in git history (session 1: 70537a6, session 2: 26ac49c) and summarised in RESEARCH_JOURNAL.md. This session did not repeat the literature review, residual analysis or architecture brainstorming and implemented no new architecture.
 
 ## Conclusions
-- **Architectural modifications: A. NOT READY.** No architectural candidate has supporting evidence (seven investigated across two sessions; three new prototypes this session, each rejected by a preregistered mechanistic check).
-- **Training pipeline + the zoom-consistency objective: B. READY FOR CONTROLLED GPU PILOT** — Stages 0–3 of STAGED_PILOT.md only, capped at 35 GPU-hours. The objective is the only candidate whose target passed its preregistered gate. Substantial training is not justified.
-- **Large-scale training: no.**
+| Question | Verdict |
+|---|---|
+| Architectural modifications | **A. NOT READY** (unchanged) - and, per section 4 below, *not disproven*: no experiment so far tested a general architectural hypothesis end-to-end at realistic scale. |
+| Training pipeline | **Correct on CPU/MPS for real Hypersim + TartanAir data; step-for-step identical to the unmodified upstream script. Not yet validated on CUDA** (bf16, throughput, memory, multi-GPU). |
+| Real-data readiness | **2 of 6 pilot datasets validated** (Hypersim, TartanAir); 4 blocked at licence/access boundaries (nothing was accepted or downloaded on the owner's behalf). |
+| Zoom-consistency pilot (Stages 2-3) | **Not authorised; budget revised upward; cannot start before the data blockers and the Stage 0-1 measurement.** |
+| Large-scale training | No. |
 
-## 1. Which data methodology has actually been implemented?
-The published **MoGe-2 recipe**, executed with the **unmodified upstream code** for everything per sample: dataset sampling with the published weights, per-batch aspect/area sampling, camera-aware perspective augmentation (virtual rotation, FoV change, crop, planar re-projection), disparity-space depth interpolation, normals, masks, metric/relative handling, all losses with the published per-label-type weights, and the optimiser/scheduler builders. Around it: a trainer port with selective freezing, gradient accumulation, EMA, clipping, mixed-precision hooks, and bitwise-exact resume; scene-isolated split indices with locked-scene exclusion; a format writer; and conversion primitives for every depth convention in the 24-dataset mixture. 22 new tests pass (54 in total).
-**Not implemented or verified:** conversion of any real dataset file (no dataset downloads were authorised); HDF5/EXR/PFM readers (missing packages); multi-GPU/Accelerate and bf16 (no CUDA locally); MoGe-2's refined real-data labels (release status unverified). Full reproduction of MoGe-2 training is **not** claimed (TRAINING_PIPELINE_REPORT.md, DATASET_READINESS.md).
+## The seven questions
+**1. Does the actual training pipeline work?** Yes, within the stated limits. On real converted files: the unmodified upstream `train_moge12.py` (real `accelerate`, real threaded `pipeline` loader, CPU, ViT-B, gradient checkpointing, accumulation 2) and the research_reset port produce **bit-identical** micro-batch losses, parameters, EMA, AdamW moments and scheduler state over two optimiser steps (two scheduler settings). Further passes: original-checkpoint inference parity (|dAbsRel| median 8e-7 vs E001 on CPU, exactly 0 on MPS), accumulation = large batch (relative gradient difference 5.6e-7), selective freezing, EMA recursion, bitwise resume on CPU (within the device's own non-determinism on MPS), zoom hook on real batches, a 40-step sanity run that learns (training loss 0.094 -> 0.064; engineering check only). Three pipeline defects were found and fixed by this validation (plus one mistaken test threshold), one of which (resume on any non-CPU device) would have failed the first GPU resume (TRAINING_PIPELINE_REPORT.md S3.3). **Not validated: CUDA bf16 mixed precision, multi-GPU, any GPU throughput or memory.**
 
-## 2. Which architecture should we build upon?
-**MoGe-2, unmodified** (ViT-B for screening, ViT-L for confirmation). Reasons:
-- Its complete published recipe now runs locally with upstream code.
-- It is the best single model on the V6 LOFO cohort.
-- MetricAnything (same architecture, retrained on ≈ 20 M pseudo-labels) shows the architecture can absorb data-driven gains: on the 191-image cohort, native unknown-K scale error 0.120 vs 0.127 for MoGe-2 ViT-L.
+**2. Which real datasets have been validated?** Hypersim (3 scenes / 7 frames) and TartanAir (2 environments / 5 frames): alignment, units, range-vs-planar (RANSAC test prefers the correct hypothesis in 12/12 frames), validity and sky handling, intrinsics (including one tilt-shift Hypersim scene with a 61 x 73 px principal-point offset and a 0.53 deg virtual rotation), normal orientation, 16-bit depth round trip, and the unmodified upstream perspective augmentation (48 draws, 3D consistency <= 9.5e-4 relative; 26 flipped). IRS (OneDrive only, terms not stated), ARKitScenes (Apple licence), Taskonomy (`--agree`) and Argoverse 2 (terms of use) are **blocked at authorisation boundaries**; the owner-action sheet is `manifests/real_data_access_s3.json`. Total network use 41.9 MB of the 1 GB cap.
 
-FoundationGeo now has public training code (verified this session) but is the least camera-consistent MoGe-family model (E020). It remains the transfer target, not the base.
+**3. Is the implementation faithful to the published methodology?** For everything the upstream script does per step: yes, bitwise on CPU. Differences are listed in TRAINING_PIPELINE_REPORT.md S3.4: single process, CUDA untested, MoGe-2's refined real-data labels not available, TartanAir sky rule and Hypersim tilt-shift treatment are our documented choices, pilot learning rates follow a fine-tuning recipe, only 2-40 steps were exercised. MoGe-2's training is **not** claimed to be reproduced.
 
-## 3. Which architectural modifications are worth testing at realistic scale?
-**None at present.**
+**4. What GPU throughput and memory were measured?** **None** (no GPU). Measured instead (MacBook M5, not comparable): ViT-B step at batch 2 = 7.9-9.8 s with 60-72 % spent in the upstream loss; model-only fwd+bwd 1.1-2.8 s; inference 2.8 images/s; loader 15.4 samples/s on 8 workers; peak driver memory 10.9-18.0 GB (full fine-tune at 2,400 tokens: 30.4 GB and 72 s per step without gradient checkpointing, 10.1 GB and 10.8 s with it). Exact FLOPs: ViT-B 0.50 / 0.98 / 1.46 TFLOP, ViT-L 1.08 / 2.12 / 3.17 TFLOP per image forward at 1,200 / 2,400 / 3,600 tokens.
 
-| Modification | Preregistered local check | Outcome |
+**5. What is the estimated cost of a controlled research experiment?** Bracketed, not measured (COMPUTE_BUDGET.md): a single ViT-B baseline fine-tune (5k x 16) costs 4-67 GPU-h on a 3090 (central 12.5); the proposed **E-test (8 runs x 5,000 steps x 16) costs 12-160 A100-h (central 32; $24-$318 at $1.99/h) or 53-701 GPU-h on a 3090 (central 142), and does not fit the 30 GPU-h Stage 2-3 budget except on an A100 under the optimistic scenario.** A parameter-matched architecture test (3 arms x 2 seeds, 10k x 32): 23-366 A100-h (central 69). ViT-L intermediate (20k x 16, 4 runs): 11-183 A100-h (central 34). Larger-scale (ViT-L, 10k x 256, 4 runs): 91-1,462 A100-h (central 274). The spread (x13) comes from one unmeasured quantity - the GPU cost of the upstream loss and data path - which Stage 0-1 (<= 5 GPU-h, <= $9.95 on a rented A100) measures.
+
+**6. What limitations remain?** (a) No CUDA validation. (b) Four of six datasets unvalidated; the real-sensor label types B and C and the refined-label question are untested; a two-synthetic-dataset mixture is all that is ready. (c) Dev/eval families are not downloaded; they are unseen dataset *families* for MoGe-2 only, and image/scene/camera independence cannot be shown for any inherited checkpoint (INDEPENDENCE_AUDIT.md). (d) The pilot trains on data inside MoGe-2's own mixture: held-in gains are not adaptation evidence. (e) GPU-hour numbers are scenario brackets. (f) The local loss crashes MPS (torch 2.8.0), so MacBook training is CPU-loss-bound and unsuited to anything beyond engineering checks. (g) The nine contaminated ETH3D images remain excluded (191 usable); locked V6 partitions untouched.
+
+**7. Are we ready to test architectural modifications using realistic training data?** **Not yet, but the remaining gaps are now concrete and mostly outside the model:** (i) run Stage 0-1 on a GPU (the pipeline-correctness risk is largely retired; throughput/memory/bf16 risk is not); (ii) owner action on the four gated datasets (or a decision to start with the two validated synthetic ones); (iii) a budget decision using the measured throughput. After (i)-(iii) the engineering and data uncertainty will be small enough that experiments can be about the model.
+
+## 4. What the negative evidence does and does not show (do not over-read it)
+| Experiment | Level of the failure | What remains untested |
 |---|---|---|
-| P1 layer-separated (DPT-style) fusion | E021 probe | the sum is the best linear representation; no lost geometry |
-| P2 normal-guided refinement | E022 | head knows +3.0°, but propagation gives −0.1° and shape +2.9 % |
-| P3 camera-coupled scale | coupling check on E020 records | removes ≤ 0.015 of |Δ| |
-| UniDepthV2-style camera module | E020 | least consistent model audited |
-| GLX, regional field, distillation (session 1) | E012, H001 | worse than plain fine-tuning, or contradicted |
+| GLX global-local exchange (E010/E012) | **a particular implementation**, trained on a **frozen encoder with 140 images** (small-data, scene-held-out) | the same idea trained end-to-end on the 24-dataset mixture; other exchange mechanisms |
+| Regional correction field (E010, superseded) | particular implementation, small data | trained on a diverse mixture (FoundationGeo ships a published version) |
+| P1 layer-separated fusion (E021) | **a linear-probe result on frozen features**: the summed map is the best *linear* readout (R2 0.878 vs 0.864) | whether an end-to-end trained DPT-style decoder can exploit separate layers; non-linear probes |
+| P2 normal-guided refinement (E022) | **a training-free implementation** (plane propagation): normal head is 3.0 deg better than point-map normals but propagation gave -0.1 deg | a learned/end-to-end refinement; the geometric information exists in the head |
+| P3 camera-coupled scale; UniDepthV2-style camera module | **analysis of existing records** (E020 coupling check, one model's observed behaviour), no module was trained | transplanting a camera module into MoGe-2 |
+| Zoom-consistency objective (E012-E014) | **frozen-feature / small-data / local screens**: mechanism real, no local accuracy gain | effect at realistic data diversity (the proposed pilot) |
+| Multi-teacher distillation (H001) | analysis of historical per-image records | an actual distillation training run |
+**No experiment to date disproves a general architectural hypothesis.** Taken together the evidence says: *the specific cheap local interventions tried did not beat plain fine-tuning on a small diagnostic cohort.* It supports prioritising infrastructure and realistic-scale tests over new local modules; it does not close the categories (layer-wise decoding, geometry-aware refinement, camera modules, consistency objectives). All prototypes remain implemented and tested (`models/modules.py`).
 
-All prototypes remain implemented and tested (`models/modules.py`) for future use if new evidence appears.
+## 8. Exact authorisation required next (nothing below has been requested from or granted by the owner)
+1. **Compute for Stage 0-1:** one GPU for <= 5 GPU-hours. Preferred: the owner's RTX 3090/4080 (the owner runs `bash research_reset/scripts/s3_gpu_stage0.sh start`). Alternative needing explicit approval: one rented A100 PCIe 40 GB at Lambda's listed $1.99/h (<= $9.95 + tax), not provisioned.
+2. **Data (owner decisions, each its own licence):** ARKitScenes, Taskonomy, Argoverse 2 (accept or decline); IRS manual download; sample sizes are in `manifests/real_data_access_s3.json` (sub-GB samples are enough for adapter validation). SUN RGB-D (non-NYU), TUM and nuScenes later, for Stage 3.
+3. **Not requested:** Stages 2-3, any training beyond Stage 0-1, new weights, ViT-L cells, large-scale training.
 
-**The one training-level change worth a small test:** the label-free zoom-consistency objective (architecture unchanged), as a gated Stage-2 experiment.
-
-## 4. What evidence supports each?
-For the zoom-consistency objective:
-- **E020:** the failure is confirmed in all six checkpoints audited. Under unknown intrinsics, five checkpoints change metric depth by 0.10–0.22 log for a 1.5× zoom, and zoomed-view scale error rises 45–69 %.
-- **E014:** the objective is optimisable once encoder blocks adapt (−29 % training-pair inconsistency).
-
-Against it:
-- No local accuracy gain (E012), and accuracy costs at high weight on 140 images (E013/E014).
-- Every model's focal estimate under-responds to zoom, even though MoGe-2 already trains with FoV-crop augmentation. This suggests part of the inconsistency is focal/scale ambiguity that no training signal can remove without camera information.
-
-Prior probability of a ≥ 3 % gain on camera-shifted development data: judged **low to moderate (~20–30 %)**. That is a judgement, not a measurement.
-
-## 5. What did E020 establish?
-(E020_AUDIT_REPORT.md)
-1. The failure mode exists in MoGe-2 B/L, MetricAnything, FoundationGeo, UniDepthV2 and DA3-Metric. It is not an interpolation artefact: controls ≤ 0.03, and it is larger on images that needed no upsampling.
-2. **Preregistered gate:** stop rule not triggered (FoundationGeo 0.149 ≥ 0.04); proceed rule met (FoundationGeo, MetricAnything; also UniDepthV2).
-3. **FoundationGeo's focal-diverse training does not resolve it**, so zoom-consistency is not deprioritised on that ground.
-4. **Two components:**
-   - a near-zero-mean, per-image context effect with known focal (0.06–0.12), common to all families;
-   - a systematic unknown-intrinsics component from under-responding focal estimates (37–89 % of the true change).
-   Known intrinsics remove the systematic part. DA3's explicit-focal design keeps zoomed accuracy nearly intact given K (scale error +12 %).
-5. It establishes a failure mode, **not** the effectiveness of any remedy.
-
-## 6. What remains unknown?
-- Whether any change improves accuracy at realistic data diversity: no GPU experiment has been run.
-- How much of the camera inconsistency is learnable versus ambiguous.
-- Real-data correctness of the 24 dataset conversions.
-- GPU throughput and memory: all estimates are unmeasured.
-- Depth Pro / Depth Pro 2 and Metric3D v2 camera behaviour.
-- The full novelty landscape for consistency objectives.
-
-## 7. What is the cheapest scientifically meaningful GPU experiment?
-**Prerequisite: Stage 0–1 (engineering, ≈ 2–5 GPU-h).**
-- Upstream-vs-port loss parity on one batch.
-- B0 evaluation parity with the MacBook numbers.
-- Throughput and memory table.
-- Real-sample checks of six datasets.
-
-**Then the Stage 2–3 "E-test" (≈ 12–30 GPU-h).**
-- Setup: MoGe-2 ViT-B; last 4 blocks + decoder trainable; 6-dataset subset (Hypersim, TartanAir, IRS, ARKitScenes, Taskonomy, Argoverse2; ≈ 30 k frames; published weights renormalised); 5 k steps × batch 16.
-- Arms: **B1**, **B1x** (equal-compute control), **E (w = 0.1)**, **E (w = 1.0)** × 2 seeds.
-- Evaluation: SUN RGB-D non-NYU + TUM (V6 train/dev buckets) + nuScenes validation keyframes, at zoom factors {1, 1.5, 2}, U and K.
-- Gate S3 (EXPERIMENTAL_PROTOCOL.md / STAGED_PILOT.md): ≥ 2 % composite raw-AbsRel improvement averaged over zooms versus **both** B1 and B1x, 95 % interval excluding 0, consistent across seeds, and no more than 1 % worse at zoom 1.
-
-Estimated total **≈ 15–35 A100-hours (≈ $20–90)**, versus 105–420 A100-h in session 1's plan.
-
-## 8. What exact authorisation is required next?
-1. **Compute:** one A100/H100-class GPU for at most **5 GPU-hours** (Stages 0–1). Then, only if Stage-0 parity passes, at most **30 further GPU-hours** (Stages 2–3). Detached, monitored workflow; no other training.
-2. **Data, on the GPU machine only (not the MacBook): at most 100 GB.** This covers:
-   - subsets of Hypersim, TartanAir, IRS, ARKitScenes, Taskonomy and Argoverse2;
-   - SUN RGB-D (non-NYU sensors) and TUM RGB-D (V6 train/dev buckets only);
-   - nuScenes validation keyframes.
-   The owner must accept the licences: ARKitScenes, Taskonomy, Argoverse 2 (CC BY-NC-SA), and nuScenes registration.
-3. **Software, in a GPU-machine virtual environment:** `accelerate`, MoGe's `pipeline` package, `h5py`, `OpenEXR`, `pyarrow`.
-4. **Not requested:** large-scale training, architecture pilots, further weight downloads.
-
-**Zero-compute alternative with measured value:** support optional known intrinsics at inference (e.g. EXIF focal). This lowers composite AbsRel by 16–17 % for MoGe-2 ViT-L on this cohort (E001, exposed data) and removes the systematic zoom component. It is a deployment improvement, not a research contribution.
+**Zero-compute alternative with measured value (unchanged from session 2):** optional known intrinsics at inference lowers composite AbsRel 16-17 % for MoGe-2 ViT-L on the exposed cohort (E001) - a deployment improvement, not research.

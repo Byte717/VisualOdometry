@@ -1,4 +1,41 @@
-# Staged GPU pilot (replaces the single 105–420 A100-h pilot of session 1)
+# Staged GPU pilot (revised in session 3, 2026-12-19)
+
+**Nothing here is authorised or has been run on a GPU.** Stages 0-1 are now *prepared and dry-run* (CPU/MPS); Stages 2-3 are *not to be started* and need separate authorisation after the Stage 0-1 numbers are reviewed. The arms, controls, statistics and thresholds below are **unchanged from session 2** (EXPERIMENTAL_PROTOCOL.md is the pre-registration); only the budget and the Stage 0-1 content change.
+
+## 1. Stage 0-1 (engineering validation) - ready to run, <= 5 GPU-hours, one GPU
+**Command (detached; survives SSH logout; returns immediately):** `bash research_reset/scripts/s3_gpu_stage0.sh start`. **Monitor (foreground, read-only):** `bash research_reset/scripts/s3_gpu_stage0.sh status` (add `follow` to tail the log). It stops at the first failed phase and leaves the failure in `STATUS`. Wall-clock guard 18,000 s (needs `timeout`/`gtimeout`; Linux has it; the launcher warns if absent). Verified on the MacBook this session: the detach, phase log and status commands work (a dry run on CPU was started and then killed on purpose during phase 4).
+| Phase | Content | Pass criterion | Time estimate |
+|---|---|---|---|
+| 1-2 | preflight (GPU, checkpoint present, no downloads of weights), venv (reused if present), imports of accelerate, h5py, OpenEXR, pyarrow, pipeline | imports succeed | minutes |
+| 3-4 | re-fetch 42 MB of Hypersim/TartanAir samples (range requests), convert, real-data checks (alignment, units, range vs planar, masks, intrinsics, normals, augmentation geometry) | identical conclusions to `experiments/S3_real_data/results.json` | ~5 min |
+| 5 | upstream `train_moge12.py` vs port on the same batches, on CUDA | losses within 1e-3 relative; parameters within the device's own straight-vs-straight floor | ~10 min |
+| 6 | inference parity vs E001 (12 images; SKIPs unless the 645 MB V5 cohort is copied to the host), real-data loading, forward/backward + freezing, accumulation equivalence, optimiser/EMA, checkpoint/resume with determinism floor, zoom hook, **bf16 mixed precision on CUDA**, 300-step sanity training | each test PASS in `cuda_results.json` | ~30-60 min |
+| 7 | throughput/memory grid: ViT-B x {frozen, last-4, full} x {1,200, 2,400, 3,600 tokens} x batch {2,4,8} x checkpointing {off, on}, bf16, 8 steps per cell, each cell in its own process (a crash is recorded, not fatal); inference at batch 1 and 4 | measured table replaces COMPUTE_BUDGET.md section 3 | ~1-2 h |
+**Not included, deliberately:** E/B1x training arms (they are Stage 2), ViT-L cells (need the 1.3 GB ViT-L checkpoint copied to the host; add `ckpt=<path>` to the grid command if wanted), multi-GPU/DDP. Reserve ~1.5 GPU-h for re-runs.
+**New measurement that decides Stage 2:** the Stage-7 table gives the supervised B1 images/s and the loss share on the real hardware; plug into `scripts/s3_cost_model.py` (replace the scenario multipliers) to get the Stage 2 budget.
+**Known risks on the GPU host:** (i) the 16 GB RTX 4080 may not fit batch 8 / 3,600 tokens without checkpointing; (ii) `torch.multinomial` is fine on CUDA as far as known but is untested here; (iii) the loader needs >= 8 CPU workers to exceed 15 images/s; (iv) bf16 + gradient checkpointing together are untested.
+
+## 2. Stage 2-3 (the research pilot): revised budget logic, NOT authorised
+Arms (unchanged): **B1** (identically fine-tuned baseline), **B1x** (equal-compute control: one extra supervised, independently FOV-augmented view per image), **E** (zoom consistency, asym, weights 0.1 and 1.0), optional E-sym / E-scaleonly ablations; seeds >= 2; ViT-B, last 4 blocks + decoder trainable. Gate S3 thresholds (unchanged): composite raw AbsRel (U, mean over zoom factors {1, 1.5, 2}) improves >= 2 % over **both** B1 and B1x with the 95 % scene-clustered interval excluding 0 and the same sign in both seeds; no more than 1 % worse at zoom 1; no development family worse by > 3 %; H2 mechanism (|Delta| reduced >= 25 %).
+| Design | Runs x steps x batch | GPU-h (3090 optimistic / central) | (A100 optimistic / central) | fits 30 GPU-h? |
+|---|---|---|---|---|
+| E-test as proposed | 8 x 5,000 x 16 | 53 / 142 | 12 / 32 | only A100, optimistic (central marginal) |
+| E-lite | 6 x 3,000 x 16 (B1, B1x, E 0.1; 2 seeds) | 23 / 65 | 5 / 15 | A100 yes; 3090 only optimistic |
+| E-short | 8 x 2,000 x 16 | 21 / 57 | 5 / 13 | A100 yes; 3090 only optimistic |
+Shorter runs lose power and may be too short for the zero-initialised or lightly-coupled objective to act (E014: encoder adaptation needed); the choice between "more budget" and "shorter runs" is the owner's, **after** Stage 0-1. The numbers are scenario brackets (COMPUTE_BUDGET.md section 3-5), not measurements.
+**Data prerequisite for Stage 2:** the six-dataset mixture is **not ready**: only Hypersim and TartanAir are validated on real files; ARKitScenes, Taskonomy and Argoverse 2 need licence acceptance by the owner and IRS needs a manual download (DATASET_READINESS.md). A two-dataset (Hypersim + TartanAir, weights 0.5/0.5) pipeline-level pilot is technically ready but has no real-sensor label types (B, C), so it cannot test the objective's effect on real-camera data.
+**Evaluation data prerequisite:** SUN RGB-D (non-NYU), TUM, nuScenes val keyframes are not downloaded (~25 GB, nuScenes registration); they are unseen *dataset families* for MoGe-2 only (INDEPENDENCE_AUDIT.md).
+**Independence caveat for interpretation:** the pilot's training data are inside MoGe-2's own training mixture, so a held-in improvement is not adaptation evidence (INDEPENDENCE_AUDIT.md section 4).
+
+## 3. Later stages (unchanged in intent, budgets re-expressed with the scenario model; none authorised)
+| Stage | Purpose | GPU-h (A100 opt/central; 3090 central) |
+|---|---|---|
+| 4 Extended: ViT-L last-4, 20k x 16, candidate vs B1, 2 seeds | confirm the effect at ViT-L | 11 / 34 ; 151 |
+| 5 Replication / ablations / scale: 3rd seed, ablations, MetricAnything-style 10k x 256 batch, ViT-L | paper-grade | 91 / 274 ; 1,204 per candidate-vs-B1 x 2 seeds, before ablations |
+
+---
+# Session 2 design (kept for history; superseded where it conflicts with the above)
+
 
 **Nothing here is authorised or has been run.** GPU numbers are estimates; Stage 1 exists to replace them with measurements. Throughput assumptions: frozen-encoder ViT-B training 15–40 images/s per A100-class GPU; partially unfrozen ViT-L 4–10 images/s (MoGe losses and per-sample alignment are expensive; MoGe-2's own run implies ≈ 0.6–2.2 images/s/GPU for full ViT-L training, COMPUTE_BUDGET.md §2).
 

@@ -136,10 +136,32 @@ class Trainer:
             self.ema = torch.optim.swa_utils.AveragedModel(self.model, device=device, avg_fn=lambda a, c, _: 0.999 * a + 0.001 * c)
         self.data = UpstreamBatches(cfg['data'], int(r.get('batch_size_forward', 8)), seed=self.seed, workspace=self.ws)
         self.accum = int(r.get('gradient_accumulation_steps', 1))
+        # The upstream local loss calls torch.multinomial; on torch 2.8 / macOS (MPS) this segfaults in MPSGraph for some inputs
+        # (session 3, reproduced).  On MPS the loss therefore runs on the CPU (autograd flows through .cpu()); same maths, same code.
+        self.loss_device = r.get('loss_device', 'cpu' if device == 'mps' else device)
         self.step = 0
         self.log_path = self.ws / 'metrics.jsonl'
         (self.ws / 'config.json').write_text(json.dumps(cfg, indent=1))
         self.trainable = [p for p in self.model.parameters() if p.requires_grad]
+        self.reseed()
+
+    def _tick(self, name: str) -> None:
+        """Phase timer (only when research.profile is set; synchronises the device so the phases are attributable)."""
+        if not self.cfg['research'].get('profile', False):
+            return
+        if self.device == 'cuda':
+            torch.cuda.synchronize()
+        elif self.device == 'mps':
+            torch.mps.synchronize()
+        now = time.time()
+        self._prof[name] = self._prof.get(name, 0.0) + now - self._t
+        self._t = now
+
+    def reseed(self) -> None:
+        """Upstream calls `set_seed(seed + initial_step)` immediately before the training loop (after model construction, which
+        consumes RNG).  The losses draw from the torch and Python global generators (random patches, ROE partition), so the stream
+        must be re-aligned for step-for-step parity with `train_moge12.py`."""
+        random.seed(self.seed + self.step); np.random.seed((self.seed + self.step) % (2 ** 32)); torch.manual_seed(self.seed + self.step)
 
     # ------------------------------------------------------------------ checkpoints
     def state(self) -> dict:
@@ -163,7 +185,9 @@ class Trainer:
             if not lt.exists():
                 return False
             path = self.ws / 'checkpoints' / lt.read_text().strip()
-        st = torch.load(path, map_location=self.device, weights_only=False)   # own checkpoint (contains RNG state objects)
+        # Load on the CPU: tensors are moved by load_state_dict, and RNG states must stay CPU ByteTensors.  (Session 3: loading with
+        # map_location=<device> broke resume on any non-CPU device with "RNG state must be a torch.ByteTensor".)
+        st = torch.load(path, map_location='cpu', weights_only=False)           # own checkpoint (contains RNG state objects)
         if st['config_hash'] != config_hash(self.cfg):
             raise RuntimeError('checkpoint was written with a different configuration')
         self.model.load_state_dict(st['model']); self.optimizer.load_state_dict(st['optimizer'])
@@ -181,7 +205,8 @@ class Trainer:
         zc = r.get('zoom_consistency') or {}
         self.model.train()
         logs: Dict[str, float] = {}
-        t0 = time.time()
+        self._prof = {}
+        t0 = time.time(); self._t = t0
         for i_acc in range(self.accum):
             batch = self.data.get()
             batch = {k: (v.to(self.device) if torch.is_tensor(v) else v) for k, v in batch.items()}
@@ -189,8 +214,16 @@ class Trainer:
                 num_tokens = self.num_tokens_range[0]
             else:
                 num_tokens = random.Random(f'num_tokens-{self.seed}-{self.step}-{i_acc}').randint(*self.num_tokens_range)
+            self._tick('data')
             output = self.model(batch['image'], num_tokens=num_tokens)
-            loss, ll = compute_loss(output, batch, self.cfg['loss'], self.device)
+            self._tick('forward')
+            if self.loss_device != self.device:
+                out_l = {k: (v.to(self.loss_device) if torch.is_tensor(v) else v) for k, v in output.items()}
+                batch_l = {k: (v.to(self.loss_device) if torch.is_tensor(v) else v) for k, v in batch.items()}
+                loss, ll = compute_loss(out_l, batch_l, self.cfg['loss'], self.loss_device)
+            else:
+                loss, ll = compute_loss(output, batch, self.cfg['loss'], self.device)
+            self._tick('loss')
             if zc.get('weight', 0) > 0:
                 g = torch.Generator().manual_seed(hash((self.seed, self.step, i_acc)) % (2 ** 31))
                 k, off = sample_zoom(batch['image'].shape[0], tuple(zc.get('k_range', (1.25, 2.0))), g, self.device)
@@ -200,6 +233,7 @@ class Trainer:
                 loss = loss + zc['weight'] * lz
                 ll['loss/zoom_consistency'] = float(lz.detach())
             (loss / self.accum).backward()
+            self._tick('backward')
             for k_, v_ in ll.items():
                 logs[k_] = logs.get(k_, 0.0) + v_ / self.accum
             logs['train/loss'] = logs.get('train/loss', 0.0) + float(loss.detach()) / self.accum
@@ -215,6 +249,8 @@ class Trainer:
             self.ema.update_parameters(self.model)
         self.step += 1
         logs['step'] = self.step; logs['time/step'] = time.time() - t0
+        if self.cfg['research'].get('profile', False):
+            logs.update({f'time/{k}': v for k, v in self._prof.items()})
         logs['lr'] = [g['lr'] for g in self.optimizer.param_groups]
         with open(self.log_path, 'a') as fh:
             fh.write(json.dumps(logs) + '\n')

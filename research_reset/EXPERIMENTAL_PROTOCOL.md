@@ -55,3 +55,7 @@ Interpretation bands from the campaign prompt apply to the confirmed effect size
 
 ---
 **Session 2 (2026-12-19):** the single-pilot cost plan is superseded by STAGED_PILOT.md (first decision point after ≈ 15–35 GPU-h, Stages 0–3). The arms and gates here still define the zoom-consistency test; the upstream-recipe trainer now exists (`training/trainer.py`, TRAINING_PIPELINE_REPORT.md). E020 results: E020_AUDIT_REPORT.md.
+
+
+---
+**Session 3 (2026-12-19):** arms, hypotheses and thresholds above are unchanged. Budget and design options: STAGED_PILOT.md section 2 and COMPUTE_BUDGET.md section 5 (the 8 x 5,000-step design exceeds 30 GPU-h on RTX cards). Independence wording for every evaluation family: INDEPENDENCE_AUDIT.md (dataset family unseen for MoGe-2 only; image/scene/camera independence not shown). The six-dataset training mixture is only 2/6 validated (DATASET_READINESS.md).

@@ -14,6 +14,9 @@ import types
 import typing
 
 
+REAL_PIPELINE = [False]   # True when the genuine `pipeline` package (not the stub) is in use
+
+
 class _FutureAnnotationsLoader:
     """Compiles pinned third-party modules with `from __future__ import annotations` semantics (PEP 563), so that
     PEP 604 unions in signatures (`float | None`) are not evaluated at import time on Python 3.9."""
@@ -71,7 +74,13 @@ def install() -> None:
     import utils3d_moge
     sys.modules.setdefault('utils3d', utils3d_moge)
     if 'pipeline' not in sys.modules:
-        sys.modules['pipeline'] = _pipeline_stub()
+        try:
+            import pipeline  # noqa: F401  (the real MoGe `pipeline` package, when installed in the active environment)
+            REAL_PIPELINE[0] = True
+        except ImportError:
+            sys.modules['pipeline'] = _pipeline_stub()
+    elif getattr(sys.modules['pipeline'], '__file__', None):
+        REAL_PIPELINE[0] = True
 
 
 def _pipeline_stub() -> types.ModuleType:

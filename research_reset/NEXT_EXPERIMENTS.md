@@ -1,9 +1,9 @@
-# Next experiments (ordered; nothing below is authorised yet)
+# Next steps (ordered; nothing below is authorised yet) - updated session 3
 
-1. **E020 — camera-consistency audit of frontier models** (inference only, MacBook, ≈ 5–7 GB weight downloads → owner approval). Protocol and gate: FINAL_RECOMMENDATION.md §20.
-2. **Novelty search** (no compute): consistency/equivariance losses for metric depth 2024–2026; UniDepthV2 invariance loss details; whether MoGe-3 / MetricAnything / Depth Pro 2 report zoom consistency.
-3. **Trainer integration smoke** (GPU machine, minutes): port `models/losses.py` into the upstream `train_moge12.py` loop; fake-data run of B1 and E for 50 steps; measure images/s and memory; record parity of B0 evaluation with E001.
-4. **Pilot P-1 (ViT-B)** only if E020 passes: arms B1, B1x, E, E-sym, E-scaleonly × 2 seeds (EXPERIMENTAL_PROTOCOL.md, `configs/pilot_P1.json`).
-5. Gate G1 → P-2 (ViT-L) → P-3 (FoundationGeo transfer) → request for larger-scale fine-tuning.
+1. **Stage 0-1 on a GPU (<= 5 GPU-h; owner decision on hardware):** `bash research_reset/scripts/s3_gpu_stage0.sh start`, then `... status`. Produces CUDA parity, bf16, throughput/memory tables. Replaces the scenario column of COMPUTE_BUDGET.md.
+2. **Data decisions (owner):** accept or decline the ARKitScenes, Taskonomy and Argoverse 2 terms; manual IRS download (`manifests/real_data_access_s3.json`, sub-GB samples). Then validate the four adapters on real files with `scripts/s3_validate_real.py` extended per dataset (same checks as Hypersim/TartanAir).
+3. **Budget decision for Stage 2** using the measured images/s (E-test as proposed needs >= ~8 supervised B1 images/s to fit 30 GPU-h; otherwise E-lite/E-short or a larger budget).
+4. **Stage 2-3 (separate authorisation):** B1 / B1x / E arms, preregistered gates unchanged (EXPERIMENTAL_PROTOCOL.md). Needs the dev-family downloads (SUN RGB-D non-NYU, TUM, nuScenes val).
+5. Only after a positive Stage 3: ViT-L confirmation, FoundationGeo transfer, parameter-matched architecture tests with the same trainer.
 
-Not to repeat: small-data learned scale corrections; GLX-type re-routing modules without a mechanism; multi-teacher committees for scale; sparse-view consensus labels.
+Not to repeat: small-data learned scale corrections; GLX-type re-routing modules without a mechanism; multi-teacher committees for scale; running the training loss on MPS (segfault).
