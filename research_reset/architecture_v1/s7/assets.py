@@ -56,8 +56,11 @@ def footprint():
     total = 0
     if ROOT.exists():
         for p in ROOT.rglob('*'):
-            if p.is_file() and not p.is_symlink():
-                total += p.stat().st_size
+            try:
+                if p.is_file() and not p.is_symlink():
+                    total += p.stat().st_size
+            except FileNotFoundError:   # removed concurrently by a per-group cleanup
+                pass
     if total > DISK_CAP:
         raise RuntimeError(f'Temporary disk cap reached: {total}')
     if shutil.disk_usage(REPO).free < 20_000_000_000:
