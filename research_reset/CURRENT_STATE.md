@@ -1,4 +1,8 @@
-# CURRENT STATE - research_reset, session 6 COMPLETE
+# CURRENT STATE - research_reset, session 7 COMPLETE
+
+**Dense metric consensus rejected.** [Session 7 report](architecture_v1/s7/SESSION7_REPORT.md) · [protocol](architecture_v1/s7/PROTOCOL.md) · [state](architecture_v1/s7/STATE.md). MoGe-2 ViT-L, 3 seeds per trained arm, seed-inclusive hierarchical bootstrap, common mask, regime U, raw AbsRel. DMC_W vs retrained CLS scale head: dev −10.7% [−17.7, −3.6], SUN RGB-D −33.2% [−60.1, −12.0]. Weighted vs uniform consensus in-domain: −0.0% [−6.1, 5.7]. S6 fine-tuning gain vs a matched calibration offset: +5.3% [−2.3, 11.0] (not established). Full-objective decoder fine-tuning at LR 2.5e−5 beats calibration: dev +10.1%, SUN +13.1%. That is a baseline, not a contribution. No GPU experiment prepared; the 16 GPU-hour estimate is withdrawn as unmeasured. Retained scratch is 6.2 GB under `DepthModelMax_Research/.scratch/research_reset_s7/`. No active jobs, nothing pushed.
+
+## Session 6 handoff (historical)
 
 **Independent review next.** [Architecture report](architecture_v1/ARCHITECTURE_REPORT.md) · [protocol](architecture_v1/s6/PROTOCOL.md) · [short GPU config](architecture_v1/s6/gpu_short.json). Best local result: MoGe-2 ViT-L 1,728-token ordinary adaptation, common raw U AbsRel .09885 vs .10998 untouched on 128 scene-separated dev images (one seed, exposed families; boundary F1 declined). DA3 concat .10024: only conditional challenger. 288 real frames, 27 fitted runs, all individual records in `architecture_v1/s6/`. Caches removed, verified DA3/Depth Pro weights retained under `DepthModelMax_Research/.scratch/research_reset_s6/weights/`. No active jobs. No GPU work authorized or performed.
 
