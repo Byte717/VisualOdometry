@@ -44,7 +44,7 @@ def hypersim_camera(csv_path: Path, scene: str) -> Dict:
     raise KeyError(scene)
 
 
-def hypersim_pinhole(M_gl: np.ndarray, W: int, H: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def hypersim_pinhole(M_gl: np.ndarray, W: int, H: int, *, allow_skew=False) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return (K, R_q, N): pinhole intrinsics (pixels, 0-based pixel-centre convention), the virtual rotation R_q (original OpenCV
     camera -> virtual pinhole camera) and N with  ray_cv(px, py) ∝ N @ [px + .5, py + .5, 1]  (px, py: 0-based pixel indices)."""
     from scipy.linalg import rq
@@ -60,9 +60,10 @@ def hypersim_pinhole(M_gl: np.ndarray, W: int, H: int) -> Tuple[np.ndarray, np.n
         raise ValueError('improper rotation in ray-matrix factorisation')
     K = K / K[2, 2]
     K0 = K.copy(); K0[0, 2] -= 0.5; K0[1, 2] -= 0.5                    # continuous -> 0-based centre convention used by DI / moge_format
-    if abs(K[0, 1]) > 1e-6 * K[0, 0]:
-        raise ValueError(f'skew {K[0, 1]}')
-    K0[0, 1] = 0.0
+    if not allow_skew:
+        if abs(K[0, 1]) > 1e-6 * K[0, 0]:
+            raise ValueError(f'skew {K[0, 1]}')
+        K0[0, 1] = 0.0
     return K0, Rq, N
 
 
@@ -73,12 +74,13 @@ def hypersim_rays(N: np.ndarray, Rq: np.ndarray, W: int, H: int) -> np.ndarray:
     return r / np.linalg.norm(r, axis=-1, keepdims=True)
 
 
-def load_hypersim(root: Path, scene: str, frame: int, cam: str = 'cam_00', rgb: str = 'tonemap'):
+def load_hypersim(root: Path, scene: str, frame: int, cam: str = 'cam_00', rgb: str = 'tonemap', *,
+                  rectify_skew=False):
     """-> (DepthSample [planar depth in the virtual pinhole frame], extras{normal_gt (virtual OpenCV frame), entity, range, K_naive})."""
     root = Path(root)
     cp = hypersim_camera(root / 'metadata_camera_parameters.csv', scene)
     W, H = cp['W'], cp['H']
-    K, Rq, N = hypersim_pinhole(cp['M_gl'], W, H)
+    K, Rq, N = hypersim_pinhole(cp['M_gl'], W, H, allow_skew=rectify_skew)
     g = root / scene / 'images' / f'scene_{cam}_geometry_hdf5' / f'frame.{frame:04d}.'
     rng = _h5(Path(str(g) + 'depth_meters.hdf5')).astype(np.float32)          # float16 on disk
     have_extras = Path(str(g) + 'normal_cam.hdf5').exists() and Path(str(g) + 'render_entity_id.hdf5').exists()   # validation-only files
@@ -90,10 +92,31 @@ def load_hypersim(root: Path, scene: str, frame: int, cam: str = 'cam_00', rgb: 
     rays = hypersim_rays(N, Rq, W, H)
     z_virtual = np.where(valid, rng * (rays @ Rq.T)[..., 2], 0).astype(np.float32)     # planar depth along the virtual optical axis
     nrm_virtual = (nrm * np.array([1.0, -1.0, -1.0], dtype=np.float32)) @ Rq.T.astype(np.float32) if have_extras else None
+    skew = float(K[0, 1])
+    if rectify_skew and abs(skew) > 1e-6 * K[0, 0]:
+        import cv2
+
+        rectified = K.copy()
+        rectified[0, 1] = 0.
+        transform = rectified @ np.linalg.inv(K)
+        # Both rasters use the same virtual camera and optical axis. Change
+        # pixel coordinates only; keep axial depth and mask nearest-sampled.
+        img = cv2.warpPerspective(img, transform, (W, H), flags=cv2.INTER_LINEAR)
+        z_virtual = cv2.warpPerspective(z_virtual, transform, (W, H), flags=cv2.INTER_NEAREST)
+        valid = cv2.warpPerspective(valid.astype(np.uint8), transform, (W, H), flags=cv2.INTER_NEAREST) > 0
+        if have_extras:
+            nrm_virtual = cv2.warpPerspective(nrm_virtual, transform, (W, H), flags=cv2.INTER_NEAREST)
+            ent = cv2.warpPerspective(ent.astype(np.float64), transform, (W, H), flags=cv2.INTER_NEAREST,
+                                      borderValue=-1).astype(ent.dtype)
+        K = rectified
+    elif rectify_skew:
+        K[0, 1] = 0.
     s = DI.DepthSample(rgb=img, depth=z_virtual, valid=valid, K=K, depth_type='planar', dataset='Hypersim', scene=scene, camera=cam,
                        sample_id=f'Hypersim/{scene}/{cam}/{frame:04d}', gt_source='synthetic', split='train', exposure='training',
                        meta={'raw_depth_type': 'range', 'virtual_rotation_deg': float(np.degrees(np.arccos(np.clip((np.trace(Rq) - 1) / 2, -1, 1)))),
                              'meters_per_asset_unit': cp['meters_per_asset_unit'], 'rgb_variant': rgb})
+    if rectify_skew:
+        s.meta['original_skew_px'] = skew
     return s, {'normal_gt': nrm_virtual, 'entity': ent, 'range': rng, 'Rq': Rq, 'rays_orig': rays, 'K_standard': 886.81}
 
 

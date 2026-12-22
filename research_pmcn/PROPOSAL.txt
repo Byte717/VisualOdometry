@@ -1,0 +1,2130 @@
+Research proposal: A new approach to monocular metric depth estimation
+Executive summary
+I would reconsider the fundamental learning problem rather than build another depth-estimation network that directly regresses distances from an image.
+
+The central question is:
+
+Instead of teaching a neural network to predict how far away something is, can we teach it to determine whether a proposed three-dimensional reconstruction is physically plausible at a particular metric scale?
+
+These are different learning problems. The second allows us to separate the reconstruction of geometry from the recovery of physical scale, explicitly represent ambiguity, and introduce geometric and statistical evidence that conventional depth predictors may not exploit effectively.
+
+There are five directions worth investigating:
+1. Physical scale-space inference: Learn the physical dimensions of visual structures across multiple spatial scales, including textures, materials, objects and architectural features.
+2. Inverse scene verification: Generate alternative metric reconstructions and train a model to determine which are physically consistent with the visual evidence.
+3. Interventional geometric learning: Train using controlled changes to physical scene dimensions, camera positions and camera parameters to separate otherwise correlated variables.
+4. Optical evidence extraction: Exploit defocus, atmospheric scattering and other image-formation effects when they contain genuine distance information.
+5. Probabilistic scene reconstruction: Maintain multiple possible scene geometries and scales instead of prematurely committing to one depth map.
+My initial hypothesis is that combining the first three into a single inference architecture offers a particularly interesting direction.
+An important recent literature discovery
+A December 2026 paper, MAGE: Metric Agentic Geometry Estimation using Accidental Rulers, already explores using recognizable objects, real-world size distributions and relative geometry to recover absolute metric scale. Its authors also report creating 100,000 metric-depth training images using this approach and training a feed-forward model on top of MoGe-3. 
+
+arXiv+2
+
+Two other recent works, H-MoGe and UniMetric, investigate human-size cues and uncertain semantic size priors, respectively. 
+
+arXiv+1
+
+This matters considerably for your previous research direction. Simply predicting object dimensions, identifying physical reference objects, and combining them through a differentiable scale solver is no longer a sufficiently compelling novelty claim on its own.
+
+We need to go beyond recognizable objects and beyond a single learned scale-correction head.
+Phase 1. Reconstructing the problem from first principles
+1.1 What does a camera actually measure?
+Assume a pinhole camera observes a point in three-dimensional space:
+\[
+P=(X,Y,Z)
+\]
+
+where \(X,Y,Z\) are measured in metres relative to the camera.
+
+The corresponding image coordinates are
+\[
+u=f_x\frac{X}{Z}+c_x
+\]
+
+\[
+v=f_y\frac{Y}{Z}+c_y
+\]
+
+where:
+- \(u,v\): pixel coordinates.
+- \(f_x,f_y\): focal lengths in pixel units.
+- \(c_x,c_y\): optical centre in pixel coordinates.
+- \(Z\): depth along the camera's forward axis.
+Now multiply every physical coordinate by some positive constant \(s\).
+\[
+P'=(sX,sY,sZ)
+\]
+
+Projecting this new point onto the image gives
+\[
+u'=f_x\frac{sX}{sZ}+c_x=u
+\]
+
+\[
+v'=f_y\frac{sY}{sZ}+c_y=v
+\]
+
+The image coordinates are completely unchanged.
+Both objects subtend exactly the same viewing angle and produce the same projected height.
+This is not a limitation of neural networks. It is a mathematical property of perspective projection.
+
+A sufficiently large transformer cannot overcome it simply by having more parameters.
+
+Furthermore, the ambiguity is not restricted to global scale. If we allow arbitrary scene geometry and appearance, different points can be moved independently along their viewing rays while preserving the same image. Global scale is merely one especially important ambiguity remaining after relative geometry has been estimated.
+1.2 The irreducible error
+Suppose two physically different scenes produce exactly the same RGB image.
+
+In scene A, an object is 2 metres away.
+
+In scene B, the corresponding object is 4 metres away.
+
+Even a theoretically perfect deterministic estimator must return the same prediction for both images.
+
+Interestingly, the minimum possible worst-case relative error in this example is not zero.
+
+We require
+\[
+\frac{\hat Z-2}{2}
+=
+\frac{4-\hat Z}{4}
+\]
+
+Solving,
+\[
+\hat Z=\frac{8}{3}\approx2.67\text{ m}
+\]
+
+The worst-case relative error is therefore
+\[
+\boxed{33.3\%}
+\]
+
+For two indistinguishable depths \(Z_1\) and \(Z_2\), the general expression is
+\[
+\boxed{
+E_{\min}=\frac{Z_2-Z_1}{Z_2+Z_1}
+}
+\]
+
+This is a minimax bound for the two-scene example, not a universal lower bound on dataset-average error.
+
+The research objective is consequently not to eliminate ambiguity completely. It is to extract as much usable evidence as possible and make better statistical decisions under ambiguity.
+1.3 What information can resolve the ambiguity?
+Visual information	Constrains shape?	Constrains absolute scale?
+Perspective projection	Yes, under assumptions	No
+Vanishing points	Yes	No
+Occlusion	Depth ordering	No
+Surface normals	Yes	No
+Relative object sizes	Yes	No
+Familiar object dimensions	Yes	Statistically
+Material and texture dimensions	Yes	Statistically
+Camera height	Yes	If physically known or estimated
+Defocus blur	Sometimes	Under optical assumptions
+Atmospheric scattering	Sometimes	If scattering properties are constrained
+Shadows and illumination	Sometimes	Only under additional physical assumptions
+Learned scene statistics	Yes	Statistically
+Classical single-view metrology similarly recovers many geometric relationships only up to a common scale unless additional physical information is supplied. 
+
+microsoft.com+1
+
+The important distinction is between:
+
+Physical measurement: Information linked to distance through a known physical law and sufficiently constrained physical parameters.
+
+Statistical measurement: Information about distance inferred from what usually exists in the real world.
+
+For instance, estimating distance from the typical width of a brick is statistical measurement. Using the exact measured width of that particular brick would supply a physical reference.
+
+A general-purpose RGB depth estimator must rely heavily on statistical measurements.
+1.4 Depth should not necessarily be the fundamental predicted quantity
+Most models ultimately represent a scene as
+\[
+D(u,v)
+\]
+
+where \(D\) is a dense depth map.
+
+Instead, consider representing it as
+\[
+\boxed{D(u,v)=sQ(u,v)}
+\]
+
+where:
+- \(Q(u,v)\) is dimensionless relative geometry.
+- \(s\) is a metric scale in metres.
+This factorization is already used in various forms by ScaleDepth and the MoGe family. Camera and geometric disentanglement has also been explored by UniDepthV2 and UniK3D. The factorization itself is not novel. 
+
+arXiv+3
+
+However, we can extend it.
+
+Define:
+\[
+\log\left(\frac{D_p}{1\text{ m}}\right)
+=
+\ell+q_p+r_p
+\]
+
+where \(p\) identifies a pixel and:
+Variable	Meaning
+\(\ell\)	Global logarithmic metric scale
+\(q_p\)	Initial logarithmic relative geometry
+\(r_p\)	Correction to relative geometry
+\(K\)	Camera intrinsic parameters
+Impose the constraints
+\[
+\frac{1}{N}\sum_{p=1}^{N}q_p=0
+\]
+
+\[
+\frac{1}{N}\sum_{p=1}^{N}r_p=0
+\]
+
+This prevents the relative-geometry variables from silently absorbing a global scale change.
+
+The model can then reason over three distinct unknowns:
+Shape
+Relative 3D structure
+Scale
+Physical dimensions
+Camera
+Projection parameters
+
+
+These variables are separated in the representation, but they are not necessarily statistically independent. For example, a wrong focal-length estimate can be compensated by a wrong scene scale.
+
+A good architecture should retain the ability to reason about their joint uncertainty.
+1.5 Why this matters for your previous experiments
+Your earlier experiments found that correcting one global scale could eliminate a substantial proportion of the measured depth error, while learned scale corrections frequently failed on unseen dataset families.
+
+That is consistent with the following explanation:
+
+A model might be learning
+\[
+P(\text{scale}\mid\text{scene category, camera, dataset})
+\]
+
+rather than learning a transferable relationship between visible physical structures and metric dimensions.
+
+For example, images from a particular indoor dataset might usually be captured at standing eye height with a particular field of view. A model can exploit that correlation and perform very well without ever learning a reliable way of estimating the physical dimensions of an unfamiliar room.
+
+This is a plausible mechanism behind the failed generalization experiments, not a proven explanation for every previous model failure.
+
+The new objective should be to make physical-size evidence easier to learn, while making camera and dataset shortcuts harder to exploit.
+Phase 2. Inventing alternative approaches
+I considered six distinct mechanisms. Rather than immediately selecting an architecture, each mechanism is evaluated against a specific physical or mathematical limitation.
+Candidate A: Physical scale-space inference
+The idea
+Objects are not the only things in an image that have characteristic physical dimensions.
+
+Consider the world at progressively smaller spatial scales.
+
+
+Scene scale
+Rooms, buildings, roads and corridors. Approximately metres to tens of metres.
+
+
+Object scale
+Furniture, people, vehicles and equipment. Centimetres to metres.
+
+
+Structural scale
+Bricks, paving stones, roof tiles and floorboards.
+
+
+Material scale
+Fabric, wood grain, aggregate, fibres and manufactured patterns.
+
+A conventional network might primarily exploit scene and object semantics.
+
+Instead, we could explicitly train a model to recognize the characteristic physical dimensions of structures across the entire visible range of scales.
+Mathematical formulation
+Assume a frontal surface contains a repeating pattern whose physical wavelength is \(L\) metres.
+
+Its wavelength in the image is \(w\) pixels.
+
+For a pinhole camera,
+\[
+w=\frac{fL}{Z}
+\]
+
+Rearranging,
+\[
+\boxed{Z=\frac{fL}{w}}
+\]
+
+If a material has a relatively predictable physical wavelength, it becomes a statistical ruler.
+
+For example,
+\[
+f=1000\text{ pixels}
+\]
+
+\[
+L=0.20\text{ m}
+\]
+
+\[
+w=50\text{ pixels}
+\]
+
+then
+\[
+Z=\frac{1000(0.20)}{50}=4\text{ m}
+\]
+
+This does not require recognizing an entire object. A small section of a wall could contain enough information to constrain its distance.
+Where it breaks
+A wall with 10-centimetre bricks at 2 metres could appear identical to a wall with 20-centimetre bricks at 4 metres.
+
+Other problems include:
+- Natural textures with no characteristic physical size.
+- Surface foreshortening.
+- Resampling and compression.
+- Printed imitations of materials.
+- Unusual manufacturing dimensions.
+- Correlated measurements from the same repeating pattern.
+Novelty assessment
+This idea has meaningful precedent. Learning image scale from surface textures has already been investigated for structural inspection. Classical shape-from-texture research is also well established. 
+
+Wiley Online Library+1
+
+More importantly, I found a publicly documented research hypothesis, Rectified Texture as a Metric Ruler for Single-Image 3D, that proposes rectifying textures using relative geometry, estimating their metric scale and combining the results with MoGe-2. It is a research proposal, not evidence of a successful validated method, but its conceptual overlap is substantial. 
+
+Lacuna
+
+Verdict: Valuable mechanism, but insufficiently original as a standalone texture-based scale correction. It needs to be extended into a more general formulation.
+Candidate B: Inverse scene verification
+The idea
+Most neural networks answer:
+Given an image, what is its depth map?
+
+Instead, ask:
+Given an image and a proposed physical reconstruction, how compatible are they?
+
+This allows the model to examine multiple competing reconstructions before committing to one.
+Conceptual inference procedure. The compatibility scores are illustrative, not experimental measurements.
+Define a compatibility function
+\[
+C_\theta(I,D,K)
+\]
+
+where:
+- \(I\) is the RGB image.
+- \(D\) is a candidate metric depth map.
+- \(K\) is the candidate camera.
+- \(\theta\) represents the trained network parameters.
+The inference problem becomes
+\[
+(\hat D,\hat K)
+=
+\underset{D,K}{\operatorname{argmax}}\;
+C_\theta(I,D,K)
+\]
+
+In plain language, find the reconstruction and camera that the learned model considers most plausible.
+How it could be trained
+For each training image, construct several candidate reconstructions.
+\[
+D_1=0.5D_{\mathrm{GT}}
+\]
+
+\[
+D_2=D_{\mathrm{GT}}
+\]
+
+\[
+D_3=1.5D_{\mathrm{GT}}
+\]
+
+\[
+D_4=2D_{\mathrm{GT}}
+\]
+
+Here \(D_{\mathrm{GT}}\) denotes the ground-truth metric depth.
+
+Teach the model to assign a higher probability to the physically correct reconstruction.
+The critical problem
+A general-purpose compatibility transformer can simply learn ordinary depth regression internally and compare its prediction against the supplied candidate.
+
+Consequently, turning regression into a classification or energy-minimization problem does not automatically provide a scientific contribution.
+
+Likewise, rendering a uniformly scaled reconstruction back into the original image cannot distinguish its metric scale. All of the reconstructions project identically under ideal pinhole projection.
+
+Verdict: Strong inference framework, but only if we explicitly control what the compatibility model learns and introduce meaningful intermediate physical representations.
+Candidate C: Interventional geometric learning
+The idea
+Existing depth training often relies on naturally occurring relationships.
+
+For example:
+- Indoor scenes are frequently captured with wide-angle cameras.
+- Roads are frequently photographed from vehicle height.
+- Certain datasets contain narrow ranges of camera parameters.
+A model can exploit these correlations instead of learning the desired physical relationship.
+
+The solution is to deliberately change one physical variable while controlling the others.
+Different physical interventions can change visual size. The model must learn which transformations alter true depth and which do not.
+For an image crop or digital zoom represented by a pixel-coordinate transformation \(A\),
+\[
+I'(Ap)=I(p)
+\]
+
+\[
+K'=AK
+\]
+
+The correct corresponding depths satisfy
+\[
+\boxed{D'(Ap)=D(p)}
+\]
+
+This can be imposed during training when the effective intrinsics are known.
+
+With unknown intrinsics, exact invariance is not always achievable because the transformed image may conceal information about the original camera. It is better to supervise a probabilistic consistency objective than to force unjustified certainty.
+
+Similarly, multiple training photographs of the same physical surface should lead to consistent metric measurements after their viewing geometry is accounted for.
+Limitations
+If we scale an entire idealized scene and its camera-relative positions together, we produce identical images with different metric labels.
+
+Forcing a deterministic network to distinguish these scenes is impossible.
+
+Such examples should teach uncertainty, not hard classification.
+
+Camera-aware training and geometric equivariance are also not unexplored ideas. Depth Any Camera, UniDepthV2 and GenDepth address related forms of camera or geometric generalization. 
+
+arXiv+2
+
+Verdict: More valuable as a training principle for a new physical representation than as a complete architecture by itself.
+Candidate D: Optical inverse modelling
+Real cameras do more than perform ideal perspective projection.
+
+They introduce optical effects that can depend on physical distance.
+Depth from defocus
+The thin-lens equation is
+\[
+\frac{1}{f}=\frac{1}{Z}+\frac{1}{v}
+\]
+
+where:
+- \(f\) is the physical focal length.
+- \(Z\) is object distance.
+- \(v\) is the corresponding image distance behind the lens.
+If the camera is focused at distance \(Z_f\), an ideal thin-lens approximation gives the blur diameter on the sensor as
+\[
+b=A v_f
+\left|
+\frac{1}{Z}-\frac{1}{Z_f}
+\right|
+\]
+
+where \(A\) is the aperture diameter and \(v_f\) is the sensor position for the chosen focus distance.
+Illustration of an optical distance cue: points at different distances can produce different blur diameters.
+If the optical parameters are known and the blur is measurable, this constrains absolute depth.
+
+Other effects worth considering include atmospheric attenuation and chromatic aberration.
+
+However, RGB-only inference introduces several unknowns:
+- Physical aperture and sensor size.
+- Focus distance.
+- Original surface sharpness.
+- Motion blur.
+- Computational photography.
+- Artificial background blur.
+Even a perfectly estimated blur magnitude may correspond to different distances on opposite sides of the focus plane.
+
+Single-image depth from defocus has substantial precedent, including a December 2026 preprint specifically investigating defocus-informed monocular metric depth with light-field data. 
+
+PubMed+1
+
+Verdict: Potentially powerful supplementary evidence, but too unreliable across arbitrary photographs to form the central mechanism of a universal depth estimator.
+Candidate E: Generative probabilistic geometry
+Rather than produce one depth map, learn the conditional distribution
+\[
+P(D,K\mid I)
+\]
+
+The model could generate several plausible reconstructions:
+\[
+D_1,D_2,\ldots,D_M
+\]
+
+Each reconstruction receives a probability.
+
+For example, a photograph might contain either a toy car or a full-size car. The model should preserve both possibilities when the image lacks distinguishing evidence.
+Illustrative multimodal depth distribution. Averaging incompatible possibilities can produce a physically implausible interpretation.
+The challenge is that a more expressive probability distribution does not create new metric information.
+
+Generative depth estimation is already well established in Marigold, DepthFM and subsequent diffusion-transformer approaches. 
+
+arXiv+2
+
+Verdict: Useful for representing ambiguity and supporting inference, but not enough to establish the desired metric accuracy improvement.
+Candidate F: Learning a physical surface metric
+This is the most interesting mathematical extension of Candidate A.
+
+Instead of predicting the camera-to-surface distance, predict evidence about the physical dimensions of the surface itself.
+
+Imagine selecting a small square region of an image.
+The physical distances corresponding to pixel displacements depend on both depth and surface orientation.
+The physical size of this region is not a single scalar. It has:
+- Length in one direction.
+- Length in another direction.
+- An angle between those directions.
+- Surface area.
+These quantities can be computed from a proposed depth map and camera.
+
+Therefore, a network could evaluate whether the local physical geometry implied by a candidate reconstruction is compatible with the structures visible in that region.
+
+Unlike an ordinary texture ruler, this mechanism can provide evidence about both scale and geometric distortion.
+
+Verdict: The strongest candidate for further development, especially when combined with controlled interventions and inverse scene verification.
+Phase 3. The strongest invention
+Physical Metric Compatibility Networks (PMCN)
+Provisional research nameThe architecture I propose is a conditional physical compatibility model that evaluates candidate 3D reconstructions using their implied local metric geometry.
+
+Instead of independently predicting object dimensions and subsequently using them to correct depth, the model learns which physical measurements are compatible with visible structures, and uses those measurements to jointly infer depth, scale and camera parameters.
+
+It combines four mechanisms:
+- Physical surface metric representations.
+- Candidate reconstruction verification.
+- Conditional probability-ratio estimation.
+- Geometry-controlled interventional training.
+The key difference is that the network must reason about a proposed scene in physical units, not simply regress a depth correction from image features.
+3.1 Overall architecture
+The geometry proposal network can initially use your existing strong baseline. Eventually, it can become an independently trained large geometry backbone.
+
+The proposed contribution does not depend on any one particular foundation model.
+4. Mathematical foundation of PMCN
+4.1 Constructing a 3D point map
+Assume a candidate depth map \(D\) and camera intrinsic matrix \(K\).
+
+For any pixel \((u,v)\), its 3D position is
+\[
+P(u,v)=
+D(u,v)
+\begin{bmatrix}
+(u-c_x)/f_x\\
+(v-c_y)/f_y\\
+1
+\end{bmatrix}
+\]
+
+Every pixel is assigned a point in three-dimensional space, measured in metres.
+
+Now consider two neighbouring pixels:
+\[
+P_1=P(u,v)
+\]
+
+\[
+P_2=P(u+1,v)
+\]
+
+Their physical separation is
+\[
+L_x=\|P_2-P_1\|
+\]
+
+Similarly,
+\[
+L_y=\|P(u,v+1)-P(u,v)\|
+\]
+
+These quantities express the local physical dimensions corresponding to image-space displacements.
+4.2 The physical metric tensor
+Define the displacement vectors
+\[
+a=P(u+1,v)-P(u,v)
+\]
+
+\[
+b=P(u,v+1)-P(u,v)
+\]
+
+We combine them into a matrix:
+\[
+J=
+\begin{bmatrix}
+a_x & b_x\\
+a_y & b_y\\
+a_z & b_z
+\end{bmatrix}
+\]
+
+This matrix describes how movement across the image corresponds to movement through physical space.
+
+Now compute
+\[
+\boxed{G=J^TJ}
+\]
+
+Expanding,
+\[
+G=
+\begin{bmatrix}
+a\cdot a & a\cdot b\\
+a\cdot b & b\cdot b
+\end{bmatrix}
+\]
+
+There is no need for advanced linear algebra to understand what this represents.
+
+The diagonal entries describe squared physical lengths.
+
+The off-diagonal entries describe the relationship between the two directions, including their angle.
+
+If we move \(x\) pixels horizontally and \(y\) pixels vertically over a locally planar surface, then the squared physical distance is approximately
+\[
+\boxed{
+L^2=
+\begin{bmatrix}x&y\end{bmatrix}
+G
+\begin{bmatrix}x\\y\end{bmatrix}
+}
+\]
+
+Equivalently,
+\[
+L^2=x^2G_{11}+2xyG_{12}+y^2G_{22}
+\]
+
+This is our new intermediate geometric representation.
+
+It tells the model not merely how far away the surface is, but what physical dimensions its visible structures would have under a candidate reconstruction.
+The vectors a and b define the local physical geometry of the image surface.
+4.3 Why this representation is valuable
+Assume the global scene scale changes by a factor \(s\).
+
+Then
+\[
+P'=sP
+\]
+
+\[
+J'=sJ
+\]
+
+and
+\[
+G'=(sJ)^T(sJ)
+\]
+
+Therefore,
+\[
+\boxed{G'=s^2G}
+\]
+
+This relationship is exact for uniform scaling.
+
+We can evaluate different metric scale hypotheses without repeatedly computing the underlying geometry from scratch.
+
+Furthermore, we can distinguish overall surface magnification from directional distortion.
+
+Define
+\[
+m=(\det G)^{1/4}
+\]
+
+Here \(m\) represents an area-derived characteristic physical length per pixel.
+
+Define the normalized shape component
+\[
+H=\frac{G}{m^2}
+\]
+
+Then
+\[
+\boxed{G=m^2H}
+\]
+
+Under uniform scene scaling,
+\[
+m'=sm
+\]
+
+\[
+H'=H
+\]
+
+The matrix \(H\) retains local directional distortion but is invariant to uniform metric scaling.
+
+This gives us a useful factorization into:
+Quantity	Physical interpretation
+\(m\)	Local metric magnification
+\(H\)	Local surface distortion independent of uniform scale
+\(q\)	Global relative geometry
+\(\ell\)	Global metric scale
+\(K\)	Camera projection
+This tensor factorization is established mathematics. Its use inside the proposed learned hypothesis-verification system is the research direction, not the mathematical identity itself.
+4.4 Concrete example: A wall
+Suppose a region of the image contains bricks spanning 40 pixels horizontally.
+
+The relative geometry model provides a surface shape. We now consider different candidate scales.
+
+Assume the bricks typically have a width of approximately 20 centimetres.
+Candidate brick width20 cm
+
+Relative compatibility100%
+
+
+Change reconstruction scale0.5×1×1.5×2×2.5×3×
+
+Interactive mathematical example using an assumed log-normal brick-size distribution. Not a trained model or empirical result.
+In this example, the model evaluates the likelihood of the physical dimensions implied by the reconstruction.
+
+The real system would examine many kinds of structures simultaneously, without requiring explicit brick detection or manually supplied dimensions.
+4.5 From scale correction to shape correction
+The metric tensor also provides a route to improving relative geometry.
+
+Consider two candidate surface reconstructions.
+Plausible geometry
+Physically regular tile dimensions.
+
+Distorted geometry
+The same visible tiles imply inconsistent dimensions.
+
+
+If a predicted wall bends or stretches incorrectly, its rectified physical texture might imply that identical tiles become progressively narrower or wider.
+
+A physical compatibility model could penalize this distortion.
+
+This is a fundamentally different signal from a direct depth-regression loss.
+
+However, it only works when the appearance carries information about physical regularity. Real tiles may differ in size, and irregular natural surfaces should not automatically be made regular.
+5. Probabilistic inference without double-counting evidence
+This is the most important statistical part of the architecture.
+
+Suppose an existing depth model predicts a scene scale using the whole image.
+
+A second model examines local textures and predicts another scale.
+
+A naive method might average the two predictions or multiply their probability distributions.
+
+That assumes the errors are sufficiently independent.
+
+Your previous experiments already provide reason to distrust that assumption.
+5.1 Why independent evidence fusion can fail
+Suppose we collect \(N\) observations of the same brick wall.
+
+Let each estimate have variance \(\sigma^2\), with pairwise error correlation \(\rho\).
+
+The variance of their average is
+\[
+\operatorname{Var}(\bar x)=
+\frac{\sigma^2}{N}
+[1+(N-1)\rho]
+\]
+
+If all observations were independent,
+\[
+\rho=0
+\]
+
+and uncertainty would decrease rapidly.
+
+But if they are strongly correlated, collecting more patches gives diminishing returns.
+Number of observations100
+
+Effective independent observations1.25
+
+
+Correlated measurements
+Independent measurements
+
+Measurement error correlation80%
+
+
+At 80% correlation, 100 measurements provide approximately as much information as 1.25 independent measurements under this simplified error model.
+
+This is why blindly accumulating local evidence may make a model more confident without making it more correct.
+5.2 Conditional likelihood-ratio learning
+Define:
+- \(z\): a candidate reconstruction's parameters, including scale, camera and shape.
+- \(B\): compressed information supplied by the baseline geometry model.
+- \(E\): additional physical appearance evidence.
+- \(q_0(z\mid B)\): the baseline proposal distribution.
+We want to approximate
+\[
+P(z\mid B,E)
+\]
+
+Rather than train an independent second estimator and average the two, train a network to estimate the density ratio
+\[
+\boxed{
+R(z,B,E)=
+\frac{P(z\mid B,E)}
+{q_0(z\mid B)}
+}
+\]
+
+The resulting distribution is
+\[
+\boxed{
+P(z\mid B,E)=q_0(z\mid B)R(z,B,E)
+}
+\]
+
+If the proposal distribution is well calibrated to \(P(z\mid B)\), this ratio measures how the additional evidence changes our belief about a candidate.
+How to learn the ratio
+For each image, construct two types of training examples.
+
+Positive samples: Reconstruction parameters corresponding to ground truth, projected into the model's candidate representation.
+
+Reference samples: Reconstruction parameters sampled from \(q_0(z\mid B)\), paired with the same baseline information and appearance evidence.
+
+Train a binary classifier \(C_\theta(z,B,E)\) to distinguish the two.
+
+With equally sampled classes, an ideal classifier satisfies
+\[
+C_\theta=
+\frac{P(z\mid B,E)}
+{P(z\mid B,E)+q_0(z\mid B)}
+\]
+
+Rearranging,
+\[
+\boxed{
+R_\theta=
+\frac{C_\theta}{1-C_\theta}
+}
+\]
+
+Or, if the network outputs a logit \(h_\theta\),
+\[
+R_\theta=\exp(h_\theta)
+\]
+
+This is related to established noise-contrastive and density-ratio estimation methods. 
+
+Proceedings of Machine Learning Research
+
+For a discrete set of candidate reconstructions, we obtain
+\[
+\boxed{
+w_j=
+\frac{
+q_{0,j}\exp(h_j)
+}{
+\sum_{k=1}^{M}q_{0,k}\exp(h_k)
+}
+}
+\]
+
+where \(w_j\) is the final posterior probability of candidate \(j\).
+
+If candidates are sampled directly from \(q_0\), their importance weights are instead proportional to \(\exp(h_j)\). Multiplying by \(q_0\) again would count the proposal twice.
+5.3 Why this is different from another correction head
+The compatibility model does not merely predict
+\[
+\Delta s=f(I)
+\]
+
+It evaluates competing physical explanations.
+
+It can learn that:
+- One scale is consistent with certain local structures.
+- Another scale better explains different structures.
+- The apparent evidence is insufficient.
+- The proposed camera is incompatible with local geometry.
+- A different relative shape would better explain the observed physical pattern.
+It also preserves multiple plausible hypotheses where appropriate.
+
+There is still a crucial limitation: if the baseline were already Bayes-optimal given the complete RGB image, another network processing that same image could not improve its theoretical optimum.
+
+The proposed mechanism improves how the available information is represented and learned. It does not introduce a new sensor measurement.
+5.4 Demonstrating additional useful information
+For any measurable baseline information \(B\) and evidence \(E\), the theoretical improvement in expected logarithmic prediction loss from observing \(E\) is
+\[
+H(Z\mid B)-H(Z\mid B,E)
+\]
+
+which equals the conditional mutual information
+\[
+\boxed{\mathcal I(Z;E\mid B)}
+\]
+
+This measures how much information the evidence contains about the correct reconstruction beyond what is already represented by the baseline.
+
+We cannot directly compute it reliably for arbitrary high-dimensional images.
+
+However, we can estimate held-out predictive log-loss improvements and compare:
+\[
+P(z\mid B)
+\]
+
+against
+\[
+P(z\mid B,E)
+\]
+
+This provides a much more meaningful first experiment than immediately training a massive new depth model.
+
+The conditional evidence must improve upon an equally trained baseline recalibration model, not just an uncalibrated foundation model.
+Phase 4. Improving and challenging the invention
+The architecture above still has a weakness. Computing physically rectified image patches separately for every candidate reconstruction introduces resampling artifacts and potentially makes the network learn interpolation shortcuts.
+
+We can improve the representation substantially.
+6. Metric spectral transport
+This is the part of the proposal I would investigate most aggressively.
+
+Instead of explicitly stretching and resampling texture patches under each candidate physical scale, transform their spatial frequencies mathematically.
+6.1 Representing visual structures as frequencies
+Consider a repeating pattern in an image.
+Repeating structures can be represented by spatial frequencies rather than explicit object detections.
+Define a local image frequency vector
+\[
+k=
+\begin{bmatrix}
+k_x\\
+k_y
+\end{bmatrix}
+\]
+
+Its units are cycles per pixel.
+
+For example,
+\[
+k_x=0.05
+\]
+
+means that the pattern repeats every
+\[
+\frac{1}{0.05}=20\text{ pixels}
+\]
+
+The physical frequency depends on the metric geometry of the surface.
+
+Using the metric tensor \(G\) derived earlier,
+\[
+\boxed{
+f_{\text{physical}}=
+\sqrt{k^TG^{-1}k}
+}
+\]
+
+The corresponding physical wavelength is
+\[
+\boxed{
+L_{\text{physical}}=
+\frac{1}{\sqrt{k^TG^{-1}k}}
+}
+\]
+
+These expressions apply locally where the surface mapping is well approximated by its Jacobian and \(G\) is invertible.
+
+The frequency is measured in cycles per metre, and the wavelength is measured in metres.
+Numerical example
+Suppose the image frequency is
+\[
+k=
+\begin{bmatrix}
+0.05\\
+0
+\end{bmatrix}
+\]
+
+and the candidate surface metric is
+\[
+G=
+\begin{bmatrix}
+0.0001&0\\
+0&0.0004
+\end{bmatrix}
+\]
+
+This means horizontal pixels correspond to 1 centimetre of physical distance, while vertical pixels correspond to 2 centimetres.
+
+Then
+\[
+G^{-1}=
+\begin{bmatrix}
+10000&0\\
+0&2500
+\end{bmatrix}
+\]
+
+and
+\[
+f_{\text{physical}}
+=
+\sqrt{(0.05)^2(10000)}
+\]
+
+\[
+f_{\text{physical}}=5\text{ cycles/m}
+\]
+
+Therefore,
+\[
+L_{\text{physical}}=0.20\text{ m}
+\]
+
+The proposed reconstruction implies a pattern with a physical wavelength of 20 centimetres.
+6.2 Exact scale transport
+We already established that uniformly scaling the scene produces
+\[
+G'=s^2G
+\]
+
+Consequently,
+\[
+(G')^{-1}=\frac{1}{s^2}G^{-1}
+\]
+
+Substituting,
+\[
+f'_{\text{physical}}
+=
+\frac{f_{\text{physical}}}{s}
+\]
+
+Taking logarithms,
+\[
+\boxed{
+\log f'_{\text{physical}}
+=
+\log f_{\text{physical}}-\log s
+}
+\]
+
+This is extremely useful.
+
+A multiplicative change in scene scale becomes a simple translation along a logarithmic frequency axis.
+Changing metric scale translates the same underlying frequency representation. This avoids repeatedly resampling the original RGB image.
+The model can extract image features once and efficiently score many different scale hypotheses.
+
+In effect, the network searches for the physical scale at which the observed structures resemble plausible real-world structures.
+6.3 Camera-coordinate invariance
+There is another useful property.
+
+Suppose we perform a known affine transformation on image coordinates:
+\[
+p'=Ap+t
+\]
+
+where \(A\) represents an invertible two-dimensional linear transformation, and \(t\) represents translation.
+
+The transformed metric tensor is
+\[
+G'=A^{-T}GA^{-1}
+\]
+
+The image-frequency vector transforms as
+\[
+k'=A^{-T}k
+\]
+
+Then
+\[
+(k')^T(G')^{-1}k'
+=
+k^TG^{-1}k
+\]
+
+Therefore,
+\[
+\boxed{
+f'_{\text{physical}}=f_{\text{physical}}
+}
+\]
+
+The physical frequency is unchanged by the coordinate transformation when the geometry, camera and frequency transformation are handled correctly.
+
+This is particularly relevant to the zoom-sensitivity problem identified in your earlier experiments.
+
+It provides an architectural route to invariance rather than asking the neural network to discover it entirely through augmentation.
+
+Real resizing still introduces sampling losses, aliasing and interpolation. Consequently, the mathematical invariance must be tested empirically under practical image transformations.
+6.4 Learning more than Fourier frequencies
+A simple Fourier spectrum cannot capture everything.
+
+Two physically different materials can have similar frequency distributions.
+
+The proposed network should therefore extract several types of visual evidence.
+Evidence	Representation	Purpose
+Repeating structures	Directional frequency features	Characteristic physical wavelengths
+Material textures	Local convolutional embeddings	Material-dependent scale priors
+Shape fragments	Contours and spatial features	Physical dimensions of visible components
+Objects	Semantic embeddings and masks	Familiar-size information
+Surface continuity	Cross-patch features	Detect geometric stretching
+Optical properties	Blur and sharpness features	Supplementary distance information
+The explicit spectral representation supplies a mathematically interpretable signal.
+
+The learned spatial representation captures more complex information that cannot be summarized by a spectrum alone.
+
+For the first experiment, these mechanisms should be tested separately.
+7. Mathematical counterexamples
+A research proposal becomes stronger when we can identify precisely when it cannot work.
+Counterexample 1: Perfectly scale-free texture
+Consider a surface containing no characteristic physical pattern length.
+
+Its statistics are identical under changes of magnification.
+
+For such a texture, changing the metric scale supplies no usable texture evidence.
+
+The likelihood ratio should approach a constant across scale hypotheses, provided the evidence truly carries no additional information conditional on the baseline.
+
+The posterior should then remain essentially unchanged.
+
+Architectural implication: The network must learn to abstain rather than extract a confident scale from every patch.
+Counterexample 2: Photographic wallpaper
+Suppose a small wall is covered with a photograph of an enormous brick building.
+
+The printed bricks may have physically unrealistic dimensions, while their visual appearance resembles normal bricks.
+
+The learned prior could incorrectly infer a much larger physical surface.
+
+Mitigation: Include prints, screens, miniatures and other misleading materials during training and evaluation. Use semantic context to recognize inconsistent evidence.
+
+This cannot guarantee success if the imitation is visually indistinguishable from the real structure.
+Counterexample 3: Unknown focal length
+For a front-facing planar surface,
+\[
+Z=\frac{fL}{w}
+\]
+
+Suppose the physical pattern size \(L\) is perfectly known.
+
+With unknown \(f\), only the ratio
+\[
+\frac{Z}{f}=\frac{L}{w}
+\]
+
+is determined.
+
+For instance, both
+\[
+(f,Z)=(1000,4)
+\]
+
+and
+\[
+(f,Z)=(2000,8)
+\]
+
+produce the same result for the observed pattern.
+
+A texture ruler alone cannot resolve this ambiguity.
+
+Architectural implication: Maintain a joint distribution over camera and metric scale, rather than estimating them independently with excessive confidence.
+Counterexample 4: Systematic material shifts
+Suppose a model is trained on brick walls where bricks typically measure 20 centimetres.
+
+An unseen region uses 30-centimetre bricks.
+
+A perfectly confident learned 20-centimetre prior produces a distance estimate that is only
+\[
+\frac{20}{30}=\frac23
+\]
+
+of the true distance.
+
+The relative error is 33.3%.
+
+Mitigation: Learn distributions rather than standard dimensions, train across manufacturing conventions, and evaluate geographic and material-family generalization.
+
+This is exactly the type of failure that cannot be fixed by merely increasing the model's confidence.
+Counterexample 5: Incorrect surface orientation
+For a small planar patch tilted by angle \(\theta\), a simplified horizontal projection relationship is
+\[
+w\approx\frac{fL\cos\theta}{Z}
+\]
+
+If the surface orientation is misestimated, the inferred depth will also be wrong.
+
+The geometric correction becomes especially sensitive near grazing viewing angles.
+
+Mitigation: Reject ill-conditioned surface metrics, maintain candidate orientation uncertainty and use multiple independent surfaces.
+Counterexample 6: The model learns ordinary regression anyway
+The compatibility network could ignore the proposed physical features and internally estimate depth from semantic appearance.
+
+This is probably the most dangerous scientific failure mode.
+
+It could produce impressive evaluation numbers while providing no evidence that the proposed representation works.
+
+Mitigation: Train a parameter-matched direct predictor using exactly the same features and data. Also perform a physical-representation shuffle in which metric tensors are exchanged between images or hypotheses.
+
+If the architecture's advantage survives the destruction of its physical information, the claimed mechanism is not supported.
+Counterexample 7: Arbitrary local geometric corrections
+If every pixel is permitted its own freely chosen scale, the optimization can make every texture patch appear physically plausible while destroying the overall shape.
+
+This motivates a shared geometric parameterization:
+\[
+D_p(z)=
+(1\text{ m})
+\exp\left(
+\ell+q_p+\sum_{j=1}^{R}a_j\phi_j(p)
+\right)
+\]
+
+where:
+- \(\ell\) is global log-scale.
+- \(q_p\) is initial normalized relative geometry.
+- \(\phi_j(p)\) are permitted geometric deformation patterns.
+- \(a_j\) determines the magnitude of each deformation.
+- \(R\) is the number of deformation patterns.
+Every local physical measurement is derived from this single shared depth map.
+
+The architecture cannot independently invent inconsistent local geometry without changing that map.
+
+This does not prove that the reconstructed geometry is correct, but it prevents a particular class of internally inconsistent solutions.
+Phase 5. Selecting the strongest research direction
+8. Candidate evaluation
+The following scores are my research judgments, not measured performance. Each criterion is rated from 1 to 5, with 5 indicating the strongest assessment.
+Research candidate	Math	Gain	OOD	Novel	Test	Train
+Physical texture ruler	4	3	3	2	5	5
+General inverse verification	4	4	3	3	3	4
+Interventional training	5	3	4	3	5	5
+Optical modelling	5	3	2	2	3	3
+Generative geometry	4	3	3	2	3	4
+PMCN + metric spectral transport	5	4	4	4	4	4
+Math: theoretical soundness. Gain: potential accuracy improvement. OOD: cross-domain generalization. Novel: potential novelty. Test: ease of empirical validation. Train: compatibility with large-scale training.
+Interventional training
+
+25/30
+
+
+PMCN + metric spectral transport
+
+25/30
+
+
+Physical texture ruler
+
+22/30
+
+
+General inverse verification
+
+21/30
+
+
+Generative geometry
+
+19/30
+
+
+Optical modelling
+
+18/30
+
+
+
+Selected direction
+PMCN with metric spectral transport and conditional likelihood-ratio inference.
+
+Interventional training should be integrated into this approach rather than pursued as a separate competing project.
+
+Optical evidence should remain a later optional extension.
+
+Generative modelling should only be introduced if a simpler discrete posterior fails to represent the ambiguity sufficiently.
+9. Novelty relative to existing work
+The proposed contribution must be narrower and more precise than claiming to be the first model to use physical scale cues.
+Existing research	Relevant contribution	PMCN distinction
+MoGe-2	Relative geometry and metric-scale recovery	Explicit candidate-dependent physical compatibility inference
+MoGe-3	Sparse 3D geometric refinement	Evaluating physical appearance compatibility rather than primarily refining volumetric detail
+UniDepthV2	Camera-aware metric geometry	Joint hypothesis scoring through local physical metric representations
+ScaleDepth	Semantic scale and relative-depth decomposition	Candidate scale-space transport
+MetricAnything	Large-scale heterogeneous metric supervision	A complementary learning and inference mechanism
+MAGE	Object-size distributions and scale grounding	Dense, multiscale evidence without relying on individually identified rulers
+Image Scale Estimation Using Surface Textures	Texture-based physical image scale	Joint inference over dense geometry, camera and scale
+Rectified Texture as a Metric Ruler	Proposed local rectified texture scale estimator	Tensor-based spectral transport, conditional ratio inference and coupled geometry hypotheses
+Learning Image-Adaptive Scale Fields	Spatially adaptive metric scale recovery	Physical compatibility constraints derived from one shared candidate geometry
+The individual mathematical ingredients are not new.
+
+The potentially original contribution is their specific combination:
+A monocular metric geometry estimator that transports local appearance evidence into candidate-dependent physical surface coordinates and learns conditional compatibility ratios for jointly inferring camera parameters, global metric scale and relative geometry.
+
+This is a defensible provisional novelty claim.
+
+I have not established that no prior work contains the same combination. A publication would require a more exhaustive review of energy-based reconstruction, learned material metrology, metric differential representations and geometry-conditioned inverse rendering.
+Phase 6. Engineering handoff
+10. Implementation specification
+I would develop PMCN in three versions. Each version introduces a new capability only after the underlying mechanism has been validated.
+Version	Global scale	Camera inference	Shape refinement
+PMCN-0	Yes	Known camera	No
+PMCN-1	Yes	Known or unknown	No
+PMCN-2	Yes	Known or unknown	Yes
+PMCN-0 is not the intended final architecture. It is the cheapest way to determine whether the proposed physical representation contains useful transferable information.
+10.1 Input and output
+Inputs
+image: FloatTensor[3, H, W]intrinsics: Optional[FloatTensor[3, 3]]
+
+
+The camera intrinsics are optional. The RGB image remains the only required observation.
+
+Outputs
+depth: FloatTensor[H, W]point_map: FloatTensor[H, W, 3]intrinsics: FloatTensor[3, 3]scale_distribution: FloatTensor[N_scales]depth_uncertainty: FloatTensor[H, W]
+
+
+The primary depth output should be axial depth \(Z\), measured in metres.
+
+If Euclidean distance along the viewing ray is required, it is computed from the point map:
+\[
+D_{\mathrm{range}}(p)=\|P(p)\|
+\]
+
+Keeping these conventions separate is important when combining datasets and comparing models.
+10.2 Module A: Geometry proposal network
+Use the strongest available baseline from the separate engineering agent.
+
+The initial module supplies:
+relative_log_depthinitial_metric_scaleinitial_intrinsicsvalidity_maskgeometry_features  # Optional
+
+
+Normalize its initial log-depth prediction:
+\[
+q_p=
+\log D_{0,p}
+-
+\frac{1}{N}\sum_{k=1}^{N}\log D_{0,k}
+\]
+
+with depths numerically expressed in metres and the mean computed over valid pixels.
+
+The baseline log-scale is
+\[
+\ell_0=
+\frac{1}{N}\sum_{p=1}^{N}
+\log\left(\frac{D_{0,p}}{1\text{ m}}\right)
+\]
+
+Then
+\[
+D_{0,p}=(1\text{ m})e^{\ell_0+q_p}
+\]
+
+This ensures exact reconstruction of the initial depth prediction before refinement.
+
+Initially freeze the proposal network.
+
+The goal is to measure what the new mechanism contributes without conflating its performance with ordinary backbone fine-tuning.
+10.3 Module B: Multiscale physical evidence encoder
+This module processes the original RGB image, preferably before unnecessary downsampling.
+Original-resolution RGB
+
+32 px
+Fine textures
+
+64 px
+Patterns
+
+128 px
+Structures
+
+
+Directional spectral encoder
+Explicit
+Local appearance encoder
+Learned
+Global contextual encoder
+Learned
+
+
+Recommended initial implementation:
+Parameter	Initial value
+Patch sizes	32, 64, 128 pixels
+Sampled patch centres	64 per image
+Directional frequency bins	8
+Log-frequency bins	24
+Learned patch embedding	128 dimensions
+Evidence transformer width	128
+Evidence transformer layers	3
+Attention heads	4
+These are inexpensive starting values, not limits on the final architecture.
+
+The spectral branch can initially use windowed FFTs, steerable filters or multiscale Gabor filters.
+
+The learned branch can use a small CNN. Later versions should investigate a dedicated large visual encoder trained specifically for physical appearance understanding.
+Patch selection
+Select patches based on image and baseline geometry information available at inference:
+- Sufficient valid pixels.
+- Avoidance of major depth discontinuities.
+- Reasonably well-conditioned surface geometry.
+- Coverage of different spatial locations and visible materials.
+- Adequate image sampling.
+Do not require every patch to contain a recognizable object.
+
+Initially use fixed selection rules rather than training an elaborate patch-selection network.
+10.4 Module C: Physical coordinate operator
+For every candidate geometry and selected patch, calculate
+point_map = unproject(depth, intrinsics)a = horizontal_point_difference(point_map)b = vertical_point_difference(point_map)G11 = dot(a, a)G12 = dot(a, b)G22 = dot(b, b)
+
+
+Then construct
+\[
+G=
+\begin{bmatrix}
+G_{11}&G_{12}\\
+G_{12}&G_{22}
+\end{bmatrix}
+\]
+
+Compute
+\[
+G^{-1}=
+\frac{1}{G_{11}G_{22}-G_{12}^2}
+\begin{bmatrix}
+G_{22}&-G_{12}\\
+-G_{12}&G_{11}
+\end{bmatrix}
+\]
+
+Reject or appropriately downweight patches for which the determinant is too small or the geometric estimate is unreliable.
+
+For each directional frequency bin \(k\), calculate
+\[
+f_{\mathrm{physical}}=
+\sqrt{k^TG^{-1}k}
+\]
+
+Transport the image spectral features into log physical frequency bins.
+
+Use differentiable interpolation between bins.
+
+Retain explicit masks describing the frequencies that were actually observable. A candidate must not receive evidence for physical frequencies that the original image could not resolve.
+
+For global scale changes, use the exact translation property rather than recomputing the point map and tensor for every hypothesis.
+10.5 Module D: Candidate hypothesis generation
+For PMCN-0, define the candidate log-scale as
+\[
+\ell_j=\ell_0+\Delta_j
+\]
+
+Use 65 candidate values distributed uniformly over
+\[
+\Delta_j\in[-\log4,\log4]
+\]
+
+This covers scales from one-quarter to four times the baseline prediction.
+
+Measure how often the ground-truth correction falls outside this range.
+
+If the truncation rate is significant, expand the grid rather than silently clipping training labels.
+
+For PMCN-1, introduce focal-length hypotheses:
+\[
+\gamma_j=\log\left(\frac{f_j}{f_0}\right)
+\]
+
+where \(f_0\) is the baseline focal-length prediction.
+
+Initially use 9 focal-length hypotheses combined with 65 scale hypotheses.
+
+The model evaluates 585 joint possibilities.
+
+Later, replace the discrete grid with an adaptive coarse-to-fine search or a learned continuous proposal distribution.
+
+A known camera should be fixed during inference rather than unnecessarily re-estimated.
+10.6 Module E: Compatibility transformer
+For patch \(i\) and candidate reconstruction \(j\), construct an evidence token:
+\[
+T_{ij}=
+\operatorname{concat}
+\left(
+E_i,\,
+S_{ij},\,
+M_{ij},\,
+U_i
+\right)
+\]
+
+where:
+- \(E_i\): learned visual appearance embedding.
+- \(S_{ij}\): transported physical spectral representation.
+- \(M_{ij}\): physical metric features, including magnification and distortion.
+- \(U_i\): visibility, sampling and geometry-validity information.
+Feed the patch tokens for one candidate into a small set transformer.
+
+Include a baseline-context token containing the original proposal information.
+
+The network outputs one log-ratio score:
+\[
+h_j=h_\theta(B,T_{1j},\ldots,T_{Nj})
+\]
+
+The transformer aggregates evidence jointly so that observations from repeated structures can be treated as correlated.
+
+It is not required to multiply independent patch probabilities.
+
+Important restriction: Do not provide dataset identifiers, scene identifiers, ground-truth-derived patch selections or other information that would be unavailable during deployment.
+10.7 Module F: Posterior and final prediction
+For the discrete candidate grid,
+\[
+w_j=
+\frac{
+q_{0,j}e^{h_j}
+}{
+\sum_k q_{0,k}e^{h_k}
+}
+\]
+
+A simple posterior estimate of log-scale is
+\[
+\hat\ell=\sum_jw_j\ell_j
+\]
+
+Then the final metric reconstruction is
+\[
+\hat D_p=(1\text{ m})e^{\hat\ell+q_p}
+\]
+
+However, this is optimal for a particular log-space squared-error objective, not necessarily for the commonly used absolute relative error.
+
+For AbsRel, a theoretically appropriate point prediction minimizes
+\[
+\mathbb E\left[
+\frac{|\hat D-D|}{D}
+\right]
+\]
+
+For discrete possible depths, that corresponds to a weighted median with weights proportional to
+\[
+\frac{w_j}{D_j}
+\]
+
+In the global-scale-only version, a consistent whole-image scale decision can be obtained using the weighted median of the scale hypotheses with weights \(w_j/s_j\).
+
+For the full shape-and-camera version, independently computing pixelwise posterior medians may mix incompatible geometries. Instead, select or optimize a coherent reconstruction under an expected geometric and metric loss.
+
+Evaluate MAP, log-space posterior mean and the AbsRel-oriented decision rule separately on development data. Lock the selected rule before final evaluation.
+11. Training objectives
+11.1 Compatibility-ratio loss
+For an observed ground-truth reconstruction \(z^+\) and reference reconstruction \(z^-\), train using
+\[
+\mathcal L_{\mathrm{ratio}}
+=
+-\log\sigma(h(z^+))
+-\log(1-\sigma(h(z^-)))
+\]
+
+where
+\[
+\sigma(x)=\frac{1}{1+e^{-x}}
+\]
+
+is the sigmoid function.
+
+Reference candidates must be drawn from a defined proposal distribution.
+
+The simplest approach is to calibrate the baseline's scale uncertainty from out-of-fold training predictions and use a broad reference distribution with nonzero support throughout the candidate grid.
+
+For continuous ground-truth scales, distribute target probability across neighbouring grid cells instead of arbitrarily snapping every target to one cell.
+
+Reference samples can include correct candidates. This is intentional in density-ratio estimation: the classifier distinguishes distributions, not a manually defined set of physically impossible scenes.
+11.2 Posterior supervision
+Additionally supervise the final candidate distribution:
+\[
+\mathcal L_{\mathrm{posterior}}
+=
+-\sum_jt_j\log w_j
+\]
+
+where \(t_j\) is the target probability distribution obtained from the ground-truth scale and label uncertainty.
+
+This encourages an appropriately calibrated posterior.
+
+The primary distribution-training objectives should first be compared separately. Combining them changes optimization behaviour and may not preserve the exact theoretical density-ratio solution.
+11.3 Dense metric loss
+When proceeding to full end-to-end training, use a conventional metric-depth objective.
+
+For example,
+\[
+\mathcal L_{\mathrm{metric}}
+=
+\frac{1}{N}
+\sum_{p=1}^{N}
+\left|
+\log\left(
+\frac{\hat D_p}{D_p^*}
+\right)
+\right|
+\]
+
+where \(D_p^*\) is ground-truth depth.
+
+Do not eliminate ordinary depth supervision. The new representation should complement successful large-scale depth training rather than replace it with an entirely unvalidated objective.
+11.4 Relative geometry loss
+Separate global scale from shape:
+\[
+q_p^*=
+\log D_p^*
+-
+\frac{1}{N}\sum_k\log D_k^*
+\]
+
+Then
+\[
+\mathcal L_{\mathrm{shape}}
+=
+\frac{1}{N}
+\sum_p
+|\hat q_p-q_p^*|
+\]
+
+This prevents an improvement in global metric scale from concealing a deterioration in relative geometry.
+11.5 Physical metric supervision
+Where ground-truth depth is sufficiently dense and reliable, calculate the true metric tensor \(G_p^*\).
+
+Factor it into
+\[
+G_p^*=(m_p^*)^2H_p^*
+\]
+
+Then train using
+\[
+\mathcal L_{\mathrm{physical}}
+=
+\frac{1}{N}
+\sum_p
+\left[
+\left|
+\log\frac{\hat m_p}{m_p^*}
+\right|
++
+\lambda_H
+\|\hat H_p-H_p^*\|_F
+\right]
+\]
+
+The notation \(\|\cdot\|_F\) means the square root of the sum of squared matrix entries.
+
+In practice, ground-truth depth derivatives can be noisy. Compute surface metrics over local robust plane fits or reliable finite neighbourhoods, not blindly from individual sensor pixels.
+
+Sparse LiDAR depth should not be treated as a dense metric-tensor label.
+11.6 Interventional consistency
+For two observations of the same physical patch, with different known image-coordinate transformations or viewing parameters, require consistent physical evidence when it is observable.
+
+At the posterior level,
+\[
+\mathcal L_{\mathrm{intervention}}
+=
+\operatorname{JS}(w^{(1)},w^{(2)})
+\]
+
+Here \(\operatorname{JS}\) is Jensen-Shannon divergence, a measure of how different two probability distributions are.
+
+Both distributions must first be expressed in the same physical variable, such as absolute scene scale, rather than the baseline-relative correction coordinate.
+
+A zoomed or blurred observation may genuinely contain less information. In those cases, equal certainty should not be forced. Apply consistency only where the evidence remains comparable, or teach the degraded observation to produce wider uncertainty.
+11.7 Combined objective
+An eventual end-to-end objective could be
+\[
+\begin{aligned}
+\mathcal L={}&
+\lambda_1\mathcal L_{\mathrm{metric}}
++\lambda_2\mathcal L_{\mathrm{shape}}\\
+&+\lambda_3\mathcal L_{\mathrm{ratio}}
++\lambda_4\mathcal L_{\mathrm{posterior}}\\
+&+\lambda_5\mathcal L_{\mathrm{physical}}
++\lambda_6\mathcal L_{\mathrm{intervention}}
+\end{aligned}
+\]
+
+The coefficients should be selected according to measured gradient magnitudes and validation behaviour.
+
+I would not begin with all six losses enabled. That would make it almost impossible to establish which mechanism works.
+12. Data and supervision
+The other engineering agent is already responsible for the strong data pipeline.
+
+This research direction requires only a small additional interface to that pipeline.
+Required fields
+{    "rgb": image,    "depth_m": metric_depth,    "intrinsics": camera_matrix,    "valid_mask": validity_mask,    "scene_group": scene_identifier,    "dataset_family": family_identifier}
+
+
+Scene and dataset identifiers are for splitting and auditing, not model inputs.
+
+Where the existing data contains multiple observations of the same physical surface, optionally include:
+{    "camera_pose": camera_pose,    "surface_correspondences": correspondences}
+
+
+Multiple images are permitted during training to supervise physical consistency. Inference remains strictly single-image.
+Required new supervision
+The useful aspect of the proposed formulation is that the physical surface labels can often be computed from existing metric-depth and calibration data.
+
+We do not necessarily need:
+- Manually annotated object dimensions.
+- An external VLM labelling service.
+- An agent searching the internet for known object sizes.
+- A new large-scale image-generation pipeline.
+- Additional sensors during inference.
+The data already used for metric depth estimation potentially contains substantial supervision about the physical dimensions of visible structures.
+
+Whether that supervision is sufficiently accurate and varied is an empirical question.
+13. Immediate experiments on the Mac
+The first local experiments should answer whether PMCN has any credible chance of outperforming ordinary fine-tuning.
+
+They should not repeat the previous extensive cycles of building correction heads, training them on the same datasets and then finding that they fail elsewhere.
+Experiment E0: Mathematical and synthetic validation
+No pretrained model required
+Implement a small NumPy or PyTorch pinhole renderer containing:
+- Planar surfaces.
+- Periodic textures with known wavelengths.
+- Variable camera intrinsics.
+- Variable camera orientations.
+- Variable physical distances.
+- Scale-free and ambiguous textures.
+Render images at approximately 256 × 256 pixels.
+
+Verify the following identities numerically:
+\[
+G(sP)=s^2G(P)
+\]
+
+\[
+f_{\mathrm{physical}}(sP)
+=
+\frac{f_{\mathrm{physical}}(P)}{s}
+\]
+
+\[
+f_{\mathrm{physical}}(Ap)
+=
+f_{\mathrm{physical}}(p)
+\]
+
+The third identity assumes the corresponding camera, metric and frequency transformations.
+
+Expected mathematical results:
+Test	Required behaviour
+Double scene scale	Metric tensor increases by 4×
+Double scene scale	Physical frequency decreases by 2×
+Known crop and resize	Physical frequency remains invariant
+Change surface orientation	Corrected physical frequency remains consistent locally
+Identical rendered ambiguity	Model cannot legitimately distinguish metric labels
+These are expected mathematical properties, not results from an executed experiment.
+Synthetic learning test
+Generate three types of surface.
+Surface	True characteristic length
+A	0.02 m
+B	0.10 m
+C	No fixed length
+Vary camera distance and orientation independently of surface type.
+
+Train a small physical-compatibility model.
+
+The decisive synthetic tests are whether it can recover known physical scales under unseen camera parameters and whether it avoids false certainty on scale-free or deliberately ambiguous surfaces.
+
+Progress criterion: The operator must pass numerical tests before introducing real datasets. The learning test should outperform a simple matched regression control under controlled nuisance shifts, not merely memorize the synthetic textures.
+Experiment E1: Oracle-geometry test
+Highest priority
+This experiment asks the most important question:
+
+Is there enough useful physical appearance information to recover metric scale even when the relative geometry and camera are already correct?
+
+Use a small existing set of metric RGB-D images.
+
+For every image:
+\[
+Q_p=
+\frac{D_p^*}
+{\exp\left(\frac1N\sum_k\log D_k^*\right)}
+\]
+
+This removes its global metric scale while retaining relative geometry.
+
+Provide the new model with:
+- RGB image.
+- Correct scale-normalized geometry.
+- Correct camera intrinsics.
+- Candidate metric scales.
+The model must recover the missing global scale.
+
+This isolates the physical inference mechanism from foundation-model shape errors.
+Required controls
+Model	Inputs
+C0: Constant prior	Training scale distribution
+C1: Semantic predictor	Global image features
+C2: Local direct predictor	Local image patches
+C3: Geometry-aware direct predictor	Patches and relative geometry
+C4: Texture ruler	Rectified texture and local metric-size regression
+PMCN	Physical spectral transport and compatibility scoring
+The controls should use comparable data, trainable parameter counts and optimization budgets.
+
+Train and evaluate on different scene groups and dataset families.
+
+Failure criterion: If PMCN cannot extract additional transferable metric information with oracle relative geometry, there is little justification for building the much larger architecture.
+Experiment E2: Predicted-geometry test
+Replace oracle geometry with the frozen strong baseline.
+
+Do not alter the baseline checkpoint.
+
+Evaluate:
+\[
+D_{\mathrm{baseline}}
+\]
+
+against
+\[
+D_{\mathrm{PMCN}}
+\]
+
+This determines whether the useful signal survives practical errors in predicted normals, surface orientation and relative depth.
+
+Also measure the gap between oracle-geometry and predicted-geometry performance.
+
+A large gap tells us that the physical appearance mechanism is being limited by geometry quality.
+
+A negligible gain even with oracle geometry points toward a failure of the physical appearance hypothesis itself.
+Experiment E3: Conditional evidence test
+Train the same compatibility architecture with three input configurations.
+\[
+h_0=h(B)
+\]
+
+\[
+h_1=h(B,E)
+\]
+
+\[
+h_2=h(B,E_{\mathrm{shuffled}})
+\]
+
+Compare the held-out negative log-likelihood and metric prediction error.
+Desired outcome pattern
+Baseline-only recalibration
+
+Shuffled physical evidence
+
+Correct physical evidence
+
+Illustrative outcome only. Shorter bars represent better held-out prediction loss. No measurements have been made.
+If the correctly paired physical evidence consistently performs better, we have evidence that the proposed inputs supply useful information beyond ordinary baseline recalibration.
+
+If shuffled evidence produces similar gains, the architecture is probably exploiting other information.
+
+For a stronger control, shuffle within similar camera and scene-context strata, not only across completely unrelated images.
+Experiment E4: Same-surface intervention
+Use existing multiview training data, synthetic renders, or a small manually captured collection of physical surfaces.
+
+For example, photograph the same brick wall, wooden surface or tiled floor from different distances and angles.
+
+Known physical dimensions or calibrated camera geometry are needed to obtain meaningful metric reference labels.
+
+The physical compatibility curves should remain consistent when expressed in the same physical coordinates and when the relevant texture remains visible.
+
+Test camera resampling, perspective changes and genuine camera-to-surface distance changes separately.
+
+Do not confuse digital crop-and-resize with physically moving the camera.
+Experiment E5: Unknown-intrinsics test
+Only after the previous stages pass, introduce joint scale and camera inference.
+
+Compare:
+Configuration	Camera supplied?
+Oracle camera PMCN	Yes
+Baseline-estimated camera PMCN	No
+Joint camera-scale PMCN	No
+Determine whether joint inference improves depth over independently estimating the camera.
+
+Inspect whether the posterior correctly becomes elongated or multimodal when focal length and scale are difficult to distinguish.
+
+For the first joint-camera experiment, evaluate centred pinhole cameras with approximately equal focal lengths on both axes. General intrinsics and distorted lenses should be introduced later.
+14. Experimental metrics
+The primary accuracy metric should remain raw, unaligned absolute relative error:
+\[
+\boxed{
+\operatorname{AbsRel}
+=
+\frac1N\sum_p
+\frac{|\hat D_p-D_p^*|}{D_p^*}
+}
+\]
+
+For diagnostics, define global log-scale error:
+\[
+e_{\mathrm{scale}}
+=
+\frac1N
+\sum_p
+\log\left(
+\frac{\hat D_p}{D_p^*}
+\right)
+\]
+
+Then separate the residual relative-shape error:
+\[
+e_{\mathrm{shape},p}
+=
+\log\left(
+\frac{\hat D_p}{D_p^*}
+\right)
+-e_{\mathrm{scale}}
+\]
+
+This gives an exact decomposition of squared log-depth error:
+\[
+\frac1N\sum_p e_p^2
+=
+e_{\mathrm{scale}}^2
++
+\frac1N\sum_p e_{\mathrm{shape},p}^2
+\]
+
+Measure each term independently.
+Metric	What it establishes
+Raw AbsRel	Actual metric-depth accuracy
+RMSE	Absolute metric distance errors
+Absolute log-scale error	Global metric-scale recovery
+Scale-aligned depth error	Relative geometry quality
+Normal angular error	Local surface orientation
+Metric point-map error	Physical reconstruction accuracy
+Negative log-likelihood	Posterior quality
+Interval coverage	Uncertainty calibration
+Crop/zoom consistency	Camera-coordinate robustness
+Worst-family performance	Generalization failures
+All baseline and candidate comparisons must use identical image subsets, masks, depth conventions and evaluation protocols.
+
+Evaluate indoor and outdoor domains separately as well as jointly.
+
+Report both image-averaged and dataset-family-averaged results to prevent large datasets from dominating the conclusion.
+15. Expected improvement and limitations
+We can estimate the opportunity without manufacturing a performance forecast.
+
+Suppose the baseline has AbsRel of
+\[
+0.100
+\]
+
+and its oracle global-scale-corrected result is
+\[
+0.035
+\]
+
+The difference is
+\[
+0.100-0.035=0.065
+\]
+
+That is the observed scale-correction opportunity in this hypothetical example.
+Hypothetical scale-improvement calculator
+Projected AbsRel0.0870
+
+Relative improvement13.0%
+
+
+Baseline
+
+0.1000
+
+
+Hypothetical PMCN
+
+0.0870
+
+
+Oracle scale correction
+
+0.0350
+
+
+Baseline AbsRel0.100
+
+Oracle error as fraction of baseline35%
+Fraction of oracle improvement recovered20%
+This calculator interpolates between an assumed baseline and oracle result. It is an opportunity analysis, not a prediction of PMCN performance.
+With these default assumptions, recovering only 20% of the oracle-scale opportunity would reduce AbsRel from 0.100 to 0.087.
+
+That would be a 13% relative improvement.
+
+This illustrates why targeting absolute scale is worth investigating even when perfect scale recovery is impossible.
+
+But the actual achievable fraction may be zero. The existing models may already extract most transferable scale evidence, and the remaining error may arise from genuinely ambiguous scenes.
+16. Progression criteria
+I would pre-register the following gates before running experiments.
+
+They are proposed research decision thresholds, not established industry standards.
+0
+Mathematical correctness
+Pass all synthetic geometric identities and ambiguity tests.No invalid metric tensors, hidden coordinate inconsistencies or systematic camera-transformation errors.
+
+
+1
+Transferable physical information
+Oracle-geometry experiment.At least 10% relative improvement in absolute log-scale error over the strongest matched direct predictor, with improvements on multiple held-out families.
+
+
+2
+Real baseline improvement
+Frozen pretrained geometry.Target at least 5% relative raw AbsRel improvement on held-out families, without material deterioration in indoor or outdoor performance.
+
+
+3
+Mechanism validation
+Matched controls and interventions.Correct physical evidence must outperform shuffled evidence, untransported features and baseline-only recalibration.
+
+
+4
+Larger-scale training
+Only after evidence of transferable gains.Authorize a bounded GPU comparison against the independently developed strong fine-tuning baseline.
+
+
+
+The real-data gates should use scene-group bootstrap confidence intervals and at least two genuinely held-out dataset families where practical.
+
+Training and development results can be used to decide whether to proceed, but a final locked test set must not be repeatedly mined for architectural improvements.
+
+Exposure to pretraining data also needs to be audited. A held-out dataset for our new compatibility module is not necessarily unseen by the foundation backbone.
+
+If the local sample is too small to distinguish a meaningful gain from noise, classify the experiment as inconclusive rather than successful or failed.
+17. Local resource budget
+The first investigation can be performed without large foundation-model training.
+Component	Proposed local implementation
+Geometry mathematics	NumPy or PyTorch CPU
+Spectral extraction	NumPy FFT or PyTorch FFT
+Synthetic rendering	NumPy and OpenCV
+Small appearance encoder	PyTorch
+Compatibility transformer	CPU or Apple MPS
+Existing baseline predictions	Reuse cached outputs where available
+Plotting and diagnostics	Matplotlib
+Initial new disk allocation	Target 1 GB or less
+Paid compute	None
+The initial experiments can use approximately 200–500 existing labelled images as an engineering screen, followed by more independent scenes only if the signal is promising.
+
+That sample size is not sufficient for publication-level claims.
+
+Do not download large new datasets or another multi-gigabyte backbone just to validate the physical tensor operator.
+
+The existing baseline engineering work should remain untouched.
+18. Repository specification
+I would isolate this research from the main training pipeline.
+research_p mcn/
+    README.md
+    RESEARCH_SPEC.md
+    PREREGISTRATION.md
+
+    geometry/
+        projection.py
+        surface_metric.py
+        metric_factorization.py
+        frequency_transport.py
+
+    evidence/
+        patch_sampler.py
+        spectral_encoder.py
+        appearance_encoder.py
+
+    inference/
+        hypotheses.py
+        proposal_distribution.py
+        compatibility.py
+        posterior.py
+
+    training/
+        objectives.py
+        train_ratio.py
+        train_direct_control.py
+
+    experiments/
+        e0_synthetic.py
+        e1_oracle_geometry.py
+        e2_predicted_geometry.py
+        e3_conditional_evidence.py
+        e4_interventions.py
+        e5_unknown_camera.py
+
+    tests/
+        test_projection.py
+        test_metric_tensor.py
+        test_scale_transport.py
+        test_camera_transform.py
+        test_posterior.py
+        test_ambiguity.py
+
+    results/
+
+
+Use research_pmcn as the actual directory name.
+Core inference pseudocode
+def estimate_metric_depth(image, intrinsics=None):    # 1. Obtain a strong initial reconstruction.    base = geometry_model(image, intrinsics)    # 2. Separate global scale from relative geometry.    q, log_scale = normalize_depth(base.depth)    # 3. Extract appearance evidence once.    patches = patch_sampler(image, base)    evidence = appearance_encoder(patches)    spectra = spectral_encoder(patches)    # 4. Generate competing reconstructions.    candidates = generate_hypotheses(        log_scale,        base.intrinsics,        known_intrinsics=intrinsics    )    scores = []    for candidate in candidates:        # 5. Construct candidate physical geometry.        depth = construct_depth(q, candidate)        points = unproject(            depth,            candidate.intrinsics        )        # 6. Compute local physical surface dimensions.        metric = surface_metric(points, patches)        # 7. Transform image frequencies into        #    physical frequencies.
+
+
+For PMCN-0, steps 5–7 should be vectorized across scale candidates using the analytical transport identities.
+
+There is no need to construct 65 complete point maps independently.
+19. Mandatory ablation study
+The eventual architecture should not be judged solely by its final benchmark accuracy.
+
+We need to determine why it improves.
+Ablation	Question answered
+Remove spectral transport	Is physical frequency transport useful?
+Replace tensor with scalar magnification	Does directional surface geometry matter?
+Remove appearance encoder	Are explicit spectra sufficient?
+Remove spectral encoder	Can learned features do everything alone?
+Replace ratio scoring with direct regression	Does candidate verification help?
+Remove conditional baseline information	Does conditioning reduce redundant evidence?
+Independent patch fusion instead of transformer	Does modelling correlated evidence matter?
+Shuffle physical metrics	Is the geometry representation actually being used?
+Remove interventions	Does geometric training improve transfer?
+Oracle versus predicted geometry	How sensitive is the mechanism to shape errors?
+Known versus unknown camera	Is camera ambiguity limiting performance?
+Global-scale-only versus shape refinement	Can physical evidence also improve relative geometry?
+Equal-compute ordinary fine-tuning	Is the innovation better than investing the same compute in the baseline?
+The last comparison is non-negotiable.
+
+If ordinary fine-tuning produces better accuracy on independent data at the same training cost, then the proposed architecture has not justified itself as an accuracy improvement.
+20. What the final large-scale model could look like
+If the local research validates the mechanism, I would not impose a small-model constraint on the final architecture.
+
+A sufficiently large final system could contain a dedicated geometry foundation network and a separate high-resolution evidence foundation network.
+
+The geometry network specializes in shape, boundaries, relative distances and camera reconstruction.
+
+The evidence network specializes in physical dimensions, material structure and statistical scale information.
+
+The joint inference transformer evaluates and refines the resulting reconstruction.
+
+This preserves the benefits of the established large-scale training methods while introducing a fundamentally different physical inference representation.
+
+I would leave the final parameter count unrestricted until we know whether the new mechanism benefits from scale.
+21. Potential publication
+Provisional title:
+
+Learning Physical Metric Compatibility for Universal Monocular Depth Estimation
+
+The paper should aim to establish three contributions:
+1. Physical surface representation: A geometry-conditioned representation that transports multiscale visual structure into metric coordinates with analytically controlled scale and camera-coordinate transformations.
+2. Conditional reconstruction inference: A learned likelihood-ratio formulation that evaluates competing metric geometries without assuming independent evidence from conventional depth predictors.
+3. Empirical generalization: Evidence that these mechanisms improve raw metric accuracy, camera robustness and geometric consistency on independent indoor and outdoor domains.
+The strongest result would not simply be a new best AbsRel number.
+
+It would demonstrate that the model learns a more transferable representation of physical dimensions than conventional depth regression, and that the observed advantage survives matched architecture, data and compute controls.
+Final assessment
+I would pursue this direction over another global scale head, naive feature fusion system, semantic object-size solver or regional depth-correction network.
+
+What makes PMCN interesting is that the network is no longer exclusively learning a function from RGB appearance to camera-to-surface distance.
+
+It is learning whether the physical geometry implied by a candidate reconstruction makes sense given the visible structures.
+
+That gives us a new intermediate learning problem:
+\[
+\boxed{
+\text{Visual evidence}
++
+\text{Candidate geometry}
+\longrightarrow
+\text{Physical compatibility}
+}
+\]
+
+There are four reasons to investigate it:
+- It directly targets the dominant scale error identified in your previous experiments.
+- It establishes exact mathematical relationships for scale changes and camera-coordinate transformations.
+- It allows metric appearance evidence to influence both absolute scale and relative geometry.
+- Its central hypothesis can be challenged on a Mac without committing to an expensive training run.
+There are also substantial risks.
+
+Texture and material cues may already be exploited sufficiently by foundation models. Physical-size distributions may fail across environments. Predicted geometry may be too inaccurate for reliable metric transport. Recent work, particularly MAGE and existing texture-ruler proposals, also narrows the available novelty claim considerably.
+
+I have developed and mathematically analysed this architecture, but I have not implemented or trained it, measured its performance, inspected the current baseline repository or established exhaustive publication novelty. All numerical progression thresholds and initial architectural sizes are proposed engineering decisions.
+
+Given the history of the earlier V6 and V7 scale-recovery investigations, I would not authorize a large GPU training run on theoretical appeal alone.
+
+The immediate research priority should be:
+E0 + E1: Validate physical metric transport using oracle geometry.
+
+Implement the mathematical operator, extract native-resolution spectral evidence, and determine whether it recovers transferable metric information beyond matched direct-regression controls.
+
+
+No new large backbone. No paid compute. No duplication of the baseline training pipeline.
+
+If that succeeds on genuinely independent data, we have a credible basis for developing a new architecture rather than continuing to make incremental modifications to existing depth estimators.

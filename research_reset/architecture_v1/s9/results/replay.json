@@ -1,0 +1,949 @@
+{
+  "base_commit": "34247f8ec3dd5ac51c3734b189d763f3de1edd7e",
+  "historical_code_digest": "901f997b105032704b5848a22f5936cbf9eb55d7e31c6266dcd2aba7aee3b6d2",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.9.6",
+  "interpreter": "/Users/Shared/Code/Globals/globalEnv/bin/python",
+  "torch": "2.8.0",
+  "local_backend": "MPS/CPU",
+  "projected_feature_seed": 9031,
+  "shell_prefix": "source /Users/Shared/Code/Globals/globalEnv/bin/activate",
+  "numeric_environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "replay_note": "Historical source is immutable; replays use S9 scratch. Use per-run source snapshots for exact original execution. FRESH_IN was repaired before inference. When fresh labels already exist skip acquisition. Eligible IDs and folds are recorded in cohort.json. Fresh required calibration/source records are in external_manifest.json.",
+  "runs": [
+    {
+      "id": "ENC02",
+      "command": "python -u -m research_reset.architecture_v1.s9.cache",
+      "exit_status": 0,
+      "seeds": [
+        9031
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/ENC02.log",
+        "bytes": 1664,
+        "sha256": "29bcb08e5910d215779d626de498fb1fa1f41f9b6aec81a509c592d234487a64"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/cache-source-02.tar",
+        "bytes": 22528,
+        "sha256": "7e7404111cd55d91d0254abcb37b82c00288fc1f80ac1f3914985228b2e3369a"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/ENC01.log",
+          "bytes": 98,
+          "sha256": "8a39b705291481b738f715df48bb60a4cc24f3464c8e391a2c23d43172ef3610"
+        }
+      ]
+    },
+    {
+      "id": "ARCH01",
+      "command": "python -u -m research_reset.architecture_v1.s9.experiment archive",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/ARCH01.log",
+        "bytes": 58,
+        "sha256": "5b8cff05641a71f499093fa1c8f3ac66e8d3d1f41b7183ac341790a63bc69973"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/analysis-source.tar",
+        "bytes": 35840,
+        "sha256": "c2bb4036109deb13ed8c6c63f2e3a59e1af41cf66d71e9acb3babbb86e34f6c9"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "PROBE02",
+      "command": "python -u -m research_reset.architecture_v1.s9.experiment probes",
+      "exit_status": 0,
+      "seeds": [
+        9031
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/PROBE02.log",
+        "bytes": 57,
+        "sha256": "7ecdf58e2414d3f19a2dc9cca1afe860ec17269abbbc2f080ef0a97957ac0bc0"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/probe-source-02.tar",
+        "bytes": 35840,
+        "sha256": "464888e6b7cc995ef4173f5c53ca0f93fb717c0c47cef65763536ddd4e6b2c24"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/PROBE01.log",
+          "bytes": 57,
+          "sha256": "1a836e1a9c580fe36eaec9cf766e7cdc37253115081b90d65113457017676034"
+        }
+      ]
+    },
+    {
+      "id": "DETAIL01",
+      "command": "python -u -m research_reset.architecture_v1.s9.screen detail",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/DETAIL01.log",
+        "bytes": 59,
+        "sha256": "1dfbb645be541be4e9bbd4571de34b07bdb68a3c7c52e654b6e5ad10d4a04ce9"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen-source.tar",
+        "bytes": 48128,
+        "sha256": "d47edefb58b693a232b79a41f37d74def91149239751ea64c8122a23fd66a148"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "NONLINEAR02",
+      "command": "python -u -m research_reset.architecture_v1.s9.screen nonlinear",
+      "exit_status": 0,
+      "seeds": [
+        251,
+        252,
+        253
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/NONLINEAR02.log",
+        "bytes": 19488,
+        "sha256": "7c6d3dcd5a1611f643ba31277bd379936bf4c3e99b77f0be46e0bb1b05da0191"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "FIT_HELD02",
+      "command": "python -u -m research_reset.architecture_v1.s9.mechanism",
+      "exit_status": 0,
+      "seeds": [
+        251,
+        252,
+        253
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/FIT_HELD02.log",
+        "bytes": 1633,
+        "sha256": "6d1e69d422f80512f1a16460fa698fc81690606ea8fef0b120f0c9fa4860e1a2"
+      },
+      "source_snapshot": null,
+      "failed_prior_logs": []
+    },
+    {
+      "id": "ADAPT03",
+      "command": "python -u -m research_reset.architecture_v1.s9.adapt --steps 24 --seed 941",
+      "exit_status": 0,
+      "seeds": [
+        941
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/ADAPT03.log",
+        "bytes": 18374,
+        "sha256": "fac6110de7ca484104c9d5d2e1f14b909fa38e6bc32c8467327b01e2e47f7023"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/adapt-source-03.tar",
+        "bytes": 113152,
+        "sha256": "c4bf4d4d0186dc6978c303d81e6260076f6c17586c5d3471f6148cd1a1522774"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/ADAPT01.log",
+          "bytes": 2240,
+          "sha256": "447c69b28d2381274fdc4222e4229317e55ccf62e4381b55d1a12f22afdf88a5"
+        },
+        {
+          "path": "research_reset/architecture_v1/s9/logs/ADAPT02.log",
+          "bytes": 2631,
+          "sha256": "9e7e0a7f9a9ffbd13d9a31579246229a4c1420532048414c26826df1afc328cb"
+        }
+      ]
+    },
+    {
+      "id": "FRESH_IN",
+      "command": "python -u -m research_reset.architecture_v1.s9.fresh indoor",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/FRESH_IN.log",
+        "bytes": 5137,
+        "sha256": "93c90af5cbceef30c0e0975e3c7701565a657f4ae8bdadf3a15afb48aa393f8b"
+      },
+      "source_snapshot": null,
+      "failed_prior_logs": []
+    },
+    {
+      "id": "FRESH_IN_REPAIR",
+      "command": "python -u -m research_reset.architecture_v1.s9.fresh indoor",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/FRESH_IN_REPAIR.log",
+        "bytes": 5950,
+        "sha256": "2d05e6cad7a00a88963331bad10fabf58b1e373f10854a098014b82e87c68677"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/fresh-source.tar",
+        "bytes": 29184,
+        "sha256": "8406e9382d770323b3a54bb5abf5d6fc8234856483c5696964229bf6a6ca9327"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "FRESH_OUT04",
+      "command": "python -u -m research_reset.architecture_v1.s9.fresh outdoor --rebuild",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/FRESH_OUT04.log",
+        "bytes": 4396,
+        "sha256": "8199d05cb695f3afd3f1310336ff5e4d2248e086311a17fcc9cb241e67b7efdd"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/FRESH_OUT.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "research_reset/architecture_v1/s9/logs/FRESH_OUT02.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "id": "FRESH_VALIDATION",
+      "command": "python -u -m research_reset.architecture_v1.s9.fresh validate",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/FRESH_VALIDATION.log",
+        "bytes": 804,
+        "sha256": "9f7560f1b53345c1a803c64c4cf19dadf18b15563a3b98bea44122de48f1e885"
+      },
+      "source_snapshot": null,
+      "failed_prior_logs": []
+    },
+    {
+      "id": "EXTERNAL_L",
+      "command": "python -u -m research_reset.architecture_v1.s9.external vitl",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_L.log",
+        "bytes": 2529,
+        "sha256": "404330c38ecf604d9a41f08a9fe802ad18d0bcf07e88152dd445b7a917624a0d"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "EXTERNAL_B",
+      "command": "python -u -m research_reset.architecture_v1.s9.external vitb",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_B.log",
+        "bytes": 2538,
+        "sha256": "c0f8a7efc3de124e8117b331c7e0fe7c9f0b01bbc6398f2acf8188d05b64d1e0"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": []
+    },
+    {
+      "id": "EXTERNAL_PRO02",
+      "command": "python -u -m research_reset.architecture_v1.s9.external depthpro",
+      "exit_status": 0,
+      "seeds": [],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_PRO02.log",
+        "bytes": 2570,
+        "sha256": "d166fcb3ccf40193e14012f764595748868f38f87c0ae030325f16c4c5233aef"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_PRO01.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "id": "EXTERNAL_ALL02",
+      "command": "python -u -m research_reset.architecture_v1.s9.external evaluate --include-pro",
+      "exit_status": 0,
+      "seeds": [
+        9031
+      ],
+      "log": {
+        "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_ALL02.log",
+        "bytes": 52,
+        "sha256": "1347cb976727c81558985fbcfa83f39e8e90d6ab42c9510159e28c0562e01ed9"
+      },
+      "source_snapshot": {
+        "path": "DepthModelMax_Research/.scratch/research_reset_s9/external-source.tar",
+        "bytes": 83456,
+        "sha256": "4bcf97350cb49af1d761cc57f025ad31f4c1d0d3aa91d11b90b7b8ba4109654f"
+      },
+      "failed_prior_logs": [
+        {
+          "path": "research_reset/architecture_v1/s9/logs/EXTERNAL_BASE.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "source_snapshot_current": [
+    {
+      "path": "research_reset/architecture_v1/s9/__init__.py",
+      "bytes": 73,
+      "sha256": "cdafd3dc2c844b30fe62e6ebc23d5197092a4886f22412d45045aa9ed2cc6303"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/adapt.py",
+      "bytes": 9446,
+      "sha256": "9f5f961a2b1cd205e8c47aad01d3335dc74ba33427194b89f766ee5f648843e7"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/cache.py",
+      "bytes": 4265,
+      "sha256": "24af6acee0bfc691495dd79f02d9f4cd4532b0ab2c6c405171c980442678724f"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/data.py",
+      "bytes": 2529,
+      "sha256": "41ada84c46bf98336bf78e9edc1bda05e1eb5a2c5d222afbaa8debe6301dc85a"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/experiment.py",
+      "bytes": 16683,
+      "sha256": "6290cadd83a3b4fbff195ab52ee6c08cbd5ac4806472d50ae397b577679707a7"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/external.py",
+      "bytes": 11688,
+      "sha256": "209ffb9a0f9387c786a4e11d5de5aa781c528848138aa63ce4743dd68eab84e7"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/figures.py",
+      "bytes": 5609,
+      "sha256": "55f4968912e9bffbba9a64c50d606872b28b0ee5302a038bbc87acacbfc45ff9"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/fresh.py",
+      "bytes": 13974,
+      "sha256": "09d4fc290c9ce8d0e934198f0ffc0f87b90f742c602b87fd2c647280792f122a"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/mechanism.py",
+      "bytes": 3097,
+      "sha256": "f3c871aeb5e499e0e8366ddeda549666ded238867e1ae7c8d5b05a1f08611958"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/screen.py",
+      "bytes": 7798,
+      "sha256": "3080de9ec5f2ad879e3ff0d5e70cfc85bdb0fd41a82afd68ec5eacf3add12c6d"
+    },
+    {
+      "path": "research_reset/architecture_v1/s9/test_s9.py",
+      "bytes": 2336,
+      "sha256": "ae78c174ca7af1f03276698c4bcc674cadae21636f74b9e277790a439c95deb2"
+    }
+  ],
+  "trained_checkpoints": [
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_251.pt",
+      "bytes": 15347,
+      "sha256": "8bba6aa6eb97cea502907aeb0af4e94767ad4810fa2d7ce4604b8e49d0062701"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_252.pt",
+      "bytes": 15347,
+      "sha256": "367a3b6959ccc03a458fd31c7284029e48f52cc8f11c1fde4f9a01da66830a87"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_253.pt",
+      "bytes": 15347,
+      "sha256": "fffd9528ebbb5feaa5548d98089119a8dd2a28e1c8ba2f1e6b20eb38fa7adaef"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_pairs_251.pt",
+      "bytes": 15477,
+      "sha256": "735226b1e363b84bfaaccf34f54be2dcab9e43355f70cce1bbbdb1e5e31abdfc"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_pairs_252.pt",
+      "bytes": 15477,
+      "sha256": "7d8eb1c9c5672402738dedd8f4fc07564f286b1fffc4197a994edc998e453f8a"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_direct_pairs_253.pt",
+      "bytes": 15477,
+      "sha256": "74a9fe29805d149fc40a195b696739c6321ff0133512084c6936d1ebcfde17b9"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_251.pt",
+      "bytes": 15080,
+      "sha256": "bae5640aea2835a9115b858990b0c97b4ae2ada6f474c05910ce023f850de85c"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_252.pt",
+      "bytes": 15080,
+      "sha256": "2f2223f9476ce1631a9870ef21bd40553a114af57a433d2c79468bde6cbba894"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_253.pt",
+      "bytes": 15080,
+      "sha256": "5c13481a773365a893d84803a919c3d3df1207f9a0e0f69aa1f551826cd1122c"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_geometry_251.pt",
+      "bytes": 5643,
+      "sha256": "1b75cb71815ceff367555109ff3254e4496158c9ef31652a58e0d5bd7b120d55"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_geometry_252.pt",
+      "bytes": 5643,
+      "sha256": "b40cc77f9b20c6a77592b64cd0cd88852d9e36011442d359844769b8a0e222b3"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_geometry_253.pt",
+      "bytes": 5643,
+      "sha256": "9ae914748dda20932c247678bd4ed3fd8b7ead1fddc0f2991f13a7ca26628810"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_pairs_251.pt",
+      "bytes": 15210,
+      "sha256": "31b87bbfbe173c5b4fb4d719485965ec2248d1a2d64a85e66aa37e61904b0cf7"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_pairs_252.pt",
+      "bytes": 15210,
+      "sha256": "19a09061575065b1e3acfd14c5df64f22f7dc47505148333f97ef88737fa6871"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_diode_graph_pairs_253.pt",
+      "bytes": 15210,
+      "sha256": "73b8ab35a95132a2d648ba2dd1acbedc12730facc2d61f9b17702365a7fda733"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_251.pt",
+      "bytes": 15347,
+      "sha256": "34fc02206101bb64b0bda64118fc07023531df2b0a7b4a70fdbfefc49c3ab913"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_252.pt",
+      "bytes": 15347,
+      "sha256": "cd67d8d865152438abe50a9f54e5c82758ab76164a9c90d8d926626143a28382"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_253.pt",
+      "bytes": 15347,
+      "sha256": "0e8f9279e4e00ec9697c531ee69ba75ae9c12441d837480c2a4221ea86e3cfee"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_pairs_251.pt",
+      "bytes": 15477,
+      "sha256": "26d667a96b57b30b77921416e1d30fa8728c05c69092e24dd33916acf326d70c"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_pairs_252.pt",
+      "bytes": 15477,
+      "sha256": "2ec05dcec09a31998b907678667335f7ea556e3f510eb6bdceaf128f8dd9e295"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_direct_pairs_253.pt",
+      "bytes": 15477,
+      "sha256": "c0cf82d60243d83dbead349b05d5002ba0a7484155892cf3d7ba8ffe1a936b09"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_251.pt",
+      "bytes": 15080,
+      "sha256": "91f023e32f9d20f6fc866f9c521078d21ca6103287c0874da859e18e93d041fd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_252.pt",
+      "bytes": 15080,
+      "sha256": "134e66415fc07410614df0a0db10bad97f95d123dc3c866e90861620a19e15af"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_253.pt",
+      "bytes": 15080,
+      "sha256": "efb5a2bf9e2800f05a5d6bf5f440532b355355f7b8144f8903d736c45dab3c30"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_geometry_251.pt",
+      "bytes": 5643,
+      "sha256": "0dd2bf3f3ce751cdf5388850b6201cf81b7ee38d34df365be410482c70654227"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_geometry_252.pt",
+      "bytes": 5643,
+      "sha256": "052190ffe129cce59d4d67e4f52f6e9f0ef4e20f7a71515412b7ac35242e0feb"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_geometry_253.pt",
+      "bytes": 5643,
+      "sha256": "594631e08694c2d9ba5e3a42f9490946d37c0bbdf6b816a06a8119ecd62f46c1"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_pairs_251.pt",
+      "bytes": 15210,
+      "sha256": "f03ac09c78333e8417def57f5e9987958ca0b6820b049014bf28938b55ece94a"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_pairs_252.pt",
+      "bytes": 15210,
+      "sha256": "65657cd5a7bf754b54e63ca85cecd1fbc1a9efc51fe6dd8b25dde1ee97e1383b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_eth3d_graph_pairs_253.pt",
+      "bytes": 15210,
+      "sha256": "b494a6acb26f13d1472e24fe621db5a3747189b6b0090824dbea3b9a70db8992"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_251.pt",
+      "bytes": 15347,
+      "sha256": "15e234f4340cec2d5df77e45aba44e7d171630a2edf6dbeea08c42b2f917d00e"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_252.pt",
+      "bytes": 15347,
+      "sha256": "c671c5e53949e6545d07747c95b10a1bebacda8ea09c28c2dcd401b87527a3ce"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_253.pt",
+      "bytes": 15347,
+      "sha256": "66c930f2d667e68ccbfbdd9c262a902f68b33dbce00b204cc70c7cc7345d129b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_pairs_251.pt",
+      "bytes": 15477,
+      "sha256": "61d8ad8d7a44ea63c21e06b7e205475f41ff20532e217471452cb6437e3ff660"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_pairs_252.pt",
+      "bytes": 15477,
+      "sha256": "08b05a5d8f6e61dabb6a4e61ca54db0bb11c70a67ed595081da481d45dac5f68"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_direct_pairs_253.pt",
+      "bytes": 15477,
+      "sha256": "ddacfffbdb122acba50551c696a8275b29a869f105b8df2b4966f7fd7f561b92"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_251.pt",
+      "bytes": 15080,
+      "sha256": "908fff6a563e3f08270afaa30550d08e8caf00cc9c9f2c7ae3113ee6e72f48cd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_252.pt",
+      "bytes": 15080,
+      "sha256": "88b09100f3dc530b1d6c07d007286548bdbce36031804b9d23ee858f68fcfc7b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_253.pt",
+      "bytes": 15080,
+      "sha256": "ffbf632149ce57e8fd4366fe2ba38c3b6e5ed8f414a829a360ac8299dd3eeea6"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_geometry_251.pt",
+      "bytes": 5643,
+      "sha256": "e90498cef84b87a972ec91426ea23b326536eca65c3fa17ff1088a51a556aa04"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_geometry_252.pt",
+      "bytes": 5643,
+      "sha256": "d41bee29facdaa158a4ed0526ef51fbb72935f21bb6822904358973a02d06859"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_geometry_253.pt",
+      "bytes": 5643,
+      "sha256": "a431e5ecea976ef1b9bb8c66c9885945fe82cb6e017d5b57fdbbb5cf011de7fd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_pairs_251.pt",
+      "bytes": 15210,
+      "sha256": "6c16ea1a889b181b5c90e87215db66c9d6885841dd34d68a866e951cb6cfd8aa"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_pairs_252.pt",
+      "bytes": 15210,
+      "sha256": "54ff4dba50445e9f85349a986623e0c417a0300b2f74bc0fa94f22497fd919d8"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_kitti_graph_pairs_253.pt",
+      "bytes": 15210,
+      "sha256": "ec0c20c0b555e92369254c64590e922001feb8eb404565087eeb26211dfe5578"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_251.pt",
+      "bytes": 15325,
+      "sha256": "1d01a10aaac54cdd9b9f38740a689768e16eb28d95aeab5f8fae498052f92bfd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_252.pt",
+      "bytes": 15325,
+      "sha256": "0df85bfaf734a1da2bc4c714a9e544ed8d7e6ed5c7f4f70354c063daea2cde3d"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_253.pt",
+      "bytes": 15325,
+      "sha256": "c2ad2e0e0e1c3fc18c8d94536c3feed50ca4d4a8f5e2d6158f40e0acdd63f0ef"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_pairs_251.pt",
+      "bytes": 15455,
+      "sha256": "f35dbe104d51da99621e347ad7adb7b1ae362d452493a84fec9094964bb69596"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_pairs_252.pt",
+      "bytes": 15455,
+      "sha256": "0cd02792355a9735f61b15e5e4465bdb294768717e91ac0964e0b9be21364dcd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_direct_pairs_253.pt",
+      "bytes": 15455,
+      "sha256": "93e2ed70439e27f91b0cdb82a99ef5f7fa5c97459e71e7763ec9c2613e65de62"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_251.pt",
+      "bytes": 15058,
+      "sha256": "c268eb5f3c21f83a63b29e13a0b8f3f8d46e6202efad69a79cde2f342b674a4b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_252.pt",
+      "bytes": 15058,
+      "sha256": "c897846e6525e59ebd36774a5d018a9c3797f14b95b0773318b3369b515c9b10"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_253.pt",
+      "bytes": 15058,
+      "sha256": "eb5cce429d0eb4596f3c42c4b7c6ef518ac91880f88f10067dba67770326015d"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_geometry_251.pt",
+      "bytes": 5621,
+      "sha256": "3796826d92a3a7beeb10fce1124b07db686ead8e620f5aae1baad24c1edf139d"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_geometry_252.pt",
+      "bytes": 5621,
+      "sha256": "d67aae6b56c1d937e196832f570e0b6a00eb45dd4b2b8b63911a23eb4928557a"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_geometry_253.pt",
+      "bytes": 5621,
+      "sha256": "dd9078a2f73b22204f08100770a39818b4d0d3051129601ecb1917148204a6a4"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_pairs_251.pt",
+      "bytes": 15188,
+      "sha256": "d5a77f10bf31c33beb0a88254ff7325f116fea32bece0ca5411b24d7baf0141a"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_pairs_252.pt",
+      "bytes": 15188,
+      "sha256": "c604dc8b21e7324d75052a9962d18a7ee3c4c4aa9c9571899717eb22eb77d6b8"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/lodo_nyu_graph_pairs_253.pt",
+      "bytes": 15188,
+      "sha256": "025af06d6057dd98560e8d032d06a12385b865f706f97665128e26c761f0a945"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_251.pt",
+      "bytes": 15314,
+      "sha256": "8c530ad9937bc080088f84d801e9a2704053a2b409a8e7b2217efda55b0676bb"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_252.pt",
+      "bytes": 15314,
+      "sha256": "4468a67c1705cc332b0fe86808443742b7fb2a32217e6f3da6920f2694cb5ad1"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_253.pt",
+      "bytes": 15314,
+      "sha256": "e8e57827664df79c9adb3e1ac0f08e584898c86def7e64c4d846a85e626b0d46"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_pairs_251.pt",
+      "bytes": 15444,
+      "sha256": "cc1f893f8227f10a1852f1860addea28d8e6f1409bd31a99ea63167e11c389f0"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_pairs_252.pt",
+      "bytes": 15444,
+      "sha256": "3b1c003e7d0b8f56909167aa7843b754ae3aa079dbd289ad6f4f6decd455ad0b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_direct_pairs_253.pt",
+      "bytes": 15444,
+      "sha256": "76653fe93ec6898ac8e9fe2fc3743df586a8113390d068d4c3fc87ebab8d02ab"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_251.pt",
+      "bytes": 15047,
+      "sha256": "b3b64cff14d70978a20d0d3b5ff08ef27ae1761dad66ea8354c740e35ecd0e7e"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_252.pt",
+      "bytes": 15047,
+      "sha256": "1540ab05b737b03c607dc02655ed768f5e2ede313440f569656b8bbaa70ee77c"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_253.pt",
+      "bytes": 15047,
+      "sha256": "70ebb8ede660bcc26f90144836a46e1806b11fa3d0b43bacd213a9bee78d5aa6"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_geometry_251.pt",
+      "bytes": 5610,
+      "sha256": "c97f918f7732376e84b62e6928a68f2446ba1d475196b31ea41e5d0b10790aba"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_geometry_252.pt",
+      "bytes": 5610,
+      "sha256": "221f8c8d7c0d207b23e88bd3e5dfd47cda7c20c8881e7ee6a0d2a46461b2b6d3"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_geometry_253.pt",
+      "bytes": 5610,
+      "sha256": "1177afe60028614c91cc0ec501a3e213cc1a4ddabcbd494e4c921eefb64c9513"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_pairs_251.pt",
+      "bytes": 15177,
+      "sha256": "a2faaa3004c5030ff06b63873942fc49c85fde5f8cc4a364a033571406d21cf7"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_pairs_252.pt",
+      "bytes": 15177,
+      "sha256": "e8c0df8b3014f1b268e5d1d0113faa94fdee7d65eeff237665c5e19b721d0234"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_0_graph_pairs_253.pt",
+      "bytes": 15177,
+      "sha256": "21a26a0478a039781852f43493580ce96defc9d32929002d2e2cfc0c19308866"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_251.pt",
+      "bytes": 15314,
+      "sha256": "103997fec0751d68e13be83f3eb63a61006b36e41ec378253f5792fee3bd0301"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_252.pt",
+      "bytes": 15314,
+      "sha256": "0e67f4818deb84a1387eb07efb64c559f0081007c0a2ae278c484f6f84c5698c"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_253.pt",
+      "bytes": 15314,
+      "sha256": "89626ff9b712fd8dd8df848c5291100a6b32461373475be67de47a2790668981"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_pairs_251.pt",
+      "bytes": 15444,
+      "sha256": "ea34d1da8b564b1c19852780465a7cd096d66656821d86677d52a8f9072cf381"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_pairs_252.pt",
+      "bytes": 15444,
+      "sha256": "baf29ea29402854f61d04c705732dc18b0bae40edb51152dea10bf85c1bb7633"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_direct_pairs_253.pt",
+      "bytes": 15444,
+      "sha256": "fb27f513b1e7e4584b37ddaf5cb026fc840870c1b85c9617367b8ad367fa6c82"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_251.pt",
+      "bytes": 15047,
+      "sha256": "cfc48083f713c193d100a7d6f06a05238d716d263bfd11bcc92df6fbf0642880"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_252.pt",
+      "bytes": 15047,
+      "sha256": "da4fb723530edca81547c3c6f4d8fb4e1d921ae557e864c5326cbd8577478fbd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_253.pt",
+      "bytes": 15047,
+      "sha256": "823798764d9ba05375b85df37b9747b3bb7936c95d8c708a6d787b7057d0b3e9"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_geometry_251.pt",
+      "bytes": 5610,
+      "sha256": "73c27a85f37807e7b4df6cc65da8040d1baa2e19b963995d1910a5daaec4b1df"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_geometry_252.pt",
+      "bytes": 5610,
+      "sha256": "1ff8ff08fe6ebd5f1fb7c93c6ea6dfdf3d6d7e696354aabb807f209b210aec40"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_geometry_253.pt",
+      "bytes": 5610,
+      "sha256": "cc4d4d2f6bb83ef32d7e1d05df92fb990c5997ece10e3ea32a1b798110afaa1b"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_pairs_251.pt",
+      "bytes": 15177,
+      "sha256": "a2c1f1a3f588ef7097cc9ae299eaf12d23c47d57f82438bc4e763aeede216f3d"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_pairs_252.pt",
+      "bytes": 15177,
+      "sha256": "86cf13736cc168eaf88c74e35cd871ab88bfd64f11ac9d052cd778e925837de4"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_1_graph_pairs_253.pt",
+      "bytes": 15177,
+      "sha256": "f58c7d4e5f159341f4b24ae236dec1e92097b38b225a13ceb4320ce51ca9fdd3"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_251.pt",
+      "bytes": 15314,
+      "sha256": "1ce4bcfbf53eeeb5ec30565550471a6e04a8c3c8365c77ec59173cb30bc7b9e0"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_252.pt",
+      "bytes": 15314,
+      "sha256": "9085a0bbe185a7b3a2fe65444ee4452893b5ecf5f5da05193bb761222c26f3f1"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_253.pt",
+      "bytes": 15314,
+      "sha256": "9b8aeac103e6f96bff734cf61ac65c03290e9b9921de8428eb43dd491f790bcd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_pairs_251.pt",
+      "bytes": 15444,
+      "sha256": "4d89ebdcf0d8f37a628e6617b68aeec01c52cdd1780b637c55dae5eb951c3b65"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_pairs_252.pt",
+      "bytes": 15444,
+      "sha256": "0dad7805ed581e6edc44e1129badcd5e6c3b4714ddb93be8a9a034e4804a64cb"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_direct_pairs_253.pt",
+      "bytes": 15444,
+      "sha256": "7aa0820e0e1dce2016c5bc9d6c4d076249e2a8e7192cd9f3d1e060d24136349d"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_251.pt",
+      "bytes": 15047,
+      "sha256": "4ccb265d6e23b5dafdb2e7d08f447eb9fb96d72a9f1894cb9bfe325aee95f421"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_252.pt",
+      "bytes": 15047,
+      "sha256": "09f16becfdaa801cd8efb1981cf2e72034ef5b679a46f5d9a1bd2e96debbb2aa"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_253.pt",
+      "bytes": 15047,
+      "sha256": "d2ccb3149e65b6d35b0644f446bee378bfea5afc787e1c33743b53df77e97745"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_geometry_251.pt",
+      "bytes": 5610,
+      "sha256": "78f51b738b598b4761c23d47acaee3f8790e500e041c7faae7272afb0369b6a6"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_geometry_252.pt",
+      "bytes": 5610,
+      "sha256": "5220615650aef19cfd19d02af49fa8d5800f7f2e4b39e544145f090f4417f5ad"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_geometry_253.pt",
+      "bytes": 5610,
+      "sha256": "14d13af40cac823ca3dfecbace83b320cb65d45a582d07084fa8f7b99500a27f"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_pairs_251.pt",
+      "bytes": 15177,
+      "sha256": "072eabe9b765bfdcabe89b41cf02e92463e7158afbb37a7deda2b9d82c8e7c1a"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_pairs_252.pt",
+      "bytes": 15177,
+      "sha256": "2d33ff4e1f0f5b26fe8afb14f81a82f4e84995f1031823895f9879c02871f126"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/screen_checkpoints/scene_2_graph_pairs_253.pt",
+      "bytes": 15177,
+      "sha256": "cd92534607deda2beedc541631580d640ddd69b61d7462b7a2a84040eb2d99fd"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/adapt/diode_adapt_direct_941.pt",
+      "bytes": 43427589,
+      "sha256": "82257954fb03193be9c1b2b13627d4cad3331b6c1761922f19904216c101d3a8"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/adapt/diode_adapt_pairs_941.pt",
+      "bytes": 43427433,
+      "sha256": "cbada83085b80e76fbe61c89e49e5a282116c234e480f7e346546bd5f51826e3"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/adapt/nyu_adapt_direct_941.pt",
+      "bytes": 43427277,
+      "sha256": "6d11b5b146236aa12dcb8e167bf5f962196e170b35c8c0bff05aa331a70afa0e"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/adapt/nyu_adapt_pairs_941.pt",
+      "bytes": 43427185,
+      "sha256": "271a1c546cf8be5d6afec3e06ea2fb5c0d8db74d6c06e3eb53ce2018ee9fce7b"
+    }
+  ],
+  "feature_cache": {
+    "root": "DepthModelMax_Research/.scratch/research_reset_s9/features",
+    "count": 191,
+    "sha256_manifest": "68f4484c3cd9f8ef82c506585c7087ac471004a59bfd1d5ab47a63afcd137db9"
+  },
+  "dependencies": [
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/pro_wheels/pillow_heif-0.22.0-cp39-cp39-macosx_14_0_arm64.whl",
+      "bytes": 3983907,
+      "sha256": "165b7e0d87e233f42be3de1237d7c026916c356de476d4aeaac1febafaab45c3"
+    },
+    {
+      "path": "DepthModelMax_Research/.scratch/research_reset_s9/pro_wheels/timm-1.0.15-py3-none-any.whl",
+      "bytes": 2361373,
+      "sha256": "5a3dc460c24e322ecc7fd1f3e3eb112423ddee320cb059cc1956fbc9731748ef"
+    }
+  ],
+  "dataset_transfer_bytes_charged": 122151820,
+  "model_weight_download_bytes": 0,
+  "paid_gpu_hours": 0,
+  "regression_tests": "python -m pytest -q research_reset/architecture_v1/s9/test_s9.py \u2014 5 passed",
+  "figures": "python -m research_reset.architecture_v1.s9.figures"
+}

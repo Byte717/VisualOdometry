@@ -1,0 +1,67 @@
+{
+  "source_sha256": "f78ee8a7094bec9dc42bfe34b37ed6c235f9b86da5a8c9fccf79c914e981b12f",
+  "code_identity": "901f997b105032704b5848a22f5936cbf9eb55d7e31c6266dcd2aba7aee3b6d2",
+  "archived_offsets_sha256": "8a94c571f9bcfcec571663ef922662e013e61b25a5de567985ff9125cf99d7b0",
+  "sites": {
+    "Bubye_Valley": {
+      "status": "decoded_metadata",
+      "assets": {
+        "calibration/intrinsic_1080p_rectified.txt": {
+          "sha256": "03a0cd1fd059f4839736dc52889d944286ec30e3890a475a0956489174349d39",
+          "text": "902.5253906250 0.0000000000 844.5594482422\n0.0000000000 1069.3144531250 548.9075927734\n0.0000000000 0.0000000000 1.0000000000\n"
+        },
+        "calibration/extrinsic.txt": {
+          "sha256": "1932a33a29f2d80fe7fc967fb0150e4ffc9220a1cc102905aab252e309a0fd37",
+          "text": "0.0193257499 0.9996830821 -0.0161340367 0.0004857342\n0.0154169248 0.0158371720 0.9997557402 -0.0363988765\n0.9996943474 -0.0195697658 -0.0151059730 -0.0518568270\n0.0000000000 0.0000000000 0.0000000000 1.0000000000\n"
+        },
+        "README.txt": {
+          "sha256": "c57bdd00cc83f0ab2fc98f7519da03b32d40fba4ac04b293155462ddfb3aa4d9",
+          "text": "WildDepth \u2014 Zimbabwe (Bubye Valley Conservancy) Dataset\n=======================================================\n\nDepth maps (depthm/):\n  - 16-bit PNG, values in CENTIMETERS (not millimeters)\n  - uint16 max = 65535 cm = 655.35 m\n  - 0 = no data (no LiDAR point projected)\n  - To convert to meters: depth_m = pixel_value / 100.0\n\nRGB images (rgb/):\n  - Rectified (undistorted) at 4K, then downscaled to 1080p\n  - JPEG quality 95\n\nCalibration:\n  - extrinsic.txt: 4x4 LiDAR-to-camera transform\n  - intrinsic_1080p_rectified.txt: 3x3 camera matrix for rectified 1080p images\n  - intrinsic_4k_rectified.txt: 3x3 camera matrix for rectified 4K images\n  - distortion.txt: k1 k2 p1 p2 k3 (for raw/unrectified images)\n"
+        }
+      },
+      "intrinsics_shape": [
+        3,
+        3
+      ],
+      "extrinsics_shape": [
+        4,
+        4
+      ],
+      "focal_xy": [
+        902.525390625,
+        1069.314453125
+      ],
+      "rotation_max_orthogonality_error": 5.63873796544101e-08,
+      "rotation_determinant": 1.0000000242068692
+    },
+    "Longleat": {
+      "status": "decoded_metadata",
+      "assets": {
+        "calibration/intrinsic_1080p_rectified.txt": {
+          "sha256": "22f0952c0db2c1e71e1e97907caf463cd83cafe371b1ed0bb08aa07db2d07b7a",
+          "text": "902.7877292702 0.0000000000 844.8049471290\n0.0000000000 1069.3144531250 548.9075927735\n0.0000000000 0.0000000000 1.0000000000\n"
+        },
+        "calibration/extrinsic.txt": {
+          "sha256": "5378d7dfa4aae1aa3e7cf35e17cfe7c98dcc65b22efbbbd7e34970ee6f1171d1",
+          "text": "-0.0052498323 0.9999812245 0.0031638243 -0.0015808828\n0.0075077014 -0.0031243754 0.9999669790 -0.0798372850\n0.9999580979 0.0052733943 -0.0074911746 -0.4043326676\n0.0000000000 0.0000000000 0.0000000000 1.0000000000\n"
+        }
+      },
+      "intrinsics_shape": [
+        3,
+        3
+      ],
+      "extrinsics_shape": [
+        4,
+        4
+      ],
+      "focal_xy": [
+        902.7877292702,
+        1069.314453125
+      ],
+      "rotation_max_orthogonality_error": 1.2387527559276634e-07,
+      "rotation_determinant": 1.0000001151041773
+    }
+  },
+  "model_outputs": 0,
+  "charged_bytes": 1391
+}

@@ -1,0 +1,3 @@
+# E032 — WildDepth calibration and depth metadata audit
+
+Reuse only the calibration and README byte offsets verified by E031. Read the two 1080p rectified intrinsics files, the two LiDAR-to-camera extrinsics files, and the Bubye Valley README from the pinned open tar objects. Total additional body budget: 10,000 bytes. Retain metadata digests, numeric dimensions, scale and coordinate statements, and orthogonality error of each reported rotation. A proper rotation is a schema check; it does not establish reprojection accuracy. No image, depth map, pose transformation, or scores. Treat any absent frame-pair/depth convention as unresolved.

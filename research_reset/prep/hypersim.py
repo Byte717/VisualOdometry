@@ -29,6 +29,7 @@ class Hypersim(Dataset):
     licence = 'CC BY-SA 3.0 (no click-through)'
     licence_ref = 'https://github.com/apple/ml-hypersim (LICENSE.txt)'
     validation_extras = False
+    rectify_skew = False
 
     def _meta(self):
         d = self.raw / 'hypersim'
@@ -82,7 +83,8 @@ class Hypersim(Dataset):
             tmp = dest.with_name(dest.name + '.part'); tmp.write_bytes(data); tmp.replace(dest)
 
     def load(self, item: Item):
-        s, ex = RA.load_hypersim(self.raw / 'hypersim', item.scene, item.info['frame'], cam=item.info['cam'])
+        s, ex = RA.load_hypersim(self.raw / 'hypersim', item.scene, item.info['frame'], cam=item.info['cam'],
+                                rectify_skew=self.rectify_skew)
         jpg = (self.raw / 'hypersim' / item.scene / PREV.format(cam=item.info['cam'], f=item.info['frame'])).read_bytes()
         ex['jpeg'] = jpg
         return s, ex

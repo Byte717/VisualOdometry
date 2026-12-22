@@ -1,0 +1,24 @@
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+E028 E046 ordinary seed=11117: update 64, loss 0.53267
+E028 E046 ordinary seed=11117: update 128, loss 0.26842
+E028 E046 candidate seed=11117: update 64, loss 0.43078
+E028 E046 candidate seed=11117: update 128, loss 0.32430
+E028 E046 ordinary seed=27311: update 64, loss 0.14759
+E028 E046 ordinary seed=27311: update 128, loss 0.19216
+E028 E046 candidate seed=27311: update 64, loss 0.17325
+E028 E046 candidate seed=27311: update 128, loss 0.23089
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/extended/orthogonal_depth.py", line 165, in <module>
+    exit(main(len(argv), *argv))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/extended/orthogonal_depth.py", line 152, in main
+    summary, comparisons = summarize(rows, 'E046', extra_references=('ordinary',))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/extended/replay.py", line 177, in summarize
+    d = np.array([v - values[s][metric] for s, v in sorted(available.items())
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/extended/replay.py", line 178, in <listcomp>
+    if values[s].get(metric) is not None])
+KeyError: '467166'

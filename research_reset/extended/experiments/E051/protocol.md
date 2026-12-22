@@ -1,0 +1,7 @@
+# E051 — Bounded WildDepth RGB/depth pair audit
+
+Reuse the two pinned E031/E032 CC BY 4.0 deposits (Bubye Valley `19371340`, Longleat `19152060`). The examined `donkey_1` and `July07/grysbok_1` snippets remain audit-only. No model scores, private benchmark material, later archive versions or full TAR downloads.
+
+Locate the end of the contiguous RGB run in each already audited snippet using exact Range reads, checksum-validated 512-byte TAR headers, and a bounded bracket search. Within the first post-RGB run, identify the earliest `depthm/*.png` member whose same-snippet basename already occurs in the E031 RGB inventory. Select at most one pair per site. If the bracket or member order cannot be established, report the site unresolved. Cap total transfer at 110 MB, including unsuccessful probing, with no on-disk raster extraction. Read only the exact payload lengths for the selected pair; record identities and hashes.
+
+Require matched 1080p rasters, uint16 label with zero invalid, and positive support. Report range counts and clipping at the codec maximum using the publisher's 0.01 m Bubye and 0.001 m Longleat code values. The [WildDepth-v2 paper](https://arxiv.org/html/2610.31123v1) describes per-frame projected LiDAR maps, but a matched image and code value do not identify camera-axis z versus either camera or LiDAR radial range. An independent raw-point reprojection or an explicit dataset convention is still required before admitting these rasters into axial depth evaluation.
