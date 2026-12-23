@@ -1,0 +1,923 @@
+{
+ "code": {
+  "old": {
+   "models.py": "9611c63b6df50a630189be877bf59fc3",
+   "predict.py": "1de23fedb456b3e5602094c5d94938ca"
+  },
+  "new": {
+   "models.py": "e6d4a09fc6f6694ee4e18842ba4d075e",
+   "predict.py": "fd0311e966e3531b5038f857b45a7ca8",
+   "depth_guard.py": "6769528fccfe3cc9762329f318342f3c"
+  }
+ },
+ "photos": {
+  "DDAD": [
+   511,
+   1022
+  ],
+  "DIODE": [
+   768,
+   1024
+  ],
+  "ETH3D": [
+   683,
+   1024
+  ],
+  "HAMMER": [
+   511,
+   1022
+  ],
+  "KITTI": [
+   375,
+   750
+  ],
+  "NYUv2": [
+   480,
+   640
+  ],
+  "iBims-1": [
+   480,
+   640
+  ],
+  "DIODE tall": [
+   700,
+   500
+  ],
+  "ETH3D narrow": [
+   680,
+   300
+  ],
+  "KITTI wide": [
+   250,
+   750
+  ]
+ },
+ "models": {
+  "moge2": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "seconds": 101
+  },
+  "moge2_normal": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "seconds": 105
+  },
+  "metricanything_pointmap": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "seconds": 101
+  },
+  "foundationgeo": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "seconds": 71
+  },
+  "unidepth_v2": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "affected": {
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024|U": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.01148923859000206,
+     "p99_ln": 0.037026625126600266,
+     "e": 0.1986606801152907,
+     "e_narrower": 0.21892666800666227,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024|K": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.011017619632184505,
+     "p99_ln": 0.035831060260534286,
+     "e": 0.4180606386943962,
+     "e_narrower": 0.4352433851877955,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024|U": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.0074562933295965195,
+     "p99_ln": 0.11275377869606018,
+     "e": 0.25798088858180196,
+     "e_narrower": 0.36743798709410946,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024|K": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.012053059414029121,
+     "p99_ln": 0.11810281872749329,
+     "e": 0.530972921349771,
+     "e_narrower": 0.6467268806699225,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494|U": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 0.023941710591316223,
+     "p99_ln": 0.027966128662228584,
+     "e": -0.2788900608976067,
+     "e_narrower": -0.2533008813873845,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494|K": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 0.02149530127644539,
+     "p99_ln": 0.024036794900894165,
+     "e": -0.11668482948913766,
+     "e_narrower": -0.09430240127859474,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024|U": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.006779525429010391,
+     "p99_ln": 0.01927393488585949,
+     "e": 0.211230423185391,
+     "e_narrower": 0.20573193098858486,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    },
+    "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024|K": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.0029240967705845833,
+     "p99_ln": 0.01646304316818714,
+     "e": 0.4995118381360718,
+     "e_narrower": 0.4979375063742083,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024|U": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.01602918468415737,
+     "p99_ln": 0.10511668026447296,
+     "e": 0.28984782616334864,
+     "e_narrower": 0.2725724435950698,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024|K": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.013750236481428146,
+     "p99_ln": 0.10057548433542252,
+     "e": 0.33731764601337405,
+     "e_narrower": 0.32265412406070365,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024|U": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.03150477260351181,
+     "p99_ln": 0.08527091145515442,
+     "e": 0.2219738781080973,
+     "e_narrower": 0.256944025569975,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024|K": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.02512749470770359,
+     "p99_ln": 0.07602505385875702,
+     "e": 0.27856679180343025,
+     "e_narrower": 0.30717160534354093,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494|U": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 0.003800811246037483,
+     "p99_ln": 0.028762640431523323,
+     "e": 0.5739659344269874,
+     "e_narrower": 0.5800678958838177,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494|K": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 0.0039394209161400795,
+     "p99_ln": 0.02904098480939865,
+     "e": 0.5858398912249362,
+     "e_narrower": 0.592999246857168,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024|U": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.019323905929923058,
+     "p99_ln": 0.05199512466788292,
+     "e": 0.3870417994376527,
+     "e_narrower": 0.40590357963440227,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    },
+    "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024|K": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.02003057859838009,
+     "p99_ln": 0.05132504925131798,
+     "e": 0.441057393557905,
+     "e_narrower": 0.4602009427111857,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024|U": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.010642483830451965,
+     "p99_ln": 0.04803737252950668,
+     "e": 0.6074990313466402,
+     "e_narrower": 0.619950138128095,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024|K": {
+     "shape": [
+      765,
+      1024
+     ],
+     "photo": [
+      765,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      765,
+      1020
+     ],
+     "median_ln": 0.00959132518619299,
+     "p99_ln": 0.0472785159945488,
+     "e": 0.6589115566024929,
+     "e_narrower": 0.6704019539679855,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024. Found: (765, 1). Expected: (765, 1024). Usable values: 765 of 765 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      765,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024|U": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.008647230453789234,
+     "p99_ln": 0.033316031098365784,
+     "e": 0.6027433750658695,
+     "e_narrower": 0.6117252572487605,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024|K": {
+     "shape": [
+      956,
+      1024
+     ],
+     "photo": [
+      956,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      956,
+      1021
+     ],
+     "median_ln": 0.0045534772798419,
+     "p99_ln": 0.03640041500329971,
+     "e": 0.6423323098290072,
+     "e_narrower": 0.647075836874752,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024. Found: (956, 1). Expected: (956, 1024). Usable values: 956 of 956 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      956,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494|U": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 9.333650814369321e-05,
+     "p99_ln": 0.009590968489646912,
+     "e": 0.7767026806955956,
+     "e_narrower": 0.7766332328774468,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494|K": {
+     "shape": [
+      370,
+      494
+     ],
+     "photo": [
+      370,
+      494
+     ],
+     "usable": 1.0,
+     "narrower": [
+      370,
+      493
+     ],
+     "median_ln": 0.0019487215904518962,
+     "p99_ln": 0.008800230920314789,
+     "e": 0.7771966186722543,
+     "e_narrower": 0.7753596632967563,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494. Found: (370, 1). Expected: (370, 494). Usable values: 370 of 370 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      370,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024|U": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.001790157868526876,
+     "p99_ln": 0.013910450972616673,
+     "e": 0.6134444098519434,
+     "e_narrower": 0.6149160457585989,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    },
+    "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024|K": {
+     "shape": [
+      809,
+      1024
+     ],
+     "photo": [
+      809,
+      1024
+     ],
+     "usable": 1.0,
+     "narrower": [
+      809,
+      1023
+     ],
+     "median_ln": 0.00230452511459589,
+     "p99_ln": 0.013616356998682022,
+     "e": 0.6317820220652077,
+     "e_narrower": 0.6339781768899421,
+     "without_repair": "wrong shape of a depth map. Model: unidepth_v2. Photo: val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024. Found: (809, 1). Expected: (809, 1024). Usable values: 809 of 809 (100.0%). The map was neither resized nor scored; see code/DEPTH_GUARD.md",
+     "old_shape": [
+      809,
+      1
+     ]
+    }
+   },
+   "predict_py": [
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024",
+     "setting": "U",
+     "error_old": 0.965,
+     "error_new": 0.199
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 765x1024",
+     "setting": "K",
+     "error_old": 1.143,
+     "error_new": 0.418
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024",
+     "setting": "U",
+     "error_old": 1.261,
+     "error_new": 0.258
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 956x1024",
+     "setting": "K",
+     "error_old": 1.463,
+     "error_new": 0.531
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494",
+     "setting": "U",
+     "error_old": -0.229,
+     "error_new": -0.279
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 370x494",
+     "setting": "K",
+     "error_old": -0.053,
+     "error_new": -0.117
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024",
+     "setting": "U",
+     "error_old": 1.251,
+     "error_new": 0.211
+    },
+    {
+     "photo": "val/indoors/scene_00020/scan_00186/00020_00186_indoors_160_020 809x1024",
+     "setting": "K",
+     "error_old": 1.48,
+     "error_new": 0.5
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024",
+     "setting": "U",
+     "error_old": 1.074,
+     "error_new": 0.29
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 765x1024",
+     "setting": "K",
+     "error_old": 1.119,
+     "error_new": 0.337
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024",
+     "setting": "U",
+     "error_old": 1.057,
+     "error_new": 0.222
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 956x1024",
+     "setting": "K",
+     "error_old": 1.106,
+     "error_new": 0.279
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494",
+     "setting": "U",
+     "error_old": 0.77,
+     "error_new": 0.574
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 370x494",
+     "setting": "K",
+     "error_old": 0.78,
+     "error_new": 0.586
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024",
+     "setting": "U",
+     "error_old": 1.202,
+     "error_new": 0.387
+    },
+    {
+     "photo": "val/outdoor/scene_00022/scan_00194/00022_00194_outdoor_050_030 809x1024",
+     "setting": "K",
+     "error_old": 1.246,
+     "error_new": 0.441
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024",
+     "setting": "U",
+     "error_old": 1.33,
+     "error_new": 0.607
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 765x1024",
+     "setting": "K",
+     "error_old": 1.371,
+     "error_new": 0.659
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024",
+     "setting": "U",
+     "error_old": 1.281,
+     "error_new": 0.603
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 956x1024",
+     "setting": "K",
+     "error_old": 1.311,
+     "error_new": 0.642
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494",
+     "setting": "U",
+     "error_old": 1.103,
+     "error_new": 0.777
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 370x494",
+     "setting": "K",
+     "error_old": 1.106,
+     "error_new": 0.777
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024",
+     "setting": "U",
+     "error_old": 1.297,
+     "error_new": 0.613
+    },
+    {
+     "photo": "val/outdoor/scene_00024/scan_00202/00024_00202_outdoor_210_030 809x1024",
+     "setting": "K",
+     "error_old": 1.31,
+     "error_new": 0.632
+    }
+   ],
+   "seconds": 98
+  },
+  "unik3d": {
+   "noise": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "old_new": {
+    "metres": 0.0,
+    "relative": 0.0,
+    "empty_in_one": 0,
+    "fov": 0.0,
+    "maps": 20,
+    "lines_same": true,
+    "saved_maps_same": 30,
+    "saved_maps": 30
+   },
+   "seconds": 51
+  }
+ },
+ "failed": {
+  "moge3": "old code: ModuleNotFoundError: No module named 'flex_gemm'"
+ },
+ "note": "Slurm job 2103969, ilab1, RTX A4500, 2026-12-23. Written by test_depth_guard.py gpu; only the wording of `failed` was shortened by hand."
+}

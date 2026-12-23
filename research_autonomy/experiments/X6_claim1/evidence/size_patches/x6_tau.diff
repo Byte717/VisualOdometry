@@ -1,0 +1,89 @@
+--- a/research_autonomy/code/x6_tau.py
++++ b/research_autonomy/code/x6_tau.py
+@@ -18,10 +18,11 @@
+ from scipy.stats import chi2, norm
+ 
+ LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../experiments/X6_claim1/groups/ruler_places.csv')
+-COUNT = {('trucks', 'bound'): (125, 26), ('trucks', 'printed beside'): (40, 40), ('wanderland', 'bound'): (40, 26)}      # scenes and places named in section 5
++COUNT = {('trucks', 'bound'): (125, 26), ('trucks', 'printed beside'): (40, 40), ('wanderland', 'bound'): (50, 31), ('wanderland', 'printed beside'): (2, 2)}      # scenes and places named in section 5; foot, beside: the two scenes tagged pose_scale
+ PHOTOS = {'wanderland': 3, 'trucks': 2}; NAME = {'wanderland': 'Wanderland', 'trucks': 'TruckScenes'}                    # photos per scene; names in x6_score.py
+ BANDS = {'wanderland': (.5, 1, 2, 4, 8, 16, 30), 'trucks': (2, 5, 10, 20, 40, 80)}                                       # must equal BANDS of x6_truth.py
+ ROOF, LENT = 40, (20, 40)                      # part (c) is read up to here; the band that lends its value to 40-80 m
++SPLIT = {'wanderland': ('stored', 'lens'), 'trucks': ('area',)}         # columns of the place list whose classes are printed beside, in no bound
+ CELLS = 20                                     # fewest cells for a median (not in the plan)
+ FEW, STOP, CUT, NORUN = 10, 20, .03, .025      # places for a band; places for a run; tau_place that cuts a band; tau_total that stops the run
+ SEED, DRAWS = 0, 2000
+@@ -118,12 +119,25 @@
+             none[p] = dict(parts=gone, speed=float(np.mean(v)) if v else None)
+     half = {n: [p['photo'] for p in inb if np.isinf(photo(p['parts'], b)[0])] for n, b in (('whole range', B), ('after cut', use), *((name(b), [b]) for b in B))}
+     o = dict(tau_total=rest and rest['tau_total'], tau_place=rest and rest['tau_place'], n=rest['n'] if rest else 0, bands_cut=[name(b) for b in B if b not in keep], no_run=why, after_cut=rest, whole=whole, bands=bands)
+-    o['beside'] = dict(motorway_after_cut=look(beside, w, use, kind)[0], motorway_whole=look(beside, w, B, kind)[0], areas={a: look([p for p in inb if w[p['scene']]['area'] == a], w, use, kind, False)[0] for a in sorted({x['area'] for x in w.values() if x['use'] == 'bound'}) if a},
++    o['beside'] = dict(motorway_after_cut=look(beside, w, use, kind)[0], motorway_whole=look(beside, w, B, kind)[0], areas={a: look([p for p in inb if w[p['scene']].get(c, '') == a], w, use, kind, False)[0] for c in SPLIT[kind] for a in sorted({x.get(c, '') for x in w.values() if x['use'] == 'bound'}) if a}, size_and_centre=notes(inb, w) if kind == 'wanderland' else None,
+                        largest_places=[(p, 'no limit' if np.isinf(size(Q[p])) else float(np.sqrt(size(Q[p])))) for p in big], places_without_a_value=none, photos_without_truth=[p['photo'] for p in mine if not p['ok']],
+                        photos_half_changed={n: x for n, x in half.items() if x}, c_beyond_40_m=beyond(inb, w) if kind == 'trucks' else None)
+     return o
+ 
+ 
++def notes(P, w):
++    """Wanderland, in no bound, from the notes x6_truth.py leaves with each photo: (b) on the cut reduced to quarter size beside (b) on the same photos as stored, and the change of truth if the lens centre were s*c. Groups equal, by stored size."""
++    o = {}; whole = list(zip(BANDS['wanderland'], BANDS['wanderland'][1:])); x = [(p, (json.loads(p['note'] or '{}').get('beside') or {}), photo(p['parts'], whole)[COLS.index('b')]) for p in P]; num_ = lambda v: np.nan if v is None else v
++
++    def value(L):                              # photo values -> scene means -> squares averaged inside a group -> groups equal
++        S = {}; [S.setdefault(p['scene'], []).append(v) for p, v in L if v == v]; Q = {}; [Q.setdefault(w[k]['place'], []).append(np.mean(v)**2) for k, v in S.items()]; m = [np.mean(v) for v in Q.values()]
++        return dict(groups=len(m), value=float(np.sqrt(np.mean(m))) if m else None, mean=float(np.mean([np.mean(v) for v in S.values()])) if S else None)
++    for c in sorted({w[p['scene']].get('stored', '') for p in P}):
++        L = [(p, b, v) for p, b, v in x if w[p['scene']].get('stored', '') == c]; both = [(p, num_(b.get('b_quarter')), v) for p, b, v in L if num_(b.get('b_quarter')) == num_(b.get('b_quarter')) and v == v]
++        o[c] = dict(b_as_stored=value([(p, v) for p, _, v in both]), b_reduced_to_quarter=value([(p, q) for p, q, _ in both]), centre_s_times_c=value([(p, num_(b.get('centre'))) for p, b, _ in L]))
++    return o
++
++
+ def beyond(P, w):
+     """Part (c) beyond 40 m, places equal, in no bound: its value, the share of true cells that lie there, roof cells there per true cell there."""
+     X = []; F = [(ROOF, BANDS['trucks'][-1])]
+@@ -149,7 +163,7 @@
+ def places(path=LIST, count=COUNT):
+     W, R = {}, list(csv.DictReader(open(path)))
+     for r in R:
+-        W[r['set'], r['scene']] = {k: r[k] for k in ('place', 'area', 'use')}
++        W[r['set'], r['scene']] = {k: r[k] for k in ('place', 'area', 'use', 'stored', 'lens')}; need(r['set'] == 'trucks' or r['use'] != 'bound' or r['stored'] and r['lens'], f"{r['scene']}: no stored size or lens set in the place list")
+     need(len(W) == len(R), 'a scene is in the place list twice'); of = lambda i: {(k, x['use']) + ((x['place'],) if i else (s,)) for (k, s), x in W.items()}
+     need({k: tuple(sum(y[:2] == k for y in of(i)) for i in (0, 1)) for k in {y[:2] for y in of(0)}} == count, 'scenes or places in the list differ from section 5'); need(len({(k, x['place'], x['use']) for (k, _), x in W.items()}) == len({(k, x['place']) for (k, _), x in W.items()}), 'a place is both in the bound and beside')
+     return W
+@@ -219,9 +233,13 @@
+             if t:
+                 print(f"  {n:12s} tau total {up(t['tau_total'])} place {up(t['tau_place'])} | {plain(t)}")
+         print('  Printed beside, in no bound:'); t = r['after_cut'] or r['whole']; print(f"    with (a) as first written (a_old): tau total {up(t['with_old_a']['tau_total'])} place {up(t['with_old_a']['tau_place'])}")
+-        for n, t in (('motorway, after cut', b['motorway_after_cut']), ('motorway, whole', b['motorway_whole']), *b['areas'].items()):
++        for n, t in ((f"{'motorway' if k == 'trucks' else 'tagged pose_scale'}, after cut", b['motorway_after_cut']), (f"{'motorway' if k == 'trucks' else 'tagged pose_scale'}, whole", b['motorway_whole']), *b['areas'].items()):
+             if t['scenes']:
+-                print(f'    {n:20s} {plain(t)}'+(f" | upper bound, for the motorway rows only: total {up(t['tau_total'])} place {up(t['tau_place'])}" if 'tau_total' in t else ''))
++                print(f'    {n:20s} {plain(t)}'+(f" | upper bound, for the motorway rows only: total {up(t['tau_total'])} place {up(t['tau_place'])}" if 'tau_total' in t and k == 'trucks' else ' | these values cannot show a scale error' if 'tau_total' in t else ''))
++        for c, x in (b['size_and_centre'] or {}).items():
++            print(f'    stored {c or "?"}: '+'; '.join(f"{n.replace('_', ' ')} {f(v['value'])}, mean {f(v['mean'])}, {v['groups']} groups" for n, v in x.items()))
++        if k == 'wanderland':
++            print('    Parts (a) and (b) cannot see a wrong scale; no second laser exists on foot')
+         if b['c_beyond_40_m']:
+             c = b['c_beyond_40_m']; print(f"    (c) beyond 40 m: {f(c['value'])}, {c['places']} places; {f(c['share_of_true_cells'])} of the true cells lie there; {f(c['roof_cells_per_true_cell'])} roof cells per true cell there. No second laser checks the truth there")
+         print('    three largest places:', ', '.join(f'{p} {f(x)}' for p, x in b['largest_places']) or 'none'); print('    places without a value:', ', '.join(f"{p} ({' '.join(x['parts'])}; {'speed not known' if x['speed'] is None else '%.1f m/s' % x['speed']})" for p, x in b['places_without_a_value'].items()) or 'none')
+@@ -301,13 +319,20 @@
+     P = [shot(p, .01*S(i)) for i, p in enumerate(N)]+[shot(f'm{i}', .5) for i in range(5)]; W = {**listing(P[:26]), **listing(P[26:], 'printed beside')}; W['trucks', 'p01']['area'] = 'city'; P[2]['parts']['b'][0] = .03; o = rule(P, W, 'trucks'); assert near(o['after_cut']['value_total'], ((25*.0001+.0009)/26)**.5) and o['n'] == 26
+     b = o['beside']; assert near(b['motorway_whole']['value_total'], .5) and near(b['motorway_after_cut']['tau_total'], .5*(5/1.145476)**.5, 1e-5) and 'tau_total' not in b['areas']['city'] and near(b['areas']['city']['value_total'], .01) and [x[0] for x in b['largest_places']][0] == 'p02' and near(b['largest_places'][0][1], .03)
+     m = lambda f: [slots(dict(trucks=o, wanderland=f))['TruckScenes'][f'motorway_{t}'] for t in ('tau_total', 'tau_place')]; assert m(foot) == [b['motorway_after_cut'][t] for t in ('tau_total', 'tau_place')] and m(foot)[0] and m(R(.0193, 'wanderland')) == [None, None]
++    # on foot: classes by stored size and lens set, in no bound; two tagged scenes beside; the notes. Photos of p00: .01 as stored, .03 reduced, centre .005; p01: -.01, -.01 (reduced, squares: .0009 and .0001, value .02236, mean .01), no centre
++    Q = [shot(p, .01*S(i), kind='wanderland') for i, p in enumerate(N)]+[shot('t0', .5, kind='wanderland'), shot('t1', .5, kind='wanderland')]; V = {**listing(Q[:26]), **listing(Q[26:], 'printed beside')}; [V['wanderland', p].update(stored='3040' if i < 2 else '760', lens='A' if i < 5 else 'B') for i, p in enumerate(N)]
++    Q[0]['note'] = json.dumps(dict(beside=dict(b_quarter=.03, centre=.005))); Q[1]['note'] = json.dumps(dict(beside=dict(b_quarter=-.01))); o2 = rule(Q, V, 'wanderland'); b = o2['beside']; assert near(o2['after_cut']['value_total'], .01) and near(b['motorway_whole']['value_total'], .5) and list(b['areas']) == ['3040', '760', 'A', 'B'] and [b['areas'][k]['scenes'] for k in b['areas']] == [2, 24, 5, 21] and 'tau_total' not in b['areas']['A']
++    z = b['size_and_centre']; assert near([z['3040']['b_as_stored']['value'], z['3040']['b_reduced_to_quarter']['value'], z['3040']['b_reduced_to_quarter']['mean'], z['3040']['centre_s_times_c']['value']], [.01, .0005**.5, .01, .005]) and z['3040']['centre_s_times_c']['groups'] == 1 and z['760']['b_reduced_to_quarter']['value'] is None and z['760']['centre_s_times_c']['groups'] == 0
++    with contextlib.redirect_stdout(io.StringIO()) as t_:
++        show(dict(sets=dict(wanderland=o2), known_failures={}, masks=True, why=[], verdict='x'))
++    assert 'tagged pose_scale, whole' in t_.getvalue() and 'cannot show a scale error' in t_.getvalue() and 'motorway' not in t_.getvalue()
+     # same numbers for any order of the photos, and in a second run
+     assert json.dumps(rule(P[::-1], W, 'trucks')) == json.dumps(rule(P, W, 'trucks')) == json.dumps(o); files()
+ 
+ 
+ def files():
+     """The committed list, then both steps on made-up files, then every reason to stop."""
+-    W = places(); assert len(W) == 205
++    W = places(); assert len(W) == 217
+     def stops(why, f, *a, **k):
+         try:
+             f(*a, **k)

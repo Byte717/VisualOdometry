@@ -1,0 +1,104 @@
+--- a/research_autonomy/code/x6_truth.py
++++ b/research_autonomy/code/x6_truth.py
+@@ -32,6 +32,7 @@
+ DEAD, MARGIN, GAPLESS_US = .3, .5, 50000       # laser returns nearer than this are no returns; border around the truck's sensors; largest hole in the poses
+ STEP = np.r_[[.05]*3, [np.radians(.2)]*3, 1.]  # fit units: 5 cm, .2 degrees, 10 ms
+ PULL, BANDMIN, SEED, DRAWS = .005, 20, 0, 2000
++QUARTER = (380, 285)                           # 65-degree cut of a Wanderland photo stored at quarter size
+ COLS = ('a_first', 'a', 'b', 'c', 'c_far')      # (a) as first written, (a), (b), (c) from the roof cells, (c) with every truth cell beyond 40 m at the 20-40 m value
+ READ = {'wanderland': [(1, 2)], 'trucks': [(1, 2, 3), (1, 2, 4)]}       # parts that are added up; trucks: two readings of (c), the larger tau counts
+ ROOFMAX, LENT, FEW, STOP, CUT, NORUN = 40, (20, 40), 10, 20, .03, .025       # section 5: reach of part (c) in m; band that lends its value beyond it; places for a band, for a run; tau_place that cuts a band; tau_total that stops the run (D56)
+@@ -134,8 +135,8 @@
+ def make_cuts(kind, root, names, work, *meta):
+     assert kind in ('wanderland', 'straight', 'trucks'), kind; os.makedirs(work, exist_ok=True); N = [x.strip() for x in open(names) if x.strip()]; O = []
+     for r, K, D, wh in list_trucks(root, N, *meta) if kind == 'trucks' else list_wanderland(root, N, kind == 'straight'):
+-        img = cv2.imread(f"{root}/{r['raw']}", cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION); s = img.shape[1]/wh[0]; assert abs(img.shape[0]/wh[1]-s) < .01, r['id']; K = np.diag([s, s, 1])@K
+-        c, C, grow = cut(img, K, D, kind == 'wanderland'); cv2.imwrite(f"{work}/{r['id']}.png", c); O.append(dict(r, K=C.tolist(), wh=[c.shape[1], c.shape[0]], raw_wh=[img.shape[1], img.shape[0]], stretch=round(grow, 3)))
++        img = cv2.imread(f"{root}/{r['raw']}", cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION); s = img.shape[1]/wh[0]; assert abs(img.shape[0]/wh[1]-s) < .01, r['id']; K = np.diag([s, s, 1.])@K; K[:2, 2] += (s-1)/2       # centre s*(c+.5)-.5; nothing changes at s = 1
++        c, C, grow = cut(img, K, D, kind == 'wanderland'); cv2.imwrite(f"{work}/{r['id']}.png", c); O.append(dict(r, K=C.tolist(), wh=[c.shape[1], c.shape[0]], raw_wh=[img.shape[1], img.shape[0]], stored=s, stretch=round(grow, 3)))
+     open(f'{work}/photos.jsonl', 'w').writelines(json.dumps(r)+'\n' for r in O); print('photos', len(O), 'scenes', len({r['scene'] for r in O}), 'cut sizes', sorted({tuple(r['wh']) for r in O}), 'largest stretch', max(r['stretch'] for r in O), 'largest lean', max((r['lean'] for r in O if 'lean' in r), default=None))
+ 
+ 
+@@ -196,6 +197,8 @@
+     for s in {q['scene'] for q in O if q.get('mm')}:
+         S = [q for q in O if q['scene'] == s]; x = np.median([q['mm'] for q in S if q['mm']]); [q.update(ok=q['ok'] and bool(x <= 50), scene_mm=float(x)) for q in S]
+     open(f'{work}/truth.jsonl', 'w').writelines(json.dumps(q)+'\n' for q in O); print('photos', len(O), 'with truth', sum(q['ok'] for q in O), 'scenes left', len({q['scene'] for q in O if q['ok']}), 'median cover', np.median([q['cover'] for q in O]))
++    for w in sorted({r['raw_wh'][0] for r in rows_of(f'{work}/photos.jsonl')}):
++        k = {r['id'] for r in rows_of(f'{work}/photos.jsonl') if r['raw_wh'][0] == w}; X = [q for q in O if q['id'] in k]; print(f'  stored {w} wide: {len(X)} photos, mean cover {np.mean([q["cover"] for q in X]):.3f}, mean masked share {np.mean([q["masked"] for q in X]):.4f}')
+ 
+ 
+ # ---- ruler ----
+@@ -253,12 +256,25 @@
+ 
+ def parts(r, root, work, masks):
+     """For each part of section 5: ln change of depth at the same pixel per cell (nan = none) and the distance there."""
+-    P, bad = points(r, root); mask = read_mask(r, masks); G, _, q = cells(P, bad, r, mask); k = front(P, r, True)[3]; s = cells(P[k], bad[k], r, mask)[0][0]; o = dict(a=(np.log(s/G[0]), G[0])); x, V, q['steps'] = fit(P, r, cv2.imread(f"{work}/{r['id']}.png"), mask)
++    P, bad = points(r, root); mask = read_mask(r, masks); G, _, q = cells(P, bad, r, mask); k = front(P, r, True)[3]; s = cells(P[k], bad[k], r, mask)[0][0]; o = dict(a=(np.log(s/G[0]), G[0])); img = cv2.imread(f"{work}/{r['id']}.png"); x, V, q['steps'] = fit(P, r, img, mask)
+     q['fit'] = None if x is None else (np.r_[x, np.zeros(7-len(x))]*np.r_[[50]*3, [.2]*3, 10]).round(2).tolist()       # mm right, down, ahead; degrees; ms
+     for n, C in (('b', None if x is None else (moved(P, x, V), bad)), ('c', points(r, root, 'roof') if 'roof' in r else None)):
+         if C is not None:
+             g = cells(*C, r, mask)[0]; e = change(P, r, g); o[n] = e, g[0]/np.exp(e)
++    if r['set'] == 'wanderland':
++        q['beside'] = beside(P, bad, r, G, img, mask)
+     return o, q
++
++
++def beside(P, bad, r, G, img, mask):
++    """Wanderland, in no bound: change of ln truth if the lens centre were s*c, and (b) once more on the cut reduced to the size of a quarter-size photo. None = not needed or no value."""
++    o = {}; s = r.get('stored', 1); H = lambda x: None if np.isnan(x) else float(x)
++    if s < 1:
++        K = np.array(r['K'], float); K[:2, 2] += (1-s)/2; o['centre'] = H(-mid(change(P, dict(r, K=K.tolist()), G)))
++    if r['wh'][0] > 1.1*QUARTER[0]:
++        a, b = QUARTER[0]/r['wh'][0], QUARTER[1]/r['wh'][1]; K = np.diag([a, b, 1.])@np.array(r['K']); K[:2, 2] += np.array([a-1, b-1])/2; q = dict(r, K=K.tolist(), wh=list(QUARTER)); m = None if mask is None else cv2.resize(mask, QUARTER, interpolation=cv2.INTER_NEAREST)
++        x, V, _ = fit(P, q, cv2.resize(img, QUARTER, interpolation=cv2.INTER_AREA), m); o['b_quarter'] = None if x is None else H(mid(change(P, q, cells(moved(P, x, V), bad, q, m)[0])))
++    return o
+ 
+ 
+ def mid(x):
+@@ -428,7 +444,7 @@
+     n = b''; J = []; v, u = np.mgrid[:800, :800]; cv2.imwrite(f'{s}/images/left_0.png', cast(np.array([-.1, 0, 0]), np.stack([(u-400)/400, (v-400)/400, np.ones(u.shape)], -1), S)[1].clip(0, 255).astype(np.uint8))
+     for i in range(3):
+         c = np.array([.1*i-.1, 0, 0]); cv2.imwrite(f'{s}/fisheye/left_{i}.jpg', cast(c, ray, S)[1].clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 98]); t = -F@(c@F+[10, 1, -4]); n += np.array([i], '<u4').tobytes()+np.array([0, 1., 0, 0, *t], '<f8').tobytes()+np.array([1], '<u4').tobytes()+f'left_{i}.jpg\0'.encode()+np.array([1], '<u8').tobytes()+bytes(24)
+-        J.append(dict(file_path=f'left/{i}.png', transform_matrix=np.eye(4).tolist(), w=2*w, h=2*h, fl_x=2*f, fl_y=2*f, cx=w-1, cy=h-1, k1=k[0], k2=k[1], k3=k[2], k4=k[3]))
++        J.append(dict(file_path=f'left/{i}.png', transform_matrix=np.eye(4).tolist(), w=2*w, h=2*h, fl_x=2*f, fl_y=2*f, cx=w-.5, cy=h-.5, k1=k[0], k2=k[1], k3=k[2], k4=k[3]))
+     open(f'{s}/sparse/0/images.bin', 'wb').write(np.array([3], '<u8').tobytes()+n); json.dump(dict(frames=J), open(f'{s}/transforms.json', 'w')); open(f'{d}/w.txt', 'w').write('abc\n')
+     S2 = street(G); r = put_street(f'{d}/t/raw', G, 'one', S2, rate=.05); c = r['cam']; _, img = see(photo_row(640., ), S2, *r['true']); big = np.zeros((943, 1980, 3), np.uint8); H, W = img.shape[:2]; big[160:160+H, 580:580+W] = img; K = [[640, 0, 580+(W-1)/2], [0, 640, 160+(H-1)/2], [0, 0, 1]]
+     T = {n: [] for n in ('sample_data', 'calibrated_sensor', 'sensor')}; T['ego_pose'] = [dict(timestamp=p[0]+r['t'], translation=p[1:4], rotation=p[4:]) for p in r['poses']]; T['scene'] = [dict(token='s', name='one', description='area.city;weather.clear'), dict(token='z', name='two', description='area.highway;weather.clear'), dict(token='y', name='three', description='area.rural')]; T['sample'] = [dict(token='k', scene_token='s')]
+@@ -437,6 +453,20 @@
+     [json.dump(v, open(f'{d}/t/meta/{n}.json', 'w')) for n, v in T.items()]; [cv2.imwrite(f'{d}/t/raw/{x}.jpg', big, [cv2.IMWRITE_JPEG_QUALITY, 98]) for x in SIDE]; open(f'{d}/t.txt', 'w').write('one\n'); return S, S2, r
+ 
+ 
++def lens_files(d):
++    """One smooth made-up fisheye pattern, stored at full, half and quarter size (blocks averaged), all with the full-size lens table, as in the real files."""
++    s = f'{d}/data/lens'; [os.makedirs(x) for x in (f'{s}/fisheye', f'{s}/sparse/0')]; open(f'{s}/raw_pcd.ply', 'w').close(); w, h, f, k = 1920, 1440, 600., (.03, -.01, .002, 0.); cx, cy = 981.25, 702.5
++    v, u = np.mgrid[:h, :w]; x, y = (u-cx)/f, (v-cy)/f; q = np.hypot(x, y); a = np.linspace(0, 1.5, 3000); t = np.tan(np.interp(q, a*(1+k[0]*a**2+k[1]*a**4+k[2]*a**6+k[3]*a**8), a))/np.maximum(q, 1e-9); g = pattern(t*x, t*y); n = b''; J = []
++    for i, m in enumerate((1, 2, 4)):
++        cv2.imwrite(f'{s}/fisheye/left_{i}.jpg', cv2.cvtColor(g.reshape(h//m, m, w//m, m).mean((1, 3)).round().astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_JPEG_QUALITY, 98]); J.append(dict(file_path=f'left/{i}.png', transform_matrix=np.eye(4).tolist(), w=w, h=h, fl_x=f, fl_y=f, cx=cx, cy=cy, k1=k[0], k2=k[1], k3=k[2], k4=k[3]))
++        n += np.array([i], '<u4').tobytes()+np.array([1., 0, 0, 0, 0, 0, 0], '<f8').tobytes()+np.array([1], '<u4').tobytes()+f'left_{i}.jpg\0'.encode()+bytes(8)
++    open(f'{s}/sparse/0/images.bin', 'wb').write(np.array([3], '<u8').tobytes()+n); json.dump(dict(frames=J), open(f'{s}/transforms.json', 'w')); open(f'{d}/n.txt', 'w').write('lens\n')
++
++
++def pattern(x, y):
++    return 128+50*np.sin(9*np.clip(x, -2, 2))+50*np.sin(11*np.clip(y, -2, 2))
++
++
+ def selftest():
+     G = np.random.default_rng(7); med = lambda x: float(np.nanmedian(x)); I = np.eye(3)
+ 
+@@ -454,6 +484,16 @@
+             if k == 'ws':
+                 continue
+             open(f'{d}/pl.txt', 'w').write('abc p1\none p1 rural\n'); make_ruler(root, f'{d}/{k}', 'none', f'{d}/pl.txt', f'{d}/{k}.json')
++        # stored at full, half and quarter size: the cut must lie where the lens says. With s*c it would be off by .25 and .375 pixels
++        lens_files(f'{d}/l'); make_cuts('wanderland', f'{d}/l', f'{d}/l/n.txt', f'{d}/lw'); D = []; Q = rows_of(f'{d}/lw/photos.jsonl')
++        for q in Q:                                # least squares shift of the picture against the pattern at the cut's own pixels
++            K = np.array(q['K']); v, u = np.mgrid[:q['wh'][1], :q['wh'][0]]; B = pattern((u-K[0, 2])/K[0, 0], (v-K[1, 2])/K[1, 1]); A = cv2.imread(f"{d}/lw/{q['id']}.png", 0).astype(float); D.append(np.linalg.lstsq(np.stack([x.ravel() for x in np.gradient(B)[::-1]], 1), (B-A).ravel(), rcond=None)[0])
++        say('stored at full, half and quarter size, one lens table: shift of the cut in pixels, right and down', [q['stored'] for q in Q] == [1, .5, .25] and np.abs(D).max() < .03, *np.round(D, 3))
++        # bare ground 1.5 m below a level camera, quarter size: a centre .375 pixels too far right and down reads ln((v-cy)/(v-cy-.375)) too far
++        r = photo_row(297.6); r['stored'] = .25; G2 = np.random.default_rng(3); z = np.exp(G2.uniform(np.log(.5), np.log(40), 80000)); P = np.stack([G2.uniform(-.7, .7, len(z))*z, np.full(len(z), 1.5), z], 1); b = np.zeros(len(P), bool); g = cells(P, b, r)[0]; v = g[2][np.isfinite(g[2])]-r['K'][1][2]; hand = float(np.median(np.log(v/(v-.375)))); x = beside(P, b, r, g, None, None)
++        say('bare ground, quarter size: change of truth with the centre at s*c, by hand, by the code', set(x) == {'centre'} and hand > 0 and abs(x['centre']/hand-1) < .15, round(hand, 5), round(x['centre'], 5))
++        # (b) on a cut reduced to quarter size: only for larger cuts, near 0 without any error
++        r = photo_row(1190.5); S = room(G2); P = sprinkle(S, 12, G2); P = P[P[:, 2] > .2]; b = np.zeros(len(P), bool); g = cells(P, b, r)[0]; x = beside(P, b, r, g, see(r, S, I, np.zeros(3))[1], None); say('(b) after reducing a full-size cut to 380 x 285, no error', r['wh'] == [1516, 1137] and set(x) == {'b_quarter'} and abs(x['b_quarter']) < .01, x)
+         # a wall with a doorway, seen through sparse points
+         for mm in (10, 30, 50):
+             S = [((-3, -1.3, -1), (3, 1.25, 8), 90), ((-3, -1.3, 2), (-.45, 1.25, 2.5), 150), ((.45, -1.3, 2), (3, 1.25, 2.5), 150), ((-.45, -1.3, 2), (.45, -.8, 2.5), 150)]; r = photo_row(); P = sprinkle(S, mm, G); b = np.zeros(len(P), bool); g, at, q = cells(P, b, r); x = np.log(true_at(r, S, I, np.zeros(3), g)/g[0]); k = front(P, r, True)[3]; s = cells(P[k], b[k], r)[0]; y = np.log(true_at(r, S, I, np.zeros(3), s)/s[0]); noise = .1*G.standard_normal((400, *x.shape))

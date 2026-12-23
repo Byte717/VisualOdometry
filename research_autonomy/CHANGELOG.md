@@ -1,0 +1,30 @@
+# Changelog
+- 2026-12-22: campaign created, context and inventory written.
+- 2026-12-22: R1.0 cross-model scale analysis done; literature review saved.
+- 2026-12-22: R2 protocol frozen. Block A done: ensemble +12.3% on exposed sets, lineage claim dropped. All six models reproduce the published per-image results.
+- 2026-12-22: ARKit sparse frames unusable for reconstruction (30/391 registered); replaced by raw video before scoring.
+- 2026-12-23: Gate 2 scored on three sets: not passed as a general claim. Reliability test added afterwards, marked post hoc.
+- 2026-12-23: locked ETH3D scenes removed from the benchmark panel before any model ran on it.
+- 2026-12-23: Argoverse reconstruction deadlocked at the per-user thread limit; cancelled, threads capped, rerun.
+- 2026-12-23: Block D overfit gate passed; evaluator corrected to 1,200 tokens before any evaluation; three seeds submitted.
+- 2026-12-23: Gate 1 predictions queued for ZEDD and RELLIS-3D, unscored.
+- 2026-12-23: FIORD reviewed and accepted; Gate 1 scored once: PASS, 16.5% [5.2, 27.6].
+- 2026-12-23: Block D scored (-40.1%) and diagnosed as overfitting; training and scoring paths agree.
+- 2026-12-23: 26 round 3 ideas tested and double-checked, 19 killed; normal-head idea killed after that.
+- 2026-12-23: driver ruled Gate 2 not passed, dropped the consensus student, set a final round with a stopping rule.
+- 2026-12-23: first narrow-lens jobs stopped unread because the panel was 4,325 images, not 373; relaunched with a cap.
+- 2026-12-23: GPU sweep scored once: six ideas killed, confirmed by second agents. Normal-head kill confirmed.
+- 2026-12-23: narrow-lens claim killed, 0 of 5 models pass; its rival explanation is not supported either.
+- 2026-12-23: scouts found the inserted-ruler idea already published (NeurIPS 2024). Block B1 stays as an information test only.
+- 2026-12-23: Block B and C1 rules fixed (amendments 1 and 2); 654-image panel packed with truth kept apart; training and scoring code written and self-tested.
+- 2026-12-23: seven training families and three scale sources built, each checked by a second agent; three faults fixed (one place under several names in MetricScenes, hidden door bases in B1, hidden objects in B3).
+- 2026-12-23: amendment 3 fixed the repaired rules and the training exclusions before any score. Block B scored: all three sources stopped at Stage 1, confirmed by three more agents.
+- 2026-12-23: work moved from ilab3 to ilab1 (more free GPUs); C1 targets computed for all families; three C1 runs started.
+- 2026-12-23: driver ruled on C1 and C2 (amendment 4). Owner reopened idea exploration as a separate track and asked for a driver at xhigh effort.
+- 2026-12-23: exploration batch X1 returned by the new driver: 17 ideas, 2 killed on paper, 15 live, none tested yet; owner's patch swapping ranked first. Six kill tests being built.
+- 2026-12-23: storage back at 09:26 after 11 minutes; all five C1 runs continued without losing a step. Slurm controller still down at 09:28.
+- 2026-12-23: exploration batch X2 returned (17 ideas, 13 new kill tests K10 to K22), nothing tested yet; six of its tests are being attacked before building.
+- 2026-12-23: C1 scoring code reviewed and corrected before use (Amendment 5); public per-image results of the four averaged models saved in `results/r4_C1/dimed_ensemble.tgz`.
+- 2026-12-23: exploration batch X3 returned (20 ideas, prototype recipes, kill tests K23 to K36); prototype mark tightened before any prototype exists.
+- 2026-12-23: first exploration kill test scored: K7 (lens blur) killed. Count: 54 proposed, 11 killed on paper, 1 tested, 1 killed by test, 42 live.
+- 2026-12-23 12:04: C1 scored once: FAIL (condition 3). C2 cancelled. S0 control runs started.

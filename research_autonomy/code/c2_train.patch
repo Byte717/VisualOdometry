@@ -1,0 +1,64 @@
+--- train_c1.py
++++ train_c1.py
+@@ -99,30 +99,49 @@
+     S = collections.defaultdict(lambda: collections.defaultdict(list)); [S[r['g']][r['scene']].append(abs(v)) for r, v in zip(R, e) if r['v'] == 0]; o = {f: float(np.mean([np.mean(x) for x in s.values()])) for f, s in S.items()}; return dict(o, macro=float(np.mean(list(o.values()))))
+ 
+ 
+-def micro(R, bs, n, seed, new):
+-    """n micro-batches. Family by weight -> part by weight -> site uniform -> frame uniform -> full view 80%. A micro-batch leaves as soon as one input shape has bs samples, so the mixture is exact."""
+-    g = np.random.default_rng(seed); T = {}
++def digest(R):
++    """Names the cache of frozen values: id, view, path and, for virtual views, the version of the code that made them."""
++    return hashlib.sha256(json.dumps([[r[a] for a in ('id', 'v', 'p', 'code') if a in r] for r in R]).encode()).hexdigest()[:12]
++
++
++def virtual(vdirs, R):
++    """Virtual views (c2_views.py) of frames in role 'train', same filter. The roles come from the native rows R alone."""
++    N = {(r['family'], r['id']): r for r in R if r['role'] == 'train'}; A = [dict(r, p=f"{d}/{r['img']}") for d in vdirs.split(',') for r in map(json.loads, open(f'{d}/index.jsonl'))]; V = [dict(r, g=N[k]['g'], w=N[k]['w'], role='train', s=shape(*r['hw'])) for r in A if (k := (r['family'], r['id'])) in N and r['al'] < .25 and abs(r['e']) < 1]
++    print('virtual views', len(A), 'of training frames and usable', len(V), 'frames', len({(r['family'], r['id']) for r in V}), 'by family', dict(collections.Counter(r['family'] for r in V)), flush=True); assert V and len({r['code'] for r in A}) == 1, 'no virtual views, or views of several versions'; return V
++
++
++def micro(R, bs, n, seed, new, virt=0.):
++    """n micro-batches. Family by weight -> part by weight -> site uniform -> frame uniform -> full view 80%. A micro-batch leaves as soon as one input shape has bs samples, so the mixture is exact.
++    virt > 0: a random virtual view of the frame with that probability (if it has any), else the full view. The frames drawn stay the same, because this choice has its own generator."""
++    g = np.random.default_rng(seed); h = np.random.default_rng([seed, 2]); T = {}; X = collections.defaultdict(list)
+     for i, r in enumerate(R):
++        if r.get('virtual'):
++            X[r['family'], r['id']].append(i); continue
+         T.setdefault(r['g'], {}).setdefault(r['family'], [r['w'], {}])[1].setdefault(r['scene'], {}).setdefault(r['id'], {})[r['v']] = i
+     F = sorted(T); k = [f in NEW for f in F]; p = np.array([new/sum(k) if a else (1-new)/(len(F)-sum(k)) for a in k]) if new else np.full(len(F), 1/len(F)); Q = collections.defaultdict(list); T = {f: ([sorted(s[1].items()) for s in T[f].values()], np.array([s[0] for s in T[f].values()], float)) for f in F}
+     while n:
+-        parts, w = T[F[g.choice(len(F), p=p)]]; s = parts[g.choice(len(parts), p=w/w.sum())]; fr = list(s[g.integers(len(s))][1].values()); v = fr[g.integers(len(fr))]; i = v.get(0, next(iter(v.values()))) if g.random() < .8 else v.get(1, next(iter(v.values()))); q = Q[R[i]['s']]; q.append((i, int(g.integers(2**31))))
++        parts, w = T[F[g.choice(len(F), p=p)]]; s = parts[g.choice(len(parts), p=w/w.sum())]; fr = list(s[g.integers(len(s))][1].values()); v = fr[g.integers(len(fr))]; i = v.get(0, next(iter(v.values()))) if g.random() < .8 else v.get(1, next(iter(v.values())))
++        if virt:
++            i = v.get(0, next(iter(v.values()))); x = X.get((R[i]['family'], R[i]['id'])); i = x[h.integers(len(x))] if h.random() < virt and x else i
++        q = Q[R[i]['s']]; q.append((i, int(g.integers(2**31))))
+         if len(q) == bs:
+             yield list(q); q.clear(); n -= 1
+ 
+ 
+ def fit(dirs, out, kv):
+-    o = dict(seed=0, lr=1.12e-6, bs=8, accum=12, steps=1700, warm=95, hold=550, tail=75, new=0., wd=.01, every=170, ckpt=1, limit=0, overfit=0); o.update({k: type(o[k])(float(v)) for k, v in (x.split('=') for x in kv)}); os.makedirs(out, exist_ok=True); torch.manual_seed(o['seed']); R = load(dirs); m = models.load('moge2').m; b = Branch(m, bool(o['ckpt'])); key = hashlib.sha256(json.dumps([[r['id'], r['v'], r['p']] for r in R]).encode()).hexdigest()[:12]; cache = f'{os.path.dirname(os.path.abspath(out))}/frozen_{key}.npy'; t0 = time.time()
+-    s = np.load(cache) if os.path.exists(cache) else infer(b, R)
+-    if not os.path.exists(cache):
+-        np.save(f'{cache}.{os.getpid()}.npy', s); os.replace(f'{cache}.{os.getpid()}.npy', cache)
+-    for r, v in zip(R, s):
+-        r['s0'] = float(v); r['t'] = float(v)-r['e']
+-    tr, st = [r for r in R if r['role'] == 'train'], [r for r in R if r['role'] == 'stop' and r['v'] == 0]; tr = tr[:o['overfit']] if o['overfit'] else tr; ev = lambda: summary(st, infer(b, st)-np.array([r['t'] for r in st])); base = summary(st, [r['e'] for r in st])
++    o = dict(seed=0, lr=1.12e-6, bs=8, accum=12, steps=1700, warm=95, hold=550, tail=75, new=0., wd=.01, every=170, ckpt=1, limit=0, overfit=0, vdirs='', virt=0.); o.update({k: v if k == 'vdirs' else type(o[k])(float(v)) for k, v in (x.split('=') for x in kv)}); assert (o['virt'] > 0) == bool(o['vdirs']), 'virt and vdirs go together'; os.makedirs(out, exist_ok=True); torch.manual_seed(o['seed']); R = load(dirs); V = virtual(o['vdirs'], R) if o['vdirs'] else []; m = models.load('moge2').m; b = Branch(m, bool(o['ckpt'])); t0 = time.time()
++    for A in (V, R) if V else (R,):          # R last: key stays the one of the native views
++        key = digest(A); cache = f'{os.path.dirname(os.path.abspath(out))}/frozen_{key}.npy'
++        s = np.load(cache) if os.path.exists(cache) else infer(b, A)
++        if not os.path.exists(cache):
++            np.save(f'{cache}.{os.getpid()}.npy', s); os.replace(f'{cache}.{os.getpid()}.npy', cache)
++        for r, v in zip(A, s):
++            r['s0'] = float(v); r['t'] = float(v)-r['e']
++    tr, st = [r for r in R if r['role'] == 'train'], [r for r in R if r['role'] == 'stop' and r['v'] == 0]; tr = (tr[:o['overfit']] if o['overfit'] else tr)+V; ev = lambda: summary(st, infer(b, st)-np.array([r['t'] for r in st])); base = summary(st, [r['e'] for r in st])
+     print('views', len(tr), 'sites', len({(r['g'], r['scene']) for r in tr}), 'stop views', len(st), 'prep %d s' % (time.time()-t0), o, '\nfrozen on stop sites', {k: round(v, 4) for k, v in base.items()}, flush=True)
+     for q in b.scale_head.parameters():
+         q.requires_grad_(False)
+-    b.train(); b.scale_head.eval(); P = list(b.encoder.backbone.parameters()); [q.requires_grad_(False) for q in b.encoder.parameters()]; [q.requires_grad_(True) for q in P]; opt = torch.optim.AdamW(P, lr=o['lr'], weight_decay=o['wd']); sc = torch.amp.GradScaler('cuda'); T = torch.tensor([r['t'] for r in tr]); L = iter(torch.utils.data.DataLoader(Views(tr), batch_sampler=list(micro(tr, o['bs'], o['accum']*o['steps'], o['seed'], o['new'])), num_workers=8, prefetch_factor=4)); best = (base['macro'], 0); json.dump(dict(o, dirs=dirs, key=key), open(f'{out}/config.json', 'w')); t0 = time.time(); acc = []
++    b.train(); b.scale_head.eval(); P = list(b.encoder.backbone.parameters()); [q.requires_grad_(False) for q in b.encoder.parameters()]; [q.requires_grad_(True) for q in P]; opt = torch.optim.AdamW(P, lr=o['lr'], weight_decay=o['wd']); sc = torch.amp.GradScaler('cuda'); T = torch.tensor([r['t'] for r in tr]); L = iter(torch.utils.data.DataLoader(Views(tr), batch_sampler=list(micro(tr, o['bs'], o['accum']*o['steps'], o['seed'], o['new'], o['virt'])), num_workers=8, prefetch_factor=4)); best = (base['macro'], 0); json.dump(dict(o, dirs=dirs, key=key, views=V[0]['code'] if V else ''), open(f'{out}/config.json', 'w')); t0 = time.time(); acc = []
+     with open(f'{out}/log.jsonl', 'w') as f:
+         f.write(json.dumps(dict(step=0, stop=base))+'\n')
+         for k in range(o['steps']):

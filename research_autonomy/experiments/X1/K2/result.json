@@ -1,0 +1,907 @@
+{
+ "test": "K2",
+ "ideas": "X1.4, X1.6",
+ "verdict": "pass",
+ "verdict_line": "PASS: used too little in 3 models on both readouts and in the own photo, above 0 in 5",
+ "scored": "2026-12-23T15:16-05:00",
+ "looks": 1,
+ "code_md5": {
+  "code/x1_size.py": "7b1e1ceb1f5889abe3991add5f109524"
+ },
+ "slurm_job": 2101402,
+ "protocol": "raw metric depth, unknown camera, C1 training families, role train only, diagnostic; pairs/sites/families equal, 2,000 site redraws, 95%",
+ "counts": {
+  "cross_photo_pairs": 256,
+  "classes": 6,
+  "own_photo_objects": 38,
+  "own_photo_sites": {
+   "Hypersim": 14,
+   "MetricScenes_video": 10,
+   "ARKitScenes": 3,
+   "TartanAirV2": 3,
+   "PanoInfinigen": 2
+  },
+  "missing_numbers": 0
+ },
+ "marks": {
+  "pass_low_in_all_four": {
+   "needed": 3,
+   "got": 3,
+   "models": [
+    "moge2",
+    "metricanything_pointmap",
+    "unidepth_v2"
+   ]
+  },
+  "pass_above_zero": {
+   "needed": 2,
+   "got": 5
+  },
+  "kill_at_or_over_08": {
+   "needed": 3,
+   "got": 0
+  },
+  "not_read_interval_holds_zero": {
+   "needed": 4,
+   "got": 0
+  }
+ },
+ "not_planned": {
+  "share_of_redraws_with_3_models_low": 0.622
+ },
+ "models": {
+  "moge2": {
+   "own photo, ln Z": {
+    "beta_net": 0.0539,
+    "ci95": [
+     0.0297,
+     0.0858
+    ],
+    "se": 0.0147,
+    "beta_star": 0.215,
+    "half_mark": 0.1075,
+    "ratio": 0.251,
+    "low": true,
+    "low_share_of_redraws": 0.98,
+    "object_slope": 0.1228,
+    "object_ci95": [
+     0.0718,
+     0.1832
+    ],
+    "object_slope_over_beta_star": 0.571,
+    "scrambled_slope": 0.0688,
+    "sigma_m": 0.1766,
+    "beta_star_with_half_range": 0.2833
+   },
+   "own photo, ln(Z/f)": {
+    "beta_net": 0.0519,
+    "ci95": [
+     0.032,
+     0.0768
+    ],
+    "se": 0.0117,
+    "beta_star": 0.1511,
+    "half_mark": 0.0755,
+    "ratio": 0.344,
+    "low": true,
+    "low_share_of_redraws": 0.86,
+    "object_slope": 0.1215,
+    "object_ci95": [
+     0.0751,
+     0.1753
+    ],
+    "object_slope_over_beta_star": 0.804,
+    "scrambled_slope": 0.0695,
+    "sigma_m": 0.1392,
+    "beta_star_with_half_range": 0.2029
+   },
+   "cross-photo, ln Z": {
+    "beta_net": 0.0068,
+    "ci95": [
+     0.0012,
+     0.0128
+    ],
+    "se": 0.0031,
+    "beta_star": 0.2282,
+    "half_mark": 0.1141,
+    "ratio": 0.03,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0329,
+    "object_ci95": [
+     0.0244,
+     0.0421
+    ],
+    "object_slope_over_beta_star": 0.144,
+    "scrambled_slope": 0.0261,
+    "sigma_m": 0.1861,
+    "beta_star_with_half_range": 0.2854
+   },
+   "cross-photo, ln(Z/f)": {
+    "beta_net": 0.0122,
+    "ci95": [
+     0.0059,
+     0.0186
+    ],
+    "se": 0.0034,
+    "beta_star": 0.2094,
+    "half_mark": 0.1047,
+    "ratio": 0.058,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.038,
+    "object_ci95": [
+     0.0294,
+     0.0479
+    ],
+    "object_slope_over_beta_star": 0.181,
+    "scrambled_slope": 0.0258,
+    "sigma_m": 0.1748,
+    "beta_star_with_half_range": 0.2641
+   }
+  },
+  "metricanything_pointmap": {
+   "own photo, ln Z": {
+    "beta_net": 0.04,
+    "ci95": [
+     0.0186,
+     0.0591
+    ],
+    "se": 0.0101,
+    "beta_star": 0.236,
+    "half_mark": 0.118,
+    "ratio": 0.169,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0755,
+    "object_ci95": [
+     0.0334,
+     0.1236
+    ],
+    "object_slope_over_beta_star": 0.32,
+    "scrambled_slope": 0.0355,
+    "sigma_m": 0.1889,
+    "beta_star_with_half_range": 0.309
+   },
+   "own photo, ln(Z/f)": {
+    "beta_net": 0.0431,
+    "ci95": [
+     0.0275,
+     0.0592
+    ],
+    "se": 0.008,
+    "beta_star": 0.163,
+    "half_mark": 0.0815,
+    "ratio": 0.265,
+    "low": true,
+    "low_share_of_redraws": 0.93,
+    "object_slope": 0.0903,
+    "object_ci95": [
+     0.0535,
+     0.132
+    ],
+    "object_slope_over_beta_star": 0.554,
+    "scrambled_slope": 0.0472,
+    "sigma_m": 0.1463,
+    "beta_star_with_half_range": 0.2182
+   },
+   "cross-photo, ln Z": {
+    "beta_net": 0.0075,
+    "ci95": [
+     0.0012,
+     0.0141
+    ],
+    "se": 0.0033,
+    "beta_star": 0.2445,
+    "half_mark": 0.1223,
+    "ratio": 0.031,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0263,
+    "object_ci95": [
+     0.0189,
+     0.0341
+    ],
+    "object_slope_over_beta_star": 0.108,
+    "scrambled_slope": 0.0188,
+    "sigma_m": 0.1961,
+    "beta_star_with_half_range": 0.3037
+   },
+   "cross-photo, ln(Z/f)": {
+    "beta_net": 0.0117,
+    "ci95": [
+     0.0053,
+     0.0185
+    ],
+    "se": 0.0033,
+    "beta_star": 0.2345,
+    "half_mark": 0.1172,
+    "ratio": 0.05,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0331,
+    "object_ci95": [
+     0.0255,
+     0.0412
+    ],
+    "object_slope_over_beta_star": 0.141,
+    "scrambled_slope": 0.0215,
+    "sigma_m": 0.1899,
+    "beta_star_with_half_range": 0.2925
+   }
+  },
+  "foundationgeo": {
+   "own photo, ln Z": {
+    "beta_net": 0.0669,
+    "ci95": [
+     0.0323,
+     0.1102
+    ],
+    "se": 0.0205,
+    "beta_star": 0.2298,
+    "half_mark": 0.1149,
+    "ratio": 0.291,
+    "low": true,
+    "low_share_of_redraws": 0.99,
+    "object_slope": 0.1042,
+    "object_ci95": [
+     0.0426,
+     0.1666
+    ],
+    "object_slope_over_beta_star": 0.453,
+    "scrambled_slope": 0.0373,
+    "sigma_m": 0.1853,
+    "beta_star_with_half_range": 0.3016
+   },
+   "own photo, ln(Z/f)": {
+    "beta_net": 0.0629,
+    "ci95": [
+     0.0258,
+     0.1069
+    ],
+    "se": 0.0213,
+    "beta_star": 0.115,
+    "half_mark": 0.0575,
+    "ratio": 0.547,
+    "low": false,
+    "low_share_of_redraws": 0.4,
+    "object_slope": 0.0943,
+    "object_ci95": [
+     0.051,
+     0.1411
+    ],
+    "object_slope_over_beta_star": 0.821,
+    "scrambled_slope": 0.0314,
+    "sigma_m": 0.1175,
+    "beta_star_with_half_range": 0.156
+   },
+   "cross-photo, ln Z": {
+    "beta_net": 0.0209,
+    "ci95": [
+     0.0144,
+     0.0278
+    ],
+    "se": 0.0035,
+    "beta_star": 0.2671,
+    "half_mark": 0.1335,
+    "ratio": 0.078,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0305,
+    "object_ci95": [
+     0.0218,
+     0.04
+    ],
+    "object_slope_over_beta_star": 0.114,
+    "scrambled_slope": 0.0096,
+    "sigma_m": 0.21,
+    "beta_star_with_half_range": 0.3285
+   },
+   "cross-photo, ln(Z/f)": {
+    "beta_net": 0.0264,
+    "ci95": [
+     0.0193,
+     0.0339
+    ],
+    "se": 0.0038,
+    "beta_star": 0.2637,
+    "half_mark": 0.1319,
+    "ratio": 0.1,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0351,
+    "object_ci95": [
+     0.0263,
+     0.0446
+    ],
+    "object_slope_over_beta_star": 0.133,
+    "scrambled_slope": 0.0087,
+    "sigma_m": 0.2079,
+    "beta_star_with_half_range": 0.3249
+   }
+  },
+  "unidepth_v2": {
+   "own photo, ln Z": {
+    "beta_net": 0.0434,
+    "ci95": [
+     0.0054,
+     0.0825
+    ],
+    "se": 0.0211,
+    "beta_star": 0.2088,
+    "half_mark": 0.1044,
+    "ratio": 0.208,
+    "low": true,
+    "low_share_of_redraws": 0.99,
+    "object_slope": 0.0813,
+    "object_ci95": [
+     0.0353,
+     0.1323
+    ],
+    "object_slope_over_beta_star": 0.389,
+    "scrambled_slope": 0.0379,
+    "sigma_m": 0.173,
+    "beta_star_with_half_range": 0.2758
+   },
+   "own photo, ln(Z/f)": {
+    "beta_net": 0.0477,
+    "ci95": [
+     0.0141,
+     0.0813
+    ],
+    "se": 0.0181,
+    "beta_star": 0.1034,
+    "half_mark": 0.0517,
+    "ratio": 0.461,
+    "low": true,
+    "low_share_of_redraws": 0.58,
+    "object_slope": 0.112,
+    "object_ci95": [
+     0.0648,
+     0.1768
+    ],
+    "object_slope_over_beta_star": 1.083,
+    "scrambled_slope": 0.0643,
+    "sigma_m": 0.1102,
+    "beta_star_with_half_range": 0.1408
+   },
+   "cross-photo, ln Z": {
+    "beta_net": 0.0228,
+    "ci95": [
+     0.0147,
+     0.0315
+    ],
+    "se": 0.0043,
+    "beta_star": 0.584,
+    "half_mark": 0.292,
+    "ratio": 0.039,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0189,
+    "object_ci95": [
+     0.0065,
+     0.0324
+    ],
+    "object_slope_over_beta_star": 0.032,
+    "scrambled_slope": -0.0039,
+    "sigma_m": 0.4808,
+    "beta_star_with_half_range": 0.6336
+   },
+   "cross-photo, ln(Z/f)": {
+    "beta_net": 0.029,
+    "ci95": [
+     0.0193,
+     0.0403
+    ],
+    "se": 0.0054,
+    "beta_star": 0.5936,
+    "half_mark": 0.2968,
+    "ratio": 0.049,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0359,
+    "object_ci95": [
+     0.022,
+     0.0521
+    ],
+    "object_slope_over_beta_star": 0.06,
+    "scrambled_slope": 0.0069,
+    "sigma_m": 0.4932,
+    "beta_star_with_half_range": 0.642
+   }
+  },
+  "unik3d": {
+   "own photo, ln Z": {
+    "beta_net": 0.0911,
+    "ci95": [
+     0.0278,
+     0.1592
+    ],
+    "se": 0.034,
+    "beta_star": 0.1814,
+    "half_mark": 0.0907,
+    "ratio": 0.502,
+    "low": false,
+    "low_share_of_redraws": 0.47,
+    "object_slope": 0.1088,
+    "object_ci95": [
+     0.0481,
+     0.1727
+    ],
+    "object_slope_over_beta_star": 0.6,
+    "scrambled_slope": 0.0177,
+    "sigma_m": 0.157,
+    "beta_star_with_half_range": 0.2415
+   },
+   "own photo, ln(Z/f)": {
+    "beta_net": 0.0977,
+    "ci95": [
+     0.0305,
+     0.1654
+    ],
+    "se": 0.0344,
+    "beta_star": 0.1315,
+    "half_mark": 0.0657,
+    "ratio": 0.743,
+    "low": false,
+    "low_share_of_redraws": 0.15,
+    "object_slope": 0.1278,
+    "object_ci95": [
+     0.0718,
+     0.191
+    ],
+    "object_slope_over_beta_star": 0.972,
+    "scrambled_slope": 0.0302,
+    "sigma_m": 0.1275,
+    "beta_star_with_half_range": 0.1776
+   },
+   "cross-photo, ln Z": {
+    "beta_net": 0.0231,
+    "ci95": [
+     0.0129,
+     0.0343
+    ],
+    "se": 0.0057,
+    "beta_star": 0.4377,
+    "half_mark": 0.2189,
+    "ratio": 0.053,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0179,
+    "object_ci95": [
+     0.0072,
+     0.0307
+    ],
+    "object_slope_over_beta_star": 0.041,
+    "scrambled_slope": -0.0052,
+    "sigma_m": 0.3318,
+    "beta_star_with_half_range": 0.5015
+   },
+   "cross-photo, ln(Z/f)": {
+    "beta_net": 0.0325,
+    "ci95": [
+     0.0219,
+     0.0448
+    ],
+    "se": 0.006,
+    "beta_star": 0.4286,
+    "half_mark": 0.2143,
+    "ratio": 0.076,
+    "low": true,
+    "low_share_of_redraws": 1.0,
+    "object_slope": 0.0355,
+    "object_ci95": [
+     0.0228,
+     0.051
+    ],
+    "object_slope_over_beta_star": 0.083,
+    "scrambled_slope": 0.0029,
+    "sigma_m": 0.3243,
+    "beta_star_with_half_range": 0.4928
+   }
+  }
+ },
+ "report_only": {
+  "moge2": {
+   "repaste_own_photo_median_abs_shift": 0.001,
+   "abs_error_outside_untouched": 0.1297,
+   "change_with_k1_paste": {
+    "all": [
+     0.0023,
+     -0.003,
+     0.0077
+    ],
+    "worst_third": [
+     0.0018,
+     -0.0067,
+     0.0109
+    ],
+    "scrambled_all": 0.0067
+   },
+   "slope_of_error_on_height": {
+    "lnZ": [
+     -0.0379,
+     -0.1255,
+     0.0318
+    ],
+    "lnZf": [
+     -0.0508,
+     -0.1291,
+     0.0025
+    ]
+   },
+   "beta_net_by_class": {
+    "bottle": [
+     -0.006,
+     40
+    ],
+    "chair": [
+     0.026,
+     46
+    ],
+    "lamp": [
+     0.0,
+     39
+    ],
+    "person": [
+     0.021,
+     46
+    ],
+    "potted plant": [
+     -0.007,
+     42
+    ],
+    "stool": [
+     -0.014,
+     43
+    ]
+   },
+   "beta_net_by_family": {
+    "ARKitScenes": [
+     -0.016,
+     60
+    ],
+    "Hypersim": [
+     0.006,
+     60
+    ],
+    "MetricScenes-photo": [
+     0.028,
+     16
+    ],
+    "PanoInfinigen": [
+     0.007,
+     60
+    ],
+    "TartanAirV2": [
+     0.012,
+     60
+    ]
+   }
+  },
+  "metricanything_pointmap": {
+   "repaste_own_photo_median_abs_shift": 0.00115,
+   "abs_error_outside_untouched": 0.1367,
+   "change_with_k1_paste": {
+    "all": [
+     0.0011,
+     -0.0039,
+     0.0062
+    ],
+    "worst_third": [
+     -0.006,
+     -0.0174,
+     0.0059
+    ],
+    "scrambled_all": 0.0008
+   },
+   "slope_of_error_on_height": {
+    "lnZ": [
+     -0.0559,
+     -0.1539,
+     0.0202
+    ],
+    "lnZf": [
+     -0.063,
+     -0.1724,
+     0.0073
+    ]
+   },
+   "beta_net_by_class": {
+    "bottle": [
+     0.004,
+     40
+    ],
+    "chair": [
+     0.022,
+     46
+    ],
+    "lamp": [
+     0.001,
+     39
+    ],
+    "person": [
+     0.015,
+     46
+    ],
+    "potted plant": [
+     -0.002,
+     42
+    ],
+    "stool": [
+     -0.017,
+     43
+    ]
+   },
+   "beta_net_by_family": {
+    "ARKitScenes": [
+     -0.016,
+     60
+    ],
+    "Hypersim": [
+     0.007,
+     60
+    ],
+    "MetricScenes-photo": [
+     0.027,
+     16
+    ],
+    "PanoInfinigen": [
+     0.004,
+     60
+    ],
+    "TartanAirV2": [
+     0.016,
+     60
+    ]
+   }
+  },
+  "foundationgeo": {
+   "repaste_own_photo_median_abs_shift": 0.00111,
+   "abs_error_outside_untouched": 0.1381,
+   "change_with_k1_paste": {
+    "all": [
+     0.001,
+     -0.0047,
+     0.0064
+    ],
+    "worst_third": [
+     -0.0132,
+     -0.0237,
+     -0.0031
+    ],
+    "scrambled_all": 0.003
+   },
+   "slope_of_error_on_height": {
+    "lnZ": [
+     -0.0803,
+     -0.1767,
+     -0.0021
+    ],
+    "lnZf": [
+     -0.0889,
+     -0.1804,
+     -0.0268
+    ]
+   },
+   "beta_net_by_class": {
+    "bottle": [
+     0.018,
+     40
+    ],
+    "chair": [
+     0.042,
+     46
+    ],
+    "lamp": [
+     0.013,
+     39
+    ],
+    "person": [
+     0.036,
+     46
+    ],
+    "potted plant": [
+     0.008,
+     42
+    ],
+    "stool": [
+     0.014,
+     43
+    ]
+   },
+   "beta_net_by_family": {
+    "ARKitScenes": [
+     0.001,
+     60
+    ],
+    "Hypersim": [
+     0.03,
+     60
+    ],
+    "MetricScenes-photo": [
+     0.014,
+     16
+    ],
+    "PanoInfinigen": [
+     0.057,
+     60
+    ],
+    "TartanAirV2": [
+     0.004,
+     60
+    ]
+   }
+  },
+  "unidepth_v2": {
+   "repaste_own_photo_median_abs_shift": 0.00081,
+   "abs_error_outside_untouched": 0.2985,
+   "change_with_k1_paste": {
+    "all": [
+     0.0087,
+     0.0035,
+     0.0138
+    ],
+    "worst_third": [
+     0.0056,
+     -0.004,
+     0.0142
+    ],
+    "scrambled_all": 0.0093
+   },
+   "slope_of_error_on_height": {
+    "lnZ": [
+     -0.0727,
+     -0.1434,
+     -0.0065
+    ],
+    "lnZf": [
+     -0.0671,
+     -0.1385,
+     -0.0002
+    ]
+   },
+   "beta_net_by_class": {
+    "bottle": [
+     0.001,
+     40
+    ],
+    "chair": [
+     0.062,
+     46
+    ],
+    "lamp": [
+     0.004,
+     39
+    ],
+    "person": [
+     0.04,
+     46
+    ],
+    "potted plant": [
+     0.003,
+     42
+    ],
+    "stool": [
+     0.015,
+     43
+    ]
+   },
+   "beta_net_by_family": {
+    "ARKitScenes": [
+     0.013,
+     60
+    ],
+    "Hypersim": [
+     0.011,
+     60
+    ],
+    "MetricScenes-photo": [
+     0.025,
+     16
+    ],
+    "PanoInfinigen": [
+     0.039,
+     60
+    ],
+    "TartanAirV2": [
+     0.025,
+     60
+    ]
+   }
+  },
+  "unik3d": {
+   "repaste_own_photo_median_abs_shift": 0.00099,
+   "abs_error_outside_untouched": 0.2426,
+   "change_with_k1_paste": {
+    "all": [
+     0.0127,
+     0.0058,
+     0.0199
+    ],
+    "worst_third": [
+     0.0135,
+     0.0038,
+     0.023
+    ],
+    "scrambled_all": 0.0134
+   },
+   "slope_of_error_on_height": {
+    "lnZ": [
+     -0.0735,
+     -0.1402,
+     -0.0229
+    ],
+    "lnZf": [
+     -0.0626,
+     -0.1239,
+     -0.0243
+    ]
+   },
+   "beta_net_by_class": {
+    "bottle": [
+     0.005,
+     40
+    ],
+    "chair": [
+     0.057,
+     46
+    ],
+    "lamp": [
+     0.001,
+     39
+    ],
+    "person": [
+     0.024,
+     46
+    ],
+    "potted plant": [
+     -0.0,
+     42
+    ],
+    "stool": [
+     0.011,
+     43
+    ]
+   },
+   "beta_net_by_family": {
+    "ARKitScenes": [
+     0.01,
+     60
+    ],
+    "Hypersim": [
+     0.008,
+     60
+    ],
+    "MetricScenes-photo": [
+     0.048,
+     16
+    ],
+    "PanoInfinigen": [
+     0.021,
+     60
+    ],
+    "TartanAirV2": [
+     0.022,
+     60
+    ]
+   }
+  }
+ },
+ "sigma_H": {
+  "person": 0.192,
+  "lamp": 0.94,
+  "bottle": 0.439,
+  "potted plant": 0.676,
+  "chair": 0.298,
+  "stool": 0.301
+ },
+ "half_range_H_not_used": {
+  "person": 0.179,
+  "lamp": 1.023,
+  "bottle": 0.334,
+  "potted plant": 0.671,
+  "chair": 0.219,
+  "stool": 0.26
+ }
+}

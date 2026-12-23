@@ -1,0 +1,82 @@
+R1.0 five models, photos pooled, set means removed: shared share 0.458, mean correlation 0.475
+   the same split by line (moge2+foundationgeo | depthpro2 | unidepth_v2+unik3d): inside 0.628, across 0.416
+   per set then mean: 0.473 {'NYUv2': 0.61, 'KITTI': 0.32, 'ETH3D': 0.32, 'iBims-1': 0.62, 'DDAD': 0.53, 'DIODE': 0.16, 'HAMMER': 0.75}
+single {'moge2': 0.1458, 'foundationgeo': 0.1244, 'depthpro2': 0.1307, 'unidepth_v2': 0.1651, 'unik3d': 0.1278}
+  k=1 mean over subsets 0.1388 best 0.1244 foundationgeo worst 0.1651
+  k=2 mean over subsets 0.1162 best 0.1051 foundationgeo+unik3d worst 0.1382
+  k=3 mean over subsets 0.1065 best 0.0976 foundationgeo+depthpro2+unik3d worst 0.1155
+  k=4 mean over subsets 0.1009 best 0.0983 moge2+foundationgeo+depthpro2+unik3d worst 0.1042
+  k=5 mean over subsets 0.0973 best 0.0973 moge2+foundationgeo+depthpro2+unidepth_v2+unik3d worst 0.0973
+  trio chosen on the other six sets, scored on the seventh: 0.0976
+  best trio of all 8 models: 0.0976 foundationgeo+depthpro2+unik3d; of trios with one model per line (MoGe, Uni, Depth Pro 2): mean 0.1023, best 0.0976
+  best trio minus five: 0.0003 [-0.0031, 0.0040]
+no camera, FG in MoGe, seven sets, 8 models, cosine: inside a line 0.67, across 0.35; shuffled labels as large or larger: p = 0.0053
+no camera, FG in MoGe, seven sets, 8 models, correlation about set means: inside a line 0.64, across 0.41; shuffled labels as large or larger: p = 0.0046
+    metricanything_p  foundationgeo  moge2  moge3  unidepth_v2  unik3d  depth_pro  depthpro2
+   metricanything_pointmap         1.00  0.45  0.85  0.75  0.39  0.39  0.41  0.48
+   foundationgeo                   0.45  1.00  0.53  0.54  0.26  0.36  0.29  0.39
+   moge2                           0.85  0.53  1.00  0.92  0.28  0.35  0.43  0.50
+   moge3                           0.75  0.54  0.92  1.00  0.22  0.27  0.38  0.41
+   unidepth_v2                     0.39  0.26  0.28  0.22  1.00  0.81  0.17  0.31
+   unik3d                          0.39  0.36  0.35  0.27  0.81  1.00  0.25  0.47
+   depth_pro                       0.41  0.29  0.43  0.38  0.17  0.25  1.00  0.46
+   depthpro2                       0.48  0.39  0.50  0.41  0.31  0.47  0.46  1.00
+no camera, FG own line, seven sets, 8 models, cosine: inside a line 0.76, across 0.37; shuffled labels as large or larger: p = 0.0009
+no camera, FG own line, seven sets, 8 models, correlation about set means: inside a line 0.76, across 0.41; shuffled labels as large or larger: p = 0.0020
+    metricanything_p  foundationgeo  moge2  moge3  unidepth_v2  unik3d  depth_pro  depthpro2
+   metricanything_pointmap         1.00  0.45  0.85  0.75  0.39  0.39  0.41  0.48
+   foundationgeo                   0.45  1.00  0.53  0.54  0.26  0.36  0.29  0.39
+   moge2                           0.85  0.53  1.00  0.92  0.28  0.35  0.43  0.50
+   moge3                           0.75  0.54  0.92  1.00  0.22  0.27  0.38  0.41
+   unidepth_v2                     0.39  0.26  0.28  0.22  1.00  0.81  0.17  0.31
+   unik3d                          0.39  0.36  0.35  0.27  0.81  1.00  0.25  0.47
+   depth_pro                       0.41  0.29  0.43  0.38  0.17  0.25  1.00  0.46
+   depthpro2                       0.48  0.39  0.50  0.41  0.31  0.47  0.46  1.00
+true camera, FG in MoGe, MA depth map own line, seven sets, 12 models, cosine: inside a line 0.59, across 0.34; shuffled labels as large or larger: p = 0.0010
+true camera, FG in MoGe, MA depth map own line, seven sets, 12 models, correlation about set means: inside a line 0.64, across 0.45; shuffled labels as large or larger: p = 0.0035
+    metricanything_p  foundationgeo_wi  moge2_withK  moge3_withK  unidepth_v2_with  unik3d_withK  depth_pro_withK  depthpro2_withK  metricanything_d  metric3d_v2_vitg  da3_metric_withK  depthvlm_withK
+   metricanything_pointmap_withK   1.00  0.32  0.75  0.68  0.15  0.22  0.36  0.38  0.29  0.44  0.70  0.35
+   foundationgeo_withK             0.32  1.00  0.48  0.42  0.33  0.43  0.31  0.49 -0.03  0.18  0.29  0.38
+   moge2_withK                     0.75  0.48  1.00  0.88  0.45  0.51  0.29  0.63  0.23  0.42  0.49  0.42
+   moge3_withK                     0.68  0.42  0.88  1.00  0.46  0.50  0.21  0.52  0.23  0.41  0.39  0.31
+   unidepth_v2_withK               0.15  0.33  0.45  0.46  1.00  0.90  0.19  0.48  0.09  0.32  0.13  0.37
+   unik3d_withK                    0.22  0.43  0.51  0.50  0.90  1.00  0.26  0.58  0.12  0.37  0.22  0.46
+   depth_pro_withK                 0.36  0.31  0.29  0.21  0.19  0.26  1.00  0.30  0.08  0.20  0.54  0.35
+   depthpro2_withK                 0.38  0.49  0.63  0.52  0.48  0.58  0.30  1.00  0.07  0.23  0.37  0.50
+   metricanything_depthmap         0.29 -0.03  0.23  0.23  0.09  0.12  0.08  0.07  1.00  0.24  0.30  0.12
+   metric3d_v2_vitg_withK          0.44  0.18  0.42  0.41  0.32  0.37  0.20  0.23  0.24  1.00  0.45  0.30
+   da3_metric_withK                0.70  0.29  0.49  0.39  0.13  0.22  0.54  0.37  0.30  0.45  1.00  0.47
+   depthvlm_withK                  0.35  0.38  0.42  0.31  0.37  0.46  0.35  0.50  0.12  0.30  0.47  1.00
+true camera, table as in the spec (MA depth map in Depth Pro), seven sets, 12 models, cosine: inside a line 0.49, across 0.35; shuffled labels as large or larger: p = 0.0259
+true camera, table as in the spec (MA depth map in Depth Pro), seven sets, 12 models, correlation about set means: inside a line 0.58, across 0.45; shuffled labels as large or larger: p = 0.0111
+    metricanything_p  foundationgeo_wi  moge2_withK  moge3_withK  unidepth_v2_with  unik3d_withK  depth_pro_withK  depthpro2_withK  metricanything_d  metric3d_v2_vitg  da3_metric_withK  depthvlm_withK
+   metricanything_pointmap_withK   1.00  0.32  0.75  0.68  0.15  0.22  0.36  0.38  0.29  0.44  0.70  0.35
+   foundationgeo_withK             0.32  1.00  0.48  0.42  0.33  0.43  0.31  0.49 -0.03  0.18  0.29  0.38
+   moge2_withK                     0.75  0.48  1.00  0.88  0.45  0.51  0.29  0.63  0.23  0.42  0.49  0.42
+   moge3_withK                     0.68  0.42  0.88  1.00  0.46  0.50  0.21  0.52  0.23  0.41  0.39  0.31
+   unidepth_v2_withK               0.15  0.33  0.45  0.46  1.00  0.90  0.19  0.48  0.09  0.32  0.13  0.37
+   unik3d_withK                    0.22  0.43  0.51  0.50  0.90  1.00  0.26  0.58  0.12  0.37  0.22  0.46
+   depth_pro_withK                 0.36  0.31  0.29  0.21  0.19  0.26  1.00  0.30  0.08  0.20  0.54  0.35
+   depthpro2_withK                 0.38  0.49  0.63  0.52  0.48  0.58  0.30  1.00  0.07  0.23  0.37  0.50
+   metricanything_depthmap         0.29 -0.03  0.23  0.23  0.09  0.12  0.08  0.07  1.00  0.24  0.30  0.12
+   metric3d_v2_vitg_withK          0.44  0.18  0.42  0.41  0.32  0.37  0.20  0.23  0.24  1.00  0.45  0.30
+   da3_metric_withK                0.70  0.29  0.49  0.39  0.13  0.22  0.54  0.37  0.30  0.45  1.00  0.47
+   depthvlm_withK                  0.35  0.38  0.42  0.31  0.37  0.46  0.35  0.50  0.12  0.30  0.47  1.00
+true camera, FG own line, MA depth map own line, seven sets, 12 models, cosine: inside a line 0.70, across 0.34; shuffled labels as large or larger: p = 0.0001
+true camera, FG own line, MA depth map own line, seven sets, 12 models, correlation about set means: inside a line 0.74, across 0.45; shuffled labels as large or larger: p = 0.0001
+    metricanything_p  foundationgeo_wi  moge2_withK  moge3_withK  unidepth_v2_with  unik3d_withK  depth_pro_withK  depthpro2_withK  metricanything_d  metric3d_v2_vitg  da3_metric_withK  depthvlm_withK
+   metricanything_pointmap_withK   1.00  0.32  0.75  0.68  0.15  0.22  0.36  0.38  0.29  0.44  0.70  0.35
+   foundationgeo_withK             0.32  1.00  0.48  0.42  0.33  0.43  0.31  0.49 -0.03  0.18  0.29  0.38
+   moge2_withK                     0.75  0.48  1.00  0.88  0.45  0.51  0.29  0.63  0.23  0.42  0.49  0.42
+   moge3_withK                     0.68  0.42  0.88  1.00  0.46  0.50  0.21  0.52  0.23  0.41  0.39  0.31
+   unidepth_v2_withK               0.15  0.33  0.45  0.46  1.00  0.90  0.19  0.48  0.09  0.32  0.13  0.37
+   unik3d_withK                    0.22  0.43  0.51  0.50  0.90  1.00  0.26  0.58  0.12  0.37  0.22  0.46
+   depth_pro_withK                 0.36  0.31  0.29  0.21  0.19  0.26  1.00  0.30  0.08  0.20  0.54  0.35
+   depthpro2_withK                 0.38  0.49  0.63  0.52  0.48  0.58  0.30  1.00  0.07  0.23  0.37  0.50
+   metricanything_depthmap         0.29 -0.03  0.23  0.23  0.09  0.12  0.08  0.07  1.00  0.24  0.30  0.12
+   metric3d_v2_vitg_withK          0.44  0.18  0.42  0.41  0.32  0.37  0.20  0.23  0.24  1.00  0.45  0.30
+   da3_metric_withK                0.70  0.29  0.49  0.39  0.13  0.22  0.54  0.37  0.30  0.45  1.00  0.47
+   depthvlm_withK                  0.35  0.38  0.42  0.31  0.37  0.46  0.35  0.50  0.12  0.30  0.47  1.00
+R2 regression, FoundationGeo separate | same-line pairs 33, mean rho same 0.73 cross 0.41 | label alone -4.6 [-6.5, -2.3]; label with rho -1.1 [-3.7, 0.7]; rho -5.5 [-7.7, -2.5]
+R2 regression, FoundationGeo in MoGe | same-line pairs 40, mean rho same 0.70 cross 0.40 | label alone -5.1 [-6.6, -2.6]; label with rho -2.3 [-4.6, -0.4]; rho -4.6 [-6.4, -1.8]
+R2 regression, table of LINES_SPEC (FG in MoGe, UniDepth+UniK3D, Depth Pro 1+2) | same-line pairs 53, mean rho same 0.67 cross 0.38 | label alone -6.1 [-7.1, -4.9]; label with rho -4.2 [-5.6, -2.3]; rho -2.7 [-4.7, -0.7]
