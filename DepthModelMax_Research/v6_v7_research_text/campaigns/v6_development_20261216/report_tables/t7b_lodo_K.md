@@ -1,0 +1,20 @@
+| foundation | held_out | model | n | absrel_baseline | absrel_model | absrel_train_constant | absrel_oracle | rel_change_vs_baseline |
+|---|---|---|---|---|---|---|---|---|
+| A.vitb | av2 | ridge_GP | 384 | 0.1319 | 0.3813 | 0.1379 | 0.1052 | 1.8906 |
+| A.vitb | sunrgbd | ridge_GP | 197 | 0.0993 | 0.1361 | 0.1010 | 0.0426 | 0.3708 |
+| A.vitb | sun_kv1 | ridge_GP | 31 | 0.1046 | 0.0973 | 0.1059 | 0.0496 | -0.0692 |
+| A.vitb | sun_kv2 | ridge_GP | 97 | 0.0802 | 0.0769 | 0.0848 | 0.0377 | -0.0408 |
+| A.vitb | sun_realsense | ridge_GP | 33 | 0.1291 | 0.1161 | 0.1320 | 0.0514 | -0.1003 |
+| A.vitb | sun_xtion | ridge_GP | 36 | 0.1191 | 0.1568 | 0.1147 | 0.0417 | 0.3166 |
+| A.vitl | av2 | ridge_GP | 384 | 0.1192 | 0.2901 | 0.1175 | 0.0967 | 1.4335 |
+| A.vitl | sunrgbd | ridge_GP | 197 | 0.0825 | 0.1224 | 0.0830 | 0.0359 | 0.4843 |
+| A.vitl | sun_kv1 | ridge_GP | 31 | 0.1071 | 0.1110 | 0.1081 | 0.0493 | 0.0362 |
+| A.vitl | sun_kv2 | ridge_GP | 97 | 0.0613 | 0.0620 | 0.0607 | 0.0310 | 0.0120 |
+| A.vitl | sun_realsense | ridge_GP | 33 | 0.0866 | 0.0854 | 0.0857 | 0.0384 | -0.0143 |
+| A.vitl | sun_xtion | ridge_GP | 36 | 0.1146 | 0.1379 | 0.1243 | 0.0349 | 0.2035 |
+| foundationgeo | av2 | ridge_GP | 384 | 0.1010 | 0.2490 | 0.1080 | 0.0891 | 1.4644 |
+| foundationgeo | sunrgbd | ridge_GP | 197 | 0.0817 | 0.0804 | 0.0820 | 0.0362 | -0.0159 |
+| foundationgeo | sun_kv1 | ridge_GP | 31 | 0.1157 | 0.0976 | 0.1168 | 0.0472 | -0.1558 |
+| foundationgeo | sun_kv2 | ridge_GP | 97 | 0.0645 | 0.0631 | 0.0669 | 0.0326 | -0.0222 |
+| foundationgeo | sun_realsense | ridge_GP | 33 | 0.0768 | 0.0767 | 0.0765 | 0.0359 | -0.0024 |
+| foundationgeo | sun_xtion | ridge_GP | 36 | 0.1030 | 0.1301 | 0.1030 | 0.0368 | 0.2633 |

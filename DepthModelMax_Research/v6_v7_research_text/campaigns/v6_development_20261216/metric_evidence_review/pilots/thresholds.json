@@ -1,0 +1,81 @@
+{
+  "_comment": "Frozen pilot thresholds (from PROPOSED_PILOT.md). Do not edit after the first dev result is seen; the SHA-256 is recorded in each run's config. They ADD to, and never replace, the session-2 gate G (common/gate.py).",
+  "HA1": {
+    "max_abs_corr_with_solver": 0.5,
+    "min_adequate_families": 4,
+    "max_family_bias_spread_log": 0.05
+  },
+  "HA2": {
+    "consensus_rmse_over_best_single": 0.8,
+    "min_adequate_families": 4
+  },
+  "HA3": {
+    "agg_rel_max": -0.03,
+    "frac_families_improved_min": 0.6,
+    "worst_family_regression_max": 0.03,
+    "arkit_partial_corr_ci_lo_min": 0.1
+  },
+  "HA4": {
+    "gravity_uncertainty_deg_max": 3.0,
+    "usable_fraction_min": 0.85,
+    "floor_agreement_deg_max": 15.0,
+    "_note": "AMENDED before any data (2026-12-17): the units/ordering of GeoCalib's covariance output are unverified, so 'usable gravity' is operationalised as agreement (<= 15 deg) with a point-map floor-plane normal on views where a floor is found (usable_fraction_min applies to that agreement); the covariance criterion is applied only after smoke/check_geocalib_conventions confirms the covariance layout."
+  },
+  "HA5": {
+    "crop_scales": [
+      0.75,
+      0.6
+    ],
+    "focal_change_rmse_max": 0.08
+  },
+  "HB1": {
+    "external_sourced_categories_min_pass": 2,
+    "of_active_external_entries": 3,
+    "measured_only_categories_min_pass": 6,
+    "abs_bias_max": 0.1,
+    "log_sd_max": 0.2,
+    "min_instances": 30,
+    "cross_family_bias_spread_max": 0.08,
+    "_note": "AMENDED before any data (2026-12-17): the proposal asked for >= 6 categories, but only 3 entries have a verified external source; HB1 is therefore split into an external-sourced gate (>= 2 of 3 pass) and a measurement-only gate for the P-emp arm (>= 6 pass)."
+  },
+  "HB2": {
+    "availability_ge1_min": 0.5,
+    "availability_ge2_categories_min": 0.25
+  },
+  "HB3": {
+    "partial_corr_min": 0.3,
+    "partial_corr_ci_lo_min": 0.15,
+    "min_families": 3,
+    "tau_total_max_vitl": 0.18,
+    "tau_total_max_other": 0.27
+  },
+  "HB4": {
+    "agg_vs_foundation_max": -0.05,
+    "agg_vs_best_control_max": -0.03,
+    "frac_families_improved_min": 0.6,
+    "worst_family_regression_max": 0.03
+  },
+  "PB_stop": {
+    "tau_g_max": 0.18,
+    "other_frame_control_gain_fraction_max": 0.5
+  },
+  "HC1": {
+    "kappa_max": 0.4,
+    "sd_ratio_max": 2.0
+  },
+  "HC2": {
+    "partial_corr_ci_lo_min": 0.15,
+    "min_families": 3
+  },
+  "HC3": {
+    "agg_rel_max": -0.03,
+    "frac_families_improved_min": 0.6,
+    "worst_family_regression_max": 0.03
+  },
+  "global": {
+    "bootstrap_resamples": 2000,
+    "min_groups_adequate": 20,
+    "primary_regime": "U",
+    "holm_across_sources": 3
+  }
+}

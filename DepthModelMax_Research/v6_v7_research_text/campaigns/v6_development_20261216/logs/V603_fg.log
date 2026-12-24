@@ -1,0 +1,63 @@
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: divide by zero encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: overflow encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: invalid value encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: divide by zero encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: overflow encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: invalid value encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: divide by zero encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: overflow encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: invalid value encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: divide by zero encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: overflow encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: invalid value encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: divide by zero encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: overflow encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: invalid value encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: divide by zero encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: overflow encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: invalid value encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/src/v603_camera.py:91: RuntimeWarning: Mean of empty slice
+  'within_domain_corr': float(np.nanmean([heads.corr(pred[m & (co.domain == d)], y[m & (co.domain == d)]) for d in np.unique(co.domain[m])])),
+                             estimator    n  rmse_logf  bias_logf    corr  within_domain_corr  absrel_raw_composite  absrel_after_oracle_scale_composite
+0                               F_true  581     0.0000     0.0000  1.0000              1.0000                0.0902                               0.0448
+4                  A_geometric(solver)  581     0.0623     0.0192  0.7916             -0.0496                0.1005                               0.0453
+8                       prior_constant  581     0.0834     0.0098     NaN                 NaN                0.1212                               0.0557
+12                      B_pooled_ridge  581     0.0343     0.0022  0.9111              0.5979                0.0892                               0.0461
+16        B_pooled_ridge_residual_on_A  581     0.0322     0.0002  0.9229              0.6248                0.0910                               0.0452
+20                C_spatial_grid_ridge  581     0.0407     0.0086  0.8774              0.4889                0.0901                               0.0461
+24  C_spatial_grid_ridge_residual_on_A  581     0.0338     0.0027  0.9153              0.5828                0.0924                               0.0449
+28                   D_depthpro2_focal  581     0.0685     0.0202  0.7291              0.1032                0.1049                               0.0482
+32                        E_A+D_linear  581     0.0456     0.0016  0.8353              0.0228                0.0922                               0.0464
+36                        E_A+D+pooled  581     0.0322    -0.0025  0.9238              0.6705                0.0909                               0.0454
+40                          E_A+pooled  581     0.0323    -0.0024  0.9234              0.6743                0.0910                               0.0454
+              estimator                       eval_set  rmse_logf  bias_logf    corr  absrel_raw_composite
+44             B_pooled  LODO train av2 -> dev sunrgbd     0.1382    -0.0281  0.4606                0.1289
+45         B_pooled_res  LODO train av2 -> dev sunrgbd     0.1152     0.0804  0.8447                0.1109
+46           C_grid_res  LODO train av2 -> dev sunrgbd     0.0899     0.0527  0.8836                0.0986
+47           E_A+pooled  LODO train av2 -> dev sunrgbd     0.1074     0.0582  0.8474                0.1028
+48       prior_constant  LODO train av2 -> dev sunrgbd     0.1404    -0.0196     NaN                   NaN
+49  A_geometric(solver)  LODO train av2 -> dev sunrgbd     0.0654    -0.0137     NaN                   NaN
+50             B_pooled  LODO train sunrgbd -> dev av2     0.1331    -0.1187 -0.3876                0.1091
+51         B_pooled_res  LODO train sunrgbd -> dev av2     0.0565    -0.0317 -0.0570                0.1021
+52           C_grid_res  LODO train sunrgbd -> dev av2     0.0526     0.0218 -0.0706                0.1037
+53           E_A+pooled  LODO train sunrgbd -> dev av2     0.0569    -0.0324 -0.0600                0.1022
+54       prior_constant  LODO train sunrgbd -> dev av2     0.0508     0.0476     NaN                   NaN
+55  A_geometric(solver)  LODO train sunrgbd -> dev av2     0.0606     0.0361     NaN                   NaN

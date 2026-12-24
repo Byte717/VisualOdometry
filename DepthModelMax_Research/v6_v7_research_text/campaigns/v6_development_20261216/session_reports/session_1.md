@@ -1,0 +1,3 @@
+# Session 1 (2026-12-16 .. 12-17)
+Executed Gates A-G on the M5 MacBook. Experiments V601-V616 (see results.csv, experiments/). Main deliverable: V6_DEVELOPMENT_REPORT.md. Wrong turns / failures recorded: V611 ViT-L first run failed (export dir path) and was re-run; crop augmentation hurt and was dropped (recipe selected on dev; confirm gate run afterwards); sed -i on macOS needed '' (two aborted edits); the first V601 native run chain was cancelled and re-run with 100 images; sleep-based polling of background jobs timed out once (V611 grep pattern).
+Storage: peak scratch 4.3 GB, final 3.08 GB; cumulative counted downloads 6,270,793,862 B (30 GB limit).

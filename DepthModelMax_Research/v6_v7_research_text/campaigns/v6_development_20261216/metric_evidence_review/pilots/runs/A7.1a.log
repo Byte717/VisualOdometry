@@ -1,0 +1,19 @@
+
+=== 2026-12-17T15:35:56-0500 python -B -m pilots.pb.run_pb focal-arms --foundation foundationgeo
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/pb/run_pb.py", line 85, in <module>
+    exit(main(len(argv), *argv))
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/pb/run_pb.py", line 66, in main
+    h = S.focal_arms_stage(a.foundation, a.smoke, a.force, a.families)
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/pb/stages.py", line 84, in focal_arms_stage
+    h = ST.begin(f'pb_focal_arms_{foundation}', {'pa_consensus': pa if pa.exists() else None, 'geocalib': gcf if gcf.exists() else None, 'smoke': smoke, 'families': families}, force=force, config={'kind': 'pb_focal_arms'})
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/common/stage.py", line 102, in begin
+    raise StageInputsChanged(f'{stage_id}: inputs changed since this stage started (use a new stage id or force=True)')
+pilots.common.stage.StageInputsChanged: pb_focal_arms_foundationgeo: inputs changed since this stage started (use a new stage id or force=True)
+
+=== 2026-12-17T15:37:22-0500 python -B -m pilots.pb.run_pb focal-arms --foundation foundationgeo
+focal-arms: already complete (nothing recomputed); outputs in /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/runs/pb_focal_arms_foundationgeo

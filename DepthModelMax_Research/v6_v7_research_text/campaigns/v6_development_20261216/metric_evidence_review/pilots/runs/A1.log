@@ -1,0 +1,21 @@
+
+=== 2026-12-17T14:34:21-0500 python -B -m pilots.launch.run_downloads PA
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/launch/run_downloads.py", line 97, in <module>
+    exit(main(len(argv), *argv))
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/launch/run_downloads.py", line 75, in main
+    FA.fetch(f'https://github.com/cvg/GeoCalib/archive/{sha}.zip', base / 'src' / f'GeoCalib-{sha}.zip', 5 * 10 ** 6, None, 'download_geocalib', 'GeoCalib source archive (pinned commit)', 'Apache-2.0')
+  File "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v6_development_20261216/metric_evidence_review/pilots/launch/fetch_asset.py", line 86, in fetch
+    raise RuntimeError(f'download failed after {k + 1} attempt(s): {last}')
+RuntimeError: download failed after 1 attempt(s): capped: byte cap exceeded (5242880 > 5100000)
+
+=== 2026-12-17T14:34:45-0500 python -B -m pilots.launch.run_downloads PA
+Processing /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v6_development_20261216/metric_evidence_pilots/wheels/kornia-0.8.2-py2.py3-none-any.whl
+Processing /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v6_development_20261216/metric_evidence_pilots/wheels/kornia_rs-0.2.0-cp39-cp39-macosx_11_0_arm64.whl
+Installing collected packages: kornia-rs, kornia
+
+Successfully installed kornia-0.8.2 kornia-rs-0.2.0
