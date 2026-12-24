@@ -1,0 +1,61 @@
+K1b, one look. Hosts {'PanoInfinigen': 113, 'ARKitScenes': 70, 'Hypersim': 113, 'TartanAirV2': 72, 'MetricScenes-photo': 11}, families that count ['ARKitScenes', 'Hypersim', 'PanoInfinigen', 'TartanAirV2'], pictures 614 | WITH K1's pilot hosts, report only: {'PanoInfinigen': 120, 'ARKitScenes': 74, 'Hypersim': 120, 'TartanAirV2': 82, 'MetricScenes-photo': 11}, 659
+                                                 main                      with pilot hosts (report only)
+Validity
+  arm 1, median |shift| of out (limit .003)       0.001    0.001
+  mean|G2| - mean|Gd| (limit .03)                 0.028 [ 0.019,  0.038]    0.028 [ 0.019,  0.038]
+Q1, MoGe-2
+  X all (.03)                                     0.195 [ 0.144,  0.255]    0.191 [ 0.140,  0.251]
+  X ARKitScenes (.03)                             0.221 [ 0.106,  0.366]    0.227 [ 0.112,  0.377]
+  X Hypersim (.03)                                0.297 [ 0.182,  0.440]    0.287 [ 0.180,  0.427]
+  X PanoInfinigen (.03)                           0.169 [ 0.085,  0.277]    0.172 [ 0.090,  0.276]
+  X TartanAirV2 (.03)                             0.092 [ 0.025,  0.205]    0.077 [ 0.010,  0.177]
+  X_R all (.03)                                   0.156 [ 0.108,  0.214]    0.156 [ 0.107,  0.214]
+  X_R ARKitScenes (.03)                           0.162 [ 0.058,  0.288]    0.172 [ 0.070,  0.307]
+  X_R Hypersim (.03)                              0.259 [ 0.149,  0.401]    0.249 [ 0.146,  0.386]
+  X_R PanoInfinigen (.03)                         0.135 [ 0.058,  0.232]    0.140 [ 0.064,  0.242]
+  X_R TartanAirV2 (.03)                           0.066 [-0.003,  0.185]    0.062 [ 0.002,  0.162]
+  X_R, half with the smaller look gap (.03)       0.129    0.134
+  KILL number: upper end below .03                0.164 [ 0.115,  0.224]    0.164 [ 0.115,  0.223]
+Q2, rank correlation, three pairs
+  G5 (.30)                                        0.731 [ 0.631,  0.795]    0.715 [ 0.619,  0.782]
+  R5 (.15)                                        0.737 [ 0.636,  0.802]    0.731 [ 0.637,  0.793]
+  R2                                              0.678 [ 0.551,  0.756]    0.662 [ 0.538,  0.744]
+  R0                                              0.623 [ 0.508,  0.706]    0.609 [ 0.492,  0.694]
+  R5 - R2 (.10)                                   0.059 [-0.071,  0.194]    0.069 [-0.054,  0.204]
+  R5 - R0 (.10)                                   0.114 [-0.000,  0.233]    0.122 [ 0.006,  0.247]
+  MoGe-2 with a Uni model, G5                     0.655 [ 0.530,  0.738]    0.640 [ 0.524,  0.725]
+  MoGe-2 with a Uni model, R5                     0.666 [ 0.541,  0.747]    0.657 [ 0.542,  0.740]
+  inside the Uni line, G5                         0.882 [ 0.763,  0.928]    0.865 [ 0.754,  0.922]
+  inside the Uni line, R5                         0.878 [ 0.759,  0.925]    0.878 [ 0.779,  0.925]
+Q3
+  R2, all ten (.10)                              -0.180   -0.144
+  R2, true step alone (.05 below)                -0.251   -0.201
+Travel, MoGe-2
+  a_A, the object's own error                     0.004 [-0.535,  0.943]    0.018 [-0.540,  0.975]
+  a_B, the host's error                           0.883 [ 0.630,  1.161]    0.888 [ 0.647,  1.150]
+X1.7, arm 8
+  correlation (.30)                               0.250 [ 0.077,  0.395]    0.237 [ 0.068,  0.380]
+Report only: mean size, MoGe-2
+  mean |Gd|                                       0.022 [ 0.018,  0.027]    0.022 [ 0.018,  0.027]
+  mean |G2|                                       0.049 [ 0.040,  0.061]    0.049 [ 0.040,  0.061]
+  mean |G5|                                       0.261 [ 0.207,  0.323]    0.258 [ 0.205,  0.322]
+  mean |G0|                                       0.033 [ 0.025,  0.044]    0.034 [ 0.025,  0.045]
+  mean |Rd|                                       0.083 [ 0.077,  0.089]    0.082 [ 0.077,  0.088]
+  mean |R2|                                       0.087 [ 0.078,  0.097]    0.086 [ 0.077,  0.095]
+  mean |R5|                                       0.251 [ 0.202,  0.310]    0.249 [ 0.201,  0.308]
+  mean |R0|                                       0.032 [ 0.025,  0.040]    0.031 [ 0.024,  0.039]
+  X_R unidepth_v2                                 0.131 [ 0.090,  0.177]    0.129 [ 0.092,  0.174]
+  X_R unik3d                                      0.100 [ 0.065,  0.142]    0.098 [ 0.067,  0.138]
+VERDICTS 
+  Q1               PASS
+  Q2               no PASS
+  Q3               no PASS
+  Travel           not shown
+  X1.7             killed
+  D5               closed: only Travel YES opens it
+  dense gap loss   kept (shape, not size)
+  swapper          closed: needs Q1, Q2, Q3 and D5
+  all swap ideas   go on only as the lines above say
+  Meaning: a foreign object adds depth-step error beyond the object's and the host's own. Wrong light may be the cause; never call it a size error.
+  Nothing here covers photos without a visible level floor. Explanation only (D44). No second try.
+EXIT 0

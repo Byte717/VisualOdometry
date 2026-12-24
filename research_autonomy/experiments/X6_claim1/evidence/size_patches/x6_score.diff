@@ -1,0 +1,304 @@
+--- a/research_autonomy/code/x6_score.py
++++ b/research_autonomy/code/x6_score.py
+@@ -16,8 +16,10 @@
+ LEAST = {'Wanderland': 60, 'TruckScenes': 30}                              # draw units: 60-minute groups, map cells
+ CAMERA = {'Wanderland': 'centre cuts of fisheye photos from a handheld scanner', 'TruckScenes': 'the two front cameras of a truck'}
+ BAR, REFUTE, LOST, DRAWS = .15, .25, .05, 2000
++STORED, SMALL, TRIES = (760, 1520, 3040), 760, 1000                         # stored widths of the raw Wanderland photos; quarter size; random groups left out beside the row without quarter size
+ TAUMAX, STOP = .025, .0407                                                 # lead's rule in the head of the plan (D56); the constant of section 9a, C1's stop sites
+ MARKS = {'M1': ['M1'], 'M2': ['M2'], 'M3': ['M3_less_ruler', 'M3_truth_nearer', 'M3_truth_farther']}      # a mark holds if every lower bound named here is >= BAR
++LEVEL = {m: ['level_'+k for k in p] for m, p in MARKS.items()}               # Wanderland: the same bounds once more after levelling, all needed too (section 7)
+ HALF = {1: 'c_place', 2: 'c'}; HALVES = {1: 'half 1 (the errors rise and fall together from place to place)', 2: 'half 2 (averaging therefore gains less)'}
+ NO_GIANT = 'Depth Pro 2 giant was left out. On seven exposed sets its gain over MoGe-2 was +23.7% [17.2, 29.4] without and +8.8% [-6.0, 21.0] with the camera.'
+ 
+@@ -66,17 +68,29 @@
+     r, s = mid(a), mid(b); return (W*r*s).sum(1)/np.sqrt((W*r*r).sum(1)*(W*s*s).sum(1))
+ 
+ 
++def levelled(a, b, W, small, t):
++    """Section 7, photo size: in every draw each line's mean over the groups with only quarter-size photos is set to its mean over all others. Then the same lower bounds as in stats()."""
++    n = W.sum(1); w = W*small; k = w.sum(1); off = lambda x: ((w @ x)/np.maximum(k, 1)-(W @ x-w @ x)/np.maximum(n-k, 1))*((k > 0) & (k < n)); A, B = (x-small*off(x)[:, None] for x in (a, b))      # draws x places
++
++    def order(X):                              # weighted middle ranks; equal values do not occur in measured errors
++        o = np.argsort(X, 1); v = np.take_along_axis(W, o, 1); r = np.empty_like(v); np.put_along_axis(r, o, np.cumsum(v, 1)-v/2-n[:, None]/2, 1); return r
++    m = lambda x: (W*x).sum(1)/n; p, q, aa, bb, ab = m(A), m(B), m(A*A), m(B*B), m(A*B); V = (aa+bb)/2; v = V-(p*p+q*q)/2; f = lambda u: (ab+u*(p+q)+u*u)/(V+u*(p+q)+u*u); r, s = order(A), order(B); u = t['tau_total']
++    return dict(level_M1=np.maximum(np.sqrt(np.maximum((ab-p*q)/v, 0))-t['tau_place']/np.sqrt(v), 0)**2, level_M2=(W*r*s).sum(1)/np.sqrt((W*r*r).sum(1)*(W*s*s).sum(1)), level_M3_less_ruler=f(0)-u*u/V, level_M3_truth_nearer=f(u), level_M3_truth_farther=f(-u))
++
++
+ def span(x):
+     return [float(v) for v in (x[0], *np.percentile(x[1:], [2.5, 97.5]))]
+ 
+ 
+-def stats(a, b, W, tau=None):
+-    """Section 6 for two columns of place errors: [value, lower, upper]. With tau also the three marks of section 7. Truth nearer by tau_total = every error + tau_total."""
++def stats(a, b, W, tau=None, small=None):
++    """Section 6 for two columns of place errors: [value, lower, upper]. With tau also the three marks of section 7. Truth nearer by tau_total = every error + tau_total. small = which places have only quarter-size photos: then the marks are also read after levelling."""
+     m = lambda x: W @ x/W.sum(1); A, B = m(a), m(b); V = (m(a*a)+m(b*b))/2; v = V-(A*A+B*B)/2; cp = (m(a*b)-A*B)/v; cut = lambda c: 1-np.sqrt((1+c)/2)     # how far the average lies below the pooled error sqrt(V)
+     moved = lambda t: 2*m((a+t)*(b+t))/(m((a+t)**2)+m((b+t)**2)); c = moved(0); s = dict(c=c, c_place=cp, rank=rank(a, b, W), cut=cut(c), cut_around=cut(cp), average_1=A, average_2=B, gap=B-A)
+     if tau:
+         t = tau['tau_total']; s.update(M1=np.maximum(np.sqrt(np.maximum(cp, 0))-tau['tau_place']/np.sqrt(v), 0)**2, M2=s['rank'], M3_less_ruler=c-t*t/V, M3_truth_nearer=moved(t), M3_truth_farther=moved(-t))
+         s['cut_smallest_c'] = cut(np.min([s[k] for k in MARKS['M3']], 0))
++        if small is not None and small.any():
++            s.update(levelled(a, b, W, small, tau))
+     return {k: span(x) for k, x in s.items()}
+ 
+ 
+@@ -85,12 +99,41 @@
+     rms = lambda y: np.sqrt(W @ (y*y)/W.sum(1)); return span(1-rms((a+b)/2)/rms(x))
+ 
+ 
+-def holding(s):
+-    return [m for m, parts in MARKS.items() if all(s[k][1] >= BAR for k in parts)]
++def holding(s, level=True):
++    return [m for m, parts in MARKS.items() if all(s[k][1] >= BAR for k in parts+LEVEL[m]*level if k in s or k in parts)]
+ 
+ 
++def room(a, b, W, tau, small):
++    """Section 9: the largest tau_total with which M3 would still hold, and the largest tau_place with which M1 would, in steps of .001 up to .10. None = the mark does not hold with the measured tau."""
++    o = {}
++    for m, k in (('M3', 'tau_total'), ('M1', 'tau_place')):
++        o[k] = None
++        for t in (tau[k], *(x/1000 for x in range(int(tau[k]*1000)+1, 101))):
++            if m not in holding(stats(a, b, W, {**tau, k: t}, small)):
++                break
++            o[k] = t
++    return o
++
++
++def small_places(T, q):
++    """Which places of places() are groups with only quarter-size photos in the committed list. None for a set without stored sizes."""
++    X, _, (i, pl, _) = q; o = np.zeros(len(X), bool); o[pl] = T['only_small'][i]; return o if o.any() else None
++
++
++def without_small(T, E, prim, tau, seed, main):
++    """Section 8: is a mark lost, or a half refuted, only when the quarter-size scenes are left out? If so, how often do as many random groups do all of the same?"""
++    keep = prim & (T['stored'] != SMALL); X, D, _ = q = places(T, E['main'], keep); full, F, _ = p = places(T, E['main'], prim); was = verdict(main); now = verdict(stats(*lines(X), draws(D, seed), tau, small_places(T, q)))
++    lost = [m for m in was['marks_held'] if m not in now['marks_held']]; half = [h for h in now['refuted_halves'] if h not in was['refuted_halves']]; o = dict(groups=[len(X), len(full)], marks_lost=lost, halves_refuted=half)
++    if lost or half:
++        g = np.random.default_rng(seed); a, b = lines(full); s = small_places(T, p); s = np.zeros(len(full), bool) if s is None else s; n = 0
++        for _ in range(TRIES):
++            i = np.sort(g.permutation(len(full))[:len(X)]); v = verdict(stats(a[i], b[i], draws(np.arange(len(i)), seed), tau, s[i])); n += not set(lost) & set(v['marks_held']) and set(half) <= set(v['refuted_halves'])
++        o['same_by_chance'] = n/TRIES
++    return o
++
++
+ def verdict(s):
+-    held = holding(s); half = [h for h, k in HALF.items() if s[k][2] < REFUTE]      # refuted counts, also when all marks hold
++    held = holding(s); half = [h for h, k in HALF.items() if s[k][2] < REFUTE]      # refuted counts, also when all marks hold; it is read without levelling
+     return dict(marks_held=held, refuted_halves=half, verdict='refuted, hal'+('f ' if len(half) == 1 else 'ves ')+' and '.join(map(str, half)) if half else 'pass' if len(held) == 3 else 'not shown')
+ 
+ 
+@@ -99,6 +142,14 @@
+     v = [r['verdict'] for r in R.values()]; return 'REFUTED' if any(x.startswith('refuted') for x in v) else 'PASS' if set(v) == {'pass'} else 'NOT SHOWN'
+ 
+ 
++def size_words(x):
++    """The added sentence of section 8, word for word."""
++    if not x or not x['marks_lost']+x['halves_refuted']:
++        return ''
++    m = x['marks_lost']; a = [' and '.join(m)+(' no longer holds' if len(m) == 1 else ' no longer hold')]*bool(m)+[f'half {h} is refuted' for h in x['halves_refuted']]
++    return f" In Wanderland, without the scenes whose photos are stored at quarter size ({x['groups'][0]} of {x['groups'][1]} groups left), {' and '.join(a)}. Leaving out as many random groups instead does the same in {100*x['same_by_chance']:.0f}% of {TRIES:,} tries."
++
++
+ def sentence(R):
+     """Every row of section 8, in the words of the plan. A cut is printed twice: from c, and from the smallest of the three values in M3."""
+     on = lambda s: f'{s} ({CAMERA[s]})'; val = lambda s, k: R[s]['main'][k][0]; cut = lambda s: f"{100*val(s, 'cut'):.0f} to {100*val(s, 'cut_smallest_c'):.0f}%"; by = lambda v: [s for s in R if R[s]['verdict'].startswith(v)]; good, bad = by('pass'), by('refuted')
+@@ -113,9 +164,9 @@
+             out = f"half 1 held (M1 and M2 hold), half 2 {'is refuted' if r['refuted_halves'] else 'is not shown (M3 fails)'}: the lines agree from place to place; their set averages are {val(s, 'average_1'):+.3f} (MoGe) and {val(s, 'average_2'):+.3f} (Uni); the root mean square error of their average still lies {cut(s)} below the pooled error. This is not a pass."
+         else:
+             out = 'only M3 holds, possibly one common offset on this camera.' if held == ['M3'] else f"{r['verdict']}; marks that hold: {', '.join(held) or 'none'}."
+-        return f"On {on(s)}: {out} Numbers: {f('c')}, {f('c_place')}, lower bounds "+', '.join(f"{m} {' / '.join('%.2f' % x[k][1] for k in p)}" for m, p in MARKS.items())+'.'
++        return f"On {on(s)}: {out} Numbers: {f('c')}, {f('c_place')}, lower bounds "+', '.join(f"{m} {' / '.join('%.2f' % x[k][1] for k in p)}"+(f" ({' / '.join('%.2f' % x[k][1] for k in LEVEL[m])} after levelling)" if LEVEL[m][0] in x else '') for m, p in MARKS.items())+'.'
+     if len(good) == len(R):
+-        return share+'two laser-measured sets that the model papers we could read do not name: '+' and '.join(map(on, R))+f'. {lies.capitalize()}'+' and '.join(f'{cut(s)} ({s})' for s in R)+than+'.'
++        return share+'two laser-measured sets that the model papers we could read do not name: '+' and '.join(map(on, R))+f'. {lies.capitalize()}'+' and '.join(f'{cut(s)} ({s})' for s in R)+than+'.'+''.join(size_words(r.get('without_quarter_size')) for r in R.values())
+     if bad:
+         out = ['The general claim is refuted: '+'; '.join(f"{' and '.join(HALVES[h] for h in R[s]['refuted_halves'])} on {on(s)}" for s in bad)+'.']
+         out += [f'On {on(s)} all marks hold, for that set only: with the camera unknown, the two lines {part}, and {lies}{cut(s)}{than}.' for s in good]
+@@ -124,7 +175,7 @@
+         good = good+unread                                                  # its outcome stands in the sentence, and none of its numbers is printed
+     else:
+         out = ['The claim is not shown.']
+-    return ' '.join(out+[rest(s) for s in R if s not in good])
++    return ' '.join(out+[rest(s) for s in R if s not in good])+''.join(size_words(r.get('without_quarter_size')) for r in R.values())
+ 
+ 
+ # ---- section 9, reported only
+@@ -143,17 +194,22 @@
+ 
+ 
+ def report(T, E, prim, moto, tau, seed, main):
+-    five = MODELS[:5]; X, D, _ = places(T, E['main'], prim); a, b = lines(X); W = draws(D, seed); o = {'average against each line alone': {n: against(a, b, x, W) for n, x in (('MoGe line', a), ('Uni line', b))}}      # places and draws of the main result
++    five = MODELS[:5]; X, D, _ = q = places(T, E['main'], prim); a, b = lines(X); W = draws(D, seed); foot = (T['stored'][prim] > 0).any()
++    o = {'average against each line alone': {n: against(a, b, x, W) for n, x in (('MoGe line', a), ('Uni line', b))}}      # places and draws of the main result
+ 
+-    def row(name, inp, keep, moge=LINES['MoGe'], tau=None, use=MARKED):
++    o['largest tau with which the marks would still hold'] = room(a, b, W, tau, small_places(T, q)); o['marks as measured, before levelling'] = holding(main, False)
++
++    def row(name, inp, keep, moge=LINES['MoGe'], tau=None, use=MARKED, T=T, compare=False):
+         q = enough(T, E[inp], keep, use)
+         if isinstance(q, str):
+             o[name] = q; return
+-        X, D, (i, _, _) = q; o[name] = s = dict(photos=len(i), places=len(X), draw_units=int(D.max()+1), **stats(*lines(X, moge), draws(D, seed), tau))
+-        if tau and keep is prim:
++        X, D, (i, _, _) = q; o[name] = s = dict(photos=len(i), places=len(X), draw_units=int(D.max()+1), **stats(*lines(X, moge), draws(D, seed), tau, small_places(T, q) if tau else None))
++        if tau and (keep is prim or compare):
+             s['marks_changed'] = [m for m in MARKS if (m in holding(s)) != (m in holding(main))]
+-    [row(INPUTS[k], k, prim, tau=tau) for k in ('camera', 'wide', 'to40')]; row(INPUTS['straightened'], 'straightened', prim); row('without MoGe-2', 'main', prim, LINES['MoGe'][:1], tau)
++    [row(INPUTS[k], k, prim, tau=tau) for k in ('camera', 'wide', 'to40')]; row(INPUTS['straightened'], 'straightened', prim, tau=tau); row('without MoGe-2', 'main', prim, LINES['MoGe'][:1], tau)
+     row('FoundationGeo in MoGe line', 'main', prim, LINES['MoGe']+[APART], tau, five); row('motorway', 'main', moto, tau={k: tau.get('motorway_'+k) for k in ('tau_total', 'tau_place')})
++    if foot:
++        row('without quarter size', 'main', prim & (T['stored'] != SMALL), tau=tau, compare=True); row('quarter size alone', 'main', prim & (T['stored'] == SMALL)); row('whole recording days drawn', 'main', prim, tau=tau, T=dict(T, draw=T['day']))
+     row('indoor', 'main', prim & (T['indoor'] == 1)); row('outdoor', 'main', prim & (T['indoor'] == 0))
+     d = T['distance']; k = prim & has(E['main'], MARKED) & np.isfinite(d); mid = np.median(d[k]) if k.any() else np.nan; row('near half', 'main', prim & (d <= mid)); row('far half', 'main', prim & (d > mid)); o['near/far border, m'] = float(mid)
+     o['pairs'], o['gain over single model'] = {}, {}
+@@ -196,14 +252,17 @@
+     R = sorted((json.loads(x) for x in open(table)), key=lambda r: str(r.get('photo'))); need(all({'photo', 'set', 'unit', 'draw', 'motorway', 'truth'} <= r.keys() and type(r['motorway']) is type(r['truth']) is bool for r in R), 'a table row lacks a field')
+     need(all('scene' in r for r in R if r['set'] == 'Wanderland'), 'Wanderland rows need the scene, scenes are averaged first'); need({r['set'] for r in R} <= LEAST.keys(), 'unknown set in the table')
+     T = {k: np.array([str(r.get(k, r['unit'])) for r in R]) for k in ('photo', 'set', 'scene', 'unit', 'draw')}; T.update({k: np.array([r[k] for r in R]) for k in ('motorway', 'truth')})
++    walk = [r for r in R if r['set'] == 'Wanderland']; need(all(r.get('stored') in STORED and r.get('day') for r in walk), f'Wanderland rows need the stored width {STORED} and the block of recording days'); need(all('stored' not in r and 'day' not in r for r in R if r['set'] != 'Wanderland'), 'stored width and day are for Wanderland only')
++    T.update(stored=np.array([r.get('stored', 0) for r in R]), day=np.array([str(r.get('day', r['draw'])) for r in R])); big = {r['unit'] for r in walk if r['stored'] != SMALL}; T['only_small'] = np.array([r['set'] == 'Wanderland' and r['unit'] not in big for r in R])
+     T.update({k: np.array([np.nan if r.get(k) is None else float(r[k]) for r in R]) for k in ('indoor', 'distance')}); need(len(set(T['photo'])) == len(R), 'a photo is in the table twice')
+-    for a, b in (('scene', 'unit'), ('unit', 'draw'), ('unit', 'motorway')):
++    for a, b in (('scene', 'unit'), ('unit', 'draw'), ('unit', 'motorway'), ('scene', 'stored'), ('unit', 'day')):
+         need(len(set(zip(T['set'], T[a], T[b]))) == len(set(zip(T['set'], T[a]))), f'one {a} belongs to two values of {b}')
+     foot = T['set'] == 'Wanderland'; need((T['unit'][foot] == T['draw'][foot]).all() and not T['motorway'][foot].any(), 'Wanderland: the draw unit must be the group itself, and no motorway')
+     for s, least in LEAST.items():
+         k = len(set(T['draw'][(T['set'] == s) & ~T['motorway']])); need(k >= least, f'{s} has {k} draw units, the minimum is {least}'); need(k == S['sets'][s]['draw_units'], f"{s} has {k} draw units, the SLOT says {S['sets'][s]['draw_units']}")
+         k = len(set(T['unit'][(T['set'] == s) & ~T['motorway']])); need(k == S['sets'][s]['places'], f"{s} has {k} places in the table, the SLOT says {S['sets'][s]['places']}: list every place that kept a photo with truth")
+         n = k-len(set(T['unit'][(T['set'] == s) & ~T['motorway'] & T['truth']])); need(n == 0, f'{s}: {n} places have no photo with truth. They leave the list before registration (section 3), then count again')
++    x = S['sets']['Wanderland']; k = {'quarter_groups': len({r['unit'] for r in walk}-big), 'day_blocks': len({r['day'] for r in walk})}; need(all(x.get(n) == v for n, v in k.items()), f'Wanderland: the table gives {k}, the SLOTs say {[x.get(n) for n in k]}')
+     P, at = {}, {p: i for i, p in enumerate(T['photo'])}
+     for r in map(json.loads, open(pred)):
+         i = r.get('input', 'main'); k = (str(r['photo']), r['model']); need(i in INPUTS and k[0] in at and k[1] in MODELS, f'unknown prediction line {i} {k}'); need(r['e'] is None or np.isfinite(r['e']), f'{i} {k}: e is not a number')
+@@ -219,11 +278,14 @@
+ def score(S, T, E):
+     R = {}
+     for s in LEAST:
+-        prim, moto = (T['set'] == s) & ~T['motorway'], (T['set'] == s) & T['motorway']; X, D, (i, _, _) = places(T, E['main'], prim); n = len(set(T['unit'][prim])); tau = S['sets'][s]
++        prim, moto = (T['set'] == s) & ~T['motorway'], (T['set'] == s) & T['motorway']; X, D, (i, _, _) = q = places(T, E['main'], prim); n = len(set(T['unit'][prim])); tau = S['sets'][s]
+         R[s] = r = dict(photos=[len(i), int(prim.sum())], places=[len(X), n], draw_units=tau['draw_units'])
+         if n-len(X) > LOST*n:
+             r['verdict'] = 'not read'; continue
+-        r['main'] = stats(*lines(X), draws(D, S['seed']), tau); r.update(verdict(r['main'])); r['report_only'] = report(T, E, prim, moto, tau, S['seed'], r['main']); r['size_table'] = sizes(T, E, prim, tau['tau_total'], S['seed'], S['depth_pro_2_giant'] == 'run')
++        r['main'] = stats(*lines(X), draws(D, S['seed']), tau, small_places(T, q)); r.update(verdict(r['main']))
++        if s == 'Wanderland':
++            r['without_quarter_size'] = without_small(T, E, prim, tau, S['seed'], r['main'])
++        r['report_only'] = report(T, E, prim, moto, tau, S['seed'], r['main']); r['size_table'] = sizes(T, E, prim, tau['tau_total'], S['seed'], S['depth_pro_2_giant'] == 'run')
+     return dict(overall=overall(R), sentence=sentence(R), sets=R)
+ 
+ 
+@@ -234,7 +296,7 @@
+         print(f"\n{s}: {r['verdict'].upper()}. Used / listed: photos {r['photos'][0]} / {r['photos'][1]}, places {r['places'][0]} / {r['places'][1]}; {r['draw_units']} draw units")
+         if 'main' not in r:
+             continue
+-        m = r['main']; [print(f"  {k} {'holds' if k in r['marks_held'] else 'fails'} (lower bound >= {BAR}): "+', '.join(f"{q.replace('_', ' ')} {f(m[q])}" for q in p)) for k, p in MARKS.items()]
++        m = r['main']; [print(f"  {k} {'holds' if k in r['marks_held'] else 'fails'} (lower bound >= {BAR}): "+', '.join(f"{q.replace('_', ' ')} {f(m[q])}" for q in p)+(', after levelling: '+' / '.join(f(m[q]) for q in LEVEL[k]) if LEVEL[k][0] in m else '')) for k, p in MARKS.items()]
+         print(f"  c {f(m['c'])}  c_place {f(m['c_place'])}  refuted if an upper bound is < {REFUTE}: c_place = half 1, c = half 2\n  cut from c {g(m['cut'])}, from the smallest value in M3 {g(m['cut_smallest_c'])}. Cut = how far the root mean square error of the average lies below the pooled error of the two lines, not below either line")
+         print(f"  Reported only, no mark:\n    set averages: MoGe {d(m['average_1'])}, Uni {d(m['average_2'])}, Uni minus MoGe {d(m['gap'])}; cut around them {g(m['cut_around'])}")
+         for k, x in r['report_only'].items():
+@@ -242,10 +304,14 @@
+                 print(f'    {k}'+(f': how far the root mean square error of the average of the two lines lies below that of the {alone[k]}; below zero = the average is worse' if k in alone else '')); [print(f'      {n:42s}', v if isinstance(v, str) else g(v) if k in alone else three(v)) for n, v in x.items()]
+             elif k == 'split':
+                 print(f"    one line's squared error, {x['places']} places with two photos or more:", ', '.join(f"{q.replace('_', ' ')} {g(v)}" for q, v in x.items() if q != 'places'))
++            elif k.startswith('largest tau'):
++                print(f'    {k} (steps of .001, up to .10):', ', '.join(f"{q} {'the mark does not hold' if v is None else '%.4f' % v}" for q, v in x.items())+(' (no second laser checks the scale of the truth on foot)' if s == 'Wanderland' else ''))
+             elif not isinstance(x, dict):
+                 print(f'    {k}: {x}')
+             else:
+-                print(f"    {k:27s} {x['photos']:3d} photos {x['places']:3d} places", three(x), 'cut', g(x['cut']), *([' '.join(f'{q} {f(x[q])}' for p in MARKS.values() for q in p)] if 'M1' in x else []), *(['marks changed: '+(', '.join(x['marks_changed']) or 'none')] if 'marks_changed' in x else []))
++                print(f"    {k:27s} {x['photos']:3d} photos {x['places']:3d} places", three(x), 'cut', g(x['cut']), *([' '.join(f'{q} {f(x[q])}' for z in (MARKS, LEVEL) for p in z.values() for q in p if q in x)] if 'M1' in x else []), *(['marks changed: '+(', '.join(x['marks_changed']) or 'none')] if 'marks_changed' in x else []))
++        if 'without_quarter_size' in r:
++            x = r['without_quarter_size']; print(f"    without quarter size, {x['groups'][0]} of {x['groups'][1]} groups: marks lost {', '.join(x['marks_lost']) or 'none'}, halves refuted only there {x['halves_refuted'] or 'none'}"+(f", the same by chance {x['same_by_chance']:.3f}" if 'same_by_chance' in x else ''))
+         print('  Section 9a, reported only, no mark. Gain over moge2 in size error (mean |e| per photo) in %, without and with the true camera; change in plain points; average e in ln units (first model: moge2 itself, without the constant)')
+         for x, t in r['size_table'].items():
+             print(f"    {'moge2 plus .0407' if x == 'moge2' else x}:", t if isinstance(t, str) else f"{t['photos']} photos, {t['places']} places")
+@@ -264,25 +330,26 @@
+ 
+ 
+ # ---- made-up data
+-def world(g, n, c=0., off=(0, 0), sd=.1, fix=0., bad=0, tau=0., cells=None, near=0.):
++def world(g, n, c=0., off=(0, 0), sd=.1, fix=0., bad=0, tau=0., cells=None, near=0., push=0.):
+     """Errors of two lines at n places, spread sd. c shared, off = set averages, fix = a ruler off by the same amount everywhere, bad = rulers wrong by a factor 2, near = part of a line's own error that is the same in a whole map cell."""
+     D = np.arange(n) if cells is None else np.r_[np.arange(cells), g.integers(cells, size=n-cells)]; z = np.sqrt(near)*g.standard_normal((n, 2))[D]+np.sqrt(1-near)*g.standard_normal((n, 2))
+-    X = sd*(np.sqrt(c)*g.standard_normal((n, 1))+np.sqrt(1-c)*z)+off+fix+tau*g.standard_normal((n, 1)); X[g.choice(n, bad, replace=False)] += np.log(2); return X, D
++    X = sd*(np.sqrt(c)*g.standard_normal((n, 1))+np.sqrt(1-c)*z)+off+fix+tau*g.standard_normal((n, 1)); X[g.choice(n, bad, replace=False)] += np.log(2); X += push*(np.arange(n) < 29)[:, None]*(n == 104); return X, D
+ 
+ 
+ def worlds(count=300, n=1000):
+     kinds = [('unrelated lines', {}, .02, .02), ('one common offset, .1', dict(off=(.1, .1)), .02, .02), ('opposite offsets, .1, sharing .5', dict(c=.5, off=(.1, -.1)), .02, .02), ('five bad rulers', dict(bad=5), .02, .02),
+              ('neighbours in one map cell', dict(cells=30, near=.8), .02, .02), ('  same, drawn place by place', dict(cells=30, near=.8), .02, .02), ('true sharing .5, ruler .02', dict(c=.5, tau=.02), .02, .02), ('true sharing .5, ruler .01', dict(c=.5, tau=.01), .01, .01),
+-             ('ruler off by .02 everywhere', dict(c=.6, sd=.08, off=(-.09, .03), fix=-.02), .02, .012), ('ruler off by .03 everywhere', dict(c=.6, sd=.08, off=(-.09, .03), fix=-.03), .03, .012), ('made-up KITTI', dict(c=.69, sd=.07, off=(-.13, .05), tau=.01), .02, .02)]
+-    print(f'{count} made-up runs per line, {n} draws each. 105 places on foot, 75 on trucks (neighbours: 30 map cells, trucks only). Shares of runs.\n{"":34s}|{"both sets":^20s}|{"on foot":^13s}|{"trucks":^13s}|{"trucks, refuted":^15s}|{"trucks, marks held":^20s}|{"pass, M3 without shift":^24s}| true c in the\n'
++             ('ruler off by .02 everywhere', dict(c=.6, sd=.08, off=(-.09, .03), fix=-.02), .02, .012), ('ruler off by .03 everywhere', dict(c=.6, sd=.08, off=(-.09, .03), fix=-.03), .03, .012), ('made-up KITTI', dict(c=.69, sd=.07, off=(-.13, .05), tau=.01), .02, .02),
++             ('small photos push both by .1, sharing .35', dict(c=.35, push=.1), .02, .02), ('small photos push both by .1, sharing 0', dict(push=.1), .02, .02)]
++    print(f'{count} made-up runs per line, {n} draws each. 104 places on foot (29 with quarter-size photos only), 75 on trucks (neighbours: 30 map cells, trucks only). Shares of runs.\n{"":34s}|{"both sets":^20s}|{"on foot":^13s}|{"trucks":^13s}|{"trucks, refuted":^15s}|{"trucks, marks held":^20s}|{"pass, M3 without shift":^24s}| true c in the\n'
+           f'{"":34s}| pass  ref.  neither| pass   ref. | pass   ref. | half 1 half 2 |   M1    M2    M3   | on foot   trucks       | trucks interval'); out = {}
+     for j, (name, k, total, place) in enumerate(kinds):
+         A = []
+         for r in range(count):
+             g = np.random.default_rng([7, j-(name[0] == ' '), r]); R = {}
+-            for s, m in (('Wanderland', 105), ('TruckScenes', 75)):
++            for s, m in (('Wanderland', 104), ('TruckScenes', 75)):
+                 X, D = world(g, m, **(k if s == 'TruckScenes' else {a: b for a, b in k.items() if a not in ('cells', 'near')})); D = np.arange(m) if name[0] == ' ' else D
+-                t = stats(X[:, 0], X[:, 1], draws(D, r, n), dict(tau_total=total, tau_place=place)); R[s] = dict(main=t, **verdict(t))
++                t = stats(X[:, 0], X[:, 1], draws(D, r, n), dict(tau_total=total, tau_place=place), np.arange(m) < 29 if s == 'Wanderland' else None); R[s] = dict(main=t, **verdict(t))
+             w, half = [], []
+             for x in R.values():
+                 h = x['marks_held']; w += [x['verdict'] == 'pass', bool(x['refuted_halves'])]; half.append({'M1', 'M2'} <= set(h) and x['verdict'] in ('refuted, half 2', 'not shown'))
+@@ -364,6 +431,13 @@
+     for w in W[1:]:
+         k = w.astype(int); s = stats(a, b, np.vstack([w, w]), dict(tau_total=.2, tau_place=.1)); x, y = np.repeat(a, k), np.repeat(b, k); C = np.cov(x, y, bias=True); v = np.trace(C)/2; V = (x@x+y@y)/80; c = lambda t: (lambda x, y: 2*x@y/(x@x+y@y))(*(np.repeat(z, k) for z in lines(places(T, E+t, np.full(80, True))[0]))); m3 = [x@y/40/V-.04/V, c(.2), c(-.2)]
+         assert np.allclose([s[k][0] for k in ('c', 'c_place', 'rank', 'M1', *MARKS['M3'], 'cut_smallest_c', 'cut_around')], [x@y/40/V, C[0, 1]/v, np.corrcoef(mid(x), mid(y))[0, 1], max(np.sqrt(max(C[0, 1]/v, 0))-.1/np.sqrt(v), 0)**2, *m3, 1-np.sqrt((1+min(m3))/2), 1-np.sqrt((1+C[0, 1]/v)/2)])
++    small = np.arange(40) < 12; W = draws(np.arange(40), 4, 40); t = dict(tau_total=.2, tau_place=.1); a, b = g.standard_normal((2, 40)); b = b+a+small*2; a = a+small*3
++    L = levelled(a, b, W, small, t)
++    for j, w in enumerate(W):                  # shift both columns by hand, write the drawn places out, take the marks without levelling
++        k = w.astype(int); x, y = (np.repeat(z-small*(np.repeat(z[small], k[small]).mean()-np.repeat(z[~small], k[~small]).mean()), k) for z in (a, b)); q = stats(x, y, np.ones((2, len(x))), t); assert np.allclose([L['level_'+n][j] for p in MARKS.values() for n in p], [q[n][0] for p in MARKS.values() for n in p])
++    assert np.allclose([v[0] for v in levelled(a, b, W, ~small, t).values()][1], L['level_M2'][0]) and not any(k.startswith('level') for k in stats(a, b, W, t, np.zeros(40, bool)))
++    assert size_words(None) == size_words(dict(groups=[75, 104], marks_lost=[], halves_refuted=[])) == '' and size_words(dict(groups=[75, 104], marks_lost=['M1'], halves_refuted=[], same_by_chance=.552)) == ' In Wanderland, without the scenes whose photos are stored at quarter size (75 of 104 groups left), M1 no longer holds. Leaving out as many random groups instead does the same in 55% of 1,000 tries.'
++    assert 'M1 and M3 no longer hold and half 2 is refuted.' in size_words(dict(groups=[75, 104], marks_lost=['M1', 'M3'], halves_refuted=[2], same_by_chance=.1))
+     # split: planted shares of one line's squared error: set .2, place .3, photo .1, not shared .4
+     n = 20000; f = lambda k, *z: np.sqrt(k)*g.standard_normal(z); L = np.sqrt(.2)+np.repeat(f(.3, n, 1), 3, 0)+f(.1, 3*n, 1)+f(.4, 3*n, 2); u = np.repeat(np.arange(n), 3)
+     z = split(dict(scene=u, unit=u, draw=u), L[:, [0, 0, 1, 1, 0, 0]], np.full(3*n, True), np.ones((2, n))); assert np.allclose([z[k][0] for k in ('shared_set', 'shared_place', 'shared_photo', 'not_shared')], [.2, .3, .1, .4], atol=.02)
+@@ -394,10 +468,10 @@
+         way = n == 30; X = true[n] = planted(g, .8, .02, .01, n)[0]
+         for i in range(n):
+             for j in range(m):
+-                p = f'{s}{way}{i}_{j}'; T.append(dict(photo=p, set=s, scene=f'{way}{i}s{j//2}', unit=f'{way}{i}', truth=True, draw=f'{way}{i}' if s == 'Wanderland' else f'{way}{i//(3 if way else 2)}', motorway=way, distance=float(i), **(dict(indoor=i < 35) if s == 'Wanderland' else {})))
++                p = f'{s}{way}{i}_{j}'; T.append(dict(photo=p, set=s, scene=f'{way}{i}s{j//2}', unit=f'{way}{i}', truth=True, draw=f'{way}{i}' if s == 'Wanderland' else f'{way}{i//(3 if way else 2)}', motorway=way, distance=float(i), **(dict(indoor=i < 35, stored=760 if i < 20 or i == 20 and j == 2 else 1520, day=f'd{i//2}') if s == 'Wanderland' else {})))
+                 P += [dict(photo=p, model=q, input=k, e=float(X[i, int(q in LINES['Uni'])])*{'camera': .5, 'to40': .4}.get(k, 1)+((.19 if s == 'Wanderland' else .5) if k == 'wide' and q in LINES['Uni'] else 0)) for q in MODELS for k in INPUTS if (k == 'main' or not way) and (q != GIANT or k in ('main', 'camera') and not way) and (k not in ('straightened', 'to40') or (k == 'straightened') == (s == 'Wanderland'))]
+     p = T[2]['photo']; T[2].update(truth=False, distance=None); [r.update(e=None) for r in P if r['photo'] == p]      # one photo without truth, its place stays
+-    S = dict(registered='made-up', seed=5, hashes=dict.fromkeys(MODELS, 'x'), detector='x', depth_pro_2_giant='run', sets={s: dict(tau_total=t, tau_place=.008, places=n, draw_units=k, cut_bands=[], **(dict(motorway_tau_total=.04, motorway_tau_place=.03) if n == 78 else {})) for s, n, k, t in (('Wanderland', 70, 70, .025), ('TruckScenes', 78, 39, .01))})
++    S = dict(registered='made-up', seed=5, hashes=dict.fromkeys(MODELS, 'x'), detector='x', depth_pro_2_giant='run', sets={s: dict(tau_total=t, tau_place=.008, places=n, draw_units=k, cut_bands=[], **(dict(motorway_tau_total=.04, motorway_tau_place=.03) if n == 78 else dict(quarter_groups=20, day_blocks=35))) for s, n, k, t in (('Wanderland', 70, 70, .025), ('TruckScenes', 78, 39, .01))})
+     with tempfile.TemporaryDirectory() as d:
+         def go(S, T, P, out):
+             a = [f'{d}/{x}' for x in ('slots.json', 'table.jsonl', 'pred.jsonl', out)]
+@@ -424,12 +498,27 @@
+         k, val = r[INPUTS['to40']], lambda x, *n: [x[y][0] for y in n]; assert k['marks_changed'] == [] and np.isclose(k['average_1'][0], .4*r_['average_1'][0]) and np.isclose(k['c'][0]-k['M3_less_ruler'][0], (r_['c'][0]-r_['M3_less_ruler'][0])/.16) and o['sets']['Wanderland']['report_only'][INPUTS['to40']] == 'not done: no such data'
+         m = r['motorway']; c, less, cp, m1, a, b = val(m, 'c', 'M3_less_ruler', 'c_place', 'M1', 'average_1', 'average_2'); assert m['places'] == 30 and 'marks_changed' not in m and np.isclose(np.sqrt(cp)-np.sqrt(m1), .03/np.sqrt(.04**2/(c-less)-(a*a+b*b)/2))      # motorway: its own ruler
+         assert np.allclose([r['true camera given']['average_1'][0], z['average e with'][0], z['average e without'][0]], [r_['average_1'][0]/2, z['average e without'][0]/2, r_['average_2'][0]])
+-        w = o['sets']['Wanderland']; assert w['photos'] == [209, 210]; w, z = w['report_only'], w['size_table']; assert w['indoor']['places'] == 35 and w['near half']['places'] == 36 and w[INPUTS['straightened']]['c'] == o['sets']['Wanderland']['main']['c'] and 'M1' not in w[INPUTS['straightened']] and len(z) == 6 and z[GIANT]['places'] == 70
++        w = o['sets']['Wanderland']; assert w['photos'] == [209, 210]; w, z = w['report_only'], w['size_table']; assert w['indoor']['places'] == 35 and w['near half']['places'] == 36 and w[INPUTS['straightened']]['c'] == o['sets']['Wanderland']['main']['c'] and w[INPUTS['straightened']]['marks_changed'] == [] and len(z) == 6 and z[GIANT]['places'] == 70
+         w = w['wide originals']; assert w['marks_changed'] == ['M3'] and w['M3_less_ruler'][1] >= BAR > w['M3_truth_farther'][1]                    # lost only because of the moved truth
+         for s, u in (('Wanderland', .025), ('TruckScenes', .01)):
+             for v in o['sets'][s]['size_table'].values():
+                 assert all(np.allclose([v['truth nearer'][k][0], v['truth farther'][k][0]], [v['as measured'][k][0]+u, v['as measured'][k][0]-u]) for k in ('average e without', 'average e with'))
++        # stored size: group 20 has a quarter-size scene and a half-size one, so it is not "only small" and stays without its small scene. Days: two groups each, the same place values
++        x = o['sets']['Wanderland']['without_quarter_size']; z = w_ = o['sets']['Wanderland']['report_only']; assert x == dict(groups=[50, 70], marks_lost=[], halves_refuted=[]) and z['without quarter size']['places'] == 50 and z['quarter size alone']['places'] == 21 and 'M1' not in z['quarter size alone'] and z['whole recording days drawn']['draw_units'] == 35 and z['whole recording days drawn']['c'][0] == o['sets']['Wanderland']['main']['c'][0] and z['whole recording days drawn']['c'][1:] != o['sets']['Wanderland']['main']['c'][1:]
++        assert all(k in o['sets']['Wanderland']['main'] for p in LEVEL.values() for k in p) and not any(k.startswith('level') for k in o['sets']['TruckScenes']['main']) and 'without quarter size' not in o['sets']['TruckScenes']['report_only'] and 'at quarter size' not in o['sentence'] and w_['marks as measured, before levelling'] == ['M1', 'M2', 'M3']
++        assert all('level_M1' in z[k] for k in ('wide originals', INPUTS['straightened'], 'true camera given', 'whole recording days drawn')) and 'level_M1' not in z['without quarter size']; T_, E_ = load(*(f'{d}/{k}' for k in ('slots.json', 'table.jsonl', 'pred.jsonl')))[1:]; assert small_places(T_, places(T_, E_['main'], T_['set'] == 'Wanderland')).sum() == 20 and small_places(T_, places(T_, E_['main'], T_['set'] != 'Wanderland')) is None
++        k = z['largest tau with which the marks would still hold']; m = o['sets']['Wanderland']['main']; assert .025 < k['tau_total'] < .1 and .008 < k['tau_place'] < .1
++        # both lines pushed by .2 in the 20 groups with only small photos, true sharing 0: the marks hold as measured and fail after levelling. The sentence of section 8 then stays away, because no mark holds
++        g2 = np.random.default_rng(3); Y = planted(g2, 0., .0, .0, 70)[0]; push = lambda i: .2*(i < 20); P2 = [dict(r, e=float(Y[int(r['photo'][15:].split('_')[0]), int(r['model'] in LINES['Uni'])]+push(int(r['photo'][15:].split('_')[0])))) if r['photo'].startswith('Wanderland') and r['e'] is not None else r for r in P]; q = go(S, T, P2, 'pushed'); x = q['sets']['Wanderland']
++        assert x['report_only']['marks as measured, before levelling'] == ['M1', 'M2', 'M3'] and x['marks_held'] == [] and x['verdict'] == 'not shown' and 'after levelling' in q['sentence'] and 'no longer' not in q['sentence']
++        # sharing only in the small groups, by a push that differs from group to group: levelling does not see it, the added sentence does
++        z = g2.standard_normal(70); P2 = [dict(r, e=float(Y[int(r['photo'][15:].split('_')[0]), int(r['model'] in LINES['Uni'])]+.4*z[int(r['photo'][15:].split('_')[0])]*(int(r['photo'][15:].split('_')[0]) < 20))) if r['photo'].startswith('Wanderland') and r['e'] is not None else r for r in P]; q = go(S, T, P2, 'random'); x = q['sets']['Wanderland']; y = x['without_quarter_size']
++        assert y['marks_lost'] == x['marks_held'] == ['M1', 'M2', 'M3'][:len(x['marks_held'])] and x['marks_held'] and y['same_by_chance'] < .1 and q['sentence'].endswith(f"{size_words(y)}") and '(50 of 70 groups left)' in q['sentence'] and 'of 1,000 tries.' in q['sentence'], (x['verdict'], y, q['sentence'])
++        # the other way round: the small photos spoil marks that hold without them. No second chance: nothing about it in the sentence, only in the table
++        z = g2.standard_normal((70, 2)); Y = planted(g2, .8, .0, .0, 70)[0]; P2 = [dict(r, e=float(Y[i, l]+.4*z[i, l]*(i < 20))) if r['photo'].startswith('Wanderland') and r['e'] is not None else r for r in P for i, l in [(int(r['photo'][15:].split('_')[0]) if r['photo'].startswith('Wanderland') else 0, int(r['model'] in LINES['Uni']))]]; q = go(S, T, P2, 'spoiled'); x = q['sets']['Wanderland']
++        assert x['marks_held'] != ['M1', 'M2', 'M3'] and {*x['report_only']['without quarter size']['marks_changed'], *x['marks_held']} == set(MARKS) and x['without_quarter_size'] == dict(groups=[50, 70], marks_lost=[], halves_refuted=[]) and 'quarter size' not in q['sentence'], (x['marks_held'], x['report_only']['without quarter size']['marks_changed'])
+         lacking(go, S, T, P, o)
++        stops('need the stored width', S, [{k: v for k, v in r.items() if k != 'stored'} for r in T], P, 'x'); stops('the SLOTs say', dict(S, sets=dict(S['sets'], Wanderland=dict(S['sets']['Wanderland'], quarter_groups=21))), T, P, 'x'); stops('for Wanderland only', S, [dict(r, stored=760) for r in T], P, 'x'); stops('one scene belongs to two values of stored', S, [dict(r, stored=1520) if r['photo'] == T[1]['photo'] else r for r in T], P, 'x'); stops('one unit belongs to two values of day', S, [dict(r, day='d1') if r['photo'] == T[0]['photo'] else r for r in T], P, 'x')
+         stops('no second run', S, T, P, 'one'); edit = lambda f: (lambda x: (f(x), x)[1])(json.loads(json.dumps(S)))
+         stops('empty SLOT: slots.sets.TruckScenes.tau_place', edit(lambda x: x['sets']['TruckScenes'].update(tau_place=None)), T, P, 'x'); stops('empty SLOT: slots.seed', edit(lambda x: x.update(seed='SLOT')), T, P, 'x'); stops('no SLOT', edit(lambda x: x.pop('detector')), T, P, 'x')
+         cut = [r for r in T if r['set'] != 'Wanderland' or int(r['unit'][5:]) < 59]; stops('the minimum is 60', S, cut, P, 'x'); stops('the SLOT says 38', edit(lambda x: x['sets']['TruckScenes'].update(draw_units=38)), T, P, 'x')

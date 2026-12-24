@@ -1,0 +1,25 @@
+HOST ilab1.cs.rutgers.edu JOB 2101309 2026-12-23T13:59:13-05:00 CMD python chk_c1.py /common/users/USER/vo/results/r4/c1/recount/chk_c1.json
+NVIDIA RTX A4500, 19190 MiB
+weights b0 local == shared True local best.json {"step": 1700, "macro": 0.10362187998514771, "base": 0.1641354202972261} shared {"step": 1700, "macro": 0.10362187998514771, "base": 0.1641354202972261}
+weights b1 local == shared True local best.json {"step": 1700, "macro": 0.10208958095087475, "base": 0.1641354202972261} shared {"step": 1700, "macro": 0.10208958095087475, "base": 0.1641354202972261}
+weights b2 local == shared True local best.json {"step": 1360, "macro": 0.10197114128246308, "base": 0.1641354202972261} shared {"step": 1360, "macro": 0.10197114128246308, "base": 0.1641354202972261}
+dropped views {'Argoverse2': 35, 'CARLA': 51, 'Hypersim': 3, 'PanoInfinigen': 736, 'TartanAirV2': 469, 'MetricScenes-photo': 643, 'MetricScenes-video': 601} sites {'Hypersim': {'gate': 21, 'stop': 13, 'train': 175}, 'MetricScenes': {'gate': 78, 'stop': 47, 'train': 651}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 6}, 'TartanAirV2': {'gate': 6, 'stop': 3, 'train': 46}, 'ARKitScenes': {'gate': 45, 'stop': 27, 'train': 381}, 'PanoInfinigen': {'gate': 84, 'stop': 50, 'train': 704}, 'Argoverse2': {'gate': 40, 'stop': 24, 'train': 332}}
+site overlap train/gate 0 train/stop 0 gate/stop 0 {'train': 2295, 'stop': 165, 'gate': 275}
+id overlap 0 0 0
+gate.jsonl keys == views with role gate/stop True roles equal True e_old == index e True
+identical view files shared by train and gate/stop 0 views 38530
+picked 60 60
+frozen baseline done
+BENCH e_old mine vs stored mean |diff| 0.00006 max 0.00043 mean diff 0.00002
+BENCH e_new b0 same path mean |diff| 0.00000 max 0.00000 mean diff 0.00000 | 32 bit mean |diff| 0.00085 max 0.00999 mean diff 0.00014 | all mine mean |diff| 0.00006 max 0.00043 mean diff 0.00002 mean |e| stored 0.1316 mine 0.1316
+GATE  e_new b0 mean |diff| 0.00015 max 0.00195 mean diff -0.00006 mean |e| old 0.1643 stored 0.0952 mine 0.0951
+BENCH e_new b2 same path mean |diff| 0.00000 max 0.00000 mean diff 0.00000 | 32 bit mean |diff| 0.00082 max 0.01013 mean diff -0.00000 | all mine mean |diff| 0.00006 max 0.00043 mean diff 0.00002 mean |e| stored 0.1267 mine 0.1267
+GATE  e_new b2 mean |diff| 0.00019 max 0.00195 mean diff -0.00004 mean |e| old 0.1643 stored 0.0985 mine 0.0983
+SIGN: e, median predicted depth, median true depth, share of pixels predicted too far
+   DDAD val/002730/CAMERA_01 -0.4504 13.235 21.094 0.005
+   ETH3D facade/DSC_0358 -0.1664 12.031 14.234 0.005
+   KITTI 2011_09_26_drive_0093/image_02/0000000337 -0.0827 10.931 11.944 0.089
+   DDAD val/002629/CAMERA_06 0.0385 17.571 16.990 0.675
+   HAMMER scene3_traj1_naked_1/000040 0.2196 0.728 0.589 1.000
+CHECK DONE
+EXIT 0 2026-12-23T14:00:36-05:00

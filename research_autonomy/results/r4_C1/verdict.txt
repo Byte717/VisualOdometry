@@ -1,0 +1,34 @@
+gate | ARKitScenes {'sites': 45, 'mogetrained': True, 'old': 0.083, 'new': 0.076, 'gain': [8.2, -5.2, 19.3]}
+gate | Argoverse2 {'sites': 40, 'mogetrained': True, 'old': 0.076, 'new': 0.032, 'gain': [57.1, 48.2, 64.2]}
+gate | CARLA {'sites': 1, 'mogetrained': False, 'old': 0.141, 'new': 0.086, 'gain': [39.1, 39.1, 39.1]}
+gate | Hypersim {'sites': 21, 'mogetrained': True, 'old': 0.048, 'new': 0.068, 'gain': [-41.9, -75.3, -18.2]}
+gate | MetricScenes {'sites': 78, 'mogetrained': False, 'old': 0.282, 'new': 0.194, 'gain': [31.1, 23.3, 38.2]}
+gate | PanoInfinigen {'sites': 83, 'mogetrained': False, 'old': 0.268, 'new': 0.174, 'gain': [35.1, 23.4, 44.5]}
+gate | TartanAirV2 {'sites': 6, 'mogetrained': True, 'old': 0.3, 'new': 0.168, 'gain': [43.9, 27.3, 54.4]}
+gate_clean | ARKitScenes {'sites': 45, 'old': 0.077, 'new': 0.076, 'gain': [1.9, -11.3, 13.3]}
+gate_clean | Argoverse2 {'sites': 17, 'old': 0.082, 'new': 0.036, 'gain': [56.4, 38.5, 68.4]}
+gate_split | families MoGe-2 trained on {'old': 0.127, 'new': 0.086, 'gain': [31.9, 21.1, 39.8]}
+gate_split | other families {'old': 0.23, 'new': 0.151, 'gain': [34.3, 28.9, 39.2]}
+bench | NYUv2 {'sites': 157, 'bias_old': -0.006, 'bias_new': 0.043, 'old': 0.058, 'new': 0.07, 'gain': [-21.7, -30.9, -12.8]}
+bench | KITTI {'sites': 28, 'bias_old': -0.198, 'bias_new': -0.109, 'old': 0.199, 'new': 0.116, 'gain': [41.6, 31.9, 51.0]}
+bench | ETH3D {'sites': 10, 'bias_old': -0.004, 'bias_new': -0.049, 'old': 0.095, 'new': 0.104, 'gain': [-9.4, -34.1, 10.7]}
+bench | iBims-1 {'sites': 100, 'bias_old': -0.058, 'bias_new': -0.008, 'old': 0.127, 'new': 0.11, 'gain': [13.8, 5.6, 21.1]}
+bench | DDAD {'sites': 50, 'bias_old': -0.057, 'bias_new': 0.016, 'old': 0.122, 'new': 0.115, 'gain': [5.6, -1.4, 12.0]}
+bench | DIODE {'sites': 20, 'bias_old': -0.145, 'bias_new': -0.1, 'old': 0.183, 'new': 0.155, 'gain': [15.4, 8.0, 21.9]}
+bench | HAMMER {'sites': 7, 'bias_old': 0.007, 'bias_new': 0.011, 'old': 0.205, 'new': 0.209, 'gain': [-2.0, -12.4, 5.5]}
+fresh | ZEDD {'old': 0.388, 'new': 0.278, 'gain': [28.4, 20.8, 35.5]}
+fresh | RELLIS-3D {'old': 0.234, 'new': 0.229, 'gain': [2.4, -6.8, 11.3]}
+fresh | FIORD {'old': 0.083, 'new': 0.099, 'gain': [-18.6, -30.2, -0.7]}
+practical | ensemble {'old': 0.141, 'new': 0.099, 'gain': [29.7, 22.8, 36.3]}
+practical | plus_moge2 {'old': 0.099, 'new': 0.098, 'gain': [0.9, -1.9, 3.7]}
+practical | plus_c1 {'old': 0.099, 'new': 0.096, 'gain': [3.2, 0.7, 5.8]}
+practical | plus_c1_over_plus_moge2 {'old': 0.098, 'new': 0.096, 'gain': [2.3, 1.2, 3.4]}
+reported only, families better without shared posters and streets: 5 of 6
+shift 0.0407 alone {'old': 0.141, 'new': 0.13, 'gain': [7.6, 5.0, 10.4]} 
+macro {'old': 0.141, 'new': 0.126, 'gain': [11.1, 7.3, 14.9]} seeds resampled [11.1, 7.1, 15.1] per seed [10.4, 10.4, 12.6] 
+over shift {'old': 0.13, 'new': 0.126, 'gain': [3.8, -1.3, 8.4]} | refitted 0.0469 {'old': 0.13, 'new': 0.126, 'gain': [3.3, -2.0, 8.1]} 
+reported only: best constant on the benchmarks 0.0612 alone {'old': 0.141, 'new': 0.129, 'gain': [8.5, 4.6, 12.5]} C1 over it {'old': 0.129, 'new': 0.126, 'gain': [2.8, -3.1, 8.1]} 
+without one set {'NYUv2': [13.1, 9.1, 17.1], 'KITTI': [3.4, -0.9, 7.4], 'ETH3D': [13.3, 9.7, 16.8], 'iBims-1': [10.7, 6.6, 15.0], 'DDAD': [11.9, 7.6, 16.1], 'DIODE': [10.1, 5.7, 14.4], 'HAMMER': [14.5, 10.2, 18.5]} 
+fresh macro {'old': 0.235, 'new': 0.202, 'gain': [14.2, 7.8, 20.5]} 
+families better 5 of 6 (CARLA not counted) {'families': True, 'bench': True, 'over_shift': False} FAIL concentrated
+reported only, original photos: macro {'old': 0.141246093957837, 'new': 0.12645747210240058, 'gain': [10.470110316714965, 6.417054592595246, 14.252446502247558]} {'NYUv2': -23.7, 'KITTI': 40.9, 'ETH3D': -17.2, 'iBims-1': 13.5, 'DDAD': 5.8, 'DIODE': 14.9, 'HAMMER': 0.3}

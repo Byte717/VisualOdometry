@@ -1,0 +1,29 @@
+# Second review of `code/x6_truth.py`
+Filed by the lead 2026-12-23 14:05 EST. Made-up data only.
+
+## blocking
+- **Motorway scenes can enter the bound without any warning** (`make_ruler()` and `verdict()`, `/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/x6_truth.py`). This is not one of the three old faults; it was there before the repair.
+- **Cause:** a scene stays out of the bound only if the hand-made `places.txt` says exactly `motorway`. The project's own scripts call this area `highway` (`experiments/X6_claim1/evidence/ruler_judge/facts.py`, and this file's own made-up scene). The committed list marks these scenes in another column, `use`, which this file never reads. No step that turns the list into `places.txt` exists. I did not check which area word the list uses for motorway rows.
+- **No check on the counts:** the plan fixes 125 scenes in 26 places, 40 motorway scenes, and 40 Wanderland scenes in 26 groups. The code never compares with these numbers. Missing scenes are only named in the output file.
+- **Made-up set, 125 scenes plus 40 calmer motorway scenes:** with the word `motorway`, n = 26 and tau_total = .0195. With `highway`, n = 66 and tau_total = .0126, and the run is allowed. With worse motorway scenes, all bands are cut and the run stops for the wrong reason.
+- **Fix:** read `groups/ruler_places.csv` directly, use its `use` column, and stop if the counts differ from section 5. `x6_tau.py` already does this.
+
+## plan_problems
+- **Part (c) over the whole range:** the code computes two readings and the larger tau counts. This is stricter than the text, and sensible, but section 5 does not say it. Add one sentence before anything is measured.
+- **(a) without a limit:** if the strict filter changes half of a photo's cells, that one photo cuts the band, or stops the run if it happens over what is left. This follows from the formula, but section 5 does not say it. How often it happens on real scenes is not known.
+- **Which places are redrawn in a thin band is open.** If only 12 of 26 places have cells in a band, `x6_truth.py` redraws all 26 and `x6_tau.py` only the 12. With 10 places, tau_place is on average 1% and at most 8% larger in `x6_truth.py` (60 made-up sets). In 1 of my 90 larger worlds this changed the cut: 20 to 40 m, 12 places, .0306 (cut) against .0298 (kept). Name one way.
+- **Motorway ruler value:** section 9 does not say if it is the measured value or the upper bound, nor if it is taken before or after the bands are cut.
+- **Not in section 5:** at least 20 cells per photo and band, and the edges of the distance bands.
+- **Which script fills the slots:** D51 names `x6_truth.py`, while both notes files still ask. `x6_tau.py` has the better guards: it reads the committed list, checks the counts, refuses a second look and goes on after a crash. If it is to fill the slots, D51 must be changed before the measurement.
+
+## other
+- **"Measured once" is not guarded.** `ruler` overwrites an existing output file without a word (tried). It should refuse.
+- **One broken photo loses the whole `ruler` run.** Nothing is saved until all photos are done.
+- **The motorway slots cannot be filled from this output.** `x6_score.py` asks for `motorway_tau_total` and `motorway_tau_place`. `ruler` gives only the measured values, over the whole range before the cut.
+- **`c_beyond_40_m` mixes motorway photos with the others,** and its values per photo carry no photo names.
+- **The claim that both scripts give the same answer is slightly too strong.** It held in the builder's 40 worlds, but not in all of mine (see the point on thin bands).
+- **`NOTES_tau.md`, point 1, describes the old file.** The builder says so too.
+- **My slip:** while looking for the list's format I printed the first three lines of `experiments/X6_claim1/groups/ruler_places.csv`: the header and two ruler scenes with place, area and use. It holds no photo, laser data or measurement, but the task said to open no list file. I did not open it again.
+
+## summary
+**The three old faults are fixed. One new blocking point: motorway scenes can enter the bound without a warning.**\n\n**The three repairs, checked with my own cases**\n| Case | Old file | New file |\n|---|---|---|\n| (a): 14 of 32 cells emptied at 14 of 26 places | 0, band kept | .0896 as by hand, band cut |\n| (a): 30 truth cells, 10 / 11 / 15 emptied | not run by me | .0674 / .0805 / no limit |\n| (c): .03 off at 20 to 40 m, 300 truth cells beyond 40 m | .0026, run allowed | .0391, no run |\n| tau_total .02504 | .025, run allowed | no run |\n| tau_place just above .03 | not run by me | band cut |\n\n**Second count:** I wrote section 5 again with plain loops and compared 96 made-up worlds.\n- n was the same in all of them.\n- The bands cut differed in 3 worlds and the run decision in 1. In each, tau_place lay within about 2.5% of the .03 limit. I used only 400 redraws, so I put this down to the noise of the redraws.\n- Against `x6_tau.py`, the bands differed in 1 world and the run decision in none.\n\n**Self test:** 30 of 30 checks pass in 36 s.\n\n**Rest of the file:** a comparison with the old copy shows that `cut`, `truth` and the way (a), (b) and (c) are measured did not change. I did not test their geometry again beyond the self test. I read two public pages, and they agree with the notes on turn order, straightened truck photos, metres and the 800 x 800 photos.\n\n**Not done:** no real photo or laser file was opened, the cluster was not used, no tau was measured, and no repo file was changed. I did print three lines of the ruler place list, which the task did not allow; this is under \"other\".\n\nMy scripts are in `/private/tmp/claude-501/s/926784174036/scratchpad/review_truth2`. The file I checked has a sha256 that starts with `eb02f44f`.

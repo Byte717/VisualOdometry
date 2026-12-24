@@ -1,0 +1,25 @@
+dropped views {'ARKitScenes': 2, 'Argoverse2': 2, 'CARLA': 2, 'Hypersim': 2, 'PanoInfinigen': 2, 'TartanAirV2': 2, 'MetricScenes-photo': 2, 'MetricScenes-video': 2} sites {'Argoverse2': {'gate': 1, 'stop': 1, 'train': 9}, 'Hypersim': {'gate': 1, 'stop': 1, 'train': 9}, 'ARKitScenes': {'gate': 1, 'stop': 1, 'train': 9}, 'PanoInfinigen': {'gate': 1, 'stop': 1, 'train': 9}, 'MetricScenes': {'gate': 1, 'stop': 1, 'train': 10}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 9}, 'TartanAirV2': {'gate': 1, 'stop': 1, 'train': 9}}
+dropped views {'ARKitScenes': 2, 'Argoverse2': 2, 'CARLA': 2, 'Hypersim': 2, 'PanoInfinigen': 2, 'TartanAirV2': 2, 'MetricScenes-photo': 2, 'MetricScenes-video': 2} sites {'Argoverse2': {'gate': 1, 'stop': 1, 'train': 9}, 'Hypersim': {'gate': 1, 'stop': 1, 'train': 9}, 'ARKitScenes': {'gate': 1, 'stop': 1, 'train': 9}, 'PanoInfinigen': {'gate': 1, 'stop': 1, 'train': 9}, 'MetricScenes': {'gate': 1, 'stop': 1, 'train': 10}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 9}, 'TartanAirV2': {'gate': 1, 'stop': 1, 'train': 9}}
+targets: e_K is the painted size error in 160 views; new index differs in e only; gate sites untouched
+dropped views {'ARKitScenes': 2, 'Argoverse2': 2, 'CARLA': 2, 'Hypersim': 2, 'PanoInfinigen': 2, 'TartanAirV2': 2, 'MetricScenes-photo': 2, 'MetricScenes-video': 2} sites {'Argoverse2': {'gate': 1, 'stop': 1, 'train': 9}, 'Hypersim': {'gate': 1, 'stop': 1, 'train': 9}, 'ARKitScenes': {'gate': 1, 'stop': 1, 'train': 9}, 'PanoInfinigen': {'gate': 1, 'stop': 1, 'train': 9}, 'MetricScenes': {'gate': 1, 'stop': 1, 'train': 10}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 9}, 'TartanAirV2': {'gate': 1, 'stop': 1, 'train': 9}}
+dropped views {'ARKitScenes': 2, 'Argoverse2': 2, 'CARLA': 2, 'Hypersim': 2, 'PanoInfinigen': 2, 'TartanAirV2': 2, 'MetricScenes-photo': 2, 'MetricScenes-video': 2} sites {'Argoverse2': {'gate': 1, 'stop': 1, 'train': 9}, 'Hypersim': {'gate': 1, 'stop': 1, 'train': 9}, 'ARKitScenes': {'gate': 1, 'stop': 1, 'train': 9}, 'PanoInfinigen': {'gate': 1, 'stop': 1, 'train': 9}, 'MetricScenes': {'gate': 1, 'stop': 1, 'train': 10}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 9}, 'TartanAirV2': {'gate': 1, 'stop': 1, 'train': 9}}
+crops 8 ; match with the training JPEG, information only: lowest r = 0.0037, 1 not above .99. The exact check is in `preds`
+dropped views {'ARKitScenes': 2, 'Argoverse2': 2, 'CARLA': 2, 'Hypersim': 2, 'PanoInfinigen': 2, 'TartanAirV2': 2, 'MetricScenes-photo': 2, 'MetricScenes-video': 2} sites {'Argoverse2': {'gate': 1, 'stop': 1, 'train': 9}, 'Hypersim': {'gate': 1, 'stop': 1, 'train': 9}, 'ARKitScenes': {'gate': 1, 'stop': 1, 'train': 9}, 'PanoInfinigen': {'gate': 1, 'stop': 1, 'train': 9}, 'MetricScenes': {'gate': 1, 'stop': 1, 'train': 10}, 'CARLA': {'gate': 1, 'stop': 1, 'train': 9}, 'TartanAirV2': {'gate': 1, 'stop': 1, 'train': 9}}
+crops 3 match with the stored training view, decides nothing: lowest r = 0.9996, not above .99: 0
+crops: the same as K23's own for its 3 photos
+preds: one wrong cut (second photo, error .05 off) refused
+dev and preds: every number lands in its own column; judge lines are not parsed
+slopes: .4, .2 and 0, .5 found exactly in every draw
+second look refused
+GO in 20 made-up worlds each {'lens learned': 20, 'noise': 1, 'constant': 2, 'size learned': 1, 'lens learned, lens error small': np.int64(0)}
+size read better   rise [0.275, 0.228, 0.336] go on
+no change          rise [-0.025, -0.072, 0.036] HOME STOP
+rise below .10     rise [0.025, -0.022, 0.086] HOME STOP
+true gain          {'raw': ('moge2/ens', [25.7, 24.1, 27.1], [25.7, 25.7]), 'own_constants': ('moge2/ens', [25.6, 24.1, 27.0], [25.7, 25.6]), 'stop_sites': ('moge2/ens', [25.2, 23.8, 26.6], [25.2, 25.2])} PASS
+nothing            {'raw': ('moge2/ens', [-0.2, -0.6, 0.3], [-0.2, -0.2]), 'own_constants': ('moge2/ens', [-0.1, -0.6, 0.4], [-0.1, -0.1]), 'stop_sites': ('moge2/ens', [-0.2, -0.4, 0.0], [-0.2, -0.1])} FAIL
+only a constant    {'raw': ('s0/ens', [32.7, 24.6, 39.0], [32.7, 32.7]), 'own_constants': ('moge2/ens', [-0.1, -0.6, 0.4], [-0.1, -0.1]), 'stop_sites': ('c1/ens', [30.0, 23.8, 35.5], [30.0, 30.1])} FAIL
+stop sites worse   {'raw': ('moge2/ens', [25.7, 24.1, 27.1], [25.7, 25.7]), 'own_constants': ('moge2/ens', [25.7, 24.1, 27.2], [25.7, 25.7]), 'stop_sites': ('moge2/ens', [-26.3, -27.6, -24.9], [-26.3, -26.2])} FAIL
+one seed only      {'raw': ('moge2/ens', [10.6, 9.8, 11.3], [25.7, -4.6]), 'own_constants': ('moge2/ens', [10.6, 9.8, 11.4], [25.7, -4.5]), 'stop_sites': ('moge2/ens', [10.4, 9.7, 11.0], [25.2, -4.5])} FAIL
+fifth member: 20% and 0, as by hand
+ok 33 s
+exit 0

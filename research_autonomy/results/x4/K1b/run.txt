@@ -1,0 +1,29 @@
+HOSTS a family (no model number exists yet) | all | same photo as a pilot host | same site | left | pictures left
+  ARKitScenes          74 3 4 70 78 
+  Hypersim             120 6 7 113 222 
+  MetricScenes-photo   11 0 0 11 18 under 40: does not count
+  PanoInfinigen        120 6 7 113 202 
+  TartanAirV2          82 2 10 72 112 
+  all 407 left 379 on families that count 368 | pictures left whose DONOR stands at a pilot site (kept): 6 same photo: 0
+
+CHECK moge2 2306 pictures, fewest samples in a set 30 pictures with a set under 30 0 largest share of known pixels without a prediction 0.0 | arm 1, |shift| of out: median 0.00129 (limit .003), 90% 0.00455, largest 0.01262, objects 293
+CHECK unidepth_v2 1606 pictures, fewest samples in a set 31 pictures with a set under 30 0 largest share of known pixels without a prediction 0.0 
+CHECK unik3d 1606 pictures, fewest samples in a set 31 pictures with a set under 30 0 largest share of known pixels without a prediction 0.0 
+HOST ilab1.cs.rutgers.edu JOB 2102473 2026-12-23T14:45:24-05:00 CMD bash -c for m in moge2 unidepth_v2 unik3d; do python x4_travel.py run /freespace/local/USER/x4/K1b/full $m 20 || exit 1; done
+moge2 to do 20 model loaded in 6 s
+DONE run moge2 20 4 s 0.177 s a picture
+unidepth_v2 to do 20 model loaded in 8 s
+DONE run unidepth_v2 20 3 s 0.151 s a picture
+unik3d to do 20 model loaded in 8 s
+DONE run unik3d 20 3 s 0.155 s a picture
+EXIT 0 2026-12-23T14:46:07-05:00
+HOST ilab1.cs.rutgers.edu JOB 2102594 2026-12-23T14:46:28-05:00 CMD python x4_travel.py run /freespace/local/USER/x4/K1b/full moge2
+moge2 to do 2286 model loaded in 6 s
+DONE run moge2 2286 268 s 0.117 s a picture
+EXIT 0 2026-12-23T14:51:05-05:00
+HOST ilab1.cs.rutgers.edu JOB 2102595 2026-12-23T14:46:29-05:00 CMD bash -c python x4_travel.py run /freespace/local/USER/x4/K1b/full unidepth_v2 && python x4_travel.py run /freespace/local/USER/x4/K1b/full unik3d
+unidepth_v2 to do 1586 model loaded in 12 s
+DONE run unidepth_v2 1586 180 s 0.114 s a picture
+unik3d to do 1586 model loaded in 8 s
+DONE run unik3d 1586 184 s 0.116 s a picture
+EXIT 0 2026-12-23T14:52:59-05:00

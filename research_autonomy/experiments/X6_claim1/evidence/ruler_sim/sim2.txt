@@ -1,0 +1,306 @@
+26 places: rms speed 13.18, units that count if error grows with speed 16.9, speed factor 1.075, factor then 1.51; fast places 13 of 26, fast scored 0.63
+shares of worlds where the bound covers, and mean bound / true. T = total, P = place. boot = redraw bound as in x6_truth.py; chi+ = larger of the bell-shaped bound and the log-t bound
+
+#### link
+-- every scene on its own | value alone (a): T 1.00
+  60 by hash, scenes separate (old)        T.boot 0.86 1.14x T.chi+ 0.91 1.19x P.boot 0.83 1.13x P.chi+ 0.92 1.19x
+  125 scenes separate                      T.boot 0.83 1.10x T.chi+ 0.86 1.12x P.boot 0.82 1.10x P.chi+ 0.87 1.13x
+  (a) 125 scenes, 26 places equal          T.boot 0.84 1.18x T.chi+ 0.95 1.31x P.boot 0.80 1.15x P.chi+ 0.96 1.33x
+  (b) one scene per place                  T.boot 0.85 1.21x T.chi+ 0.93 1.31x P.boot 0.80 1.17x P.chi+ 0.94 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.86 1.14x T.chi+ 0.90 1.18x P.boot 0.83 1.13x P.chi+ 0.91 1.19x
+  (d) weighted to the 78 areas             T.boot 0.84 1.19x T.chi+ 0.97 1.37x P.boot 0.80 1.15x P.chi+ 0.98 1.40x
+  (d2) rural 64%, all else 36%             T.boot 0.84 1.18x T.chi+ 0.97 1.32x P.boot 0.81 1.15x P.chi+ 0.98 1.34x
+  (e1) line in speed², with motorway       T.logt 0.84 1.16x
+  (e2) (a), F factor                       T.chi+ 0.97 1.34x P.chi+ 0.98 1.36x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.95 1.32x P.chi+ 0.96 1.34x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.51x P.chi+ 1.00 1.57x
+  (e5) (a), value times 1.4                T.chi+ 0.99 1.40x P.chi+ 0.99 1.42x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.50x P.chi+ 1.00 1.52x
+-- scenes of a place alike (.7) | value alone (a): T 1.00
+  60 by hash, scenes separate (old)        T.boot 0.60 1.11x T.chi+ 0.66 1.17x P.boot 0.41 0.99x P.chi+ 0.50 1.04x
+  125 scenes separate                      T.boot 0.55 1.08x T.chi+ 0.59 1.11x P.boot 0.37 0.98x P.chi+ 0.41 1.00x
+  (a) 125 scenes, 26 places equal          T.boot 0.89 1.20x T.chi+ 0.97 1.31x P.boot 0.85 1.16x P.chi+ 0.97 1.33x
+  (b) one scene per place                  T.boot 0.89 1.21x T.chi+ 0.96 1.31x P.boot 0.84 1.17x P.chi+ 0.96 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.88 1.16x T.chi+ 0.94 1.20x P.boot 0.87 1.14x P.chi+ 0.94 1.20x
+  (d) weighted to the 78 areas             T.boot 0.89 1.21x T.chi+ 0.98 1.38x P.boot 0.83 1.16x P.chi+ 0.99 1.40x
+  (d2) rural 64%, all else 36%             T.boot 0.89 1.20x T.chi+ 0.97 1.32x P.boot 0.86 1.16x P.chi+ 0.98 1.34x
+  (e1) line in speed², with motorway       T.logt 0.90 1.18x
+  (e2) (a), F factor                       T.chi+ 0.98 1.34x P.chi+ 0.98 1.36x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.97 1.32x P.chi+ 0.97 1.34x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.51x P.chi+ 1.00 1.56x
+  (e5) (a), value times 1.4                T.chi+ 0.99 1.41x P.chi+ 0.99 1.42x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.51x P.chi+ 1.00 1.52x
+-- same offset .7 of the spread | value alone (a): T 1.00
+  60 by hash, scenes separate (old)        T.boot 0.69 1.12x T.chi+ 0.76 1.17x P.boot 0.66 1.07x P.chi+ 0.79 1.12x
+  125 scenes separate                      T.boot 0.63 1.09x T.chi+ 0.67 1.11x P.boot 0.63 1.05x P.chi+ 0.70 1.07x
+  (a) 125 scenes, 26 places equal          T.boot 0.86 1.17x T.chi+ 0.96 1.30x P.boot 0.80 1.15x P.chi+ 0.96 1.32x
+  (b) one scene per place                  T.boot 0.86 1.19x T.chi+ 0.95 1.30x P.boot 0.80 1.16x P.chi+ 0.94 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.87 1.14x T.chi+ 0.93 1.19x P.boot 0.84 1.13x P.chi+ 0.91 1.19x
+  (d) weighted to the 78 areas             T.boot 0.85 1.18x T.chi+ 0.98 1.36x P.boot 0.78 1.15x P.chi+ 0.98 1.39x
+  (d2) rural 64%, all else 36%             T.boot 0.86 1.17x T.chi+ 0.97 1.31x P.boot 0.81 1.15x P.chi+ 0.97 1.34x
+  (e1) line in speed², with motorway       T.logt 0.87 1.16x
+  (e2) (a), F factor                       T.chi+ 0.98 1.33x P.chi+ 0.98 1.35x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.96 1.31x P.chi+ 0.96 1.33x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.50x P.chi+ 1.00 1.56x
+  (e5) (a), value times 1.4                T.chi+ 0.99 1.39x P.chi+ 0.99 1.41x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.49x P.chi+ 1.00 1.51x
+-- grows with speed (all of it) | value alone (a): T 0.93
+  60 by hash, scenes separate (old)        T.boot 0.01 0.58x T.chi+ 0.04 0.63x P.boot 0.01 0.57x P.chi+ 0.03 0.62x
+  125 scenes separate                      T.boot 0.01 0.65x T.chi+ 0.01 0.67x P.boot 0.00 0.65x P.chi+ 0.01 0.67x
+  (a) 125 scenes, 26 places equal          T.boot 0.74 1.16x T.chi+ 0.84 1.24x P.boot 0.70 1.13x P.chi+ 0.84 1.24x
+  (b) one scene per place                  T.boot 0.74 1.17x T.chi+ 0.83 1.25x P.boot 0.68 1.13x P.chi+ 0.82 1.24x
+  (c) 26 + 34 motorway                     T.boot 0.99 1.53x T.chi+ 1.00 1.57x P.boot 0.99 1.51x P.chi+ 1.00 1.57x
+  (d) weighted to the 78 areas             T.boot 0.71 1.14x T.chi+ 0.84 1.24x P.boot 0.66 1.10x P.chi+ 0.85 1.26x
+  (d2) rural 64%, all else 36%             T.boot 0.70 1.13x T.chi+ 0.81 1.21x P.boot 0.66 1.10x P.chi+ 0.82 1.22x
+  (e1) line in speed², with motorway       T.logt 0.87 1.17x
+  (e2) (a), F factor                       T.chi+ 0.85 1.24x P.chi+ 0.87 1.26x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.91 1.36x P.chi+ 0.91 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.95 1.40x P.chi+ 0.96 1.45x
+  (e5) (a), value times 1.4                T.chi+ 0.90 1.30x P.chi+ 0.90 1.31x
+  (e6) (a), value times 1.5                T.chi+ 0.95 1.39x P.chi+ 0.95 1.40x
+-- grows with speed (half), alike .5 | value alone (a): T 0.97
+  60 by hash, scenes separate (old)        T.boot 0.22 0.88x T.chi+ 0.28 0.92x P.boot 0.10 0.82x P.chi+ 0.15 0.86x
+  125 scenes separate                      T.boot 0.20 0.89x T.chi+ 0.23 0.91x P.boot 0.09 0.84x P.chi+ 0.11 0.86x
+  (a) 125 scenes, 26 places equal          T.boot 0.80 1.17x T.chi+ 0.93 1.27x P.boot 0.75 1.13x P.chi+ 0.93 1.28x
+  (b) one scene per place                  T.boot 0.81 1.18x T.chi+ 0.92 1.27x P.boot 0.75 1.14x P.chi+ 0.92 1.28x
+  (c) 26 + 34 motorway                     T.boot 0.98 1.34x T.chi+ 0.99 1.38x P.boot 0.98 1.33x P.chi+ 0.99 1.38x
+  (d) weighted to the 78 areas             T.boot 0.78 1.15x T.chi+ 0.94 1.30x P.boot 0.72 1.11x P.chi+ 0.95 1.32x
+  (d2) rural 64%, all else 36%             T.boot 0.78 1.15x T.chi+ 0.92 1.26x P.boot 0.73 1.12x P.chi+ 0.93 1.28x
+  (e1) line in speed², with motorway       T.logt 0.88 1.15x
+  (e2) (a), F factor                       T.chi+ 0.94 1.29x P.chi+ 0.95 1.31x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.94 1.33x P.chi+ 0.95 1.35x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.99 1.46x P.chi+ 1.00 1.51x
+  (e5) (a), value times 1.4                T.chi+ 0.97 1.35x P.chi+ 0.97 1.37x
+  (e6) (a), value times 1.5                T.chi+ 0.99 1.45x P.chi+ 0.99 1.46x
+-- rural 2x the rest | value alone (a): T 0.99
+  60 by hash, scenes separate (old)        T.boot 0.11 0.82x T.chi+ 0.15 0.84x P.boot 0.07 0.78x P.chi+ 0.11 0.82x
+  125 scenes separate                      T.boot 0.08 0.82x T.chi+ 0.09 0.83x P.boot 0.05 0.80x P.chi+ 0.06 0.81x
+  (a) 125 scenes, 26 places equal          T.boot 0.83 1.21x T.chi+ 0.92 1.30x P.boot 0.78 1.17x P.chi+ 0.93 1.31x
+  (b) one scene per place                  T.boot 0.83 1.21x T.chi+ 0.90 1.30x P.boot 0.77 1.17x P.chi+ 0.91 1.31x
+  (c) 26 + 34 motorway                     T.boot 0.95 1.27x T.chi+ 0.97 1.30x P.boot 0.95 1.25x P.chi+ 0.97 1.31x
+  (d) weighted to the 78 areas             T.boot 0.86 1.23x T.chi+ 0.96 1.37x P.boot 0.81 1.19x P.chi+ 0.97 1.40x
+  (d2) rural 64%, all else 36%             T.boot 0.85 1.22x T.chi+ 0.94 1.32x P.boot 0.81 1.18x P.chi+ 0.95 1.34x
+  (e1) line in speed², with motorway       T.logt 0.91 1.24x
+  (e2) (a), F factor                       T.chi+ 0.93 1.32x P.chi+ 0.94 1.34x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.95 1.38x P.chi+ 0.95 1.39x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.98 1.49x P.chi+ 0.99 1.54x
+  (e5) (a), value times 1.4                T.chi+ 0.96 1.38x P.chi+ 0.96 1.40x
+  (e6) (a), value times 1.5                T.chi+ 0.98 1.48x P.chi+ 0.98 1.50x
+-- all else 2x rural | value alone (a): T 1.02
+  60 by hash, scenes separate (old)        T.boot 0.99 1.51x T.chi+ 0.99 1.56x P.boot 0.98 1.41x P.chi+ 0.99 1.48x
+  125 scenes separate                      T.boot 1.00 1.44x T.chi+ 1.00 1.46x P.boot 0.99 1.36x P.chi+ 0.99 1.39x
+  (a) 125 scenes, 26 places equal          T.boot 0.87 1.23x T.chi+ 0.96 1.34x P.boot 0.85 1.20x P.chi+ 0.97 1.36x
+  (b) one scene per place                  T.boot 0.84 1.27x T.chi+ 0.91 1.37x P.boot 0.80 1.23x P.chi+ 0.92 1.37x
+  (c) 26 + 34 motorway                     T.boot 0.50 1.01x T.chi+ 0.57 1.04x P.boot 0.47 1.00x P.chi+ 0.57 1.04x
+  (d) weighted to the 78 areas             T.boot 0.80 1.22x T.chi+ 0.95 1.39x P.boot 0.75 1.17x P.chi+ 0.96 1.40x
+  (d2) rural 64%, all else 36%             T.boot 0.85 1.21x T.chi+ 0.97 1.33x P.boot 0.82 1.18x P.chi+ 0.97 1.36x
+  (e1) line in speed², with motorway       T.logt 0.77 1.14x
+  (e2) (a), F factor                       T.chi+ 0.98 1.36x P.chi+ 0.98 1.39x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.92 1.26x P.chi+ 0.93 1.28x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.54x P.chi+ 1.00 1.60x
+  (e5) (a), value times 1.4                T.chi+ 0.99 1.43x P.chi+ 0.99 1.45x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.53x P.chi+ 1.00 1.55x
+-- residential 2.5x the rest | value alone (a): T 0.80
+  60 by hash, scenes separate (old)        T.boot 0.30 0.92x T.chi+ 0.37 0.96x P.boot 0.21 0.88x P.chi+ 0.27 0.92x
+  125 scenes separate                      T.boot 0.18 0.87x T.chi+ 0.20 0.88x P.boot 0.11 0.84x P.chi+ 0.14 0.85x
+  (a) 125 scenes, 26 places equal          T.boot 0.40 0.98x T.chi+ 0.57 1.07x P.boot 0.36 0.96x P.chi+ 0.60 1.08x
+  (b) one scene per place                  T.boot 0.39 0.98x T.chi+ 0.53 1.07x P.boot 0.33 0.95x P.chi+ 0.55 1.07x
+  (c) 26 + 34 motorway                     T.boot 0.19 0.88x T.chi+ 0.25 0.91x P.boot 0.18 0.88x P.chi+ 0.26 0.92x
+  (d) weighted to the 78 areas             T.boot 0.72 1.29x T.chi+ 0.86 1.48x P.boot 0.67 1.21x P.chi+ 0.88 1.44x
+  (d2) rural 64%, all else 36%             T.boot 0.39 0.97x T.chi+ 0.58 1.07x P.boot 0.34 0.95x P.chi+ 0.61 1.08x
+  (e1) line in speed², with motorway       T.logt 0.33 0.95x
+  (e2) (a), F factor                       T.chi+ 0.62 1.07x P.chi+ 0.65 1.09x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.55 1.04x P.chi+ 0.58 1.06x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.85 1.22x P.chi+ 0.88 1.26x
+  (e5) (a), value times 1.4                T.chi+ 0.72 1.13x P.chi+ 0.74 1.14x
+  (e6) (a), value times 1.5                T.chi+ 0.84 1.21x P.chi+ 0.86 1.22x
+-- terminal 3x the rest | value alone (a): T 1.13
+  60 by hash, scenes separate (old)        T.boot 1.00 2.70x T.chi+ 1.00 2.77x P.boot 1.00 2.46x P.chi+ 1.00 2.56x
+  125 scenes separate                      T.boot 1.00 2.56x T.chi+ 1.00 2.59x P.boot 1.00 2.36x P.chi+ 1.00 2.40x
+  (a) 125 scenes, 26 places equal          T.boot 1.00 1.39x T.chi+ 1.00 1.50x P.boot 0.99 1.37x P.chi+ 1.00 1.52x
+  (b) one scene per place                  T.boot 0.93 1.41x T.chi+ 0.98 1.55x P.boot 0.90 1.37x P.chi+ 0.98 1.54x
+  (c) 26 + 34 motorway                     T.boot 0.93 1.25x T.chi+ 0.96 1.29x P.boot 0.91 1.23x P.chi+ 0.97 1.29x
+  (d) weighted to the 78 areas             T.boot 0.85 1.19x T.chi+ 0.98 1.37x P.boot 0.79 1.15x P.chi+ 0.98 1.40x
+  (d2) rural 64%, all else 36%             T.boot 0.99 1.36x T.chi+ 1.00 1.50x P.boot 0.99 1.34x P.chi+ 1.00 1.52x
+  (e1) line in speed², with motorway       T.logt 1.00 1.41x
+  (e2) (a), F factor                       T.chi+ 1.00 1.51x P.chi+ 1.00 1.54x
+  (e3) (a), chi, places matched on speed   T.chi+ 1.00 1.46x P.chi+ 1.00 1.48x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.71x P.chi+ 1.00 1.77x
+  (e5) (a), value times 1.4                T.chi+ 1.00 1.59x P.chi+ 1.00 1.61x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.70x P.chi+ 1.00 1.72x
+-- drift by month (.5 of the variance) | value alone (a): T 1.01
+  60 by hash, scenes separate (old)        T.boot 0.69 1.15x T.chi+ 0.76 1.20x P.boot 0.64 1.09x P.chi+ 0.74 1.15x
+  125 scenes separate                      T.boot 0.65 1.11x T.chi+ 0.70 1.14x P.boot 0.65 1.08x P.chi+ 0.71 1.11x
+  (a) 125 scenes, 26 places equal          T.boot 0.86 1.18x T.chi+ 0.97 1.31x P.boot 0.82 1.17x P.chi+ 0.97 1.34x
+  (b) one scene per place                  T.boot 0.87 1.20x T.chi+ 0.95 1.31x P.boot 0.83 1.19x P.chi+ 0.96 1.34x
+  (c) 26 + 34 motorway                     T.boot 0.83 1.16x T.chi+ 0.89 1.21x P.boot 0.85 1.17x P.chi+ 0.91 1.24x
+  (d) weighted to the 78 areas             T.boot 0.84 1.20x T.chi+ 0.97 1.39x P.boot 0.82 1.18x P.chi+ 0.99 1.44x
+  (d2) rural 64%, all else 36%             T.boot 0.86 1.18x T.chi+ 0.98 1.32x P.boot 0.82 1.17x P.chi+ 0.98 1.37x
+  (e1) line in speed², with motorway       T.logt 0.84 1.17x
+  (e2) (a), F factor                       T.chi+ 0.98 1.34x P.chi+ 0.98 1.38x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.97 1.32x P.chi+ 0.97 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.52x P.chi+ 1.00 1.58x
+  (e5) (a), value times 1.4                T.chi+ 1.00 1.41x P.chi+ 0.99 1.44x
+  (e6) (a), value times 1.5                T.chi+ 1.00 1.51x P.chi+ 1.00 1.54x
+-- heavy tails (t, 4) | value alone (a): T 1.00
+  60 by hash, scenes separate (old)        T.boot 0.75 1.20x T.chi+ 0.79 1.25x P.boot 0.68 1.14x P.chi+ 0.74 1.19x
+  125 scenes separate                      T.boot 0.74 1.16x T.chi+ 0.76 1.18x P.boot 0.67 1.11x P.chi+ 0.70 1.14x
+  (a) 125 scenes, 26 places equal          T.boot 0.77 1.22x T.chi+ 0.89 1.34x P.boot 0.73 1.19x P.chi+ 0.90 1.35x
+  (b) one scene per place                  T.boot 0.77 1.25x T.chi+ 0.86 1.35x P.boot 0.72 1.21x P.chi+ 0.87 1.35x
+  (c) 26 + 34 motorway                     T.boot 0.78 1.20x T.chi+ 0.83 1.24x P.boot 0.77 1.19x P.chi+ 0.83 1.24x
+  (d) weighted to the 78 areas             T.boot 0.76 1.24x T.chi+ 0.91 1.40x P.boot 0.71 1.19x P.chi+ 0.92 1.42x
+  (d2) rural 64%, all else 36%             T.boot 0.77 1.22x T.chi+ 0.90 1.34x P.boot 0.73 1.19x P.chi+ 0.90 1.36x
+  (e1) line in speed², with motorway       T.logt 0.80 1.22x
+  (e2) (a), F factor                       T.chi+ 0.91 1.33x P.chi+ 0.91 1.36x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.89 1.35x P.chi+ 0.90 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.97 1.52x P.chi+ 0.98 1.57x
+  (e5) (a), value times 1.4                T.chi+ 0.94 1.40x P.chi+ 0.94 1.42x
+  (e6) (a), value times 1.5                T.chi+ 0.97 1.50x P.chi+ 0.97 1.52x
+-- 8% bad places, 4x | value alone (a): T 1.00
+  60 by hash, scenes separate (old)        T.boot 0.45 1.13x T.chi+ 0.49 1.19x P.boot 0.38 1.04x P.chi+ 0.42 1.11x
+  125 scenes separate                      T.boot 0.47 1.11x T.chi+ 0.49 1.13x P.boot 0.41 1.04x P.chi+ 0.44 1.07x
+  (a) 125 scenes, 26 places equal          T.boot 0.71 1.32x T.chi+ 0.79 1.46x P.boot 0.69 1.27x P.chi+ 0.80 1.44x
+  (b) one scene per place                  T.boot 0.69 1.33x T.chi+ 0.77 1.48x P.boot 0.65 1.27x P.chi+ 0.77 1.45x
+  (c) 26 + 34 motorway                     T.boot 0.77 1.30x T.chi+ 0.80 1.38x P.boot 0.76 1.29x P.chi+ 0.80 1.37x
+  (d) weighted to the 78 areas             T.boot 0.68 1.33x T.chi+ 0.79 1.51x P.boot 0.64 1.27x P.chi+ 0.81 1.49x
+  (d2) rural 64%, all else 36%             T.boot 0.71 1.33x T.chi+ 0.79 1.48x P.boot 0.68 1.28x P.chi+ 0.80 1.46x
+  (e1) line in speed², with motorway       T.logt 0.79 1.37x
+  (e2) (a), F factor                       T.chi+ 0.80 1.33x P.chi+ 0.80 1.35x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.79 1.47x P.chi+ 0.80 1.45x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.89 1.56x P.chi+ 0.90 1.58x
+  (e5) (a), value times 1.4                T.chi+ 0.83 1.40x P.chi+ 0.84 1.41x
+  (e6) (a), value times 1.5                T.chi+ 0.88 1.50x P.chi+ 0.89 1.51x
+-- 4% bad places, 5x | value alone (a): T 1.01
+  60 by hash, scenes separate (old)        T.boot 0.44 1.10x T.chi+ 0.48 1.15x P.boot 0.37 1.01x P.chi+ 0.42 1.08x
+  125 scenes separate                      T.boot 0.46 1.08x T.chi+ 0.49 1.11x P.boot 0.39 1.02x P.chi+ 0.44 1.06x
+  (a) 125 scenes, 26 places equal          T.boot 0.66 1.34x T.chi+ 0.75 1.50x P.boot 0.63 1.29x P.chi+ 0.76 1.49x
+  (b) one scene per place                  T.boot 0.66 1.34x T.chi+ 0.73 1.51x P.boot 0.63 1.29x P.chi+ 0.74 1.49x
+  (c) 26 + 34 motorway                     T.boot 0.74 1.37x T.chi+ 0.77 1.46x P.boot 0.72 1.35x P.chi+ 0.77 1.46x
+  (d) weighted to the 78 areas             T.boot 0.65 1.32x T.chi+ 0.77 1.52x P.boot 0.62 1.27x P.chi+ 0.79 1.51x
+  (d2) rural 64%, all else 36%             T.boot 0.65 1.33x T.chi+ 0.76 1.50x P.boot 0.63 1.28x P.chi+ 0.77 1.49x
+  (e1) line in speed², with motorway       T.logt 0.74 1.43x
+  (e2) (a), F factor                       T.chi+ 0.76 1.34x P.chi+ 0.77 1.36x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.74 1.50x P.chi+ 0.76 1.49x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.86 1.61x P.chi+ 0.89 1.62x
+  (e5) (a), value times 1.4                T.chi+ 0.81 1.41x P.chi+ 0.81 1.42x
+  (e6) (a), value times 1.5                T.chi+ 0.86 1.51x P.chi+ 0.87 1.52x
+-- speed + 8% bad, 4x + alike | value alone (a): T 0.96
+  60 by hash, scenes separate (old)        T.boot 0.22 0.77x T.chi+ 0.26 0.83x P.boot 0.20 0.73x P.chi+ 0.25 0.80x
+  125 scenes separate                      T.boot 0.26 0.83x T.chi+ 0.29 0.86x P.boot 0.24 0.80x P.chi+ 0.27 0.84x
+  (a) 125 scenes, 26 places equal          T.boot 0.65 1.30x T.chi+ 0.72 1.44x P.boot 0.61 1.25x P.chi+ 0.72 1.42x
+  (b) one scene per place                  T.boot 0.64 1.30x T.chi+ 0.71 1.45x P.boot 0.60 1.24x P.chi+ 0.70 1.42x
+  (c) 26 + 34 motorway                     T.boot 0.90 1.68x T.chi+ 0.92 1.79x P.boot 0.90 1.65x P.chi+ 0.92 1.77x
+  (d) weighted to the 78 areas             T.boot 0.62 1.27x T.chi+ 0.72 1.44x P.boot 0.58 1.22x P.chi+ 0.73 1.42x
+  (d2) rural 64%, all else 36%             T.boot 0.63 1.27x T.chi+ 0.71 1.42x P.boot 0.59 1.22x P.chi+ 0.71 1.40x
+  (e1) line in speed², with motorway       T.logt 0.80 1.40x
+  (e2) (a), F factor                       T.chi+ 0.70 1.28x P.chi+ 0.71 1.30x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.76 1.55x P.chi+ 0.76 1.51x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.82 1.53x P.chi+ 0.84 1.54x
+  (e5) (a), value times 1.4                T.chi+ 0.76 1.35x P.chi+ 0.77 1.36x
+  (e6) (a), value times 1.5                T.chi+ 0.81 1.45x P.chi+ 0.82 1.45x
+-- speed, motorway half as bad | value alone (a): T 0.94
+  60 by hash, scenes separate (old)        T.boot 0.01 0.59x T.chi+ 0.04 0.63x P.boot 0.01 0.58x P.chi+ 0.04 0.63x
+  125 scenes separate                      T.boot 0.00 0.66x T.chi+ 0.01 0.68x P.boot 0.00 0.66x P.chi+ 0.01 0.68x
+  (a) 125 scenes, 26 places equal          T.boot 0.75 1.17x T.chi+ 0.87 1.26x P.boot 0.69 1.14x P.chi+ 0.86 1.26x
+  (b) one scene per place                  T.boot 0.76 1.18x T.chi+ 0.85 1.27x P.boot 0.70 1.14x P.chi+ 0.85 1.26x
+  (c) 26 + 34 motorway                     T.boot 0.46 1.00x T.chi+ 0.53 1.02x P.boot 0.43 0.99x P.chi+ 0.52 1.02x
+  (d) weighted to the 78 areas             T.boot 0.72 1.15x T.chi+ 0.85 1.25x P.boot 0.66 1.11x P.chi+ 0.87 1.27x
+  (d2) rural 64%, all else 36%             T.boot 0.71 1.14x T.chi+ 0.84 1.23x P.boot 0.66 1.11x P.chi+ 0.84 1.23x
+  (e1) line in speed², with motorway       T.logt 0.11 0.84x
+  (e2) (a), F factor                       T.chi+ 0.87 1.25x P.chi+ 0.89 1.27x
+  (e3) (a), chi, places matched on speed   T.chi+ 0.93 1.37x P.chi+ 0.93 1.37x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.96 1.41x P.chi+ 0.97 1.46x
+  (e5) (a), value times 1.4                T.chi+ 0.92 1.31x P.chi+ 0.92 1.32x
+  (e6) (a), value times 1.5                T.chi+ 0.96 1.40x P.chi+ 0.96 1.42x
+
+#### no link
+-- every scene on its own | value alone (a): T 1.00
+  (a) 125 scenes, 26 places equal          T.boot 0.85 1.18x T.chi+ 0.96 1.30x P.boot 0.81 1.15x P.chi+ 0.97 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.85 1.15x T.chi+ 0.91 1.19x P.boot 0.84 1.14x P.chi+ 0.91 1.20x
+  (d) weighted to the 78 areas             T.boot 0.83 1.18x T.chi+ 0.98 1.36x P.boot 0.79 1.15x P.chi+ 0.98 1.40x
+  (e2) (a), F factor                       T.chi+ 0.97 1.33x P.chi+ 0.98 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.51x P.chi+ 1.00 1.56x
+-- scenes of a place alike (.7) | value alone (a): T 1.00
+  (a) 125 scenes, 26 places equal          T.boot 0.84 1.20x T.chi+ 0.95 1.31x P.boot 0.81 1.16x P.chi+ 0.96 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.86 1.15x T.chi+ 0.91 1.19x P.boot 0.84 1.14x P.chi+ 0.92 1.20x
+  (d) weighted to the 78 areas             T.boot 0.84 1.21x T.chi+ 0.96 1.37x P.boot 0.78 1.16x P.chi+ 0.96 1.39x
+  (e2) (a), F factor                       T.chi+ 0.96 1.34x P.chi+ 0.96 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.99 1.51x P.chi+ 0.99 1.56x
+-- same offset .7 of the spread | value alone (a): T 1.01
+  (a) 125 scenes, 26 places equal          T.boot 0.87 1.18x T.chi+ 0.97 1.31x P.boot 0.79 1.15x P.chi+ 0.96 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.88 1.14x T.chi+ 0.93 1.19x P.boot 0.85 1.14x P.chi+ 0.92 1.20x
+  (d) weighted to the 78 areas             T.boot 0.85 1.19x T.chi+ 0.97 1.37x P.boot 0.80 1.15x P.chi+ 0.98 1.40x
+  (e2) (a), F factor                       T.chi+ 0.98 1.34x P.chi+ 0.97 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.99 1.52x P.chi+ 1.00 1.56x
+-- grows with speed (all of it) | value alone (a): T 0.93
+  (a) 125 scenes, 26 places equal          T.boot 0.73 1.16x T.chi+ 0.83 1.24x P.boot 0.68 1.12x P.chi+ 0.83 1.24x
+  (c) 26 + 34 motorway                     T.boot 1.00 1.52x T.chi+ 1.00 1.56x P.boot 0.99 1.50x P.chi+ 1.00 1.56x
+  (d) weighted to the 78 areas             T.boot 0.70 1.14x T.chi+ 0.83 1.24x P.boot 0.64 1.10x P.chi+ 0.85 1.26x
+  (e2) (a), F factor                       T.chi+ 0.84 1.24x P.chi+ 0.85 1.25x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.94 1.40x P.chi+ 0.96 1.44x
+-- grows with speed (half), alike .5 | value alone (a): T 0.97
+  (a) 125 scenes, 26 places equal          T.boot 0.80 1.17x T.chi+ 0.91 1.27x P.boot 0.74 1.14x P.chi+ 0.93 1.28x
+  (c) 26 + 34 motorway                     T.boot 0.99 1.35x T.chi+ 0.99 1.38x P.boot 0.98 1.33x P.chi+ 0.99 1.39x
+  (d) weighted to the 78 areas             T.boot 0.78 1.16x T.chi+ 0.94 1.30x P.boot 0.71 1.12x P.chi+ 0.95 1.33x
+  (e2) (a), F factor                       T.chi+ 0.94 1.29x P.chi+ 0.95 1.31x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.99 1.46x P.chi+ 0.99 1.51x
+-- rural 2x the rest | value alone (a): T 0.99
+  (a) 125 scenes, 26 places equal          T.boot 0.83 1.21x T.chi+ 0.92 1.31x P.boot 0.78 1.18x P.chi+ 0.93 1.32x
+  (c) 26 + 34 motorway                     T.boot 0.96 1.27x T.chi+ 0.97 1.31x P.boot 0.95 1.26x P.chi+ 0.97 1.31x
+  (d) weighted to the 78 areas             T.boot 0.85 1.23x T.chi+ 0.96 1.37x P.boot 0.81 1.19x P.chi+ 0.97 1.41x
+  (e2) (a), F factor                       T.chi+ 0.94 1.32x P.chi+ 0.94 1.34x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.98 1.49x P.chi+ 0.99 1.54x
+-- all else 2x rural | value alone (a): T 1.02
+  (a) 125 scenes, 26 places equal          T.boot 0.86 1.22x T.chi+ 0.95 1.33x P.boot 0.83 1.19x P.chi+ 0.96 1.35x
+  (c) 26 + 34 motorway                     T.boot 0.49 1.01x T.chi+ 0.57 1.04x P.boot 0.46 1.00x P.chi+ 0.58 1.04x
+  (d) weighted to the 78 areas             T.boot 0.79 1.22x T.chi+ 0.95 1.40x P.boot 0.73 1.17x P.chi+ 0.96 1.41x
+  (e2) (a), F factor                       T.chi+ 0.96 1.35x P.chi+ 0.97 1.38x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.99 1.53x P.chi+ 1.00 1.59x
+-- residential 2.5x the rest | value alone (a): T 0.81
+  (a) 125 scenes, 26 places equal          T.boot 0.40 0.98x T.chi+ 0.60 1.07x P.boot 0.35 0.96x P.chi+ 0.63 1.08x
+  (c) 26 + 34 motorway                     T.boot 0.20 0.89x T.chi+ 0.25 0.92x P.boot 0.18 0.88x P.chi+ 0.26 0.92x
+  (d) weighted to the 78 areas             T.boot 0.71 1.29x T.chi+ 0.86 1.48x P.boot 0.66 1.20x P.chi+ 0.87 1.44x
+  (e2) (a), F factor                       T.chi+ 0.63 1.07x P.chi+ 0.67 1.09x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.83 1.22x P.chi+ 0.88 1.26x
+-- terminal 3x the rest | value alone (a): T 1.14
+  (a) 125 scenes, 26 places equal          T.boot 0.99 1.40x T.chi+ 1.00 1.51x P.boot 0.99 1.37x P.chi+ 1.00 1.52x
+  (c) 26 + 34 motorway                     T.boot 0.92 1.25x T.chi+ 0.95 1.30x P.boot 0.91 1.24x P.chi+ 0.96 1.30x
+  (d) weighted to the 78 areas             T.boot 0.84 1.19x T.chi+ 0.97 1.37x P.boot 0.78 1.15x P.chi+ 0.98 1.40x
+  (e2) (a), F factor                       T.chi+ 1.00 1.52x P.chi+ 1.00 1.54x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.72x P.chi+ 1.00 1.78x
+-- drift by month (.5 of the variance) | value alone (a): T 1.00
+  (a) 125 scenes, 26 places equal          T.boot 0.84 1.17x T.chi+ 0.96 1.30x P.boot 0.82 1.16x P.chi+ 0.96 1.34x
+  (c) 26 + 34 motorway                     T.boot 0.81 1.15x T.chi+ 0.88 1.19x P.boot 0.83 1.16x P.chi+ 0.91 1.22x
+  (d) weighted to the 78 areas             T.boot 0.83 1.19x T.chi+ 0.97 1.38x P.boot 0.82 1.17x P.chi+ 0.98 1.42x
+  (e2) (a), F factor                       T.chi+ 0.97 1.34x P.chi+ 0.97 1.37x
+  (e4) larger of chi, log-t, speed         T.chi+ 1.00 1.51x P.chi+ 1.00 1.58x
+-- heavy tails (t, 4) | value alone (a): T 1.01
+  (a) 125 scenes, 26 places equal          T.boot 0.76 1.23x T.chi+ 0.89 1.34x P.boot 0.72 1.19x P.chi+ 0.90 1.35x
+  (c) 26 + 34 motorway                     T.boot 0.80 1.20x T.chi+ 0.84 1.24x P.boot 0.78 1.19x P.chi+ 0.84 1.25x
+  (d) weighted to the 78 areas             T.boot 0.77 1.23x T.chi+ 0.91 1.40x P.boot 0.71 1.19x P.chi+ 0.93 1.42x
+  (e2) (a), F factor                       T.chi+ 0.91 1.34x P.chi+ 0.92 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.97 1.53x P.chi+ 0.98 1.57x
+-- 8% bad places, 4x | value alone (a): T 1.01
+  (a) 125 scenes, 26 places equal          T.boot 0.67 1.33x T.chi+ 0.75 1.48x P.boot 0.64 1.29x P.chi+ 0.76 1.46x
+  (c) 26 + 34 motorway                     T.boot 0.75 1.32x T.chi+ 0.78 1.40x P.boot 0.75 1.30x P.chi+ 0.77 1.39x
+  (d) weighted to the 78 areas             T.boot 0.65 1.33x T.chi+ 0.75 1.51x P.boot 0.62 1.27x P.chi+ 0.77 1.49x
+  (e2) (a), F factor                       T.chi+ 0.74 1.34x P.chi+ 0.76 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.86 1.57x P.chi+ 0.88 1.60x
+-- 4% bad places, 5x | value alone (a): T 1.00
+  (a) 125 scenes, 26 places equal          T.boot 0.63 1.34x T.chi+ 0.70 1.50x P.boot 0.60 1.29x P.chi+ 0.70 1.48x
+  (c) 26 + 34 motorway                     T.boot 0.69 1.33x T.chi+ 0.72 1.42x P.boot 0.67 1.31x P.chi+ 0.72 1.41x
+  (d) weighted to the 78 areas             T.boot 0.62 1.34x T.chi+ 0.75 1.54x P.boot 0.59 1.28x P.chi+ 0.76 1.53x
+  (e2) (a), F factor                       T.chi+ 0.70 1.34x P.chi+ 0.72 1.36x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.82 1.60x P.chi+ 0.85 1.62x
+-- speed + 8% bad, 4x + alike | value alone (a): T 0.95
+  (a) 125 scenes, 26 places equal          T.boot 0.60 1.27x T.chi+ 0.67 1.42x P.boot 0.58 1.23x P.chi+ 0.67 1.40x
+  (c) 26 + 34 motorway                     T.boot 0.88 1.65x T.chi+ 0.90 1.76x P.boot 0.87 1.63x P.chi+ 0.90 1.75x
+  (d) weighted to the 78 areas             T.boot 0.59 1.25x T.chi+ 0.67 1.42x P.boot 0.55 1.20x P.chi+ 0.68 1.40x
+  (e2) (a), F factor                       T.chi+ 0.65 1.26x P.chi+ 0.67 1.28x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.78 1.50x P.chi+ 0.80 1.52x
+-- speed, motorway half as bad | value alone (a): T 0.93
+  (a) 125 scenes, 26 places equal          T.boot 0.75 1.16x T.chi+ 0.85 1.25x P.boot 0.69 1.13x P.chi+ 0.86 1.25x
+  (c) 26 + 34 motorway                     T.boot 0.45 0.99x T.chi+ 0.51 1.02x P.boot 0.42 0.98x P.chi+ 0.52 1.02x
+  (d) weighted to the 78 areas             T.boot 0.70 1.14x T.chi+ 0.84 1.24x P.boot 0.65 1.10x P.chi+ 0.86 1.26x
+  (e2) (a), F factor                       T.chi+ 0.87 1.24x P.chi+ 0.87 1.26x
+  (e4) larger of chi, log-t, speed         T.chi+ 0.95 1.40x P.chi+ 0.96 1.45x

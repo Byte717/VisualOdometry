@@ -1,0 +1,64 @@
+{
+ "test": "K7",
+ "idea": "X1.15 lens blur",
+ "verdict": "kill",
+ "scored": "2026-12-23T11:02:39-05:00",
+ "looks": 1,
+ "code_md5": "91670730946ec06bc587763745c17919",
+ "marks": {
+  "sd_of_log_scale_at_most_0.20": {
+   "value": 0.2515,
+   "ci95": [
+    0.1488,
+    0.3278
+   ],
+   "met": false
+  },
+  "at_least_half_of_scenes_usable": {
+   "value": "18/23",
+   "met": true
+  }
+ },
+ "report_only": {
+  "mean": [
+   0.1455,
+   0.037,
+   0.265
+  ],
+  "median": 0.18,
+  "robust_sd": 0.1362,
+  "sd_laser_shape": [
+   0.0878,
+   0.033,
+   0.13
+  ],
+  "mean_laser_shape": [
+   0.0965,
+   0.06,
+   0.141
+  ],
+  "sd_ensemble_same_scenes": [
+   0.2182,
+   0.15,
+   0.266
+  ],
+  "mean_abs_error_blur": 0.2314,
+  "mean_abs_error_ensemble": 0.2008,
+  "abs_blur_minus_abs_ensemble": [
+   0.0306,
+   -0.058,
+   0.127
+  ],
+  "strict_gate": {
+   "scenes": 12,
+   "sd": 0.2733
+  }
+ },
+ "post_hoc": {
+  "sd_without_the_two_largest_errors": 0.1821,
+  "fitted_focus_m_laser_shape_median": 3.1147
+ },
+ "data": "23 ZEDD scenes, dev half of the Block B panel, F16 and F2.8 frames of focus run 5",
+ "intervals": "95%, 2000 redraws of the usable scenes",
+ "per_scene": "cluster: results/x1/K7/score.json, val_*.png, score.log"
+}

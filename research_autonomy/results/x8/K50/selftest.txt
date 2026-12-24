@@ -1,0 +1,188 @@
+head 4 repeats all of it: MARK 1 in 20 of 20, share [0.99 0.83 1.17] without HAMMER and ZEDD 0.99
+head 4 repeats nothing: MARK 2 in 17 of 20, share [ 0.04 -0.3   0.36] without HAMMER and ZEDD 0.01
+head 4 repeats .56, quiet head: BOTH MARKS in 20 of 20, share [0.56 0.55 0.57] without HAMMER and ZEDD 0.56
+head 4 repeats .56, loud head: NUMBER ONLY in 18 of 20, share [0.55 0.22 0.89] without HAMMER and ZEDD 0.59
+head 4 repeats only HAMMER and ZEDD: NUMBER ONLY in 20 of 20, share [0.94 0.84 1.01] without HAMMER and ZEDD -0.01
+head 4 repeats all but HAMMER and ZEDD: NUMBER ONLY in 20 of 20, share [0.08 0.01 0.18] without HAMMER and ZEDD 1.0
+marks and numbers ok
+dinov2_A (views, places) {'train': (384, 96), 'stop': (80, 20)} steps kept [120, 120, 120, 120, 120] 24 s
+dinov2_B (views, places) {'train': (320, 80), 'stop': (60, 15)} steps kept [120, 40, 120, 120, 120] 21 s
+siglip2_A (views, places) {'train': (384, 96), 'stop': (80, 20)} steps kept [120, 120, 120, 40, 120] 22 s
+siglip2_B (views, places) {'train': (320, 80), 'stop': (60, 15)} steps kept [120, 120, 120, 120, 120] 23 s
+{
+ "verdict": "NOT READ",
+ "why": "K3's MoGe-2 control: the share's lower end is 0.0. The truth was not opened"
+}
+dev photos 330 with truth 329
+dev photos 330 with truth 329
+{
+ "verdict": "MARK 2",
+ "sentences": [
+  "Repeats at most .625 of it"
+ ],
+ "paper": "Exposed photos, a description: a small head with another trunk (SigLIP 2) and only sources that no member lists repeats 0.02 [-0.02, 0.04] of the average's error inside sets.",
+ "head_4": "siglip2_B",
+ "all_sets": {
+  "photos": 329,
+  "places": 197,
+  "share": {
+   "dinov2_A": [
+    0.9728,
+    0.9283,
+    1.0195
+   ],
+   "dinov2_B": [
+    0.509,
+    0.4226,
+    0.5602
+   ],
+   "siglip2_A": [
+    0.7309,
+    0.6725,
+    0.8059
+   ],
+   "siglip2_B": [
+    0.0156,
+    -0.0214,
+    0.0358
+   ]
+  },
+  "dinov2_A_minus_head_4": [
+   0.9572,
+   0.9246,
+   1.0111
+  ],
+  "spread": {
+   "dinov2_A": [
+    0.1513,
+    0.114,
+    0.1663
+   ],
+   "dinov2_B": [
+    0.1616,
+    0.111,
+    0.1854
+   ],
+   "siglip2_A": [
+    0.1453,
+    0.1029,
+    0.1681
+   ],
+   "siglip2_B": [
+    0.0454,
+    0.0175,
+    0.0639
+   ]
+  },
+  "spread_over_average": {
+   "dinov2_A": [
+    1.0234,
+    0.9431,
+    1.116
+   ],
+   "dinov2_B": [
+    1.0933,
+    0.8522,
+    1.328
+   ],
+   "siglip2_A": [
+    0.983,
+    0.8084,
+    1.2018
+   ],
+   "siglip2_B": [
+    0.3068,
+    0.1363,
+    0.4676
+   ]
+  },
+  "average_spread": [
+   0.1478,
+   0.1141,
+   0.1617
+  ]
+ },
+ "without_HAMMER_and_ZEDD": {
+  "photos": 282,
+  "places": 170,
+  "share": {
+   "dinov2_A": [
+    0.9608,
+    0.8751,
+    1.0483
+   ],
+   "dinov2_B": [
+    0.4383,
+    0.3002,
+    0.5672
+   ],
+   "siglip2_A": [
+    0.734,
+    0.5918,
+    0.8693
+   ],
+   "siglip2_B": [
+    -0.0363,
+    -0.0889,
+    0.0069
+   ]
+  },
+  "dinov2_A_minus_head_4": [
+   0.997,
+   0.9385,
+   1.061
+  ],
+  "spread": {
+   "dinov2_A": [
+    0.1036,
+    0.0807,
+    0.1202
+   ],
+   "dinov2_B": [
+    0.1465,
+    0.1072,
+    0.1771
+   ],
+   "siglip2_A": [
+    0.1256,
+    0.0885,
+    0.1562
+   ],
+   "siglip2_B": [
+    0.0457,
+    0.0162,
+    0.0677
+   ]
+  },
+  "spread_over_average": {
+   "dinov2_A": [
+    1.1433,
+    0.9653,
+    1.3788
+   ],
+   "dinov2_B": [
+    1.6168,
+    1.198,
+    2.0902
+   ],
+   "siglip2_A": [
+    1.3861,
+    1.0158,
+    1.8335
+   ],
+   "siglip2_B": [
+    0.5038,
+    0.1838,
+    0.7904
+   ]
+  },
+  "average_spread": [
+   0.0906,
+   0.0784,
+   0.0972
+  ]
+ }
+}
+trained heads, share of cue 1: {'dinov2_A': 0.9728, 'dinov2_B': 0.509, 'siglip2_A': 0.7309, 'siglip2_B': 0.0156}
+fit and score ok
+ok
