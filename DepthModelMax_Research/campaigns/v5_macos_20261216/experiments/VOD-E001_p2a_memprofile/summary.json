@@ -1,0 +1,425 @@
+{
+ "experiment": "VOD-E001",
+ "status": "complete",
+ "n_profiles": 33,
+ "n_unique": 28,
+ "failures": [],
+ "fit_all": {
+  "c0_GB": 0.8103869769531358,
+  "k": 2.3396083379344614,
+  "n": 28,
+  "verdict": "M3"
+ },
+ "fit_teacher_only": {
+  "c0_GB": 0.2724696161371893,
+  "k": 2.876024115587325,
+  "n": 4
+ },
+ "d2_rule": {
+  "decoder_is_peak_phase_all_students": true,
+  "verdict": "D2 survives"
+ },
+ "strips_rule": [
+  {
+   "pair": "full_T22_r32_dense_e4_t1200_solve-dense_U_float32",
+   "driver_drop_MB": 1073.676288,
+   "alloc_drop_MB": 315.772928,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_T22_r32_dense_e1_t1200_solve-dense_U_float32",
+   "driver_drop_MB": 1073.692672,
+   "alloc_drop_MB": 252.142848,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_T24_r32_dense_e1_t1200_solve-dense_U_float32",
+   "driver_drop_MB": -0.049152,
+   "alloc_drop_MB": 238.472192,
+   "rule_pass": false
+  },
+  {
+   "pair": "full_T24_r32_dense_e4_t1200_solve-dense_U_float32",
+   "driver_drop_MB": -0.049152,
+   "alloc_drop_MB": 315.772928,
+   "rule_pass": false
+  },
+  {
+   "pair": "full_T22_r32_dense_e1_t3600_solve-dense_U_float32",
+   "driver_drop_MB": -0.08192,
+   "alloc_drop_MB": 521.786368,
+   "rule_pass": false
+  },
+  {
+   "pair": "full_T22_r32_dense_e4_t3600_solve-dense_U_float32",
+   "driver_drop_MB": 1073.676288,
+   "alloc_drop_MB": 955.240448,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_T24_r32_dense_e1_t3600_solve-dense_U_float32",
+   "driver_drop_MB": 1073.676288,
+   "alloc_drop_MB": 547.505152,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_T24_r32_dense_e4_t3600_solve-dense_U_float32",
+   "driver_drop_MB": 1073.659904,
+   "alloc_drop_MB": 955.240448,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_F9_r64_dense_e4_t1200_solve-dense_U_float32",
+   "driver_drop_MB": -0.065536,
+   "alloc_drop_MB": 315.772928,
+   "rule_pass": false
+  },
+  {
+   "pair": "full_untied24_r64_dense_e4_t1200_solve-dense_U_float32",
+   "driver_drop_MB": 1073.676288,
+   "alloc_drop_MB": 316.12928,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_F9_r64_dense_e4_t3600_solve-dense_U_float32",
+   "driver_drop_MB": 1073.676288,
+   "alloc_drop_MB": 955.240448,
+   "rule_pass": true
+  },
+  {
+   "pair": "full_untied24_r64_dense_e4_t3600_solve-dense_U_float32",
+   "driver_drop_MB": 2147.385344,
+   "alloc_drop_MB": 955.256832,
+   "rule_pass": true
+  }
+ ],
+ "students_vs_teacher": [
+  {
+   "tag": "full_T22_r32_dense_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 190986063,
+   "weights_GB": 0.763944252,
+   "alloc_GB": 1.282848512,
+   "driver_GB": 2.383806464,
+   "alloc_vs_L": 0.7843709249472626,
+   "driver_vs_L": 1.0272892234044806,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T22_r32_dense_e1_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 190973583,
+   "weights_GB": 0.763894332,
+   "alloc_GB": 1.215482368,
+   "driver_GB": 2.383757312,
+   "alloc_vs_L": 0.7431813034252083,
+   "driver_vs_L": 1.027268041601062,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T22_r32_strips8_e1_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 190973583,
+   "weights_GB": 0.763894332,
+   "alloc_GB": 0.96333952,
+   "driver_GB": 1.31006464,
+   "alloc_vs_L": 0.5890138260850646,
+   "driver_vs_L": 0.5645656671208987,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T22_r32_strips8_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 190986063,
+   "weights_GB": 0.763944252,
+   "alloc_GB": 0.967075584,
+   "driver_GB": 1.310130176,
+   "alloc_vs_L": 0.5912981643743717,
+   "driver_vs_L": 0.564593909525457,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T24_r32_dense_e1_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 204635791,
+   "weights_GB": 0.818543164,
+   "alloc_GB": 1.256460544,
+   "driver_GB": 2.383757312,
+   "alloc_vs_L": 0.7682365531379441,
+   "driver_vs_L": 1.027268041601062,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T24_r32_dense_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 204648271,
+   "weights_GB": 0.818593084,
+   "alloc_GB": 1.337497344,
+   "driver_GB": 2.383822848,
+   "alloc_vs_L": 0.8177848117017475,
+   "driver_vs_L": 1.0272962840056203,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T24_r32_strips8_e1_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 204635791,
+   "weights_GB": 0.818543164,
+   "alloc_GB": 1.017988352,
+   "driver_GB": 2.383806464,
+   "alloc_vs_L": 0.6224277128395496,
+   "driver_vs_L": 1.0272892234044806,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T24_r32_strips8_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 204648271,
+   "weights_GB": 0.818593084,
+   "alloc_GB": 1.021724416,
+   "driver_GB": 2.383872,
+   "alloc_vs_L": 0.6247120511288566,
+   "driver_vs_L": 1.027317465809039,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T22_r32_dense_e1_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 190973583,
+   "weights_GB": 0.763894332,
+   "alloc_GB": 1.85246848,
+   "driver_GB": 3.732209664,
+   "alloc_vs_L": 0.8494441616044038,
+   "driver_vs_L": 0.9591329757223097,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T22_r32_dense_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 190986063,
+   "weights_GB": 0.763944252,
+   "alloc_GB": 2.285972224,
+   "driver_GB": 4.806033408,
+   "alloc_vs_L": 1.0482260725249342,
+   "driver_vs_L": 1.2350927571136243,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T22_r32_strips8_e1_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 190973583,
+   "weights_GB": 0.763894332,
+   "alloc_GB": 1.330682112,
+   "driver_GB": 3.732291584,
+   "alloc_vs_L": 0.6101805041183844,
+   "driver_vs_L": 0.9591540281766048,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T22_r32_strips8_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 190986063,
+   "weights_GB": 0.763944252,
+   "alloc_GB": 1.330731776,
+   "driver_GB": 3.73235712,
+   "alloc_vs_L": 0.6102032774045685,
+   "driver_vs_L": 0.9591708701400409,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T24_r32_dense_e1_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 204635791,
+   "weights_GB": 0.818543164,
+   "alloc_GB": 1.932836096,
+   "driver_GB": 4.81435648,
+   "alloc_vs_L": 0.8862965037253692,
+   "driver_vs_L": 1.2372316864700086,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T24_r32_dense_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 204648271,
+   "weights_GB": 0.818593084,
+   "alloc_GB": 2.340621056,
+   "driver_GB": 4.814405632,
+   "alloc_vs_L": 1.073285139268623,
+   "driver_vs_L": 1.2372443179425858,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_T24_r32_strips8_e1_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 204635791,
+   "weights_GB": 0.818543164,
+   "alloc_GB": 1.385330944,
+   "driver_GB": 3.740680192,
+   "alloc_vs_L": 0.6352395708620734,
+   "driver_vs_L": 0.9613097994964253,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_T24_r32_strips8_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 204648271,
+   "weights_GB": 0.818593084,
+   "alloc_GB": 1.385380608,
+   "driver_GB": 3.740745728,
+   "alloc_vs_L": 0.6352623441482573,
+   "driver_vs_L": 0.9613266414598614,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_F9_r64_dense_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 237154127,
+   "weights_GB": 0.948616508,
+   "alloc_GB": 1.467520768,
+   "driver_GB": 2.417360896,
+   "alloc_vs_L": 0.89728491821759,
+   "driver_vs_L": 1.0417493345383426,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_F9_r64_strips8_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 237154127,
+   "weights_GB": 0.948616508,
+   "alloc_GB": 1.15174784,
+   "driver_GB": 2.417426432,
+   "alloc_vs_L": 0.7042121576446991,
+   "driver_vs_L": 1.041777576942901,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_untied24_r64_dense_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 331525967,
+   "weights_GB": 1.326103868,
+   "alloc_GB": 1.845008128,
+   "driver_GB": 3.415523328,
+   "alloc_vs_L": 1.1280916790700362,
+   "driver_vs_L": 1.4719023377650373,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_untied24_r64_strips8_e4_t1200_solve-dense_U_float32",
+   "tokens": 1200,
+   "params": 331525967,
+   "weights_GB": 1.326103868,
+   "alloc_GB": 1.528878848,
+   "driver_GB": 2.34184704,
+   "alloc_vs_L": 0.9348010345106634,
+   "driver_vs_L": 1.0092070238860136,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_F9_r64_dense_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 237154127,
+   "weights_GB": 0.948616508,
+   "alloc_GB": 2.47064448,
+   "driver_GB": 4.83958784,
+   "alloc_vs_L": 1.1329070111552713,
+   "driver_vs_L": 1.2437158423929062,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_F9_r64_strips8_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 237154127,
+   "weights_GB": 0.948616508,
+   "alloc_GB": 1.515404032,
+   "driver_GB": 3.765911552,
+   "alloc_vs_L": 0.6948842160349056,
+   "driver_vs_L": 0.9677939554193228,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  },
+  {
+   "tag": "full_untied24_r64_dense_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 331525967,
+   "weights_GB": 1.326103868,
+   "alloc_GB": 2.84813184,
+   "driver_GB": 6.085197824,
+   "alloc_vs_L": 1.3060027682455402,
+   "driver_vs_L": 1.563822620441091,
+   "peak_phase": "decoder",
+   "driver_phase": "scale_solve"
+  },
+  {
+   "tag": "full_untied24_r64_strips8_e4_t3600_solve-dense_U_float32",
+   "tokens": 3600,
+   "params": 331525967,
+   "weights_GB": 1.326103868,
+   "alloc_GB": 1.892875008,
+   "driver_GB": 3.93781248,
+   "alloc_vs_L": 0.8679724602884953,
+   "driver_vs_L": 1.0119704255122062,
+   "peak_phase": "decoder",
+   "driver_phase": "output_head"
+  }
+ ],
+ "teachers": [
+  {
+   "tag": "teacher_moge2_vitb_forward_t1200_480x640_float32",
+   "tokens": 1200,
+   "weights_GB": 0.418974368,
+   "alloc_GB": 0.699533056,
+   "driver_GB": 1.65568512,
+   "peak_phase": "mask_head"
+  },
+  {
+   "tag": "teacher_moge2_vitb_forward_t3600_832x1104_float32",
+   "tokens": 3600,
+   "weights_GB": 0.418974368,
+   "alloc_GB": 1.257790208,
+   "driver_GB": 3.289350144,
+   "peak_phase": "mask_head"
+  },
+  {
+   "tag": "teacher_moge2_vitl_forward_t1200_480x640_float32",
+   "tokens": 1200,
+   "weights_GB": 1.323606176,
+   "alloc_GB": 1.635512576,
+   "driver_GB": 2.320482304,
+   "peak_phase": "mask_head"
+  },
+  {
+   "tag": "teacher_moge2_vitl_forward_t3600_832x1104_float32",
+   "tokens": 3600,
+   "weights_GB": 1.323606176,
+   "alloc_GB": 2.180800768,
+   "driver_GB": 3.891232768,
+   "peak_phase": "mask_head"
+  }
+ ],
+ "notes": [
+  "random weights; input 480x640, batch 1, MPS fp32; driver memory grows in coarse heaps (values cluster near 1.31/2.32-2.42/3.73-3.94/4.8 GB), so alloc is reported beside it",
+  "untied24 is the VO-Depth decoder on an untied ViT-L-size trunk, not the teacher; the teacher rows use MoGe-2 with its own neck and heads",
+  "untied DINOv2-B-size trunk: not run, code absent (registered rule)"
+ ]
+}

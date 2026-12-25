@@ -1,0 +1,836 @@
+{
+ "schema": "vod.memprofile.v1.params",
+ "command": "/Users/Shared/Code/Globals/globalEnv/bin/python -m research_reset.vodepth.memprofile params --flops --out DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E001_p2a_memprofile/params_meta.json",
+ "environment": {
+  "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+  "executable": "/Users/Shared/Code/Globals/globalEnv/bin/python",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "torch": "2.8.0",
+  "mps_available": true,
+  "mps_built": true,
+  "cuda_available": false,
+  "torch_threads": 4,
+  "ram_bytes": 34359738368,
+  "env": {
+   "HF_HOME": null,
+   "TORCH_HOME": null,
+   "TMPDIR": "/var/folders/5v/fzt5805x2ng5c9g89jmczrsr0000gp/T/",
+   "PYTORCH_ENABLE_MPS_FALLBACK": null,
+   "PYTORCH_MPS_HIGH_WATERMARK_RATIO": null,
+   "PYTORCH_MPS_LOW_WATERMARK_RATIO": null,
+   "OMP_NUM_THREADS": null
+  },
+  "mps_fallback_enabled": false,
+  "code_identity_v5": "901f997b105032704b5848a22f5936cbf9eb55d7e31c6266dcd2aba7aee3b6d2",
+  "git_head": "32a50b6ce9a174c16e3d449ef8b91f9eb6575814",
+  "git_status_vodepth": "?? research_reset/vodepth/",
+  "vodepth_sha256": {
+   "__init__.py": "db247c45a70bfd843cdc78af3f8c4f3d329ee11587b87fa6b69056713c0df65e",
+   "assets.py": "a0aedcece353428ea537f3107dee982492e310fac3675476f8056921e4ac539f",
+   "cohort.py": "8288fefdb27e9438721c6deb135b9ad34339dc5c778fcf40c9120699f6d6ceaf",
+   "memprofile.py": "60bc5f30db706bc1c787d19707ec0bf8122fa3f3f3d530ab3de347b5573cb306",
+   "p1.py": "87e8646a8c6ca84d3caefcea5b0a66ea1f0752d5bc2250c71e249b79257284a9",
+   "teacher_eval.py": "6720105304120e720811ca7fe7874102af7872bb97d7b5c3979a3e5a676519e7",
+   "tying.py": "baf9f317f2f7100000daebcafe790c04696f005fc2eaeb283697ecdf8ccca0a4"
+  },
+  "vodepth_digest": "419ecbbea6aac35f027dda3b73f1b157b4a2c25e0742f37ce38eeb87e675faad"
+ },
+ "rows": [
+  {
+   "config": "untied24",
+   "rank": 32,
+   "expansion": 4,
+   "block_gamma": true,
+   "counts": {
+    "components": {
+     "embed_and_final_norm": 2010112,
+     "untied_blocks": 302358528,
+     "tap_fusion": 1586692,
+     "focal_head": 525058,
+     "camera_scalars": 3,
+     "scale_module": 14229508,
+     "decoder_rgb_stem": 19392,
+     "decoder_stem_proj": 2080,
+     "ray_code_and_film": 131328,
+     "decoder_convnext": 9955712,
+     "decoder_upsamplers": 698240,
+     "shape_head": 9314,
+     "decoder_row6_total": 10675424,
+     "tied_total": 0
+    },
+    "unique_params": 331525967,
+    "weight_bytes": 1326103868,
+    "buffer_bytes": 28,
+    "size_cap": 248176158,
+    "size_gate_pass": false,
+    "ratio_vs_teacher": 1.0018870356192717
+   },
+   "r15_check": [
+    {
+     "item": "embed_and_final_norm",
+     "built": 2010112,
+     "reference": 2010112,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "tap_fusion",
+     "built": 1586692,
+     "reference": 1586692,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_upsamplers",
+     "built": 698240,
+     "reference": 698240,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_rgb_stem",
+     "built": 19392,
+     "reference": 19392,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_stem_proj",
+     "built": 2080,
+     "reference": 2080,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "ray_code_and_film",
+     "built": 131328,
+     "reference": 131328,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "focal_head",
+     "built": 525058,
+     "reference": 525058,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "camera_scalars",
+     "built": 3,
+     "reference": 3,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "scale_module",
+     "built": 14229508,
+     "reference": 14229508,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "shape_head",
+     "built": 9314,
+     "reference": 9314,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "untied_blocks",
+     "built": 302358528,
+     "reference": 302358528,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_shared",
+     "built": 0,
+     "reference": 0,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_per_app",
+     "built": 0,
+     "reference": 0,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_lora",
+     "built": 0,
+     "reference": 0,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "decoder_convnext_vs_R16_standard",
+     "built": 9955712,
+     "reference": 9955712,
+     "diff": 0,
+     "source": "R16 16.R3.2",
+     "note": "standard ConvNeXt (8C^2+58C)"
+    },
+    {
+     "item": "decoder_convnext_vs_R15_stated",
+     "built": 9955712,
+     "reference": 10500704,
+     "diff": -544992,
+     "source": "R15 1.2 row 6",
+     "note": "R15 sub-figure is not reproducible: with the R15 upsampler/stem/proj figures it would make row 6 11,220,416, not the 10,672,416 R15 itself uses"
+    },
+    {
+     "item": "decoder_row6_total",
+     "built": 10675424,
+     "reference": 10672416,
+     "diff": 3008,
+     "source": "R15 1.2 row 6",
+     "note": "R15 row total implies blocks of 8C^2+57C (no per-block gamma): sum of block widths = 3,008"
+    },
+    {
+     "item": "total",
+     "built": 331525967,
+     "reference": null,
+     "diff": null,
+     "source": "-",
+     "note": "no R15 total for this trunk/rank (untied24 = G-L control)"
+    }
+   ],
+   "flops": {
+    "total_flops": 971756114944,
+    "gflops": 971.756114944,
+    "per_module_gflops": {
+     "VODepth.embed": 1.4450688,
+     "VODepth": 971.756114944,
+     "Global": 971.756114944,
+     "VODepth.trunk": 867.17349888,
+     "VODepth.tap_fusion": 3.784704,
+     "VODepth.focal_head": 0.0010496,
+     "VODepth.scale_module": 4.411633664,
+     "VODepth.stem": 13.1137536,
+     "VODepth.decoder": 81.7477632,
+     "VODepth.scale_solve": 0.0786432
+    },
+    "note": "torch.utils.flop_counter.FlopCounterMode (2 x MAC for matmul/conv/attention; elementwise ops not counted)",
+    "tokens": 1200,
+    "device": "meta (shapes only; no weights, no compute)"
+   }
+  },
+  {
+   "config": "T22",
+   "rank": 32,
+   "expansion": 4,
+   "block_gamma": true,
+   "counts": {
+    "components": {
+     "embed_and_final_norm": 2010112,
+     "tied_shared": 125829120,
+     "untied_blocks": 25196544,
+     "tied_per_app": 307200,
+     "tied_lora": 10485760,
+     "tap_fusion": 1586692,
+     "focal_head": 525058,
+     "camera_scalars": 3,
+     "scale_module": 14229508,
+     "decoder_rgb_stem": 19392,
+     "decoder_stem_proj": 2080,
+     "ray_code_and_film": 131328,
+     "decoder_convnext": 9955712,
+     "decoder_upsamplers": 698240,
+     "shape_head": 9314,
+     "decoder_row6_total": 10675424,
+     "tied_total": 136622080
+    },
+    "unique_params": 190986063,
+    "weight_bytes": 763944252,
+    "buffer_bytes": 28,
+    "size_cap": 248176158,
+    "size_gate_pass": true,
+    "ratio_vs_teacher": 0.5771688481453565
+   },
+   "r15_check": [
+    {
+     "item": "embed_and_final_norm",
+     "built": 2010112,
+     "reference": 2010112,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "tap_fusion",
+     "built": 1586692,
+     "reference": 1586692,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_upsamplers",
+     "built": 698240,
+     "reference": 698240,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_rgb_stem",
+     "built": 19392,
+     "reference": 19392,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_stem_proj",
+     "built": 2080,
+     "reference": 2080,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "ray_code_and_film",
+     "built": 131328,
+     "reference": 131328,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "focal_head",
+     "built": 525058,
+     "reference": 525058,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "camera_scalars",
+     "built": 3,
+     "reference": 3,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "scale_module",
+     "built": 14229508,
+     "reference": 14229508,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "shape_head",
+     "built": 9314,
+     "reference": 9314,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "untied_blocks",
+     "built": 25196544,
+     "reference": 25196544,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_shared",
+     "built": 125829120,
+     "reference": 125829120,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_per_app",
+     "built": 307200,
+     "reference": 307200,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_lora",
+     "built": 10485760,
+     "reference": 10485760,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "decoder_convnext_vs_R16_standard",
+     "built": 9955712,
+     "reference": 9955712,
+     "diff": 0,
+     "source": "R16 16.R3.2",
+     "note": "standard ConvNeXt (8C^2+58C)"
+    },
+    {
+     "item": "decoder_convnext_vs_R15_stated",
+     "built": 9955712,
+     "reference": 10500704,
+     "diff": -544992,
+     "source": "R15 1.2 row 6",
+     "note": "R15 sub-figure is not reproducible: with the R15 upsampler/stem/proj figures it would make row 6 11,220,416, not the 10,672,416 R15 itself uses"
+    },
+    {
+     "item": "decoder_row6_total",
+     "built": 10675424,
+     "reference": 10672416,
+     "diff": 3008,
+     "source": "R15 1.2 row 6",
+     "note": "R15 row total implies blocks of 8C^2+57C (no per-block gamma): sum of block widths = 3,008"
+    },
+    {
+     "item": "total",
+     "built": 190986063,
+     "reference": 190983055,
+     "diff": 3008,
+     "source": "R15 1.2 / R17 17.2",
+     "note": "explained diff +3,008 (ConvNeXt gamma +3,008; expansion 1 -12,480); unexplained +0",
+     "explained_diff": 3008,
+     "unexplained_diff": 0
+    }
+   ],
+   "flops": {
+    "total_flops": 924678452224,
+    "gflops": 924.678452224,
+    "per_module_gflops": {
+     "VODepth.embed": 1.4450688,
+     "VODepth": 924.678452224,
+     "Global": 924.678452224,
+     "VODepth.trunk": 820.09583616,
+     "VODepth.tap_fusion": 3.784704,
+     "VODepth.focal_head": 0.0010496,
+     "VODepth.scale_module": 4.411633664,
+     "VODepth.stem": 13.1137536,
+     "VODepth.decoder": 81.7477632,
+     "VODepth.scale_solve": 0.0786432
+    },
+    "note": "torch.utils.flop_counter.FlopCounterMode (2 x MAC for matmul/conv/attention; elementwise ops not counted)",
+    "tokens": 1200,
+    "device": "meta (shapes only; no weights, no compute)"
+   }
+  },
+  {
+   "config": "T24",
+   "rank": 32,
+   "expansion": 4,
+   "block_gamma": true,
+   "counts": {
+    "components": {
+     "embed_and_final_norm": 2010112,
+     "tied_shared": 138412032,
+     "untied_blocks": 25196544,
+     "tied_per_app": 337920,
+     "tied_lora": 11534336,
+     "tap_fusion": 1586692,
+     "focal_head": 525058,
+     "camera_scalars": 3,
+     "scale_module": 14229508,
+     "decoder_rgb_stem": 19392,
+     "decoder_stem_proj": 2080,
+     "ray_code_and_film": 131328,
+     "decoder_convnext": 9955712,
+     "decoder_upsamplers": 698240,
+     "shape_head": 9314,
+     "decoder_row6_total": 10675424,
+     "tied_total": 150284288
+    },
+    "unique_params": 204648271,
+    "weight_bytes": 818593084,
+    "buffer_bytes": 28,
+    "size_cap": 248176158,
+    "size_gate_pass": true,
+    "ratio_vs_teacher": 0.6184566820878902
+   },
+   "r15_check": [
+    {
+     "item": "embed_and_final_norm",
+     "built": 2010112,
+     "reference": 2010112,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "tap_fusion",
+     "built": 1586692,
+     "reference": 1586692,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_upsamplers",
+     "built": 698240,
+     "reference": 698240,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_rgb_stem",
+     "built": 19392,
+     "reference": 19392,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_stem_proj",
+     "built": 2080,
+     "reference": 2080,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "ray_code_and_film",
+     "built": 131328,
+     "reference": 131328,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "focal_head",
+     "built": 525058,
+     "reference": 525058,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "camera_scalars",
+     "built": 3,
+     "reference": 3,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "scale_module",
+     "built": 14229508,
+     "reference": 14229508,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "shape_head",
+     "built": 9314,
+     "reference": 9314,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "untied_blocks",
+     "built": 25196544,
+     "reference": 25196544,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_shared",
+     "built": 138412032,
+     "reference": 138412032,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_per_app",
+     "built": 337920,
+     "reference": 337920,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_lora",
+     "built": 11534336,
+     "reference": 11534336,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "decoder_convnext_vs_R16_standard",
+     "built": 9955712,
+     "reference": 9955712,
+     "diff": 0,
+     "source": "R16 16.R3.2",
+     "note": "standard ConvNeXt (8C^2+58C)"
+    },
+    {
+     "item": "decoder_convnext_vs_R15_stated",
+     "built": 9955712,
+     "reference": 10500704,
+     "diff": -544992,
+     "source": "R15 1.2 row 6",
+     "note": "R15 sub-figure is not reproducible: with the R15 upsampler/stem/proj figures it would make row 6 11,220,416, not the 10,672,416 R15 itself uses"
+    },
+    {
+     "item": "decoder_row6_total",
+     "built": 10675424,
+     "reference": 10672416,
+     "diff": 3008,
+     "source": "R15 1.2 row 6",
+     "note": "R15 row total implies blocks of 8C^2+57C (no per-block gamma): sum of block widths = 3,008"
+    },
+    {
+     "item": "total",
+     "built": 204648271,
+     "reference": 204645263,
+     "diff": 3008,
+     "source": "R15 1.2 / R17 17.2",
+     "note": "explained diff +3,008 (ConvNeXt gamma +3,008; expansion 1 -12,480); unexplained +0",
+     "explained_diff": 3008,
+     "unexplained_diff": 0
+    }
+   ],
+   "flops": {
+    "total_flops": 999461590016,
+    "gflops": 999.461590016,
+    "per_module_gflops": {
+     "VODepth.embed": 1.4450688,
+     "VODepth": 999.461590016,
+     "Global": 999.461590016,
+     "VODepth.trunk": 894.878973952,
+     "VODepth.tap_fusion": 3.784704,
+     "VODepth.focal_head": 0.0010496,
+     "VODepth.scale_module": 4.411633664,
+     "VODepth.stem": 13.1137536,
+     "VODepth.decoder": 81.7477632,
+     "VODepth.scale_solve": 0.0786432
+    },
+    "note": "torch.utils.flop_counter.FlopCounterMode (2 x MAC for matmul/conv/attention; elementwise ops not counted)",
+    "tokens": 1200,
+    "device": "meta (shapes only; no weights, no compute)"
+   }
+  },
+  {
+   "config": "F9",
+   "rank": 32,
+   "expansion": 4,
+   "block_gamma": true,
+   "counts": {
+    "components": {
+     "embed_and_final_norm": 2010112,
+     "tied_shared": 113246208,
+     "untied_blocks": 75589632,
+     "tied_per_app": 276480,
+     "tied_lora": 9437184,
+     "tap_fusion": 1586692,
+     "focal_head": 525058,
+     "camera_scalars": 3,
+     "scale_module": 14229508,
+     "decoder_rgb_stem": 19392,
+     "decoder_stem_proj": 2080,
+     "ray_code_and_film": 131328,
+     "decoder_convnext": 9955712,
+     "decoder_upsamplers": 698240,
+     "shape_head": 9314,
+     "decoder_row6_total": 10675424,
+     "tied_total": 122959872
+    },
+    "unique_params": 227716943,
+    "weight_bytes": 910867772,
+    "buffer_bytes": 28,
+    "size_cap": 248176158,
+    "size_gate_pass": true,
+    "ratio_vs_teacher": 0.6881712918208687
+   },
+   "r15_check": [
+    {
+     "item": "embed_and_final_norm",
+     "built": 2010112,
+     "reference": 2010112,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "tap_fusion",
+     "built": 1586692,
+     "reference": 1586692,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_upsamplers",
+     "built": 698240,
+     "reference": 698240,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_rgb_stem",
+     "built": 19392,
+     "reference": 19392,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "decoder_stem_proj",
+     "built": 2080,
+     "reference": 2080,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "ray_code_and_film",
+     "built": 131328,
+     "reference": 131328,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "focal_head",
+     "built": 525058,
+     "reference": 525058,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "camera_scalars",
+     "built": 3,
+     "reference": 3,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "scale_module",
+     "built": 14229508,
+     "reference": 14229508,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "shape_head",
+     "built": 9314,
+     "reference": 9314,
+     "diff": 0,
+     "source": "R15 1.2",
+     "note": ""
+    },
+    {
+     "item": "untied_blocks",
+     "built": 75589632,
+     "reference": 75589632,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_shared",
+     "built": 113246208,
+     "reference": 113246208,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_per_app",
+     "built": 276480,
+     "reference": 276480,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "tied_lora",
+     "built": 9437184,
+     "reference": 9437184,
+     "diff": 0,
+     "source": "R15 1.2 formulas (DERIVED here)",
+     "note": ""
+    },
+    {
+     "item": "decoder_convnext_vs_R16_standard",
+     "built": 9955712,
+     "reference": 9955712,
+     "diff": 0,
+     "source": "R16 16.R3.2",
+     "note": "standard ConvNeXt (8C^2+58C)"
+    },
+    {
+     "item": "decoder_convnext_vs_R15_stated",
+     "built": 9955712,
+     "reference": 10500704,
+     "diff": -544992,
+     "source": "R15 1.2 row 6",
+     "note": "R15 sub-figure is not reproducible: with the R15 upsampler/stem/proj figures it would make row 6 11,220,416, not the 10,672,416 R15 itself uses"
+    },
+    {
+     "item": "decoder_row6_total",
+     "built": 10675424,
+     "reference": 10672416,
+     "diff": 3008,
+     "source": "R15 1.2 row 6",
+     "note": "R15 row total implies blocks of 8C^2+57C (no per-block gamma): sum of block widths = 3,008"
+    },
+    {
+     "item": "total",
+     "built": 227716943,
+     "reference": 227713935,
+     "diff": 3008,
+     "source": "R15 1.2 / R17 17.2",
+     "note": "explained diff +3,008 (ConvNeXt gamma +3,008; expansion 1 -12,480); unexplained +0",
+     "explained_diff": 3008,
+     "unexplained_diff": 0
+    }
+   ],
+   "flops": {
+    "total_flops": 994424230912,
+    "gflops": 994.424230912,
+    "per_module_gflops": {
+     "VODepth.embed": 1.4450688,
+     "VODepth": 994.424230912,
+     "Global": 994.424230912,
+     "VODepth.trunk": 889.841614848,
+     "VODepth.tap_fusion": 3.784704,
+     "VODepth.focal_head": 0.0010496,
+     "VODepth.scale_module": 4.411633664,
+     "VODepth.stem": 13.1137536,
+     "VODepth.decoder": 81.7477632,
+     "VODepth.scale_solve": 0.0786432
+    },
+    "note": "torch.utils.flop_counter.FlopCounterMode (2 x MAC for matmul/conv/attention; elementwise ops not counted)",
+    "tokens": 1200,
+    "device": "meta (shapes only; no weights, no compute)"
+   }
+  }
+ ]
+}

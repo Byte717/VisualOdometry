@@ -2750,3 +2750,2962 @@ All three run today at zero download and zero GPU, inside the campaign rules.
 - **Deleted permanently:** the archive `DepthModelMax_models_benchmarks_raw_20261223.tar.zst` (the models/benchmarks archive described above, so the restore command no longer applies), the V6/V7 research archive `.tar.xz`, every `.pt/.pth` weight file (research_pmcn runs and results, Depth-Anything-V2 ViT-S), every `.npz` array except the test fixture `research_reset/fixtures/parity/reference.npz`, and the Depth-Anything-V2 demo videos.
 - **Kept:** before deletion, the V6/V7 archive's text, logs, CSV/JSON/JSONL results and figures were extracted to `DepthModelMax_Research/v6_v7_research_text/` (136 MB; V6 session reports, metric-evidence review, V7 proposal). References in this file to "the V6/V7 tar" now point there.
 - Consequence: no model weights remain in the repository. Every experiment needs fresh downloads or retraining.
+
+---
+
+## Round 10 (2026-12-23): what the research_autonomy campaign measured
+
+*Context: another campaign (research_autonomy/, merged from the research-snapshot branch) ran real experiments. This round reads it and cross-checks Round 9. Read-only.*
+
+### What the research_autonomy campaign found and what we can conclude
+
+Sources: files under /Users/Shared/Code/Projects/VisualOdometry/research_autonomy/, as of 2026-12-23 around 17:46 EST. I only read files. I ran no project code, edited nothing and downloaded nothing. Unless a line says otherwise, every number uses this protocol: raw metric depth, camera (intrinsics) unknown, error |e| = |median ln(pred/true)| per image, averaged per site and then per data set, with data sets weighted equally. Intervals are bootstrap 95% intervals over sites or scenes. "Gain" means the percentage cut in |e| against the named comparator.
+
+## 1. Bottom line
+
+The campaign found no new method that improves single-photo metric scale. The one positive result on fresh data is a known technique. A fixed, equal-weight log-depth average of four existing models (MetricAnything, FoundationGeo-1.1, UniDepthV2-L, UniK3D-L) beat the comparator chosen in advance, MetricAnything, by 16.5% [5.2, 27.6] (Gate 1). Even that result is narrower than it looks. Against the best single model on the same photos (UniK3D) the gain is only 8.1% [-8.2, 21.1], which is not established. The pass also rests mostly on one campus (RELLIS-3D), where the ensemble does worse than two of its own members. Every attempt at something new failed, was stopped, or could not be read:
+
+- the retrained scale branches (Block D and C1)
+- multi-view labels (Gate 2)
+- three RGB-only scale sources (Block B)
+- 26 of 33 round-3 ideas
+- the K-series kill tests
+
+The registered search therefore closed, by its own rule fixed in advance, as a negative and diagnostic study. Two items remain open: the main "claim 1" test, which is not registered or run, and the X11 multilevel-training test, which is approved but has no result and does not involve depth. I found no scoring errors. The problems are in framing, bookkeeping and stale files.
+
+## 2. What was tested and the verdicts
+
+All results below are MEASURED. "Exposed" means the models or the team had already seen the data, so the result can reject an idea but cannot establish one.
+
+| Idea | Number (protocol) | Verdict | File |
+|---|---|---|---|
+| R1.0: average of 5 models (MoGe-2, FoundationGeo, DepthPro2-L, UniDepthV2, UniK3D) vs leave-one-set-out best single model | .097 vs .126, 22.7% [17.6, 27.1]; vs fixed MetricAnything 15.6% [9.6, 20.3] (registered, exposed, 4,325 images, 7 sets) | Passed; the comparator is weak | experiments/R1/R1_0_RESULT.md, r10_dimed.json |
+| Block A: fixed 4-model ensemble vs MetricAnything | .101 vs .115, 12.4% [5.4, 18.1]; worse on ETH3D and DDAD (registered, exposed, no bar set) | Descriptive | experiments/R2/A_RESULT.md, a_dimed.json |
+| Gate 1: same ensemble vs MetricAnything on fresh ZEDD, RELLIS-3D, FIORD | .196 to .164, 16.5% [5.2, 27.6]; ZEDD 13.6 [-2.3, 27.3], RELLIS 20.5 [9.8, 32.6], FIORD 17.7 [-13.5, 51.9] (registered, fresh, 338 images / 70 sites) | PASS, the only fresh pass | experiments/R2/GATE1_RESULT.md, gate1.json |
+| Gate 1 post hoc: ensemble vs UniK3D | 8.1% [-8.2, 21.1]; best single model per family, picked in hindsight, scores .154 vs the ensemble's .164 | Gain not established | experiments/R2/gate1_post.json |
+| Gate 1 post hoc: true focal length given | Ensemble 28.1% [11.4, 49.3] worse; RELLIS-3D 152% worse | True camera can hurt badly | gate1_post.json |
+| Gate 2: multi-view (SfM) labels vs ensemble | ETH3D indoor 30.8% [0.6, 49.5], outdoor 46.6% [25.8, 58.5] (5 scenes each); ARKit 11.2% [-0.8, 21.7]; Argoverse 2 -439% [-1005, -53] (registered, exposed) | NOT PASSED (ruling) | experiments/R2/G2_RESULT.md |
+| Block D: small retrained scale backbone | .145 to .203, -40.1% [-58.1, -22.6], 3 seeds (registered, exposed) | FAIL (overfits) | experiments/R2/D_RESULT.md, block_d.json |
+| Round 3: 33 ideas on exposed data | 26 killed, 5 inconclusive, 1 invalid, 1 ceiling-only (privileged-focal 10.3% [6.8, 13.7], true focal used as oracle) then dropped | Exhausted (gains of 1-4% at most) | experiments/R3_explore/RESULTS.md |
+| A2: narrow lens raises error | Crop effect .02-.08 ln against a .10 bar (known camera, 709 exposed images) | KILLED, 0 of 5 models pass | experiments/R4_final/A_lens/RESULT.md |
+| Block B: inserted ruler, VLM comparisons, real objects | B1 corr .63 (limit .3); B2 spread 3.34x (limit 1.5); B3 1.82x / .79 | All stopped at Stage 1 | experiments/R4_final/B_sources/RESULT.md |
+| C1: larger retrained MoGe-2 scale branch | 11.1% [7.3, 14.9] vs MoGe-2; 3.8% [-1.3, 8.4] vs MoGe-2 plus one constant; 3.4% [-0.9, 7.4] without KITTI (registered, exposed, 3 seeds) | FAIL | results/r4_C1/verdict.json, experiments/R4_final/C1/RESULT.md |
+| K23: did C1 learn places? | R = .405 [.363, .458]; on clean Hypersim rooms C1 .072 vs MoGe-2 .056 | C1 learned its training places | experiments/X3/K23/RESULT.md |
+| K42: one constant on MoGe-2 | +.0407 gives 7.9% [5.4, 10.8]; 13 of 18 published runs are worse than that (exposed) | Description | experiments/X4/K42/RESULT.md |
+| K2: do models trust object size? | Pasted objects get 3-10% of the weight they deserve; 3 of 5 models low (3 needed); holds in 62% of redraws (exposed) | PASS at the minimum margin | experiments/X1/K2/RESULT.md |
+| K53: pool each camera's focal guess over its photos | 7.0% [2.3, 11.5] over the ensemble (exposed, multi-image) | Explanation only | experiments/X10/K53/RESULT.md |
+| K13: stop signs as rulers | Spread .136 (kill line .12) | KILL | experiments/X2/K13/RESULT.md |
+| K4, K6, K7, K25 | e.g. K4 spread 2.02x; K6 0.9%; K7 .252; K25 +0.4% | KILL | X1/K3, X1/K6, X1/K7, X3/K25 RESULT.md |
+| K40: focal borrowed from Depth Pro 2 | 4.3% [-1.8, 10.2] | NOT SHOWN | experiments/X4/K40/RESULT.md |
+| K1, K3, K22, K24 part 0, K5, K44, K50 | K22 control spread .349/.328 against a .20 limit | Not valid, not read, open or between | X1, X2, X3, X5, X8 RESULT.md files |
+
+## 3. What is still open, running or blocked
+
+**Main test, X6 "claim 1" (PLAN, nothing measured).** The claim is that two model lines, MoGe (MoGe-2 plus MetricAnything) and Uni (UniDepthV2 plus UniK3D), share part of their signed scale error from place to place on fresh Wanderland and TruckScenes data. The protocol header still reads "DRAFT, NOT REGISTERED". No depth model has seen a fresh photo, and the ruler error τ has not been measured. Before the run can happen, BLOCKERS.md lists these steps in order:
+
+1. code fixes
+2. independent code review
+3. dry run on 4 unlisted scenes
+4. truth for all photos
+5. τ measured once (no run if τ_total > .025)
+6. registration
+7. rehearsal
+8. one run
+
+review:plan returned 2 blocking points and 13 minor ones. The project's own planning odds, simulated on exposed data, are about .18-.20 that both sets pass at τ = .02, and about 0.10 at .025. At least one set is refuted in about half the simulations. Those odds were computed with 78 truck places, and there are now 75. The ruler gate allows the run in only about 35-45% of simulated truck worlds at a true ruler error of .02 (PROTOCOL.md s.11). Even a full pass would show only partial sharing (c ≥ .15, a 24% cut against 29% for unrelated errors). Sharing is expected anyway, because the lines share DINO encoders and training sets. That last point is my opinion.
+
+**X11, multilevel training by coupled weight groups (PLAN, no result).** The owner approved it at 17:45 (D96) with a 40 GPU-hour cap. It is a Fashion-MNIST MLP speed test, not a depth experiment. SPEC 16.9 says it does not settle anything about depth models. The planners' own odds, which are opinion, are that coupling beats random grouping about 1 in 4 or 5, and also beats the parallel rivals in less than 1 in 10. By the plan's arithmetic the speed ceiling is about 1.375x one GPU. GPU_HOURS.md has no rows, but PROGRESS_REPORT.md says 0.172 GPU-h were used in eight build jobs. The two files contradict each other.
+
+**Stopped, not finished.** The owner stopped K11, K18, the K24 training arms, X1.4 and X1.9/K49. STOPPED_2026-12-23.md says they must not be counted as failures anywhere. Tests dropped on paper before any code ran (K10a, K10d, K11b, K26, K38, K39) were never tested. K16 and K10c are on hold, and K13c has no result.
+
+## 4. What this means for the REASONED_IDEAS shortlist
+
+None of the Round 9 shortlist has been run. The X12 folder planned in reports/PROMPT_REASONED_IDEAS.md does not exist. The two files also use different metrics (raw AbsRel on the V5 cohort against |e| on DIMED and Gate 1), so the comparison below is about direction only.
+
+- **Confirmed:**
+  - The object-ruler KILL verdicts (Round 4). B3 stops, B1 correlation is .63, K13 is killed and K2 is low. The mechanism REASONED derived, focal error passing straight into Z/f, fits B3's .70 focal-depth co-movement. Ruler availability was not the problem; correlation was.
+  - The ceiling from true intrinsics in E01. MoGe-2 goes from .146 to .095 with the true camera on the 7 DIMED sets.
+  - E76's offset concern, by analogy. C1's gain is almost all a per-set shift, and K25 drops from 14.4% to 6.0% after constants.
+  - E13 is answered: the +0.405 belongs to DA3, not MoGe-2.
+- **Contradicted or weakened:**
+  - E01's premise that the archive has "no negative result for accurate external K" is wrong. With the true focal, Gate 1 gets 28.1% worse (RELLIS-3D 152% worse), K53 RELLIS-3D gets 166% worse and K40 HAMMER gets 14.3% worse. Gating per family would not have caught RELLIS-3D, because it was fresh.
+  - E53 (MAGE-style ruler labels, rated "strongly supported"). About 54% of MAGE's gain comes from retraining with no ruler labels. Its lead over the best public model is about 8.5%, not 24%. Our analogue, C1, did not beat MoGe-2 plus a constant.
+  - E67 (committee gate). The ensemble's lead over the best single model on fresh data is not established.
+  - Round 3 session-pooled scale. Gate 2 L2 on ARKit went from .109 to .111, and on Argoverse 2 from .026 to .134, against predicted gains of 10-25% and 0-10%.
+  - The VLM size cue (§4.5) predicted ρ ≥ .4 and measured .19.
+  - E61's sample size counts frames. power.json says detecting 5% needs 300-2,983 independent sites.
+  - E27's elimination reason is challenged by K53's 11.1% [6.1, 17.7] after set averages are removed. That figure is on exposed data and is explanation only.
+- **Untouched:** E12 (per-family zoom reanalysis), E28 (DIODE intrinsics audit; research_autonomy's DIODE true-K rows inherit this open question), E29 (Middlebury), and P(K) in deployment. E59's reporting protocol is partly followed: U and K are reported separately, but aligned AbsRel is not.
+
+## 5. Rigor concerns confirmed by the verifier
+
+Refuted concerns are left out: the unexplained .028/.0265 constant, the possible K13 median code bug, and DATASET_PROVENANCE calling Gate 1 sets "fresh".
+
+**Framing and overclaims**
+- The R1.0 headline of 22.7% uses a comparator scoring .126. Fixed MetricAnything is better at .115, because the leave-one-set-out choice picked FoundationGeo for DDAD. The fairer figure is 15.6%.
+- R1.0's five-model average contains no MetricAnything. The Gate 1 four-model ensemble does. The abstract does not say which members each uses.
+- FINAL_REPORT leaves out that with the true camera the five-model average (.0855) only ties Depth Pro 2 H alone (.0858) (R1_0_RESULT.md).
+- Gate 1 rests on RELLIS-3D. Without it the gain is 14.8% [-0.7, 29.3]. On RELLIS-3D the ensemble loses to UniK3D (-23.5% [-43.0, -6.7]) and FoundationGeo (-27.9% [-50.7, -7.8]). FIORD has 4 sites, and the team fitted its scale to laser scans.
+- PROGRESS_REPORT 9.1 item 5 states "pasted objects barely move scale" firmly, but K2 is a minimum-margin pass that holds in 62% of redraws.
+- C1 depends on choices. Condition 3 passes if images or frames are treated as sites (out3.txt: c1 2.07 [0.09, 3.98]). Condition 1 rests on ARKitScenes, which gives 8.2% [-5.2, 19.3] and 1.9% without the leak. The 8% bar is nearly met by a constant alone (8.5%). Under Amendment 1, C1 would have passed (disclosed). For C1 on RELLIS-3D, preprocessing moves the result from 2.4% to 12.5%. verdict.txt calls the already-exposed Gate 1 sets "fresh".
+- The R4 PROTOCOL's pass chances (.32/.69/.79) cannot be traced to power.json. Its "70-500 sites" comes from assumed spreads; the measured spreads give 300-2,983.
+- The round-3 summary figure "true focal cuts error 17-25%" is specific to exposed sets.
+
+**Code and data defects**
+- R3_explore/lib.py:64 truncates the pack lookup, which biases Argoverse by about +.015 and ETH3D by about +.005. Pack-based rows were not re-scored. relief/RESULT.md still prints -85%, where the checker estimates about -4%.
+- depth_guard does not cover MoGe-3, b1_ruler.py, b3_objects.py or prep_ms.py.
+- K42 was scored before its code was committed. It ran in .venv and reads a /private/tmp scratch path.
+- C1 run b1 was never rerun. This does not change the FAIL.
+
+**Bookkeeping**
+- CURRENT_STATE.md is headed 15:06, and ACTIVE_JOBS.md is headed 14:07 and still lists finished jobs as running.
+- HANDOFF point 1 contradicts the 17:45 approval of X11.
+- The ledger has no X11 or X1.4 entries, and it never explains its 26-vs-33 count.
+- FAILED_HYPOTHESES.md lists only K6 and K7 among the X tests.
+- K13/result.json says "not run" while RESULT.md says KILL.
+- The K53 2.057° / .0020 mismatch is unexplained, and K53 omits the true-lens rows.
+- NUMBERS rows N016, N281, N282 and N287 are stale.
+- "193 looks" is now 279.
+
+**Main-test readiness**
+- PROTOCOL.md still says "default settings", but the code uses resolution_level 9 and fp32. At 380 px this shifts UniK3D by .086 ln.
+- BLOCKERS.md misses the 17:46 points.
+- Unit counts disagree: 166/104 in the protocol against "105, 168" in the draft.
+- PROTOCOL still has the rejected wording for c.
+- c changes a lot with its definition (RELLIS-3D: .05, .85, -.24).
+- **RUNBOOK.md and x6_predict/masks/lists/table.py are not in the repository at all.** The empty-map halt rule exists in no committed file. AGENTS.md §10 forbids a campaign from depending on uncommitted source.
+
+**Resources and rules**
+- Storage is understated. The download ledger shows about 360 GB kept on ilab3, but storage.csv shows 47.6 + 33 GB.
+- compute_jobs.csv (42.63 GPU-h) has no rows for exploration tests or X11, so treat it as a lower bound.
+- The "ilab3 only" claim is contradicted by jobs on ilab1 and ilab2.
+- SANPO real (15 GB) sits on disk although D31 says not to use it.
+- D5 replaces the AGENTS.md 30 GB cap with a 100 GB iLab quota.
+- research_autonomy/ is a second record alongside DepthModelMax_Research/campaigns/.
+- D1 says "nothing is pushed", but origin/research-snapshot-2026-12-23 was merged as 32a50b6. D1 is stale. The flagged commits b66b176 and 9ca7b80 do not appear on the remote; I did not audit the snapshot's contents.
+- Every check was done by another AI agent. No human outside the project reviewed the results, and the C1 recount was not blind.
+- MoGe-2, UniDepthV2 and UniK3D carry non-commercial licences (D9), which limits any distilled model.
+
+## 6. What we can conclude, and next steps
+
+**Supported by measurement:**
+1. Averaging existing models reduces scale error against a pre-chosen single model, on exposed data and on one small fresh panel. It has not been shown to beat the best single model on fresh data.
+2. Rescaling, reweighting or recombining existing predictions after the fact gives at most about 1-4% (Round 3). One constant offset is a strong baseline (7.6-7.9% on MoGe-2) that several apparent gains reduce to.
+3. Retraining a scale branch on our data learns per-set shifts and training places, not scale that carries over (Block D, C1, K23).
+4. Focal length is the largest nameable error term on exposed sets. But the true focal can hurt badly on new data (RELLIS-3D), and the cause is unknown.
+5. Pasted objects, inserted rulers and VLM comparisons do not supply independent scale with these models.
+
+**Not supported:** any claim of a new method, any claim that "the ensemble beats single models" in general, and any generalisation beyond 70 fresh sites.
+
+**Recommended next steps:**
+1. Fix the main test's provenance first. Commit RUNBOOK.md and the four missing x6 scripts. Apply the settings ruling to PROTOCOL.md. Update BLOCKERS.md and the unit counts. Recompute the odds with 75 places. Then continue the registration sequence. Before spending more, the owner should decide whether a likely outcome of "no run", "one set refuted" or "one set passes" is worth the effort.
+2. Refresh the bookkeeping: CURRENT_STATE, ACTIVE_JOBS, HANDOFF point 1, the ledger (X11, X1.4, the 26/33 note), FAILED_HYPOTHESES, K13/result.json, the stale NUMBERS rows, storage.csv, compute_jobs.csv and the X11 GPU_HOURS conflict.
+3. Correct the report wording. State the R1.0 gain against fixed MetricAnything. Name the ensemble members. Add the .0855/.0858 tie and the RELLIS-3D member losses. Soften 9.1 item 5.
+4. Fix the lib.py truncation, or mark the affected pack rows as biased. Extend depth_guard to the uncovered scripts.
+5. Run X11 within its cap as owner-sanctioned optimisation research, without expecting any bearing on depth.
+6. For REASONED_IDEAS, revise E01's premise, E53's rating, E67 and the Round 3 pooling estimates against the measurements above. Before any K-gated method, run the cheap audits that are untouched (E28 DIODE intrinsics, E12) and explain the RELLIS-3D true-focal failure.
+7. Longer term, any generalisation claim needs hundreds of independent fresh sites (power.json: 300-2,983 to detect 5%). If a focal predictor is pursued, gate it as the report proposes: stop if it cuts focal error by less than 25%.
+
+Key files: /Users/Shared/Code/Projects/VisualOdometry/research_autonomy/experiments/R2/GATE1_RESULT.md, .../experiments/R2/gate1_post.json, .../results/r4_C1/verdict.json, .../experiments/X6_claim1/PROTOCOL.md, .../experiments/X6_claim1/BLOCKERS.md, .../experiments/X11_multilevel/SPEC.md, .../reports/FINAL_REPORT.md, .../reports/NUMBERS.md, .../reports/PROGRESS_REPORT.md.
+
+---
+
+## Round 11 (2026-12-23): revised shortlist after the research_autonomy measurements
+
+*Context: Round 9 ranked ideas using estimates only. Round 10 found that the research_autonomy campaign had measured several of the same mechanisms on real data (its files are under `research_autonomy/experiments/`). This round re-ranks the Round 9 survivors against those measurements. **This shortlist replaces Round 9 §1–§2.** Round 9's elimination table still stands. Numbers below use research_autonomy's protocol unless marked: |e| = |median ln(pred/true)| per image, averaged per site and then per set, camera unknown, bootstrap 95% CIs over sites. Nothing here was run in this session.*
+
+### 11.1 What changed and why
+
+| Round 9 rank | Idea | Change | Measured reason |
+|---|---|---|---|
+| #1 | E01: external K, gated per family | **#1 → #3, conditional** | The premise "no negative result for accurate K" is false. With the true focal, Gate 1 got 28.1% worse overall and RELLIS-3D 152% worse (`R2/gate1_post.json`). K53 RELLIS-3D: 166% worse. K40 HAMMER: 14.3% worse. RELLIS-3D was fresh data, so gating per family could not have caught it. The ceiling still holds on exposed sets: MoGe-2 goes from .146 to .095 with true K on 7 DIMED sets. Now gated behind 11.2 #1. |
+| #2 | E12 (+E13): E020 zoom reanalysis | **Stays near the top (#2)** | Untouched by research_autonomy. E13 is answered: the +0.405 belongs to DA3, not MoGe-2. Related evidence: A2 found the narrow-lens effect is only .02–.08 ln, against a .10 bar, with 0 of 5 models passing (`R4_final/A_lens/RESULT.md`). That caps how much a zoom fix can buy on accuracy, but not on consistency. Still CPU-only on git-tracked records. |
+| #3 | E28: DIODE K / z-vs-range audit | **Merged into the new #1** | It is one case of the general question "when is a dataset's true K wrong or harmful?" |
+| #4 | E53: MAGE-style ruler labels | **Demoted to PARK** | About 54% of MAGE's published gain comes from retraining with no ruler labels. Its lead over the best public model is about 8.5%, not 24%. Our closest analogue, C1 (a retrained scale branch), gained only 3.8% [−1.3, 8.4] over MoGe-2 plus one constant and FAILED. K23 shows it learned its training places. Rulers as cues were also measured as redundant with the model: B1 correlation .63, B3 .79, K13 killed. Revive only if a fresh-family pilot beats MoGe-2 + constant by ≥5%. |
+| #5 | E29: Middlebury far-room audit | **Kept, #5** | Untouched. Still a benchmark-integrity check, not a model gain. |
+| 6 | E61: fresh evaluation cohort | **Kept, resized** | `R4_final/power.json`: detecting 5% needs **300–2,983 independent sites**, not ~200–760 frames. Without that, a fresh cohort can reject ideas but not establish them. |
+| 7 | E67: committee gate | **Demoted to PARK** | On fresh data the ensemble's lead over the best single model is 8.1% [−8.2, 21.1], not established. Without RELLIS-3D, Gate 1 itself is 14.8% [−0.7, 29.3]. Under true K, the 5-model average (.0855) only ties Depth Pro 2 H alone (.0858). |
+| 8 | E76: offset vs per-image decomposition | **Answered, closed** | C1's gain is almost all a per-set shift. K25 drops from 14.4% to 6.0% once constants are removed. One constant on MoGe-2 gives 7.9% [5.4, 10.8] (K42), better than 13 of 18 published runs. |
+| — | Round 3 session-pooled scale (E05) | **KILL confirmed** | Gate 2: ARKit .109 → .111, Argoverse 2 .026 → .134. Views share the same bias. |
+| elim. | E27: per-camera median focal | **Revived as a watch item** | K53 pooled focal guesses per camera: 7.0% [2.3, 11.5] over the ensemble, and 11.1% [6.1, 17.7] after set averages are removed. Exposed data, explanation only, multi-image scope. It also failed badly on RELLIS-3D under true K. |
+
+### 11.2 Revised shortlist
+
+1. **NEW #1: K-validity audit. Why does the true focal hurt on RELLIS-3D, and is DIODE's K right? (absorbs E28)**
+   - **What:** for RELLIS-3D, HAMMER and DIODE, check whether the "true" intrinsics match the images as fed to the models. Things to check: resize/crop history, principal point, rectification, z vs range in the GT, and the units of the model's K input. Then check whether the harm is a label or K provenance error or a real model behaviour.
+   - **Why first:** every known-K idea (E01, E02, E18, K53) depends on it. One fresh family flipped from help to −152%, and the cause is unknown.
+   - **Cost:** reading and CPU geometry on stored predictions. It needs no GPU. A DIODE val download (2.77 GB) is needed only if the stored records are inconclusive.
+   - **Falsifier:** the "K provenance error" explanation is dead if the RELLIS-3D K is verified against the sensor calibration and the image pipeline, and the harm persists. Then known K is a model-behaviour risk, and E01 needs a learned trust gate, not a per-family switch.
+2. **#2: E12 zoom reanalysis.** Unchanged, minus E13, which is answered. It gates every zoom-consistency fix. Kill rule: k=1 worse by >1% on any held-out family, or |Δ| reduced by <0.02.
+3. **#3: E01 external K, conditional on #1.**
+   - Runs only if #1 traces the harm to K provenance (so it is fixable) and P(K) ≥ 0.5 on owner photos.
+   - The acceptance test must include a fresh family, and must report against the RELLIS-3D-style failure, not only the DIMED ceiling.
+4. **#4: Mandatory baselines (extends E59, standing rule).** Every future candidate must beat all of these:
+   - **MoGe-2 plus one fitted constant** (7.9%; K42);
+   - **the best single model on the same photos, chosen without hindsight**, not a pre-picked comparator (the R1.0 22.7% → 15.6% correction);
+   - the result **with and without its strongest single site** (the RELLIS-3D dependence).
+
+   This costs nothing and would have flagged C1, R1.0 and Gate 1's fragility in advance.
+5. **#5: E29 Middlebury far-room audit.** Unchanged.
+
+**Resized:** E61 needs 300–2,983 independent sites to establish a 5% gain.
+
+**Parked:** E53, E67, E71, and E27/K53 (watch: explanation only, multi-image).
+
+**Closed:** E76 (answered), E05 (killed), E13 (answered).
+
+### 11.3 What the evidence now says about where gains can come from
+
+- **Post-hoc correction of existing predictions is spent.** Rescaling, reweighting, recombining and session pooling give at most about 1–4% beyond a constant (R3: 26 of 33 killed).
+- **Retraining on the current data mix learns set offsets, not transferable scale** (Block D −40%, C1 FAIL, K23).
+- **Image-only scale cues are mostly redundant with the models' own errors** (B1, B3, K2, K13).
+- The one large measured lever remains **camera information**, and it is double-edged on fresh data. That is why the audit in 11.2 #1 comes first.
+- **Boundary quality still has no candidate**, as noted in Round 9.
+
+### 11.4 Next actions for execution agents (no GPU, no download)
+
+1. **11.2 #1, the K-validity audit, on RELLIS-3D first.** Trace the K the models received from `research_autonomy` code and stored predictions to the dataset's calibration files. Write the findings as a new record; do not edit historical files.
+2. **E12 on the E020 records.**
+3. **Re-score the research_autonomy candidates against the three mandatory baselines,** using stored predictions only. Do this after the `R3_explore/lib.py:64` pack-lookup truncation is fixed or the affected rows are flagged.
+
+---
+
+## Round 12 (2026-12-23): looped layers and a smaller model at parity
+
+*Context: the owner asked whether the trick some recent language models use could help us. That trick is "looping": one block of layers is run several times, and each pass feeds its output back in as the next pass's input. The goal is a smaller model that is on par with the big MoGe-2 ViT-L. The owner thinks we may already be on par, and that smaller memory alone would still be worth publishing. This is a different question from Round 2 §2.6. That section asked whether a looped head could add scale accuracy, and the answer was no: it has the same Bayes risk as an untied head of equal capacity. Here the question is whether looping can keep ViT-L accuracy with fewer stored weights. Three research notes, one design note and three hostile reviews produced this section. Nothing was executed, trained or downloaded. Labels: MEASURED = repo path or paper table; DERIVED = arithmetic shown; SPEC = estimate.*
+
+### 12.1 Direct answer
+
+**Are we on par with a smaller model? No.** No student model of any kind has been trained in this project: not looped, not distilled, not adapted. The only smaller model measured is the released MoGe-2 ViT-B (104.7M parameters), and it is clearly behind ViT-L:
+
+| Protocol (MoGe-2, released weights) | ViT-B | ViT-L | Gap (DERIVED) | Source (MEASURED) |
+|---|---|---|---|---|
+| 191-image composite, unknown camera (U), raw AbsRel | 0.1403 | 0.1216 | +15.4% | `research_reset/FOUNDATION_MODEL_COMPARISON.md:26-27` (E001) |
+| Same composite, known camera (K), raw AbsRel | 0.1264 | 0.1012 | +24.9% | same |
+| V5 common protocol, U, 5-domain geo-mean, raw | 0.1823 | 0.1608 | +13.4% | `V5_RECONNAISSANCE.md:420-427` |
+| Zoom 1.5× \|Δ\|, U (E020, 95% CI) | 0.126 [0.106, 0.145] | 0.105 [0.085, 0.124] | +20% | `research_reset/E020_AUDIT_REPORT.md:26,30` |
+
+- ViT-B is better or level only in individual cells: HAMMER U and K, DIODE-in, and KITTI K (0.0947 vs 0.0952).
+- Even exact parity would only match ViT-L. It would not beat the established models, which is the owner's stated goal.
+
+**Is looping useful? Only for stored size, and not proven even there.**
+- Looping cuts the weights you store. It does not cut compute or latency.
+- No published work applies a looped encoder to metric depth, or to a decoder that reads intermediate layers as MoGe-2's does.
+- Every reported case of parity needed distillation from the big model plus partial untying.
+- Verdict: looping is a possible second-stage arm if the declared goal is memory or checkpoint size. It is not the main route to "on par but smaller".
+
+### 12.2 What looping buys and costs
+
+Looping means K unique blocks are run 24/K times, giving 24 effective layers. Each pass costs a full block's compute.
+
+**Formulas used (DERIVED):**
+- Parameters per DINOv2 block: 12d² + 15d. That is 12.60M at d=1024 and 7.09M at d=768.
+- Encoder FLOPs: 2·L·(12·N·d² + 2·N²·d), with N = 1801 tokens. This gives ViT-L 1.407 TFLOP, ViT-B 0.426 and ViT-S 0.136.
+- Latency estimate: a two-point MPS fit, latency = 0.434 s/TF × encoder TFLOP + 0.182 s. It assumes both decoders cost the same, so values from it are rough.
+- Weight sizes are fp32, which is how the Mac runs.
+
+| Design | Unique encoder params | ≈Total with decoder | Encoder FLOPs vs ViT-L | MPS latency | fp32 encoder weights |
+|---|---|---|---|---|---|
+| ViT-L, 24 untied (teacher) | 304.4M | 331M (MEASURED) | 1.00 | 0.793 s (MEASURED) | 1.22 GB |
+| ViT-L at 1200 tokens | 304.4M | 331M | 0.62 (0.867 TF) | 0.468 s (MEASURED, n=50) | 1.22 GB |
+| ViT-B, 12 untied | 86.6M | 104.7M (MEASURED) | 0.30 | 0.367 s (MEASURED) | 0.35 GB |
+| L-width looped, K=12 ×2 | 153.2M | ~180M | 1.00 | ~0.79 s | 0.61 GB |
+| L-width looped, K=6 ×4 | 77.6M | ~104M | 1.00 | ~0.79 s | 0.31 GB |
+| + per-loop LoRA, r = 8/16/32/64 | +3.1/6.3/12.6/25.2M | — | 1.01–1.06 unmerged | +1–6% | — |
+| + per-loop LoRA, r = 512 (Bae's parity setting) | +201M | ~380M | — | — | more than ViT-L |
+| ViT-B run twice ("D") | 86.6M | ~105M | 0.60 | ~0.55 s (fit) | 0.35 GB |
+
+Sources for the MEASURED rows:
+- Latencies: `DepthModelMax_Research/campaigns/v5_macos_20261216/report_tables/runtime.md`.
+- ViT-L at 1200 tokens: `INVESTIGATION_REPORT.md` §D.8, D004 token sweep.
+- LoRA arithmetic: 16·d·r parameters per block application × 24 applications. At r=512: 16·1024·512·24 = 201M.
+
+**Compute.** A looped L-width model costs exactly the ViT-L FLOPs, whatever K is. Weight reads do not change this.
+- One pass reads 1.22 GB of weights. At 100 GB/s or more of memory bandwidth, that takes 12 ms or less, which is 1.5% or less of 0.79 s (DERIVED).
+- So a looped ViT-L would run at ViT-L speed, within about 2% (SPEC on bandwidth).
+
+**Memory, the one real benefit.** E001 measured MPS fp32 inference:
+- Peak MPS memory: 2.9 GB for ViT-B vs 3.8 GB for ViT-L (MEASURED).
+- The 0.9 GB difference equals the fp32 weight difference, (331 − 104.7)M × 4 B = 0.905 GB (DERIVED).
+- So weights are about 35% of ViT-L's peak (1.32/3.8).
+- A K=6 looped encoder would therefore cut peak inference memory by roughly 0.9 GB, about 24% (SPEC; activations are not reduced).
+- In training, looping shrinks weights plus Adam state from about 4.9 GB to about 1.2 GB (DERIVED, 16 B/param). Activation memory stays tied to the 24 effective layers.
+
+**Decoder taps.** MoGe-2 reads encoder layers 6, 12, 18 and 24. It applies one shared final LayerNorm, a 1×1 projection per tap, and sums the four. The scale head reads the CLS token of the last tap (MEASURED, `third_party/moge_pinned/moge/model/v2.py`).
+- K=6 ×4 lines the taps up with the end of loops 1–4, which is the cleanest fit.
+- K=12 ×2 makes taps 6 and 18 come from the same tied block applied to different inputs.
+- Whether tapped looped states keep the decoder working is untested anywhere (SPEC).
+
+### 12.3 Evidence from the literature
+
+Only numbers re-checked by hostile review 1 against the source tables are included.
+
+- **ALBERT** (arXiv 1909.11942, Tables 2 and 4), trained from scratch:
+  - Sharing all layers at E=768 keeps an average of 79.8 vs 82.3, i.e. 97% of the score at 3.5× fewer parameters (108M → 31M).
+  - Sharing the FFN hurts most (79.5). Sharing attention only gives 81.6.
+  - ALBERT-xxlarge beats BERT-large (88.7 vs 85.2) at 0.3× the speed. It wins by spending more compute, not by being cheaper.
+- **Relaxed Recursive Transformers** (Bae et al., arXiv 2410.20672), converted from pretrained Gemma 2B:
+  - Original model: average 61.7.
+  - Strict 2× tying with Stepwise init (15B tokens): 51.7, which keeps 84% of the original (DERIVED).
+  - Relaxed version (LoRA r=512, 60B tokens, plus distillation): 58.4. That is level with the *uptrained* full model (58.6) but 3.3 points below the original.
+  - The r=512 relaxed model has 1.60B parameters vs 1.99B, a 1.24× cut. Figure 8 and Table 2 numbers come from different settings and should not be mixed.
+  - The claimed 2–3× throughput is a theoretical estimate that needs batching with early exit. It does not apply to single-image inference.
+- **Mixture-of-Recursions** (arXiv 2507.10524, Table 3), trained from scratch at equal FLOPs:
+  - 2 recursions: 167M params, val NLL 2.8079.
+  - Vanilla: 315M params, val NLL 2.7824.
+  - Its speedups come from token routing, not from weight tying.
+  - The main text lists uptraining as future work. Appendix F has up-training results, which were not read.
+- **Saunshi et al.** (arXiv 2502.17416, Table 3):
+  - 12⊗2 looped: perplexity 7.90 vs 7.40 for 24 untied layers at equal FLOPs.
+  - Closed-book QA falls from 11.2 to 9.3, and to 6.7 for 4⊗6.
+  - Looping helps reasoning tasks and hurts memorisation. Single-image depth leans on stored visual priors, so the memorisation penalty is the relevant one (SPEC).
+- **MiniViT** (arXiv 2204.07154), trained from scratch with pretrained teachers:
+  - Sharing alone costs 1.6–2.2 ImageNet points (Table 1).
+  - Gains above the original model come from distilling a stronger teacher.
+  - Sharing scheme: DeiT shares every 2 layers; Swin shares all layers within a stage.
+  - COCO box AP: 46.5 with sharing only vs Swin-T's 48.1. Parity (48.6) needed weight transformation, weight distillation and detection-level distillation together (Table 6).
+- **Raptor** (arXiv 2512.19941, Table 1): weight-tied blocks fitted to frozen DINOv2 ViT-B.
+
+  | Model | NYUv2 linear-probe RMSE | ADE20k mIoU |
+  |---|---|---|
+  | Raptor k=2 | 0.648 | 39.6 |
+  | Raptor k=3 | 0.618 | 43.0 |
+  | Raptor k=4 | 0.607 | 43.6 |
+  | Untied DINOv2 ViT-S | 0.600 | 44.6 |
+  | DINOv2 ViT-B (teacher) | 0.578 | 47.5 |
+
+  - Every k is level with or worse than the cheaper untied ViT-S.
+  - Parameter count is not reported.
+- **reViT** (arXiv 2610.12448v1, Oct 2026): a single-version preprint, author names unverified.
+  - Supervised: reViT-L stores 40.9M parameters vs DeiT III-L's 304.4M. ImageNet 83.8 vs 84.1 at about equal FLOPs.
+  - Using one expert collapses B/16 to 76.4, so partial untying is essential.
+  - Distilled from DINOv2-B, NYU RMSE:
+    - E=8 matches the teacher: 0.554 vs 0.567 linear, 0.483 vs 0.486 MLP.
+    - E=4 does not: 0.491 vs 0.486 MLP.
+  - ADE20k drops 1.7–2.9 mIoU.
+  - These are frozen probes reading only the final layer, in-domain.
+- **Caution on probes.** Linear-probe NYU RMSE compresses capacity gaps.
+  - DINOv2 ViT-S vs ViT-B differ by only 3.8% on Raptor's probe.
+  - MoGe-2 ViT-B vs ViT-L differ by 21.8% on NYU raw metric AbsRel.
+  - Raptor and reViT report different teacher RMSE (0.578 vs 0.567), so their numbers must never be compared with each other.
+- **Not found:** any looped or shared-weight encoder for monocular metric depth. Recurrence in the depth literature sits in decoders (R-MSFM, RAFT-style refiners).
+
+### 12.4 Candidate students compared
+
+| Candidate | Params | Encoder FLOPs vs L | MPS latency | Expected gap to ViT-L (raw U) | Cost, 1M-sample pilot (SPEC, A100 bf16 at 125 TF/s) | Verdict |
+|---|---|---|---|---|---|---|
+| 0. ViT-L at 1200 tokens (no training) | 331M | 0.62 | 0.468 s (MEASURED) | 0.1261 vs 0.1277 at 1800 tokens, n=50 (MEASURED): noise-level | none | **Bar to clear first.** Re-measure on the composite and dev split |
+| A. ViT-B distilled from ViT-L (init: released ViT-B) | 105M | 0.30 | ~0.37 s | +5–12%, confidence low–medium; parity unlikely | ~2.9 h with cached teacher outputs (3 × 0.426 TF per sample) | **Main path** |
+| B. ViT-S distilled (init: released ViT-S, 35M) | ~35M | ~0.10 | not measured | +12–30%, confidence medium | ~4 h | Measure the released baseline first |
+| C. Relaxed-recursive ViT-L, K=12×2 or 6×4, SVD-LoRA r≤64 | ~104–205M | 1.00–1.06 | ~0.79 s | **Unknown; no transferable evidence** | ~12.5 h (teacher tap features needed online) | Memory-only arm, after A |
+| D. ViT-B run twice | 105M | 0.60 | ~0.55 s (fit) | Unknown | ~9 h | Long shot; dominated by ViT-L at 1200 tokens unless it beats 0.1261 |
+
+Notes on the table:
+- **A and B gap basis:**
+  - Depth Anything V2 Base students are 2–9% behind on affine metrics (Table 2) and 7–13% behind after metric fine-tuning (Table 4).
+  - UniDepthV2 Small loses about 20 δ1 points on ETH3D, TUM and Sintel.
+  - In our case, scale dominates the gap: about 70% of it, on an oracle split that review 2 shows is not additive. Distillation transfers scale worst; DA3 Table 11 shows the teacher did not help metric scale.
+- **C:** the only parity-level relaxed recipe (r=512) has no parameter saving at d=1024 (§12.2).
+- **D:** it is not compression. It is ViT-B spending twice the compute. ViT-B at 2400 tokens already barely moves (0.1419 vs 0.1441, n=50, MEASURED), which suggests extra compute does not fix ViT-B (SPEC).
+- **Licence:** MoGe-2 code is MIT (`third_party/moge_pinned/LICENSE`, MEASURED). The Hugging Face card gives the weights as CC BY-NC-SA 4.0 (not verified locally). Students initialised from MoGe weights inherit this. Whether a student trained only on teacher outputs inherits it is legally unsettled. A DINOv2-initialised student is the clean alternative (Apache-2.0, unverified here).
+
+### 12.5 Recommended ladder with kill rules
+
+**Before any run:**
+- Build dev and confirmation splits with scene-group IDs and pass `depthModelMax/v5/selection.py::check_disjoint`. The 191-image composite is built only from exposed datasets (AGENTS.md §10), so it cannot rank candidates.
+- Re-measure released ViT-B, ViT-L at 1800 tokens and ViT-L at 1200 tokens on dev, and express every threshold relative to those dev baselines.
+- Write the thresholds to a hashed file and record `code_identity()`.
+
+**Parity test (pre-registered).** Parity means non-inferiority:
+- The upper 95% bound of the scene-bootstrapped paired log-ratio of AbsRel (student/teacher) must be ≤ log 1.02. This applies to U and K, on dev and on the V5 geo-mean.
+- No domain may be flagged worse than +10%.
+- Compute power first from the per-image E001 records. If a 2% margin cannot be resolved, enlarge the cohort or register a wider margin. A point estimate never counts as parity.
+- Zoom |Δ| is reported but is not a gate. The E020 CIs overlap, so 191 images cannot resolve a 0.01 difference.
+
+**S0. Scale-transplant ceiling** (Mac, possibly no inference at all)
+- First check whether `research_reset/experiments/E001_foundation_diagnostics/records_moge2_vit{b,l}.jsonl` (sample_id, log_scale_pred, y*) are enough to compute it offline.
+- Otherwise run it with both models loaded, using matched normalisation. The target is log s*_B = log median(D_L) − log median((z+t)_B) over valid pixels. D_L is the teacher's prediction, never ground truth.
+- Expect regressions on HAMMER and DIODE-in, where ViT-L's scale is worse.
+- **Kill rule:** if the transplant does not bring ViT-B within 5% of ViT-L on dev, scale-only distillation cannot reach parity. Skip S1 and go to S3. S0 success is only a ceiling.
+
+**S1. Scale-head distillation** (Mac)
+- Cache the ViT-B CLS token and teacher scalars: about 31 MB for 10K images (DERIVED, 768 × 4 B × 10K). Labelling takes about 3.25 h (10K × 1.17 s, DERIVED).
+- Set step and time limits before launch.
+- **Kill rule:** the dev gap must fall to +8% or less. Any domain beyond +10% (by bootstrap bound) blocks the result. V4-A1 is the precedent: it won KITTI and lost ETH3D (0.2943).
+
+**S2. Released MoGe-2 ViT-S baseline** (Mac, inference only, ~140 MB download within budget)
+- This runs independently of S0/S1.
+- **Kill rule:** drop B if it is worse than +25% on dev. This threshold is registered before measuring.
+
+**S3. ViT-B distillation pilot (A).** **BLOCKED: needs owner authorization for Lambda with a stated A100-hour cap.**
+- Needs a named unlabelled image pool: licence, size, overlap checks against every exposed set, and any terms the owner must accept.
+- **Kill rule:** kill if the pilot closes less than 30% of the dev gap, or if any domain regresses.
+
+**S4. Looped arm (C, K=6×4 first).** Run only if the owner declares memory as the objective, and only after S3.
+- **Kill rule:** kill unless it beats the S3 distilled ViT-B at equal GPU-hours **and** shows a measured peak-memory reduction (fresh process per model).
+- D also requires beating ViT-L at 1200 tokens with measured latency ≤0.69× ViT-L.
+
+**S5. Multi-teacher scale ensembling** (Round 7: about −5% realistic, −11% ceiling, SPEC), gated on F-D0. It is the only route here aimed at *beating* ViT-L.
+
+**Reporting:** report every result on an accuracy × latency × parameters × peak-memory frontier, against ViT-L at 1800 and 1200 tokens, released ViT-B and distilled ViT-B.
+
+### 12.6 Corrections from the hostile review that changed the conclusions
+
+1. **Memory reversed.** The draft said looping "barely changes peak MPS memory", based on D004's 7.04 vs 6.83 GB pooled-allocator figures. E001's per-model 2.9 vs 3.8 GB is the cleaner measurement, and its 0.9 GB difference equals the fp32 weight difference. On it, weights are about 35% of peak. Memory is therefore looping's one defensible benefit. Re-measure before claiming it.
+2. **New free baseline.** ViT-L at 1200 tokens measured 0.1261 vs 0.1277 at 1800 tokens, at 0.59× latency (n=50) and with no training. It dominates D and sets the bar for every student.
+3. **D relabelled.** D is "ViT-B with 2× compute", not compression.
+4. **Looped gap estimates withdrawn.** "+3–10% / +8–20%" mapped LLM accuracy retention onto AbsRel, which are different units. C and D are now "unknown". The only parity-level relaxed recipe (r=512) saves no parameters at d=1024.
+5. **reViT corrected.**
+   - E=4 NYU RMSE is 0.552 linear and 0.491 MLP. Only E=8 matches the teacher.
+   - reViT-S costs 8.6 GFLOPs. The L/16 row is E=4.
+   - Authors are unverified.
+   - Frozen-probe results do not transfer to metric AbsRel.
+6. **Zoom values.** 0.126/0.105 (E020) and 0.124/0.103 (E001) come from two experiments; they are not a conflict. Their CIs overlap, so zoom is no longer a gate.
+7. **DAv2 parity narrowed.** Parity was shown for ViT-L from ViT-G, on affine-invariant depth, with a synthetic-only teacher. A Base student vs the teacher on NYU is +11%. DAv2 says nothing about metric parity.
+8. **S0 kill routing fixed.** Failure now routes to S3, not S2.
+9. **Cost of A halved.** With a cached teacher, A costs about 2.9 GPU-h per 1M samples, about 4.4× cheaper than C.
+10. **S1 target and storage redefined.** The target is a scalar from matched normalisation, and S1 needs about 31 MB, not 8 GB.
+11. **Kill rules moved off the exposed composite** onto a dev split, with a pre-registered non-inferiority test and a power check.
+12. **Smaller items.**
+    - Rank-512 relaxed Gemma is 1.60B.
+    - MoR uptraining is covered in Appendix F (not read).
+    - MiniViT sharing scheme corrected, and it was trained from scratch.
+    - Raptor k=4 vs ViT-S is described as "level or worse".
+    - Which ViT-L checkpoint E001 used (326M vitl or 331M vitl-normal) is unverified.
+    - Still unverified: MDEQ, RD-ViT and MoGe-2 paper ablation values.
+    - All GPU stages are blocked pending authorization.
+
+Repo files cited:
+- /Users/Shared/Code/Projects/VisualOdometry/research_reset/FOUNDATION_MODEL_COMPARISON.md
+- /Users/Shared/Code/Projects/VisualOdometry/research_reset/E020_AUDIT_REPORT.md
+- /Users/Shared/Code/Projects/VisualOdometry/research_reset/FAILURE_MODE_ANALYSIS.md
+- /Users/Shared/Code/Projects/VisualOdometry/V5_RECONNAISSANCE.md
+- /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/INVESTIGATION_REPORT.md (§D.8)
+- /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/report_tables/runtime.md
+- /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/third_party/moge_pinned/moge/model/v2.py
+- /Users/Shared/Code/Projects/VisualOdometry/research_reset/experiments/E001_foundation_diagnostics/records_moge2_vit{b,l}.jsonl
+
+---
+
+## Round 13 (2026-12-23): more intelligence per parameter — compact models on the same data
+
+*Context: the owner asked for a brainstorm on how a model that is smaller in memory, and ideally in compute, could match the big models on the same data. Any method was allowed: distillation, pruning, quantization or a new architecture. This round collects 32 ideas from seven lenses: quantization, pruning, factorization, distillation, backbone choice, token budget and inference-time tricks. Each idea had one hostile review. Nothing here was run. Every number is labelled MEASURED (repo path or paper and table), DERIVED (arithmetic shown) or SPEC. Probabilities are subjective SPEC.*
+
+### 13.1 Bottom line
+
+**Facts that decide the ranking**
+
+- **Weights.** ViT-L is 331M params: 1.324 GB in fp32 and 0.662 GB in fp16 (DERIVED). ViT-B is 104.7M params: 0.419 GB in fp32 (DERIVED). Parameter counts are from research_reset/experiments/E001_foundation_diagnostics/summary.txt.
+- **Accuracy gap** (MEASURED, E001, 191-image exposed composite). Raw AbsRel for ViT-B vs ViT-L is 0.1403 vs 0.1216 with an unknown camera (U, +15.4%) and 0.1264 vs 0.1012 with a known camera (K, +24.9%).
+  - About 70% of the U gap is global scale (DERIVED: 1 − 0.0056/0.0187).
+  - The scale errors of B and L are correlated, corr 0.72 pooled (MEASURED, E001).
+- **Peak memory on the Mac** (MPS driver max, MEASURED, E001): 3.8 GB for L and 2.9 GB for B.
+  - The part that is not weights is about 2.48 GB for both models (DERIVED: 3.8 − 1.324 and 2.9 − 0.419).
+  - So the 0.9 GB difference between B and L is all weights. The rest does not scale with width or depth.
+  - MoGe-2's own Table B.3 (A100, MEASURED in the paper) gives 1.7 GB peak in fp32 and 0.96 GB in fp16 at 1200 tokens. There, weights are about 77% of peak.
+  - The ~2.5 GB on the Mac is therefore probably allocator or driver overhead, not model activations (SPEC). Until tensor-level peak is measured, compressing weights can cut the Mac driver peak by at most about 35%.
+- **Free baseline** (MEASURED, E001): ViT-L at 1200 tokens gives U 0.1189 at 0.48 s, against 0.1216 at 0.80 s at 1800 tokens. Under K it is 2.1% worse: 0.1071 vs 0.1049 (MEASURED, D004).
+- **Missing prerequisite.** No scene-grouped dev split exists yet (Round 12 §12.5). The 191-image composite and the n=50 runs are exposed data, so they cannot rank candidates.
+
+**The answer**
+
+The most reliable way to get "smaller in memory and on par with ViT-L" is not a new architecture. It is **ViT-L itself, quantized**:
+
+- fp16 activations
+- int8 weights, then int4 if they hold up
+- optionally run at 1200 tokens
+
+This needs no training data at all, so the "same data" condition holds by construction.
+
+- **Weights:** 0.33 GB in int8, 0.25x of fp32 ViT-L and below fp32 ViT-B's 0.42 GB (DERIVED: 331M × 1 B). Int4 GPTQ gives about 0.23 GB (DERIVED, see 13.2).
+- **Odds of staying within 2% of fp32 ViT-L under both U and K:**
+  - int8 with fp16 activations: about 85% (SPEC)
+  - int4 PTQ: about 30% (SPEC; see the QuartDepth evidence in 13.6)
+  - int4 after GPU QAT: about 60% (SPEC)
+
+A model that is **genuinely smaller in architecture**, with fewer FLOPs as well, is about a **1-in-4 bet at best**. The best candidate is ViT-L pruned to about 180M params (0.56x FLOPs) and healed by distillation:
+
+- P(within 2%) about 20–25% (SPEC), or about 30% if committee scale labels pass their test.
+- It needs GPU authorization.
+- It depends on keeping global scale intact.
+
+A distilled ViT-B (0.30x FLOPs) has about a 10% chance on its own (SPEC).
+
+**Novelty:** compressing MoGe-2 ViT-L gives a smaller copy of an existing model, not a model that beats it. Only the committee-scale route (C4.4) aims above ViT-L. Any model derived from MoGe-2 weights inherits CC BY-NC-SA (Round 12; not verified locally).
+
+### 13.2 The recipe, step by step
+
+**Stack A: the main deliverable. Mac only, no training.**
+
+1. **Build the scene-grouped dev split** (check_disjoint) before measuring anything.
+2. **Half precision (C1.1).**
+   - MoGe-2 `infer()` already defaults to `use_fp16=True`: autocast fp16 around `forward`, outputs cast to fp32 afterwards (MEASURED in code, research_reset/third_party/moge_pinned/moge/model/v2.py l.278, l.284).
+   - The repo's evaluation passes `use_fp16=False` (evaluation/dev_eval.py:66, prep/checks.py:105). So E001 is fp32.
+   - Keep the CLS scale MLP in fp32. That needs a code change, because by default it runs inside the fp16 region.
+   - Weights drop to 0.66 GB.
+3. **Weight-only int8 per output channel (C1.2)** on all 24 blocks' Linears. Keep the patch embedding, the 1x1 tap projections, the decoder and the CLS head in fp16.
+4. **Int4 GPTQ, g64–g128, with 128 unlabelled calibration images, if int8 passes.**
+   - Block Linears (about 301M) take 301M × 4.5/8 = 0.169 GB.
+   - The fp16 rest (about 30M) takes 0.06 GB.
+   - Total about 0.23 GB, 0.17x of fp32 L (DERIVED).
+5. **Token budget of 1200** (C5.3/C6.1 merged), only if it passes non-inferiority under both U and K. It cuts FLOPs to 0.62x (DERIVED: 0.867/1.407 TF) and latency to 0.60x (MEASURED: 0.48/0.80 s).
+
+Expected results for Stack A:
+
+- **Peak memory:** about 2.8 GB on the MPS driver metric (DERIVED: 2.48 + 0.33). On an A100-like runtime it would be about 1 GB or less, by analogy with B.3's 0.96 GB in fp16 (SPEC).
+- **Compute:** unchanged at 1800 tokens. PyTorch MPS has no int kernels, so weight-only quantization gives no speedup. Real int4 kernels (MLX, Core ML, torchao) are not installed (MEASURED: pip list shows only torch 2.8.0).
+
+**Stack B: the research route ("more intelligence per parameter"). Needs GPU.**
+
+1. Run the Mac block-skip sensitivity sweep (C7.4/C2.1).
+2. Drop about 6 of the least-sensitive non-tap blocks and halve MLP width in the remaining 18.
+   - About 180M params (DERIVED: 331 − 75.6 − 75.5).
+   - Optionally rank units by separate scale and shape Fisher importance (C2.3), as an ablation only.
+3. Remap the decoder taps to the nearest surviving blocks. Keep the block that feeds the CLS scale path.
+4. Heal by distillation from the frozen fp32 ViT-L: outputs, log-scale and tap features (C4.3 and C4.2 loss terms).
+5. If F-D0 passes, replace the log-scale target with the committee scale (C4.4).
+6. Quantize the result: int8, or int4 QAT reusing the same distillation loop.
+
+Expected results for Stack B:
+
+- **Weights:** 0.18 GB in int8 and about 0.10 GB in int4 (DERIVED: 180M × 4.5/8).
+- **Encoder FLOPs:** 0.56x at 1800 tokens. At 1200 tokens about 0.33x (DERIVED: per block (8/12 + 0.195)/(1 + 0.195) = 0.721; × 0.75 for 18 of 24 blocks; × 0.616 for the token cut).
+- **What it must beat:** int8 ViT-L (Stack A) and distilled ViT-B (Stack C) at equal measured memory.
+
+**Stack C: the reference student. Needs GPU.**
+
+- Distilled ViT-B (Round 12 arm A / C4.3) + multi-tap scale head (C4.1) + committee labels (C4.4) + int8.
+- Weights 0.105 GB; FLOPs 0.30x (DERIVED).
+- P(within 2%) about 10%, or 20–25% if F-D0 passes (SPEC). Label distillation copies the teacher's scale bias.
+
+**How the pieces combine**
+
+- Quantization and the token budget stack with everything.
+- Pruning stacks with distillation and with QAT, and they share one teacher pipeline.
+- Low-rank (C3.1), Monarch (C3.3) and width pruning overlap. Use at most one of them, chosen with the Mac frontier test (C3.5).
+
+### 13.3 Ranked idea table
+
+Gaps are relative raw U AbsRel against fp32 ViT-L at 1800 tokens, all SPEC unless stated otherwise. Memory figures are weights only unless stated otherwise.
+
+| Rank | ID | Idea | Memory effect | Compute effect | Expected gap | Verdict | Cheapest test |
+|---|---|---|---|---|---|---|---|
+| 1 | C1.1 | fp16/bf16 ViT-L with an fp32 scale head | 0.66 GB (DERIVED) | FLOPs 1.0x | <0.5% | KEEP (baseline floor) | Paired fp32 vs fp16 on 50 dev images, ~5 min |
+| 2 | C1.2 | Weight-only int8, then int4 GPTQ | 0.33 / ~0.23 GB (DERIVED) | ≤1.5% latency; none on MPS | int8 <1%; int4 +5 to +11% | KEEP (best memory path) | RTN fake-quant W8 and W4 g128, then GPTQ, <1 h |
+| 3 | C2.5 | Rule: score every arm on measured peak memory and latency, against ViT-L@1200 and fp16 L | Rule, not a model | Rule | n/a | KEEP (governs all) | Per-module tensor and driver peak profile |
+| 4 | C3.5 | Matched-parameter frontier: factorized L vs dense B/S | Diagnostic | Diagnostic | n/a | KEEP | Plot training-free variants with int8 L, L@1200, ViT-B |
+| 5 | C7.4 | Prune ViT-L: drop blocks, halve MLP, distil to heal | ~180M, 0.72 GB fp32 (DERIVED) | 0.56x FLOPs (DERIVED) | +2 to +8% after heal | KEEP (best structural arm) | Identity block-skip sweep, ~15 min |
+| 6 | C4.4 | Committee scale labels (MoGe-2 L, DA3-Metric-L, UniDepthV2-L, Depth Pro) | Student only | None at inference | −3 to +8% if F-D0 passes | KEEP (only route above L) | F-D0 leave-one-domain-out, offline |
+| 7 | C4.3 | Label distillation of L into ViT-B | 0.42 GB fp32 (MEASURED count) | 0.30x FLOPs | +5 to +12% | KEEP (main student path) | Mac pilot vs GT control on 5K images |
+| 8 | C4.1 | Multi-tap scale head on ViT-B trained on L log-scale | +4.7M params | Negligible | Ceiling ≤4.6% (DERIVED, optimistic) | KEEP (first cheap step) | S0 transplant, then ridge probe |
+| 9 | C3.1 | Activation-aware low-rank MLPs (AAFM) | r=384: ~224M, 0.90 GB fp32 (DERIVED) | 0.73x FLOPs (DERIVED) | +3 to +12% free; +1 to +5% healed | KEEP | Energy sweep {99,98,95,90%} with plain-SVD control |
+| 10 | C5.1 | DINOv3-B backbone under MoGe-2 decoder, distilled | ~105M, 0.42 GB (DERIVED) | 0.22x at 1378 tokens (DERIVED) | +3 to +10% | KEEP (strains "same data") | Frozen-head race, 4 encoders, ~4–5 h |
+| 11 | C2.1 | Block skip sweep, then depth pruning | 8 blocks: 230M (DERIVED) | 0.67–0.75x | ≤4 blocks for parity | WEAKEN (diagnostic) | Same sweep as C7.4 |
+| 12 | C2.2 | Minitron width pruning to ViT-B size, distilled | T2 ~95M; peak ~2.9 GB, not 1.6 (DERIVED) | 0.31x | +5 to +12% | WEAKEN (GPU after S3) | Importance scoring, forward only |
+| 13 | C2.3 | Scale-aware Fisher importance | None | None | Unknown | WEAKEN (ablation inside C7.4/C2.2) | Jaccard of F_scale vs F_shape |
+| 14 | C1.3 | Per-block sensitivity / mixed precision | Saves ~80 MB vs int4 | None | n/a | WEAKEN (32-min sweep only) | 24-block int3 sweep |
+| 15 | C1.4 | QAT self-distillation int4/int3 | 0.186 GB int4 | None | int4 0–2% | WEAKEN (rescue if M3 fails; ternary killed) | Short int3 QAT pilot on GPU |
+| 16 | C1.5 | W8A8 / W4A8 integer inference | Activations 8-bit | Compute only on int hardware | W4A8 KITTI +30% (MEASURED, QuartDepth T2) | WEAKEN (simulation only) | Fake-quant W8A8 + SmoothQuant, ~1 h |
+| 17 | C5.3+C6.1 | Token-budget sweep 600–1800 (merged) | ~0 on weights | 0.62x at 1200 (DERIVED) | U ~0%, K +2.1% at 1200 (MEASURED) | WEAKEN (compute bar, not memory) | Fresh-process sweep, U and K |
+| 18 | C6.4 | Static truncation of top blocks | 18 blocks: 255M (DERIVED) | 0.75x | +2 to +6% healed | WEAKEN | Ridge remap of layer-18 CLS |
+| 19 | C3.3 | Dense-to-Monarch MLPs | b=4: ~230M | 0.74x (DERIVED) | Unknown | WEAKEN | Projection error + MPS bmm benchmark |
+| 20 | C4.2 | Stitch ViT-B taps into L decoder (shape only) | ~116M | ~B | Unknown | WEAKEN (diagnostic; CLS unmapped) | Ridge stitch on ~300 images |
+| 21 | C6.5 | Profile decoder, then slim | ≤27M params | Unknown | +0 to +2% | WEAKEN (profile only) | Per-module profile |
+| 22 | C3.2 | Shared SVD basis across adjacent blocks | −10% (fc1) / −25% (QKV) vs per-layer SVD (DERIVED) | As C3.1 | Unknown | WEAKEN (extra column in C3.1) | Whitened error, no inference |
+| 23 | C5.4 | ViT-S/S+ trunk with a large scale head | 0.14–0.20 GB | 0.10x | +12 to +30% | WEAKEN (frontier point) | ViT-S teacher-scale transplant |
+| 24 | C4.5 | ViT-S via ViT-B teaching assistant | 0.14 GB | ~0.10x | +12 to +30% | WEAKEN | Round 12 S2 + scale probe |
+| 25 | C5.2 | ConvNeXt / hybrid backbones | ConvNeXt-B 89M | FLOPs, not accuracy | +15 to +35% | WEAKEN (one cell in C5.1 race) | Add ConvNeXt-B to race |
+| 26 | C6.2 | Tiny low-res scale branch + cheap shape model | ~127M | ~0.31x | +6 to +12% | WEAKEN (transplant diagnostic only) | Low-token L scale onto B shape |
+| 27 | C7.1 | Low-res L scale pass + compact shape net | 0.47 GB with int8 L | 0.21x | +2 to +6% | WEAKEN (dominated by int8 L) | 257/400/600-token sweep |
+| 28 | C7.2 | Hardness-gated cascade | Up (1.74 GB fp32) | 0.76x at f=0.3 (DERIVED) | Oracle −3.4% (DERIVED) | WEAKEN (offline only) | Oracle curve from E001 jsonl |
+| 29 | C7.3 | Born-again rounds with GT anchor | Same as student | Same | 0 to −3% per round | WEAKEN (after S3 only) | Gen-2 vs gen-1 scale head |
+| 30 | C2.4 | One-shot 50% / 2:4 sparsity (Wanda) | 0 on MPS | 0 on MPS | +3 to +15% | WEAKEN (15-min redundancy diagnostic) | Wanda 30/50/2:4 |
+
+### 13.4 Killed ideas
+
+- **C1.6 Non-uniform codebooks and entropy coding.** Entropy coding only shrinks storage and download size, not runtime memory. There is no MPS LUT kernel, and coremltools is absent. At most it is one extra k-means row in the C1.2 harness.
+- **C3.4 Attention-only weight sharing (MiniViT).** It saves 0.20 GB fp32 (DERIVED: 12 × 4.19M), less than a third of free fp16 storage (0.66 GB). It changes FLOPs not at all (1.00x) and needs full GPU distillation. It fails its own arm-level rule even at zero accuracy loss.
+- **C3.6 Factorized patch and position embeddings, hypernetworks.** The maximum saving is about 2.0M params, 0.6–0.7% (DERIVED: 602,112 + 1.40M). There is no ViT-scale hypernetwork evidence for dense prediction.
+- **C6.3 Token merging with reconstruction (ToMe/Expedite).** It saves no memory, needs about a day of code to fork the MoGe forward, and has to beat free token reduction. The Expedite evidence comes from in-domain relative-depth models with no scale head.
+- **C7.5 Scale retrieval tables and offloaded MoE.**
+  - Retrieval repeats the place-memorisation failure seen in K23 (R=0.405) and C1 (Hypersim 0.072 vs MoGe-2 0.056).
+  - Learned routers are 32.5% / 31.6% worse than labelled routing (REASONED_IDEAS.md:2013).
+  - A 1M × 384-d fp16 table is 768 MB, which is larger than ViT-B's weights (DERIVED).
+- **Ternary arm of C1.4.** It saves about 0.12 GB over int4 (DERIVED: 0.186 − 0.065), there is no dense-depth ternary evidence, and it costs GPU time at ViT-L scale.
+- **Knapsack mixed-precision deployment (C1.3).** The gain is about 80 MB against a peak of 1.4–2.7 GB, and there is no mixed-bit kernel.
+- **Vim/VMamba/EfficientViT/Hiera exploration (C5.2).** No pretrained checkpoint has published zero-shot metric depth results.
+
+### 13.5 Experiment ladder
+
+All accuracy claims use the dev split and paired scene-bootstrap tests. Non-inferiority means the upper 95% bound of the paired log-ratio is at most log 1.02 under both U and K, with no domain worse than +10%. Record `code_identity()` for every run.
+
+**Mac only, inside the V5 local-inference scope**
+
+- **M0 (1–2 h, gating).**
+  - Build the dev split.
+  - Profile ViT-L and ViT-B at 1200 and 1800 tokens on 20 dev images. Record tensor-level memory (current_allocated per module) and driver peak, plus latency for the encoder, projections, decoder, heads and solver.
+  - Decision: if tensor-level non-weight memory is under 0.6 GB, report memory as weights plus measured activations, and treat the driver figure as overhead.
+- **M1 (~5 min).** fp32 vs fp16 autocast with an fp32 CLS head, 50 dev images.
+  - Kill: an upper bound above log 1.005 or any NaN/inf means moving layers back to fp32, starting with the head.
+  - If more than the head plus 2 blocks must stay fp32, use bf16.
+- **M2 (~1.5 h).** RTN fake-quant W8 per channel and W4 g128, plus the 24-block int3 sensitivity sweep (32 min). Report log-scale change separately and keep a separate outdoor cell.
+  - W8 above log 1.01 means a bug or outlier channels.
+  - W4 RTN above +10% means go straight to GPTQ.
+- **M3 (~30 min).** GPTQ int4 g128 with 128 dev-train calibration images, CLS path and last block in fp16.
+  - Kill int4 PTQ if the upper bound is above log 1.05, or any domain is above +10%, or mean |Δ log-scale| is above 0.02.
+  - It must also beat released ViT-B and ViT-L@1200 on the same images.
+- **M4 (1–2 h).** Token sweep: ViT-L at 600/900/1200/1800 and ViT-B at 1800, under U and K.
+  - Kill the 1200 lever if its upper bound is above log 1.02 under U or K.
+  - Drop settings below 1200 if 900 is worse than +5%.
+- **M5 (~1 h).** Structure diagnostics:
+  - identity block-skip sweep: 24 single skips plus windows of 4 and 8
+  - AAFM low-rank sweep with a plain-SVD control and a shared-basis column
+  - Monarch projection error plus an MPS bmm microbenchmark
+  - the C3.5 frontier
+
+  Kill rules:
+  - Kill pruning if fewer than 4 blocks can be removed singly at under 2% raw U, or if greedy removal of 6 blocks costs more than +10% before healing.
+  - Kill low-rank if the gap is above +5% at a 20% encoder cut.
+  - Kill Monarch if it loses on whitened error and its MLP speedup is under 1.2x.
+- **M6 (0–4 h).** Scale diagnostics:
+  - C7.2 oracle routing from the E001 jsonl files (no inference)
+  - S0 transplant (may need re-inference, because the records lack per-pixel maps)
+  - F-D0 committee test, which needs about 4–6 GB of teacher downloads (SPEC) plus possibly about 1.7 GB of MoGe re-downloads. Check the ledger and budget first.
+
+  Kill committee scale if it does not improve ViT-L's own dev AbsRel by at least 3% (leave-one-domain-out, upper bound below 0).
+- **M7 (4–5 h, optional).** Frozen-head race: DINOv2-B, DINOv2-L, DINOv3-B, DINOv3-S+ and ConvNeXt-B.
+  - The owner must personally accept the gated DINOv3 licence.
+  - The owner must also decide whether a different pretraining set breaks "same data".
+  - Kill if DINOv3-B closes less than 50% of the B-to-L gap, or is worse than DINOv2-B on scale.
+- **M8 (~1 h, low priority).** Fake-quant W8A8 with SmoothQuant and fp16 attention. Kill above log 1.03 or any domain above +10%. Build no backend.
+
+**GPU: each step needs explicit owner authorization with an A100-hour cap**
+
+- **G1.** Distil into ViT-B (Round 12 S3 arm A). About 2.9 A100-h per 1M samples with a cached teacher (DERIVED, Round 12). Kill if it closes less than 30% of the dev gap.
+- **G2.** Stack B heal of the 180M pruned L. About 3–5 A100-h per 1M samples (SPEC), with the same data, steps and seeds as G1.
+  - Kill if it is not at least 5% better than G1.
+  - Also kill if it fails non-inferiority and does not beat int8 L at equal memory.
+- **G3.** Int4 then int3 QAT self-distillation, only if M3 failed. About 9.3 A100-h per 1M samples plus the teacher pass (DERIVED: 4.2e18 / 125e12 FLOP/s). Kill if int3 recovers less than 50% of its PTQ gap.
+- **G4.** Committee labels inside G1/G2, only if F-D0 passed.
+- **G5.** DINOv3-B student, only if M7 passed and the owner accepts the caveats. Final non-inferiority test; otherwise report it as a frontier point.
+
+### 13.6 Corrections from review
+
+**Quantization**
+
+- **MoGe-2 fp16 default.** `infer()` already uses fp16 autocast by default, and the scale head runs inside it. An fp32 head is a code change. The E001 memory figure is MPS driver max, not tensor peak (v2.py l.278, l.284).
+- **QuartDepth for a metric model.** The relevant row is Metric3D ViT-L in Table 1, not Depth Anything in Table 2. W4 OBS gives NYU 0.070 vs 0.067 (+4.5%) and KITTI 0.060 vs 0.054 (+11%) (MEASURED, arXiv 2503.16709). Expect +5 to +11% for int4 PTQ, worst outdoors.
+- **QuartDepth Table 3 latencies.** The 584 → 223.5 → 167.9 ms figures come from an emulator of the authors' own 28 nm RTL accelerator. They are not measurements on real hardware.
+- **FTerViT.** Ternary DeiT-S is 77.47% at 5.81 MB. The 82.43% at 6.09 MB figure is DeiT-III-S at 384 px with W2A8 (arXiv 2605.21171).
+
+**Memory and pruning**
+
+- **Activation memory does not scale with width.** E001 shows the same ~2.48 GB of non-weight peak for B and L.
+  - The width-pruned T2 peak is about 2.9 GB, not 1.6 GB.
+  - The claims "ViT-L@1200 ≈ 2.97 GB" and "T2@1200 ≈ 1.2 GB" are unsupported.
+  - ViT-L@1200 peak has not been measured.
+- **Mac mini-heal for C2.2 is not feasible as written.** Refitting LayerNorms needs backprop through the encoder. A T1 tap cache takes 7.4 MB per image, so 5K images would be 37 GB, above the 30 GB cap (DERIVED).
+- **CSR storage.** 50% unstructured CSR (fp16 values + int16 indices) costs 2 B per original weight. That is 0.5x of fp32 and equal to fp16 dense, not "the same as fp32".
+- **Basis Sharing.** The shared basis is input-side. For an fc1 pair the cost is 9216r vs 10240r (−10%) and for Q/K/V 3072r vs 4096r (−25%), not −40% (DERIVED). The 60–120M saving is withdrawn.
+- **arXiv 2607.01987.** "Layer 21" was not found. The abstract says geometric precision peaks at intermediate layers. The "BI does not transfer" claim had no identifiable source.
+- **arXiv 2610.15005.** It reports less than 1% relative *accuracy* loss after removing 20% of DINOv2 blocks.
+
+**Token budget**
+
+- **MoGe-2 Table B.3** was measured on an A100: 0.96 / 1.7 GB (fp16 / fp32) at 1200 tokens and 1.1 / 2.1 GB at 2500 tokens. Token cuts therefore barely change memory there.
+- **KITTI at 1200 tokens.** Raw AbsRel "improves" (0.1044 vs 0.1203) but aligned AbsRel worsens (0.0481 vs 0.0450, +6.8%). The raw gain is a scale accident (MEASURED, D004, n=10).
+- **The 31–51 ms figure** is the repo's solver plus the added heads' statistics, not the MoGe-2 decoder. The decoder's share of latency has not been measured.
+
+**Distillation and scale**
+
+- **C4.1.** B/L scale errors correlate at 0.72, and on DIODE-indoor ViT-B beats ViT-L (0.1636 vs 0.1946). Copying L's scale will hurt that domain, and the 4.6% ceiling is optimistic.
+- **C4.2.** The stitch leaves the 1024-d final CLS unmapped (v2.py:204), so it tests shape only.
+- **Distill Any Depth.** The paper does not state the architecture of its Table 5 student. "Same-size student beats teacher" is unsupported.
+
+**Backbones**
+
+- **Metric3D v2 Table III, matched CSTM_image rows.** ConvNeXt-L vs ViT-L is 0.268 / 0.144 / 0.342 vs 0.093 / 0.185 / 0.357 (DIODE-in / iBims / ETH3D). So ConvNeXt is not uniformly worse.
+- **DINOv3-B FLOPs at N=1378** are 0.304 TF (0.22x), not 0.32 TF (DERIVED). The Table 14 NYU metric is probably RMSE but is unconfirmed.
+
+**Inference-time tricks**
+
+- **Cascade cost (C7.2).** Measured latency for B is 0.46x of L, not 0.30x. Full-L escalation at f=0.3 therefore costs 0.76x (DERIVED).
+- **BAN CIFAR-10, full Table 1** (arXiv 1805.04770):
+  - DenseNet-112-33: 3.84 → 3.61
+  - DenseNet-90-60: 3.81 → 3.50
+  - WRN-28-5: 4.13 → 4.03 (improved)
+  - DenseNet-80-120: 3.37 → 3.54
+  - WRN-28-10: 3.77 → 3.86 (worse)
+
+**Unverified citations.** MuyBridge, RepQ-ViT, ERQ, arXiv 2611.37100, SPA-Q, QSCA, HetDPT and the ALGM figures were not verified. None of their numbers should be cited until checked.
+
+Nothing in this round has been measured on the dev split.
+
+---
+
+## Round 14 (2026-12-23): research-worthy routes to a small model at parity
+
+*Context: in Round 13 the owner rejected quantization and compression as not research-worthy. They asked for more creative ideas in which a much smaller model matches MoGe-2 ViT-L on the same training data. This round collects 21 ideas from seven lenses (geometry, subproblem decomposition, output representation, supervision, compute-for-parameters, knowledge localisation and wild cards). Each idea got a novelty search and one hostile review. Nothing was run. Numbers are labelled MEASURED (repo path, or paper and table), DERIVED (arithmetic shown) or SPEC. Probabilities are subjective SPEC. "p_match" means the chance that a model with at most 1/3 of L's parameters lands within 2% of ViT-L's raw AbsRel under an unknown camera.*
+
+**Terms used below.**
+- *Teacher/student:* the large trained model (ViT-L) supplies targets for a smaller model being trained (the student). Training on those targets is called distillation.
+- *ViT-S/B/L:* small, base and large vision transformers. L has 331M parameters and B has 104.7M (MEASURED, E001).
+- *U/K:* evaluation with an unknown or a known camera.
+- *Raw AbsRel:* mean relative depth error with no rescaling.
+- *Oracle-scalar AbsRel:* the same error after the single best global scale is applied, so it measures shape only.
+- *CLS token:* the one summary vector from which MoGe-2 reads global scale.
+- *Ridge probe:* a linear regression fitted on frozen features.
+- *Scene-grouped split:* a train/dev split with no scene appearing on both sides.
+
+### 14.1 Bottom line
+
+**Facts that decide everything** (all from E001 unless stated):
+- B vs L raw AbsRel is 0.1403 vs 0.1216 under U (+15.4%) and 0.1264 vs 0.1012 under K (+24.9%), MEASURED.
+- About 70% of the U gap is global scale, i.e. "how big is the scene", not its shape. DERIVED: 1 − 0.0056/0.0187.
+- Shape is close to its floor: oracle-scalar 0.0474 vs 0.0418, MEASURED.
+- So an idea that improves only shape can at best reach about +10.8% behind L (DERIVED: 0.1216 + 0.0131). An idea that fixes only scale still leaves about +4.6% (DERIVED: (0.0474 + 0.0798)/0.1216).
+- **Exact parity therefore needs both a scale fix and a shape fix. No idea in this round does both by itself.**
+
+**Honest headline.** No idea scored above about 12% p_match. The best research bets are those that produce a publishable result whatever the outcome and that test the one question that decides parity: is the small model's scale deficit a *capacity* problem (it cannot compute the answer) or a *supervision/readout* problem (it could, but was never taught or asked properly)?
+
+**Bet 1: FunMatch-Depth, separating data efficiency from capacity (N4.1, p_match 0.08–0.12).**
+- *Plain version:* instead of training B once on fixed labels, let a frozen ViT-L teacher label endless variations of the same training images: crops, zooms, flips and colour changes. Teacher and student always see exactly the same view, and training runs for a long time. Learning curves at several training lengths show whether B's gap keeps shrinking (data efficiency, fixable) or stalls (capacity, not fixable at that size).
+- *Why it could work:* in classification on ImageNet alone, this "patient and consistent" recipe took a ResNet-50 student to 82.31% against an 83.0% teacher, while fixed-view distillation fell to 76.95% (Beyer et al., arXiv 2106.05237, Table 3; as cited, not re-verified).
+- *Why it may not:* distilling DINOv2-L from ViT-g closed about 90% of the ImageNet gap but only about 20% of the depth gap (DINOv2 arXiv 2304.07193, Fig. 5a; as cited, not re-verified). It is also unknown whether MoGe-2 B was already distilled from L.
+- *Novelty:* the recipe is known (Beyer; Distill Any Depth uses shared crops for relative depth). Not found: a learning-curve decomposition of a small-vs-large *metric* depth gap, reported separately for shape and scale, with an L self-distillation control. A null result ("the gap is capacity") is publishable too.
+
+**Bet 2: a capacity map of where L's parameters pay off (N2.1, diagnostic, gates everything).**
+- *Plain version:* split metric depth into three sub-tasks: focal length (field of view), metric extent (scene size given the focal length) and shape. For S, B and L encoders at three token budgets, fit the same light readout for each sub-task. The result shows which sub-task actually needs a big model.
+- *Why it matters:* the gap *grows* when the true camera is supplied (+24.9% under K vs +15.4% under U, MEASURED). So B mainly loses on scene size, not on field of view.
+- *What else it settles:* one shared cached-feature probe answers whether *any* head on B's features can recover L's scale. That one probe settles five scale-head ideas at once (N2.2, N2.3-frozen, N5.1, N6.4, N7.1).
+- *Novelty:* end-to-end size sweeps exist (DA-V2, UniDepthV2), as do scale-vs-structure failure statistics (arXiv 2611.20518, snippet only) and frozen field-of-view probes (Depth Pro 2 appendix, snippet only). Not found: a controlled per-sub-task capacity-and-resolution curve.
+
+**Bet 3: put parameters where the gap is, a thin shape trunk plus a fat scale tower (N2.3, p_match about 3% at ViT-S, 8–12% at 0.45x with a ViT-B trunk).**
+- *Plain version:* a standard model spends the same parameters on every image patch. Shape is cheap per patch, and scale is one number per image. Use a small trunk for shape, then pool about 64 summary tokens into a wide, deep "layout tower" that only estimates scale and focal. The tower sees 64 tokens instead of about 1800, so its parameters cost almost no compute.
+- *Novelty:* Depth Pro 2 (arXiv 2611.26603, not verified here) already uses a dedicated 23.5M network for focal. Not found: a matched-parameter comparison (uniform ViT-B vs thin trunk plus fat tower vs ViT-B plus thin head) for metric scale.
+- *Catch:* with a ViT-S trunk, shape becomes the binding limit. Measure S's oracle-scalar error first.
+
+**Overall odds (SPEC).** At most about 15% that the combined programme reaches parity at ≤1/3 parameters. Close to 100% that it produces a clear, publishable answer about why small depth models lose.
+
+### 14.2 Ranked KEEP/WEAKEN ideas
+
+| Rank | ID | Idea in plain words | Core insight | Novelty vs closest prior work | p_match | Cheapest decisive test |
+|---|---|---|---|---|---|---|
+| 1 | N4.1 | Long, consistent distillation from L on endless views of the same data | Separates "B learns less from the same data" from "B can't compute it" | Beyer 2106.05237 (classification), Distill Any Depth (relative depth); the shape/scale asymptote decomposition is new | 0.08–0.12 | GPU learning curves 1x/4x/16x, three arms plus L self-distil control; Mac run is a smoke test only |
+| 2 | N2.1 | Measure which sub-task (focal, scene size, shape) needs a big encoder | The K gap > U gap points to scene size as the capacity sink | 2611.20518, Depth Pro 2 FoV probe (snippets); controlled factorisation not found | n/a (diagnostic) | Ridge/MLP readouts on cached S/B/L tokens, 2–4 h Mac, about 2.6 GB cache (DERIVED) |
+| 3 | N2.3 | Thin shape trunk plus wide scale tower over 64 pooled tokens | Spend parameters only on the global scalar | Depth Pro 2 separate FoV net; matched-budget scale study not found | ~0.03 (S) / 0.08–0.12 (B, 0.45x) | Towers of 0/2/4/6 layers on frozen B tokens, Mac; S oracle-scalar first |
+| 4 | N1.1 | Student trained on crops to match L's *full-image* answer, re-expressed in the crop's camera | The full view is a better-informed label for each crop | "Zoom In, Scale Out" 2611.17903 and Zhong ICCV23 already do zoom self-consistency; cross-size full-view target is new | 0.05 | Skip the Mac test (E020 already shows the target is better). GPU pilot with 2611.17903 as baseline arm |
+| 5 | N4.2 | Same as N1.1 plus a crop-scaled focal target, framed as privileged teaching | Each image becomes many scale problems | Overlaps N1.1 and 2611.17903; repo v6 T4o/T5o crop-consistency arms were worse | 0.04 | Run as an arm of N4.1; kill if k=1 scale error does not beat the plain cached-teacher arm |
+| 6 | N2.2 | Small point-cloud network reads scene size from B's own 3D output | Explicit 3D layout might make scale a small-model problem | LeReS 2012.09365 (shift/focal only); retargeting it to scale not found | ~0.04 | Arms (b)/(c') of the shared probe, with a shuffled-points null and a per-domain constant |
+| 7 | N6.1 | Distil only the feature directions L's depth head actually reads | Most of L's width may be irrelevant to depth | Hsu 2203.10163, Flex-KD, SubDistill; decoder-Fisher scale/shape split not found | ~0.05 | Truncation curve on L (top-k Fisher vs PCA vs random), Mac |
+| 8 | N1.2 | Tie weights by mirror symmetry after finding the learned flip pairing in a pretrained ViT | Left/right symmetry is exact for depth | "Flopping for FLOPs" 2502.05169 does it from scratch for classification; discover-then-tie on a pretrained dense model not found | 0.08 (but about 0.5x params, misses 1/3) | Run the flip-TTA floor (E56) first, then fit an orthogonal involution per layer |
+| 9 | N5.1 / N7.1 | Iterative, weight-tied scale head on a small trunk | Compute instead of parameters for one number | ScaleDepth, MoGe-2 heads; iteration is mathematically redundant for a global scalar (review) | ~0.03–0.04 | Folded into the shared probe; the iteration arm is a predicted null |
+| 10 | N6.2 | Paste L's scale-attention pattern into B to test whether scale is a "where to look" policy | Pooling policy may carry little information | Attention transfer 2411.09702 (not verified); cross-model substitution not found | ~0.04 | Forward-only substitution on 100–200 dev images with artifact-masked controls |
+| 11 | N4.3 | Supervise scale at every token and layer | Scale gets one gradient per image | Deep supervision is old; adds no information (review) | 0.03 | Per-layer ridge probe only; aux heads as an optional N4.1 arm |
+| 12 | N7.2 | Check whether L hides scale in high-norm "artifact" tokens | Large ViTs repurpose tokens as memory (Darcet 2309.16588) | Scale tokens exist (DA-Next, UniDepth, DA3); the scale-vs-artifact probe is new | 0.02–0.03 | ~1 h probe: CLS vs CLS+artifact tokens, plus test-time register surgery |
+| — | N7.4 | Record of killed wild cards | Prevents re-proposal | n/a | n/a | n/a |
+
+### 14.3 One paper-sized programme
+
+**Working title (SPEC):** *Where does a large depth model's advantage live, and how much can a small model recover on the same data?*
+
+1. **Analysis section (Mac).** The capacity map (N2.1) plus one shared cached-feature probe with these arms:
+   - final-CLS refit
+   - multi-tap one-shot head
+   - head plus statistics of the decoded shape
+   - 3D point-set reader (N2.2)
+   - layout towers of 0–6 layers (N2.3)
+   - controls: an "L head on B features" cross-readout, a per-domain constant and a shuffled null
+
+   Optional interpretability rows: the Fisher truncation curve (N6.1), the artifact-token probe (N7.2) and attention substitution (N6.2). Together these say whether L's scale knowledge is decodable from B.
+2. **Main experiment (GPU).** FunMatch-Depth (N4.1). Arms: GT-only, fixed-view cached teacher, consistent online teacher, privileged full-view crops (N1.1/N4.2) and auxiliary scale heads (N4.3), plus an L self-distillation control. Fit an asymptote for the shape gap and for the scale gap.
+3. **Method section.** Whichever lever the analysis supports:
+   - If step 1 shows B's features hold L's scale, use the scale tower (N2.3) inside the FunMatch student.
+   - If not, run the matched-parameter allocation study as the main table and report the capacity result honestly.
+4. **Secondary claim.** A small student that is *more* zoom-consistent than its teacher at matched full-image accuracy (N1.1). L's own crop inconsistency is 0.105 (MEASURED, E020), so this is a place where a small model could beat a big one on a stated metric. Baseline: 2611.17903.
+5. **Optional side paper.** Discover-then-tie mirror symmetry (N1.2): about 0.5x weights at L width, the first dense or metric-depth instance. It is not "much smaller".
+
+### 14.4 Killed ideas
+
+- **N1.3 camera height as the scale target:** the archive measured about 0 benefit indoors, and focal error still passes through 1:1.
+- **N1.4 shared-weight pyramid on B:** this is Depth Pro. It costs more compute (1.5–6x L, DERIVED), and E001 already shows token count barely moves raw error.
+- **N3.1 teacher-eigenspace output basis:** shape only, with a ceiling of +10.8% (DERIVED). Prior art: CDL 1501.04537 and 2012.11301.
+- **N3.2 scale from layout code:** a weaker input version of N2.2, capped by the scene-type limit (−13%, MEASURED). Merged as an N2.2 arm.
+- **N3.3 plane-slot decoder:** done before (Plane2Depth 2409.02494, PlaneRecTR), and shape only.
+- **N3.4 frequency-band split:** gives cheap capacity to the high band, but the gap sits in the lowest band (scale). Prior art: PatchRefiner V2 and others.
+- **N4.4 CLS-attention distillation:** depth attention KD already exists (DisDepth, ADU-Depth), the causal premise is unsupported, and the expected gain is 1–3%.
+- **N5.2 tied recursion with per-token exit:** Vision-MoR already exists, the memory saving depends on unproven tying, and the FLOP arithmetic was unfinished.
+- **N5.3 per-image LoRA mixing:** done before (2608.00415, AdaRoute), and learned routers failed in this repo (31.6–32.5% worse, MEASURED).
+- **N5.4 focal-equivariance test-time training:** about 9x L's compute (DERIVED), peak memory may exceed L's, and per-image TTT was killed in Round 1.
+- **N6.3 B-front/L-back stitching:** about 0.57x parameters (misses 1/3), and SN-Netv2 2307.00154 already did it for depth.
+- **N6.4 CLS-only capacity growth:** 0.39x parameters and no shape fix. Its probe duplicates the shared probe.
+- **N6.5 Theseus block replacement:** compression of L at 0.54x, done before.
+- **N7.3 basis decoder:** decoder compression, shape only, done before (BA-Net, CodeSLAM).
+- **N7.4 wild cards:**
+  - Atmospheric haze: about 1% contrast at 50 m (DERIVED).
+  - Light falloff and defocus: need metadata the data lack (SPEC).
+  - Hopfield retrieval: same as the killed scale retrieval.
+  - KAN: killed on 2407.16674's stated conclusion; its numbers were not verified.
+  - Spiking/sparse activations: compute only.
+  - Neural-ODE trunk: this is looping (Round 12).
+  - Foveation: killed earlier.
+
+### 14.5 Experiment ladder (Mac first; GPU only with owner authorization)
+
+0. **Prerequisites, no compute.**
+   - Build the scene-grouped dev split (check_disjoint). Nothing below can rank candidates without it.
+   - Read the MoGe-2 paper to learn whether B/S were distilled from L.
+   - Re-check in E001 which model pair the "0.72 correlation" refers to (see 14.6).
+1. **Shared cached-feature probe plus capacity map** (N2.1, N2.2, N2.3-frozen, N5.1/N7.1, N6.4).
+   - Re-download released MoGe-2 B and L, and S if it exists. This counts against the 30 GB budget and goes in the ledger.
+   - Cache pooled multi-tap tokens: about 2.6–4.7 GB (DERIVED). Fit the arms listed in 14.3. 2–4 h on MPS.
+   - **Kill rule:** if the best arm closes less than 30% of the B→L scale-error gap (upper 95% bound, paired scene bootstrap), close the whole "scale head on a small trunk" family. Capacity is then the limit.
+   - **Go rule:** if it closes 50% or more, carry the winning head into the student.
+2. **Cheap interpretability probes, about 1 h each, optional.**
+   - N7.2 artifact-token probe. Proceed only if ΔR² ≥ 0.03 with a CI excluding 0, or if register surgery moves |Δlog s| by ≥ 0.01.
+   - N6.1 truncation curve. Kill if the top-768 Fisher directions cost more than 2% on L, or if Fisher does not beat PCA.
+   - N6.2 attention substitution. Kill if it closes less than 20%, or if the shuffled control gets at least half the gain.
+3. **S shape check, inference only.** Measure ViT-S oracle-scalar error. Kill the ViT-S trunk variant of N2.3 if it is more than about 5% worse than L's 0.0418.
+4. **Mac FunMatch smoke test.** LoRA on B: GT-only, fixed-view teacher and consistent online teacher arms at equal steps. This checks correctness and slope only. **Do not apply a kill rule here**, because a short pilot cannot tell patient training from fixed-view training.
+5. **GPU (owner authorization).**
+   - N4.1 learning curves with N1.1/N4.2/N4.3 as arms and an L self-distil control. **Kill** if the fitted B asymptote is above +8%. **Kill** the privileged-crop arm if its full-image (k=1) scale error is no better than the plain cached-teacher arm, or if k=1 AbsRel worsens by more than 1–2%.
+   - N2.3 matched-parameter study. **Kill** if ViT-S plus tower does not beat uniform ViT-B under both U and K.
+   - Cost: about 2.67e18 FLOP per 1M samples (DERIVED), about 6 A100-h at 40% of bf16 peak (SPEC). Beyer-style regimes need 10–100x more samples, so tens to hundreds of A100-hours (SPEC).
+
+### 14.6 Review corrections
+
+- **N1.1:** the proposed training-free test is redundant. In E020 (U, 1.5x crop), L-full restricted to the crop gives AbsRel 0.127 vs 0.181 for L-on-crop, and scale error 0.127 vs 0.196 (MEASURED). Restate the claim as "zoom robustness at 0.3x FLOPs", not parity.
+- **N1.2:** with symmetric/antisymmetric block-diagonal layers, FLOPs halve too, not 1.00x (2502.05169 Table 1: ViT-H 632.1M→316.1M). Fit an orthogonal involution, not a channel permutation. L-width tying is about 0.49x, which misses 1/3.
+- **N2.2:** use 0.88, not 0.87 (0.0418/0.0474). Full attention over 4096 points adds about 34 GFLOP (DERIVED). LeReS states that it does not recover metric scale.
+- **N2.3:** drop the "7x more scale examples" claim. Crops are correlated labels, not new information.
+- **N3.3 / N1.1:** B vs L zoom |Δ| CIs overlap (0.126 [0.106, 0.145] vs 0.105 [0.085, 0.124]). E001 gives 0.1235/0.1028 and E020 gives 0.126/0.105, so quote the source used.
+- **N3.4:** the "oracle 4x4 field −15.4% (S8)" figure equals the B-L U gap exactly. Check for a mix-up before citing it.
+- **N4.1:**
+  - At 312 TFLOP/s bf16 (SPEC), 1M samples is about 2.4 h at peak and about 6 h at 40%, not 6 h and 15 h. State the FLOP convention.
+  - Demote the Mac kill rule (see 14.5, rung 4).
+- **N4.3:** MAGE gained from *new* labels, so drop it as evidence. The 0.72 B/L correlation is contested. Several reviews found it in E001 summary.txt:21, but the audit at REASONED_IDEAS.md:393 says a digest's 0.72 was ViT-L vs FoundationGeo. Re-verify the pair before citing.
+- **N5.1:** the ALBERT-xxlarge comparison uses more FLOPs than BERT-large, so it is not a parameter-for-compute analogy. p_match must agree with the idea's own best case of +4%.
+- **N5.2:** the FLOP estimate was unfinished, so the 0.70x figure is unsupported.
+- **N5.3:** a fc1+fc2-only LoRA at r=16 is 122,880 parameters per block, not 196,608.
+- **N5.4:** E020 zoom fields cover 111 of 191 images.
+- **N6.1:** the scale Fisher is rank 1 per image, so passing the scale truncation test is expected and is not evidence.
+- **N6.2 / N7.2:** MoGe-2 fine-tunes its encoder, so Darcet's "artifacts only in ViT-L+" finding may not hold. Measure B rather than assume it is a negative control. A null attention-substitution result cannot separate "no policy knowledge" from "incompatible values".
+- **N7.1:** iterating on s·P adds no information for a global scalar, so drop the predictive-coding framing.
+- **N7.3:** the decoder size for a smaller trunk is SPEC until counted.
+- **N7.4:** the KAN kill rests on a stated conclusion, not measured numbers. Defocus and light-falloff kills are SPEC.
+- **Not verified this round:** Depth Pro 2, DepthART, the tables of 2611.17903, the 2611.20518 snippets, Proteus Tables 6/9, 2411.09702, Beyer Table 3, DINOv2 Fig. 5a, the DToP/Expedite tables and Jiang et al.'s depth results. Label them "as cited, not re-verified" wherever they are used.
+
+---
+
+## Round 14b (2026-12-23): borrowing from the leading models
+
+*Context: the owner allowed us to borrow parts of how the leading models (MoGe-2, Depth Pro, UniDepth, Metric3D, Depth Anything) were built. The goal is unchanged: a model with at most ~100M parameters that matches MoGe-2 ViT-L (331M) on metric-depth benchmarks and is trained on the same data, with teacher outputs allowed and no quantization. Six paper dissections and three blueprints went through a hostile review. Nothing was run. Labels: MEASURED means a paper table or a repo file, DERIVED means our arithmetic, SPEC means judgement.*
+
+### 14b.1 What the review changed
+
+**Numbers re-checked against the papers this session (they hold):**
+- MoGe-2 Table 4 (ViT-B ablations).
+- Depth Pro Table 14 (focal accuracy, δ25%): 60.0 / 74.4 / 63.6 / 78.2.
+- Depth Pro Table 13 (curriculum). The column alignment of row 3C is still uncertain.
+- UniDepthV2 Tables VIII, XI and XII, and the SUN-RGBD and iBims values in Table I.
+
+**Corrections:**
+
+1. **The MoGe-2 scale head's gain was quoted against the weakest baseline.**
+   - Against SI-log, the CLS-MLP head improves metric-depth Rel from 17.9 to 16.5 (−7.8%).
+   - Against the better entangled baseline (shift-invariant) it is 16.9 to 16.5 (−2.4%).
+   - On metric *point* Rel the CLS-MLP head is worse: 9.20 vs 8.99.
+   - Raw real labels beat refined labels on metric depth: Rel 15.8 vs 16.5, δ1 75.7 vs 72.8 (MEASURED, MoGe-2 Table 4, ViT-B).
+   - So for the scale target, use raw metric labels.
+
+2. **The Depth Pro parameter count was misdescribed.** Blueprint B said Depth Pro is "two ViT-L, about 504M total".
+   - The repo configures three DINOv2-L encoders: patch, image and FOV.
+   - The paper says the patch encoder is shared across scales and the image encoder is separate.
+   - That does not add up to 504M (Table 5). The per-part breakdown is NOT FOUND. Do not cite 504M as any particular split.
+
+3. **There is no "zero steps" result for Metric3D v2's refiner.**
+   - Table XIII only compares 2, 4, 8 and 16 steps. ViT-S KITTI goes from 0.102 at 2 steps to 0.088 at 4 (−14%, DERIVED). The 4-step number does not match Table I (0.070), and the difference is unexplained.
+   - The only on/off test is Table XI, "w/o recurrent block": NYU 0.127 → 0.114 (−10%) but DIODE 0.309 → 0.304 (−1.6%). It uses one run per variant.
+   - This file already ruled the ConvGRU out as a *scale* lever in an earlier round (§ lines 424 and 2027).
+
+4. **The 70%-scale premise is not settled.** Two local composites disagree:
+   - **191-image composite (E001), unknown camera:** B vs L raw AbsRel is 0.1403 vs 0.1216 (+15.4%). About 70% of that gap is scale (DERIVED). With a known camera the gap *grows* to +24.9% (0.1264 vs 0.1012).
+   - **V5 five-domain composite:** the gap is +13.4% raw (0.1823 vs 0.1608) and +14.6% aligned (0.0785 vs 0.0685). Here the aligned gap is 47% of the raw gap, so scale is about half (DERIVED).
+   - Both sets are exposed data, so they cannot be used to rank candidates.
+   - A fix that only addresses scale may therefore close somewhere between half and 70% of the gap, and less under the known-camera protocol.
+
+5. **UniDepthV2's "δ1" is ambiguous.** The text names δ1SSI as the main metric, but the tables show plain δ1. Our reading that the numbers are unaligned metric values is DERIVED. The V2-S/B/L ladder (SUN-RGBD ARel 10.5 / 8.4 / 6.8; iBims 13.5 / 11.1 / 7.8) still shows a large same-recipe gap with model size.
+
+6. **Prior art was missed.** It mainly weakens the novelty claims of blueprints A and B:
+   - **Round 13 C4.1 (this file):** a multi-tap scale head on ViT-B, trained on ViT-L's log-scale. This is already Blueprint A's core. Its ceiling was estimated at ≤4.6% (optimistic). ViT-B beats ViT-L on DIODE-indoor, so copying L's scale hurts there.
+   - **Apple Depth Pro 2 (arXiv 2611.26603; HF model card `apple/DepthPro2-focal`):** ships a *separate 23.5M focal-length estimator* that runs on its own. The card gives no accuracy numbers and no design. It has a research-only license.
+   - **DepthART (arXiv 2607.17099, ACM MM 2026):** tiny models with a frozen distilled encoder and camera-conditioned metric fine-tuning. Zero-shot NYU δ1 0.964 for DepthART-S (abstract). It does not claim parity. MoGe-2 is not compared.
+   - **ZipDepth (arXiv 2607.08771):** 6.1M parameters, distilled from DA-V2-L on about 14.1M images, *relative depth only*. It stays well behind its teacher, e.g. KITTI AbsRel 12.3 vs 7.7.
+   - **Hwang et al. (arXiv 2512.08700):** distills a foundation model into a light student for surround-view metric depth, with metric bin centers learned by the student.
+
+**Parameter arithmetic** (DERIVED; all sums check):
+- A: 86 + 7 + 1 + 2 + 1 = 97M.
+- B: 22 + 22 + 3 + 12 + 2 = 61M.
+- C: 86 + 6 + 4 + 1 = 97M.
+- MoGe-2 CLS-MLP head: d² + 2d + 1 gives 1.05M at ViT-L, 0.59M at ViT-B and 0.15M at ViT-S.
+- The neck sizes are SPEC budgets. MoGe-2 ViT-B is 104.7M against an ~86M trunk, so its neck plus heads is about 18M (DERIVED).
+
+### 14b.2 Borrowed elements
+
+| Element | Source | Measured effect | Helps scale? | Transfers to ≤100M? |
+|---|---|---|---|---|
+| Decoupled scale × affine map (CLS-MLP) | MoGe-2 T4, ViT-B | Metric-depth Rel −2.4% vs best entangled; −7.8% vs SI-log; metric point Rel worse (9.20 vs 8.99) | Yes | Yes (0.15–0.59M); already in MoGe-2-B |
+| Raw real metric labels for scale | MoGe-2 T4 | Depth Rel 15.8 vs 16.5 (refined); synthetic-only 21.7 | Yes, the largest data effect | Yes, free |
+| Dedicated focal encoder | Depth Pro T14 | Focal δ25%: 60.0 (trunk features) → 74.4 (own encoder) → 78.2 (both) | Yes, via focal | Costs an encoder; Depth Pro 2 ships a 23.5M estimator. Depth effect NOT FOUND |
+| Focal-normalised (canonical) label space | Metric3D v1/v2 T7/IX | KITTI AbsRel 0.568 → 0.081, reduced setting | Yes, *known K only* | Free; needs a predicted focal under unknown K |
+| Camera conditioning of the decoder | UniDepthV2 T XI, ViT-S, 100k steps | δ1 49.3 → 54.5 | Mostly | Yes, shown at ViT-S |
+| Decoupled angles + log-depth output | UniDepthV2 T XII, ViT-S | δ1 49.1 → 60.0 (with the edge loss in the same row) | Both | Yes, free |
+| Detached camera gradient | UniDepth V1 T5, ConvNeXt-L | OOD δ1 57.06 vs 46.60 without detach | Yes, OOD | Yes |
+| Geometric-consistency loss | UniDepth V1 T5 | OOD δ1 52.89 → 57.06; SIlog flat | Yes, OOD | Yes, training only |
+| Teacher pseudo-labels | DA2 T5 (affine protocol) | ViT-B NYU 0.062 → 0.049 | No; DA3 T11: teacher labels *worsened* NYU/KITTI metric (0.066 → 0.073, 0.067 → 0.086) | Shape only |
+| Same-size teacher distillation with a stronger teacher | MetricAnything T5 | 326M student: 14.90 → 9.81 AbsRel | Yes | Not shown below 326M; different data |
+| Feature alignment with a margin | DA1 T12/13, ViT-S | Mean AbsRel 0.180 → 0.175; α = 1 worse (0.188) | Not measured | Yes |
+| SSI-gradient loss on clean targets only | Depth Pro T11 | Apolloscape AbsRel 0.339 → 0.235 (single run) | Indirectly | Yes, free |
+| Weight-shared ConvGRU refiner | Metric3D v2 T XI/XIII | On/off: NYU −10%, DIODE −1.6% | Ruled out earlier for scale | Cheap; shape |
+| Multi-scale tiling | Depth Pro T9 | Boundaries up, δ1 flat, ~36× compute | No | Not for this goal |
+
+### 14b.3 Corrected blueprints
+
+**A. ViT-B + scale specialist (~97M).** This is a re-assembly, already filed as Round 13 C4.1 plus Round 12 arm A.
+- Frozen or distilled DINOv2-B trunk.
+- A ~2M scale head with cross-attention over all patch tokens, outputting a global log-scale plus a coarse residual field.
+- Gradient into the trunk scaled by ×0.1.
+- Scale target: raw real metric labels where they exist, otherwise ViT-L teacher log-scale.
+- Geometric-consistency loss across crops and zooms.
+- **What is new:** only the measured question "how much of the B-to-L scale gap does a teacher-distilled spatial head recover?". No dissected paper reports that.
+- **Expected result (SPEC):** +5 to +12% behind ViT-L raw. Parity is unlikely (~15%), because the scale-only ceiling is ≤4.6% on the 191-image composite and about half the gap on the V5 composite.
+- **Verdict:** keep it as the first, cheapest experiment, not as the headline result.
+
+**B. Twin-small: ViT-S shape trunk + separate low-resolution scale/camera encoder (~61M).**
+- Borrows Depth Pro's parallel focal encoder, canonical labels, and post-hoc stage-2 training with the shape trunk frozen.
+- Known K overrides the predicted focal, so one model serves both protocols.
+- **Novelty is reduced** by Depth Pro 2's 23.5M separate focal estimator and by DepthART.
+- **What is left that is research-worthy:** a controlled comparison at equal parameter count of a separate scale pathway vs a larger shared trunk, at ≤100M, scored on depth AbsRel rather than focal accuracy. Depth Pro only reported focal accuracy.
+- **Expected result (SPEC):** +12 to +25% behind ViT-L, held back by the ViT-S shape gap (Metric3D v2 affine S vs L is +33–39% without a teacher).
+- **Verdict:** run it as an analysis probe only. It is not a parity candidate.
+
+**C. Looped-B refiner (~97M).**
+- The scale-state part repeats an idea already ruled out for scale (§ lines 424 and 2027).
+- Round 12 found no looped encoder for metric depth, and found that looping saves stored weights, not compute.
+- **What survives:** a ~4M shape-only refiner, tested by whether its gain shows up in raw AbsRel and not only in aligned AbsRel.
+- **Verdict:** downgraded to an add-on to A. Fold it in only if the test below passes.
+
+**Overall:**
+- None of the three is likely to *match* ViT-L. Matching is a 1-in-4 bet at best (Round 13).
+- The owner's real goal is to *beat* established models. Parity with a smaller model would be a compression result, not a win over them.
+- The research-worthy contribution is the measured *decomposition*: how much of the small-model gap scale distillation, a separate scale pathway, and recurrence each recover.
+
+### 14b.4 Cheapest-test ladder
+
+0. **Prerequisite.** Build a scene-grouped dev / confirmation / final split, and fix the protocol labels: native or common, unknown or known K, raw or aligned.
+1. **T0, inference only.**
+   - Combine B's affine map with L's *predicted* scale, and separately with L's oracle scale.
+   - Compare against L raw on dev, under both unknown and known K.
+   - If B with L's predicted scale stays more than 8% behind L, drop A and B as parity routes.
+2. **T-A.** Freeze MoGe-2-B and train only the ~2M scale head on teacher plus raw-label targets.
+   - Kill if it recovers less than 40% of the gap that T0 shows scale can close, or if it does not beat MoGe-2's own CLS-MLP head retrained on the same targets.
+   - Check DIODE-indoor separately, since that is where copying L's scale is expected to hurt.
+3. **T-C.** Attach the shape refiner to frozen B and evaluate at 0, 2 and 4 steps.
+   - Kill if 4 steps gains less than 3% raw.
+   - Kill if the gain shows up only in aligned AbsRel.
+4. **T-B.** Run only if T-A shows that scale-head capacity matters.
+   - Give the same head features from (i) frozen B, (ii) frozen S, and (iii) frozen S plus a second frozen S at 0.25× resolution.
+   - Kill if (iii) does not beat (ii) beyond the paired confidence interval.
+5. **Any parity claim** needs a full student trained on GPU (Lambda). MacBook runs cannot support it.
+
+Sources checked this round: arxiv.org/html/2507.02546 (MoGe-2 T4), arxiv.org/html/2410.02073 (Depth Pro T5, T13, T14), arxiv.org/html/2502.20110 (UniDepthV2 T I, VIII, XI, XII), arxiv.org/abs/2607.17099 (DepthART), alphaxiv.org/abs/2607.08771 (ZipDepth), huggingface.co/apple/DepthPro2-focal and arxiv.org/abs/2611.26603 (Depth Pro 2), arxiv.org/abs/2512.08700 (Hwang et al.). Local files: /Users/Shared/Code/Projects/VisualOdometry/V5_RECONNAISSANCE.md (lines 420–427) and /Users/Shared/Code/Projects/VisualOdometry/reasonedIdeas/REASONED_IDEAS.md (Rounds 12–13; lines 424, 2027, 2055).
+
+---
+
+## Round 15 (2026-12-23): VO-Depth — our own architecture and build brief
+
+*Context: the owner wants to build an original single-image metric-depth model. It must not be a MoGe copy and must not carry the MoGe name. It must be at least 25% smaller than MoGe-2 ViT-L and should match or beat the established models. A panel judged three candidate designs, and three hostile reviews (originality, arithmetic, protocol) then checked this brief. This round replaces the MoGe-derived build plan discussed in chat.*
+
+Paths are relative to /Users/Shared/Code/Projects/VisualOdometry.
+- **NEW** marks a file or folder that does not exist yet.
+- **UNVERIFIED** marks anything not confirmed in repository files.
+- **MEASURED** numbers cite a repo path or a paper table.
+- **DERIVED** numbers are arithmetic shown here.
+- **SPEC** marks judgement.
+
+### Plan of record and naming
+
+- **This section is the plan of record. The owner's rule is one file.** PLAN_1PAGE.md, PASS_MARKS.md and the P1 decision memo, if produced, are generated verbatim extracts of this section. Each is headed with the sha256 of the snapshot of this section and the line "source of truth: REASONED_IDEAS.md, Round 15". None of them is ever edited on its own. REVIEW.md and LEAD_CHECK.md are review records, not plans.
+- **Where the name MoGe may appear.** It appears in this plan only as:
+  - (a) the frozen teacher;
+  - (b) the baseline or a comparator;
+  - (c) a prior-art citation;
+  - (d) an existing third-party code path, which cannot be renamed.
+
+  The student's files, configs, classes, checkpoints and logs never carry the name.
+- **"VO-Depth" is a working name.** "VO" does not mean visual odometry. The model is single-image only. The owner may choose a different name before any paper.
+- **The trunk is not our own architecture.** VO-Depth is a compressed, relaxed-tied DINOv2-L trunk (Meta's architecture and weights) plus our own decoder, camera/focal module and scale module.
+
+### Glossary
+
+- **Teacher / baseline**: the released MoGe-2 ViT-L, frozen. **Student**: VO-Depth.
+- **U / K**: unknown camera (the model estimates the focal length) / known camera (focal length taken from ground-truth intrinsics).
+- **AbsRel**: mean of |pred − gt| / gt over valid pixels.
+  - **Raw**: the metric output, with no alignment.
+  - **Aligned**: diagnostic only.
+- **Application**: one run of a transformer block.
+- **Tied pair**: two applications that share one weight set. Each application keeps its own biases, norms, LayerScale and a rank-r LoRA.
+- **Tap**: an application output that the decoder reads.
+- **T\***: the training and sweep token count (default 1200).
+- **T_off**: the teacher's official evaluation token count. It is taken from the upstream all-benchmarks config, else 3600, and is fixed before P0.5.
+- **dev-select**: the split used for every choice.
+- **dev-estimate**: read once, on the frozen candidate.
+- **Confirmation**: the exposed 10-benchmark protocol. It is a one-shot gate and never ranks.
+- **Ranking families**: ARKitScenes, Taskonomy, Argoverse 2 (AV2).
+- **Diagnostic families**: Hypersim and TartanAir. They are used in training but are exposed and diagnostic-only (AGENTS §10).
+- **Controls.** Each is trained with the identical decoder, heads and recipe:
+  - **G-L**: an untied DINOv2-L trunk;
+  - **G-B**: a DINOv2-B trunk;
+  - **G-noT**: the frozen VO-Depth spec trained without the shape teacher.
+- **R**: the geometric mean, over ranking families, of (student mean raw-U AbsRel / teacher mean raw-U AbsRel), on a fixed hashed monitoring list.
+- **A (teacher agreement)**: the same mean, of AbsRel(student depth, teacher depth).
+- **Group ID**: the group key used in the split hash. It is the cluster unit for every bootstrap.
+- **VOD-E###**: experiment IDs. **D###** is kept for DECISIONS.md entries only.
+
+### Repository facts this plan relies on (read-only checks)
+
+**Teacher identity**
+- MoGe-2 ViT-L has 330,901,544 parameters (MEASURED, research_reset/architecture_v1/s11/results/replay.json:39).
+- Weight file: 1,323,815,904 B, SHA-256 280741fd…, HF `Ruicheng/moge-2-vitl-normal`, rev b135031b… (depthModelMax/v5/models.py:9-12).
+- A find over the repo turned up no MoGe-2 or DINOv2 weight file. DepthModelMax_Research/models/ and .scratch/ do not exist (MEASURED, review 2).
+
+**DINOv2 code and weights**
+- The DINOv2 ViT code is Meta's DinoVisionTransformer (Apache-2.0 header, models/vision_transformer.py:1-4). It is vendored, with light modifications, in the MoGe repo at research_reset/third_party/moge_pinned/moge/model/modules/dinov2/. That repo is MIT. One modification is `onnx_compatible_mode` at :201 (MEASURED).
+- `dinov2_vitl14` is at hub/backbones.py:78. It strict-loads `_DINOV2_BASE_URL/…_pretrain.pth` (:57-59). Defaults: img 518, patch 14, LayerScale init 1.0, no registers.
+- DINOv2 code and weights are Apache-2.0 according to the github.com/facebookresearch/dinov2 README, read 2026-12-23. The XRay-DINO and Cell-DINO exceptions are not used. The model card is re-checked before download.
+
+**Teacher FLOPs and training cost**
+- MoGe-2 forward FLOPs (MEASURED, research_reset/COMPUTE_BUDGET.md:47):
+  - ViT-L: 1,080 / 2,116 / 3,173 GFLOP at 1,200 / 2,400 / 3,600 tokens;
+  - ViT-B: 498 / 976 / 1,464.
+- MoGe-2 ViT-L training cost was 3,840 A100-h (MoGe-2 paper, via COMPUTE_BUDGET.md:120).
+- The implied MoGe-2 throughput is 0.6–2.2 img/s/GPU (COMPUTE_BUDGET.md §2).
+- The data loader runs at 1.9 samples/s per worker (COMPUTE_BUDGET.md, MEASURED).
+
+**Loaders and evaluation**
+- Teacher loader: `load_moge2` (research_reset/models/moge_adapter.py:63, with `RR_CKPT_VITL` at :38-40 and `recover_depth` at :165).
+- Other loaders: research_autonomy/code/models.py `load` (:77) covers UniDepthV2, MetricAnything, UniK3D and FoundationGeo. There is **no loader for Depth Pro, Metric3D v2 or DA3-Metric**.
+- The teacher's forward does not depend on fov_x (moge_pinned/moge/model/v2.py:276-300).
+- dev_eval:
+  - `evaluate` (research_reset/evaluation/dev_eval.py:82) runs U and K at zooms (1, 1.5, 2), with max_area 400,000.
+  - `_infer` reads `o['depth']` and `o['intrinsics']` (:66-69).
+  - :59 computes `sqrt(max_area/(h*w))`, so `max_area=None` raises a TypeError.
+
+**Training code and data preparation**
+- research_reset/training/trainer.py:1 calls itself a port of the upstream MoGe training script. training/data.py:1-3 drives the unmodified upstream data pipeline. Both are reused third-party MIT code, used here **only as a data pipeline and for optimiser, EMA and checkpoint utilities**.
+- research_reset/prep/taskonomy.py:
+  - lines 70-88 download a whole point_info tar per building, plus byte-prefixes of the rgb and depth tars;
+  - :61 drops buildings whose rgb tar is larger than 3.0 GB.
+- research_reset/deploy/prepare_data.sh requires `$RR_DATA/LICENCES_ACCEPTED.json`. Only the owner runs `accept`.
+
+**Splits and evaluation tools**
+- The V6 split rule is SHA-256('v6split1:'+dataset+':'+group) mod 100, with train <60, dev <80, confirm <90, else final (depthModelMax/v6/data.py:7-22).
+- `group_bucket` is at research_reset/data/interface.py:195.
+- `check_disjoint` and `winners_curse` are in depthModelMax/v5/selection.py:98 and :116.
+- `code_identity` is at depthModelMax/v5/config.py:70.
+- Flip rule: cx' = (W−1) − cx.
+
+**Mac**
+- The Mac has 32 GiB of RAM (MEASURED).
+- The S11 run hit 15.28 GB and the swap cap after 8 full-encoder updates.
+- MPS LayerNorm fix: research_reset/architecture_v1/s11/train.py:50-58, 72-82.
+
+**Measured findings this design responds to** (all in this file)
+- ViT-B is behind ViT-L by +15.4% (U) and +24.9% (K) in raw AbsRel.
+- Global scale is about 50–70% of the B-to-L gap.
+- Cross-model scale-error correlation is 0.68–0.85.
+- True focal made Gate 1 28.1% worse and RELLIS-3D 152% worse.
+- ViT-L zoom inconsistency is 0.105 log-median at k=1.5 under U.
+
+---
+
+### 0. Mission, pass marks, size and memory gates, scope
+
+**Mission.** Build VO-Depth in four steps:
+1. Initialise it from DINOv2-L/14.
+2. Compress it by relaxed weight tying, with an optional drop of 2 blocks.
+3. Add our own decoder, camera/focal module and scale module.
+4. Train it on the same public data families the established models use. Losses come from ground truth (GT), with MoGe-2 ViT-L as a frozen shape teacher. A mandatory teacher-free control (G-noT) runs alongside.
+
+The goal is parity with MoGe-2 ViT-L under U and K. Beating it is a stretch goal.
+
+**Primary estimand.**
+- For each ranking family d: r_d = log(M_d(student) / M_d(teacher)), where M_d is mean raw AbsRel on dev-estimate.
+- Δ = mean over d of r_d.
+- Uncertainty: cluster bootstrap by group ID, 10,000 resamples, seed recorded. "Upper bound" means the one-sided 95% bound.
+- **Primary comparison: student at T_off vs teacher at T_off.** Secondary: both at T\*. Only the primary comparison decides parity.
+
+**Parity.** All of these must hold:
+- upper bound of Δ ≤ log 1.02 = 0.0198 under U, and the same under K;
+- exp(r_d) ≤ 1.10 for every ranking family, under U and under K.
+
+Both models run on the same device, session and precision, with `apply_mask=False`, identical GT-valid pixels and identical K information.
+
+**Beat.** Parity holds, and under both U and K the upper bound of Δ is below 0 against both:
+- (i) the raw teacher;
+- (ii) "teacher + constant": a per-family, per-U/K log-scale constant fitted on train-bucket labels.
+
+Every beat statement is printed next to G-L.
+
+**Worthwhile-method mark.** VO-Depth beats G-B and the released MoGe-2 ViT-B: upper bound of the log-ratio below 0, under U and K.
+
+**Own-model statement.** Claims of originality are made from G-noT vs G3r (with and without the teacher). If G-noT reaches parity on its own, it is the licence-clean release candidate. A is reported next to R in every table.
+- A student with A much tighter than the teacher's own seed-to-seed spread is "teacher-like".
+- That spread is "not measured" unless it is measured.
+- A never enters a decision rule.
+
+**Field claim.** A claim against the wider field is allowed only through the P6 confirmation protocol, and only for models actually run under it. Every other model is "not measured". Published numbers appear only as a labelled reference column.
+
+**Size gate (blocking, asserted in code for every build).**
+- Unique parameters ≤ 0.75 × 330,901,544 = **248,176,158**, all heads included.
+- Weight bytes at equal precision ≤ 0.75× the teacher (DERIVED from the parameter gate).
+
+**Peak-memory pass mark** (pre-registered here). The pass mark is a peak of ≤ 0.85× the teacher on Mac MPS fp32 at T\*, batch 1, measured in the same session.
+- If it fails, the report says "parameter-smaller; peak memory −X% (measured)" and makes no memory claim.
+- GPU fp16 peak memory, GFLOPs (FlopCounterMode, as in COMPUTE_BUDGET.md:47) and latency (median of 50 runs after 5 warm-ups) are reported per device.
+- "Cheaper" may be claimed only against ViT-L at 1200 tokens.
+
+**Speed pass mark.** Latency at T\* ≤ 1.0× the teacher at T\* on the same device. This is reported as pass or fail.
+
+**Exposure statement** (printed next to every dev number). MoGe-2 trained on all five families, with unknown splits. This favours the teacher and any student distilled from it. Dev numbers are not evidence of generalization.
+
+**Out of scope:**
+- quantization or low-bit weights (owner ruling);
+- weight-sparsity pruning;
+- copying or pruning MoGe-2 weights or modules;
+- healing against MoGe-2 features;
+- SLAM, flow, pose, video;
+- foundation training from scratch;
+- a separate focal encoder;
+- X6 fresh sets and V6 locked buckets;
+- generalization claims;
+- Lambda, unless O-1 names it.
+
+---
+
+### 1. Architecture
+
+#### 1.1 Diagram
+
+```
+RGB --> patch-embed 14px + pos-emb (DINOv2-L) --> [T* tokens, d=1024]
+          |
+          v  TRUNK (default "T22")
+   app 1    : block B0 (untied)
+   app 2..21: 10 tied pairs from B1..B22 minus 2 dropped blocks
+              (each app: shared W_s + own bias/norm/LayerScale + LoRA r=32)
+   app 22   : block B23 (untied)        taps at apps 6, 11, 16, 22 (+ CLS)
+          |
+          |-- TAP FUSION: per-tap LN + 1024->256, concat (1024) -> 1x1 -> 512,
+          |     per-pixel softmax gate over the 4 taps
+          |          |
+          |          v
+          |   DECODER: ConvNeXt pyramid 512->256->128->64->32 (pixel-shuffle x2 each)
+          |     RGB stem (full-res input, 3->32->64) resized and added at the 64-ch stage,
+          |     and via 1x1 64->32 at the 32-ch stage;
+          |     every stage FiLM-modulated by RAY CODE(f*, cx, cy, sigma*) [camera detached]
+          |          |
+          |          v
+          |   SHAPE HEAD -> ell(u) (canonical log-depth, per-image mean removed) + mask logit,
+          |     bilinearly resized from 16/14 x input to the input size
+          |
+          |-- FOCAL HEAD (CLS + mean tap-3, grad x0.1) -> (mu_f, log sigma_f) of log f_n
+          |     K mode: fuse with observation log f_K at learned precision tau_K
+          |     -> f*, sigma* (inverse-variance)
+          |
+          '-- SCALE MODULE (input = concat projected taps, grad x0.1 at its input):
+                64 learned queries cross-attend -> A_k maps
+                4 transformer blocks @512 over [64 anchors + SCALE token]
+                -> anchors (a_k, log pi_k), global prior (mu_s, log var_s)
+                closed form: s* = [pi_0 mu_s + sum_k pi_k (a_k - ellbar_k)] / (pi_0 + sum_k pi_k)
+
+OUTPUT: log D(u) = ell(u) + s* + alpha(sigma*) * log(sg(f*)/f_c),  alpha = sigmoid(a - b*sigma), b = softplus(b')
+        points = D(u) * ((u-cx)/f*, (v-cy)/f*, 1); outputs depth, points, intrinsics, mask,
+        plus sigma_f and the scale variance as uncertainties.   sg = stop-gradient
+```
+
+**Definitions.**
+- f_n is the focal length divided by the half-diagonal, 0.5·√(W²+H²).
+- f_c is the train-bucket median of f_n, computed in P0.
+
+**Scale-solve details.**
+- A_k is the cross-attention map of query k, averaged over heads.
+- It is upsampled bilinearly to the resolution of ell.
+- It is masked to GT-valid pixels in training and to predicted-mask pixels at inference.
+- It is then renormalised to sum to 1.
+- ell̄_k = Σ_u A_k(u)·ell(u).
+- The precisions π are clamped to [1e-3, 1e3] (SPEC).
+
+**Gradient paths.**
+- log f* enters the depth output through a stop-gradient, so L_gt never trains the focal head against L_focal.
+- b ≥ 0 through softplus, so α cannot learn to trust the focal more when σ is larger.
+- The ×0.1 gradient scale sits at the input of the scale module, after the shared tap-fusion projections. The focal head's ×0.1 sits on its CLS and tap-3 inputs. So the trunk and the tap-fusion projections receive 0.1× gradient from the scale and focal losses.
+
+#### 1.2 Parameters (d = 1024; one ViT-L block = 12d² + 15d = 12,598,272, DERIVED)
+
+| # | Component | Parameters (DERIVED) | Source |
+|---|---|---|---|
+| 1 | Patch embed, pos-emb, CLS, mask token, final norm | 2,010,112 | DINOv2-L |
+| 2 | Untied boundary blocks B0, B23 | 25,196,544 | DINOv2-L init (untied, because tying is most likely to hurt at the ends; SPEC) |
+| 3 | 10 tied pairs: shared 125,829,120 + per-app bias/norm/LayerScale 307,200 + LoRA r=32 on qkv, proj, fc1, fc2 (20 × 524,288) 10,485,760 | 136,622,080 | Mechanism: Relaxed Recursive Transformers (arXiv 2410.20672), MiniViT (2204.07154). Weights: DINOv2-L |
+| 4 | 2 dropped blocks (chosen in P1) | 0 | Generic layer dropping |
+| 5 | Tap fusion (4 × LN + 1024→256; 1x1 1024→512; gate 1024→4) | 1,586,692 | Ours; the gate weights are also a tying-damage diagnostic |
+| 6 | Decoder: ConvNeXt 4@512, 2@256, 2@128, 2@64, 2@32 (10,500,704); upsamplers 698,240; RGB stem 3→32→64 19,392; 1x1 64→32 2,080 | 10,672,416 | Ours (generic ConvNeXt block); not a MoGe neck |
+| 7 | Ray code (35 Fourier/ray channels + σ*) → 1x1 36→64 2,368; zero-init FiLM per stage 128,960 | 131,328 | Prior idea: camera-conditioned decoder and stop-gradient camera from UniDepth/UniDepthV2 (cited). FiLM on Fourier rays and the σ channel are ours |
+| 8 | Focal head, 2048→256→2 | 525,058 | FoV-head idea from Depth Pro (cited); the σ output is ours |
+| 9 | τ_K, a, b' | 3 | Ours: known focal treated as a noisy observation |
+| 10 | Scale module (input LN+proj 526,848; 64 queries + LN 33,792; cross-attention 1,050,624; SCALE token 512; 4 blocks @512 12,613,632; two heads 4,100) | 14,229,508 | Decoupled global scale × scale-free shape is prior art in ScaleDepth and MoGe-2 (cited in related work). Canonical-focal labels: Metric3D/DA3. Ours: self-predicted anchors (no external metric input) fused in closed form with a global prior. Closest work: image-adaptive scale fields with least-squares anchor weights (arXiv 2605.07418, external anchors) and query/bin heads (AdaBins, ZoeDepth, ScaleDepth). Not found in our searches, which were not exhaustive |
+| 11 | Shape/mask head | 9,314 | Generic |
+
+**Total, default T22, r=32: 190,983,055** (DERIVED).
+- That is 0.5772× of 330,901,544, i.e. **−42.3%**.
+- Margin under the cap: 57,193,103.
+
+**Pre-declared variants, all under the cap (DERIVED):**
+
+| Variant | Unique params | vs MoGe-2 L |
+|---|---|---|
+| T22, r=64 | 201,468,815 | −39.1% |
+| T24 (no drop; 11 pairs; taps 6, 12, 18, 24) | 204,645,263 | −38.2% |
+| T24, r=64 | 216,179,599 | −34.7% |
+| F9 fallback (9 pairs on B1..B18; B0 and B19–B23 untied) | 227,713,935 | −31.2% |
+| Arm +RayIn (zero-init ray adds at the trunk input and before application 12) | +133,120 | — |
+| Arm −anchors (s* = μ_s) | unchanged | — |
+
+#### 1.3 Compute and memory
+
+**Encoder (DERIVED).**
+- Per application at 1200 tokens: 36.10 GF.
+- Unmerged LoRA adds 1.26 GF per tied application. The boundary blocks have no LoRA.
+- T22 encoder = 22 × 36.10 + 20 × 1.26 = **819.4 GF**, vs 866 GF for the 24-block ViT-L encoder.
+- T24 encoder ≈ 894 GF, i.e. more than ViT-L's encoder.
+
+**Decoder plus heads (DERIVED, at 1200 tokens, 640×480 output).**
+- ConvNeXt stages ≈ 64.2 GF;
+- upsamplers ≈ 5.0;
+- RGB stem ≈ 11.3;
+- shape head ≈ 5.7;
+- tap fusion ≈ 3.8;
+- total ≈ **90 GF**. The scale module is ≈ 3 GF.
+
+**Whole model ≈ 913 GF vs 1,080 GF MEASURED for MoGe-2 L at 1200 tokens (≈ 0.85×).** This is a memory win first; the compute saving at equal tokens is small. P2 re-measures every FLOP figure.
+
+**K mode reuses the U pass.** The trunk taps, focal head and scale-module anchors and priors are cached. K mode re-runs only the focal fusion, α, FiLM, decoder, shape head and the closed-form solve. Two full forwards are needed only in the +RayIn arm.
+
+**Weights (DERIVED).**
+- fp32: 0.764 GB vs 1.324 GB (MEASURED file).
+- fp16: 0.382 vs 0.662 GB.
+- Weights plus Adam: 3.06 vs 5.29 GB.
+
+**Peak inference memory (SPEC).**
+- Mac: ≈ 3.2 GB vs 3.8 GB MEASURED for L, i.e. about −15%. That is borderline against the 0.85× pass mark.
+- Activations shrink only by about 8%.
+- Measure per device.
+
+#### 1.4 Initialisation (no MoGe weights anywhere)
+
+**DINOv2 code.**
+- Copy the DINOv2 module into NEW research_reset/vodepth/third_party/dinov2/.
+- Keep both the Apache-2.0 headers and the MIT LICENSE.
+- Record a diff against upstream facebookresearch/dinov2 at a pinned commit.
+- The student never imports through the `moge` package.
+
+**DINOv2 weights.**
+- The single source is the hub `.pth` (`dinov2_vitl14_pretrain.pth`). Do not use the HF transformers-format repo, whose keys will not strict-load (SPEC).
+- Load with `torch.load(weights_only=True)`.
+- Meta publishes no checksum, so record a self-computed sha256 on first fetch.
+
+**Trunk.**
+- Boundary blocks are copied as they are.
+- Each pair: W_s = (W_a + W_b)/2.
+- LoRA_u = rank-r truncated SVD of (W_u − W_s), with √σ split across the two factors, and alpha = r.
+- Biases, norms and LayerScale are copied per application.
+
+**Decoder.**
+- trunc-normal 0.02;
+- the last conv of each stage is zero-initialised;
+- FiLM is zero-initialised;
+- the tap gate starts uniform.
+
+**Heads.**
+- Focal bias = train-bucket mean log f_n; log σ_f bias = log 0.3.
+- μ_s and a_k biases = train-bucket median canonical log-scale; log π_k bias = log π_0 − log 64.
+- a = 0; b' = −4 (b ≈ 0.018, SPEC).
+- log τ_K starts at the median log(1/σ_f²) of the initialised head.
+
+---
+
+### 2. Gates, owner questions, standing rules
+
+#### 2.1 Blocking gates
+
+**O-0, track precondition.** Either:
+- (a) research_autonomy/experiments/X6_claim1/PROTOCOL.md reads "REGISTERED", with a date, in its own commit (it currently reads "DRAFT, NOT REGISTERED"); or
+- (b) the owner's own words waive that precondition.
+
+In addition, the owner states that VO-Depth replaces or extends D83(5)'s plan to "copy the four-model ensemble" (OWNER_2026-12-23d point 5; STOPPED_2026-12-23.md).
+
+**O-1, owner authorization.** A D-entry after D97 in research_autonomy/DECISIONS.md quotes the owner's reply, with its date and its source file in context/driver/. The reply:
+- reconciles D83(5), D92 and STOPPED_2026-12-23.md;
+- extends the AGENTS §3 Mac exception to VO-Depth P0, P1 (naming P1e and P1f) and P4;
+- names the GPU machine and GPU type, and gives a device-hour cap;
+- says Lambda yes or no.
+
+**Until O-0 and O-1 exist, nothing is built, downloaded or run** (X11 precedent, D94/D95).
+
+First action after O-1: append the owner's VO-Depth messages, verbatim and dated, to campaigns/v5_macos_20261216/RULES.md under "VO-Depth session", and hash them into events.jsonl.
+
+**O-2, plan and review.**
+- PLAN_1PAGE.md is a generated extract (see the plan-of-record rules). It contains every D83(5) item, or names each item the owner waived:
+  - measured time and memory of the teacher and of each comparator on the same GPU;
+  - allowed training data;
+  - a licence line for each model;
+  - GPU hours;
+  - the cheap first test (P1);
+  - the speed and memory pass marks set in advance (§0);
+  - a "best single released model" comparison row.
+- REVIEW.md (owner, or a reviewer agent the owner authorises) and LEAD_CHECK.md, as for X11.
+- P4 and all GPU work wait for the owner's reply.
+
+**O-3, licences.**
+- DINOv2: Apache-2.0 for code and weights, per the README. Re-check the model card before download.
+- MoGe-2 weights are CC BY-NC-SA (D9). Every checkpoint trained with L_shapeT is **NC-SA-pending**: VO-Depth, G-L, G-B and the ablations. It is legally unsettled whether weights trained on a model's outputs count as adapted material, and this plan claims neither answer.
+- Only G-noT, and the S0 stage that uses the DINOv2 teacher alone, are free of MoGe-2-output lineage.
+- DINOv2 initialisation keeps the weights' lineage clean but removes no obligation that comes from distillation.
+- Dataset terms (Hypersim, TartanAir, Taskonomy, ARKitScenes, AV2) also bind any release. Hypersim and TartanAir terms are UNVERIFIED.
+- Nothing is released.
+- Executors never type "I ACCEPT".
+
+**O-4.** The owner names a fresh final cohort, or the report says "no final test".
+
+**O-5.** Hypersim and TartanAir count in ranking only by an owner D-entry.
+
+#### 2.2 One owner question sheet (default is NO on silence)
+
+Send these questions once:
+- (a) Waive or keep the X6 registration precondition? Does VO-Depth replace or extend D83(5)?
+- (b) Mac scope: P0, P1 (including P1e and P1f) and P4, with a **5.4 GB** download cap?
+- (c) GPU type, machine and device-hour cap? Lambda yes or no?
+- (d) Are MoGe-2-distilled checkpoints accepted as research-only and NC-SA-pending?
+- (e) Final cohort, or "no final test"?
+- (f) Hypersim and TartanAir in ranking? (Default: no.)
+- (g) Optional committee arm G5 and new comparator adapters? (Default: no.)
+- (h) Is a reviewer agent authorized for REVIEW.md?
+
+**Owner answers so far:**
+
+| Question | Answer | Owner's words, verbatim | Date |
+|---|---|---|---|
+| (b) Mac scope | **YES**: P0, P1 (including P1e and P1f) and P4, with a 5.4 GB download cap. All other AGENTS §3/§4 limits still apply (30 GB campaign cap, one compute job at a time, memory monitoring). | "Approve Mac phases" | 2026-12-24 |
+| (a) X6 registration precondition | **WAIVED** for VO-Depth. X6 may stay DRAFT; VO-Depth does not wait for it. | "Waive it" | 2026-12-24 |
+| (a) second part: does VO-Depth replace or extend D83(5)? | Not answered. Until the owner answers, VO-Depth runs **alongside** D83(5) and replaces nothing. | — | — |
+| (c)–(h) | Not answered; default NO | — | — |
+
+Effect on the gates:
+- **O-0 is satisfied** by option (b), the owner's own words waiving the precondition. An executor records the waiver as a D-entry in research_autonomy/DECISIONS.md, quoting "Waive it" with its date. The waiver changes nothing in X6 itself, and does not register its protocol.
+- The (b) answer covers the Mac-scope part of O-1. An executor records it as a D-entry as well, quoting the line above, before acting.
+- **The Mac phases P0, P1 and P4 are unblocked**, once both D-entries exist. The parts of O-1 for the GPU machine, the GPU type and the hour cap stay open. They block only GPU work.
+- Nothing GPU-side is authorized. The P4 Mac smoke run is in scope; P5/P6 GPU training is not.
+
+**Owner rule, cleanup after the Mac phases** ("delete the downloaded stuff after ok?", 2026-12-24):
+- When P0, P1 and P4 are finished, or stopped for good, delete every campaign-downloaded or campaign-created data file in DepthModelMax_Research/.scratch/v5_macos_20261216/:
+  - DINOv2-L and teacher weights;
+  - dataset subsets;
+  - caches;
+  - temporary checkpoints, including P4 smoke checkpoints.
+- Keep only text: results, logs, configs, manifests, per-image CSVs, summaries, hashes and code. This matches the repo's text-and-code-only state.
+- Before deleting, flush and verify the metrics and records (AGENTS §4). Record each deleted path, its size and its sha256 in download_ledger.json with cleanup status "deleted".
+- Delete only ledger-listed paths verified to be inside the scratch root. Do not follow symlinks, and do not touch pre-existing user data or shared caches.
+- A later phase that needs the weights downloads them again within its own approved budget.
+
+Report to the owner only at a pass, an important failure or a decision (OWNER_2026-12-23d). Keep about 15% of usage in reserve.
+
+#### 2.3 Standing rules
+
+**Environment.**
+- Prefix every Python command with `source /Users/Shared/Code/Globals/globalEnv/bin/activate && python …`.
+- No new venv, no upgrades. New main files use the AGENTS §1 template.
+- No `torch.cuda` on Mac paths; use depthModelMax/v5/backend.py.
+
+**Mac limits.**
+- One heavy job at a time, batch 1, fp32, explicit step and time limits.
+- Stop if free memory drops below 20% or swap grows by more than 768 MiB.
+
+**Ledger and storage.**
+- The only active ledger is campaigns/v5_macos_20261216/download_ledger.json. It currently records downloaded_bytes_total 2,437,784,663 and limit_bytes 30,000,000,000.
+- Add a header entry that quotes both prior totals.
+- Remaining Mac budget = min(30e9 − all bytes ever recorded in both the v5 and v6 ledgers, 7,166,731,863 B per v6 download_ledger.json:1038).
+- Record the formerly retained 676,163,601 B cohort as "absent at VO-Depth start; not re-downloaded".
+- Write each ledger entry before the download.
+- Mac download cap for this build: **5.4 GB**.
+- Create the scratch directory DepthModelMax_Research/.scratch/v5_macos_20261216/ and register it in the ledger. Set HF_HOME, TORCH_HOME and TMPDIR inside it.
+- Caches such as the P1e tap cache count against the 30 GB temporary limit.
+- No download/delete/redownload loops. Never touch shared caches.
+
+**Code.**
+- New code only in NEW research_reset/vodepth/.
+- Do not edit V2–V4, trainer.py, cli.py, moge_pinned or the archives.
+- Run `grep -ri moge research_reset/vodepth/{model,tied,camera,scale,decoder,losses}.py`; it must return nothing. Loaders and teacher wrappers are exempt.
+
+**Commits.**
+- Use explicit pathspecs only, for example `git add research_reset/vodepth research_reset/tests/test_vodepth.py research_reset/configs/vodepth_*.json`.
+- Never `git add -A` or `commit -a`. Never push.
+- Never commit reasonedIdeas/REASONED_IDEAS.md. Snapshot it to campaigns/v5_macos_20261216/historical_analysis/REASONED_IDEAS_snapshot_<sha256>.md and record the hash in events.jsonl.
+- Record `git rev-parse HEAD` and `code_identity()` with every run.
+
+**Data firewall.** Never train, select or estimate on:
+- the 10 benchmarks, VKITTI2, RELLIS-3D or X6 fresh sets;
+- Booster, SPECTRA, ZEDD, FIORD, or the RealX3D, ZüriPano and Holo360D reserved data;
+- locked ETH3D;
+- any group whose V6 bucket is confirm or final.
+
+If the V6 keys for ARKit, AV2 and Taskonomy cannot be reproduced exactly from the V6 fetch scripts, exclude every group whose V6 bucket is ≥ 60 under both candidate key spellings, or stop and ask.
+
+**Previously evaluated groups.** Compile the list from two sources:
+- S6, S7, S11, S12, the E-series and V6;
+- research_autonomy: EXPERIMENT_LEDGER.jsonl, the per-test group files, C1/R4 training, K22/K23/K41/K1b, the X6 rehearsal on DDAD and AV2, and the D84 AV2 check.
+
+Hash the list and exclude it from both dev splits. If any source cannot be resolved to group IDs, exclude that whole family from ranking (not from training) and say so. Never guess. Run `check_disjoint` with the clone map VKITTI2→KITTI.
+
+**Selection discipline.**
+- dev-select makes every choice. dev-estimate and confirmation are each read once.
+- Scoring code is reviewed and committed before scoring.
+- Loss weights, learning rates and arm definitions may be amended only by a dated entry made before the arm they apply to starts. Never mid-arm, and never after any dev-select number for that arm exists.
+
+**Cluster.**
+- The default target is iLab Slurm.
+- Before every sbatch, read ACTIVE_JOBS.md and X6 PROTOCOL.md. If X6 has a queued or running job, or its next step needs GPUs, do not submit.
+- Use `--nice`. Never cancel or touch X6 or X11 jobs.
+- At most 4 GPUs per job and at most 7 days.
+- Copy checkpoints from /freespace/local to /common/users, within its 100 GB quota.
+- The owner runs `ilab login`; never ask for a password.
+- Weights go to `$VO/weights/hf`, with HF offline inside jobs.
+
+**Teachers.** Frozen, in `eval()`, no gradients. Logs of record are `.txt`.
+
+**Never open credential files.**
+
+#### 2.4 Records
+
+- **Authoritative state:** NEW research_autonomy/experiments/VODEPTH/STATE.md.
+- research_autonomy CURRENT_STATE.md, HANDOFF.md and ACTIVE_JOBS.md each get one line per phase change.
+- **Mac raw artefacts:** campaigns/v5_macos_20261216/experiments/VOD-E###_<name>/, pointed to from STATE.md. Each folder holds config.json, command.txt, stdout.txt, stderr.txt, per_image.csv, summary.json and environment.json. After each experiment, update results.csv and events.jsonl.
+- **GPU records:** research_autonomy/experiments/VODEPTH/. They hold GPU_HOURS.md (every job counts, including failed ones), `<arm>/log.txt`, EXPERIMENT_LEDGER.jsonl and context/COMMIT_CONTEXT.md.
+- Every number states its protocol (common/native, U/K, raw/aligned), tokens, precision and device.
+- Verify the real exit status of every run.
+
+---
+
+### 3. Phases with kill and go rules
+
+**Order:** O-0 → O-1 → P2a → P0 → P1 → P2b → O-2 reply → P3 → P4 → P5 → P6.
+
+#### P2a. Code needed before measurement (CPU tests on tiny random ViTs only)
+
+All files are in research_reset/vodepth/.
+- `third_party/dinov2/`: the vendored copy described in §1.4.
+- `tied.py`:
+  - `SharedWeights`: matrices only.
+  - `TiedApplication`: owns its biases, norm1/norm2, ls1/ls2 and LoRA. It computes `F.linear(x, W_s, b_u) + (alpha/r)(x A_uᵀ)B_uᵀ`. drop_path is 0.
+  - `build_trunk(state, spec)`, with spec `{drop, pairs, untied, rank, init}`. Taps are given as application indices.
+- `count.py`: sums `p.numel()` over `parameters()` and asserts ≤ 248,176,158.
+- `sweep.py`: tap fidelity (per-tap cosine and relative MSE, CLS cosine) and the P1d ridge probe.
+- `devpanel.py`:
+  - first runs a **dry-run plan** that calls `size_of` (net.py:71) for every candidate group and prints the projected bytes per family;
+  - has its own byte cap;
+  - refuses to run without LICENCES_ACCEPTED.json;
+  - writes dev_eval index files.
+- `profile.py`:
+  - latency;
+  - peak memory: MPS driver memory max and RSS, CUDA `max_memory_allocated`;
+  - FlopCounterMode GFLOPs.
+- `baseline_teacher.py`: the teacher at a chosen token count, with one forward giving U and K.
+
+Tests 1–4, 9, 10, 15 below.
+
+#### P0. Setup and baselines (Mac)
+
+**P0.1 Pre-registration.** Extract this section's §0, all P1 and P5 rules, the T_off rule and the peak-memory mark into PASS_MARKS.md, and hash it into events.jsonl before any data are seen. Two amendments are recorded:
+- drop the "V5 geo-mean" condition (that cohort was deleted in 24e1dfd);
+- E020 and H001 are not used for decisions.
+
+**P0.2 Environment.** Record torch, MPS, disk and RAM. Run `python -m pytest research_reset/tests -q`:
+- record the actual pass/fail;
+- list pre-existing failures by test id;
+- the new tests must not change their status;
+- never weaken tests.
+
+**P0.3 Existing assets, then downloads.**
+- Search for a file with SHA 280741fd… via `RR_CKPT_VITL` and the campaign paths. Download only if none is found.
+- Fetch T_off from upstream commit 74fbce05 (a tiny ledger entry). If that fails, T_off = 3600. Fix it before P0.5.
+- Abort any item more than 15% over its estimate. Cap 5.4 GB ≈ 1.15 × 4.69 GB (DERIVED).
+
+| Item | Estimate | Use |
+|---|---|---|
+| DINOv2-L/14 `.pth` | ≈ 1.22 GB (DERIVED) | Student init, S0 teacher |
+| DINOv2-B/14 `.pth` | ≈ 0.35 GB (DERIVED) | G-B probe row |
+| MoGe-2 ViT-L | 1,323,815,904 B (MEASURED), SHA verified | Teacher and baseline |
+| MoGe-2 ViT-B (optional) | ≈ 0.42 GB, abort above 0.6 | Compact baseline row |
+| Dev-select panel | ≤ 0.6 GB, set by the dry run | P0/P1 evaluation |
+| Train-bucket frames | ≤ 0.6 GB, set by the dry run | P1e, P1f, P4 |
+
+Taskonomy has a per-building tar overhead: about 40 MB or more per building, SPEC. 48 buildings could cost about 1.9 GB, so the default is about 12 buildings × 4 frames, unless the dry run shows otherwise. Per-family caps are written from the dry run before any fetch.
+
+**P0.4 Splits.**
+- b = `group_bucket(dataset, group, salt='vod1')`: train [0, 79], dev-select [80, 89], dev-estimate [90, 99].
+- Apply the firewall; run `check_disjoint` and test 10.
+- From dev-select, take a hashed 120-image fidelity subset and a hashed 64-image monitoring list.
+- Do **not** apply the Taskonomy rgb-tar > 3.0 GB filter when sampling dev-estimate groups. Record that filter as a training-mix bias.
+
+**Power.** n = ((1.645 + 0.84)·σ / 0.0198)², with σ estimated from P0.5, P1 and P4. Compute joint U ∧ K ∧ per-family power by simulation. If power is below 80%, the owner either registers a wider margin or a larger dev-estimate before P5; otherwise stop.
+
+**P0.5 Baselines** (cap 4 h wall-clock; any row not reached is recorded "not run"). MPS fp32, batch 1, on dev-select, with U and K from one forward each:
+- MoGe-2 L at 1200, 1800 and T_off;
+- MoGe-2 B at 1200 and T_off.
+
+Profile each model in a fresh process. Freeze f_c and the focal and scale priors from train-bucket frames.
+
+**T\* rule.** T\* = 1200 unless L@1200 is more than 2% worse than L@1800 under U or K. In that case T\* = 1800, and 1200 stays as an arm.
+
+#### P1. Cheap Mac decisive tests (heuristics, never parity claims)
+
+- Total cap 11 h; P1f alone has a 6 h cap.
+- Results are checkpointed per configuration. Anything not reached is recorded "not run".
+
+| Step | Question | Configurations | Data | Cost (SPEC) |
+|---|---|---|---|---|
+| P1a | Exactness | Full-rank tied T24 vs untied DINOv2-L, **float64 on CPU**, max\|Δ\| ≤ 1e-6 × RMS(tap) per tap | 8 images | minutes |
+| P1b | Which 2 blocks to drop | Single-block skip of B1..B22, then greedy second drop | 120 images | ≈ 35 min |
+| P1c | Zero-shot tying fidelity (diagnostic only) | T22 and T24 × {svd32, svd64}, plus F9-svd32 | 120 images | ≈ 5 min |
+| P1d | Do tied features carry depth? | Ridge probe of mean-removed log-depth from 4 taps; untied L, the variants, untied B; group-wise 5-fold CV; G = SI-log RMSE, with group-bootstrap CIs on G(X) − G(L) and G(B) − G(L) | 240 images | ≈ 30 min |
+| P1e | Is the anchor solve worth its parameters? | On **cached** fp16 untied-L taps (≈ 9.8 MB/frame, DERIVED; ≈ 2.9 GB for 300 frames of scratch), with GT shape: anchors vs an equal-size single-μ_s module, ≤ 3,000 steps each, identical cached tensors | train-bucket set; dev-select | ≈ 2 × 1 h |
+| P1f | Can tying be healed? | Train LoRA, per-application biases, norms and LayerScale on L_heal; T22-r32 (or the P1 survivor); ≤ 3,000 updates of batch 1 × accumulation 4; per-application gradient checkpointing; only the DINOv2-L teacher loaded. Log s/update over the first 20 updates and re-plan (≈ 6.4 s/update gives ≈ 5.3 h, DERIVED); log the peak before update 10 and abort if it exceeds 12 GB | train-bucket set | ≤ 6 h |
+
+**Rules** (pre-registered):
+1. **Exactness.** P1a fails → stop.
+2. **Drops.** Drop the 2 blocks with the lowest mean tap relative MSE. If either drop raises tap-4 relative MSE by more than 2× the median single-skip value, T24 becomes the default.
+3. **Zero-shot results.** P1c and P1d zero-shot results are diagnostic only and never kill the route. They set the order in which variants are tried and the rank.
+4. **Rank.** r = 64 if svd64 closes more than 30% more of the B→L probe gap than svd32; otherwise r = 32. If the CI of the B→L gap includes 0, the probe is "uninformative". Use tap-fidelity order instead and keep r = 32.
+5. **Anchors.** Keep anchors if the upper bound of the paired group-bootstrap log-scale-error difference (anchors − single) is below 0. Otherwise the default becomes −anchors, and anchors become an arm. A non-significant result is not evidence either way. Report the training-set size and the anchor attention entropy.
+6. **Healing kill (the only route kill).** It applies to a healed trunk that finished its planned budget, either P1f at 3,000 updates or GPU S0. That trunk must close at least 70% of the probe gap: (G(B) − G(healed)) / (G(B) − G(L)) ≥ 0.7.
+   - If it fails, try the next milder variant (T22 → T24 → F9) once.
+   - If all fail, the tied route stops; report this and ask the owner about a DINOv2-B-width design.
+   - If P1f was truncated, not authorized, or the probe is uninformative, the result is "not decided; GPU S0 and G1 decide".
+7. **Decision memo.** Write it (frozen spec JSON + sha256) before P2b.
+
+#### P2b. Full implementation
+
+All files are in research_reset/vodepth/.
+
+- `camera.py`:
+  - `RayCode`;
+  - FiLM;
+  - `FocalHead`;
+  - `fuse_focal(μ_f, σ_f, log f_K | None, τ_K)`;
+  - `alpha` (b via softplus);
+  - the flip rule.
+- `scale.py`: `ScaleModule` and `solve_scale`, as specified in §1.1.
+- `decoder.py`: includes the 1x1 64→32 stem adapter and the bilinear output resize.
+- `model.py`:
+  - `VODepth.forward(image, num_tokens, K=None)`;
+  - `infer(image, num_tokens, fov_x=None, use_fp16=False)` returns `depth`, `points`, `intrinsics`, `mask`. fov_x is routed as the K observation. The trunk outputs are cached for the K-mode rerun.
+- `losses.py`.
+- `train_vodepth.py`: its own train_step, adapted from trainer.py:243-305. It reuses only the optimiser, scheduler, EMA, atomic save/resume and loader members.
+- `preflight_vod.py`, run on the target GPU:
+  - 8 samples, bf16 vs fp32 loss within 1%;
+  - peak memory, img/s and the largest batch B;
+  - at least 4 loader workers per GPU;
+  - writes a pass/fail JSON.
+- Evaluation wrappers: `baseline_vodepth.py`, `baseline_teacher.py`, `score_relative.py`.
+- `vodepth.sbatch`: an iLab chain with `afterany` dependencies, resume, checkpoints every ≤ 30 min, and refusal to submit at the cap.
+- **Lambda.** No Lambda code or launch unless O-1 names Lambda; research_reset/deploy/train.sh cannot launch this model.
+- Configs: research_reset/configs/vodepth_{T22,T24,F9}.json, marked "NOT APPROVED" until the owner signs.
+
+**Tests** (research_reset/tests/test_vodepth.py; CPU; tiny random DINOv2 with depth 6 and dim 64):
+1. Output shapes at 2 aspect ratios and 2 token counts.
+2. Identity: full-rank tied equals untied (float64, relative bound); zero-init FiLM changes nothing; τ_K → 0 gives f* = μ_f.
+3. Deleting a block with remapped taps equals Identity substitution.
+4. The parameter count equals §1.2 for every variant and rank, and is under the cap.
+5. Ties survive deepcopy, `AveragedModel` and save/load, and are counted once.
+6. Gradient checkpointing wraps TiedApplication only.
+7. LoRA and bias gradients are isolated per application.
+8. Gradient paths:
+   - no gradient flows to the trunk through the rays;
+   - log f* is stop-gradient in the depth output;
+   - b ≥ 0;
+   - the scale/focal gradient into the trunk and the tap-fusion projections is exactly 0.1×.
+9. No `torch.cuda` on Mac paths.
+10. The firewall rejects known confirm/final groups.
+11. Every parameter is in exactly one optimiser group.
+12. U mode receives no GT-derived quantity.
+13. Zoom: a crop by k gives f_n' = k·f_n, and the target log-depth is unchanged.
+14. The scale solve equals a brute-force weighted mean, with the A_k pipeline of §1.1.
+15. After `VODepth(...)` is built:
+    - no `moge.model` module is in `sys.modules`;
+    - no state_dict key contains "moge";
+    - the grep rule passes.
+
+**Kill:** any test fails → no P4. Any configuration over the cap → redesign.
+
+#### P3. Teacher signals
+
+- **Stage-0 teacher: frozen untied DINOv2-L**, run online on the same tensor.
+  - L_heal = Σ over the 4 taps of [(1 − cos) + ‖f − f^T‖² / ‖f^T‖²] + (1 − cos) on CLS.
+  - Plus a per-pair term: each pair's output vs the teacher's original two-block output.
+  - Healing never uses MoGe-2 features.
+- **Stage-1 shape teacher: frozen MoGe-2 ViT-L**, online and never cached.
+  - Same tensor and token count.
+  - Recovered depth under the same camera policy, mean-removed log-depth ellT, and the teacher mask.
+  - Dense depth plus mask is ≈ 1.2 MB per view at 640×480 fp16 (DERIVED). The older 9.8 MB figure was the size of the four encoder taps.
+- **Scale and focal come from GT only.** All five families carry metric GT and intrinsics.
+- **Optional committee arm G5:** owner OK required; marked "outside same data".
+- **Guards** (every step on the Mac, every 100 steps on the GPU):
+  - teacher input equals student input;
+  - teacher `training == False`;
+  - no gradients through the teacher;
+  - equal token counts;
+  - a fixed probe reproduces stored teacher outputs to ≤ 1e-3 every 1,000 steps;
+  - ARKit `depth_unit` = 1;
+  - no R3_explore sampling and no UniDepthV2 stretch path.
+
+#### P4. Mac smoke training (after the O-2 reply; correctness only)
+
+**Setup.**
+- Frozen P1 spec, MPS fp32, batch 1 × accumulation 4, T\*.
+- Losses on CPU, with the MPS LayerNorm fix.
+- Per-application checkpointing is **on**.
+- Load only the teacher the current stage needs: DINOv2-L in S0, MoGe-2 in S1. (DERIVED: without these measures, the peak is ≈ 13–14 GB.)
+
+**Trainable:** LoRA, per-application parameters, decoder, heads and camera. Shared and boundary weights are frozen.
+
+**Steps.**
+- 150 updates of S0.
+- Then 300 updates of S1, or 60 min, whichever comes first.
+- Checkpoint at S1 update 150; kill and resume once.
+- T24 and −anchors run 100 updates each, for code coverage.
+
+**Stops.**
+- Peak above 12 GB (checked before update 10, and throughout).
+- Swap grows by more than 768 MiB.
+
+**Checks.**
+- All losses finite.
+- A improves on 20 monitoring images.
+- The guards and tests 5–8 hold on the real model.
+- Resume reproduces the next loss within 1e-6.
+- s/update and peak memory are logged.
+
+**Failure rule.** Any check fails → fix it, add a regression test, rerun P4 once. A second failure → no P5; report to the owner.
+
+#### P5. GPU training (after O-1 with a cap, the O-2 reply and preflight)
+
+**Preconditions.**
+- The device is named, and the cap is in **device-hours of that GPU type**.
+- X6 checks are clear.
+- LICENCES_ACCEPTED.json exists.
+- Preflight passed.
+- Power passed, or the owner registered a wider margin or a larger dev-estimate.
+
+**Throughput anchor.** Planning anchor: C1 ran at 13.6 img/s at 1200 tokens on an RTX 4500 Ada (MEASURED, research_autonomy RESOURCE_LEDGER.md:11). C1 is a different model, so the G0 measurement replaces this figure. A 3090 has roughly 0.2–0.25× the bf16 throughput of an A100 (SPEC).
+
+**Data.**
+- Check the existing staged data on the host first. Write the ledger entry in research_autonomy RESOURCE_LEDGER.md / DATASET_PROVENANCE.md before any fetch.
+- Pilot: `prepare_data.sh pilot 30000` (≈ 47 GB download, ≈ 15 GB prepared), byte cap 50 GB, abort at the cap.
+- Each frame is filtered through the vod1 roles.
+- Growing to ≥ 100k frames (≈ 157 GB download, ≈ 50 GB prepared; DERIVED, linear) needs an owner-approved cap, a per-host disk check, and prepare-then-delete-raw per group.
+- Family weights: Hypersim .139, TartanAir .139, ARKit .239, Taskonomy .278, AV2 .206. These initial values come from a published recipe (cited); any change is chosen on dev-select only.
+- ARKit and AV2 use `finite_depth_mask: only_known`.
+- The Taskonomy > 3.0 GB building exclusion is stated.
+- The train-frame count is reported beside every result.
+
+**Camera augmentation.**
+- K mode on p = 0.5 of samples, else U.
+- In K mode, with p = 0.3, perturb log f_K by N(0, 0.15²) (SPEC).
+  - Honest limit: this cannot teach the unknown cause of the RELLIS-3D harm.
+- Crop/zoom k ∈ [1.25, 2], with an exact intrinsics update and the flip rule.
+
+**S0 (heal).**
+- Trunk only, L_heal, 0.3M samples at T\*.
+- LR 2e-4 for LoRA and per-application parameters; 2e-5 for shared and boundary weights.
+- **Gate to S1:** tap-4 cosine ≥ min(0.95, P1f healed value − 0.01), AND rule 6 holds on the S0 checkpoint. If P1f did not run, the bar is a fixed 0.95, and the record says "healing untested on Mac".
+
+**S1.**
+- S1a (first 10%): trunk frozen.
+- S1b: all parameters.
+
+L = L_gt + 1.0·L_shapeT + 0.5·L_scale + 0.2·L_focal + 0.1·L_featT + 0.1·L_zoom
+
+- **L_gt** = mean |log D − log D_gt| + mean |ell − (log D_gt − mean log D_gt)| + 0.5 × multi-scale log-depth gradient L1. The gradient term applies to the synthetic families only.
+- **L_shapeT** = mean |ell − ellT| + 0.5 × gradient L1 against ellT, over teacher mask > 0.5. It is set to 0 in G-noT.
+- **L_scale.**
+  - s_gt = mean_valid(log D_gt − ell) − α·log(f*/f_c), with every right-hand term detached.
+  - L_scale = (s* − s_gt)² + 0.5·NLL(μ_s, var_s; s_gt) + 0.5·mean_k NLL(a_k, π_k; a_k^gt).
+  - a_k^gt = the A_k-weighted mean of (log D_gt − α·log(f*/f_c)), detached.
+  - The anchor term is dropped in −anchors.
+- **L_focal** = Gaussian NLL of (μ_f, σ_f) against log f_n^gt.
+- **L_featT** = L_heal on 25% of steps.
+- **L_zoom** (25% of steps):
+  - metric log-depth agreement on the overlap;
+  - + (log f*_crop − log f*_full − log k)²;
+  - + 0.1 × anchor agreement, for anchors with more than 50% of their attention mass inside the overlap (SPEC).
+
+**Optimisation.**
+- AdamW (0.9, 0.999); weight decay 0.01 on matrices only.
+- Learning rates:
+
+| Parameter group | LR |
+|---|---|
+| Shared and boundary trunk weights | 1e-5 |
+| LoRA and per-application parameters | 1e-4 |
+| Decoder, heads and camera | 2e-4 |
+
+- 1k-step warm-up, then cosine to 0.1×.
+- Clip 1.0; skip non-finite steps.
+- bf16, with checkpointing per test 6.
+- EMA 0.999; SWA after the plateau.
+- Global batch 32.
+- **G2 only:** random tokens in [T\*, T_off] for the last 20%, with the teacher at the same T. All other arms run at T\*.
+- Atomic sha256 checkpoints every 2% of an arm and every 30 min.
+- Monitor: every loss term, img/s, memory, R and A, τ_K, α, anchor entropy, tap-gate weights, hours vs cap.
+
+**Arms** (same seed and data order unless stated):
+
+| ID | Arm | Samples |
+|---|---|---|
+| G0 | Throughput calibration | 2 h |
+| S0 | Heal | 0.3M |
+| **G1** (decisive) | VO-Depth vs G-L | 0.3M each |
+| G3r / G-L | G1 arms continued | to 0.6M |
+| G-B | DINOv2-B trunk | 0.6M |
+| **G-noT** (mandatory) | Frozen spec, L_shapeT = 0, L_featT kept | 0.6M |
+| G3a | −anchors (or +anchors) | 0.6M |
+| G3b | Known K as override, α ≡ 1 | 0.6M |
+| G3c | −zoom/equivariance | 0.6M |
+| G4 (optional) | G3r, seed 1 | 0.6M |
+| G2 | Main: frozen spec, full recipe, seed 0, **from scratch** (not continued from G3r) | 2.4M |
+| ctl | Teacher + train-bucket constant (CPU) | 0 |
+
+**Compute** (planning, DERIVED, UNVERIFIED until G0).
+- An S1 sample costs ≈ 6.1 TF: student 3.65 + teacher 1.08 + zoom 1.18 + L_featT 0.22.
+- An S0 sample costs ≈ 4.14 TF.
+- Optimistic throughput is 6 img/s per A100, which totals **≈ 355 A100-h**: G0 2, S0 9.3, G1 28.5, extensions 28.5, G-B 27.8, G-noT 27.8, G3a–c 83.3, G2 132.4, evaluations ≈ 15.
+- **The planning value is 3 img/s**, since COMPUTE_BUDGET.md implies 0.6–2.2 img/s for the MoGe-2 recipe. At that value the total is **≈ 690 A100-h**. This figure goes into GPU_HOURS.md.
+- The owner sets the real cap in device-hours. If the cap binds, cut in this order: G4 → G3c → G3b → G3a → the length of G2.
+- G-L, G-B and G-noT always match G3r's sample count. Never exceed the cap.
+
+**Kill and go rules.**
+- **G0:** below 3 img/s → re-plan and ask the owner.
+- **G1:** paired dev-select comparison, raw AbsRel, U and K, bootstrap by group ID. Kill the tied design if the upper bound of log(VO / G-L) exceeds log 1.03 under U or K, or any ranking family exceeds 1.10. Fallback: T24, then F9, each with one more 0.3M pilot if the cap allows.
+- **Project kill:** G1 R vs the teacher above 1.25, or above 1.20 with less than 2% improvement over the last 25% of the pilot.
+- **G2 interim** at 25%, 50% and 75%: stop if the log-sample fit projects R(100%) > 1.02 × (1 + e).
+  - e = |log R_actual(G3r at 0.6M) − log R_projected from G1's 0.3M curve|, minimum 0.01.
+  - e is computed before G2 starts.
+- **Divergence:** restore the last checkpoint and halve the LRs once. A second divergence stops the arm.
+- **Cap reached:** stop and checkpoint.
+- **Frozen candidate** = G2 if it completes. Otherwise G3r, labelled "0.6M, G2 not run".
+
+#### P6. Evaluation
+
+1. **dev-select.**
+   - VODepth.infer at T_off and T\*, U and K, zooms {1, 1.5, 2}.
+   - Native protocol: max_area = the largest h·w in the panel. Otherwise the protocol is labelled "common ≤ 0.4 MP".
+   - Choose EMA / SWA / raw, then freeze.
+2. **dev-estimate (read once).**
+   - Rows: frozen VO-Depth, teacher, teacher + constant, G-L, G-B, G-noT, MoGe-2 ViT-B.
+   - Primary at T_off, secondary at T\*, U and K.
+   - Δ with bounds; `winners_curse`.
+3. **Confirmation (one shot; never ranks).**
+   - Run the vendored eval_baseline.py with the two wrappers on `Ruicheng/monocular-geometry-evaluation`, rev 574610d7…, via prep_mogeeval.py, with the config from 74fbce05 (hash recorded).
+   - **Gate (a):** raw AbsRel and δ1 on NYU, KITTI, ETH3D-unlocked, iBims-1, DDAD, DIODE and HAMMER, U and K. Equal-weight mean log-ratio with upper bound ≤ log 1.02; no benchmark above 1.10.
+   - **Gate (b):** relative geometry on all 10 benchmarks.
+   - **Field rows:** MoGe-2 L/B, UniDepthV2, MetricAnything (pointmap), UniK3D, FoundationGeo, plus the best single released model. Depth Pro, Metric3D v2 and DA3-Metric are "not measured" unless the owner approves adapters.
+   - The benchmarks are exposed; state this.
+4. **Final test:** only on an owner-named fresh cohort; otherwise "no final test".
+5. **Size, memory and compute:**
+   - unique params and weight bytes (gated);
+   - peak memory at T\* and T_off, MPS fp32 (pass mark) and GPU fp16;
+   - GFLOPs and latency, same device and session.
+6. **Also report:**
+   - zoom inconsistency vs L's 0.105 at k=1.5;
+   - focal error under U;
+   - τ_K, α, anchor entropy and tap-gate weights;
+   - A next to R;
+   - ablations as paired Δ vs G3r, counted helpful only if the upper bound is below 0 AND |effect| > |G3r − G4| (if G4 was run; otherwise "seed noise not measured");
+   - all failures and coverage.
+7. **results.csv:** one row per (model, split, dataset, U/K, raw/aligned, tokens, precision, device), with status and protocol fields. Negative results are kept.
+
+---
+
+### 4. Risks and fallbacks
+
+| Risk | Mitigation or fallback |
+|---|---|
+| Tying damages dense features. A dense precedent exists only for segmentation (RD-ViT, arXiv 2605.03999, trained recurrent from the start); there is no precedent for converting a pretrained trunk for metric depth | P1f/S0 healing with rule 6; the T24 → F9 fallbacks; the G1 tied-vs-untied kill |
+| LoRA rank too small | r=64 variants, chosen by rule 4 |
+| Drop plus tie stacked | Rule 2 switches to T24 |
+| Recipe gap vs the leaders | G-L measures it. Parity odds (SPEC): ≈ 0.15–0.25; beating MoGe-2 L ≈ 0.05; beating the field < 0.05 |
+| Result is "MoGe-2 distilled into DINOv2" | G-noT is mandatory; A is reported; originality is claimed only from G-noT vs G3r |
+| Anchors collapse to one region | P1e gate; entropy monitor |
+| α or τ_K collapse | G3b; U and K reported separately |
+| Memory win smaller than the weight cut | Weights −42.3% (DERIVED); peak has a pre-registered mark; Mac ≈ −15% (SPEC) |
+| Mac out of memory | Checkpointing; one teacher at a time; abort before update 10 if the peak exceeds 12 GB |
+| Throughput half the plan | 3 img/s planning value; cut order; G0 is the authority |
+| Licences | O-3; no release; G-noT as the licence-clean candidate |
+| Storage | Teachers online, no dense caches; 5.4 GB Mac cap; 50 GB GPU pilot cap |
+| bf16 preflight fails | fp32 (≈ 2× hours); shrink ablations first |
+| Cluster | sbatch chain with resume; X6 priority rules |
+
+### 5. Deliverables
+
+- **Code** (committed by pathspec, not pushed):
+  - research_reset/vodepth/: tied, count, camera, scale, decoder, model, losses, train_vodepth, sweep, devpanel, profile, preflight_vod, the baseline wrappers, score_relative, vodepth.sbatch and third_party/dinov2;
+  - the tests;
+  - the configs, marked "NOT APPROVED".
+- **Mac records:**
+  - PASS_MARKS.md (extract) and its hash;
+  - the REASONED_IDEAS snapshot;
+  - vod_splits.json;
+  - the P0 baselines;
+  - the P1 tables, figures and data;
+  - the P1 decision memo and its hash;
+  - the P4 report;
+  - ledger updates;
+  - closeout cleanup of ledger-listed scratch only.
+- **GPU records:**
+  - STATE.md, PLAN_1PAGE.md (extract), REVIEW.md, LEAD_CHECK.md, GPU_HOURS.md;
+  - per-arm logs and sha256 checkpoints;
+  - the dev and confirmation tables;
+  - the size/memory/latency table;
+  - ablation CIs.
+- **FINAL_REPORT section:**
+  - parity / beat / fail under U and K at T_off and T\*, next to G-L, G-B, G-noT and the constant control;
+  - parameter count (190,983,055 default, or the variant used);
+  - measured memory;
+  - exposure statement, licence status and negative results.
+- **Owner handoff** (one page), ending with the single next command.
+
+**Originality statement.** VO-Depth is a new combination; no single part is new:
+- relaxed (per-application LoRA) tying of a *pretrained* DINOv2-L trunk, for *single-image* metric depth, with dense multi-tap decoding;
+- self-predicted anchors fused in closed form with a global prior;
+- known focal as a noisy observation, fused by inverse variance and gating the canonical-focal relabel;
+- a controlled decomposition: tied vs untied (G-L) and teacher vs no teacher (G-noT).
+
+Closest work, to be cited:
+- Relaxed Recursive Transformers (2410.20672);
+- MiniViT (2204.07154);
+- RD-ViT (2605.03999);
+- Déjà View / DVLT (Burzio et al., arXiv 2605.30215; multi-view, looped shared block, DINOv2-B initialisation per its model card as summarised in search, not read in full);
+- Image-Adaptive Scale Fields (2605.07418);
+- AdaBins, ZoeDepth, ScaleDepth, UniDepth, Depth Pro.
+
+P0 task: read the DVLT paper and model card. Record its backbone, its outputs and whether it can run on a single image. If it outputs single-image metric depth, add it as a comparator, run only with owner OK.
+
+**Still UNVERIFIED:**
+- the owner's O-0 and O-1 records;
+- the DINOv2 HF/model-card re-check;
+- LICENCES_ACCEPTED.json;
+- Hypersim and TartanAir terms;
+- the V6 keys for ARKit, AV2 and Taskonomy;
+- the previously evaluated group lists;
+- T_off;
+- per-group download sizes for ARKit and AV2;
+- all throughput and s/update figures;
+- data still staged on ilab3;
+- comparator adapters.
+
+### Changes after review
+
+- **MoGe naming and lineage.**
+  - The vendored DINOv2 is described as a MoGe-modified copy. It is re-vendored into vodepth/third_party with both licences, and test 15 plus a grep rule keep MoGe classes and names out of the student.
+  - MoGe is named only as teacher, baseline, citation or path.
+  - trainer.py and data.py are declared as reused third-party code.
+  - The trunk is not called our architecture.
+  - A "VO" disclaimer was added.
+- **Prior art and licences.**
+  - The DINOv2 licence is resolved to Apache-2.0.
+  - The DVLT citation was corrected and the trunk novelty claim narrowed.
+  - RD-ViT, Image-Adaptive Scale Fields and the query/bin-head lineage are cited.
+  - Row 7 wording was fixed.
+  - NC-SA-pending now covers every checkpoint trained with the teacher.
+- **Teacher-free control.** G-noT is mandatory (G4 becomes optional), and A is reported next to R.
+- **Arithmetic.**
+  - Added the 1x1 64→32 stem adapter: total 190,983,055, variants updated, still −42.3%.
+  - FLOPs corrected: encoder 819.4 GF, decoder ≈ 90 GF, whole model ≈ 0.85×; the "vs L@1800" claim was deleted.
+  - The 9.8 MB figure was relabelled.
+  - Download cap raised to 5.4 GB; the 4.3 GB cap was below its own table.
+- **Under-specified mechanics.** The scale solve, the gradient paths (stop-gradient focal in the output, b ≥ 0, ×0.1 placement) and K-mode tap reuse are now specified.
+- **P1 rules.**
+  - Zero-shot P1 results are diagnostic only. The only route kill is the healed-trunk rule.
+  - P1f gets a 6 h cap within an 11 h P1 cap.
+  - P1a now runs in float64 with a relative tolerance.
+  - Probe CIs were added, plus an "uninformative" fallback.
+  - P1e uses cached taps.
+- **Mac memory.** Checkpointing and one teacher at a time in P1f and P4, with an early peak abort.
+- **Data.** A Taskonomy dry-run sizing step was added, along with the > 3 GB building bias note. GPU data caps and prepare-then-delete-raw were added.
+- **GPU budget.** The token schedule is limited to G2 (132.4 h). Planning throughput is 3 img/s (≈ 690 A100-h; 355 optimistic). The cap is in device-hours of the named GPU, with the iLab anchor. Lambda is excluded unless named. X6 priority is made operational.
+- **Gates.**
+  - Added O-0 (X6 registration or waiver; D83(5) reconciled).
+  - Nothing runs before O-0 and O-1.
+  - The Mac scope extension and the RULES.md prompt record were added.
+  - D83(5) items were added to the plan, along with one owner question sheet.
+- **Records.** One active ledger (v5_macos) with the min-budget rule; one STATE.md; VOD-E### IDs. PLAN_1PAGE, PASS_MARKS and the memo are extracts of this section. Commits use pathspecs only.
+- **Pre-registration fixes.**
+  - Fixed the S0 cosine bar.
+  - The primary comparison is at T_off.
+  - Defined e and the frozen-candidate rule; removed the "size-only option".
+  - Added a P4 failure rule, a P0.2 test-baseline rule and an amendment-timing rule.
+  - One bootstrap unit (group ID); a P0.5 cap.
+  - The previously evaluated list now includes research_autonomy use; a V6 key fallback was added.
+  - The existing MoGe-2 weights are checked for before download; one DINOv2 source.
+- **New gates.** Weight-bytes gate; pre-registered peak-memory (≤ 0.85× MPS) and latency marks.
+- **G2** starts from scratch.
+
+## Round 16 (2026-12-24): beating the size-scaling line with input information and retrieval
+
+*Context: the owner asked two things. Is there a mathematical limit to how much a smaller model can hold? And could other layer types, other inputs or combinations help VO-Depth (190,983,055 parameters, about 191M) match the larger model? This round looks at two routes: (1) more information in the input, meaning camera metadata that comes with a single photo; and (2) retrieval and external memory. Each route got a literature digest, a maths pass, a design pass, one adversarial review and a final integrity check. Nothing was run or downloaded, and no file other than this section was changed. Numbers are tagged MEASURED (repo path, or paper and table), DERIVED (arithmetic shown) or SPEC. Probabilities are subjective SPEC. Protocol unless stated: raw AbsRel or per-image log-scale error, common protocol. U = unknown camera. K = dataset-calibrated true intrinsics, which is not the same as deployment EXIF. Multi-frame, SLAM, pose, flow and video are out of scope and appear only as excluded.*
+
+**Terms used below.**
+- *Floor (Bayes floor):* the lowest scale error any model can reach from a given input. No architecture can beat it on that input.
+- *DPI (data-processing inequality):* anything computed from the image cannot carry more information about the true scale than the image itself.
+- *Scale part / shape part:* the shape part is the oracle-scalar error; the scale part is raw error minus oracle-scalar error. This is a bookkeeping split. AbsRel combines the two sub-additively.
+- *e_f, e_s:* log-focal error and log-scale error, each defined as predicted minus true.
+- *g:* the "focal term", U error minus K error, per image.
+- *Bank:* a stored table of keys and values used for lookup at test time. It is not weights, but it is deployment memory.
+
+### 16.1 Bottom line
+
+- **In plain words: storage capacity is not what limits a smaller model. The size-scaling trend is.**
+  - A 191M model can store far more than the scale prior needs. Using the language-model figure of about 2 bits per parameter (Allen-Zhu & Li, arXiv 2404.05405, abstract; measured on language models and not verified for vision), 191M parameters give about 47.8 MB of knowledge (DERIVED: 191M × 2 / 8).
+  - A scale prior to 0.03 log precision needs about 6.6 bits per entry. That is about 83 KB for 1e5 entries (DERIVED).
+  - What limits a small model is how well it *computes* scene size from pixels. The measured trend is error ∝ N^−0.125 (DERIVED from E001; low confidence, two points). That gives +7.1% at 191M under U, with a band of +5.6% to +8.6%.
+- **There is a hard limit, but it is about information, not parameters.**
+  - No model can beat E[Var(log scale | image)] from the image alone.
+  - Anything computed from the image cannot lower that floor: a focal head, a caption, a retrieval key or a second network. They can only bring a weaker model closer to it.
+  - **Only metadata that is not a function of the pixels lowers the floor.** Examples: EXIF focal, focus distance, IMU gravity, rig height.
+- **Even a perfect focal leaves most of the scale error.**
+  - About 71% of ViT-L's U scale part survives true K (DERIVED, E001 with a transferred oracle-K).
+  - About 58.5% of the log MSE survives (DERIVED, V5: 0.1344²/0.1757² = 0.585).
+  - What remains is scene-size ambiguity, and most of the B→L gap sits there: about 70% of it under U and about 76% under K (DERIVED).
+- **Supplying the true focal can hurt, and we know a mechanism that explains it.**
+  - If a model's scale guess was quietly cancelling its own focal error, removing the focal error exposes the scale error.
+  - RELLIS-3D is the example: the frozen-four ensemble got 152% worse with true K (MEASURED, post hoc, research_autonomy/experiments/R2/GATE1_RESULT.md).
+  - This is not a reason to drop K. Across ten exposed sets, true K changes mean |e| by −2.6% [−14.5, 7.3] versus no camera, i.e. it is 2.6% worse on average with an interval that includes zero. The loss comes only from RELLIS-3D (−166%) and HAMMER (−31%); in the other eight sets the point value favours K (MEASURED, research_autonomy/experiments/X10/K53/RESULT.md).
+- **No design here closes the +7% U deficit on unlabelled web photos.** Metadata designs help only under a labelled metadata protocol, and only in proportion to how often photos carry usable metadata. That availability has not been measured (E01).
+- **Route 1 survivors, all tiny in parameters:**
+  - C1-lite: tell the scale module whether the focal is measured or guessed. 2,560 parameters. P(held-out K not worse AND U within 0.5%) ≈ 0.5. P(removes ≥ 50% of a RELLIS-type loss) ≈ 0.15.
+  - C2: robust EXIF focal fusion. 164 parameters. Conditional on P(K) ≥ 0.5, P(≥ 3% raw better than a learned τ_K on real EXIF photos) ≈ 0.25.
+  - C5: EXIF focus distance. Parked, ≈ 0.15. It is the only cue whose error does not depend on focal error under U.
+  - C3: rig height plane anchor. An existing KEEP; the handheld branch is parked.
+- **Route 2 survivors cannot beat the teacher.**
+  - D1, a teacher-residual kNN bank: about 10% odds of closing half the deficit, about 1% of full parity.
+  - D2 and D3 are conditional or parked. Retrieving metric depth itself remains killed.
+- **Overall (SPEC):** about 5% that these routes alone bring VO-Depth to U parity. The likely value is protection against K harm and a clear measured answer on whether a bank can transfer teacher scale.
+- **Route 3, layer types (added from a parallel workflow, see 16.R3):** no layer swap alone meets the owner's ≤0.75× peak target. Leaner or strip-tiled full-resolution decoder stages (R3-6, KEEP) plus low-rank shared MLPs in the tied pairs (R3-2, about 146M params) reach ≈0.73× of the teacher's peak on paper (SPEC, needs the P2a profile). Mixture-of-experts, linear attention, SSM trunks, hypernetworks and memory layers are killed.
+
+### 16.2 The mathematics (corrected)
+
+**16.2.1 Why scale is ambiguous, and what the floor is.**
+- Write log D(u) = z + r(u), where z = log s is the per-image scale and r is the mean-removed shape.
+- Under an ideal pinhole, multiplying the scene by λ leaves the image unchanged. So the geometric Fisher information about z is 0 (DERIVED; agrees with §4.1).
+- The image therefore informs z mostly through a learned prior: "how big are scenes that look like this". Weak physical cues also exist (defocus with aperture metadata, haze, noise, flash falloff). They are not measured here and are probably small (SPEC).
+- Floor: min over estimators of E[(ẑ − z)²] = E_I[Var(z | I)].
+- DPI: I(z; φ(I)) ≤ I(z; I). Metadata M that is not a function of I gives I(z; I, M) = I(z; I) + I(z; M | I) ≥ I(z; I).
+- Measured upper bounds on the floor (V5, 200 images, ViT-L; MEASURED, DepthModelMax_Research/campaigns/v5_macos_20261216/report_tables/focal_partition.md, ALL row):
+  - image only: log RMS 0.1757;
+  - image + true K: 0.1344.
+  - Lower bounds: not measured.
+- Bits view (exact only for Gaussian posteriors): K is worth log2(0.1757/0.1344) = 0.39 bits about z (DERIVED). Reaching 0.03 from 0.1344 would need log2(4.48) = 2.16 more bits (DERIVED).
+- Caveat: DIODE K is 1321.38 in cohort_v1.json but 886.81 in depthModelMax/v2/camera.py, ln ratio 0.399 (MEASURED, §4.0 l.1391; l.1232 notes 886.81 is a devkit design value, 512/tan 30°). Part of the DIODE "floor" may be a label error.
+
+**16.2.2 What a perfect focal removes (E001, 191 images; MEASURED research_reset/FOUNDATION_MODEL_COMPARISON.md §2).**
+
+| | ViT-B 105M | ViT-L 331M |
+|---|---|---|
+| Raw, U | 0.1403 | 0.1216 |
+| Raw, K | 0.1264 | 0.1012 |
+| Oracle-scalar, U | 0.0474 | 0.0418 |
+| Oracle-scalar, K (transferred from geo5 ratios ×1.067 / ×1.070; SPEC) | ≈ 0.0507 | ≈ 0.0446 |
+
+- Shape gets mildly worse under K. On geo5, oracle-scalar goes ViT-L 0.0417 → 0.0445 and ViT-B 0.0471 → 0.0504 (MEASURED, report_tables/composite.md).
+- ViT-L scale part: U 0.1216 − 0.0418 = 0.0798. Left under K: 0.1012 − 0.0446 = 0.0566, so K removes 0.0232 of it (29%) and **71% survives** (DERIVED). The raw drop is smaller, 0.0204 (16.8%), because shape worsens by about 0.0028.
+- ViT-B scale part: U 0.1403 − 0.0474 = 0.0929. Left under K: 0.1264 − 0.0507 = 0.0757, so K removes 0.0172 (18.5%) (DERIVED). The raw drop is 0.0139.
+- B→L gap:
+  - U: 0.0187 = 0.0131 scale (70%) + 0.0056 shape.
+  - K: 0.0252 = 0.0191 scale (76%) + 0.0061 shape (DERIVED).
+  - geo5 cross-check: 74% (U), 78% (K) (DERIVED from composite.md: U 0.0205 − 0.0054 = 0.0151; K 0.0269 − 0.0059 = 0.0210).
+- **K widens the B→L scale gap** (0.0131 → 0.0191). This suggests the capacity lost by shrinking sits in the scene-size prior, which no focal can fix. It is supported for two models of one family only.
+- Bridge from log RMS to AbsRel (empirical, not structural): within one cohort (V5 ALL row), (raw − aligned AbsRel)/log RMS = (0.1265 − 0.0471)/0.1757 = 0.452 (U) and (0.1054 − 0.0502)/0.1344 = 0.411 (K) (DERIVED). This section uses 0.44 ± 0.02.
+
+**16.2.3 The scaling line and its uncertainty (all DERIVED; ln(331/105) = 1.1482, ln(331/191) = 0.5498).**
+
+| Exponent | Value |
+|---|---|
+| α_U = ln(0.1403/0.1216)/1.1482 | 0.125 |
+| α_K = ln(0.1264/0.1012)/1.1482 | 0.194 |
+| α_shape = ln(0.0474/0.0418)/1.1482 | 0.110 |
+| α_scale,U = ln(0.0929/0.0798)/1.1482 | 0.132 |
+| α_scale,K = ln(0.0757/0.0566)/1.1482 (transferred oracle-K, SPEC) | 0.253 |
+
+- Predictions at 191M:
+  - U: 0.1216·e^{0.0685} = 0.1302, +7.1%.
+  - K: 0.1012·e^{0.1065} = 0.1126, +11.2%.
+  - At 248M: +3.7% (DERIVED: 0.125 × ln(331/248) = 0.0361).
+- Uncertainty:
+  - Two points leave no internal error estimate, and the paired bootstrap has not been measured.
+  - A ±3% uncertainty on the B/L ratio (SPEC) gives α 0.099–0.150, i.e. **+5.6% to +8.6%** at 191M (DERIVED).
+  - B and L may differ in more than size (whether B was distilled: not verified).
+  - VO-Depth is a tied-pair DINOv2-L with LoRA, so unique parameter count may be the wrong x-axis.
+  - Treat +7% as a planning figure only.
+- Gap to close at 191M under U: 0.1302 − 0.1216 = 0.0086 AbsRel. As pure scale, that is ΔRMS_log = 0.0086/0.44 = 0.0195, about a 10% cut in log RMS (DERIVED: 0.0195/0.188).
+
+**16.2.4 Why supplying the true focal can hurt.**
+- Per image, U error = e_s + g and K error = e_s.
+- E[U²] − E[K²] = E[g²] + 2E[e_s·g]. **K hurts if and only if E[e_s·g] < −½E[g²]** (DERIVED). For our teacher-type (MoGe-2) solvers g ≈ c·e_f with c ≈ 0.8; the range 0.742–0.873 is MEASURED in report_tables/elasticity.md.
+- No noisy K is needed for this. A correct K removes one of two errors that were cancelling.
+- RELLIS-3D (MEASURED, research_autonomy/experiments/R2/gate1.json and gate1_post.json; ensemble family means; GATE1_RESULT.md shows +.13 / +.34 rounded):
+  - e_K = +0.341, U = +0.125, so g = −0.216.
+  - e_K·g = −0.0737, which is below −½(0.0467) = −0.023, so K hurts.
+  - |e| is 152% worse [130, 181]. Pooled over three families it is 28.1% worse [11.4, 49.3], all of it from RELLIS-3D. ZEDD improves 18.1% [−14.3, 41.8] and FIORD 22.5% [8.1, 27.3].
+  - This was a post hoc side analysis, scored once, not registered, on external models, not on VO-Depth.
+  - The identity (0.341 − 0.216 = 0.125) holds by construction and verifies nothing.
+- V5 pooled (DERIVED from focal_partition.md): 0.1757² − 0.1344² − 0.1191² = −0.00138 = 2E[e_s·g].
+  - Non-centred E[e_s·g] = −0.00069, i.e. ρ ≈ −0.043. Centred cov = −0.0021, ρ ≈ −0.16 (MEASURED via §4.1).
+  - The cross term is small next to E[g²] = 0.0142, which is why K helps on average there.
+- The cause of the RELLIS result is still open:
+  - The narrow-lens explanation is rejected: crops to half the view angle move depth by only +.019 to +.075, and 0 of 5 models pass (MEASURED, research_autonomy/experiments/R4_final/A_lens/RESULT.md).
+  - The calibration is only partly checked. GATE1_RESULT.md reports lidar points landing on trees at both image edges, so it is "not a calibration slip as far as we can tell". Full rectification and resize history has not been independently verified (the K-validity audit, l.2934).
+  - A second explanation is a HYPOTHESIS, not tested: the scene-size prior is too large on off-road vegetation, and under U a too-short focal guess masks it.
+- A joint (focal, scale) correction cannot rescue this out of distribution.
+  - The best β is E[e_s·g]/E[g²]. On V5 it is −0.00069/0.0142 ≈ −0.05 in focal-term units, worth about 0.1–1.3% (DERIVED).
+  - RELLIS would need β ≈ −1.58 (DERIVED: −0.0737/0.0467).
+  - Even a γ fitted with hindsight on ZEDD + RELLIS only reaches mean |signed e| 0.138, vs U 0.1425 (−3%) (DERIVED). ZEDD wants γ = 0.43 and RELLIS wants γ = 1.58; no single value fits both.
+
+**16.2.5 Fusing predicted focal with a metadata focal.**
+- Noise model (all SPEC):
+  - network log f error σ_f = 0.12;
+  - metadata (1 − p)·N(0, 0.02²) + p·N(0, 0.5²) with p = 0.10.
+  - Measured pooled focal error including bias is 0.133 (DERIVED from focal_est.md), so σ_f = 0.12 is slightly optimistic.
+- Mixture weight on the good branch (DERIVED):
+
+| r | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.6 |
+|---|---|---|---|---|---|---|
+| w(r) | 0.974 | 0.965 | 0.914 | 0.683 | 0.188 | 0.0004 |
+
+- Gaussian Monte-Carlo, 4e5 samples, seed 0 (DERIVED/simulated, not an experiment). Depth log RMS = √(0.1344² + (0.8x)²), assuming independence:
+
+| Strategy | log f RMS | Depth log RMS |
+|---|---|---|
+| Ignore K | 0.120 | 0.165 (the measured U value is 0.1757; the model omits bias and the cross term) |
+| Trust K blindly | 0.159 | 0.185 |
+| Single τ_K as trained in Round 15 (30% at N(0, 0.15²), effective σ_K ≈ 0.082) | 0.115 | 0.163 |
+| Single τ_K ideally calibrated (σ_K,eff = 0.159) | 0.096 | 0.155 |
+| Hard gate \|r\| < 0.3 | 0.065 | 0.144 |
+| Two-branch mixture | 0.057 | 0.142 |
+
+- Blind trust beats ignoring K only if p < 0.0140/0.2496 = 5.6% (DERIVED). This cliff applies only when τ_K is pinned to the clean σ_K. A learned τ_K has no cliff.
+- **Caveat that changes the design:** a gate that only looks at the residual r cannot separate "K helps" from "K hurts".
+  - ZEDD's true view is 38° and the models predict 52–61°, so |r| = 0.35–0.54 (DERIVED from MEASURED angles, GATE1_RESULT.md).
+  - At σ_f = 0.12 the mixture would discard the true K that improved ZEDD by 18%.
+  - The outlier probability must therefore come mainly from EXIF provenance, together with a per-image σ_f calibrated on fresh groups.
+  - With a realistic fresh-data σ_f = 0.3, blind trust breaks even up to p < 35.9% (DERIVED: (0.09 − 0.0004)/0.2496).
+
+**16.2.6 EXIF focus distance as a direct scale observation.**
+- Thin lens: σ_log u ≈ u/(√3·H), with H = f²/(N·c). Valid for u ≪ H (DERIVED).
+- Phone (SPEC: 4.3 mm, f/1.8, c = 2 µm): H = 5.14 m. σ = 0.112 at 1 m and 0.169 at 1.5 m.
+  - At 3 m the interval is [1.89, 7.21] m, i.e. −0.46/+0.88 log, and the linear form no longer holds (DERIVED).
+- DSLR (SPEC: 50 mm, f/2.8, c = 30 µm): H = 29.8 m. σ = 0.058 at 3 m and 0.194 at 10 m (DERIVED).
+- This conflicts with §4.5's σ = 0.044·g (l.1217), which gives 0.066 at 1.5 m. Both are SPEC, and the difference is unresolved.
+- The focus-distance error does not depend on focal error. Fused with the U network (σ_n = 0.1757) at 1.5 m: σ = 0.122, **−30%**. Under K (σ_n = 0.134): −22% (DERIVED, independence assumed, SPEC).
+- Indoor K range: NYU −3%, DIODE-in −37% (DERIVED; DIODE-in is heavy-tailed, ±50%).
+
+**16.2.7 Retrieval: what a bank can and cannot do.**
+- Memory is cheap. Keys at K·d·2 bytes: 1e5 × 256 = 51.2 MB; 1e6 × 256 = 512 MB (DERIVED).
+- By the DPI, a bank keyed on the image adds stored capacity, not test-time information. Its ceiling is set by whatever produced its values, e.g. the teacher. It never reaches below the floor.
+- **Corrected threshold.** Let the student's scale be corrected by a predicted teacher-minus-student residual δ̂ that explains a fraction R² of δ (SPEC: uniform).
+  - Then Var(e_S + δ̂) = σ_S² − R²(σ_S² − σ_T²) (DERIVED).
+  - So R² is the fraction of the variance gap closed, and **parity needs R² → 1**.
+  - With σ_S = 0.188 (SPEC: 0.1757 × 1.071) and σ_T = 0.1757: R² = 0.44 gives 0.1827, closing 43% of the RMS gap; R² = 0.25 closes 24% (DERIVED).
+- Used instead as an independent second estimator (two-estimator fusion law, Var = σ₁²σ₂²(1 − ρ²)/(σ₁² + σ₂² − 2ρσ₁σ₂)):
+  - Reaching σ_T from σ_S needs a variance ratio ≤ (0.1757/0.188)² = 0.872.
+  - With σ_r = σ_n this needs (1 + ρ)/2 ≤ 0.872, i.e. ρ ≤ 0.74. With σ_r = 1.2σ_n it needs ρ ≤ 0.50 (DERIVED; corrected in the final check from 0.62 / 0.39).
+  - Measured model-to-model log-scale correlations are 0.68–0.85, and 0.72 for ViT-B/ViT-L (MEASURED, research_reset/FAILURE_MODE_ANALYSIS.md:18). So it is marginal at best for an equally precise retriever and unlikely for a weaker one. A retriever's own error correlation has not been measured.
+- kNN variance is cheap: k = 16 adds 3% (DERIVED: √(1 + 1/16)). On fresh scenes the quality of the keys matters most.
+  - 62–80% of the target variance lies between views of the same scene (MEASURED, FAILURE_MODE_ANALYSIS.md:18). That is where the risk of memorising places comes from.
+  - Measured examples of that risk: K23 R = .405 [.363, .458] (MEASURED, research_autonomy/experiments/X3/K23/RESULT.md); Depth Transfer (Karsch et al., arXiv 2001.00987; paper existence verified) on NYU 0.350 → 0.806 with an off-domain bank (Table 2 values not re-verified this round).
+
+### 16.3 Route 1 designs: more information in the input (KEEP/WEAKEN only)
+
+| Rank | ID | Idea in plain words | Verdict | Added params (DERIVED) | U-mode gain | Metadata-mode gain (SPEC) | Odds (SPEC) |
+|---|---|---|---|---|---|---|---|
+| 1 | C1-lite | Tell the scale module whether the focal is measured or guessed, and by how much they disagree | WEAKEN (keep conditioning; Σ head diagnostic only) | 2,560 (8,706 with all optional parts) | ≈ 0 | Removes the s* compromise; size unknown | 0.5 not-worse; 0.15 halves RELLIS-type loss |
+| 2 | C2 | Robust EXIF focal: trust it when provenance is clean, fade it when crop/zoom/edit flags suggest otherwise | WEAKEN (keep, re-sized) | 164 + external sensor table | 0 | ≈ −0.006 to −0.009 AbsRel × P(K) | 0.25 for ≥ 3% vs learned τ_K, given P(K) ≥ 0.5 |
+| 3 | C5 | EXIF focus distance as a near-field scale anchor | KEEP, parked | 1–2 | −30% log RMS near-field × availability (the only U-mode route) | −22% (K) | ≈ 0.15 |
+| 4 | C3 | Gravity + camera height ground-plane anchor in the closed-form solve | WEAKEN: rig branch only; handheld PARK | 163 | Small; shares ε_f | Rig −5 to −12% raw (Round 2 #5, l.489, ≈ 60%) | Handheld ≈ 0.1 |
+
+**C1-lite. Mode-aware scale module.**
+- *Why it is needed.* In Round 15, log D = ℓ + s* + α(σ*)·log(sg(f*)/f_c). s* comes from the taps only, and K mode reuses the cached anchors and prior (l.4003). Training runs K mode on p = 0.5 of samples (l.4432). One s* must therefore serve two modes:
+  - in U samples it learns to cancel focal-head error;
+  - in K samples that cancellation is harmful.
+  This diagnosis comes from the formula (DERIVED). It has not been measured.
+- *Mechanism.*
+  - q = [log f* − log f_c, log σ*, 1{K}, r], with r = log f_K − μ_f (r = 0 if there is no K).
+  - q enters the SCALE token through a zero-initialised linear layer: 4·512 + 512 = 2,560 parameters. With no K, the output equals the U model exactly at initialisation.
+- *Optional arm.* FiLM on the 64 anchor queries, 5,120 parameters (DERIVED: 4·1,024 + 1,024). This changes the queries, so in K mode only the tap K/V stay cached and the query-side cross-attention is recomputed: < 2 GFLOP extra (SPEC).
+- *Optional Σ head* (2 outputs, 512·2 + 2 = 1,026 parameters): **diagnostic only.**
+  - Train it with a Gaussian NLL on (e_f, e_s), with e_x = predicted − true.
+  - Log ρ̂_sf per family.
+  - Apply the correction s*_K = s*_U − β̂·e_f, with e_f := μ_f − log f*, only if a held-out fresh family shows |β̂| > 0.2 with a stable sign. By §16.2.4 this is not expected.
+- *Overlap.* §2.8 C (l.518, full-covariance fusion), the killed R6-1 partial-K blending (l.2190; centred gain 0.00035) and the killed K-reliability detector (l.2193; AUROC ≈ 0.54). C1-lite does not claim to detect bad K. It only stops one s* serving two modes.
+
+**C2. Robust EXIF focal (merged with D4 parts a and b).**
+- *Mechanism.* Parse EXIF to get log f_K. Prefer FocalLengthIn35mmFilm, giving f_n = f35/21.63 mm with no sensor table needed (DERIVED: half of the 43.27 mm diagonal). Fall back to FocalLength plus a make/model sensor row.
+- *Eight provenance features:* focal present, 35 mm present, consistency between the two, EXIF PixelX/Y vs delivered pixels vs sensor aspect, DigitalZoomRatio, software/edited tag, orientation mismatch, and camera found in the table.
+- A quality MLP (8→16→1, 161 parameters) gives p_bad, plus 3 scalars (σ_K, σ_bad, prior bias).
+- The two-branch posterior replaces the single τ_K. It uses VO-Depth's per-image σ_f calibrated on fresh groups, and p_bad comes mainly from provenance, not from r alone (§16.2.5 ZEDD caveat).
+- *Training.* Replace the Round 15 perturbation, N(0, 0.15²) on 30% of K samples (l.4433), which never produces gross errors. Use gross corruptions instead: a crop factor ln U(1.2, 3), 35 mm-vs-real confusion, and dropped tags.
+  - **Shortcut guard:** some corruptions come with clean flags, and some flags come with clean values, so the MLP cannot just learn the flag.
+- *Resolution check.* A resolution ratio alone cannot tell a resize (view kept) from a crop (view changed). Use the aspect change and the EXIF-vs-actual dimensions.
+- *External table:* about 640 KB (DERIVED: 1e4 rows × 64 B). Source and licence not verified.
+- *Reporting.* Under U the gain is 0. Report it only as a labelled K-EXIF protocol.
+
+**C5. EXIF focus distance (parked, unchanged status; gain re-sized).**
+- Observation: log s_FD = log u − ℓ̄(AF region). It is added as one more precision-weighted term in the closed-form solve.
+- Gates:
+  - Android LENS_INFO_FOCUS_DISTANCE_CALIBRATION must be APPROXIMATE or CALIBRATED (developer.android.com CameraMetadata). On iOS: not verified.
+  - The value is neither 0 nor infinity.
+  - u < 2 m.
+- If any gate fails, π_FD = 0, which is exactly the base model.
+- No public depth training set is known to carry the tag (not verified), so this is a zero-shot analytic add-on.
+- No published single-photo method was found (two searches, not exhaustive).
+
+**C3. Gravity + height plane anchor (rig branch).**
+- Gravity in the camera frame adds 2 extra ray-code channels (36→38; 128 parameters). The shape head gets a ground logit (33 parameters), and the height prior has 2 parameters.
+- A gravity-constrained plane fit on the ground mask gives log s_h = log h_prior − log h_ℓ. It is added to the closed form with π_h = 1/(σ_h² + σ_fit²).
+- Relative to Round 2 #5 and §4.5 (l.486–491, l.1209–1211), only the gravity channels and the plane term inside the Round 15 solve are new.
+- Under U the anchor carries the focal error ("shares ε_f", l.1211). The fusion gains below apply in K mode only.
+- Handheld height is optimistic at σ_h = 0.10. A uniform 1.0–1.6 m range gives σ = 0.136 (DERIVED: ln 1.6/√12). At σ_c = 0.15 and ρ = 0.3 the gain is only −15% (DERIVED). Gravity is not in standard EXIF, so the handheld branch is parked until a capture app saves it.
+- Rig height is a per-deployment constant, so it needs a separate K+H protocol label. It comes from independent rig calibration or from the dev-split median of GT plane fits (l.488), recorded as rig metadata before testing. It is **never taken from a GT plane fit on the test sequence**, and the dev and test groups must not overlap.
+- Prior-work correction: arXiv 1807.11130 (Fei, Wong, Soatto, "Geo-Supervised Visual Depth Prediction"; verified) uses gravity as a *training supervisory signal* (abstract), not as an inference input.
+
+### 16.4 Route 2 designs: retrieval and external memory (KEEP/WEAKEN only)
+
+| Rank | ID | Idea in plain words | Verdict | In weights | Outside weights | Odds (SPEC) |
+|---|---|---|---|---|---|---|
+| 1 | D1 | After training, store "how far VO-Depth's scale was from the teacher's" for many unlabelled images; at test time nudge the scale by the nearest neighbours' average | WEAKEN; reopens C7.5 under a new hypothesis | 65,745 | 65.0 MB bank (≈ 23% of the 279.8 MB fp16 weight saving) | ≈ 0.10 to close half the deficit; ≈ 0.01 parity |
+| 2 | D2 | Let the scale module read the retrieved neighbours as extra tokens through a gated side branch | WEAKEN, conditional on D1 | ≈ 1,118,721 | as D1 + 1.5 MB | Only if D1 passes; must beat D1 by ≥ 2% |
+| 3 | D3 | Product-key sparse memory in place of the FFNs of scale blocks 3–4 | WEAKEN, parked | +4.5M to +6.8M net | none | 0.05–0.08 |
+| — | D4(c) | Per-family monitor of the focal–scale cross moment | Monitor only (killed as a fix; see 16.7) | 0 | none | n/a |
+
+**D1. Teacher-residual kNN scale correction.** This reopens C7.5 (l.3330) and N7.4 Hopfield (l.3547). The new hypothesis is that values stored as teacher residuals, unlike values labelled with GT, do not memorise places.
+- *Bank source.* Unlabelled images that are in neither the teacher's training data nor any evaluation or exposed scene group (AGENTS §10). If the teacher's own training pool were used, the bank residuals would not look like fresh-image residuals, because the teacher is over-fitted there (the K23 pattern).
+- *Key:* PCA₁₂₈ of the 512-d SCALE-token output. W_k has 512·128 + 128 = 65,664 parameters.
+- *Values* are stored at the final-depth level, so focal and scale errors are not mixed: δ_U, δ_K = log median(D_T) − log median(D_S) on shared predicted-valid pixels, one column per camera mode.
+- *Test time:*
+  - take the top-16 cosine neighbours; μ_R = softmax-weighted mean of δ;
+  - s* = s*_base + λ·μ_R, with λ = σ(g(mean cosine, spread, log Σπ)); g is 3→16→1 (81 parameters, DERIVED: 3·16 + 16 + 16 + 1; corrected from 2→16→1 / 65, since it takes three inputs including the base precision);
+  - λ = 0 when the mean cosine is below the 5th percentile of the bank's leave-one-out nearest-neighbour similarity, or when there is no bank. λ = 0 gives the exact base model.
+- *Size:* 250k × 128 × 2 B = 64.0 MB keys + 250k × 2 columns × 2 B = 1.0 MB values, total 65.0 MB (DERIVED). Report it separately from the weights.
+- *Lookup cost:* 32M multiply-adds, negligible next to 913 GF (DERIVED; 913 GF is the Round 15 estimate, l.4001).
+- *Expected effect:* it closes about R²(δ | key, fresh groups) of the variance gap to the teacher (§16.2.7). It cannot do better than the teacher.
+
+**D2. Retrieved teacher tokens (only if D1 stage 2 passes).**
+- Each entry holds (key, s_T, δ, log f_T). M = 8 tokens, each projected 132 → 512 (68,096 parameters).
+- They feed a **separate gated cross-attention** with the SCALE token as the query (4·512² + 4·512 = 1,050,624 parameters, DERIVED). The gate is zero-initialised, so the model equals the base exactly at initialisation. Appending the tokens to self-attention instead would change every softmax.
+- Train only the projector, cross-attention and gate, with retrieval dropout 0.5. Freeze the scale blocks so the no-bank path stays the base model.
+
+**D3. Product-key memory in the scale module (parked).**
+- Shape: 16,384 × 512 values, 4 heads, top-32, SiLU gate.
+- Count (DERIVED):
+  - values 8,388,608;
+  - per-head sub-keys 262,144;
+  - query net 1,050,624;
+  - minus 2 FFNs (2 × 2,099,712, 4× width; consistent with the Round 15 count of 12,613,632 for 4 blocks @512, l.3967);
+  - net **+5,501,952**, or +6.81M if each block has its own query and keys.
+- Model 196.5–197.8M, i.e. −40.6% to −40.2% vs 330.9M (DERIVED). Still under the size cap of 248,176,158.
+- No vision or dense-prediction product-key result was found (search not exhaustive). In language models the gains are concentrated in factual recall (Berges et al., "Memory Layers at Scale", arXiv 2412.09764, existence verified; Table 1 NQ 7.76 → 13.68 at 1.3B → 3.38B not re-verified). Factual recall uses the same mechanism as place memorisation.
+- There is no off switch at deployment.
+
+### 16.R3 Route 3: layer types and combinations that pack more per parameter
+
+*Context: the owner asked whether a different kind of layer, or a combination of layers, could help VO-Depth match the big models while being smaller. Four literature and file sweeps covered structured weights, conditional computation, token mixers and generated or shared weights. A design panel proposed six options and an adversarial review corrected them. Nothing was run. Every number is tagged MEASURED (with its source), DERIVED (arithmetic shown) or SPEC.*
+
+**Plain-language bottom line**
+- **No single layer swap gets VO-Depth to the owner's target of a 25% smaller peak.** The target is ≤ 0.75 × 3.8 = 2.85 GB (DERIVED). VO-Depth's estimated peak is 3.2–3.24 GB (SPEC; the second figure is 0.764 + 2.48, DERIVED), so about 0.35–0.39 GB is still missing. The file's own pass mark of 0.85× is looser than the owner's goal.
+- **Most of the memory is not in the weights.** VO-Depth's weights are 190,983,055 × 4 B = 0.764 GB in fp32 (DERIVED), about 24% of the peak. The other ~2.48 GB of Mac peak is the same for ViT-B and ViT-L (MEASURED, E001, line 3398). Most of it is probably allocator or driver overhead rather than real tensors (SPEC; MoGe-2's own A100 total is 1.7 GB fp32, MEASURED, line 3413).
+- **Changing how tokens talk to each other saves no weights.** Softmax, linear, windowed and SSM mixing all keep the same projection matrices. The mixing step itself has 0 params, and two-thirds of each block's params are in the MLP (DERIVED: 8d² of 12d²).
+- **Skipping or merging tokens saves no weights either.** Mixture-of-depths, token merging, pruning and early exit cut compute only, and every dense-prediction result found lost a little accuracy.
+- **Two levers could close the gap together, on paper.** One is a leaner full-resolution decoder stage, or the same stage run in strips. The other is low-rank shared MLPs inside the tied pairs. Together: 3.2 − 0.178 − 0.236 ≈ 2.79 GB = 0.73× (SPEC, DERIVED). Both need measurement, and the decoder saving only counts if the decoder phase is the one that sets the peak.
+- **Every new layer has to beat the scaling line.** With error ∝ N^-0.12, 1% of error is worth about 16.5M params at N = 191M (DERIVED: 191M × (1.01^(1/0.12) − 1) = 191M × 0.0865). A change that removes params must lose less than the line predicts: +9.5% at 155.6M and +10.3% at 146.4M, against +6.8% today (DERIVED: exp(0.12 · ln(330.9/N))).
+- **Odds are modest.** The best item, decoder tiling, is likely to save memory at no accuracy cost if the profile confirms where the peak is. The rest are 15–35% bets (SPEC).
+- **The first step costs 10–15 minutes on the Mac and needs no download:** a per-module memory profile (P2a).
+
+#### 16.R3.1 Ranked KEEP/WEAKEN designs
+
+Reference values: VO-Depth default is 190,983,055 params, ~913 GF, Mac peak ~3.2 GB (SPEC), against the teacher at 330,901,544 params (MEASURED), 1,080 GF (MEASURED) and 3.8 GB (MEASURED, E001).
+
+| Rank | ID | Verdict | What it is, in plain words | Params / memory vs VO-Depth default | Compute | Init path | Odds (SPEC) | Cheapest decisive test |
+|---|---|---|---|---|---|---|---|---|
+| 1 | R3-6 | KEEP | Run the two full-resolution decoder stages (64-ch and 32-ch) in horizontal strips, or narrow the 32-ch stage's hidden layer from 4× to 1× | (a) strips: 0 params. (b) expansion 1: −12,480 params (DERIVED). Transient −236 to −275 MB fp32 (DERIVED), if that phase sets the peak | (a) 0. (b) −7.5 GF (DERIVED) | Decoder is trained from scratch anyway (line 4035) | ~60% that the decoder holds ≥150 MB of peak; if so, ~90% that strips save it at 0 accuracy cost | P2a: full random-weight forward on MPS with per-module allocated and driver memory, dense vs 8 strips vs expansion 1; ~15 min |
+| 2 | R3-2 | WEAKEN | Compress each tied pair's shared MLP into two thin matrices (rank 384, activation-aware), keeping the per-use LoRA on top | 2a: 146,418,575 params (−44.6M, DERIVED); weights −178 MB fp32; peak ~3.02–3.07 GB = 0.795–0.807× (SPEC). 2b: 155,624,335 if the saving is spent on keeping all 24 layers | 2a ≈ 699 GF (0.65×); 2b ≈ 752 GF (DERIVED) | Whitened SVD of W_s using both applications' inputs, then re-fit the LoRA against the factorised base | ~35% to beat equal-byte block dropping zero-shot; ~20% that 2b beats T22 after healing | P1c arm: r ∈ {256, 384, 512}, plain vs whitened, plus a Basis-Sharing column; ~30 min |
+| 3 | R3-1 | WEAKEN | Replace each tied application's rank-32 LoRA with a Kronecker-sum or Monarch correction of the same size, which can be full rank | 0 params change (524,288 per application either way, DERIVED); +50.3 MB transient if merged (DERIVED) | +0.13 GF per application vs LoRA merged on the fly (DERIVED) | Van Loan–Pitsianis: SVD of the rearranged (W_u − W_s); Monarch has an analytic projection (2204.00595) | ~25% of a ≥1% healed gain at equal bytes | CPU, cached P1c activations: energy and whitened error of SVD-32 vs Kronecker vs Monarch per pair and matrix; ~15 min |
+| 4 | R3-4 | WEAKEN | Start from the DINOv2-L release that has 4 "register" tokens, which soak up global bookkeeping that otherwise smears the dense features | +4,096 params (+16 KB, DERIVED); peak ~unchanged | +0.33% (DERIVED: 4/1200) | Same block shapes, so the §1.4 tie-and-SVD init applies unchanged | ~40% of a probe gain whose CI excludes 0; ~25% of ≥1% surviving full fine-tuning | P1c/P1d with both inits. **Blocked:** the ~1.2 GB download (DERIVED) does not fit the 0.71 GB headroom under the 5.4 GB cap (DERIVED, line 4251) |
+| 5 | R3-5 | WEAKEN | Let 17 of the 22 trunk applications see only nearby ~100-token windows; B0 and the 4 tap applications keep full-image attention | 0 params. Up to −84 MB peak, but only if MPS materialises the attention map (not verified) and only if the trunk phase sets the peak | −92 GF → ~821 GF (0.76×, DERIVED) | Same weights; drop-in with a true window reshape | ~50% to pass the zero-shot gate; ~10% to improve accuracy | Only if P2a shows a trunk-phase peak: windows of {100, 300} tokens on untied L; ~30 min |
+| — | R3-3 | PARK | Run 4 tied pairs a third time on the hardest half of the tokens (mixture-of-depths routing), adding depth without new block weights | +2,162,692 params → 193,145,747 (DERIVED); peak ~+0 | +74.7 GF → ~988 GF (0.915×, DERIVED) | Zero LayerScale, so the model starts exactly equal to T22 | ≤15% to beat the line | Mac can only check exactness. A decisive test needs two healed arms (~12 h) and GPU, which is not approved |
+
+#### 16.R3.2 Details per design
+
+**R3-6 Decoder strips or a narrower full-resolution stage (KEEP)**
+- Shapes (DERIVED): 1200 tokens form a 40×30 grid. Decoder stages are 512@40×30, 256@80×60, 128@160×120, 64@320×240 and 32@640×480 (307,200 px).
+- Hidden tensor at the 32-ch stage: 307,200 × 128 × 4 B = 157.3 MB (DERIVED). During pw1→GELU the live set is about 39.3 + 157.3 + 157.3 ≈ 354 MB (DERIVED). The 64-ch stage hidden tensor is 76,800 × 256 × 4 B = 78.6 MB (DERIVED).
+- Expansion 1 cuts the 32-ch hidden tensor to 39.3 MB, saving up to ~236 MB (DERIVED). Eight-strip tiling saves a similar amount with no change to the layer.
+- Compute for expansion 1 (DERIVED): the pointwise convs at the 32-ch stage cost 2 × 8C² × 307,200 = 5.03 GF per block, falling to 2 × 2C² × 307,200 = 1.26 GF. That is −3.77 GF per block, −7.5 GF for 2 blocks. Cross-check: 12 × 5.03 + 3.85 (depthwise) = 64.2 GF, which matches the file.
+- Strip exactness: LayerNorm is per pixel and FiLM is driven by the per-pixel ray code. Each 7×7 depthwise conv needs a 3-px halo (×2 blocks), plus the upsampler kernel's radius. The final bilinear resize and the scale module's A_k upsampling must run after stitching. Expect exactness up to fp rounding (SPEC until the float64 test).
+- Also profile the scale module: 64 A_k maps at 640×480 take 64 × 307,200 × 4 B = 78.6 MB (DERIVED), more if they are upsampled before averaging over heads.
+- Kill: whole-model driver peak drops by <150 MB. Tiled vs dense must agree to ≤1e-6 × RMS in float64 on CPU, or it is a bug.
+- Housekeeping: a standard ConvNeXt block (8C² + 58C) gives a decoder of 9,955,712 params (DERIVED), but the file says 10,500,704. The 544,992 difference must be reconciled in P2a.
+
+**R3-2 Low-rank shared MLPs inside tied pairs (WEAKEN)**
+- This is C3.1 AAFM (line 3301, KEEP, untested) applied to W_s. It is not a new idea. It stays mutually exclusive with Monarch and width pruning (line 3285).
+- Per matrix (DERIVED): 4,194,304 → 1,966,080 params at r = 384, a saving of 2,228,224. That is 4,456,448 per shared block, × 10 = 44.6M.
+- Compute (DERIVED): fc1 + fc2 at 1200 tokens goes from 20.13 to 9.44 GF per application.
+- Peak 0.795–0.807× does **not** meet ≤0.75× alone. It needs R3-6 to stack (see bottom line).
+- Evidence: PELA (2310.10700, Table 2) took DeiT-III-L on ADE20K from 428.4M to 277.2M params, and mIoU from 47.0 to 45.6 (MEASURED; −3.0% relative, DERIVED). That was with re-pretraining, and mIoU cannot be converted to AbsRel. Expect large zero-shot error at r = 384.
+- Risks: the factorisation error hits both applications of a pair. The LoRA re-fit faces a full-rank residual (W_s − UV) that rank 32 cannot absorb, so healing has to do the work.
+- Kill: tap-4 relative MSE is worse than the P1b greedy block-drop curve at equal parameter savings (44.6M ≈ 3.54 blocks, DERIVED). That would mean dropping layers is the better use of the bytes.
+
+**R3-1 Kronecker or Monarch per-use corrections (WEAKEN; diagnostic only)**
+- Equal-budget layout (DERIVED):
+  - fc1 and fc2: A 64×32 ⊗ B 64×32, R = 40 terms → 163,840 each.
+  - qkv: A 96×32 ⊗ B 32×32, R = 32 → 131,072.
+  - proj: A 32×32 ⊗ B 32×32, R = 32 → 65,536.
+  - Total 524,288, the same as LoRA r = 32. rank(A⊗B) ≤ 1024.
+- "Can be full rank" is not the same as "fits better". The best R-term Kronecker fit is the rank-R SVD of the rearranged matrix, which for fc1 is 2048×2048. On a flat spectrum, R = 40 captures ~40/2048 ≈ 2.0% of the energy, while SVD-32 captures ~32/1024 ≈ 3.1% (DERIVED). Kronecker wins only if the rearranged spectrum decays faster, which is unknown for DINOv2 block differences.
+- Compute: it must be merged on the fly (unmerged, fc1 alone is ~18.9 GF per application, DERIVED). Merging costs 0.94 GF per application, against 0.81 GF for LoRA merged the same way (DERIVED: 2 × 32 × 12,582,912). So it is +0.13 GF per application.
+- Prior art: Kronecker adapters on ViTs already exist (KAdaptation 2203.16329, verified; KronA 2212.10650, language models). Only the use as a tying correction may be new (search not exhaustive).
+- Kill: unless it has ≥10% lower whitened error than SVD-32 on ≥7 of 10 pairs and lower tap-4 relative MSE. Also kill if SVD-32 already captures ≥70% of the energy. Only a survivor may replace LoRA in P1f.
+
+**R3-4 Register-token DINOv2-L init (WEAKEN)**
+- Evidence: Darcet et al. 2309.16588, Table 2(a), frozen linear probe on DINOv2 ViT-L: NYUd RMSE 0.378 → 0.366 (MEASURED; −3.2%, DERIVED), ADE20k 46.6 → 47.9, ImageNet 84.3 → 84.8. The gain under full fine-tuning is not verified (the same point is made at line 3592).
+- Vendored hub code (MEASURED, backbones.py:128-136): `dinov2_vitl14_reg` has 4 registers, antialias True and offset 0.0. The plain model uses antialias False and offset 0.1 (:27-28). The A/B must use each checkpoint's own settings, which confounds a pure "registers" effect. The weight file is inferred as `dinov2_vitl14_reg4_pretrain.pth` (not verified against the URL).
+- The tap readout must slice off the 4 registers (vision_transformer.py:303).
+- Blocked unless the owner amends the 5.4 GB cap or drops another planned download.
+- Diagnostic only: it decides the arm's rank, never the route (rule 3, line ~4294). An unanswered question worth recording: do registers make adjacent blocks easier to tie (smaller W_a − W_b)?
+
+**R3-5 Windowed attention in the non-tap tied applications (WEAKEN)**
+- Score FLOPs per application go from 4N²d = 5.90 GF to 0.49 GF (DERIVED). A 100-token window tiles 40×30 exactly as 12 windows of 10×10. A 300-token window is 20×15 (4 windows).
+- Must use a true reshape into (12, 100) batches. An attention mask on full SDPA saves nothing. CLS and register tokens need a global path.
+- The vendored code uses `F.scaled_dot_product_attention` (attention.py:45, MEASURED). Whether MPS materialises the 16 × 1200² × 4 B = 92.2 MB map (DERIVED) is not verified.
+- ViTDet (2203.16527) fine-tuned after windowing (tables not verified). Converting global-trained weights zero-shot is untested.
+- Risk: global context drives scale.
+- Kill: tap-4 damage exceeds the P1b median single-block skip (a dropped block saves 36 GF and 12.6M params), or the measured peak saving is under 30 MB.
+
+**R3-3 Third tied use with token routing (PARK)**
+- Each extra use has its own LoRA r = 32 (524,288), bias, norm and LayerScale (15,360), and a router (1,025). 4 × 540,673 = 2,162,692 params (DERIVED).
+- The 0.14% error bar for +2.16M params looks tiny, but it ignores the +8% compute.
+- Evidence against it:
+  - MoR's tied 167M model reaches 2.8079 NLL against 2.7824 for vanilla 315M (MEASURED, line 3053).
+  - Learned routers in this repo were 31.6–32.5% worse than labelled routing (MEASURED, line 2013).
+- N5.2 was killed at line 3537. Tying is no longer "unproven", and the FLOP arithmetic is now done, but there is still no accuracy evidence.
+
+#### 16.R3.3 Where each design plugs into the VO-Depth phases
+
+| Design | Pre-registration | Code (P2a, CPU tiny-ViT tests) | Mac measurement | Healing | GPU |
+|---|---|---|---|---|---|
+| R3-6 | P0.1 amendment | Strip-tiled decoder + float64 exactness test; per-module memory logger | P2a profile; the same logger added to the approved P0.5 teacher run at matched precision | Expansion-1 variant only, if chosen | No |
+| R3-2 | P0.1 amendment, before any data are seen | Factorised W_s path | P1c/P1d arm; also stands in for the M5 low-rank/Monarch cells | At most one survivor of R3-1/R3-2 enters the single P1f run | P5 only after O-1 |
+| R3-1 | P0.1 amendment | Kronecker/Monarch delta module | CPU diagnostic on cached P1c activations | Survivor only, in P1f | — |
+| R3-4 | P0.1 amendment + owner cap amendment | Register slicing at taps | P1c/P1d: untied L vs L_reg, T22 vs T22_reg | Not on its own | — |
+| R3-5 | P0.1 amendment | Window reshape with a global CLS path | Only if P2a shows the trunk sets the peak | Not on its own | — |
+| R3-3 | — | Float64 identity check only | — | — | Parked |
+
+Measurement rules for every row:
+- Report teacher and student at the same precision. An fp16 student against an fp32 teacher is unfair, and fp16 storage sits close to the owner's no-quantization line.
+- A saving that lands in a phase that does not set the peak counts as 0.
+- If decoder strips are used, also report the teacher with strip-tiled inference, since that would shrink the teacher's 3.8 GB too.
+
+#### 16.R3.4 Killed ideas
+
+- **Mixture-of-experts (upcycled MLP experts):** every expert must stay in memory, and at batch 1 tokens hit different experts, so offloading does not work. Upcycling each shared MLP (8,388,608 params) into E experts adds (E − 1) × 8.39M per shared block (DERIVED):
+  - E = 2: +83.9M → ~274.9M, only −16.9% vs 330.9M.
+  - E = 4: +251.7M → ~442.6M, bigger than the teacher.
+
+  MoE buys quality per FLOP, not per stored byte. Learned routers failed here (31.6–32.5% worse, MEASURED, line 2013), and C7.5 is killed (line 3330).
+- **Linear attention (ViT-AdaLA 2603.16063 on DINOv2-L):** saves 0 weight bytes. It cost 56.73 → 55.55 mIoU on ADE20K and 74.86 → 72.40 / 80.98 → 78.73 on Cityscapes (MEASURED; −1.18 / −2.46 / −2.25, DERIVED). Compute ceiling ≤14% (DERIVED: 22 × 5.90 GF / 913 GF).
+- **Mamba/SSM trunk (Vim, VMamba, MambaDepth):** no DINOv2 init and no zero-shot metric-depth evidence. Vim's segmentation gains come at slightly *more* params (Vim-S 46M 44.9 vs DeiT-S 43M 44.0, MEASURED, 2401.09417 Table 2). The kills at lines 421, 563 and 3336 stand.
+- **Conv or conv-attention trunk / hybrid early stages:** UniDepth with a ConvNeXt-L backbone vs ViT-L is +8.3% AbsRel on NYU and +11.4% on KITTI (DERIVED from MEASURED, 2403.18913 Tables 2–3). That does not beat the line. There is no DINOv2 init, and high-resolution conv maps raise the activation peak. Convolution already sits where it fits, in the decoder.
+- **SwiGLU:** parameter-matched means h = 8d/3, so it saves 0 params by construction (DERIVED). The gate weights would start from scratch.
+- **Basis Sharing across all blocks (C3.2):** already weakened (lines 3314, 3409): −10% fc1 / −25% QKV vs per-layer SVD. LLaMA-7B at 20% compression goes from 5.68 to 7.74 PPL before healing (MEASURED, 2410.03765 Table 1; +36%, DERIVED). W_O and W_down cannot be shared. It survives only as a column in R3-2.
+- **Dynamic or mixture tied-LoRA (CondConv-style input-gated deltas):** this is N5.3, killed at line 3538. Prior art exists (2608.00415, AdaRoute), and learned routers failed in this repo.
+- **Hypernetworks, implicit weights (NeRN), factorised embeddings:** C3.6 is killed (line 3328), with at most ~2.0M saved. Generated weights must be materialised anyway (~50 MB per ViT-L block in fp32, DERIVED).
+- **SeedLM seed-based weights:** equivalent to 3–4-bit storage, which is quantization and banned by the owner.
+- **Token merging, pruning, early exit and ACT:** 0 weight saving. C6.3 is killed (line 3329) and ACT is killed (lines 426, 565). Expedite on DPT: NYU AbsRel 0.110 → 0.113 (MEASURED, 2210.01035 Table 7; +2.7%, DERIVED). The geometry-aware token reduction lead (2612.09212, 1.19× compute on MoGe-2, abstract only) is compute-only and parked.
+- **Product-key / memory layers (1907.05242, 2412.09764):** less capacity per stored byte than dense. Per the paper, a 1.3B model with 2.08B memory params matches about 2× dense params, i.e. ~1.3B extra dense-equivalent (DERIVED from MEASURED values). Retrieval also repeats the place-memorisation failures (line 3332).
+- **Fully tying all 10 pairs into one block:** saves 453 MB (DERIVED: 9 × 12,582,912 × 4 B) but leaves ~78M stored params. The line predicts +19% error (DERIVED: (77.8/331)^-0.12 ≈ 1.19).
+- **Register tokens, Perceiver latents:** not killed, listed for completeness. Registers are R3-4. A Perceiver bottleneck is already used where it fits, as the scale module's 64 queries (line 3927). As a trunk it would destroy dense shape detail.
+
+#### 16.R3.5 Review corrections
+
+- **R3-6 compute:** the design's "−1.5 GF" for expansion 1 was wrong. The correct figure is −7.5 GF for 2 blocks (DERIVED above).
+- **R3-6 kill rule:** the rule must use the whole-model driver peak, not a decoder-only forward, because allocator overhead may hide tensor savings.
+- **R3-1 claim:** the claim that full rank recovers more was withdrawn. On a flat spectrum Kronecker captures less energy (2.0% vs 3.1%, DERIVED).
+- **R3-1 compute:** the "−6 GF" saving was wrong because it compared against unmerged LoRA. Against LoRA merged on the fly it costs +0.13 GF per application.
+- **R3-1 novelty:** novelty was narrowed. Kronecker adapters on ViTs exist (KAdaptation 2203.16329).
+- **R3-2 peak:** 0.795× does not meet the owner's ≤0.75×.
+- **R3-2 novelty:** relabelled as C3.1 applied to W_s, not a new idea.
+- **R3-4 download:** the ~1.2 GB download does not fit the 0.71 GB headroom under the 5.4 GB cap. Preprocessing differs between the two checkpoints (antialias and offset).
+- **R3-5 memory:** the memory saving is unproven (SDPA materialisation not verified) and counts only in a peak-setting phase.
+- **Routing digest arithmetic:** the digest's "decoder + heads = 913 − 794.2 = 118.8 GF" was wrong, because it ignored unmerged LoRA (20 × 1.26 = 25.2 GF). The file gives encoder 819.4 GF and decoder + heads ~93 GF (§1.3). Its 714 GF mixture-of-depths example inherits the error and is not used.
+- **Memory premise:** VO-Depth's 3.2 GB peak is SPEC. Under the constant-overhead reading it is ~3.24 GB (DERIVED). Every peak claim needs the P2a per-module log of MPS current-allocated and driver-allocated memory, for both teacher and student at matched precision.
+- **Verified citations:**
+  - 2309.16588 Table 2(a)
+  - 2612.09212 (Gregorek et al., 5 Dec 2026; abstract numbers)
+  - KronA 2212.10650
+  - KAdaptation 2203.16329
+  - Vendored register-model settings (backbones.py:128-136)
+
+  MoD 2404.02258, MoR 2507.10524, ViTDet 2203.16527 and Monarch 2204.00595 are real papers, but their table values were not re-verified in this pass. FLAR-SVD numbers come from search snippets only (not verified).
+
+**Order:** (1) R3-6 profile and strips (P2a, ~15 min, no downloads). (2) R3-2 and R3-1 as zero-shot P1c/P1d arms after a P0.1 amendment; R3-4 only after a cap amendment; R3-5 only if the profile shows a trunk-phase peak. (3) At most one survivor of R3-1/R3-2 enters P1f healing. (4) R3-3 is parked for GPU. None of steps 1–3 needs GPU.
+
+### 16.5 How they plug into VO-Depth
+
+**Owner-gate status.**
+- Mac phases P0, P1 (including P1e and P1f) and P4 were approved on 2026-12-24 ("Approve Mac phases"), with a **5.4 GB** download cap (l.4109). The X6 precondition was waived ("Waive it", l.4110).
+- **GPU is not approved.**
+- The P0 table already plans to use most of the 5.4 GB cap (≈ 4.69 GB, §3 P0.3, l.4251). Anything that needs new downloads beyond that table must be flagged as needing owner approval.
+
+| Design | Phase | Params / memory impact (DERIVED) | Needs new data/downloads? | Owner-gate status |
+|---|---|---|---|---|
+| C1-lite | P2b code; P4 code coverage (zero-init identity test); decisive arm in P5 | +2,560 (optional +8,706 total) | No | Mac parts approved; P5 arm needs GPU approval |
+| C2 robust EXIF | P2b code; training corruptions in P4/P5; evaluated as a separate K-EXIF protocol in P6 | +164; ≈ 640 KB external table | Camera table (source/licence not verified); owner EXIF census (E01) | Census is an owner action; table download needs approval if outside the P0 list |
+| C5 focus distance | After E01; P6 add-on only | +1–2 | Owner photos with tags | Parked |
+| C3 rig height | P6 labelled K+H protocol; code in P2b only if the stand-in test passes | +163 | Non-exposed rig data (AV2, DSEC, DrivingStereo, Boreas) beyond the P0 table | **Needs owner approval** |
+| D1 bank | Post-training add-on after P5; stage 1 is read-only now | +65,745 weights; +65.0 MB bank | Stage 2: ≈ 5k unlabelled images + MoGe-2 ViT-B teacher run, about 1.9 h MPS (SPEC) | Stage 1 needs no gate; **stage 2 needs owner approval** (not in P0/P1/P4 scope) |
+| D2 | After D1 stage 2 | +≈ 1.12M | As D1 | Conditional |
+| D3 | Parked | +4.5M to +6.8M | Needs D1 stage-2 cached features | Parked |
+| D4(c) monitor | P6 evaluation logging | 0 | No | Approved scope |
+
+- Default in-weight additions (C1-lite + C2 + C3): 2,560 + 164 + 163 = 2,887 parameters. The total is 190,983,055 + 2,887 = 190,985,942, still −42.3% vs 330,901,544 (DERIVED). The size goal is unaffected.
+- Every metadata gain must be reported under its own protocol label (U, K, K-EXIF, K+H). It must never be mixed into the U parity claim.
+- No design uses GT depth at test time. GT appears only as a training label, an augmentation source, a pre-registered dev-split rig constant (C3, labelled K+H), or for scoring.
+
+### 16.6 Cheapest decisive tests, in order, with kill rules
+
+Tests 1–4 only read existing files, take minutes on the Mac and need no download. Every set involved is exposed (AGENTS §10), so **every result is a diagnostic, not a generalisation claim**.
+
+1. **K-validity audit and DIODE fx (prerequisite).**
+   - Run the registered K-validity audit (l.2934–2938): RELLIS rectification, resize/crop history, z vs range.
+   - Resolve DIODE fx (1321.38 vs 886.81).
+   - Until this is resolved, DIODE is excluded from every K test below.
+2. **Robust-fusion replay (C2 / D4 a, b).**
+   - Data: D001_main/per_image.csv (200 images × 5 models × {U, K}; A.vitl and A.vitb rows), plus research_autonomy/experiments/R2/gate1_records/*.jsonl.gz, with F = e_med,U − e_med,K (predicted focal is not stored there; MEASURED keys).
+   - Compare the mixture, a learned linear τ_K, U and naive K, holding out one scene group at a time.
+   - **Kill** if any of these hold:
+     - the fused-K error is above min(U, naive K) on any of the 3 non-DIODE geo5 domains (ETH3D, KITTI, NYU) or on RELLIS-3D (corrected from "4 of 4": geo5 has only three non-DIODE domains);
+     - it is worse than U on RELLIS-3D;
+     - it loses more than half of ZEDD's K gain.
+   - **Kill** the mixture (keep the 3-parameter Gaussian) if it is < 1% better than a learned τ_K in simulated depth log RMS at the measured p_bad.
+3. **C1 β check.**
+   - Data: research_reset/experiments/E020_camera_consistency/records_moge2_{vitl,vitb}.jsonl (191 images). Confirm the sign convention of log_scale first (not verified).
+   - Fit β of s_K on d = log f_U,pred − log f_K, leaving one family out (LOFO).
+   - Prediction: |β| ≈ 0.
+   - **Kill the Σ correction** if LOFO |β| < 0.2, or if the pooled gain is < 2% over the better of U and K. The q-conditioning is decided only by the GPU arm.
+4. **D1 stage 1, scalar keys.**
+   - In per_image.csv, ViT-B is the "student" and ViT-L the "teacher". δ_i = log z_median(A.vitl) − log z_median(A.vitb), computed from predictions only, no GT.
+   - Keys: B's own metric_scale, focal, shift, z_median. kNN with one scene group held out at a time (LOSO). GT is used only to score raw U AbsRel.
+   - **Kill (scalar-key variant only)** if any of these hold:
+     - LOSO R² < 0.15;
+     - < 15% of the B→L geo5 gap is closed (.1391 → .1186, MEASURED report_tables/raw_unknown.md);
+     - any domain worsens by > 5%.
+   - Report that NYU "scene" ids look like index blocks (not verified as rooms) and that DIODE has only 3 groups each.
+   - A fail here does not kill feature keys.
+5. **E01 EXIF census (owner action, no compute).**
+   - Count valid focal, 35 mm, crop/zoom/edit flags, and calibrated focus-distance tags on owner target photos.
+   - **Kill C2** if P(K) < 0.5.
+   - **Kill C5** if < 20% of photos have a CALIBRATED/APPROXIMATE (or verified iOS) tag with u < 2 m.
+6. **P4 code coverage (approved).** C1-lite zero-init identity: with 1{K} = 0 the output matches the base to 1e-6. Correctness only; no kill on metrics.
+7. **Needs owner approval:**
+   - **D1 stage 2.** Bank from ≈ 5k unlabelled images outside the evaluation and exposed groups; score on the geo5 dev split, excluding dev groups.
+     - **Kill** if fresh-group R² < 0.25 or B→L gap closure < 25%.
+     - **Promote** only at ≥ 40% closure (≈ R² 0.4, DERIVED) with the scene-bootstrap interval above 0.
+     - Then D2: **kill** unless it beats D1 by ≥ 2% relative raw U on fresh groups AND R(train/fresh) is no worse than D1's + 0.1.
+     - Then D3: equal-parameter dense vs product-key head on a frozen ViT-B trunk. **Kill** if gain < 2% or R is worse than dense's by > 0.1.
+   - **C3 stand-in.** Use the MoGe-2 ViT-B teacher's ℓ on non-exposed rigs.
+     - **Kill** the branch if held-out w* < 0.1.
+     - **Kill** the rig branch if σ_c > 0.06, and the handheld branch if σ_c > 0.15.
+     - Also kill if RMS(residual) ≥ 0.6·RMS(log s), or if availability < 50% of driving frames.
+8. **GPU (not approved).** Ablation "scale module sees q" vs default, with U and K reported separately on a held-out family. **Keep C1-lite** only if K mode on that family is not worse and U is within 0.5%.
+
+### 16.7 Killed ideas
+
+- **C4, distortion rays from lens metadata.** Its only motivating case is RELLIS, which is narrow (38°, MEASURED, GATE1_RESULT.md). The K harm is a near-global +0.21 log shift, which radial distortion would not produce at typical narrow-lens k1 (SPEC). Its test is already the K-validity audit (l.2934). Unrectified frames would be a data-prep fix, not a model input. Revive the 64-parameter flag only if fisheye or action cameras enter scope.
+- **D4(c) / Σ_sf correction applied at inference.**
+  - In-distribution β ≈ −0.05 (ρ ≈ −0.04, DERIVED) corrects RELLIS only from 0.341 to about 0.330. Under U it is about +0.125 (MEASURED, §16.2.4); the 0.136 figure in an earlier draft could not be traced (not verified).
+  - ZEDD and RELLIS need incompatible γ (0.43 vs 1.58).
+  - It repeats the killed R6-1 (l.2190). Kept only as a monitor (16.4).
+- **D5, retrieval used only during training.** The neighbour loss is a quadratic form in per-image distillation residuals, so it only reweights distillation (DERIVED). Fold it into the distillation weights if wanted.
+- **Gating K on the residual r alone.** ZEDD (K helped, |r| 0.35–0.54) and RELLIS (K hurt, r −0.15 to +0.46) overlap (DERIVED).
+- **Hard-overriding K, Metric3D style.** Focal error passes 1:1 into depth (DERIVED), and true K was measured 152% worse on RELLIS-3D (MEASURED, post hoc).
+- **Image-estimated focal fed back as "metadata"** (GeoCalib, ridge estimators). GeoCalib was +32–45% worse (as cited at REASONED_IDEAS l.423/l.566; implied focal noise σ_x ≈ 0.13–0.15 DERIVED at l.322). By the DPI it adds no information.
+- **Aperture, ISO and exposure as scale cues.** No published depth use was found. At best they act as a scene-type prior, and scene-type priors are capped at −13% and already killed (MEASURED as cited at l.1221, estimators_domain_known.md; not re-read).
+- **Captions or VLM size answers at inference.** They come from the same pixels (DPI). Already KILL (l.146). RSA (Zeng et al., arXiv 2410.02924; existence verified) predicts scale from text descriptions. The figure "0.147 vs an oracle of 0.058 on NYU, Table 1" was not found in the repo and is not verified. The abstract describes RSA as comparable to a GT linear-fit upper bound, so the claimed gap needs re-checking. The claim that RSA is fragile to wording is not verified.
+- **Per-image object rulers and LLM size tables.** Availability 3.7% (MEASURED, PB pilot, l.87/l.1143). Optimal weight w* = −0.018 (DERIVED, l.1110, l.1143).
+- **Inference-time retrieval of GT metric depth or scale.** Off-domain collapse ×2.30 (Depth Transfer, arXiv 2001.00987 Table 2; table not re-verified) and K23 R = .405 (MEASURED). C7.5 stays killed for GT-labelled banks.
+- **RAD-style duplicated encoder.** A second ViT-L trunk is 24 × 12,598,272 = 302M parameters (DERIVED), which breaks the size cap on its own.
+- **Hummingbird-scale dense bank.** About 15.7 GB at an assumed 768-d fp16 (DERIVED; dimension not verified), and it gives relative depth only.
+- **Lample-size product-key memory in trunk FFNs.** 65,536 × 1024 = 67M per memory; 268M at the default (DERIVED). No vision evidence.
+- **Banks built from evaluation or exposed datasets.** Leakage; not a generalisation claim.
+- **Gravity alone as a scale cue.** It carries zero scale information (DERIVED).
+- **Single-shot defocus.** Every published metric-scale method found needs an aperture pair, RAW or known depth bounds. Marigold-defocus (Talegaonkar et al., arXiv 2505.17358; verified) uses two photos, a small-aperture and a large-aperture shot. The "1.49–3.5 m bounds" is not in its abstract and is not verified. Parked.
+- **Out of scope, listed only as excluded:** camera-level focal pooling across photos (K53 +7.0% [2.3, 11.5], explanation only; needs several photos), FUMET/StableCamH multi-frame height, and video, SLAM, pose or flow priors.
+
+### 16.8 Review corrections
+
+- **Fusion baseline.** The draft compared the mixture against a τ_K fixed at the clean σ_K (depth log RMS 0.183), which is a straw man. τ_K is learned (l.3923, l.4044). The corrected comparison is Round 15 τ_K 0.163 → mixture 0.142 (−13%), and ideal τ_K 0.155 → 0.142 (−8%). In AbsRel that is ≈ −0.009 / −0.006 × P(K), not −0.0102.
+- **"Fails at p ≈ 10%"** holds only for a pinned τ_K. A learned τ_K is suboptimal, not catastrophic.
+- **Joint covariance.** The claim "K never hurts in expectation" holds only in-distribution and with non-centred moments. Measured in-distribution value: 0.1–1.3%. It cannot fix RELLIS.
+- **RELLIS "check".** (0.34 − 0.21)² = 0.13² is an identity, and the inputs are family-averaged signed means. For ensemble members other than our MoGe-2 teachers, g means "U minus K"; it is not a solver elasticity.
+- **Cross term.** −0.0014 is 2E[e_s·g]. The single moment is −0.00069.
+- **Floor bounds.** 0.1344 bounds the (image + K) floor. The image-only bound is 0.1757.
+- **Shape under K** is +6.7–7.0% worse, not unchanged. As a result, 71% of the scale part survives K (not 74%), and the B→L scale share under K is 76%.
+- **Bridge slope.** It was fitted at one point across two cohorts. Use 0.41–0.45 within one cohort.
+- **C1:**
+  - head parameters are 1,026, not 513, so the total is 8,706;
+  - the sign is fixed to s*_K = s*_U − β̂·e_f with e_f = μ_f − log f*;
+  - "tap cross-attention stays cached" is false with query FiLM;
+  - P(halves RELLIS loss) 0.4 → 0.15.
+- **C2:** shortcut guard added; resize vs crop distinguished; 35 mm route preferred; odds 0.35 → 0.25.
+- **C3:** −32%/−7% are K-mode only; handheld σ_h ≥ 0.136; 1807.11130 re-labelled as training supervision; mostly a restatement of Round 2 #5.
+- **C5:** re-sized up to −30% under U, because the anchor does not depend on focal error. The "seldom records focus distance" quote attributed to arXiv 2512.12425 is not in its abstract: not verified.
+- **D1:**
+  - parity needs R² → 1, not 44%;
+  - stage-1 δ moved from GT-ratio columns to z_median (predictions only);
+  - ρ_B/L = 0.72 measured, not 0.85;
+  - the bank must come from outside the teacher's training pool;
+  - values are stored at the final-depth level;
+  - the self-match cutoff becomes leave-one-out;
+  - π_R is replaced by a λ that sees the base precision;
+  - odds 15%/5% → 10%/1%;
+  - logged as "C7.5 reopened".
+- **D2:** "exactly base at init" was false with appended self-attention tokens. Changed to a separate gated cross-attention with frozen blocks; parameters ≈ 1.12M.
+- **D3:** undercounted. Net is +4.5M to +6.8M, not +4.52M.
+- **D4:**
+  - the kill criterion "max(U, K)" was inverted; it is now ≤ min;
+  - the residual gate would discard ZEDD's helpful K;
+  - p_bad trained at 0.1 is circular until E01 measures it;
+  - the RELLIS-fix odds of 50% fell to about 5%, so (c) is killed as a fix.
+- **Monte-Carlo inputs understate the real focal term** (modelled c·σ_f = 0.096 vs measured 0.1191). Absolute RMS values in 16.2.5 are approximate; only the differences matter.
+- **Final integrity check (this pass):**
+  - §16.2.2 split the raw drop from the scale-part drop: ViT-L K removes 0.0232 (29%) of the scale part, not 0.0204 (25.6%), which is the raw drop. ViT-B removes 18.5%, not 15.0%.
+  - The α band lower end is +5.6%, not +5.5% (DERIVED).
+  - The two-estimator fusion thresholds were recomputed: ρ ≤ 0.74 (equal σ) and ρ ≤ 0.50 (σ_r = 1.2σ_n), not 0.62 / 0.39. The verdict moves from "unlikely" to "marginal at best".
+  - D1 gate MLP: 3 inputs, 81 parameters, so the D1 total is 65,745. Bank values are 2 columns, 1.0 MB, so the bank is 65.0 MB (≈ 23% of the weight saving).
+  - Test 2 kill rule: geo5 has 3 non-DIODE domains, not 4.
+  - The K53 "−2.6%" wording was clarified (true K is 2.6% worse on average; the RELLIS −166% and HAMMER −31% sources were added).
+  - The RELLIS calibration note now cites the GATE1 lidar-edge check.
+  - The C3 table reference was corrected to l.489. The C3 rig-height source was tied to l.488 (dev-split GT plane fits as pre-registered rig metadata, never the test sequence).
+  - Object-ruler w* was re-tagged DERIVED (l.1110). The GeoCalib citation now points to l.423/l.566.
+  - RSA numbers were re-tagged not verified. Marigold-defocus depth bounds were re-tagged not verified.
+  - Citation spot-check (arXiv abstract pages): 2404.05405, 2412.09764, 2410.02924, 1807.11130, 2505.17358 and 2001.00987 all exist with matching titles. Numeric table values inside them were not checked.
+  - Our architecture is named only VO-Depth throughout. MoGe-2 appears only as teacher or baseline. No quantization idea is proposed (fp16 is used only as a storage unit for byte counts).
+- **Not verified this round:** RAD Tables 2–3, Depth Transfer table values, the RSA table values, the Lample and Berges tables, the Hummingbird key dimension, the Allen-Zhu 2 bits/parameter figure for vision, Lensfun licence and coverage, the camera-table source, Android calibration status on owner devices, the E020 log_scale sign convention, whether NYU "scene" ids are rooms, the Monte-Carlo w(r) and strategy table (not re-run), and the RELLIS U value 0.136 in an earlier draft.
+
+## Round 17 (2026-12-24): finding a way — a smaller model at parity
+
+*Context: the owner asked us to "find ways, dont stup until you find a way, be creative". We ran a five-round search on paper. In each round, proposers wrote ideas under several lenses. Reviewers marked each idea KEEP, WEAKEN or KILL and gave it odds. A builder combined the survivors into four recipes. A judge then re-derived the best recipe against a fixed bar. The judge's "missing directions" became the next round's lenses. This section records the outcome. It is read-only: no model was run, no model or dataset was downloaded, and no repository file was edited. Every probability here is a reviewed prior (SPEC), not a measurement.*
+
+**Terms used below**
+- **U / K.** Unknown camera / known camera.
+- **Parity bar** (section at l.3832; text at l.3848-3850). The one-sided 95% upper bound of the mean per-family log(AbsRel student / AbsRel teacher) must be ≤ log 1.02 under both U and K. No family may be worse than 1.10x.
+  - Teacher: MoGe-2 ViT-L, 330,901,544 params (MEASURED, l.3778).
+  - Size cap: 248,176,158 unique params (DERIVED: 0.75 × 330,901,544; l.3870).
+  - Ranking families by default are ARKitScenes, AV2 and Taskonomy. Hypersim and TartanAir count only by an owner D-entry (O-5, l.4091).
+- **Beat mark** (l.3854). The bar is stricter than parity. The student must also beat "teacher + constant": a per-family, per-U/K log-scale constant fitted on train-bucket labels.
+- **Search bar.** A recipe counts as "a way" only if both of these hold:
+  - its judge-corrected chance of passing the parity bar is ≥ 0.40;
+  - its key mechanisms have measured support.
+- **T_off / T\*.**
+  - T_off is the teacher's default token count. It is 3,600 unless the 74fbce05 read says otherwise (l.4250).
+  - T\* is the student's working count, 1,200 by default.
+  - Under the primary comparison, both models run at T_off (l.3846).
+  - The registered T\* rule (l.4278) switches T\* to 1,800 if L@1200 is more than 2% worse than L@1800 under U or K. E001/D004 already shows K 2.1% worse at 1,200: 0.1071 vs 0.1049 (MEASURED, l.3207). T\* = 1,800 is therefore likely unless P0.5 differs (SPEC). Compute and memory figures below are at 1,200 tokens.
+- **H_off.** The home-field offset. It is the part of the teacher's error on its own training families (ARKitScenes, AV2, Taskonomy) that a student trained on their ground truth (GT) can remove.
+  - It counts for the registered in-family parity bar only. It does not count on public benchmarks.
+  - Its constant part does not count toward the beat mark, because that mark compares against teacher + constant.
+- **Drift credit.** MoGe-2 slips in scale on its own families at 3,600 tokens compared with 1,200 tokens. S7 signed log is −0.077 vs −0.037 (MEASURED, research_reset/architecture_v1/s7/SESSION7_REPORT.md:78,80). A student that does not slip gains that difference.
+- **No GT at test time.** Every GT-derived constant in this section is fitted on train-bucket or cross-fitted labels. This covers ctl, KHF-1, cal_family and the plane audit. Each is used as a diagnostic or a training target, never as a test-time input.
+- **λ, a, κ, δ** (all SPEC priors).
+  - λ: how much a tied (reused) layer application is worth.
+  - a: the share of tying damage removed by I3 alignment.
+  - κ: distillation closure.
+  - δ: the extra gain from a DINOv3-L trunk over DINOv2-L.
+- **Route risk** (SPEC). A fixed multiplier for the chance that the tied route dies at a registered route kill: rule 6, the healing kill (l.4300), or the G1 kill (l.4508). It is 0.6 for DINOv2 recipes and 0.5 for DINOv3 recipes. It is applied together with a 0.9 protocol/label factor.
+- **Memory models.**
+  - M1: the Mac non-weight block is a constant 2.48 GB. The 2.48 GB is DERIVED (l.3203: 3.8 − 1.324 and 2.9 − 0.419). Treating it as constant is SPEC.
+  - M3: the non-weight block scales with activations (k = 2.0, SPEC).
+
+### 17.1 Bottom line
+
+- **No. The search did not find a way that clears the bar.**
+  - It ran 5 rounds and scored 119 ideas: 6 KEEP, 89 WEAKEN, 24 KILL. It built 20 recipes, 4 per round.
+  - No recipe reached p ≥ 0.40, even on its proposer's own numbers. The best proposer figure was 0.28.
+  - The judge-corrected odds for the best recipe of each round were 0.20, 0.15, 0.10, 0.08 and 0.15 (SPEC).
+  - In every round the evidence test also failed: the decisive mechanisms have no measurement.
+- **The best recipe is VO-Depth-F9K-v3** (Round 5, R2). If the DINOv3 race or the licence says no, it becomes VO-Depth-F9K.
+  - Size: 235,940,279 unique params = 0.7130x of the teacher (DERIVED, corrected in 17.2).
+  - fp32 weights: 0.944 GB vs 1.324 GB = 0.713x (DERIVED).
+  - Judge odds of passing the registered bar: **about 0.15, range 0.10–0.20 (SPEC)**. The proposer claimed 0.28.
+  - In the judge's central case U passes (median about 0.99) and K just misses (about 1.00). The U pass leans on drift credit as well as H_off,U (17.2 Step 7).
+- **Why it beats the plain scaling line (on paper).**
+  - Shrinking the teacher's own recipe to 235.94M params costs about +4.3% under U and +6.8% under K (DERIVED: ln(330.90/235.94) = 0.3382; exp(0.125 × 0.3382) = 1.043; exp(0.194 × 0.3382) = 1.068; exponents from l.4755-4757).
+  - The recipe's central case is about +1.3% under U and +1.6% under K before any home-field credit (DERIVED, worked in 17.2). Five mechanisms account for the difference:
+    1. **Depth without parameters.** All 24 layers are kept, but 9 middle pairs share weights. Each shared layer has its own rank-64 correction. Central prior: the trunk is worth an untied model of about 277M params, not 236M (SPEC).
+    2. **Teach shape, learn scale.** Shape error barely depends on size: oracle-scalar shape AbsRel is 0.0474 for ViT-B vs 0.0418 for ViT-L (MEASURED, E001, l.3465). The student takes shape from the teacher and pays the size penalty mostly on scale.
+    3. **A better starting trunk.** It uses DINOv3-L/16 instead of DINOv2-L. This is the only lever whose gain should carry over to public benchmarks (SPEC).
+    4. **Cheap known-camera fixes.** Do not copy the teacher's K-mode shape bend (fwl-1). Add a road-plane camera-height vote (GPA-K).
+    5. **Home-field.** The teacher carries a measurable offset on its own training families, and a GT-trained student can remove it. Under U it is **up to** about 1.5%: the S7-derived two-family mean is −0.15% to +1.45% (DERIVED, 17.2 Step 7). Under K it has not been measured.
+- **Why that is still not enough.**
+  - Mechanism 1 has no depth evidence. Its only support is LLM looping (RRT, l.3045-3051). Saunshi et al. (l.3058-3061) and Raptor (l.3067-3077) point the other way.
+    - Saunshi Table 3: perplexity 7.90 looped vs 7.40 untied; closed-book QA 9.3 vs 11.2 (web-verified).
+    - Raptor Table 1: every k is no better than the cheaper untied ViT-S on the NYUv2 probe (web-verified).
+  - Mechanism 3's only same-size fine-tuned evidence is null. Depth Pro 2-L vs MoGe-2 on DIMED excluding KITTI gives scale error 0.136 vs 0.137 (as cited by the Round 5 judge; not located in this file; not verified).
+  - Mechanism 5 is unmeasured under K, and the drift part has direct counter-evidence (17.2).
+  - On public benchmarks the expected ratio is about 1.011 in both modes (judge field proxy, SPEC). That would roughly tie MoGe-2 L, not beat it.
+    - The proxy uses the 7 DIMED sets. AGENTS §10 lists all of them as exposed and diagnostic-only.
+    - A field claim is allowed only through P6 (l.3867).
+- **New structural finding: paper design alone cannot clear the bar** (DERIVED).
+  - Headline odds = route risk × 0.9 × joint odds. Even a joint odds of 1.0 caps the headline at 0.54 for DINOv2 recipes and 0.45 for DINOv3 recipes.
+  - Reaching 0.40 would need joint odds ≥ 0.74 (DINOv2) or ≥ 0.89 (DINOv3).
+  - Only measurements can lift the route-risk factor: the P1f heal-closure read (rule 6) and, later, GPU G1.
+  - **"The way" is therefore to measure, not to design more.** Most of the decisive reads fit inside the Mac phases the owner has already approved.
+- **The single number that decides it** (DERIVED, 17.2 Step 7). Under K, the student needs an in-family credit of:
+  - about **1.2–1.6%** with DINOv3, or 1.5–1.9% if the file's own shape exponent (0.110, l.4755) replaces the search's 0.07;
+  - **0.9–1.9%** with DINOv2, depending on the scale levers.
+  - The low end of each range assumes SE 0.010 and the high end SE 0.0125.
+  - The teacher's K offset on ARKitScenes, AV2 and Taskonomy can be read in the approved P0.5 run (ctl row, l.4496). The read costs minutes of CPU and no download beyond the planned P0 items. Its upper and lower bounds decide whether the tied route has a real chance (bands in 17.5, row 3).
+- **Memory.**
+  - The plan's pass mark (≤ 0.85x Mac peak at T\*, l.3873) is met only with decoder strips. The figure is 0.839 against a teacher run without strips (M1; strip saving DERIVED-conditional, see 17.2).
+  - It is not met against a strip-tiled teacher: 0.894 (M1).
+  - Under M1, parameters alone cannot reach the owner's 0.75x aim.
+    - Any model above about 151.5M params misses it (DERIVED: (0.75 × 3.8 − 2.48 + 0.236) GB / 4 B).
+    - The size line at 151.5M costs about +10% under U (DERIVED: (330.9/151.5)^0.125 = 1.103).
+  - Under M3 the recipe sits at 0.709 (SPEC).
+  - A ~25-minute Mac profile (P2a) decides between M1 and M3 (SPEC cost; R16 estimated 10–15 min, l.4950).
+
+### 17.2 The best recipe in full: VO-Depth-F9K-v3
+
+#### Components
+
+| Part | What it does | Params | Status / file record |
+|---|---|---|---|
+| F9 trunk | 24 blocks, none dropped. B0 and B19–B23 untied; 9 tied pairs on B1–B18. LoRA r=64 on the 18 tied applications (r=32 if P1 rule 4, l.4298, says so) | 227,713,935 (F9 at r=32, l.3981) + 18 × 524,288 (r=32 → r=64 increment; 16,384 params per rank per application, DERIVED) = 237,151,119 (DERIVED) | F9 was R15's fallback (l.3981). r64 is new in this search |
+| Trunk race | DINOv3-L/16 vs DINOv2-L, tie-compressed into the same F9 layout (block size 12,598,272, DERIVED) | v3 arm is −1,214,464 vs v2 (DERIVED: pos-emb 1,402,880 − extra p16 patch-embed 184,320 − 4 storage tokens 4,096) | R13 already proposed a DINOv3-B race (C5.1 KEEP, l.3302; M7, l.3376). The L-size tied version is new |
+| I3 alignment | Before averaging each pair, permute MLP units and align heads (Hungarian + per-head Procrustes). Function-preserving. For RoPE (v3), q/k are aligned only within the RoPE commutant | 0 | New: 0 hits for "Hungarian"/"Procrustes". Differs from N1.2's mirror-symmetry involution (l.3501, l.3578) |
+| 2r split | The two private LoRAs of a pair take components 1..r and r+1..2r of the whitened pair difference | 0 | New (pst-4) |
+| Scale learning | GT scale and focal losses at token counts drawn from [T\*, T_off], from the start of S1 (HF4/fwl-3), not only in G2's last 20% (l.4477) | 0 | Counter-evidence: see weakest link |
+| Teacher-scale targets (SC1 flood + RD-2) | Counted as one lever. **Default weight is 0 on the v3 arm**, because these targets cap the student at the teacher's scale | 0 | Needs P3 amendment (l.4370) and ruling 4 |
+| fwl-1 readout rules | K mode reuses the U-pass shape. L_shapeT targets always come from the teacher's U readout | 0 | New |
+| GPA-K | Road/floor-plane camera-height vote inside the closed-form scale solve, K mode only, AV2 first. The height is learned, not a test-time GT or protocol K+H input | 551–1,062 | Variant of R16 C3 (l.4891) and rig height (l.127, l.533). E08 (l.2641) kill gate at l.1290 |
+| HF1/W4 GT-first | L_shapeT is off on GT-valid pixels; teacher infill is re-anchored to GT (training only) | 0 | New |
+| C1-lite | Flag telling the scale module whether focal is measured or guessed | 2,560 | R16 (l.4705) |
+| Decoder strips (R3-6) | Run the two full-resolution decoder stages in horizontal strips | 0 | R16 KEEP (l.4958). D2-CX half-resolution decoder only if P2a passes |
+| R15 unchanged | ConvNeXt decoder, focal head with σ, 64-anchor scale module, L_shapeT, mandatory teacher-free G-noT control (l.3838, l.3862) | — | R15 |
+| Evaluation | PP-2 frame-dense dev-estimate (owner-gated), ctl rows, FIELD-LEDGER claim family (owner-gated; only through P6, l.3867), AXF aspect-crop focal augmentation | 0 | New |
+
+**Owner rulings the winner needs (17.6):**
+- 1: memory metric;
+- 2: DINOv3 licence, or fall back to F9K;
+- 3: question (d), because L_shapeT distils from MoGe-2;
+- 4: only if the teacher-scale targets are switched on;
+- 9: GPU.
+
+**Size, corrected here.**
+- Round 5 listed 235,942,839. That double-counts C1-lite, because the W1 total 235,939,215 already includes it (DERIVED: 237,151,119 + 2,560 − 1,214,464 = 235,939,215).
+- Correct total: 235,939,215 + ≤ 1,064 = **235,940,279 = 0.71302x**. That is 12,235,879 under the cap (DERIVED).
+- DINOv2 fallback (VO-Depth-F9K): 237,154,743 = 0.71669x (DERIVED).
+- Open 2-parameter discrepancy: GPA-K is listed as 551–1,062 params, but the Round 5 totals for F9K-v3 and F9K add 1,064. R2-D, R3-C, R2-C and R4-B add 1,062. This has not been reconciled, and it is immaterial to the cap.
+
+#### How it changes VO-Depth (R15 plan of record)
+
+| | R15 VO-Depth (T22-r32) | VO-Depth-F9K-v3 |
+|---|---|---|
+| Unique params | 190,983,055 (DERIVED, l.3970) | 235,940,279 (DERIVED) |
+| Blocks kept / tied pairs | 22 kept, 2 dropped, 10 tied pairs | 24 kept, 9 tied pairs |
+| LoRA rank | 32 | 64 |
+| Init | DINOv2-L/14 (l.3835) | DINOv2-L or DINOv3-L/16, chosen by a race (needs a plan amendment to l.3835) |
+| Tying init | Plain average | I3 alignment + 2r split |
+| Scale training | GT-only, at T\*; random tokens only in G2's last 20% | GT at T\*–T_off tokens from S1; teacher-scale targets off by default on v3 |
+| K mode | Reuses the U pass (l.4003) | Same, plus fwl-1 rules and GPA-K |
+| Compute at 1,200 tokens | ≈ 913 GF (DERIVED in R15, l.4001) | ≈ 1,005 GF = 0.93x of 1,080 GF (DERIVED here from R15's per-part figures, l.3988-4001: 24 × 36.10 + 18 × 2.52 unmerged r64 LoRA + 90 decoder/heads + 3 scale; teacher MEASURED, l.4001). Round 5 gave ≈ 1,036 GF (0.96x); this pass could not reproduce that figure |
+
+#### The maths, with worked numbers (all DERIVED from MEASURED E001 parts and SPEC priors)
+
+**Error model.** The student's error ratio is split into a shape part and a scale part:
+
+ratio_m = (S_m · s + C_m · c_m) / T_m
+
+- **E001 parts.**
+  - U: total T = 0.1216 (MEASURED, l.2983). Shape S = 0.0418 (MEASURED, oracle-scalar, l.1845). Scale C = 0.0798 (DERIVED: 0.1216 − 0.0418, l.4740).
+  - K: T = 0.1012 (MEASURED, l.2984). S = 0.0446 (SPEC, transferred from geo5 ratios, l.4737). C = 0.0566 (DERIVED from that SPEC value, l.4740).
+- **Effective trunk size:** N_eff = U_eq · exp[−(1 − a) · ln(U_eq / (N_u + λ·t))], with U_eq = N_u + t.
+  - N_u = 235.94M unique params.
+  - t = 113.38M params in the tied sets (DERIVED: 9 × 12,598,272).
+
+**Step 1. Trunk.** Central priors are λ = 0.25 and a = 0.165, with I3 reduced for RoPE (SPEC).
+- U_eq = 235.94 + 113.38 = 349.32M.
+- N_u + λ·t = 235.94 + 0.25 × 113.38 = 264.29M.
+- N_eff = 349.32 × exp(−0.835 × ln(349.32/264.29)) = 349.32 × exp(−0.2330) = **276.7M**.
+- L = ln(330.90/276.7) = **0.1788**, about half of the plain-line gap of 0.3382.
+
+**Step 2. Parts.**
+- Shape: s = exp(0.9 × 0.07 × 0.1788) = 1.0113, with κ_sh 0.9 and α_sh 0.07.
+  - Note: α_sh 0.07 is a search prior with no recorded source. The file's DERIVED shape exponent is 0.110 (l.4755). With 0.110, s = 1.0179 (sensitivity row in Step 7).
+- Scale under U: c_U = exp(1.075 × 0.132 × 0.1788) = 1.0257. α_scale,U 0.132 is DERIVED (l.4756).
+- Scale under K: c_K = exp(1.075 × 0.2265 × 0.1788) = 1.0445.
+  - α_K centre 0.2265 is a SPEC prior. The file's transferred value is 0.253 (SPEC, l.4757).
+- κ_sc = 1.075 > 1, because GT-only scale on ≤ 100k frames does worse than the size line (SPEC, from the K23/Block D memorisation evidence).
+
+**Step 3. Ratios before levers.**
+- U = (0.0418 × 1.0113 + 0.0798 × 1.0257) / 0.1216 = **1.0208**.
+- K = (0.0446 × 1.0113 + 0.0566 × 1.0445) / 0.1012 = **1.0299**.
+
+**Step 4. K levers at their expectation** (SPEC). fwl-1 contributes 0.65 × 0.0075 and GPA-K contributes 0.3 × 0.005, a total of 0.0064. K = 1.0299 × e^−0.0064 = **1.0233**.
+
+**Step 5. DINOv3, shaded prior.**
+- Judge prior: E[δ] = 0.45 × 2.25% × 0.75 ≈ 0.76% (SPEC).
+- Applied to the whole ratio: U = **1.0130**, K = **1.0156**.
+- That matches an untied model of about 298M params (U) or 306M params (K) on the size line (DERIVED: 330.9 × exp(−ln r / α)).
+
+**Step 6. Pass point.** ln r ≤ 0.0198 − 1.645 · SE.
+- SE 0.010 → r ≤ **1.0034**.
+- SE 0.0125 → r ≤ **0.9992**.
+- The judge uses SE 0.0125.
+  - S7's 40-group paired SE is about 2.24% (DERIVED: CI half-width (15.7 − 6.9)/2/1.96, SESSION7_REPORT.md:112; dev = 20 + 20 groups, :32).
+  - Assuming SE ∝ 1/√groups, SE 0.010 would need about 200 groups (DERIVED: 40 × 2.24²) and SE 0.0125 about 128 groups (DERIVED: 40 × (2.24/1.25)²).
+
+**Step 7. The credit each mode still needs** (DERIVED).
+
+| Case | U needs | K needs |
+|---|---|---|
+| F9K-v3, α_K centre 0.2265, SE .010 / .0125 | 0.96% / 1.37% | 1.21% / 1.62% |
+| F9K-v3, Round 5 wider α_K prior (centre 0.2015) | same | 0.94% / 1.35% |
+| F9K-v3, file α_shape 0.110 (l.4755) instead of 0.07 (U 1.0153, K 1.0184 after levers and δ) | 1.18% / 1.59% | 1.49% / 1.90% |
+| F9K (DINOv2) with teacher-scale lever q 0.3 (Round 1 priors, SPEC: central U 1.0134, K 1.0190 × e^−0.0064 = 1.0125) | 1.00% / 1.41% | 0.91% / 1.32% |
+| F9K (DINOv2), GT-only scale (q = 0: U 1.0176, K 1.0187 after levers; SPEC) | 1.41% / 1.82% | 1.52% / 1.93% |
+
+- **U is covered only at the top of the measured offset range, or with drift credit.**
+  - The KHF-1 ranges from S7 are ARKit about −2.9% to 0 and AV2 +2.6% to +2.9% (DERIVED in the search, not re-derived here).
+  - Their two-family mean is −0.15% to +1.45% (DERIVED: (−2.9 + 2.6)/2 and (0 + 2.9)/2).
+  - Taskonomy, the third ranking family, has no number. At 0, the three-family mean is −0.10% to +0.97% (DERIVED).
+  - At about 1.5%, F9K-v3 U = 1.0130 × e^−0.015 = 0.998, just under 0.9992.
+  - At the two-family midpoint (0.65%), U = 1.0130 × e^−0.0065 = 1.0064, which misses both pass points. U then also needs drift credit.
+  - S7 measured a large U drift on these families between 1,200 and 3,600 tokens: ln(L3600/L1200) is 0.185 for ARKit (0.083/0.069) and 0.084 for AV2 (0.198/0.182) (DERIVED from SESSION7_REPORT.md:78,80). The counter-evidence below is why the judge kept only about 0.3 of the claimed drift credit.
+- **K has nothing measured,** and the evidence leans against a K drift credit:
+  - D004 KITTI K drift is −0.003 (as cited in the search; not re-verified).
+  - On V5 geo5, K is 3.2% better at 3,600 tokens (as cited; not re-verified).
+  - In this file, ViT-L under K is 2.1% worse at 1,200 than at 1,800 tokens: 0.1071 vs 0.1049 (MEASURED, D004, l.3207).
+
+**Step 8. Odds.**
+- Proposer: joint 0.625 → 0.5 × 0.9 × 0.625 = 0.28.
+- The judge chain starts from the recipe's own sensitivity rows. It cuts drift credit to about 0.3 of the claim, uses SE 0.0125 and the α_K midpoint, and halves the DINOv3 increment in log. The result is **about 0.15 (0.10–0.20)** (SPEC).
+- Median ratios on the registered bar: U about 0.99, K about 1.00. P(K point ≤ 0.9992) is about 0.45–0.5 (SPEC, judge).
+- This integrity pass did not re-price the odds. It found two favourable inputs: α_sh 0.07 below the file's 0.110, and H_off,U taken at the top of its range. Both push toward the low end of the judge's range (SPEC).
+
+#### Memory (SPEC until the P2a profile)
+
+| Metric | Value | Arithmetic |
+|---|---|---|
+| fp32 weights | 0.944 GB vs 1.324 GB = 0.713x | DERIVED: 235,940,279 × 4 B / 1,323,815,904 B (teacher bytes MEASURED, l.4257) |
+| Mac peak, M1, decoder dense | 0.901 | DERIVED: (0.944 + 2.48) / 3.8 (peaks MEASURED, E001, l.3202) |
+| Mac peak, M1, strips | **0.839** | DERIVED: (0.944 + 2.48 − 0.236) / 3.8. The 0.236 GB strip saving is DERIVED in R16 (l.4958) only if the decoder phase sets the peak, which is unmeasured |
+| Mac peak, M1, vs strip-tiled teacher (l.5034) | 0.894, fails 0.85 | DERIVED: 3.188 / (3.8 − 0.236) |
+| Mac peak, M3, strips / vs tiled teacher | 0.709 / 0.918 | SPEC (Round 5) |
+| A100 fp32 | ≈ 0.78 | SPEC: (0.944 + 0.376) / 1.7 (1.7 GB from MoGe-2 Table B.3 as recorded at l.3205) |
+| Released MoGe-2 ViT-B on the same Mac metric | 0.763 | DERIVED: 2.9 / 3.8 (MEASURED peaks, l.3202) |
+
+Plain reading: the teacher's own small sibling is not at 0.75x on this metric either. If M1 is right, the owner must name the binding memory metric (17.6, ruling 1).
+
+#### Weakest link
+
+**The K-mode in-family credit.**
+- Central K is 1.0156 against a pass point of 0.9992. It needs about 1.6% of credit from H_off,K plus K drift, or 1.9% with the file's α_shape. Neither has been measured.
+- The drift lever has counter-evidence.
+  - MoGe-2's public training loop already samples token counts uniformly from num_tokens_range, after an optional low-resolution phase at the minimum. The sampling is at research_reset/third_party/moge_pinned/moge/train/train_moge12.py:273-276. The default range is [1200, 3600] (moge/model/v2.py:43).
+    - So "learn scale across token counts" is what the public recipe already does. Whether the released checkpoint used this config is not verified.
+    - The teacher still slips in-family: signed log −0.077 at 3,600 vs −0.037 at 1,200 (MEASURED, SESSION7_REPORT.md:78,80).
+  - S7 fed 896-px images (SESSION7_REPORT.md:45). At 3,600 tokens the encoder upsamples 4:3 frames to about 966 px (DERIVED: 69 × 14). The 3,600 arm is therefore the only upsampled one.
+  - On unseen SUN, 3,600 tokens is 2.1% better than **1,728** tokens, with CI [−0.7, 4.8] (MEASURED, SESSION7_REPORT.md:112).
+- Two more unmeasured links sit behind that:
+  - λ: there is no metric-depth precedent (R15).
+  - DINOv3 δ: the same-size evidence is null and not verified.
+
+### 17.3 Runner-up recipes
+
+All odds are SPEC. Only the best recipe of each round received a judge-corrected figure. Judge figures from different rounds are not comparable. Later judges applied corrections that earlier judges did not, including SE 0.0125 and the drift counter-evidence. For example, R1-A's 0.20 was set before those corrections. Peaks are Mac M1 with strips (SPEC).
+
+| Rank | Recipe | Unique params (DERIVED) | Proposer p | Judge p | Peak | Owner rulings | Why it is not first |
+|---|---|---|---|---|---|---|---|
+| 2 | R5-R1 VO-Depth-F9K (DINOv2 fallback of the winner) | 237,154,743 = 0.7167x | 0.24 | Not separately judged (≈ 0.13 if the Round 5 judge's corrections are applied, SPEC) | 0.840 | (d), P3 amendment, SC1 pool, memory metric, GPU | No benchmark-level lever. Field proxy 1.015 in both modes (SPEC) |
+| 3 | R5-R3 VO-Depth-F9G (function inheritance) | 240,300,471 = 0.7262x | 0.27 | — | 0.843 | Three default-NO rulings: copy MoGe-2 weight deltas (l.3885), heal against MoGe-2 features (l.3886), modified teacher. **Needs owner ruling; MoGe-2 weights CC BY-NC-SA 4.0** (web-verified). 11.87M params (4.9%) are MoGe-derived | Field proxy 1.013. May import the teacher's drift |
+| 4 | R1-A VO-Depth-F9A | 237,153,679 = 0.7167x | 0.09 | 0.20 (Round 1 judge, before later corrections) | 0.840 | (d), P3 amendment, memory metric, GPU | Needs λ ≳ 0.4 and H_K ≥ 1.5%, both unmeasured |
+| 5 | R2-D VO-Depth-v3F9HK | 235,940,277 = 0.7130x | 0.19 | 0.15 (public-benchmark odds ≈ 0.05) | 0.839 | DINOv3 licence + R1-A's | H_K unmeasured |
+| 6 | R2-C VO-Depth-F9HT (GT-corrected teacher) | 237,154,741 (C+ 240,300,469) | 0.19 | — | 0.840 | Modified teacher. **Needs owner ruling; CC BY-NC-SA 4.0** | The noisy-OR double-counted GT information. The corrected teacher's K behaviour is unmeasured |
+| 7 | R4-B VO-Depth-K | 237,154,741 = 0.7167x | 0.18 | 0.08 | 0.840 | Fewest rulings (no licence acceptance) | Needs 63% recovery of the K line, i.e. behaving like an untied ~293M model (DERIVED: 330.9 × exp(−0.0238/0.194)) |
+| 8 | R4-E VO-Depth-Lean / R5-R4 VO-Depth-T22-D2 | 216,127,067 = 0.6531x / 201,416,283 = 0.6087x | 0.13 / 0.10 | — | M3: 0.54–0.65. M1: 0.79–0.86 (SPEC; plain M1 strip arithmetic gives 0.818 / 0.803, DERIVED) | As R5-R1 | Trunk-only K is 1.030, and this is the recipe most likely to fail rule 6. It is the only recipe aimed at the 0.75x memory aim, and only under M3 |
+| 9 | R3-C VO-Depth-F9v3K | 235,940,277 = 0.7130x | 0.20 | 0.10 | 0.84 | DINOv3 licence | K exponent 0.193 vs U 0.124 (DERIVED from E001) |
+
+### 17.4 Surviving ideas by lens
+
+These are the 40 reviewed survivors.
+- Odds are each reviewer's parity contribution (SPEC). Do not add them together, and do not compare them with recipe odds.
+- "Prior record" is the grep result in this file. Line numbers refer to REASONED_IDEAS.md.
+
+| Lens | ID | Plain words | Reviewed odds | Cheapest test (scope) | Prior record |
+|---|---|---|---|---|---|
+| Tying damage | I3 | Line up the neurons and heads of each pair before averaging | 0.11 | CPU ~1 h, DINOv2-L, 9 pairs. Kill if the median whitened residual cut is < 15% or tap-4 is better on < 7/9 pairs (P1) | New |
+| Tying damage | pst-4 | Split the pair difference between the two private LoRAs (2r split) | 0.088 | P1c extension, CPU 15–30 min. float64 rank-2r check ≤ 1e-10 (P1) | New |
+| Tying damage | pst-1 AnnealTie-2r | Start untied. Shrink only the part of each pair's difference the tied model cannot hold | 0.095 | P1g DINOv2-B proxy ~4.5 h (needs +4.5 h of P1 time) | New (no soft-sharing hits) |
+| Tying damage | pst-2 | Each middle application is its own mix of 9 shared templates | 0.09 | CPU 30–45 min generalised-Procrustes check (P1) | New |
+| Tying damage | SP-1 UGT | Start tied pairs from a structured-pruned union instead of an average. DINOv2 only; not weight sparsity, and no MoGe-2 weights | 0.06 | CPU ~2 min on weights (P1) | New |
+| Tying damage | W4-F8 control | Untie one more pair (F8-r64). This is the byte-matched control every attention trick must beat | 0.08 | +5 min in P1c/P1d (P1) | New |
+| Tying damage | W2-eigen | Exact grouped key/value initialisation in DINOv2's head space | 0.07 | CPU ~15 min, float64 exactness (P1) | New (GQA: 0 hits). It only enables a grouped-K/V layout, and VO-Depth-GQA was killed in Round 5 (17.7). Not recommended unless a grouped layout is reopened against the W4-F8 control. Related: C3.4 attention-only sharing failed its own arm rule (l.3327) |
+| Tying damage | HL-1 | Measure how fast healing closes the probe gap, then size S0 | 0.07 | Read at P1f checkpoints, ≤ 6 h (P1f, approved) | Extends rule 6 (l.4300) |
+| Tying damage | HL-2 | Heal cheaply at 224 px, finish at T\* | 0.07 | ≤ 2 h Mac arm (P1 cap amendment) | New |
+| Stronger basis | dinov3-W1 | Tie-compress DINOv3-L/16 instead of DINOv2-L | 0.12 | Frozen race ~30 min, then 5.3 h of paired heals (owner licence; cap ≥ 6.1 GB) | R13 C5.1 (l.3302), M7 (l.3376) |
+| Stronger basis | AGG-1 | Race agglomerative trunks (C-RADIOv3, PE-Spatial) | 0.08 | Inside the P1d slot, ~1–1.5 h. +2.57 GB for L arms (cap ruling). C-RADIOv3 is under the NVIDIA Open Model License, which allows commercial use; non-C RADIO models are NSCL non-commercial (NVlabs/RADIO README, web-verified). PE-Spatial licence not verified | New |
+| Stronger basis | I2 | Start from DA3METRIC-LARGE, a metric-adapted trunk (Apache-2.0, web-verified) | 0.07 | CPU ~5 min key/shape provenance check (cap ruling). The model card does not name the backbone (it says only a "vanilla DINO encoder", 0.35B params), so "DINOv2-L" is not verified | New. The DA3 Table 11 caveat is not re-verified |
+| Inherit from teacher | I1 Δ-graft | Transplant MoGe-2's fine-tune delta as low-rank deltas. **Needs owner ruling (l.3885); CC BY-NC-SA 4.0** | 0.12 | Mac inference 20–30 min, rank-64 readout | New |
+| Inherit from teacher | I4 critic | Train the trunk through MoGe-2's frozen decoder. **Needs owner ruling (l.3886); CC BY-NC-SA 4.0** | 0.10 | ≤ 7 h Mac after P1f | New |
+| Inherit from teacher | HF2 | Distil from a cross-fitted, GT-fine-tuned MoGe-2 decoder. **Needs owner ruling (modified teacher); CC BY-NC-SA 4.0** | 0.15 | HF-E arm A4 ≈ 3.2 h (cap ruling) | New. Uses GT signal, not the killed self-distillation (17.7) |
+| K scale | fwl-1 | K mode reuses the U shape; never copy the teacher's K shape bend | 0.11 | Free inside P0.5: three K readouts (P0) | New |
+| K scale | GPA-K | Road/floor-plane camera-height vote, K only | 0.11 | GT plane audit (offline), CPU 15–30 min. Kill if AV2 SD(log h\*) > 0.05 or availability < 50% (P0) | R16 C3 (l.4891), rig height (l.127, l.533) |
+| K scale | GPA-T | The same plane vote as a learned token | 0.10 | A/B in P1e, +30 min (P1) | New |
+| K scale | fwl-2 | Differentiable ground-plane fit with a learned height | 0.09 | GT RANSAC, CPU minutes (P0) | l.127, l.533. Differs from killed PRF (17.7): no self-labelling, no documented rig height |
+| K scale | L-NR1 DFA | Defocus-affine anchor from a tiny native-resolution blur stem | 0.10 | T0, minutes on P0 ARKit GT (needs the native-protocol ruling, 17.6 ruling 12) | Re-proposes parked defocus with a new mechanism |
+| K scale | r5-fwl-1 PST-18 | Private scale tokens inside the tied trunk | 0.07 | CPU ~1 h float64 identity check (P1) | New |
+| K scale | SC2 | Distil a calibrated multi-model scale into the scale module | 0.10 | Free CPU on stored gate1 records. Needs owner question (g) (l.4102) **and** ruling 4, because it breaks "scale and focal from GT only" (l.4370) | Committee PARK (l.2927) |
+| Home-field / drift | KHF-1 | Replay the frozen S7 cohort under K with cross-fitted constants (diagnostic) | 0.15 | T0 zero bytes. Tier 1 ~3 h, +1.0 GB (cap ruling) | New |
+| Home-field / drift | fwl-3 | Token-locked scale: do not inherit the teacher's 3,600-token slip | 0.14 | Free inside P0.5 (P_m,d read) (P0) | l.4477 only |
+| Home-field / drift | HF1 GT-first | Use teacher shape only where GT is silent | 0.10 | ctl row in P0.5 (P0) | New |
+| Home-field / drift | W4-GT-member | Treat GT as the best shape-committee member; reprice per family | 0.10 | P0.5 per-family aligned/raw (P0) | New |
+| Home-field / drift | HF3 | Teacher path plus a small GT-only residual path (+213,890 params) | 0.08 | HF-E arm (cap ruling) | New |
+| Home-field / drift | HF4 | Scale losses at T_off-range tokens from the start | 0.07 | HF-E arm A6. Counter-evidence at train_moge12.py:273-276 | l.4477 |
+| Home-field / drift | DRIFT-1 | Collect the teacher's drift with a zero-param readout | 0.06 | Inside KHF-1 Tier 1 (ruling 8: does drift-driven parity count?) | New |
+| Home-field / drift | r4-HK-1 KFI | Exact two-gap identity and per-family camera audit | 0.07 | Minutes of CPU on P0.5 outputs (P0) | New |
+| Home-field / drift | r4-HK-2 HKV | K home-field volume curve, Taskonomy first | 0.07 | +2.3–2.8 GB over cap (owner) | New |
+| Home-field / drift | r5-W1 CAP-LEDGER | Read the in-family size slope α and H per family from P0.5 (L vs B) | 0.07 | ~15 min CPU on P0.5 outputs (P0) | New |
+| Shape committee | W1-SC-HF1 | Measure a scale-removed cross-lineage committee; use it only if it beats the teacher | 0.08 | Stored maps, zero inference (NC-SA-pending; (d), (g); other members' licences not verified) | Ensemble −5.0% (l.1876) |
+| Shape committee | W2-SC-MED | One member per step, so the student learns the per-pixel median | 0.07 | Ridge probe on median labels (same rulings) | New |
+| Memory | L1-D2CX | Stop the decoder at half resolution | 0.07 | P2a T0 + T1 arms, ~1 h CPU. No cached maps on disk yet | R16 Route 3 (l.4713) |
+| Memory | L3-GRID | Render at the scoring grid with joint bilateral upsampling | 0.08 | ~20 min CPU on the P0.5 dump (P0) | New |
+| Power | PP-2 | Frame-dense dev-estimate (m ≈ 16 frames per group) | 0.08 | Sub-panel inside P0.5. Needs ~1.1 GB, which does not fit the 5.4 GB cap (DERIVED: 4.69 + 1.13 = 5.82) | New. Differs from killed PPI++ (17.7) |
+| Comparator | comparator-1 FIELD-LEDGER | Register a "beat at ≤ 0.75x their size" claim family | 0.08 | CPU minutes on DIMED per-image results (owner). The DIMED sets are exposed and diagnostic-only (AGENTS §10). A field claim is allowed only through P6 (l.3867) | New. Differs from killed COUNT-MAX |
+| Comparator | comparator-2 AXF | Aspect-crop focal augmentation | 0.08 | Mac ~20 min, teacher on 40 crops (P0.1 amendment) | New |
+| Comparator | r5-fwl-2 DLA | Re-price the K exponent from public size ladders | 0.08 | ≤ 0.168 GB public download + 30 min CPU. Fits under the 5.4 GB cap (DERIVED: 4.69 + 0.168 = 4.86 GB) but needs a P0.1 amendment | New |
+
+**Open lenses the Round 5 judge named but the search never explored** (no odds; not reviewed):
+1. **Ruler labels inside VO-Depth's scale module.**
+   - This is E53, a 3–0 survivor (l.2601-2611). MAGE AbsRel goes 14.36 → 10.88 vs MoGe-2 (−24.2%), but NYU is 21% worse (as recorded at l.2605 from MAGE Table 1; not re-verified).
+   - Grep finds no "MAGE" after l.3725.
+   - It is the only K-favouring lever with paper evidence at field level.
+   - Its owner gate is GPU spend (l.2611), costed at about 209–242 GPU-h (DERIVED, l.2606).
+   - Labels are training-time only.
+2. **Root-cause the token drift.** Separate input upsampling from per-family training resolution, using cached S7 records and ≤ 1–2 h of Mac inference (needs a P0.1 amendment).
+3. **Taskonomy, the unpriced third ranking family.** Its drift and H are assumed 0. Every K lever is AV2-centric. Dev sampling skips the training-mix tar filter (l.4268).
+4. **Anatomy of the Mac 2.48 GB non-weight block.** A zero-download, random-weight profile.
+5. **The compute gap.** VO-Depth plans 690 A100-h (planning value, l.4502) vs MoGe-2's 3,840 A100-h (l.3791). There is no prior on whether the untied control G-L reaches the teacher at 690 h.
+
+### 17.5 Test sequence with kill rules
+
+The tests are ordered cheapest first.
+- "Approved" means inside the owner's Mac approval of P0, P1 (including P1e and P1f) and P4, with a 5.4 GB cap (l.4109).
+- Each approved step still needs a dated P0.1 amendment written before any data are seen.
+- Costs are SPEC.
+
+| # | Test | Scope | Cost | Kill / decision rule | What it decides |
+|---|---|---|---|---|---|
+| 0a | Read T_off from upstream 74fbce05 | Approved (P0.3, l.4250) | Minutes, ~0 bytes | T_off ≤ 1,800 → drop the drift credit, and F9K becomes its "no drift" row | Whether drift exists at the primary comparison |
+| 0b | Power pre-check: count dev-estimate groups per family; simulate joint U ∧ K ∧ per-family power with a prior σ_g (0.16, SPEC) | Approved (P0, metadata) | Zero compute | Use the registered rule (l.4270): if simulated joint power is < 80% at Δ = 0, HOLD for owner ruling 7. The binding estimate uses σ from P0.5, P1 and P4 | Whether SE ≈ 0.0125 is even reachable |
+| 0c | Dated P0.1 amendment registering all arms, reads and the bands in row 3 | Approved | Text | — | Integrity |
+| 1 | P2a memory profile: per-module MPS current vs driver memory, dense vs 8-strip decoder, random weights. The same logger runs on the P0.5 teacher | Tiny-ViT code tests are in the plan order (l.4211, l.4213). The full-size profile is not in the (b) approval text and enters only through a P0.1 amendment that adds the logger to the approved P0.5 run (l.5024) | ~25 min, 0 bytes | KILL strips if the driver peak drops < 150 MB, or if tiled and dense differ by > 1e-6 × RMS in float64 (a bug). KILL D2 if the decoder is not the peak phase | M1 vs M3; whether 0.75x Mac is reachable at all |
+| 2 | GT plane audit (RANSAC on GT, dataset K; offline diagnostic) | Approved P0 frames | CPU 15–30 min | KILL GPA-K if AV2 SD(log h\*) > 0.05 or availability < 50% (l.533, l.1290) | GPA-K, fwl-2 |
+| 3 | **P0.5 teacher run + ctl row.** MoGe-2 L at 1,200 / 1,800 / T_off and B at 1,200 / T_off, on dev-select, with U and K from one forward each. Group bootstrap, 10k draws | Approved (≤ 4 h, l.4272; ctl, l.4496) | ≤ 4 h + minutes of CPU | See the decision bands below the table | The single unknown behind every recipe. Also gives first numbers for CAP-LEDGER, KFI, W4 and Taskonomy, and fixes T\* by the l.4278 rule |
+| 4 | JBU and D2 arms on the P0.5 pre-resize dump | Approved | ~1 h CPU | Keep JBU only with ≥ 0.3% mean raw gain, no family worse than 0.3%, and F1 drop ≤ 0.01. KILL D2 if raw worsens by > 0.3% | L3-GRID, L1-D2CX |
+| 5 | I3 + 2r split + spectrum on the 9 F9 pairs, DINOv2-L | Approved (P1c extension) | CPU ~1–1.5 h | KILL I3 if the median whitened residual cut is < 15% or tap-4 improves on < 7/9 pairs. Split is the default unless it is worse on ≥ 5/9. Float64 exactness must hold | Tying-damage priors a and λ |
+| 6 | P1c/P1d: F9-svd32/64 × vanilla/aligned/split + F8 control; ridge depth probe | Approved | ~40 min | Rule 4 picks r (l.4298). Zero-shot rows are diagnostic only (rule 3, l.4297) | LoRA rank; F8 vs F9 |
+| 7 | P1e anchors + GPA-T A/B on cached taps | Approved (P1e) | ~1.5 h | KILL the token if its UB ≥ 0 vs the closed form, or if its train/dev ratio is > 1.2x the closed form's | Scale-module design |
+| 8 | **P1f heal of F9-r64 aligned+split** (as the P1 survivor), with HL-1 checkpoints at 750 / 1,500 / 3,000 updates | Approved (≤ 6 h, l.4282) | ≤ 6 h | **Rule 6: closure ≥ 0.7, or the tied route stops** (l.4300) | The only measurement that can lift the route-risk factor (17.1) |
+| 9 | P4 smoke: C1-lite zero-init identity (l.5136); K-mode identity ℓ_K = ℓ_U to 1e-6; student 1,200 vs T_off token sensitivity on the 64-image list | Approved (P4) | Short | Correctness only. Any failure → fix, add a regression test, rerun once (l.4408) | Code readiness |
+| 10 | DINOv3 race: R0 exactness, then a frozen D- and S-probe race (~30 min), then paired heals (5.3 h) | **Owner ruling 2** (licence, cap ≥ 6.1 GB) | ~6 h | KR1: kill v3 if the K S-probe gain is < 2% AND the D-probe gain is < 2%, or if either probe is significantly worse | Whether the winner is F9K-v3 or F9K |
+| 11 | P1g AnnealTie proxy (DINOv2-B) | **Owner ruling 6** (+4.5 h P1 time) | ~4.5 h | KILL if the UB of pooled ρ ≥ 1, point ρ > 0.9 on any probe, or the merge jump is > 25% of P2's damage | AnnealTie |
+| 12 | KHF-1 Tier 1, HF-E arms (HF1/HF3/HF4), SC1(b), RD-2 probe, PP-2 panel, HKV | **Owner rulings 3, 4, 6** (cap raises of +1.0 to +2.8 GB each; RD-2 ~5.5 GB scratch) | 2–4 h each | As registered per survivor | Corrected-teacher and K-volume evidence |
+| 13 | GPU G1 at 0.3M: VO vs G-L, paired arms (GT-only vs blend, GPA-K on/off, v3 vs v2 +47 A100-h) | **GPU, owner ruling 9** | Hours of A100 | KILL the tied design if UB > log 1.03 under U or K, or any family > 1.10 (l.4508). Student drift > 0.5% at T_off → twin-pass fallback (see note) | λ, κ on real training |
+| 14 | G2 interim at 25 / 50 / 75% (l.4510); full plan ≈ 690 A100-h (l.4502) | GPU | ≈ 690 A100-h + ~49 A100-h of labels (SPEC) | Registered interim rules | Parity itself |
+
+**Row 3 decision bands.** The decisive read is H_K = H_off,K + K drift, per family, at T_off. These bands are DERIVED from the 17.2 Step 7 table and must be registered before data are seen:
+- UB < 0.9%: no Step 7 row closes K centrally at either SE. Stop pricing the tied route as K parity.
+- UB < 1.3%: no row closes K at the judge's SE of 0.0125.
+- LB ≥ 1.62%: the central F9K-v3 K gap closes at SE 0.0125.
+- LB ≥ 1.93%: every row closes, including the α_shape 0.110 row. If the result falls between these bands, re-price the recipes.
+
+Row 3 also carries these kill rules:
+- KILL the U drift credit if the LB of mean_d P_U,d ≤ 0.
+- KILL the fwl-1 credit if the UB of mean log(K_c/K_a) ≥ 0 and the AV2 oracle-scalar drops by < 0.001.
+- KILL GT-first if the AV2 aligned/raw share is < 0.5.
+
+**Twin-pass note (row 13).**
+- The twin-pass takes scale from a T\* pass and everything else from the T_off pass.
+- It re-touches token-count fusion, which was killed (l.124, l.464-466, l.570). That kill fired on shape: aligned error at 3,600 was worse than at 1,728.
+- The twin-pass claims no shape gain. Its new mechanism, scale drift, has new evidence (S7: −0.077 vs −0.037), so the re-proposal is allowed.
+- It costs a second forward, in memory and compute, and it falls under ruling 8.
+
+After P0, P1 and P4 finish or stop, every campaign download and cache is deleted. Only text is kept: results, logs, configs, manifests, per-image CSVs, hashes and code (owner rule, l.4120-4126).
+
+### 17.6 Owner rulings needed
+
+| # | Question | Default on silence | Unlocks | Cost / licence |
+|---|---|---|---|---|
+| 1 | Which memory metric binds: Mac driver, Mac tensor or CUDA? Is the comparator the strip-tiled teacher (l.5034)? | Plan mark ≤ 0.85x Mac driver at T\* vs the raw teacher (l.3873) | A decision on whether the 0.75x aim is pursued by parameters (impossible under M1) or by memory-specific design | None. Data come from test 1 |
+| 2 | DINOv3 licence, personally requested and accepted. Executors never accept it (l.4087) | NO → recipe becomes F9K | The trunk race (test 10); plan amendment to l.3835 | VO-Depth weights would carry the DINOv3 License, not Apache-2.0. Web-verified terms (facebookresearch/dinov3 LICENSE.md, checked 2026-12-24): royalty-free, with no non-commercial clause in the text; ITAR and military/warfare uses barred; published research must acknowledge DINOv3; derivatives may be distributed only under the same agreement. Cap ≥ 6.1 GB (DERIVED: 4.69 + 1.15 × 1.213). DINOv3-L's real file size is not verified (gated). Disclose that part of any win comes from Meta's pretraining |
+| 3 | Question (d) (l.4099): accept MoGe-2-distilled checkpoints (L_shapeT) as research-only, NC-SA-pending | NO | Any teacher-distilled student, including the winner | MoGe-2 weights are CC BY-NC-SA 4.0 (web-verified, Hugging Face model card). No MoGe-2 weights are copied |
+| 4 | Amend "scale and focal from GT only" (l.4370) to allow teacher-scale targets (RD-2/SC1, SC2) | NO (GT-only) | The q lever, worth ~0.5% of K centrally (SPEC, 17.2 table) | SC1 pool licence not verified. ~0.3–0.6 TB streamed (SPEC). GPU only: on the Mac this would far exceed the 30 GB campaign download limit (AGENTS §4) |
+| 5 | Lift the l.3885 / l.3886 exclusions or allow a modified teacher (I1, I4, HF2; recipe F9G) | NO | Function inheritance | **Needs owner ruling; MoGe-2 weights CC BY-NC-SA 4.0.** The student would be permanently NC-SA. Field proxy gain ≈ 0 (1.013, SPEC) |
+| 6 | Mac resource raises: +4.5 h P1 (P1g); +5.3 h (race heals); cap raises (+1.0 GB KHF-1 T1, +2.15 GB HF-E, +2.4 GB SC1(b), ~1.1 GB PP-2, +2.3–2.8 GB HKV) | Not granted | Tests 10–12 | Inside the 30 GB campaign cap |
+| 7 | If power is short: a wider margin or a larger dev-estimate (power rule, l.4270), or PP-2 | Stop before P5 | A testable bar at SE ≈ 0.0125 | +6.6 GB dev-estimate for PP-2 on GPU (SPEC) |
+| 8 | Does parity driven by the teacher's T_off drift count, or must it also hold at T\*? | The primary comparison at T_off stands (l.3846). fwl-3 variant (a), which scores the student at 1,200 tokens, is not used | Honest framing of any pass; the twin-pass fallback | None |
+| 9 | GPU (O-1): machine, type, hour cap | Not authorized | G1/G2 | ≈ 690 A100-h + ~49 A100-h of labels; HF4 +15–25% of S1; AnnealTie +14–28; G1-v3 +47; G-L3 control +28 A100-h (all SPEC). Data cap above 100k frames (l.4425) |
+| 10 | Register the FIELD-LEDGER claim family ("beat X at ≤ 0.75x of X's size", Holm-separated) | NO | A claim that matches "beat the established models" when exact parity with MoGe-2 L is out of reach | None. It runs only through P6 (l.3867). The DIMED sets are exposed and diagnostic-only (AGENTS §10), so a fresh registered cohort is needed for any generalization claim |
+| 11 | Ruler-label route (E53), if the owner wants it explored next | Not explored | The only K-favouring lever with paper evidence at field level | GPU spend (l.2611), about 209–242 GPU-h (DERIVED, l.2606). No MAGE dataset release was found (l.2606) |
+| 12 | Native-resolution input for L-NR1 (DFA blur stem): a protocol change | NO | L-NR1 T0 | None for T0. A new protocol must be registered before any claim |
+
+### 17.7 Killed ideas with reasons
+
+The search output records verdicts and odds but often not the reason. The Reason column uses three source labels:
+- "Recorded": the search output states the reason.
+- "File": the evidence is in this file.
+- "SPEC": the most likely reason, inferred here.
+
+| Round | Idea | Odds at kill | Reason |
+|---|---|---|---|
+| 1 | Self-improved teacher (flip/zoom/crop TTA, seed or born-again self-distillation) | 0.01 | File: the optimal zoom-TTA weight is ≤ 0 (l.558). Multi-crop scale averaging flips sign by site (E26, l.2672). Seed ensembles remove ≤ 0.1% (l.2344) |
+| 1 | Self-consensus scale over n views of the same weights | 0.005 | Same evidence (l.2344, l.2672). One set of weights gives highly correlated errors (SPEC) |
+| 1 | One trunk, several minds (3 weight-shared members) | 0.005 | As above. Even cross-lineage models correlate at ρ 0.68–0.85 (l.941) |
+| 1 | Corpus-scale metric labels from EXIF focus distance | 0.01 | File: EXIF focus distance is parked, with σ_c 0.1–0.3 indoors and a fusion weight of 7–40% (l.520) |
+| 1 | Metric re-projection augmentation (synthetic dolly/height moves from GT RGB-D) | 0.005 | Reason not recorded. SPEC: it adds no scale information beyond the GT it is built from |
+| 2 | HPL horizontal-plane ladder | 0.10 | Reason not recorded. SPEC: it overlaps GPA-K, and per-image rulers have negative evidence (availability 3.7%, w\* −0.018, l.5162) |
+| 2 | PRF physics-rig flood (student's own plane fit + documented rig height) | 0.08 | Reason not recorded. SPEC: self-labelling is circular, and the rig heights are not verified |
+| 3 | PPI++ / regression control variate on student-teacher disagreement | 0.07 | Recorded: "sized at zero compute: KILLED". PP-2 (frame-dense) survives instead |
+| 3 | Teacher-side control variates (TCV) | 0.07 | Reason not recorded (same lens; PP-2 preferred) |
+| 3 | Disagreement-PPS active testing | 0.07 | Reason not recorded (same lens) |
+| 3 | D4-CX quarter-resolution decoder | 0.02 | SPEC: the accuracy cost exceeds the memory gain. The half-resolution D2-CX survives |
+| 3 | D8-DGF eighth-resolution decoder | 0.01 | Same as D4-CX |
+| 3 | SC-STACK per-pixel committee fuser | 0.05 | Reason not recorded. SPEC: a learned fuser over cross-fitted members overfits; NC-SA |
+| 3 | KSA K-surprise anchor (9,042 params) | 0.035 | Recorded: it revives D4(c), which was killed as a fix (l.5152; monitor only, l.4907) |
+| 4 | Theseus-tie (random swap of untied for tied blocks) | 0.085 | File: Theseus block replacement was already done as compression (N6.5, l.3542). AnnealTie-2r is kept instead |
+| 4 | Teacher-quality slope (distil from MoGe-2 S, B, L) | 0.03 | Reason not recorded. SPEC: it does not measure λ or κ for VO-Depth's own trunk |
+| 4 | "Where is the size gap made?" split | 0.02 | Reason not recorded (same lens; CAP-LEDGER survives) |
+| 4 | GOP: buy in-family scenes, not frames | 0.07 | SPEC: it is a GPU data ask, and ≥ 100k frames needs a cap ruling (l.4425) |
+| 4 | COUNT-MAX (maximise the number of field models beaten) | 0.07 | SPEC: it optimises a count, not parity. FIELD-LEDGER survives as the registration part |
+| 4 | CA-split (chromatic aberration as an aperture pair) | 0.085 | Recorded: "likely KILL on ISP grounds" |
+| 4 | Focus-breathing from ARKit per-frame fx drift | 0.085 | Recorded KILL; reason not carried |
+| 4 | Native-resolution side channel on AV2/Taskonomy + optics fingerprint | 0.085 | Recorded KILL; reason not carried. L-NR1 (ARKit) survives |
+| 5 | VO-Depth-GQA (4 shared K/V heads; the savings untie 3–4 pairs) | 0.03 | SPEC: dominated by the byte-matched F8-r64 control (W4-F8 survives). Its enabler W2-eigen is therefore not recommended (17.4) |
+| 5 | B/L hybrid twin trunk (tied DINOv2-L shape + untied RADIO/PE-B scale) | 0.005 | Recorded: "KILL on arithmetic unless scale-residual correlation ≤ 0.5". The measured cross-model ρ is 0.68–0.85 (l.941) |
+
+**Ideas this round re-touched that were already killed in the file.**
+- The twin-pass readout re-touches token-count fusion. That idea was killed at l.124, l.464-466 and l.570; l.182 is the original proposal row.
+  - The twin-pass is a fallback only.
+  - The old kill fired on shape: aligned error at 3,600 was worse than at 1,728. The twin-pass takes only scale from the second pass and claims no shape gain (17.5 note).
+- GPA-K and fwl-2 re-use rig height (KEEP, l.127, l.533) with a learned height, not a protocol K+H input.
+
+### 17.8 How the search ran
+
+- **Bar.**
+  - Judge-corrected parity odds ≥ 0.40 on the l.3848-3850 bar, with measured support for the key mechanisms.
+  - Size ≤ 248,176,158 unique params.
+  - No quantization. No ground truth at test time.
+  - VO-Depth must be original. Anything that copies or prunes MoGe-2 weights is flagged as needing an owner ruling.
+- **Round structure.** Lenses → ideas → review (KEEP / WEAKEN / KILL with odds) → 4 recipes → judge. The judge re-derived the arithmetic, reproduced the Monte Carlo, and named missing directions, which became the next round's lenses.
+
+| Round | Lenses | Ideas (KEEP / WEAKEN / KILL) | Best recipe (judge) | Proposer p | Judge p | Judge's main correction |
+|---|---|---|---|---|---|---|
+| 1 | better-teacher, compute-for-memory, inherit-not-learn, scale-specialist, recipe-and-data, smarter-pruning, wild-cards, scoreboard | 29 (1 / 23 / 5) | A. VO-Depth-F9A | 0.09 | 0.20 | λ and H are unmeasured. The committee adds nothing under K. The max stack makes the model permanently NC-SA |
+| 2 | home-field distillation, K home-field measurement, size-line yardstick, DINOv3 trunk, physics anchor, fix-weakest-link | 22 (2 / 18 / 2) | D. VO-Depth-v3F9HK | 0.19 | 0.15 | H_K is unmeasured. Public-benchmark odds ≈ 0.05 |
+| 3 | parity power, memory-first decoder, shape committee, layout knapsack, data breadth, H_K decomposition, fix-weakest-link | 25 (2 / 16 / 7) | C. VO-Depth-F9v3K | 0.20 | 0.10 | K exponent 0.193 vs U 0.124 (DERIVED from E001). Three mechanisms are unmeasured |
+| 4 | progressive tying, exchange-rate calibration, K data volume, comparator, native-resolution side channel, fix-weakest-link | 22 (1 / 13 / 8) | B. VO-Depth-K | 0.18 | 0.08 | The line at 237.15M is U +4.2%, K +6.7% (DERIVED). The recipe needs 63% K-line recovery (≈ untied 293M) |
+| 5 | attention-side compression, agglomerative encoders, test power, capacity-recovery pricing, heal length, fix-weakest-link | 21 (0 / 19 / 2) | R2. VO-Depth-F9K-v3 | 0.28 | 0.15 (0.10–0.20) | Drift has counter-evidence (train_moge12.py:273-276). The 3,600-token arm upsamples (966 px). SUN's sign flips (vs 1,728 tokens). SE ≈ 0.0125. DINOv3 E[δ] ≈ 0.76%. Field proxy ≈ 1.011 |
+
+- **Totals.**
+  - 119 ideas: 6 KEEP, 89 WEAKEN, 24 KILL.
+  - 40 reviewed survivors (17.4).
+  - 20 recipes.
+  - meets_bar = false in all 5 rounds.
+- **What the search did not do.** It ran no model, measured nothing new and used no GPU. Every probability above is a prior. Round 5's five missing directions (17.4, open lenses) were not explored.
+- **Corrections made in this write-up.**
+  - F9K-v3 size is 235,940,279, not 235,942,839: C1-lite was double-counted. A 2-param GPA-K discrepancy (1,062 vs 1,064) remains open.
+  - The structural route-risk ceiling (0.54 / 0.45) and the per-mode credit table (17.2 Step 7) are new DERIVED results.
+- **Corrections made in the integrity pass.**
+  - R15 VO-Depth's 190,983,055 is DERIVED (l.3970), not a SPEC plan figure.
+  - The E001 parts now carry per-part tags: U shape MEASURED, scale DERIVED, K shape SPEC (transferred, l.4737).
+  - α_sh 0.07 is flagged as a search prior below the file's DERIVED 0.110 (l.4755), and a sensitivity row was added. The K credit needed rises to 1.49% / 1.90%.
+  - H_off,U "about 1.5%" was corrected to the top of the S7-derived range (two-family mean −0.15% to +1.45%). "U covered centrally" was withdrawn.
+  - SUN +2.1% is vs 1,728 tokens, not 1,200 (SESSION7_REPORT.md:112). The S7 drift and SE figures now cite SESSION7_REPORT.md lines.
+  - Compute: Round 5's 1,036 GF was not reproduced. R15's per-part arithmetic gives ≈ 1,005 GF (0.93x).
+  - The DINOv2 K-credit range is 0.9–1.9%, not 0.9–2.0%.
+  - Test 3 bands were re-derived from the Step 7 table.
+  - The test 0b power threshold was aligned to the registered 80% (l.4270).
+  - The T\* rule risk was added: D004 shows K 2.1% worse at 1,200 vs 1,800 (l.3207, l.4278).
+  - Line references fixed:
+    - RRT is at l.3045-3051.
+    - N1.2 is at l.3501 and l.3578, not l.3086-3090.
+    - The E08 gate is at l.1290 (E08 at l.2641).
+    - "MAGE release not found" is at l.2606.
+    - C3.4 "failed its own arm rule" (l.3327).
+    - The token-fusion kill is at l.464-466.
+    - The parity text is at l.3848-3850.
+    - The peak pass mark is at l.3873.
+  - W2-eigen was marked as the enabler of the killed GQA recipe. SC2 also needs ruling 4. The native-resolution ruling was added as ruling 12.
+  - Field-claim scope added: only through P6 (l.3867), and the DIMED sets are exposed (AGENTS §10). The beat mark excludes the constant part of H_off (l.3854).
+  - SC1's streaming volume was marked GPU-only under the AGENTS §4 download limit.
+  - The winner's required rulings are now listed in 17.2.
+  - Cross-round judge odds were marked not comparable. The rank-2 judge cell was clarified.
+  - No odds were raised.
+- **Web spot-checks** (2026-12-24, read-only fetches):
+  - Saunshi et al., arXiv 2502.17416, Table 3: 7.40 / 7.90 / 8.79 perplexity; closed-book QA 11.2 / 9.3 / 6.7. Matches l.3058-3061.
+  - Bae et al., arXiv 2410.20672, Relaxed Recursive Transformers, Gemma conversion with layer-wise LoRA. The paper exists and its topic matches; the l.3048-3051 numbers were not re-checked.
+  - Raptor, arXiv 2512.19941, Table 1: NYUv2 probe RMSE 0.648 / 0.618 / 0.607 vs ViT-S 0.600 and ViT-B 0.578; frozen backbone; parameter counts not reported. Matches l.3067-3077.
+  - MoGe-2 ViT-L weights: CC BY-NC-SA 4.0 (Hugging Face card).
+  - DINOv3 License terms as stated in ruling 2.
+  - DA3METRIC-LARGE: Apache-2.0; backbone not named on the card.
+  - C-RADIOv3: NVIDIA Open Model License.
+- **Process note.**
+  - While preparing this section, one temporary copy of the task text was written to the session scratchpad by mistake: /private/tmp/claude-502/s/825626827942/scratchpad/task_prompt.txt (434 bytes; present). No repository file was created, edited or deleted.
+  - The same scratchpad also holds other small files dated 2026-12-24. Examples are the arithmetic scripts /private/tmp/claude-502/s/825626827942/scratchpad/dimed_h.py and /private/tmp/claude-502/s/825626827942/scratchpad/mc_recipeA.py, and a 22.5 KB copy of the NVlabs/RADIO README (/private/tmp/claude-502/s/825626827942/scratchpad/radio_readme.md).
+  - They appear to come from the search rounds. They are outside the repository and contain no model or dataset.
+  - The integrity pass wrote no file.
+
+**Not verified this round:**
+- DINOv3-L file size (gated) and DINOv3 commercial terms beyond the licence text.
+- DINOv3 Table 14 probe figures (0.394 → 0.352).
+- The PE-Spatial licence.
+- The SC1 pool licence.
+- Whether MoGe-2's actual training run used the public train_moge12 config.
+- The checkpoint's own T_off.
+- D004 KITTI K drift (−0.003) and geo5 K (+3.2%), used as cited.
+- The Depth Pro 2-L vs MoGe-2 DIMED scale errors (0.136 vs 0.137).
+- DA3 Table 11, and DA3METRIC-LARGE's backbone identity.
+- The MAGE figures, which are as recorded at l.2605.
+- The KHF-1 per-family H ranges.
+- Round 5's 1,036 GF figure.
+- The source of α_sh 0.07.
+- The 0.236 GB strip saving and the M3 overhead model, both conditional until P2a.

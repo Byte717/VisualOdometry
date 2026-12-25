@@ -52,3 +52,21 @@ Inspect confirmation-based ranking (followup.py::select, followup_window.py::sho
 Machine-readable summaries for: model×domain baselines, raw vs aligned, oracle scale, per-image scale targets/bias, component interventions, camera perturbation/solver, token sensitivity, aligned boundary, loss comparisons, feature predictability, distributional estimators, runtime/memory, invalid counts, failed/blocked experiments. Real measurements only; unavailable → state why. Figures (raw vs aligned, scale distributions, error vs depth, global vs oracle correction, focal/shift sensitivity, loss/gradient curves, token sensitivity, boundary attribution, feature correlations, depth/error maps) with underlying data saved. Final report INVESTIGATION_REPORT.md with sections A–L (executive summary; runtime & repo state; methodology; complete numerical results; mathematical analysis; root causes [confirmed / strongly supported / plausible / unresolved]; architecture assessment; ranked recommended fixes with evidence/math/files/implementation/data/ablations/success criteria/failure modes; next-session experiment matrix; distributional assessment; reproducibility & cleanup; remaining blockers).
 ## 21. Completion
 Save report; aggregate+per-image results; verify logs/manifests; preserve source changes and Lambda archive; clean campaign-owned downloads after verifying results; document retained data; update CURRENT_STATE.md and NEXT_EXPERIMENTS.md; record failed/blocked experiments. Final response brief: report path, key numbers, blockers.
+
+## VO-Depth session (owner messages, verbatim, recorded 2026-12-24)
+
+Context: reasonedIdeas/REASONED_IDEAS.md Rounds 12-17; decisions D98-D99 in research_autonomy/DECISIONS.md.
+
+- 2026-12-23: "ok so keep this in mind, but lets brainstrom ways that on the saem data, a smaller model could match the big boys. like imagine a architechure with more intelligence density, and however we can achieve that, we should try, distillation, weight pruning, etc. point is to have the model smaller in memory, if its smaller in compute even better. go get some ideas"
+- 2026-12-23: "ok no quantize, this is not what we want to do, not research worthy, try more ideas"
+- 2026-12-23: "also you are allowed to take elements of how the big boys did it,"
+- 2026-12-23: "yo chalk bro im tryna MAKE something, not explore why the smaller models are bad 😭 also i never said it had to be tiny, like even if its 25% smaller itll do the trick"
+- 2026-12-23: "ok once again, 25% minmum smaller, smaller if we can help it. once again why not combine the camera trickery of the models? like whys that not helping? whys looped layers not being considered for this?"
+- 2026-12-23: "ok no lets keep it in our 1 file wipe it if u have to, and once again we aint tryna copy the architechture, dont use the name moge,"
+- 2026-12-24: "Approve Mac phases"
+- 2026-12-24: "delete the downloaded stuff after ok?"
+- 2026-12-24: "Waive it"
+- 2026-12-24: "ok lets find ways, dont stup until you find a way, be creative"
+- 2026-12-24: "also info, if yoy need you may use this machine to run tests, just delete any data you downloaded afterward"
+- 2026-12-24: "dont worry, we have time, no crunch here, just find working stuff"
+

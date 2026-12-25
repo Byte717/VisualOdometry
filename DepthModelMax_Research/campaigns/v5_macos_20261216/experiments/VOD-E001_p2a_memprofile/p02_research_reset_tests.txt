@@ -1,0 +1,82 @@
+.....ssssssssssssssssssss......s.....................s........ss.sssssss [ 87%]
+ssssss....                                                               [100%]
+=============================== warnings summary ===============================
+../../Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35
+  /Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+    warnings.warn(
+
+research_reset/tests/test_modules.py::test_normal_refine_keeps_an_exact_plane_and_denoises_a_perturbed_one
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_modules.py:129: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    return float(((X @ n) - 2.0).abs().mean())
+
+research_reset/tests/test_real_adapters.py::test_plane_test_prefers_the_correct_depth_convention
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/training/real_adapters.py:151: RuntimeWarning: divide by zero encountered in matmul
+    d = np.abs((points - p[0]) @ nv)
+
+research_reset/tests/test_real_adapters.py::test_plane_test_prefers_the_correct_depth_convention
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/training/real_adapters.py:151: RuntimeWarning: overflow encountered in matmul
+    d = np.abs((points - p[0]) @ nv)
+
+research_reset/tests/test_real_adapters.py::test_plane_test_prefers_the_correct_depth_convention
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/training/real_adapters.py:151: RuntimeWarning: invalid value encountered in matmul
+    d = np.abs((points - p[0]) @ nv)
+
+research_reset/tests/test_training_data.py: 32 warnings
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/third_party/utils3d_moge_pinned/utils3d_moge/numpy/transforms.py:747: RuntimeWarning: invalid value encountered in matmul
+    points = points @ np.linalg.inv(transform).swapaxes(-2, -1)
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:71: RuntimeWarning: divide by zero encountered in matmul
+    assert np.abs((P - ctr) @ n).mean() < 0.01 * C_PLANE              # still a plane (no range/planar confusion)
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:71: RuntimeWarning: overflow encountered in matmul
+    assert np.abs((P - ctr) @ n).mean() < 0.01 * C_PLANE              # still a plane (no range/planar confusion)
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:71: RuntimeWarning: invalid value encountered in matmul
+    assert np.abs((P - ctr) @ n).mean() < 0.01 * C_PLANE              # still a plane (no range/planar confusion)
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:73: RuntimeWarning: divide by zero encountered in matmul
+    assert abs(abs(float(np.median(gn @ n)))) > 0.99                  # upstream GT normals agree with the geometry
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:73: RuntimeWarning: overflow encountered in matmul
+    assert abs(abs(float(np.median(gn @ n)))) > 0.99                  # upstream GT normals agree with the geometry
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:73: RuntimeWarning: invalid value encountered in matmul
+    assert abs(abs(float(np.median(gn @ n)))) > 0.99                  # upstream GT normals agree with the geometry
+
+research_reset/tests/test_training_data.py: 17 warnings
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/third_party/moge_pinned/moge/train/dataloader.py:329: RuntimeWarning: divide by zero encountered in divide
+    warped_depth_bilinear = 1 / warp_perspective(1 / raw_depth, transform, (tgt_height, tgt_width), interpolation='bilinear')   # NOTE: Bilinear intepolation in disparity space maintains planar surfaces.
+
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+research_reset/tests/test_training_data.py::test_upstream_warp_preserves_plane_distance_for_planar_and_range_inputs
+  /Users/Shared/Code/Projects/VisualOdometry/research_reset/tests/test_training_data.py:57: RuntimeWarning: invalid value encountered in multiply
+    return rays * depth[..., None]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 37 skipped, 80 warnings in 3.03s
+rc=0

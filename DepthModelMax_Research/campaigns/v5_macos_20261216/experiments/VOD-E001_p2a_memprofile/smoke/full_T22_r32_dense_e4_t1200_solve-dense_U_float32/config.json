@@ -1,0 +1,76 @@
+{
+ "model": {
+  "trunk": "T22",
+  "rank": 32,
+  "depth": 24,
+  "dim": 1024,
+  "heads": 16,
+  "mlp_ratio": 4,
+  "patch": 14,
+  "pos_grid": 37,
+  "ls_init": 1.0,
+  "tap_dim": 256,
+  "channels": [
+   512,
+   256,
+   128,
+   64,
+   32
+  ],
+  "blocks": [
+   4,
+   2,
+   2,
+   2,
+   2
+  ],
+  "expansion": 4,
+  "block_gamma": true,
+  "dw_kernel": 7,
+  "up_kernel": 1,
+  "stem_mid": 32,
+  "head_hidden": 32,
+  "ray_freqs": 8,
+  "ray_dim": 64,
+  "focal_hidden": 256,
+  "scale_dim": 512,
+  "scale_queries": 64,
+  "scale_heads": 8,
+  "scale_blocks": 4,
+  "antialias": true,
+  "drop": null,
+  "taps": null
+ },
+ "decoder_mode": "dense",
+ "n_strips": 8,
+ "solve_mode": "dense",
+ "tokens": 1200,
+ "aspect": 1.3333333333333333,
+ "token_grid": [
+  30,
+  40
+ ],
+ "decoder_output_hw": [
+  480,
+  640
+ ],
+ "input_hw": [
+  480,
+  640
+ ],
+ "mode": "U",
+ "seed": 0,
+ "weights": "random (init_random_, seed)",
+ "preset": "full",
+ "schema": "vod.memprofile.v1",
+ "tag": "full_T22_r32_dense_e4_t1200_solve-dense_U_float32",
+ "device": "mps",
+ "dtype": "float32",
+ "repeats": 2,
+ "logger_depth": 2,
+ "sync": true,
+ "sample_all": true,
+ "batch": 1,
+ "allow_mps_fallback": false,
+ "mps_fallback_enabled": false
+}

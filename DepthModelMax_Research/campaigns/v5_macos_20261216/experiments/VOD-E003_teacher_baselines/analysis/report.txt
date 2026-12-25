@@ -1,0 +1,82 @@
+VOD-E003 teacher baselines (diagnostic only; exposed families)
+Exposure: MoGe-2 trained on all five families, with unknown splits. This favours the teacher and any student distilled from it. Dev numbers are not evidence of generalization. (l.3880; ARKitScenes, Argoverse 2 and Taskonomy are home-field for the teacher: exposed, diagnostic only; VOD-PREREG section 2.)
+
+mask=common registered_settings=True
+M_d (mean raw AbsRel), mean s_i and M_oracle by row, family and readout:
+  vitb@1200 dev_select U  ARKitScenes  n=  32 g=  8 M=0.0958 s_i=+0.0046 oracle=0.0292 not_scored=0
+  vitb@1200 dev_select U  Argoverse2   n=  36 g=  9 M=0.1685 s_i=+0.0373 oracle=0.1426 not_scored=0
+  vitb@1200 dev_select U  Taskonomy    n=  36 g=  9 M=0.0801 s_i=+0.0412 oracle=0.0379 not_scored=0
+  vitb@1200 dev_select K  ARKitScenes  n=  32 g=  8 M=0.0884 s_i=+0.0288 oracle=0.0292 not_scored=0
+  vitb@1200 dev_select K  Argoverse2   n=  36 g=  9 M=0.1599 s_i=-0.0013 oracle=0.1414 not_scored=0
+  vitb@1200 dev_select K  Taskonomy    n=  36 g=  9 M=0.0653 s_i=+0.0179 oracle=0.0376 not_scored=0
+  vitb@1200 dev_select Kc ARKitScenes  n=  32 g=  8 M=0.0893 s_i=+0.0298 oracle=0.0292 not_scored=0
+  vitb@1200 dev_select Kc Argoverse2   n=  36 g=  9 M=0.1746 s_i=-0.0538 oracle=0.1426 not_scored=0
+  vitb@1200 dev_select Kc Taskonomy    n=  36 g=  9 M=0.0619 s_i=+0.0094 oracle=0.0379 not_scored=0
+  vitb@3600 dev_select U  ARKitScenes  n=  32 g=  8 M=0.0947 s_i=+0.0409 oracle=0.0294 not_scored=0
+  vitb@3600 dev_select U  Argoverse2   n=  36 g=  9 M=0.1790 s_i=+0.0808 oracle=0.1369 not_scored=0
+  vitb@3600 dev_select U  Taskonomy    n=  36 g=  9 M=0.0818 s_i=+0.0465 oracle=0.0385 not_scored=0
+  vitb@3600 dev_select K  ARKitScenes  n=  32 g=  8 M=0.0773 s_i=+0.0108 oracle=0.0290 not_scored=0
+  vitb@3600 dev_select K  Argoverse2   n=  36 g=  9 M=0.1614 s_i=+0.0079 oracle=0.1379 not_scored=0
+  vitb@3600 dev_select K  Taskonomy    n=  36 g=  9 M=0.0633 s_i=+0.0201 oracle=0.0377 not_scored=0
+  vitb@3600 dev_select Kc ARKitScenes  n=  32 g=  8 M=0.0785 s_i=+0.0054 oracle=0.0294 not_scored=0
+  vitb@3600 dev_select Kc Argoverse2   n=  36 g=  9 M=0.1862 s_i=-0.0836 oracle=0.1369 not_scored=0
+  vitb@3600 dev_select Kc Taskonomy    n=  36 g=  9 M=0.0604 s_i=+0.0097 oracle=0.0385 not_scored=0
+  vitl@1200 dev_select U  ARKitScenes  n=  32 g=  8 M=0.0778 s_i=-0.0173 oracle=0.0234 not_scored=0
+  vitl@1200 dev_select U  Argoverse2   n=  36 g=  9 M=0.1604 s_i=+0.0630 oracle=0.1314 not_scored=0
+  vitl@1200 dev_select U  Taskonomy    n=  36 g=  9 M=0.0686 s_i=+0.0360 oracle=0.0359 not_scored=0
+  vitl@1200 dev_select K  ARKitScenes  n=  32 g=  8 M=0.0592 s_i=-0.0071 oracle=0.0233 not_scored=0
+  vitl@1200 dev_select K  Argoverse2   n=  36 g=  9 M=0.1473 s_i=+0.0211 oracle=0.1321 not_scored=0
+  vitl@1200 dev_select K  Taskonomy    n=  36 g=  9 M=0.0524 s_i=+0.0108 oracle=0.0339 not_scored=0
+  vitl@1200 dev_select Kc ARKitScenes  n=  32 g=  8 M=0.0585 s_i=-0.0083 oracle=0.0234 not_scored=0
+  vitl@1200 dev_select Kc Argoverse2   n=  36 g=  9 M=0.1491 s_i=-0.0357 oracle=0.1314 not_scored=0
+  vitl@1200 dev_select Kc Taskonomy    n=  36 g=  9 M=0.0508 s_i=+0.0008 oracle=0.0359 not_scored=0
+  vitl@1200 train      U  ARKitScenes  n=  44 g= 11 M=0.0668 s_i=-0.0176 oracle=0.0234 not_scored=0
+  vitl@1200 train      U  Argoverse2   n=  44 g= 11 M=0.1461 s_i=+0.0575 oracle=0.1141 not_scored=0
+  vitl@1200 train      U  Taskonomy    n=  44 g= 11 M=0.0844 s_i=+0.0061 oracle=0.0564 not_scored=0
+  vitl@1200 train      K  ARKitScenes  n=  44 g= 11 M=0.0596 s_i=-0.0101 oracle=0.0226 not_scored=0
+  vitl@1200 train      K  Argoverse2   n=  44 g= 11 M=0.1321 s_i=+0.0189 oracle=0.1165 not_scored=0
+  vitl@1200 train      K  Taskonomy    n=  44 g= 11 M=0.0771 s_i=-0.0166 oracle=0.0567 not_scored=0
+  vitl@1200 train      Kc ARKitScenes  n=  44 g= 11 M=0.0611 s_i=-0.0082 oracle=0.0234 not_scored=0
+  vitl@1200 train      Kc Argoverse2   n=  44 g= 11 M=0.1335 s_i=-0.0370 oracle=0.1141 not_scored=0
+  vitl@1200 train      Kc Taskonomy    n=  44 g= 11 M=0.0771 s_i=-0.0196 oracle=0.0564 not_scored=0
+  vitl@1800 dev_select U  ARKitScenes  n=  32 g=  8 M=0.0760 s_i=+0.0153 oracle=0.0227 not_scored=0
+  vitl@1800 dev_select U  Argoverse2   n=  36 g=  9 M=0.1670 s_i=+0.0803 oracle=0.1282 not_scored=0
+  vitl@1800 dev_select U  Taskonomy    n=  36 g=  9 M=0.0715 s_i=+0.0414 oracle=0.0365 not_scored=0
+  vitl@1800 dev_select K  ARKitScenes  n=  32 g=  8 M=0.0575 s_i=-0.0001 oracle=0.0231 not_scored=0
+  vitl@1800 dev_select K  Argoverse2   n=  36 g=  9 M=0.1481 s_i=+0.0326 oracle=0.1289 not_scored=0
+  vitl@1800 dev_select K  Taskonomy    n=  36 g=  9 M=0.0534 s_i=+0.0169 oracle=0.0352 not_scored=0
+  vitl@1800 dev_select Kc ARKitScenes  n=  32 g=  8 M=0.0569 s_i=-0.0036 oracle=0.0227 not_scored=0
+  vitl@1800 dev_select Kc Argoverse2   n=  36 g=  9 M=0.1434 s_i=-0.0316 oracle=0.1282 not_scored=0
+  vitl@1800 dev_select Kc Taskonomy    n=  36 g=  9 M=0.0507 s_i=+0.0079 oracle=0.0365 not_scored=0
+  vitl@3600 dev_select U  ARKitScenes  n=  32 g=  8 M=0.0896 s_i=+0.0411 oracle=0.0234 not_scored=0
+  vitl@3600 dev_select U  Argoverse2   n=  36 g=  9 M=0.1747 s_i=+0.0960 oracle=0.1257 not_scored=0
+  vitl@3600 dev_select U  Taskonomy    n=  36 g=  9 M=0.0687 s_i=+0.0354 oracle=0.0359 not_scored=0
+  vitl@3600 dev_select K  ARKitScenes  n=  32 g=  8 M=0.0583 s_i=-0.0071 oracle=0.0238 not_scored=0
+  vitl@3600 dev_select K  Argoverse2   n=  36 g=  9 M=0.1519 s_i=+0.0374 oracle=0.1277 not_scored=0
+  vitl@3600 dev_select K  Taskonomy    n=  36 g=  9 M=0.0550 s_i=+0.0160 oracle=0.0343 not_scored=0
+  vitl@3600 dev_select Kc ARKitScenes  n=  32 g=  8 M=0.0578 s_i=-0.0146 oracle=0.0234 not_scored=0
+  vitl@3600 dev_select Kc Argoverse2   n=  36 g=  9 M=0.1452 s_i=-0.0386 oracle=0.1257 not_scored=0
+  vitl@3600 dev_select Kc Taskonomy    n=  36 g=  9 M=0.0525 s_i=+0.0088 oracle=0.0359 not_scored=0
+  vitl@3600 train      U  ARKitScenes  n=  44 g= 11 M=0.0715 s_i=+0.0304 oracle=0.0219 not_scored=0
+  vitl@3600 train      U  Argoverse2   n=  44 g= 11 M=0.1587 s_i=+0.0848 oracle=0.1102 not_scored=0
+  vitl@3600 train      U  Taskonomy    n=  44 g= 11 M=0.0846 s_i=+0.0076 oracle=0.0588 not_scored=0
+  vitl@3600 train      K  ARKitScenes  n=  44 g= 11 M=0.0584 s_i=-0.0087 oracle=0.0233 not_scored=0
+  vitl@3600 train      K  Argoverse2   n=  44 g= 11 M=0.1336 s_i=+0.0350 oracle=0.1139 not_scored=0
+  vitl@3600 train      K  Taskonomy    n=  44 g= 11 M=0.0770 s_i=-0.0164 oracle=0.0578 not_scored=0
+  vitl@3600 train      Kc ARKitScenes  n=  44 g= 11 M=0.0589 s_i=-0.0130 oracle=0.0219 not_scored=0
+  vitl@3600 train      Kc Argoverse2   n=  44 g= 11 M=0.1291 s_i=-0.0374 oracle=0.1102 not_scored=0
+  vitl@3600 train      Kc Taskonomy    n=  44 g= 11 M=0.0767 s_i=-0.0195 oracle=0.0588 not_scored=0
+
+T* rule: {'t_star': 1200, 'decided': True, 'worse_modes': [], 'ratio_U': 0.9807204361642301, 'ratio_K': 1.0015901112712158, 'margin': 1.02, 'note': '1200 stays as an arm if T* = 1800 (l.4278)'}
+
+Credit (percent = 100 x natural log):
+  K: H +1.28 [LB -3.70, UB +4.33] = H_off(base) -0.85 [LB -4.41, UB +0.52] + P +2.14 [LB -1.10, UB +5.14]; secondary H_off(T_off) -1.23 [LB -3.84, UB +1.00]; families ['ARKitScenes', 'Argoverse2', 'Taskonomy'] (excluded [])
+     decisive read h: band primary=between secondary=ub_lt_1.3 -> decision ub_lt_1.3: UB < 1.3%: no row closes K at the judge's SE of 0.0125.
+     sensitivity: brief H_off(T_off)+P +0.90 [LB -3.15, UB +4.65]; AbsRel-opt constant -1.18 [LB -4.77, UB +0.75]
+  U: H +11.12 [LB +5.99, UB +15.52] = H_off(base) +3.55 [LB -0.05, UB +5.91] + P +7.57 [LB +3.07, UB +12.38]; secondary H_off(T_off) +11.69 [LB +6.69, UB +16.62]; families ['ARKitScenes', 'Argoverse2', 'Taskonomy'] (excluded [])
+     decisive read h: band primary=lb_ge_1.93 secondary=lb_ge_1.93 -> decision lb_ge_1.93: LB >= 1.93%: every row closes, including the alpha_shape 0.110 row.
+     sensitivity: brief H_off(T_off)+P +19.25 [LB +10.92, UB +28.12]; AbsRel-opt constant +11.60 [LB +6.82, UB +16.12]
+
+Kills: U drift kill=False (LB 0.030659969280253385); fwl-1 kill=False (AV2 oracle drop 0.0020420448858280704); GT-first {'K': {'share': 0.8407889169164791, 'kill': False}, 'U': {'share': 0.7193541929222917, 'kill': False}}
+
+Proxy: H is a registered PROXY for the in-family credit, not a measurement of what a GT-trained student removes. kappa is one log-scale constant per family, mode and token count, fitted only on train-bucket frames; it is a diagnostic comparator, never a test-time input (l.5246).
