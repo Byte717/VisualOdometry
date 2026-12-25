@@ -1,0 +1,126 @@
+X19 BLIND RECOUNT OF TB1 (truth bound), from PREREG.md alone. Run 2026-12-24 21:00:26 EST
+input results/dimed_errors/errors_44runs.npz sha256 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e
+input experiments/X6_claim1/odds_exposed_errors.json.gz sha256 5f013beec5279fd2fbe8bc993be0e916a06bbd754c661ff25d1ec5dc0177d4a0
+input experiments/R2/gate1_records/zedd.jsonl.gz sha256 d3313343e7c9d7972095e7f8d959914efbb2443983e25e9f2d7b1fa1854b62c5
+input experiments/R2/gate1_records/rellis.jsonl.gz sha256 294ebf45de9632cebd67d221d29c2f2f38d089177c967615b44f8d92b9b82b44
+input experiments/R2/gate1_records/fiord.jsonl.gz sha256 1033e01ddba46060833a9610de4b0a7e9ae534b6d7ff5ad744bf6506a321655c
+
+POSITIVE CONTROL 1: Table 4 (paper_numbers_3.out.txt section A): places, c, c_place, S, steadier line
+DDAD: places 50 c .61 c_place .49 S .034 steadier .044 | printed (50, '.61', '.49', '.034', '.044') | same
+KITTI: places 28 c -.32 c_place .69 S .046 steadier .041 | printed (28, '-.32', '.69', '.046', '.041') | same
+NYUv2: places 157 c .40 c_place .77 S .053 steadier .059 | printed (157, '.40', '.77', '.053', '.059') | same
+iBims-1: places 100 c .69 c_place .73 S .129 steadier .113 | printed (100, '.69', '.73', '.129', '.113') | same
+HAMMER: places 7 c .60 c_place .77 S .149 steadier .165 | printed (7, '.60', '.77', '.149', '.165') | same
+ZEDD: places 46 c .55 c_place .71 S .286 steadier .335 | printed (46, '.55', '.71', '.286', '.335') | same
+DIODE: places 20 c .30 c_place .14 S .047 steadier .085 | printed (20, '.30', '.14', '.047', '.085') | same
+ETH3D: places 10 c .09 c_place .20 S .041 steadier .075 | printed (10, '.09', '.20', '.041', '.075') | same
+RELLIS-3D: places 20 c -.24 c_place .35 S .039 steadier .052 | printed (20, '-.24', '.35', '.039', '.052') | same
+FIORD: places 4 c .60 c_place .41 S .076 steadier .056 | printed (4, '.60', '.41', '.076', '.056') | same
+npz columns against Table 4 file, DIMED sets, largest |difference|: 5.0e-07; gate1 /U arms against Table 4 file after the match: 5.0e-07
+POSITIVE CONTROL 1 PASSED: all ten sets as printed; DIMED rows within 1e-6; gate1 match one to one within 1e-6
+
+BOUND PER SET AND GROUP. B = smallest SD_r over eligible predictors; U = smallest per-run (1 - .05/R) quantile of SD_r over 20,000 redraws of places (seed 20261224)
+set (places) | group | R eligible | B (run) | second (run) | U (run) | S | B^2/V | U^2/V | c_place | mark
+DDAD (50) | camera unknown | 19 | .038 (depthpro2_h) | .048 (foundationgeo) | .050 (depthpro2_h) | .034 | .62 | 1.05 | .49 | no pass
+DDAD (50) | true camera | 18 | .025 (unik3d_withK) | .028 (unidepth_v2_withK) | .031 (unik3d_withK) | .034 | .26 | .40 | .49 | PASS: a truth error unrelated to the runs can give at most .40 of c_place .49
+DDAD (50) | verified five, pooled | 23 | .025 (unik3d_withK) | .028 (unidepth_v2_withK) | .031 (unik3d_withK) | .034 | .26 | .41 | .49 | PASS: a truth error unrelated to the runs can give at most .41 of c_place .49
+DDAD (50) | verified five, camera unknown | 12 | .048 (foundationgeo) | .050 (unik3d_vitb) | .058 (foundationgeo) | .034 | 1.00 | 1.46 | .49 | no pass
+DDAD (50) | verified five, true camera | 11 | .025 (unik3d_withK) | .028 (unidepth_v2_withK) | .030 (unik3d_withK) | .034 | .26 | .39 | .49 | PASS: a truth error unrelated to the runs can give at most .39 of c_place .49
+KITTI (28) | camera unknown | 19 | .034 (unidepth_v2_vitb) | .036 (depthpro2_h) | .044 (unidepth_v2_vitb) | .046 | .36 | .62 | .69 | PASS: a truth error unrelated to the runs can give at most .62 of c_place .69
+KITTI (28) | true camera | 23 | .018 (unidepth_v2_vits_withK) | .019 (unik3d_withK) | .024 (unik3d_withK) | .046 | .11 | .18 | .69 | PASS: a truth error unrelated to the runs can give at most .18 of c_place .69
+KITTI (28) | verified five, pooled | 23 | .018 (unidepth_v2_vits_withK) | .019 (unik3d_withK) | .024 (unik3d_withK) | .046 | .11 | .18 | .69 | PASS: a truth error unrelated to the runs can give at most .18 of c_place .69
+KITTI (28) | verified five, camera unknown | 12 | .034 (unidepth_v2_vitb) | .039 (unik3d_vitb) | .043 (unidepth_v2_vitb) | .046 | .36 | .60 | .69 | PASS: a truth error unrelated to the runs can give at most .60 of c_place .69
+KITTI (28) | verified five, true camera | 11 | .018 (unidepth_v2_vits_withK) | .019 (unik3d_withK) | .023 (unik3d_withK) | .046 | .11 | .18 | .69 | PASS: a truth error unrelated to the runs can give at most .18 of c_place .69
+NYUv2 (157) | camera unknown | 22 | .051 (moge2_vitl_normal) | .051 (moge3) | .063 (moge2_vitl_normal) | .053 | .70 | 1.07 | .77 | no pass
+NYUv2 (157) | true camera | 25 | .040 (depthvlm_withK) | .043 (moge2_vitl_normal_withK) | .046 (depthvlm_withK) | .053 | .44 | .58 | .77 | PASS: a truth error unrelated to the runs can give at most .58 of c_place .77
+NYUv2 (157) | verified five, pooled | 28 | .043 (moge2_vitl_normal_withK) | .047 (foundationgeo_withK) | .051 (moge2_vitl_normal_withK) | .053 | .51 | .72 | .77 | PASS: a truth error unrelated to the runs can give at most .72 of c_place .77
+NYUv2 (157) | verified five, camera unknown | 15 | .051 (moge2_vitl_normal) | .057 (four-model average) | .062 (moge2_vitl_normal) | .053 | .70 | 1.05 | .77 | no pass
+NYUv2 (157) | verified five, true camera | 13 | .043 (moge2_vitl_normal_withK) | .047 (foundationgeo_withK) | .051 (moge2_vitl_normal_withK) | .053 | .51 | .70 | .77 | PASS: a truth error unrelated to the runs can give at most .70 of c_place .77
+iBims-1 (100) | camera unknown | 22 | .096 (foundationgeo) | .113 (Uni line) | .114 (foundationgeo) | .129 | .41 | .57 | .73 | PASS: a truth error unrelated to the runs can give at most .57 of c_place .73
+iBims-1 (100) | true camera | 25 | .078 (da3_metric_withK) | .078 (foundationgeo_withK) | .095 (da3_metric_withK) | .129 | .26 | .39 | .73 | PASS: a truth error unrelated to the runs can give at most .39 of c_place .73
+iBims-1 (100) | verified five, pooled | 28 | .078 (foundationgeo_withK) | .095 (unik3d_withK) | .096 (foundationgeo_withK) | .129 | .27 | .40 | .73 | PASS: a truth error unrelated to the runs can give at most .40 of c_place .73
+iBims-1 (100) | verified five, camera unknown | 15 | .096 (foundationgeo) | .113 (Uni line) | .113 (foundationgeo) | .129 | .41 | .56 | .73 | PASS: a truth error unrelated to the runs can give at most .56 of c_place .73
+iBims-1 (100) | verified five, true camera | 13 | .078 (foundationgeo_withK) | .095 (unik3d_withK) | .094 (foundationgeo_withK) | .129 | .27 | .39 | .73 | PASS: a truth error unrelated to the runs can give at most .39 of c_place .73
+HAMMER (7) | camera unknown | 22 | .077 (depthpro2_h) | .134 (foundationgeo) | .115 (depthpro2_h) | .149 | .20 | .45 | .77 | too few places to read
+HAMMER (7) | true camera | 25 | .066 (depthpro2_h_withK) | .079 (metricanything_depthmap) | .095 (depthpro2_h_withK) | .149 | .15 | .31 | .77 | too few places to read
+HAMMER (7) | verified five, pooled | 28 | .079 (metricanything_depthmap) | .124 (moge2_vitb_withK) | .098 (metricanything_depthmap) | .149 | .21 | .33 | .77 | too few places to read
+HAMMER (7) | verified five, camera unknown | 15 | .134 (foundationgeo) | .149 (moge2_vitb) | .185 (foundationgeo) | .149 | .62 | 1.18 | .77 | too few places to read
+HAMMER (7) | verified five, true camera | 13 | .079 (metricanything_depthmap) | .124 (moge2_vitb_withK) | .096 (metricanything_depthmap) | .149 | .21 | .32 | .77 | too few places to read
+ZEDD (46) | camera unknown | 8 | .212 (foundationgeo/U) | .314 (four-model average) | .273 (foundationgeo/U) | .286 | .39 | .65 | .71 | PASS: a truth error unrelated to the runs can give at most .65 of c_place .71
+ZEDD (46) | true camera | 5 | .240 (foundationgeo/K) | .291 (unidepth_v2/K) | .346 (foundationgeo/K) | .286 | .50 | 1.04 | .71 | no pass
+ZEDD (46) | verified five, pooled | 13 | .212 (foundationgeo/U) | .240 (foundationgeo/K) | .277 (foundationgeo/U) | .286 | .39 | .67 | .71 | PASS: a truth error unrelated to the runs can give at most .67 of c_place .71
+ZEDD (46) | verified five, camera unknown | 8 | .212 (foundationgeo/U) | .314 (four-model average) | .273 (foundationgeo/U) | .286 | .39 | .65 | .71 | PASS: a truth error unrelated to the runs can give at most .65 of c_place .71
+ZEDD (46) | verified five, true camera | 5 | .240 (foundationgeo/K) | .291 (unidepth_v2/K) | .346 (foundationgeo/K) | .286 | .50 | 1.04 | .71 | no pass
+DIODE (20) | camera unknown | 22 | .074 (moge2) | .076 (moge3) | .094 (moge3) | .047 | .35 | .55 | .14 | no pass
+DIODE (20) | true camera | 25 | .024 (metric3d_v2_vitg_withK) | .027 (metric3d_v2) | .036 (metric3d_v2_vitg_withK) | .047 | .04 | .08 | .14 | PASS: a truth error unrelated to the runs can give at most .08 of c_place .14
+DIODE (20) | verified five, pooled | 28 | .055 (unik3d_withK) | .072 (moge2_vitl_normal_withK) | .083 (unik3d_withK) | .047 | .19 | .43 | .14 | no pass
+DIODE (20) | verified five, camera unknown | 15 | .074 (moge2) | .077 (moge2_vitl_normal) | .098 (moge2_vitl_normal) | .047 | .35 | .60 | .14 | no pass
+DIODE (20) | verified five, true camera | 13 | .055 (unik3d_withK) | .072 (moge2_vitl_normal_withK) | .081 (unik3d_withK) | .047 | .19 | .41 | .14 | no pass
+ETH3D (10) | camera unknown | 17 | .074 (metricanything_pointmap) | .075 (MoGe line) | .106 (moge2_vitb) | .041 | .65 | 1.31 | .20 | no pass
+ETH3D (10) | true camera | 22 | .020 (depthvlm_withK) | .062 (moge3_withK) | .030 (depthvlm_withK) | .041 | .05 | .11 | .20 | PASS: a truth error unrelated to the runs can give at most .11 of c_place .20
+ETH3D (10) | verified five, pooled | 20 | .065 (metricanything_pointmap_withK) | .065 (moge2_withK) | .092 (metricanything_pointmap_withK) | .041 | .49 | 1.00 | .20 | no pass
+ETH3D (10) | verified five, camera unknown | 10 | .074 (metricanything_pointmap) | .075 (MoGe line) | .104 (moge2_vitb) | .041 | .65 | 1.28 | .20 | no pass
+ETH3D (10) | verified five, true camera | 10 | .065 (metricanything_pointmap_withK) | .065 (moge2_withK) | .090 (metricanything_pointmap_withK) | .041 | .49 | .95 | .20 | no pass
+RELLIS-3D (20) | camera unknown | 8 | .052 (MoGe line) | .053 (metricanything_pointmap/U) | .065 (MoGe line) | .039 | .61 | .94 | .35 | no pass
+RELLIS-3D (20) | true camera | 5 | .039 (unidepth_v2/K) | .058 (unik3d/K) | .052 (unidepth_v2/K) | .039 | .34 | .61 | .35 | no pass
+RELLIS-3D (20) | verified five, pooled | 13 | .039 (unidepth_v2/K) | .052 (MoGe line) | .054 (unidepth_v2/K) | .039 | .34 | .66 | .35 | no pass
+RELLIS-3D (20) | verified five, camera unknown | 8 | .052 (MoGe line) | .053 (metricanything_pointmap/U) | .065 (MoGe line) | .039 | .61 | .94 | .35 | no pass
+RELLIS-3D (20) | verified five, true camera | 5 | .039 (unidepth_v2/K) | .058 (unik3d/K) | .052 (unidepth_v2/K) | .039 | .34 | .61 | .35 | no pass
+FIORD (4) | camera unknown | 8 | .054 (moge2/U) | .056 (MoGe line) | .071 (MoGe line) | .076 | .21 | .36 | .41 | too few places to read
+FIORD (4) | true camera | 5 | .052 (moge2/K) | .068 (metricanything_pointmap/K) | .069 (moge2/K) | .076 | .19 | .34 | .41 | too few places to read
+FIORD (4) | verified five, pooled | 13 | .052 (moge2/K) | .054 (moge2/U) | .069 (moge2/K) | .076 | .19 | .34 | .41 | too few places to read
+FIORD (4) | verified five, camera unknown | 8 | .054 (moge2/U) | .056 (MoGe line) | .071 (MoGe line) | .076 | .21 | .36 | .41 | too few places to read
+FIORD (4) | verified five, true camera | 5 | .052 (moge2/K) | .068 (metricanything_pointmap/K) | .069 (moge2/K) | .076 | .19 | .34 | .41 | too few places to read
+
+MARKS, headline = camera unknown:
+  DDAD (headline set): no pass
+  KITTI (headline set): PASS
+  NYUv2 (headline set): no pass
+  iBims-1 (headline set): PASS
+  HAMMER (headline set): too few places to read
+  ZEDD (headline set): PASS
+  DIODE (not a headline set: place part not above 0): no pass
+  ETH3D (not a headline set: place part not above 0): no pass
+  RELLIS-3D (not a headline set: place part not above 0): no pass
+  FIORD (not a headline set: place part not above 0): too few places to read
+KILL (U >= S on both DDAD and NYUv2, camera unknown): YES, the KILL holds (DDAD U .050 S .034; NYUv2 U .063 S .053)
+eligible members, camera unknown:
+  DDAD: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, Uni line
+  KITTI: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, Uni line
+  NYUv2: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, MoGe line, Uni line, four-model average
+  iBims-1: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, MoGe line, Uni line, four-model average
+  HAMMER: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, MoGe line, Uni line, four-model average
+  ZEDD: moge2/U, metricanything_pointmap/U, unidepth_v2/U, unik3d/U, foundationgeo/U, MoGe line, Uni line, four-model average
+  DIODE: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits, MoGe line, Uni line, four-model average
+  ETH3D: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unik3d, unik3d_vitb, unik3d_vits, MoGe line
+  RELLIS-3D: moge2/U, metricanything_pointmap/U, unidepth_v2/U, unik3d/U, foundationgeo/U, MoGe line, Uni line, four-model average
+  FIORD: moge2/U, metricanything_pointmap/U, unidepth_v2/U, unik3d/U, foundationgeo/U, MoGe line, Uni line, four-model average
+
+POSITIVE CONTROL 2 (PREREG): 200 plants per headline set, delta_j ~ N(0, S^2) per place subtracted from every photo error of every eligible camera-unknown predictor; U recomputed with 2000 redraws; pass if U >= SD(delta). Null: delta = 0 reproduces B exactly.
+DDAD: plants passed 200 of 200 (control passes); null control exact (B 0.038040687920450574 against 0.038040687920450574)
+KITTI: plants passed 200 of 200 (control passes); null control exact (B 0.033569362945818124 against 0.033569362945818124)
+NYUv2: plants passed 200 of 200 (control passes); null control exact (B 0.05084658820556108 against 0.05084658820556108)
+iBims-1: plants passed 200 of 200 (control passes); null control exact (B 0.09622529009389812 against 0.09622529009389812)
+HAMMER: plants passed 187 of 200 (CONTROL FAILS: bound not reliable); null control exact (B 0.07693172426037646 against 0.07693172426037646)
+ZEDD: plants passed 200 of 200 (control passes); null control exact (B 0.21175099468341765 against 0.21175099468341765)
+
+DESCRIBED AFTERWARDS, NOT REGISTERED (asked for in the team lead's brief, which was written after TB1 had run)
+1. Least correlation rho between the steadiest run's place error g and the truth error t (e = g - t) needed for the truth alone to give all of c_place: rho >= sqrt(1 - U^2/S^2); with B in brackets. "none" where U >= S.
+  DDAD (50): camera unknown: none (none); true camera: .44 (.69)
+  KITTI (28): camera unknown: .31 (.68); true camera: .86 (.92)
+  NYUv2 (157): camera unknown: none (.30); true camera: .50 (.65)
+  iBims-1 (100): camera unknown: .47 (.67); true camera: .68 (.80)
+  HAMMER (7): camera unknown: .64 (.86); true camera: .77 (.90)
+  ZEDD (46): camera unknown: .31 (.67); true camera: none (.54)
+  DIODE (20): camera unknown: none (none); true camera: .65 (.86)
+  ETH3D (10): camera unknown: none (none); true camera: .68 (.87)
+  RELLIS-3D (20): camera unknown: none (none); true camera: none (.17)
+  FIORD (4): camera unknown: .36 (.70); true camera: .41 (.73)
+2. Families dropped (all their runs and every combination holding them); R and the Bonferroni level recomputed; fresh generator, seed 20261224
+  DDAD, camera unknown, without UniDepthV2 and UniK3D: R 12 (was 19); B .038 (depthpro2_h); U .049 (depthpro2_h); S .034; U^2/V 1.02 of c_place .49; U >= S
+  DDAD, true camera, without UniDepthV2 and UniK3D: R 12 (was 18); B .032 (depthpro2_h_withK); U .040 (depthpro2_h_withK); S .034; U^2/V .68 of c_place .49; U >= S
+  KITTI, camera unknown, without UniDepthV2 and UniK3D: R 12 (was 19); B .036 (depthpro2_h); U .051 (depthpro2_h); S .046; U^2/V .84 of c_place .69; U >= S
+  KITTI, true camera, without UniDepthV2 and UniK3D: R 17 (was 23); B .019 (metric3d_v2); U .026 (metric3d_v2); S .046; U^2/V .21 of c_place .69; U < S
+  NYUv2, true camera, without DepthVLM: R 24 (was 25); B .043 (moge2_vitl_normal_withK); U .051 (moge2_vitl_normal_withK); S .053; U^2/V .72 of c_place .77; U < S
+
+wall 5.9 s; CPU 5.9 s; peak memory 153 MB; wrote recount_per_run_sd.csv (838 rows) and recount_controls.csv (1200 rows)

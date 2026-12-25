@@ -1,0 +1,1028 @@
+{
+ "task": "G08b_s8_whole_text__b",
+ "group": "G08b_s8_whole_text",
+ "items": [
+  {
+   "id": "L578.1",
+   "status": "computed",
+   "point": 40,
+   "method": "Count of distinct photo ids in results/x17/records.jsonl (the X17 feeding-step run of MoGe-2 with normals): 40 ids, all among the 652 KITTI photos of the benchmark, from 28 drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L590.4",
+   "status": "computed",
+   "point": 40,
+   "method": "Distinct ids with frame L (loader-cut photo) in results/x17/records.jsonl: 40.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L590.6",
+   "status": "computed",
+   "point": 14,
+   "method": "Published runs in errors_44runs.npz other than MoGe-2 that exist with both unknown and true camera: 18 (depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits). Of these, re-run in X22 (models present in results/x22/records.jsonl): 4 (metricanything_pointmap, foundationgeo, unik3d, unidepth_v2). 18 - 4 = 14.",
+   "ambiguity": "The 18 runs of section 5.5 identified as the published non-MoGe-2 runs with both cameras; this gives exactly 18 and matches the composition in the Table 5 note (6 rows, 4 large, 8 smaller).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.3",
+   "status": "computed",
+   "point": 40,
+   "method": "The raw per-photo file of the older 191-photo runs was not located without opening code. Counted instead from results/x17/records.jsonl: every one of its 40 KITTI photos carries an error of the older run (field \"old\"), so the KITTI part of the older uncut runs contains these 40 photos (paper line 609: \"the same 40 photos again\").",
+   "ambiguity": "Indirect: counts the KITTI photos of the older runs through the X17 records (\"old\" field), not from a stored file of the 191 photos; whether the older set has further KITTI photos cannot be seen there.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L609.1",
+   "status": "computed",
+   "point": 40,
+   "method": "Count of distinct photo ids in results/x17/records.jsonl (the X17 feeding-step run of MoGe-2 with normals): 40 ids, all among the 652 KITTI photos of the benchmark, from 28 drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L615.4",
+   "status": "computed",
+   "point": 40,
+   "method": "Count of distinct photo ids in results/x17/records.jsonl (the X17 feeding-step run of MoGe-2 with normals): 40 ids, all among the 652 KITTI photos of the benchmark, from 28 drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.1",
+   "status": "computed",
+   "point": 3554,
+   "method": "Distinct (set, id) with frame W in results/x22/records.jsonl for the five models: {\"HAMMER\": 775, \"DDAD\": 1000, \"NYUv2\": 654, \"ETH3D\": 373, \"KITTI\": 652, \"iBims-1\": 100}; every model x camera (U, K) covers all of them.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.2",
+   "status": "computed",
+   "point": 624,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. NYUv2: all 654 photos (464, 624) -> width 624.",
+   "ambiguity": "Stored size taken from the \"fed\" field of whole-photo records (assumed = stored size, as the X22 SPEC defines frame W as the photo as stored); the benchmark files themselves were not opened.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.3",
+   "status": "computed",
+   "point": 464,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. NYUv2: all 654 photos (464, 624) -> height 464.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.4",
+   "status": "computed",
+   "point": 783,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. DDAD rows: {\"1216\": 217, \"790\": 232, \"973\": 551}; 790 or 973 rows: 783.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.5",
+   "status": "computed",
+   "point": 1000,
+   "method": "Distinct DDAD photos with frame W in results/x22/records.jsonl (also 1,000 in errors_44runs.npz).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.6",
+   "status": "computed",
+   "point": 790,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. DDAD row counts present: 1216, 973, 790 (232 photos with 790 rows).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.7",
+   "status": "computed",
+   "point": 973,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. DDAD row counts present: 1216, 973 (551 photos), 790.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.8",
+   "status": "computed",
+   "point": 217,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. DDAD photos with 1,216 rows: 217.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.9",
+   "status": "computed",
+   "point": 1216,
+   "method": "Field \"fed\" (height, width) of frame W records in results/x22/records.jsonl, identical across models and cameras for every photo (0 inconsistent photos); for frame W this is the photo as stored. The remaining DDAD photos (217) have 1,216 rows (width 1,936).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "Distinct sets with frame W records: DDAD, ETH3D, HAMMER, KITTI, NYUv2, iBims-1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "From the pre-run spec experiments/X22_table5_uncut/SPEC.md, \"Before the run\": two fresh agents reviewed rules and programs, and a third fresh agent checked the committed version: 2 + 1 = 3.",
+   "ambiguity": "A procedure count; taken from the project record written before the run (SPEC.md), not from per-unit data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "From experiments/X22_table5_uncut/SPEC.md: the third agent found two faults in judge.py, repaired after the first stage was started and before any of its lines was read.",
+   "ambiguity": "A procedure count from the pre-run record (SPEC.md); the repair timing cannot be checked from per-unit data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "results/x22/log.txt: exactly one job per model and stage (x22a stage 1, x22b stage 2; plus one smoke test per model on a made-up picture), each EXIT 0; no repeated run of any model or stage.",
+   "ambiguity": "\"Read once\" cannot be checked from data; only the single run per model and stage is verified. Smoke tests on a made-up picture are not counted as runs.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L621.2",
+   "status": "computed",
+   "point": 179,
+   "method": "Distinct (set, id) with frame L (loader cut) in results/x22/records.jsonl: 179, the same 179 for all five models and both cameras (per set {\"DDAD\": 50, \"KITTI\": 33, \"HAMMER\": 39, \"NYUv2\": 33, \"ETH3D\": 19, \"iBims-1\": 5}).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L621.3",
+   "status": "computed",
+   "point": 0.0005148441357994971,
+   "method": "For each model x camera (U, K): median over the 179 photos (pooled) of |e_L(ours, loader cut) - e_published|; the value is the largest of the 10: {\"moge2|U\": 0.000443, \"moge2|K\": 0.000316, \"metricanything_pointmap|U\": 0.000515, \"metricanything_pointmap|K\": 0.000295, \"foundationgeo|U\": 0.000515, \"foundationgeo|K\": 0.000355, \"unik3d|U\": 0.00047, \"unik3d|K\": 0.000293, \"unidepth_v2|U\": 0.000425, \"unidepth_v2|K\": 0.000243}.",
+   "ambiguity": "Bound row (printed \"within .0005\"). \"Middle photo\" read as the median over all 179 photos pooled, as in the pre-run X22 SPEC control C1 (\"middle |difference| ... over the 179\"). Per-set medians would be larger (max .0021, iBims-1 with 5 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "max over model x camera x set of per-set median |diff|",
+     "point": 0.00213437119877416
+    }
+   ]
+  },
+  {
+   "id": "L621.4",
+   "status": "computed",
+   "point": 0.018049405165937046,
+   "method": "For each model x camera (U, K): median over the 179 photos of |e_W(ours, whole) - e_published|; smallest of the 10. Values: {\"moge2|U\": 0.0333, \"moge2|K\": 0.01805, \"metricanything_pointmap|U\": 0.02254, \"metricanything_pointmap|K\": 0.01948, \"foundationgeo|U\": 0.0397, \"foundationgeo|K\": 0.0186, \"unik3d|U\": 0.03611, \"unik3d|K\": 0.02608, \"unidepth_v2|U\": 0.03862, \"unidepth_v2|K\": 0.02314}.",
+   "ambiguity": "Read as median absolute difference over the 179 photos, both cameras (as the cut statement). Alternatives: unknown camera only; all 3,554 photos; |median signed difference|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera only (min)",
+     "point": 0.02254358827341254
+    },
+    {
+     "label": "all 3,554 photos, both cameras (min)",
+     "point": 0.018034894753552064
+    },
+    {
+     "label": "|median of signed difference|, 179 photos (min)",
+     "point": 6.591337461703262e-05
+    }
+   ]
+  },
+  {
+   "id": "L621.5",
+   "status": "computed",
+   "point": 0.03969953646444295,
+   "method": "As L621.4; largest of the 10 (FoundationGeo-1.1, unknown camera).",
+   "ambiguity": "As L621.4.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera only (max)",
+     "point": 0.03969953646444295
+    },
+    {
+     "label": "all 3,554 photos, both cameras (max)",
+     "point": 0.03539928157026806
+    },
+    {
+     "label": "|median of signed difference|, 179 photos (max)",
+     "point": 0.01770245767786688
+    }
+   ]
+  },
+  {
+   "id": "L621.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Count of the five models whose median |e_L - e_published| over the 179 photos is <= .0005 for both cameras. MetricAnything and FoundationGeo-1.1 have .000515 with unknown camera (strictly above .0005).",
+   "ambiguity": "Strict reading (<= .0005) gives 3; if \"within .0005\" means after rounding to the printed four decimals, all five (.000515 rounds to .0005).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median |diff| rounded to 4 decimals <= .0005",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L643.1",
+   "status": "computed",
+   "point": 5.423806859979874,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole photos, five sets NYUv2, KITTI, ETH3D, DIODE (published), HAMMER. Value = -(gain of MoGe-2 + .0407 over MoGe-2), printed as positive harm; ends = -(gain ends), swapped.",
+   "ambiguity": "Whole photos and DIODE (published) included, as in Table S7 \"Whole\".",
+   "cannot_reason": "",
+   "lo": 2.3357151454515575,
+   "hi": 8.768718641231711,
+   "lo_sd": 0.15353440042270242,
+   "hi_sd": 0.11292779001932783,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L643.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole, five sets without DDAD and iBims-1: gains over MoGe-2 (point [lo, hi]) {\"metricanything_pointmap\": [-14.53, -22.99, -8.12], \"unik3d\": [3.19, -14.89, 16.7], \"foundationgeo\": [-7.07, -24.86, 6.84], \"unidepth_v2\": [-36.41, -59.71, -18.31]}; count with lo > 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.1",
+   "status": "computed",
+   "point": 10.769037771669598,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole photos, NYUv2 only: -(gain of MoGe-2 + .0407 over MoGe-2), positive = harm.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 2.29921675420722,
+   "hi": 19.49096926845518,
+   "lo_sd": 0.298440539454548,
+   "hi_sd": 0.29083802485618804,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L645.2",
+   "status": "computed",
+   "point": 20.013235309531762,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole photos, DDAD only: -(gain of MoGe-2 + .0407 over MoGe-2), positive = harm.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 12.414371529931172,
+   "hi": 27.79909805957028,
+   "lo_sd": 0.2853958840817673,
+   "hi_sd": 0.373228744547281,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L645.3",
+   "status": "computed",
+   "point": 20.480497480271943,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole photos, HAMMER only (7 places): -(gain of MoGe-2 + .0407 over MoGe-2). Random redraws as primary.",
+   "ambiguity": "The paper does not call this interval exact (it does so for Table 4 and for HAMMER c_place in S8). Primary: random redraws (the general rule of 3.1). Alternative: exact, all 7^7 draws.",
+   "cannot_reason": "",
+   "lo": 12.513209750530994,
+   "hi": 48.1465793379042,
+   "lo_sd": 0.3904551408820979,
+   "hi_sd": 1.4135323738087755,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "exact, all 7^7 draws (all numpy methods agree)",
+     "point": 20.480497480271943,
+     "lo": 12.423699180720282,
+     "hi": 48.37044468379437
+    }
+   ]
+  },
+  {
+   "id": "L645.12",
+   "status": "computed",
+   "point": 0.01821593343770818,
+   "method": "NYUv2, unknown camera, per model: shift = A_signed(whole, X22) - A_signed(cut, published), A_signed = mean of signed e with photos equal within a place (blocks of 8) and places equal. Shifts: {\"moge2\": -0.0276, \"metricanything_pointmap\": -0.0334, \"foundationgeo\": -0.0293, \"unik3d\": -0.0298, \"unidepth_v2\": -0.0182}. Smallest magnitude (UniDepthV2-L), printed as positive.",
+   "ambiguity": "Aggregation not stated: read as the difference of the set means of signed e (places equal), cut = published errors (all 654 photos). Alternatives: photo-equal means, median of per-photo differences, difference of medians, our own cut runs (33 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photo-equal mean of e, whole - published (smallest magnitude)",
+     "point": 0.017107221328399647
+    },
+    {
+     "label": "median over photos of (e_whole - e_published) (smallest magnitude)",
+     "point": 0.014710094849318399
+    },
+    {
+     "label": "median(e_whole) - median(e_published) (smallest magnitude)",
+     "point": 0.015044878651285773
+    },
+    {
+     "label": "median over the 33 photos of (e_whole - e_ours,cut) (smallest magnitude)",
+     "point": 0.016612118448118586
+    },
+    {
+     "label": "mean over the 33 photos of (e_whole - e_ours,cut) (smallest magnitude)",
+     "point": 0.02703108868101242
+    }
+   ]
+  },
+  {
+   "id": "L645.13",
+   "status": "computed",
+   "point": 0.03341691183361229,
+   "method": "NYUv2, unknown camera, per model: shift = A_signed(whole, X22) - A_signed(cut, published), A_signed = mean of signed e with photos equal within a place (blocks of 8) and places equal. Shifts: {\"moge2\": -0.0276, \"metricanything_pointmap\": -0.0334, \"foundationgeo\": -0.0293, \"unik3d\": -0.0298, \"unidepth_v2\": -0.0182}. Largest magnitude (MetricAnything), printed as positive.",
+   "ambiguity": "Aggregation not stated: read as the difference of the set means of signed e (places equal), cut = published errors (all 654 photos). Alternatives: photo-equal means, median of per-photo differences, difference of medians, our own cut runs (33 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photo-equal mean of e, whole - published (largest magnitude)",
+     "point": 0.0333292413462435
+    },
+    {
+     "label": "median over photos of (e_whole - e_published) (largest magnitude)",
+     "point": 0.03246065423623541
+    },
+    {
+     "label": "median(e_whole) - median(e_published) (largest magnitude)",
+     "point": 0.03203296377106982
+    },
+    {
+     "label": "median over the 33 photos of (e_whole - e_ours,cut) (largest magnitude)",
+     "point": 0.04002667344735808
+    },
+    {
+     "label": "mean over the 33 photos of (e_whole - e_ours,cut) (largest magnitude)",
+     "point": 0.03626334208829019
+    }
+   ]
+  },
+  {
+   "id": "L645.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "NYUv2, unknown camera, per model: shift = A_signed(whole, X22) - A_signed(cut, published), A_signed = mean of signed e with photos equal within a place (blocks of 8) and places equal. Shifts: {\"moge2\": -0.0276, \"metricanything_pointmap\": -0.0334, \"foundationgeo\": -0.0293, \"unik3d\": -0.0298, \"unidepth_v2\": -0.0182}. Count of the five with shift < 0 (whole nearer).",
+   "ambiguity": "Aggregation not stated: read as the difference of the set means of signed e (places equal), cut = published errors (all 654 photos). Alternatives: photo-equal means, median of per-photo differences, difference of medians, our own cut runs (33 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photo-equal mean of e, whole - published",
+     "point": 5
+    },
+    {
+     "label": "median over photos of (e_whole - e_published)",
+     "point": 5
+    },
+    {
+     "label": "median(e_whole) - median(e_published)",
+     "point": 5
+    },
+    {
+     "label": "median over the 33 photos of (e_whole - e_ours,cut)",
+     "point": 5
+    },
+    {
+     "label": "mean over the 33 photos of (e_whole - e_ours,cut)",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L647.1",
+   "status": "computed",
+   "point": 13.859643084027429,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, cut (published), six sets without KITTI (DIODE included): -(gain of MoGe-2 + .0407 over MoGe-2).",
+   "ambiguity": "Camera not named in the sentence; true camera taken (harm of the constant is a true-camera statement in S7/5.5). DIODE included.",
+   "cannot_reason": "",
+   "lo": 10.315868584150547,
+   "hi": 18.139547363640315,
+   "lo_sd": 0.0863818018043191,
+   "hi_sd": 0.21045965471699352,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L647.2",
+   "status": "computed",
+   "point": 13.34050299038434,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole (X22; DIODE published), six sets without KITTI: -(gain of MoGe-2 + .0407 over MoGe-2).",
+   "ambiguity": "As L647.1.",
+   "cannot_reason": "",
+   "lo": 9.766599128338227,
+   "hi": 17.500553328940608,
+   "lo_sd": 0.12062145874659075,
+   "hi_sd": 0.20839149969219875,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L647.3",
+   "status": "computed",
+   "point": 0.6015427497519488,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Unknown camera, six sets without KITTI: gain of FoundationGeo-1.1 over MoGe-2 on whole minus the same on cut (published), in points; paired draws.",
+   "ambiguity": "Camera not stated; unknown camera taken (the lead of FoundationGeo-1.1 is an unknown-camera statement in 5.5).",
+   "cannot_reason": "",
+   "lo": -1.6023934032882952,
+   "hi": 3.0092881419704347,
+   "lo_sd": 0.05441544050332256,
+   "hi_sd": 0.08374681727055908,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": -1.9958212353278668,
+     "lo": -3.8723270990275687,
+     "hi": -0.19786245119692691
+    }
+   ]
+  },
+  {
+   "id": "L647.4",
+   "status": "computed",
+   "point": 9.382642776675088,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Unknown camera, whole photos: gain of MetricAnything over plain MoGe-2 on the six sets left after leaving out each of the seven; smallest point value (KITTI left out) and its interval. All seven: {\"NYUv2\": 17.97, \"KITTI\": 9.38, \"ETH3D\": 17.05, \"iBims-1\": 17.1, \"DDAD\": 12.02, \"DIODE\": 15.43, \"HAMMER\": 14.96}.",
+   "ambiguity": "Whole photos taken from context (S8). The interval is that of the case with the smallest point value.",
+   "cannot_reason": "",
+   "lo": 3.567141885912991,
+   "hi": 15.5283827680273,
+   "lo_sd": 0.13156557640714792,
+   "hi_sd": 0.2244877891010516,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "cut (published), min over leave-one-out (KITTI left out)",
+     "point": 10.704538946924524
+    },
+    {
+     "label": "whole, lowest lower end over leave-one-out",
+     "point": null,
+     "lo": 3.567141885912991
+    }
+   ]
+  },
+  {
+   "id": "L647.5",
+   "status": "computed",
+   "point": 0.11236955265486781,
+   "method": "|e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Unknown camera, seven sets: A of MetricAnything on whole photos (X22; DIODE published) = 0.1124; on cut photos (published) = 0.1122.",
+   "ambiguity": "One printed value for \"both ways\": primary = whole photos (the new quantity of S8); the cut value is given as alternative and also rounds as computed.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "cut photos (published)",
+     "point": 0.11219452087075192
+    }
+   ]
+  },
+  {
+   "id": "L647.11",
+   "status": "computed",
+   "point": 0.050936197340204124,
+   "method": "Leave-one-set-out constant for MoGe-2, unknown camera, whole photos (X22; DIODE published): for target set s, c_s minimises the paper average |e + c| over the six other sets (photos equal in place, places in set, sets equal), i.e. c_s = - weighted median of e. Constants: {\"NYUv2\": 0.0668, \"KITTI\": 0.0405, \"ETH3D\": 0.0709, \"iBims-1\": 0.0592, \"DDAD\": 0.07, \"DIODE\": 0.0509, \"HAMMER\": 0.0564}. Smallest over the six non-KITTI targets (DIODE).",
+   "ambiguity": "Fitting rule not stated in the paper or the X22 spec; primary: minimiser of the paper average |e + c| (weighted median). DIODE (published) is among fitting and target sets. Alternatives: minus the weighted mean of e; minus the pooled median; targets only the six run sets; DIODE left out of the fitting sets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=mean",
+     "point": 0.03487314662506157
+    },
+    {
+     "label": "rule=pooled_median",
+     "point": 0.05563797069474785
+    },
+    {
+     "label": "rule=median, targets only the six run sets",
+     "point": 0.05637074061718038
+    },
+    {
+     "label": "rule=median, DIODE left out of fitting sets",
+     "point": 0.04513806381024869
+    }
+   ]
+  },
+  {
+   "id": "L647.12",
+   "status": "computed",
+   "point": 0.07085912894466008,
+   "method": "Leave-one-set-out constant for MoGe-2, unknown camera, whole photos (X22; DIODE published): for target set s, c_s minimises the paper average |e + c| over the six other sets (photos equal in place, places in set, sets equal), i.e. c_s = - weighted median of e. Constants: {\"NYUv2\": 0.0668, \"KITTI\": 0.0405, \"ETH3D\": 0.0709, \"iBims-1\": 0.0592, \"DDAD\": 0.07, \"DIODE\": 0.0509, \"HAMMER\": 0.0564}. Largest over the six non-KITTI targets (ETH3D).",
+   "ambiguity": "Fitting rule not stated in the paper or the X22 spec; primary: minimiser of the paper average |e + c| (weighted median). DIODE (published) is among fitting and target sets. Alternatives: minus the weighted mean of e; minus the pooled median; targets only the six run sets; DIODE left out of the fitting sets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=mean",
+     "point": 0.06148607529811231
+    },
+    {
+     "label": "rule=pooled_median",
+     "point": 0.08484312541592035
+    },
+    {
+     "label": "rule=median, targets only the six run sets",
+     "point": 0.07085912894466008
+    },
+    {
+     "label": "rule=median, DIODE left out of fitting sets",
+     "point": 0.06041624418618072
+    }
+   ]
+  },
+  {
+   "id": "L647.13",
+   "status": "computed",
+   "point": 0.040502937653579096,
+   "method": "Leave-one-set-out constant for MoGe-2, unknown camera, whole photos (X22; DIODE published): for target set s, c_s minimises the paper average |e + c| over the six other sets (photos equal in place, places in set, sets equal), i.e. c_s = - weighted median of e. Constants: {\"NYUv2\": 0.0668, \"KITTI\": 0.0405, \"ETH3D\": 0.0709, \"iBims-1\": 0.0592, \"DDAD\": 0.07, \"DIODE\": 0.0509, \"HAMMER\": 0.0564}. KITTI as target.",
+   "ambiguity": "Fitting rule not stated in the paper or the X22 spec; primary: minimiser of the paper average |e + c| (weighted median). DIODE (published) is among fitting and target sets. Alternatives: minus the weighted mean of e; minus the pooled median; targets only the six run sets; DIODE left out of the fitting sets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=mean",
+     "point": 0.0354195158237619
+    },
+    {
+     "label": "rule=pooled_median",
+     "point": 0.045351774156559437
+    },
+    {
+     "label": "rule=median, targets only the six run sets",
+     "point": 0.040502937653579096
+    },
+    {
+     "label": "rule=median, DIODE left out of fitting sets",
+     "point": 0.03092374189641299
+    }
+   ]
+  },
+  {
+   "id": "L647.14",
+   "status": "computed",
+   "point": 17.60251695427939,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole, seven sets: -(gain of MoGe-2 + c_s over MoGe-2), c_s the leave-that-set-out constant of L647.11-13 (median rule, fitted on whole photos with unknown camera).",
+   "ambiguity": "Fitting rule not stated in the paper or the X22 spec; primary: minimiser of the paper average |e + c| (weighted median). DIODE (published) is among fitting and target sets. Alternatives: minus the weighted mean of e; minus the pooled median; targets only the six run sets; DIODE left out of the fitting sets. \"With it\" read as with the true camera.",
+   "cannot_reason": "",
+   "lo": 13.008985849850955,
+   "hi": 22.8158698898138,
+   "lo_sd": 0.1255480926053006,
+   "hi_sd": 0.28084008715414877,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "rule=mean",
+     "point": 14.115858706715677,
+     "lo": 10.31173107320274,
+     "hi": 18.376572183517464
+    },
+    {
+     "label": "rule=pooled_median",
+     "point": 21.458120666376225,
+     "lo": 16.385691535927744,
+     "hi": 27.33004491898019
+    },
+    {
+     "label": "rule=median, DIODE left out of fitting",
+     "point": 13.611927414770243,
+     "lo": 9.666424090503495,
+     "hi": 18.029267991192786
+    },
+    {
+     "label": "rule=median, six run sets only",
+     "point": 19.237219834273024,
+     "lo": 13.824883444513791,
+     "hi": 25.720753750696566
+    }
+   ]
+  },
+  {
+   "id": "L647.15",
+   "status": "computed",
+   "point": 1.7032023565402232,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole, seven sets: -(gain of MoGe-2 + .02 over MoGe-2).",
+   "ambiguity": "Whole photos and true camera inferred from the paragraph (\"the harm\").",
+   "cannot_reason": "",
+   "lo": 0.3043537969482441,
+   "hi": 3.108166078650341,
+   "lo_sd": 0.043778560704783295,
+   "hi_sd": 0.05885870925785817,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "unknown camera",
+     "point": -4.771893427254337,
+     "lo": -6.334248902969104,
+     "hi": -3.3247396105485953
+    }
+   ]
+  },
+  {
+   "id": "L647.17",
+   "status": "computed",
+   "point": 14.568756289804519,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. True camera, whole, seven sets: -(gain of MoGe-2 + .06 over MoGe-2).",
+   "ambiguity": "As L647.15.",
+   "cannot_reason": "",
+   "lo": 10.32821287472326,
+   "hi": 19.387662019465665,
+   "lo_sd": 0.13020770430125836,
+   "hi_sd": 0.17776802232007688,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "unknown camera",
+     "point": -8.563426097608929,
+     "lo": -12.794020360716942,
+     "hi": -4.596358730150499
+    }
+   ]
+  },
+  {
+   "id": "L647.19",
+   "status": "computed",
+   "point": 0.03812368618761542,
+   "method": "KITTI, unknown camera, UniDepthV2-L: median over the 652 photos of |e_R - e_W|, R = whole photo made smaller to the pixel count of the cut photo (X22 frame R), W = whole photo at stored size.",
+   "ambiguity": "\"Moves the error by x (middle photo)\" read as median of per-photo absolute changes (as \"move by ... (middle photo)\" on line 592). Alternatives: median of signed changes; change of the median.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median of signed change e_R - e_W",
+     "point": 0.03812368618761542
+    },
+    {
+     "label": "median(e_R) - median(e_W)",
+     "point": 0.038538573206675995
+    },
+    {
+     "label": "true camera, median |change|",
+     "point": 0.038013153985095416
+    }
+   ]
+  },
+  {
+   "id": "L647.20",
+   "status": "computed",
+   "point": 0.016198514580406963,
+   "method": "KITTI, unknown camera, UniK3D-L: median over the 652 photos of |e_R - e_W|, R = whole photo made smaller to the pixel count of the cut photo (X22 frame R), W = whole photo at stored size.",
+   "ambiguity": "\"Moves the error by x (middle photo)\" read as median of per-photo absolute changes (as \"move by ... (middle photo)\" on line 592). Alternatives: median of signed changes; change of the median.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median of signed change e_R - e_W",
+     "point": 0.015046829395854293
+    },
+    {
+     "label": "median(e_R) - median(e_W)",
+     "point": 0.01636828621921233
+    },
+    {
+     "label": "true camera, median |change|",
+     "point": 0.012742313071206025
+    }
+   ]
+  },
+  {
+   "id": "L649.1",
+   "status": "computed",
+   "point": 0.759986827154247,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c_place, NYUv2 (157 blocks), whole, unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.6613275256851179,
+   "hi": 0.8377428936321187,
+   "lo_sd": 0.0037469299232104234,
+   "hi_sd": 0.003222341534944275,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.2",
+   "status": "computed",
+   "point": 0.494104672729754,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c_place, KITTI (28 drives), whole, unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.3401915617809649,
+   "hi": 0.7087984619873949,
+   "lo_sd": 0.008951273012025307,
+   "hi_sd": 0.010345297928238652,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.3",
+   "status": "computed",
+   "point": 0.6463148898551008,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c_place, iBims-1 (100 photos as places), whole, unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.47441252124239297,
+   "hi": 0.7284952549658444,
+   "lo_sd": 0.007178684286765286,
+   "hi_sd": 0.002226039203620921,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.7",
+   "status": "computed",
+   "point": 0.20408542521361994,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c, NYUv2, whole, unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.03030211686396599,
+   "hi": 0.3486018467175948,
+   "lo_sd": 0.008649868013798731,
+   "hi_sd": 0.006990188284038927,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.8",
+   "status": "computed",
+   "point": -0.19293736285585,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). Change of c on NYUv2, whole minus cut (published), unknown camera; paired draws.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -0.25340468783383246,
+   "hi": -0.12965604678231807,
+   "lo_sd": 0.002271563583553105,
+   "hi_sd": 0.0024698286231891234,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.9",
+   "status": "computed",
+   "point": -0.2770775577199609,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c, KITTI, cut (published withK runs), true camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -0.5638294332232199,
+   "hi": -0.0005115008928537491,
+   "lo_sd": 0.014147185746730788,
+   "hi_sd": 0.013510146631407614,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.10",
+   "status": "computed",
+   "point": 0.7811030767517001,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c, KITTI, whole, true camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.7257737821779549,
+   "hi": 0.8289002713186596,
+   "lo_sd": 0.0025462624233292502,
+   "hi_sd": 0.0025254769901285968,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.11",
+   "status": "computed",
+   "point": 1.058180634471661,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). Change of c on KITTI, whole minus cut, true camera; paired draws.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.7814518311376947,
+   "hi": 1.3473756772049372,
+   "lo_sd": 0.013910512008571326,
+   "hi_sd": 0.013298215168347631,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.12",
+   "status": "computed",
+   "point": 0.05577806422799576,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). Change of c on NYUv2, whole minus cut, true camera; paired draws.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.019172931936198772,
+   "hi": 0.09526703964931088,
+   "lo_sd": 0.001606205188197893,
+   "hi_sd": 0.0016575238499455579,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L649.13",
+   "status": "computed",
+   "point": 11.186340875869604,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Per photo the average e = mean of the models' signed e; |.| then averaged as above. Seven sets (DIODE published in both ways), unknown camera: average of four (MetricAnything, FoundationGeo-1.1, UniDepthV2-L, UniK3D-L) over MetricAnything, whole.",
+   "ambiguity": "Camera not stated: unknown camera (paper default; X22 SHARED_RULES: unknown camera is the main reading). Places: blocks for NYUv2/DDAD (S5 does not list S8 among the photo-as-place exceptions).",
+   "cannot_reason": "",
+   "lo": 3.8790231625697915,
+   "hi": 17.432623692790752,
+   "lo_sd": 0.330383510450392,
+   "hi_sd": 0.21173096976850653,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 20.977391566609562,
+     "lo": 14.874158139695629,
+     "hi": 27.592990188951994
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 11.362158588332182,
+     "lo": 4.158602986185732,
+     "hi": 17.31428513251864
+    }
+   ]
+  },
+  {
+   "id": "L649.14",
+   "status": "computed",
+   "point": 11.508216361835643,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Per photo the average e = mean of the models' signed e; |.| then averaged as above. Seven sets (DIODE published in both ways), unknown camera: average of four over MetricAnything, cut (published).",
+   "ambiguity": "Camera not stated: unknown camera (paper default; X22 SHARED_RULES: unknown camera is the main reading). Places: blocks for NYUv2/DDAD (S5 does not list S8 among the photo-as-place exceptions).",
+   "cannot_reason": "",
+   "lo": 4.611342727654099,
+   "hi": 17.360300704769447,
+   "lo_sd": 0.33886912726646334,
+   "hi_sd": 0.19829596353411033,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 17.28515367728758,
+     "lo": 10.424222680631605,
+     "hi": 24.439433979301324
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 11.814804081835739,
+     "lo": 5.041436444595655,
+     "hi": 17.46329801320202
+    }
+   ]
+  },
+  {
+   "id": "L649.15",
+   "status": "computed",
+   "point": 13.437173666940161,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Per photo the average e = mean of the models' signed e; |.| then averaged as above. Seven sets (DIODE published in both ways), unknown camera: average of five (adds MoGe-2) over MetricAnything, whole.",
+   "ambiguity": "Camera not stated: unknown camera (paper default; X22 SHARED_RULES: unknown camera is the main reading). Places: blocks for NYUv2/DDAD (S5 does not list S8 among the photo-as-place exceptions).",
+   "cannot_reason": "",
+   "lo": 8.066979655894984,
+   "hi": 18.089163956495618,
+   "lo_sd": 0.27689099777457865,
+   "hi_sd": 0.10255466930407725,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 21.83429375496795,
+     "lo": 16.841725915838566,
+     "hi": 27.55822881138467
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 13.546086255414114,
+     "lo": 8.336305392563288,
+     "hi": 18.059218061334814
+    }
+   ]
+  },
+  {
+   "id": "L649.16",
+   "status": "computed",
+   "point": 12.394331172725636,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - A_model/A_ref). Places: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7) - matching Table 4. Whole = X22 records frame W (results/x22/records.jsonl.gz); DIODE whole = published errors (not run again, loader changes nothing); cut = published errors (results/dimed_errors/errors_44runs.npz). MoGe-2 plus a constant: e + constant on every photo. Per photo the average e = mean of the models' signed e; |.| then averaged as above. Seven sets (DIODE published in both ways), unknown camera: average of five over MetricAnything, cut (published).",
+   "ambiguity": "Camera not stated: unknown camera (paper default; X22 SHARED_RULES: unknown camera is the main reading). Places: blocks for NYUv2/DDAD (S5 does not list S8 among the photo-as-place exceptions).",
+   "cannot_reason": "",
+   "lo": 7.280864105234786,
+   "hi": 16.81804352697087,
+   "lo_sd": 0.2930392170626782,
+   "hi_sd": 0.16273396174051288,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 19.433650597294726,
+     "lo": 13.831381480079827,
+     "hi": 25.72301323846467
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 12.595391244328836,
+     "lo": 7.5964603471183665,
+     "hi": 16.909981995864204
+    }
+   ]
+  },
+  {
+   "id": "L649.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). c_place, whole, unknown camera, per set (point, lo, hi, interval): {\"NYUv2\": [0.76, 0.661, 0.838, \"random\"], \"KITTI\": [0.494, 0.34, 0.709, \"random\"], \"ETH3D\": [0.208, -0.494, 0.681, \"exact\"], \"iBims-1\": [0.646, 0.474, 0.728, \"random\"], \"DDAD\": [0.459, 0.253, 0.616, \"random\"], \"DIODE\": [0.141, -0.202, 0.469, \"random\"], \"HAMMER\": [0.778, 0.119, 0.938, \"exact\"]}. Exact intervals (all n^n draws; draws of a single place, where c_place is undefined, dropped) on HAMMER and ETH3D (ten places or fewer, as Table 4). Shown (lo > 0): NYUv2, KITTI, iBims-1, DDAD, HAMMER.",
+   "ambiguity": "Counted over the seven benchmarks (DIODE: published = whole). Over the six run sets, or with random draws on HAMMER/ETH3D, the count is the same.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only",
+     "point": 5
+    },
+    {
+     "label": "random draws on HAMMER and ETH3D too",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L649.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Stratified place bootstrap: within each set, its places redrawn with replacement (multinomial counts), sets fixed, the same draws for every quantity of the comparison (and for cut and whole); percentile method (numpy linear, 2.5/97.5); 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. Lines: MoGe line = mean of MoGe-2 and MetricAnything, Uni line = mean of UniDepthV2-L and UniK3D-L; a line error at a place = mean over its members of their mean signed e over the place photos. c = 2 mean(ab)/(mean(a^2)+mean(b^2)) over places; c_place the same after subtracting each line mean over places (weighted by draw counts in the bootstrap). Change of c_place, whole minus cut (published), unknown camera, paired draws, six run sets (point, lo, hi): {\"NYUv2\": [-0.012, -0.048, 0.023, \"random\"], \"KITTI\": [-0.192, -0.307, 0.186, \"random\"], \"ETH3D\": [0.011, -0.038, 0.039, \"exact\"], \"iBims-1\": [-0.084, -0.14, 0.069, \"random\"], \"DDAD\": [-0.035, -0.16, 0.099, \"random\"], \"HAMMER\": [0.011, -0.01, 0.078, \"exact\"]}. Count with interval excluding 0.",
+   "ambiguity": "Camera presumed unknown; exact intervals on HAMMER and ETH3D as primary (Table 4 rule). True camera and random draws give the same count.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 0
+    },
+    {
+     "label": "random draws on HAMMER and ETH3D",
+     "point": 0
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/reports/PAPER_DRAFT.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/records.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/log.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/SHA256.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/.gitignore",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/README.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x17/records.jsonl",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x17/log.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SPEC.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SHARED_RULES.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/odds_exposed_errors.json.gz (structure only: top-level keys)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/PROTOCOL.md (grep for \"constant\" lines only)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R4_final/PROTOCOL.md (grep for \"constant\" lines only)"
+ ],
+ "ambiguities": [
+  "L594.3: raw file of the older 191-photo runs not located without opening code; KITTI count taken from the X17 records (\"old\" field).",
+  "L619.2/3: stored size read from the \"fed\" field of whole-photo records (frame W), not from the benchmark image files.",
+  "L619.w2-w4: procedure counts from the pre-run X22 SPEC.md and the run log, not from per-unit data.",
+  "L621.3/w1: \"within .0005 (middle photo)\" read as median |e_ours,cut - e_published| over the 179 photos pooled, strictly <= .0005: max .000515 (MetricAnything and FoundationGeo-1.1, unknown camera), so 3 of 5 strictly, 5 of 5 if rounded to four decimals.",
+  "L621.4/5: \"miss them by\" read as median |e_whole - e_published| over the 179 photos, both cameras.",
+  "L645.3: HAMMER (7 places) interval not called exact in the text; random draws primary, exact given as alternative.",
+  "L645.12/13/w1: aggregation of the NYUv2 shift not stated; place-equal mean of signed e (whole minus published cut) taken.",
+  "L647.1/2: camera not named; true camera taken. L647.3: unknown camera taken. L647.15/17: true camera and whole photos taken.",
+  "L647.5: one printed value for two quantities (cut, whole); whole reported as point, cut as alternative.",
+  "L647.11-14: fitting rule of the leave-one-set-out constants not stated; minimiser of the paper average |e + c| (weighted median) taken, DIODE (published) among fitting and target sets.",
+  "L647.19/20: \"moves the error by (middle photo)\" read as median of per-photo |change|.",
+  "L649.13-16: camera not stated; unknown camera taken; places as blocks on NYUv2/DDAD.",
+  "L649.w1/w2: exact intervals (Table 4 rule) on HAMMER and ETH3D; count unchanged with random draws."
+ ],
+ "notes": "Place labels: my places from file names (NYUv2 id//8, DDAD frame//80, KITTI drive, ETH3D scene, HAMMER scene, iBims-1 photo, DIODE stored scan label) give exactly the Table 4 counts (157, 28, 10, 100, 50, 20, 7) and the same partition as the place field of the X22 records; the npz stores NYUv2 and DDAD per photo, so blocks were built. All 3,554 whole photos have errors for all five models and both cameras; no photo lost. Bootstrap: 10 seeds x 1000, numpy linear percentiles; exact intervals by enumerating compositions with multinomial weights (7^7 and 10^10 draws). Scripts: load.py, counts.py, middle.py, stats.py, assemble.py in this folder."
+}

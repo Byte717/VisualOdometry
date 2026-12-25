@@ -2,7 +2,7 @@
 import collections, gzip, hashlib, json, re, sys
 import numpy as np
 ROOT = '/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main'
-REPO = '/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy'
+REPO = '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy'
 SEVEN = ['NYUv2', 'KITTI', 'ETH3D', 'iBims-1', 'DDAD', 'DIODE', 'HAMMER']
 G1 = {'ZEDD': 'zedd', 'RELLIS-3D': 'rellis', 'FIORD': 'fiord'}
 BIG = ['depth_pro', 'depthpro2', 'depthpro2_h', 'foundationgeo', 'metricanything_pointmap', 'moge2_vitl_normal', 'moge3', 'moge3_vitg', 'unidepth_v2', 'unik3d']

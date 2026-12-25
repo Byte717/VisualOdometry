@@ -1,0 +1,38 @@
+cross-check per-photo e vs errors_44runs.npz (n photos, max abs diff after sort):
+  iBims-1      100 4.99e-07
+  DDAD        1000 5.00e-07
+  HAMMER       775 5.00e-07
+  NYUv2        654 5.00e-07
+  DIODE        771 5.00e-07
+  ETH3D        373 5.00e-07
+  KITTI        652 5.00e-07
+places: {'iBims-1': 100, 'DDAD': 50, 'HAMMER': 7, 'FIORD': 4, 'ZEDD': 46, 'NYUv2': 157, 'DIODE': 20, 'ETH3D': 10, 'RELLIS-3D': 20, 'KITTI': 28}
+
+per-set RMSE over places (MoGe line a, Uni line b, average):
+  iBims-1    a 0.1907  b 0.1131  avg 0.1443  MoGe-better-than-avg False  best-line 0.1131
+  DDAD       a 0.0499  b 0.0692  avg 0.0542  MoGe-better-than-avg True  best-line 0.0499
+  HAMMER     a 0.1827  b 0.2813  avg 0.2123  MoGe-better-than-avg True  best-line 0.1827
+  FIORD      a 0.0971  b 0.1769  avg 0.1277  MoGe-better-than-avg True  best-line 0.0971
+  ZEDD       a 0.4463  b 0.3432  avg 0.3501  MoGe-better-than-avg False  best-line 0.3432
+  NYUv2      a 0.0624  b 0.0957  avg 0.0675  MoGe-better-than-avg True  best-line 0.0624
+  DIODE      a 0.1412  b 0.1628  avg 0.1227  MoGe-better-than-avg False  best-line 0.1412
+  ETH3D      a 0.0749  b 0.1502  avg 0.0875  MoGe-better-than-avg True  best-line 0.0749
+  RELLIS-3D  a 0.0634  b 0.1701  avg 0.0793  MoGe-better-than-avg True  best-line 0.0634
+  KITTI      a 0.1446  b 0.0630  avg 0.0651  MoGe-better-than-avg False  best-line 0.0630
+
+reading 1, mean over sets of per-set RMSE: MoGe 0.145311 Uni 0.162569 avg 0.131087
+reading 2, root of mean over sets of per-set MSE: MoGe 0.183081 Uni 0.183571 avg 0.156704
+lead vs MoGe line: reading1 9.7889  reading2 14.4073  reading3 (mean of per-set leads) 0.7371
+all ten: reading1 9.79 [2.05, 19.23]   reading2 14.41 [3.29, 24.00]
+
+leave one set out (lead vs MoGe line, 95% interval from place redraws within sets):
+  without iBims-1    reading1   7.59 [ -1.74,  18.37] incl0=True   reading2  13.28 [  0.39,  23.83] incl0=False
+  without DDAD       reading1  10.44 [  2.37,  20.18] incl0=False   reading2  14.60 [  3.27,  24.20] incl0=False
+  without HAMMER     reading1  13.53 [  5.43,  22.66] incl0=False   reading2  18.50 [  7.50,  27.09] incl0=False
+  without FIORD      reading1  12.75 [  5.63,  20.18] incl0=False   reading2  16.11 [  5.63,  25.14] incl0=False
+  without ZEDD       reading1   4.58 [ -3.59,  16.72] incl0=True   reading2   4.91 [ -6.17,  17.84] incl0=True
+  without NYUv2      reading1  10.60 [  2.52,  20.39] incl0=False   reading2  14.71 [  3.49,  24.29] incl0=False
+  without DIODE      reading1   9.44 [  0.98,  19.75] incl0=False   reading2  14.49 [  2.54,  24.61] incl0=False
+  without ETH3D      reading1  11.24 [  3.35,  21.00] incl0=False   reading2  15.04 [  3.82,  24.71] incl0=False
+  without RELLIS-3D  reading1  11.38 [  3.68,  21.07] incl0=False   reading2  15.00 [  3.79,  24.63] incl0=False
+  without KITTI      reading1   4.79 [ -4.41,  15.21] incl0=True   reading2  12.37 [  0.05,  22.63] incl0=False

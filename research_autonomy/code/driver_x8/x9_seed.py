@@ -1,6 +1,6 @@
 """More digits for a number already in FINAL_REPORT (.126 -> .124): gain from averaging C1's three seeds' outputs. Seven exposed sets, all 4,325 photos, no split by half. Places as c1_score.py."""
 import sys, json, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
 import x8_recount as Q, x8_recount2 as W
 def main(argc,*argv):
     B=Q.B+'results/r4_C1/runs/'; P={}

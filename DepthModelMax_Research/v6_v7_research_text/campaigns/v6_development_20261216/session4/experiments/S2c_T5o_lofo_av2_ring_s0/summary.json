@@ -1,0 +1,126 @@
+{
+ "run_id": "S2c_T5o_lofo_av2_ring_s0",
+ "arm": "T5o",
+ "arch": "T3",
+ "scheme": "lofo",
+ "unit": "av2_ring",
+ "seed": 0,
+ "cfg": {
+  "steps": 150,
+  "views_per_step": 4,
+  "n_pix": 4096,
+  "lr_dec": 0.001,
+  "lr_lora": 0.0003,
+  "wd": 0.01,
+  "clip": 1.0,
+  "warmup": 10,
+  "w_rel": 0.5,
+  "w_loc": 0.1,
+  "w_distill": 1.0,
+  "w_pts": 1.0,
+  "w_cons": 0.5,
+  "crop_lo": 0.5,
+  "crop_hi": 0.85,
+  "monitor_every": 50,
+  "ckpt_every": 25,
+  "n_monitor": 64,
+  "lora_blocks": 4,
+  "lora_r": 8,
+  "dec_channels": 64,
+  "tokens": 1800,
+  "max_eval": 0,
+  "eval_n": 200,
+  "lr_enc": 2e-05,
+  "w_cam": 0.5,
+  "unfreeze_blocks": 2,
+  "ckpt_minutes": 15.0,
+  "deadline": 1797600600.0,
+  "drift_n": 12,
+  "fullmap_n": 0,
+  "center": 1.0,
+  "init_from": ""
+ },
+ "foundation_sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6",
+ "params": {
+  "lora_A": 172032,
+  "lora_B": 221184,
+  "decoder.cam": 4225,
+  "decoder": 152452,
+  "trainable": 549893,
+  "foundation_params": 104743592
+ },
+ "device": "mps",
+ "n_fit_views": 841,
+ "n_monitor_views": 64,
+ "n_eval_views": 200,
+ "n_eval_views_unit_total": 1275,
+ "fit_families": [
+  "arkit_ipad",
+  "sun_kv1",
+  "sun_kv2",
+  "sun_realsense",
+  "sun_xtion",
+  "tum_fr1",
+  "tum_fr2",
+  "tum_fr3"
+ ],
+ "n_fit_groups": 293,
+ "fit_partition_id": "5e30940e03be2828",
+ "eval_partition_id": "6de905710123fdf6",
+ "monitor_partition_id": "9d141e0b2828a752",
+ "code_identity": "bedcac607e3d449f",
+ "torch": "2.8.0",
+ "buckets_used": [
+  "dev",
+  "train"
+ ],
+ "family_offsets_U_K": {
+  "arkit_ipad": [
+   0.002850089690419002,
+   0.011276245584932338
+  ],
+  "sun_kv1": [
+   0.04961891244981498,
+   0.03919397898596136
+  ],
+  "sun_kv2": [
+   0.10395244140879437,
+   0.045375581941435955
+  ],
+  "sun_realsense": [
+   0.13742758100277108,
+   0.06922465231325604
+  ],
+  "sun_xtion": [
+   0.05864048829915109,
+   -0.07581501097642832
+  ],
+  "tum_fr1": [
+   0.08540500785582807,
+   0.12497764806588162
+  ],
+  "tum_fr2": [
+   0.13185509492042452,
+   0.12819256675747817
+  ],
+  "tum_fr3": [
+   0.38513501760032026,
+   0.35052916341192164
+  ]
+ },
+ "final_ckpt_sha256": "15ccf7bf42e1d4c476ed07e8c4efe6b516d131a0dacb596a2adaf699bbead517",
+ "train_seconds": 1217.8092648983002,
+ "nonfinite_steps": 0,
+ "eval_seconds": 68.34078249499862,
+ "images_processed_this_session": 1200,
+ "effective_batch_views": 8,
+ "optimizer_updates": 150,
+ "eval_fail_u": 0,
+ "eval_fail_k": 0,
+ "peak_mem": {
+  "rss_mb": 1866.399744,
+  "swap_mb": 1213.38,
+  "mps_alloc_gb": 0.46539136,
+  "mps_driver_gb": 9.778413568
+ }
+}

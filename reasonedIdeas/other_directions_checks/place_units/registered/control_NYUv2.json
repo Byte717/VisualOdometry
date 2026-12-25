@@ -1,0 +1,119 @@
+{
+ "set": "NYUv2",
+ "reading": "describes how each unit behaves under a planted structure at the measured strength; gates nothing (RULES)",
+ "measured": {
+  "per_line": {
+   "MoGe line": [
+    0.8624130015425642,
+    0.5187030292590352
+   ],
+   "Uni line": [
+    0.8202649293773945,
+    0.5302932985290943
+   ]
+  },
+  "targets": [
+   0.8413389654599793,
+   0.5244981638940648
+  ],
+  "groups": [
+   "index // 16",
+   "index // 64"
+  ],
+  "block": 8
+ },
+ "paper_B": 8,
+ "bstar": 256,
+ "units_info": {},
+ "notes": [],
+ "toggles": {
+  "DRIVE_GROUPS": "file"
+ },
+ "plant": {
+  "real_units": 215,
+  "coarse_units": 6,
+  "photos": 654,
+  "plants": 200,
+  "generator": "default_rng(7): real units, coarse units, photos",
+  "coarse": "index // 256",
+  "true_mean": 0
+ },
+ "calibration": {
+  "shares": {
+   "room_or_scene": 0.51,
+   "coarse": 0.47300000000000003,
+   "photo": 0.01699999999999996
+  },
+  "targets": [
+   0.8413389654599793,
+   0.5244981638940648
+  ],
+  "mean_eta2": [
+   0.8023932025824181,
+   0.5634149741513859
+  ],
+  "miss": [
+   -0.03894576287756124,
+   0.03891681025732108
+  ],
+  "within_tol": [
+   false,
+   false
+  ],
+  "matched": false,
+  "tol": 0.03,
+  "note": "both values could not be matched within .03: the closest pair is used and the miss is reported",
+  "search": "simplex grid 0.01, then 0.0005 within 0.01 of the best; closest = smallest largest miss, then squared misses",
+  "mean_eta2_direct": [
+   0.8023932025824181,
+   0.563414974151386
+  ]
+ },
+ "coverage": {
+  "paper //8": {
+   "units": 157,
+   "coverage": 0.325,
+   "covered": 65,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "rooms": {
+   "units": 215,
+   "coverage": 0.27,
+   "covered": 54,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "2x //16": {
+   "units": 87,
+   "coverage": 0.38,
+   "covered": 76,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "4x //32": {
+   "units": 46,
+   "coverage": 0.475,
+   "covered": 95,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "B* //256": {
+   "units": 6,
+   "coverage": 0.84,
+   "covered": 168,
+   "plants": 200,
+   "word": "too fine; too few units"
+  }
+ },
+ "n_eff": {
+  "n": 157,
+  "V_indep": 0.0049776114293137285,
+  "V_true": 0.07564170521190952,
+  "N_eff": 10.331403717207756,
+  "sentence": "under the measured relatedness, NYUv2 behaves like about 10 independent places (description only; the paper redraws 157)"
+ },
+ "level": 0.9,
+ "draws": 10000,
+ "draw_seed": "[20261223, 0] as e28_without_diode.means"
+}

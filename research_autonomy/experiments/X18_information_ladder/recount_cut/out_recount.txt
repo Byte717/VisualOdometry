@@ -1,0 +1,155 @@
+X18 independent recount, P_cut. Every number below is [E, P_cut]
+RULES.md sha256 8e2940af8f233e18a23bb4adfaba4f0353be53a270303b11cedbd86dc1c7f136
+git HEAD 3e80172a6de052a7e2d50a985a9597ab8aa83bfa
+sha256 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e research_autonomy/results/dimed_errors/errors_44runs.npz
+sha256 5f013beec5279fd2fbe8bc993be0e916a06bbd754c661ff25d1ec5dc0177d4a0 research_autonomy/experiments/X6_claim1/odds_exposed_errors.json.gz
+sha256 d3313343e7c9d7972095e7f8d959914efbb2443983e25e9f2d7b1fa1854b62c5 research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz
+sha256 294ebf45de9632cebd67d221d29c2f2f38d089177c967615b44f8d92b9b82b44 research_autonomy/experiments/R2/gate1_records/rellis.jsonl.gz
+sha256 1033e01ddba46060833a9610de4b0a7e9ae534b6d7ff5ad744bf6506a321655c research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz
+sha256 efd7581a73d91045e78edd179630c5a072fbe2ee738212407571751b00f3ec3c research_autonomy/experiments/R2/gate1_records/rellis_nocomp.jsonl.gz
+photos without a finite value in one of the ten columns: 0 (all 44 runs finite: True)
+places: NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, DIODE 20, HAMMER 7; DIODE scenes 6; partition = X6 place file, X6 U errors = npz to 5e-7 (five models): yes
+
+A. GATE L [E, P_cut]: MoGe-2 U photos equal 0.1458 (.146); places equal 0.1412 (.141); +.0407 over MoGe-2, U 7.88 [5.25, 10.66] (7.9); K -15.25 [-19.57, -11.65] (-15.3): holds
+
+B. R4c-LOSO constant k (true camera), moge2, [E, P_cut]: NYUv2 -0.01736; KITTI -0.01921; ETH3D -0.01186; iBims-1 -0.01834; DDAD -0.01359; DIODE -0.01233; HAMMER -0.00274
+   pooled s2 (moge2, K): NYUv2 0.02555; KITTI 0.02586; ETH3D 0.02417; iBims-1 0.02373; DDAD 0.02538; DIODE 0.02047; HAMMER 0.01248; own s2: NYUv2 0.00435; KITTI 0.00250; ETH3D 0.01264; iBims-1 0.01526; DDAD 0.00534; DIODE 0.03480; HAMMER 0.08276
+   own constant k_s (R5*), moge2 K: NYUv2 +0.00680; KITTI +0.00233; ETH3D -0.02558; iBims-1 +0.01491; DDAD -0.01064; DIODE -0.02388; HAMMER -0.08243
+   R2 constants of the other models (U, LOSO): metricanything_pointmap +0.0320,+0.0200,+0.0319,+0.0175,+0.0359,+0.0217,+0.0321; foundationgeo +0.0283,+0.0181,+0.0193,+0.0076,+0.0280,+0.0058,+0.0134; unidepth_v2 -0.0230,-0.0360,-0.0247,-0.0552,-0.0499,-0.0496,-0.0174; unik3d -0.0349,-0.0309,-0.0352,-0.0463,-0.0449,-0.0520,-0.0322
+   label draws built (2.1 s); places outside the group, min: NYUv2 156, KITTI 27, ETH3D 9, iBims-1 99, DDAD 49, DIODE 15, HAMMER 6
+   rungs computed (2.5 s)
+
+E. TEST B, moge2_withK, n = 5, seven sets [E, P_cut]
+   mean |e| R4: 0.0920 [0.0758, 0.1109]
+   mean |e| R4c: 0.0930 [0.0768, 0.1120]
+   mean |e| R5s5: 0.0985 [0.0872, 0.1124]
+   mean |e| R5r5: 0.1029 [0.0920, 0.1162]
+   mean |e| R5*: 0.0849 [0.0693, 0.1035]
+   R5s5 over R4: -7.1 [-16.5, 0.2]
+   R5s5 over R4c: -5.9 [-14.9, 1.1]
+   R5r5 over R4: -11.9 [-23.2, -3.1]
+   R5r5 over R4c: -10.7 [-21.5, -2.2]
+   better baseline: R4 (R4 0.09197, R4c 0.09300)
+   leave-one-set-out point gains R5s5 over R4: -NYUv2 -7.1; -KITTI -6.7; -ETH3D -8.3; -iBims-1 -6.8; -DDAD -7.9; -DIODE -7.2; -HAMMER -5.6
+   leave-one-set-out point gains R5s5 over R4c: -NYUv2 -6.5; -KITTI -6.3; -ETH3D -6.6; -iBims-1 -6.2; -DDAD -6.5; -DIODE -5.4; -HAMMER -3.4
+   leave-one-set-out point gains R5r5 over R4: -NYUv2 -12.0; -KITTI -11.8; -ETH3D -12.4; -iBims-1 -11.3; -DDAD -12.1; -DIODE -11.3; -HAMMER -12.5
+   leave-one-set-out point gains R5r5 over R4c: -NYUv2 -11.3; -KITTI -11.4; -ETH3D -10.7; -iBims-1 -10.7; -DDAD -10.6; -DIODE -9.5; -HAMMER -10.1
+   without the set whose removal lowers the gain most (ETH3D): R5s5 over R4 -8.3 [-19.9, 0.2]
+   without the set whose removal raises the gain most (HAMMER): R5s5 over R4 -5.6 [-7.6, -3.8]
+   NYUv2 alone: R5s5 over R4 -7.6 [-11.3, -3.9]; mean shrink weight 0.009; (R5s5 over R4c 0.0 [-0.1, 0.1]; R5r5 over R4 -11.1 [-13.4, -9.2]; R4 0.0491, R4c 0.0529, R5s5 0.0529, R5* 0.0488, R7 0.0283)
+   KITTI alone: R5s5 over R4 -14.4 [-26.3, -4.1]; mean shrink weight 0.001; (R5s5 over R4c -0.0 [-0.0, -0.0]; R5r5 over R4 -14.2 [-19.3, -10.6]; R4 0.0359, R4c 0.0411, R5s5 0.0411, R5* 0.0358, R7 0.0284)
+   ETH3D alone: R5s5 over R4 0.2 [-5.9, 5.0]; mean shrink weight 0.050; (R5s5 over R4c -1.7 [-3.3, -0.5]; R5r5 over R4 -8.7 [-20.0, -0.3]; R4 0.0923, R4c 0.0906, R5s5 0.0921, R5* 0.0899, R7 0.0676)
+   iBims-1 alone: R5s5 over R4 -9.5 [-15.7, -4.8]; mean shrink weight 0.078; (R5s5 over R4c -4.0 [-5.6, -2.9]; R5r5 over R4 -16.0 [-22.9, -11.2]; R4 0.0793, R4c 0.0835, R5s5 0.0868, R5* 0.0780, R7 0.0000)
+   DDAD alone: R5s5 over R4 0.8 [-2.0, 3.5]; mean shrink weight 0.007; (R5s5 over R4c -0.3 [-0.4, -0.3]; R5r5 over R4 -10.3 [-14.0, -7.2]; R4 0.0566, R4c 0.0559, R5s5 0.0561, R5* 0.0559, R7 0.0490)
+   DIODE alone: R5s5 over R4 -7.0 [-10.1, -4.5]; mean shrink weight 0.224; (R5s5 over R4c -7.9 [-10.5, -6.0]; R5r5 over R4 -14.0 [-19.2, -9.9]; R4 0.1348, R4c 0.1336, R5s5 0.1442, R5* 0.1333, R7 0.1171)
+   HAMMER alone: R5s5 over R4 -10.5 [-70.0, 8.8]; mean shrink weight 0.784; (R5s5 over R4c -11.9 [-74.8, 7.9]; R5r5 over R4 -10.6 [-75.8, 11.1]; R4 0.1958, R4c 0.1934, R5s5 0.2164, R5* 0.1524, R7 0.1388)
+   without DDAD and iBims-1: R5s5 over R4 -7.6 [-20.2, 1.3]; over R4c -6.9 [-19.0, 1.9]; R5r5 over R4 -11.4 [-26.4, -0.8]
+   without HAMMER: R5s5 over R4 -5.6 [-7.6, -3.8]; over R4c -3.4 [-4.1, -2.8]; R5r5 over R4 -12.5 [-15.4, -10.0]
+   DIODE with scenes as places: R5s5 over R4 -7.3 [-16.6, 0.0]; over R4c -5.9 [-14.6, 1.0]; R5r5 over R4 -12.1 [-23.3, -3.3]; R4 0.0932, R5s5 0.1000
+   primary on the first half of the label draws: R5s5 over R4 -7.1 [-16.5, 0.1]
+   primary on the second half of the label draws: R5s5 over R4 -7.1 [-16.5, 0.2]
+   positive control (centred, -.080): recovered share, seven sets shrunk 0.064, raw 0.403; KITTI alone shrunk 0.369, raw 0.889: FAILS (>= .70)
+   leakage check (centred, plant 0): R5s5 over R4 seven sets -13.88 [-23.96, -6.05], KITTI alone -11.85 [-23.50, -1.74]: holds (<= +0.5)
+   brief's literal KITTI controls (uncentred): recovery at -.080 0.407 (raw 0.894); gain at 0 -14.45 [-26.34, -4.10]: FAIL
+   VERDICT B (i) brief's marks: KILL; (ii) literal: NO VERDICT; (iii) qualified: not shown (positive control fails)
+      (kill conditions over R4: shrunk hi 0.2, raw hi -3.1, max LOSO shrunk -5.6, raw -11.3; R4c pass False; LOSO >= 10 False)
+
+F. LADDER, moge2, seven sets [E, P_cut]
+   R1: 0.1412 [0.1269, 0.1568]
+   R2: 0.1301 [0.1153, 0.1467]
+   R4: 0.0920 [0.0758, 0.1109]
+   R4c: 0.0930 [0.0768, 0.1120]
+   R5*: 0.0849 [0.0693, 0.1035]
+   R7: 0.0613 [0.0476, 0.0784]
+   R2 over R1 7.9 [5.2, 10.7]; R4 over R2 29.3 [21.8, 37.3]; R4c over R4 -1.1 [-2.3, -0.0]; R5* over R4 7.7 [5.1, 10.7]; R7 over R4 33.3 [26.9, 39.4]
+   R5(1) seven sets: shrunk over R4 -21.4 [-32.7, -12.4], over R4c -20.1 [-30.7, -11.4]; raw over R4 -41.3 [-58.6, -27.7], over R4c -39.8 [-56.5, -26.6]; mean |e| shrunk 0.1116
+   R5(3) seven sets: shrunk over R4 -10.8 [-20.5, -3.3], over R4c -9.5 [-18.7, -2.4]; raw over R4 -18.2 [-30.8, -8.5], over R4c -16.9 [-29.0, -7.4]; mean |e| shrunk 0.1019
+   R5(5) seven sets: shrunk over R4 -7.1 [-16.5, 0.2], over R4c -5.9 [-14.9, 1.1]; raw over R4 -11.9 [-23.2, -3.1], over R4c -10.7 [-21.5, -2.2]; mean |e| shrunk 0.0985
+   sets that give 10 labels: ['NYUv2', 'KITTI', 'iBims-1', 'DDAD', 'DIODE']
+   R5(1) on those five: shrunk over R4 -16.7 [-19.7, -14.0]; raw over R4 -47.0 [-53.5, -41.5]; over R4c shrunk -13.1 [-15.2, -11.4]
+   R5(3) on those five: shrunk over R4 -9.3 [-11.5, -7.2]; raw over R4 -20.6 [-23.8, -17.8]; over R4c shrunk -5.9 [-7.0, -5.0]
+   R5(5) on those five: shrunk over R4 -7.1 [-9.2, -5.2]; raw over R4 -13.5 [-15.9, -11.5]; over R4c shrunk -3.9 [-4.6, -3.2]
+   R5(10) on those five: shrunk over R4 -5.2 [-7.0, -3.4]; raw over R4 -7.4 [-9.2, -5.8]; over R4c shrunk -1.9 [-2.5, -1.4]
+   metricanything_pointmap: R4 0.1030, R4c 0.1068, R5s5 0.1029; R5(5, shrunk) over R4 0.1 [-8.6, 6.9], over R4c 3.6 [-4.2, 9.9]; raw over R4 0.5 [-9.1, 8.1], over R4c 4.0 [-4.7, 11.0]; R4 over R2 7.7 [3.1, 12.5]
+   foundationgeo: R4 0.1058, R4c 0.1047, R5s5 0.1098; R5(5, shrunk) over R4 -3.8 [-16.6, 5.1], over R4c -4.9 [-16.8, 3.4]; raw over R4 -4.3 [-19.0, 6.0], over R4c -5.4 [-19.4, 4.4]; R4 over R2 17.0 [7.6, 27.1]
+   unidepth_v2: R4 0.1232, R4c 0.1248, R5s5 0.1201; R5(5, shrunk) over R4 2.5 [-11.6, 12.1], over R4c 3.7 [-9.6, 12.9]; raw over R4 4.7 [-11.1, 15.8], over R4c 6.0 [-8.9, 16.4]; R4 over R2 24.0 [18.9, 29.9]
+   unik3d: R4 0.0942, R4c 0.0939, R5s5 0.0897; R5(5, shrunk) over R4 4.8 [-13.2, 16.5], over R4c 4.4 [-12.5, 15.7]; raw over R4 4.0 [-15.6, 16.8], over R4c 3.6 [-14.9, 15.9]; R4 over R2 22.4 [16.9, 28.8]
+zedd: 46 photos with all ten values (of 46), 46 places
+rellis: 200 photos with all ten values (of 200), 20 places
+fiord: 92 photos with all ten values (of 92), 4 places
+rellis_nocomp: 200 photos with all ten values (of 200), 20 places
+   later sets, Gate 1 records: moge2 R4c constants ZEDD -0.0213, RELLIS-3D -0.0133, FIORD -0.0312
+     n = 1, three -> ['ZEDD', 'RELLIS-3D', 'FIORD']: moge2 R5s over R4 29.0 [24.4, 33.4]; over R4c 28.0 [23.9, 31.8]; raw over R4 25.7 [19.9, 30.9]
+     n = 1, without RELLIS-3D -> ['ZEDD', 'FIORD']: moge2 R5s over R4 -24.2 [-40.2, -12.5]; over R4c -23.4 [-38.7, -13.0]; raw over R4 -38.6 [-63.1, -22.1]
+     n = 3, three -> ['ZEDD', 'RELLIS-3D', 'FIORD']: moge2 R5s over R4 40.1 [34.6, 45.3]; over R4c 39.3 [34.2, 44.0]; raw over R4 39.1 [33.4, 44.4]
+     n = 3, without RELLIS-3D -> ['ZEDD', 'FIORD']: moge2 R5s over R4 -9.7 [-21.7, 0.2]; over R4c -9.0 [-19.5, -1.2]; raw over R4 -13.4 [-29.0, -2.0]
+     n = 5, three -> ['ZEDD', 'RELLIS-3D']: moge2 R5s over R4 48.2 [42.4, 53.3]; over R4c 46.6 [40.9, 51.7]; raw over R4 48.0 [41.8, 53.5]; metricanything_pointmap shrunk over R4 50.2 [44.2, 55.6]; foundationgeo shrunk over R4 48.6 [42.2, 54.4]; unidepth_v2 shrunk over R4 20.6 [14.4, 26.6]; unik3d shrunk over R4 30.9 [23.2, 37.9]
+     n = 5, without RELLIS-3D -> ['ZEDD']: moge2 R5s over R4 -2.1 [-15.4, 8.5]; over R4c -5.8 [-18.7, 3.8]; raw over R4 -3.5 [-19.5, 8.9]
+     n = 10, three -> ['ZEDD', 'RELLIS-3D']: moge2 R5s over R4 50.8 [44.6, 56.5]; over R4c 49.3 [43.1, 54.9]; raw over R4 50.7 [44.3, 56.6]
+     n = 10, without RELLIS-3D -> ['ZEDD']: moge2 R5s over R4 3.1 [-9.2, 13.8]; over R4c -0.4 [-11.7, 9.2]; raw over R4 2.6 [-11.3, 14.4]
+     ZEDD alone n = 5: moge2 R5s over R4 -2.1 [-15.4, 8.5]
+     RELLIS-3D alone n = 5: moge2 R5s over R4 74.9 [71.2, 77.9]
+   later sets, with rellis_nocomp: moge2 R4c constants ZEDD -0.0213, RELLIS-3D -0.0133, FIORD -0.0312
+     n = 1, three -> ['ZEDD', 'RELLIS-3D', 'FIORD']: moge2 R5s over R4 28.1 [23.5, 32.5]; over R4c 27.1 [23.0, 30.9]; raw over R4 24.8 [19.0, 30.1]
+     n = 1, without RELLIS-3D -> ['ZEDD', 'FIORD']: moge2 R5s over R4 -24.1 [-40.1, -12.5]; over R4c -23.4 [-38.7, -13.0]; raw over R4 -38.6 [-63.1, -22.1]
+     n = 3, three -> ['ZEDD', 'RELLIS-3D', 'FIORD']: moge2 R5s over R4 39.5 [34.0, 44.6]; over R4c 38.6 [33.6, 43.2]; raw over R4 38.4 [32.7, 43.6]
+     n = 3, without RELLIS-3D -> ['ZEDD', 'FIORD']: moge2 R5s over R4 -9.7 [-21.7, 0.2]; over R4c -9.0 [-19.4, -1.2]; raw over R4 -13.4 [-29.0, -2.0]
+     n = 5, three -> ['ZEDD', 'RELLIS-3D']: moge2 R5s over R4 47.5 [41.7, 52.6]; over R4c 45.8 [40.2, 50.9]; raw over R4 47.2 [41.1, 52.7]; metricanything_pointmap shrunk over R4 49.6 [43.6, 54.9]; foundationgeo shrunk over R4 48.0 [41.5, 53.7]; unidepth_v2 shrunk over R4 18.7 [12.5, 24.7]; unik3d shrunk over R4 29.5 [21.5, 36.6]
+     n = 5, without RELLIS-3D -> ['ZEDD']: moge2 R5s over R4 -2.1 [-15.4, 8.5]; over R4c -5.8 [-18.7, 3.8]; raw over R4 -3.5 [-19.5, 8.9]
+     n = 10, three -> ['ZEDD', 'RELLIS-3D']: moge2 R5s over R4 50.1 [43.9, 55.7]; over R4c 48.5 [42.4, 54.1]; raw over R4 50.0 [43.6, 55.7]
+     n = 10, without RELLIS-3D -> ['ZEDD']: moge2 R5s over R4 3.1 [-9.2, 13.8]; over R4c -0.4 [-11.7, 9.2]; raw over R4 2.6 [-11.3, 14.4]
+     ZEDD alone n = 5: moge2 R5s over R4 -2.1 [-15.4, 8.5]
+     RELLIS-3D alone n = 5: moge2 R5s over R4 73.9 [70.3, 76.8]
+
+G. KITTI LADDER, moge2_withK [E, P_cut]
+   g = 100, n = 1: kept 20 drives (482 photos); R6 mean |e| 0.0468 [0.0391, 0.0563]; R4 on these 0.0366; dropped: 2011_09_26_drive_0002, 2011_09_26_drive_0013, 2011_09_26_drive_0020, 2011_09_26_drive_0027, 2011_09_26_drive_0046, 2011_09_26_drive_0048, 2011_09_26_drive_0052, 2011_09_28_drive_0002
+   g = 100, n = 3: kept 19 drives (457 photos); R6 mean |e| 0.0399 [0.0331, 0.0477]; R4 on these 0.0375; dropped: 2011_09_26_drive_0002, 2011_09_26_drive_0013, 2011_09_26_drive_0020, 2011_09_26_drive_0027, 2011_09_26_drive_0046, 2011_09_26_drive_0048, 2011_09_26_drive_0052, 2011_09_26_drive_0106, 2011_09_28_drive_0002
+   g = 100, n = 10: kept 16 drives (386 photos); R6 mean |e| 0.0373 [0.0302, 0.0458]; R4 on these 0.0394; dropped: 2011_09_26_drive_0002, 2011_09_26_drive_0013, 2011_09_26_drive_0020, 2011_09_26_drive_0027, 2011_09_26_drive_0046, 2011_09_26_drive_0048, 2011_09_26_drive_0052, 2011_09_26_drive_0056, 2011_09_26_drive_0059, 2011_09_26_drive_0106, 2011_09_28_drive_0002, 2011_09_30_drive_0016
+   g = 30, n = 1: kept 26 drives (618 photos); R6 mean |e| 0.0470 [0.0403, 0.0547]; R4 on these 0.0378; dropped: 2011_09_26_drive_0048, 2011_09_26_drive_0052
+   g = 30, n = 3: kept 25 drives (597 photos); R6 mean |e| 0.0383 [0.0326, 0.0451]; R4 on these 0.0364; dropped: 2011_09_26_drive_0002, 2011_09_26_drive_0048, 2011_09_26_drive_0052
+   g = 30, n = 10: kept 23 drives (552 photos); R6 mean |e| 0.0339 [0.0290, 0.0398]; R4 on these 0.0365; dropped: 2011_09_26_drive_0002, 2011_09_26_drive_0020, 2011_09_26_drive_0048, 2011_09_26_drive_0052, 2011_09_28_drive_0002
+   R6 rows drawn (n = 10, g = 100): photos with comb > 5000: 260
+   anchors built (4.6 s)
+
+C. TEST A, drives kept for R6(3) at g = 100: 19 (13 of 2011_09_26, 6 of other days) [E, P_cut]
+  moge2_withK: R4 0.0375, R4c-LODO 0.0381, R6(3) 0.0399, R6n(3) 0.0399, R4c-LOSO 0.0407, R7 0.0309
+     R6(3) over LODO: G -4.7 [-16.4, 7.3]; D -0.0018 [-0.0060, 0.0030]; passes False; decisive non-pass True
+     R6n(3) over LODO: G -4.6 [-18.5, 7.5]; D -0.0018 [-0.0066, 0.0031]; passes False; decisive non-pass True
+     R6(3) over R4: G -6.3 [-17.4, 5.7], D -0.0024 [-0.0064, 0.0023], passes False; over R4c-LOSO: G 2.0 [-10.3, 16.6], D 0.0008 [-0.0041, 0.0074], passes False
+     R7 over LODO: G 19.0 [10.1, 27.9]; D 0.0073 [0.0035, 0.0115]
+     other-day anchors over R6(3): G -9.4 [-22.4, 0.6] -> brief's negative control holds; (other-day mean |e| 0.0436)
+     day-group placebo over LODO: G -18.7 [-25.5, -13.9], D -0.0071 [-0.0082, -0.0061] (placebo mean |e| 0.0452) -> not raised
+     13 of 2011_09_26: R6(3) over LODO G -14.3 [-23.8, -3.7], D -0.0053 [-0.0090, -0.0014]
+     6 of other days: R6(3) over LODO G 14.0 [-9.4, 31.1], D 0.0057 [-0.0031, 0.0155]
+     g = 30 (25 drives): R6(3) over LODO G -4.5 [-16.7, 6.6], D -0.0016 [-0.0059, 0.0025]
+  unidepth_v2_withK: R4 0.0323, R4c-LODO 0.0233, R6(3) 0.0271, R6n(3) 0.0266, R4c-LOSO 0.0242, R7 0.0209
+     R6(3) over LODO: G -16.5 [-24.8, -8.7]; D -0.0038 [-0.0061, -0.0019]; passes False; decisive non-pass True
+     R6n(3) over LODO: G -14.2 [-24.3, -5.0]; D -0.0033 [-0.0057, -0.0011]; passes False; decisive non-pass True
+     R6(3) over R4: G 15.9 [3.3, 27.4], D 0.0051 [0.0010, 0.0090], passes False; over R4c-LOSO: G -12.2 [-21.3, -2.2], D -0.0030 [-0.0054, -0.0005], passes False
+     R7 over LODO: G 10.1 [6.3, 14.6]; D 0.0024 [0.0015, 0.0034]
+     other-day anchors over R6(3): G -0.9 [-11.0, 7.1] -> brief's negative control holds; (other-day mean |e| 0.0274)
+     day-group placebo over LODO: G -20.5 [-29.0, -13.8], D -0.0048 [-0.0058, -0.0037] (placebo mean |e| 0.0281) -> not raised
+     13 of 2011_09_26: R6(3) over LODO G -20.5 [-31.1, -10.8], D -0.0049 [-0.0078, -0.0024]
+     6 of other days: R6(3) over LODO G -6.6 [-14.5, 2.3], D -0.0014 [-0.0031, 0.0005]
+     g = 30 (25 drives): R6(3) over LODO G -3.3 [-15.7, 13.3], D -0.0008 [-0.0036, 0.0036]
+  unik3d_withK: R4 0.0385, R4c-LODO 0.0258, R6(3) 0.0260, R6n(3) 0.0263, R4c-LOSO 0.0279, R7 0.0206
+     R6(3) over LODO: G -0.6 [-12.3, 11.2]; D -0.0002 [-0.0032, 0.0028]; passes False; decisive non-pass True
+     R6n(3) over LODO: G -1.9 [-15.8, 11.2]; D -0.0005 [-0.0042, 0.0028]; passes False; decisive non-pass True
+     R6(3) over R4: G 32.5 [17.8, 45.0], D 0.0125 [0.0061, 0.0191], passes True; over R4c-LOSO: G 6.7 [-8.2, 20.8], D 0.0019 [-0.0022, 0.0063], passes False
+     R7 over LODO: G 20.4 [12.8, 28.3]; D 0.0053 [0.0032, 0.0074]
+     other-day anchors over R6(3): G -12.2 [-27.8, -0.7] -> brief's negative control holds; (other-day mean |e| 0.0292)
+     day-group placebo over LODO: G -16.7 [-22.6, -12.3], D -0.0043 [-0.0051, -0.0036] (placebo mean |e| 0.0302) -> not raised
+     13 of 2011_09_26: R6(3) over LODO G -5.3 [-19.9, 10.0], D -0.0014 [-0.0054, 0.0026]
+     6 of other days: R6(3) over LODO G 10.3 [-2.6, 26.0], D 0.0025 [-0.0006, 0.0062]
+     g = 30 (25 drives): R6(3) over LODO G 0.5 [-9.3, 10.7], D 0.0001 [-0.0022, 0.0027]
+
+D. TEST A CONTROLS, moge2_withK, 200 plants per d [E, P_cut]
+   d = 0.04: mean added error 0.0046 (min -0.0013); share of plants passing 0.000; literal ratio mean 1.987, ratio of sums 0.610; implementation check share 1.0000 (max |carried| 0.00e+00)
+   d = 0.06: mean added error 0.0093 (min 0.0002); share of plants passing 0.215; literal ratio mean 0.721, ratio of sums 0.808; implementation check share 1.0000 (max |carried| 0.00e+00)
+   d = 0.08: mean added error 0.0155 (min 0.0022); share of plants passing 0.810; literal ratio mean 0.872, ratio of sums 0.885; implementation check share 1.0000 (max |carried| 0.00e+00)
+   d = 0.10: mean added error 0.0227 (min 0.0112); share of plants passing 0.990; literal ratio mean 0.917, ratio of sums 0.921; implementation check share 1.0000 (max |carried| 0.00e+00)
+   implementation check holds; power control holds; brief's literal positive control (mean ratio >= .80) holds
+   runs passing (R6(3)): 0; decisive non-pass R6(3) & R6n(3): moge2 True/True, unidepth_v2 True/True, unik3d True/True
+   VERDICT A (i) brief's marks: KILL; (ii) literal: KILL; (iii) qualified: KILL, decisive; X = 0.0030 ln
+
+runtime 9.2 s wall, 9.2 s CPU

@@ -1,0 +1,828 @@
+{
+ "group": "N8_tableS8_b",
+ "task": "N8_tableS8_b",
+ "items": [
+  {
+   "id": "M743.2",
+   "status": "computed",
+   "point": 9.5435,
+   "lo": 0.0238,
+   "hi": 18.0477,
+   "lo_sd": 0.4726,
+   "hi_sd": 0.3969,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "UniK3D-L (unik3d) over MoGe-2 (moge2), whole photos, unknown camera, seven sets, paper places (NYUv2 n//8, DDAD frame//80). [whole: x22 W for six sets, DIODE from npz] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [157, 28, 10, 100, 50, 20, 7].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M743.3",
+   "status": "computed",
+   "point": 9.8108,
+   "lo": 0.4962,
+   "hi": 18.2207,
+   "lo_sd": 0.2702,
+   "hi_sd": 0.4352,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M743.2 with NYUv2 = 215 real rooms (NYU labelled file room ids, PU1 private scratch) and DDAD = 50 real scenes (X20 scene_list.json, last scene with first <= step). [whole: x22 W for six sets, DIODE from npz] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [215, 28, 10, 100, 50, 20, 7].",
+   "ambiguity": "Which grouping the column uses is not said (rooms+scenes or rooms+drives). Primary: NYUv2 rooms + DDAD scenes (PU1 run \"real\"). Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "Point not printed; returned anyway.",
+   "alternatives": [
+    {
+     "label": "NYUv2 rooms + DDAD 23 drives (lo_sd 0.471, hi_sd 0.242)",
+     "point": 9.9871,
+     "lo": 0.7061,
+     "hi": 18.5702
+    }
+   ]
+  },
+  {
+   "id": "M743.4",
+   "status": "computed",
+   "point": 9.901,
+   "lo": 0.431,
+   "hi": 18.3335,
+   "lo_sd": 0.6221,
+   "hi_sd": 0.2078,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M743.2 with four-times-larger blocks: NYUv2 n//32 (46 blocks), DDAD frame//320 (13 blocks). [whole: x22 W for six sets, DIODE from npz] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [46, 28, 10, 100, 13, 20, 7].",
+   "ambiguity": "Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "DDAD duplicate kept at its own frame number (lo_sd 0.619, hi_sd 0.203)",
+     "point": 9.9003,
+     "lo": 0.436,
+     "hi": 18.3245
+    }
+   ]
+  },
+  {
+   "id": "M744.2",
+   "status": "computed",
+   "point": 4.9943,
+   "lo": -0.0879,
+   "hi": 10.0437,
+   "lo_sd": 0.2939,
+   "hi_sd": 0.2185,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "MetricAnything (metricanything_pointmap) over MoGe-2 plus .0407 (e + .0407), whole photos, unknown camera, KITTI left out (six sets), paper places. [whole: x22 W for six sets, DIODE from npz] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [157, 10, 100, 50, 20, 7].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M744.3",
+   "status": "computed",
+   "point": 5.4598,
+   "lo": 0.505,
+   "hi": 10.4572,
+   "lo_sd": 0.1962,
+   "hi_sd": 0.1924,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M744.2 with NYUv2 rooms and DDAD scenes. [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [215, 10, 100, 50, 20, 7].",
+   "ambiguity": "Rooms+scenes (primary) or rooms+drives not said. Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 rooms + DDAD drives (lo_sd 0.134, hi_sd 0.211)",
+     "point": 5.5568,
+     "lo": 0.4322,
+     "hi": 10.693
+    }
+   ]
+  },
+  {
+   "id": "M745.2",
+   "status": "computed",
+   "point": 8.5374,
+   "lo": 0.3178,
+   "hi": 15.9906,
+   "lo_sd": 0.4128,
+   "hi_sd": 0.2859,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Depth Pro 2 L (depthpro2) over MoGe-2, cut photos, unknown camera, DIODE left out (six sets), NYUv2 rooms + DDAD 23 drive groups (X20 scene_drives.json). [cut: npz published runs] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [215, 28, 10, 100, 23, 7].",
+   "ambiguity": "\"drives\" names only DDAD; primary takes NYUv2 rooms with it (PU1 run \"drive\"). Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "Point not printed; returned anyway.",
+   "alternatives": [
+    {
+     "label": "NYUv2 paper blocks + DDAD drives (lo_sd 0.475, hi_sd 0.275)",
+     "point": 8.3803,
+     "lo": 0.0946,
+     "hi": 15.841
+    }
+   ]
+  },
+  {
+   "id": "M745.3",
+   "status": "computed",
+   "point": 12.2756,
+   "lo": 0.5387,
+   "hi": 22.392,
+   "lo_sd": 0.5952,
+   "hi_sd": 0.298,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "UniK3D-L over MoGe-2, cut photos, unknown camera, DIODE left out, four-times blocks (NYUv2 n//32, DDAD frame//320). [cut: npz published runs] [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: [46, 28, 10, 100, 13, 7].",
+   "ambiguity": "Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "DDAD duplicate at its own frame (lo_sd 0.586, hi_sd 0.305)",
+     "point": 12.2736,
+     "lo": 0.5319,
+     "hi": 22.3884
+    }
+   ]
+  },
+  {
+   "id": "M746.1",
+   "status": "computed",
+   "point": -10.769,
+   "lo": -19.4752,
+   "hi": -2.3052,
+   "lo_sd": 0.4022,
+   "hi_sd": 0.3982,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gain of MoGe-2 plus .0407 over MoGe-2, NYUv2 alone, whole photos (x22 W), true camera (K), 157 blocks; negative = more error. [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: 157.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M746.2",
+   "status": "computed",
+   "point": -12.6146,
+   "lo": -24.8904,
+   "hi": 1.8864,
+   "lo_sd": 0.3357,
+   "hi_sd": 0.6492,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M746.1 with the 6 largest blocks (n//256) as places. Primary: bootstrap like the other rows. [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: 6.",
+   "ambiguity": "With 6 places the interval could be exact (paper: sets with ten places or fewer are exact in Table 4); Table S9 does not say. Exact enumeration given as alternative.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "exact enumeration of all 462 multisets (numpy linear); all methods: {\"linear\": [-25.0866, 1.5612], \"lower\": [-25.0866, 1.5612], \"higher\": [-25.0866, 1.5612], \"nearest\": [-25.0866, 1.5612], \"midpoint\": [-25.0866, 1.5612]}",
+     "point": -12.6146,
+     "lo": -25.0866,
+     "hi": 1.5612
+    }
+   ]
+  },
+  {
+   "id": "M747.1",
+   "status": "computed",
+   "point": 11.3732,
+   "lo": 5.1208,
+   "hi": 17.3815,
+   "lo_sd": 0.2637,
+   "hi_sd": 0.2657,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M746.1, unknown camera (U). [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: 157.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M747.2",
+   "status": "computed",
+   "point": 10.3571,
+   "lo": -2.5724,
+   "hi": 23.211,
+   "lo_sd": 0.3739,
+   "hi_sd": 0.1813,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M747.1 with the 6 largest blocks. Primary: bootstrap. [gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pct, 10 seeds x B=1000; NOTES.md] Places per set: 6.",
+   "ambiguity": "Exact vs redrawn interval with 6 places not said.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "exact enumeration (numpy linear); all methods: {\"linear\": [-2.5154, 23.2239], \"lower\": [-2.5154, 23.2239], \"higher\": [-2.5154, 23.2239], \"nearest\": [-2.5154, 23.2239], \"midpoint\": [-2.5154, 23.2239]}",
+     "point": 10.3571,
+     "lo": -2.5154,
+     "hi": 23.2239
+    }
+   ]
+  },
+  {
+   "id": "M748.1",
+   "status": "computed",
+   "point": 0.4593,
+   "lo": 0.254,
+   "hi": 0.6133,
+   "lo_sd": 0.0107,
+   "hi_sd": 0.0059,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place, DDAD, whole photos (x22 W), unknown camera, 50 blocks. [c_place, lines MoGe=(moge2,MA), Uni as stated; weighted moments with draw counts; NOTES.md] Places per set: 50.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M748.2",
+   "status": "computed",
+   "point": 0.475,
+   "lo": -0.0532,
+   "hi": 0.8135,
+   "lo_sd": 0.032,
+   "hi_sd": 0.0087,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place, DDAD, whole photos, unknown camera, frame//320 blocks (13). [c_place, lines MoGe=(moge2,MA), Uni as stated; weighted moments with draw counts; NOTES.md] Places per set: 13.",
+   "ambiguity": "Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "Point not printed; returned anyway.",
+   "alternatives": [
+    {
+     "label": "duplicate at own frame (lo_sd 0.032, hi_sd 0.009)",
+     "point": 0.4734,
+     "lo": -0.0559,
+     "hi": 0.8131
+    }
+   ]
+  },
+  {
+   "id": "M749.1",
+   "status": "computed",
+   "point": 0.2946,
+   "lo": -0.0792,
+   "hi": 0.5591,
+   "lo_sd": 0.0199,
+   "hi_sd": 0.0077,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place, DDAD, cut photos, unknown camera, Uni line = unik3d alone, 50 blocks. [c_place, lines MoGe=(moge2,MA), Uni as stated; weighted moments with draw counts; NOTES.md] Places per set: 50.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M749.2",
+   "status": "computed",
+   "point": 0.6534,
+   "lo": 0.1259,
+   "hi": 0.8961,
+   "lo_sd": 0.0256,
+   "hi_sd": 0.0061,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M749.1 with frame//320 blocks (13). [c_place, lines MoGe=(moge2,MA), Uni as stated; weighted moments with draw counts; NOTES.md] Places per set: 13.",
+   "ambiguity": "Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "duplicate at own frame (lo_sd 0.029, hi_sd 0.006)",
+     "point": 0.6535,
+     "lo": 0.1176,
+     "hi": 0.8949
+    }
+   ]
+  },
+  {
+   "id": "M750.1",
+   "status": "computed",
+   "point": -8.1954,
+   "lo": -18.6932,
+   "hi": 1.2528,
+   "lo_sd": 0.284,
+   "hi_sd": 0.1839,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "NYUv2, 157 blocks. [100(1-RMSE_avg/RMSE_better), better chosen per draw; cut, U; NOTES.md] Places per set: 157.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M750.2",
+   "status": "computed",
+   "point": -8.533,
+   "lo": -27.2306,
+   "hi": 6.6543,
+   "lo_sd": 0.8539,
+   "hi_sd": 0.3847,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "DDAD, 50 blocks. [100(1-RMSE_avg/RMSE_better), better chosen per draw; cut, U; NOTES.md] Places per set: 50.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M750.3",
+   "status": "computed",
+   "point": -16.2751,
+   "lo": -32.3048,
+   "hi": -0.168,
+   "lo_sd": 0.8221,
+   "hi_sd": 0.6632,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "NYUv2, n//32 blocks (46). [100(1-RMSE_avg/RMSE_better), better chosen per draw; cut, U; NOTES.md] Places per set: 46.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Point not printed; returned anyway."
+  },
+  {
+   "id": "M750.4",
+   "status": "computed",
+   "point": -17.8804,
+   "lo": -40.9936,
+   "hi": -4.9448,
+   "lo_sd": 0.9258,
+   "hi_sd": 0.5393,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "DDAD, frame//320 blocks (13). [100(1-RMSE_avg/RMSE_better), better chosen per draw; cut, U; NOTES.md] Places per set: 13.",
+   "ambiguity": "Duplicate DDAD photo (val/001879/CAMERA_05 = val/000148/CAMERA_05): in alternative unit maps both rows get the unit of 000148 (PU1 pre-run RULES.md; the paper does not say this); the literal frame-number reading is given as an alternative where it matters.",
+   "cannot_reason": "",
+   "note": "Point not printed; returned anyway.",
+   "alternatives": [
+    {
+     "label": "duplicate at own frame (lo_sd 0.922, hi_sd 0.537)",
+     "point": -17.8276,
+     "lo": -40.9641,
+     "hi": -4.8911
+    }
+   ]
+  },
+  {
+   "id": "M751.1",
+   "status": "computed",
+   "point": 0.0643,
+   "lo": -0.0812,
+   "hi": 0.1916,
+   "lo_sd": 0.0059,
+   "hi_sd": 0.0073,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "157 blocks. [c over places; _withK runs; NOTES.md] Places per set: 157.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M751.3",
+   "status": "computed",
+   "point": 0.169,
+   "lo": 0.0388,
+   "hi": 0.2828,
+   "lo_sd": 0.0068,
+   "hi_sd": 0.006,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "215 real rooms. [c over places; _withK runs; NOTES.md] Places per set: 215.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "M751.5",
+   "status": "computed",
+   "point": -0.4261,
+   "lo": -0.6545,
+   "hi": -0.2496,
+   "lo_sd": 0.0121,
+   "hi_sd": 0.0091,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "6 largest blocks (n//256). Primary: bootstrap. [c over places; _withK runs; NOTES.md] Places per set: 6.",
+   "ambiguity": "Exact vs redrawn interval with 6 places not said.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "exact enumeration (numpy linear); all methods: {\"linear\": [-0.6481, -0.2541], \"lower\": [-0.6481, -0.2541], \"higher\": [-0.6481, -0.2541], \"nearest\": [-0.6481, -0.2541], \"midpoint\": [-0.6481, -0.2541]}",
+     "point": -0.4261,
+     "lo": -0.6481,
+     "hi": -0.2541
+    }
+   ]
+  },
+  {
+   "id": "M756.2",
+   "status": "computed",
+   "point": 29.5,
+   "method": "NYUv2, 157 blocks of 8 photo numbers. [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 2.52 points; first set (default_rng(7)) 26.0. Units: 157 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.4",
+   "status": "computed",
+   "point": 62.8,
+   "method": "DDAD, 50 blocks of 80 frame numbers. [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 3.25 points; first set (default_rng(7)) 56.5. Units: 50 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.5",
+   "status": "computed",
+   "point": 28.35,
+   "method": "NYUv2, 215 real rooms as the redrawn unit. [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 2.86 points; first set (default_rng(7)) 25.5. Units: 215 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.6",
+   "status": "computed",
+   "point": 70.8,
+   "method": "DDAD, 50 real scenes. [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 3.38 points; first set (default_rng(7)) 66.0. Units: 50 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.7",
+   "status": "computed",
+   "point": 73.9,
+   "method": "DDAD, 23 drive groups. [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 2.23 points; first set (default_rng(7)) 72.5. Units: 23 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.8",
+   "status": "computed",
+   "point": 6,
+   "method": "Distinct values of n//256 over the 654 NYUv2 photo numbers in errors_44runs.npz.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M756.9",
+   "status": "computed",
+   "point": 80.8,
+   "method": "NYUv2, 6 largest blocks (n//256). [PU1-rules two-level plant, eta2-calibrated; 90% interval from 10,000 redraws; % of 200 plants holding 0; mean of 10 plant sets; NOTES.md]",
+   "ambiguity": "Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 10000,
+   "note": "sd over 10 plant sets 2.53 points; first set (default_rng(7)) 79.5. Units: 6 places. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.10",
+   "status": "computed",
+   "point": 9.56,
+   "n_seeds": 10,
+   "method": "N_eff = n * V_indep / V_true on the paper places (PU1 pre-run RULES.md): V_indep = mean over plants of s^2/n (between-place variance, ddof 1), V_true = variance over plants of the place-equal mean; same calibrated plants as the coverage rows; mean over 10 sets of 200 plants.",
+   "ambiguity": "Formula not in the paper; from PU1 RULES.md. Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "note": "sd over plant sets 0.73; with ddof 0: 9.55. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.11",
+   "status": "computed",
+   "point": 157,
+   "method": "Distinct n//8 over the 654 NYUv2 photo numbers (matches Table 4).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M756.12",
+   "status": "computed",
+   "point": 15.4,
+   "n_seeds": 10,
+   "method": "N_eff = n * V_indep / V_true on the paper places (PU1 pre-run RULES.md): V_indep = mean over plants of s^2/n (between-place variance, ddof 1), V_true = variance over plants of the place-equal mean; same calibrated plants as the coverage rows; mean over 10 sets of 200 plants.",
+   "ambiguity": "Formula not in the paper; from PU1 RULES.md. Statistic, plant model, calibration distance and grid not in the paper; taken from PU1 pre-run RULES.md (closest-pair criterion and grid are my choice). Monte Carlo sd over plant sets given in note.",
+   "cannot_reason": "",
+   "note": "sd over plant sets 1.57; with ddof 0: 15.17. Calibration NYUv2: s_r=0.54 s_c=0.46, plant eta2 0.794/0.547 vs measured 0.841/0.524 (miss > .03, as the paper says); DDAD: s_r=0.86 s_c=0.14, 0.671/0.384 vs 0.700/0.359 (within .03)."
+  },
+  {
+   "id": "M756.13",
+   "status": "computed",
+   "point": 50,
+   "method": "Distinct frame//80 over the 1,000 DDAD photos (matches Table 4).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M756.14",
+   "status": "computed",
+   "point": 0.0056,
+   "method": "MoGe line. [PU2-rules variant (a): room means minus type means, pairs by rank//2, eta2, 2,000 permutations, p=(k+1)/2001, mean of 10 seeds; checks 654/215/16 types/37 stretches pass]",
+   "ambiguity": "Test statistic, permutations, sidedness and p convention not in the paper; from PU2 pre-run RULES.md (variant (a), all types centred). Camera/feeding: unknown camera, cut photos (as PU2 RULES).",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 2000,
+   "note": "eta2 0.627; k per seed [11, 9, 9, 17, 13, 17, 4, 8, 6, 9]; sd of p over seeds 0.0021; p = k/2000 mean 0.0052.",
+   "alternatives": [
+    {
+     "label": "p = k/2000 (no +1)",
+     "point": 0.0052
+    }
+   ]
+  },
+  {
+   "id": "M756.15",
+   "status": "computed",
+   "point": 0.0005,
+   "method": "Uni line. [PU2-rules variant (a): room means minus type means, pairs by rank//2, eta2, 2,000 permutations, p=(k+1)/2001, mean of 10 seeds; checks 654/215/16 types/37 stretches pass]",
+   "ambiguity": "Test statistic, permutations, sidedness and p convention not in the paper; from PU2 pre-run RULES.md (variant (a), all types centred). Camera/feeding: unknown camera, cut photos (as PU2 RULES). Printed as an upper bound (below .001).",
+   "cannot_reason": "",
+   "n_seeds": 10,
+   "B": 2000,
+   "note": "eta2 0.722; k = 0 in all 10 seeds, so p = 1/2001 (or 0 without +1): below .001.",
+   "alternatives": [
+    {
+     "label": "p = k/2000 (no +1)",
+     "point": 0.0
+    }
+   ]
+  },
+  {
+   "id": "M756.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "Same count as M756.8 (n//256 on NYUv2).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.1",
+   "status": "computed",
+   "point": 5.0883,
+   "lo": -3.343,
+   "hi": 12.6446,
+   "lo_sd": 0.3128,
+   "hi_sd": 0.4103,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Lead of Depth Pro 2 L over MoGe-2 plus its own constant. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.2",
+   "status": "computed",
+   "point": 13.653,
+   "n_seeds": 10,
+   "B": 10000,
+   "method": "X15 pre-run RULES.md part B (cited by CV1 rules as the source of 13.7): for each of the 28 pairs of the eight models, A_h = mean |e| over the photos of set h, Q = mean over 7 sets; per set redraw its places 10,000 times (others fixed), v_h = var of D = Q(a)-Q(b), u_h = v_h S_h/(S_h-1), H = t_.975(df) sqrt(sum u_h), Welch df; smallest visible gap = 100 H / max(Q(a),Q(b)); median over 28 pairs; places as X15 (DIODE 6 scenes, others paper places); mean over 10 seeds.",
+   "ambiguity": "The paper does not define \"the gap these sets can just show\" or which pairs; read as X15 median over the 28 pairs of the eight models (as CV1 rules state). Photo-equal A_h is the literal X15 reading.",
+   "cannot_reason": "",
+   "note": "sd over seeds 0.055.",
+   "alternatives": [
+    {
+     "label": "places equal within a set for A_h",
+     "point": 14.29
+    }
+   ]
+  },
+  {
+   "id": "M758.3",
+   "status": "computed",
+   "point": 20,
+   "n_seeds": 20,
+   "B": 10000,
+   "method": "20 independent sets of 10,000 place redraws (seeds 501-520); in each, is the lead of Depth Pro 2 L over MoGe-2 plus its own constant shown? Count of sets that give the printed word (not shown). [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Read as the Depth Pro 2 L statement alone. Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "lo over the 20 sets: mean -3.48, max -3.38."
+  },
+  {
+   "id": "M758.5",
+   "status": "computed",
+   "point": 18,
+   "method": "Count of shown raw leads (r over b, b != MoGe-2) among ordered pairs of the eight. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "Over: depthpro2>depth_pro, foundationgeo>depth_pro, metricanything_pointmap>depth_pro, moge2>depth_pro, moge3>depth_pro, unidepth_v2>depth_pro, unik3d>depth_pro, metricanything_pointmap>depthpro2, depthpro2>moge3, foundationgeo>moge3, metricanything_pointmap>moge3, unik3d>moge3, depthpro2>unidepth_v2, foundationgeo>unidepth_v2, metricanything_pointmap>unidepth_v2, moge2>unidepth_v2, unik3d>unidepth_v2, metricanything_pointmap>unik3d. Baselines: 5."
+  },
+  {
+   "id": "M758.6",
+   "status": "computed",
+   "point": 5.0172,
+   "lo": 0.5805,
+   "hi": 9.8758,
+   "lo_sd": 0.1824,
+   "hi_sd": 0.3096,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Own-constant gain of MoGe-3. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.7",
+   "status": "computed",
+   "point": 4.2104,
+   "lo": 0.557,
+   "hi": 8.5382,
+   "lo_sd": 0.1099,
+   "hi_sd": 0.2315,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Own-constant gain of MoGe-2. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.8",
+   "status": "computed",
+   "point": -5.1091,
+   "lo": -8.1278,
+   "hi": -2.8628,
+   "lo_sd": 0.1076,
+   "hi_sd": 0.1099,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Own-constant gain of Depth Pro. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.9",
+   "status": "computed",
+   "point": -1.7252,
+   "lo": -3.2923,
+   "hi": -0.671,
+   "lo_sd": 0.0617,
+   "hi_sd": 0.0514,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Own-constant gain of FoundationGeo-1.1. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M758.w3",
+   "status": "computed",
+   "point": 4,
+   "method": "Count of models with a shown raw lead over plain MoGe-2. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "depthpro2>moge2, foundationgeo>moge2, metricanything_pointmap>moge2, unik3d>moge2"
+  },
+  {
+   "id": "M758.w4",
+   "status": "computed",
+   "point": 0.3723,
+   "method": "Arithmetic from the printed values: 5.1 / 13.7 = .372, i.e. 5.1 < 13.7/2 = 6.85; the claim \"less than half\" holds. Returned value: the ratio (the printed .5 is the bound it is compared with).",
+   "ambiguity": "The printed number is the bound \"half\"; the recomputable quantity is the ratio 5.1/13.7.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "half of 13.7 (the bound in points)",
+     "point": 6.85
+    },
+    {
+     "label": "ratio from my recomputed values 5.09 / 13.65",
+     "point": 0.3727
+    }
+   ]
+  },
+  {
+   "id": "M758.w5",
+   "status": "computed",
+   "point": 0,
+   "method": "Of the shown leads over models other than MoGe-2, those whose lead over the older model plus its own constant is at most the Depth Pro 2 L lead over MoGe-2 plus its constant (5.09%). [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "\"falls that low\": primary = point lead over b+c <= the Depth Pro 2 L value; alternative = absorbed in CV1 sense (point <= 6.85 and not shown). Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "Lowest leads over b+c among the 18: metricanything_pointmap>unik3d 7.62, depthpro2>moge3 9.19, foundationgeo>moge3 11.40",
+   "alternatives": [
+    {
+     "label": "point <= 6.85 and not shown (CV1 absorbed)",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M758.w6",
+   "status": "computed",
+   "point": 1,
+   "method": "Of the shown leads over models other than MoGe-2, those not shown over the older model plus its own constant. [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "metricanything_pointmap>unik3d lo -0.56 (sd 0.27)"
+  },
+  {
+   "id": "M758.w7",
+   "status": "computed",
+   "point": 3,
+   "method": "Count of the eight whose own-constant gain interval includes 0 (seed-mean ends). [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "UniDepthV2-L is on the border: upper end -0.043 (sd 0.109), below 0 in 6 of 10 seeds; counted as shown (harm) by the seed-mean rule. Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "Not shown: depthpro2, metricanything_pointmap, unik3d; depth_pro -5.11 [-8.13, -2.86]; depthpro2 -0.75 [-2.21, 0.41]; foundationgeo -1.73 [-3.29, -0.67]; metricanything_pointmap 0.50 [-2.29, 3.74]; moge2 4.21 [0.56, 8.54]; moge3 5.02 [0.58, 9.88]; unidepth_v2 -2.61 [-5.81, -0.04]; unik3d 2.40 [-0.62, 5.11]",
+   "alternatives": [
+    {
+     "label": "UniDepthV2-L counted as not shown (border)",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "M758.w8",
+   "status": "computed",
+   "point": 0,
+   "method": "Same as M758.w5 with depthpro2_h and moge3_vitg in place of depthpro2 and moge3 (threshold kept at the Depth Pro 2 L lead 5.09%). [CV1-rules: 8 models, cut, U, 7 sets, paper places; own constant = weighted median of -e on other six sets, refitted per draw; shown if 2.5 pct > 0; 10 seeds x B=1000]",
+   "ambiguity": "\"so low\" as in M758.w5 (primary: <= the Depth Pro 2 L value; alternative: CV1 absorbed, point <= 6.85 and not shown). Whether leads over MoGe-2 count: primary no (sentence follows \"of the 18 leads over other models\"). FoundationGeo-1.1 over MoGe-3 g raw lead is a border membership (lo > 0 in 7 of 10 seeds). Weighted-median tie rule (lower median) and the place weighting of the fit are from the CV1 pre-run RULES.md (\"the median that minimises mean |e + k|\"), not the paper.",
+   "cannot_reason": "",
+   "note": "Shown leads over others: 19. Lowest over b+c: foundationgeo>moge3_vitg 6.71 [-6.96, 18.29], unik3d>moge3_vitg 7.33 [-3.29, 17.42], metricanything_pointmap>unik3d 7.62 [-0.56, 15.75]",
+   "alternatives": [
+    {
+     "label": "CV1 absorbed (point <= 6.85, not shown): foundationgeo>moge3_vitg",
+     "point": 1
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/D11_new/LIST_D11NEW.json",
+  "research_autonomy/audits/A1_replication/D11_new/PAPER_d11b.md (lines 67-125, 225-250, 273, 500, 510-525, 546, 680-780)",
+  "research_autonomy/audits/A1_replication/LIST.md (Kinds, Tolerances, Blindness)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/log.txt (head)",
+  "research_autonomy/results/x22/SHA256.txt (head)",
+  "research_autonomy/results/x22/moge2_1.jsonl (first record)",
+  "research_autonomy/experiments/X22_table5_uncut/SPEC.md",
+  "research_autonomy/experiments/X15_benchmark_check/RULES.md (part B)",
+  "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md (rule 5, via grep)",
+  "research_autonomy/experiments/X20_ddad_second_truth/scene_list.json",
+  "research_autonomy/experiments/X20_ddad_second_truth/scene_drives.json",
+  "research_autonomy/experiments/X20_ddad_second_truth/ddad_val_scene_map.csv",
+  "reasonedIdeas/other_directions_checks/place_units/RULES.md",
+  "reasonedIdeas/other_directions_checks/place_units/HASHES.txt",
+  "reasonedIdeas/other_directions_checks/place_units/pu2/RULES.md",
+  "reasonedIdeas/other_directions_checks/place_units/pu2/HASHES.txt",
+  "research_autonomy/audits/A3_claims/followups/CV1/RULES.md (pre-run rules only)",
+  "/private/tmp/claude-501/s/183973490038/scratchpad/pu1_private/nyu_room_ids.json (per-photo room ids, read in place)",
+  "/private/tmp/claude-501/s/183973490038/scratchpad/pu1_private/nyu_type_ids.json (per-photo room types, read in place)",
+  "/private/tmp/claude-501/s/183973490038/scratchpad/pu1_private/ddad_step_scene.json (structure only, not used)"
+ ],
+ "ambiguities": [
+  "Table S9 column \"Rooms, scenes or drives\": which grouping per row is not said; primary rooms+scenes, rooms+drives for the \"drives\" row; alternatives given.",
+  "DDAD duplicate photo in alternative unit maps: PU1 rule (unit of val/000148) used, literal frame reading as alternative; differences < .01 points/.008 in c.",
+  "NYUv2 6-block intervals: redraw (primary) vs exact enumeration (alternative); the paper does not say.",
+  "Line 756 simulation, effective places and p values: model, statistic and test from PU1/PU2 pre-run rules, not the paper; calibration criterion and grid are mine; Monte Carlo sd 2-3 points on coverages.",
+  "Line 758: own-constant fit (weighted median, lower tie) from CV1 rules; \"13.7 middle pair\" read as X15 median over 28 pairs with photo-equal set means.",
+  "\"falls that low\"/\"so low\": primary <= the Depth Pro 2 L lead (5.09); CV1 \"absorbed\" (<= 6.85, not shown) as alternative; M758.w8 = 0 vs 1.",
+  "M758.w7: UniDepthV2-L own-constant harm on the border (hi -.04, sd .11): 3 vs 4.",
+  "M758.w4 printed value is a bound (half); returned ratio 5.1/13.7."
+ ],
+ "notes": "Place counts reproduce Table 4 (157, 28, 10, 100, 50, 20, 7); rooms 215, scenes 50, drives 23. Scripts and outputs in recompute/N8_tableS8_b/; see NOTES.md."
+}

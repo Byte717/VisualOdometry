@@ -1,0 +1,810 @@
+{
+ "group": "N6_S9_text",
+ "task": "N6_S9_text",
+ "items": [
+  {
+   "id": "M693.2",
+   "status": "computed",
+   "point": 23,
+   "method": "Count of the numbered statements of Table S8 (rows 1 to 23, lines 704-731); each was rebuilt and computed (partA.json rows 1-23).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M695.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "For each of the 23 rows: firm = word unchanged when any single set is left out (base draws) AND same word on the other feeding where both exist AND >= 19 of 20 further sets of draws give the word AND every shown result of the row also shown over sets (t interval, 6 df; change rows not counted over sets, as the paper). Firm rows: [3]. Rows without any leave-one-out change: [1, 3, 13, 18, 22]. [Draws: NOTES.md s3]",
+   "ambiguity": "Over-sets estimand read as the arithmetic mean of per-set % gains; the log-ratio reading gives the same firm rows ([3]).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "over sets as mean ln ratio (X29b R4)",
+     "point": 1
+    }
+   ]
+  },
+  {
+   "id": "M695.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 3 (.0407 over MoGe-2, true camera, cut, 7 sets): single sets whose omission changes the word (behind) at base draws: none; also none in any of the 20 further seeds. [Cut: errors_44runs.npz]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.1",
+   "status": "computed",
+   "point": 18,
+   "method": "Rows of the 23 whose word changes when some single set (of 7) is left out, base draws: [2,4,5,6,7,8,9,10,11,12,14,15,16,17,19,20,21,23]; unchanged: [1,3,13,18,22]. [Draws: NOTES.md s3]",
+   "ambiguity": "Word = the statement of Table S8 (class, set of runs ahead, or row 18 class triple). All seven sets left out also for whole and change rows (DIODE then leaves its published errors out).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "majority of 20 further seeds per (row, set)",
+     "point": 18
+    }
+   ]
+  },
+  {
+   "id": "M697.2",
+   "status": "computed",
+   "point": 3,
+   "method": "Of the rows countable on both feedings, those whose word differs on the other feeding (base draws): [12, 15, 16]. [Whole: x22 frame W, DIODE published; Cut: npz]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.3",
+   "status": "computed",
+   "point": 13,
+   "method": "Rows whose every comparison involves only MoGe-2, the constant and the four re-run models (exist in both feedings), not whole-minus-cut changes: [1,2,3,4,9,12,13,14,15,16,17,18,23].",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.4",
+   "status": "computed",
+   "point": 3,
+   "method": "Rows whose statement word is given by fewer than 19 of the 20 further sets of draws: [9, 12, 15] (counts: 9:5, 12:6, 15:6, all others 20). [Draws: NOTES.md s3]",
+   "ambiguity": "The count is random; rows 9, 12, 15 are given by about 5-6 of 20 seeds, all others by 20 of 20.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.5",
+   "status": "computed",
+   "point": 23,
+   "method": "Same count as M693.2 (rows of Table S8).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.6",
+   "status": "computed",
+   "point": 36,
+   "method": "Cells not shown (95% interval includes 0) among 103 cells (93 comparisons + 10 named leave-one-out cells), base draws. [Draws: NOTES.md s3]",
+   "ambiguity": "The paper does not say which results were checked. List taken from the pre-run rules of X29d (R2): every comparison of the 23 rows, each once (18 runs x 4 columns, 4 constant comparisons, 4 re-run models over MoGe-2 whole U, over MoGe-2+.0407 whole U, over MoGe-2 whole K, 5 changes: 93) plus ten named cells; equivalence = 90% interval inside (-5,+5). Four edge cells (UniK3D ViT-B over MoGe-2; UniK3D-L whole U; UniK3D-L own constants; MetricAnything over +c whole w/o KITTI) make the count move with the draws: over 20 further seeds not shown {32:1,33:5,34:9,35:4,36:1}, open {28:1,29:5,30:9,31:4,32:1}.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean over 20 further seeds",
+     "point": 33.95
+    },
+    {
+     "label": "mode over 20 further seeds",
+     "point": 34
+    }
+   ]
+  },
+  {
+   "id": "M697.7",
+   "status": "computed",
+   "point": 32,
+   "method": "Of the not-shown cells, those whose 90% interval (5th-95th pct) is not wholly inside (-5,+5): 32; within 5: L01 moge2_vitl_normal, L20 (UniK3D-L change), L07 w/o HAMMER, L23 w/o KITTI. All not-shown cells of rows 10, 11, 23 are open: true.",
+   "ambiguity": "Cell list from X29d pre-run rules (see M697.6); count moves with the draws (20 further seeds: 28-32, mode 30).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean over 20 further seeds",
+     "point": 29.95
+    },
+    {
+     "label": "mode over 20 further seeds",
+     "point": 30
+    }
+   ]
+  },
+  {
+   "id": "M697.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "Rows whose word changes when KITTI is left out (base draws): [2,5,6,7,8,10,11,14,19,21]; when HAMMER is left out: [2,4,6,9,10,12,15,23]. [Draws: NOTES.md s3]",
+   "ambiguity": "One printed number for two counts. Point = KITTI count; HAMMER in alternatives. Both hang on edge cells: at my base draws row 7 changes without KITTI (Depth Pro 2 largest over MoGe-2+.0407 lower end -.03) and row 20 does not change without HAMMER (upper end +.01); over 20 further seeds these change in 1 and 12 of 20 (row 14 w/o KITTI in 17 of 20).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "HAMMER count, base draws",
+     "point": 8
+    },
+    {
+     "label": "KITTI count, majority of 20 further seeds per row",
+     "point": 9
+    },
+    {
+     "label": "HAMMER count, majority of 20 further seeds per row",
+     "point": 9
+    }
+   ]
+  },
+  {
+   "id": "M699.1",
+   "status": "computed",
+   "point": 23,
+   "method": "Same count as M693.2 (rows of Table S8).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M699.9",
+   "status": "computed",
+   "point": -1.859,
+   "method": "[Intervals 90% (5th-95th pct): NOTES.md s2] .0407 over MoGe-2, true camera, whole photos (x22 W, DIODE published), HAMMER left out: 90% interval.",
+   "ambiguity": "The text says 'row 4' without naming HAMMER; read as the HAMMER-left-out cell, the only 'within 5%' entry of row 4.",
+   "cannot_reason": "",
+   "lo": -4.838,
+   "hi": 1.156,
+   "lo_sd": 0.103,
+   "hi_sd": 0.12,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M699.11",
+   "status": "computed",
+   "point": -2.346,
+   "method": "[Intervals 90% (5th-95th pct): NOTES.md s2] Row 20: change (whole minus cut, same draws) of UniK3D-L's gain over MoGe-2, camera unknown, points.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -4.463,
+   "hi": -0.229,
+   "lo_sd": 0.105,
+   "hi_sd": 0.111,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M704.2",
+   "status": "computed",
+   "point": 7.884,
+   "method": "[Intervals: NOTES.md s2: point at data; ends = mean over 10 independent seeds x B=1000, sd over seeds; places as Table 4; gain 100(1-M_A/M_B)] Row 1: .0407 over MoGe-2, camera unknown, cut (npz), 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 5.275,
+   "hi": 10.741,
+   "lo_sd": 0.129,
+   "hi_sd": 0.139,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M704.3",
+   "status": "computed",
+   "point": 7.762,
+   "method": "Point at data: .0407 over MoGe-2, camera unknown, whole photos (x22 W, DIODE published), 7 sets; word on whole: ahead.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M704.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 1: of the 20 further sets of draws (seeds 1000..1019, 10,000 draws), number whose word equals 'ahead'. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M704.5",
+   "status": "computed",
+   "point": 4.941,
+   "method": "Over sets, row 1: per-set gains at data (places equal in a set) NYUv2 -8.225, KITTI 19.727, ETH3D -6.686, iBims-1 12.48, DDAD -0.669, DIODE 11.342, HAMMER 6.619; arithmetic mean, t interval 6 df (no redraw).",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of per-set % gains, t interval. Alternative: mean of ln(A_s/B_s), t interval, reported as 100(1-exp(.)) - 'their ratios count equally'/'typical gain'; this reading is written in the X29b pre-run rules (R4), which I read only after my first comparison with printed values.",
+   "cannot_reason": "",
+   "lo": -4.753,
+   "hi": 14.636,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": 5.439,
+     "lo": -4.777,
+     "hi": 14.659
+    }
+   ]
+  },
+  {
+   "id": "M704.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 1: sets whose omission changes 'ahead': none (base draws; also none in all 20 further seeds).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.2",
+   "status": "computed",
+   "point": 4.21,
+   "method": "[Intervals: NOTES.md s2] Row 2: MoGe-2 + constant from the other six sets (weighted lower median of -e over the other sets, places/sets equal, refitted in every draw) over plain MoGe-2, camera unknown, cut.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.682,
+   "hi": 8.595,
+   "lo_sd": 0.095,
+   "hi_sd": 0.248,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M705.3",
+   "status": "computed",
+   "point": 5.277,
+   "method": "Point: MoGe-2 + constant fitted on whole photos of the other six sets (DIODE published) over plain MoGe-2, camera unknown, whole; word: ahead.",
+   "ambiguity": "Constants fitted on whole-photo errors of the other sets (not stated; natural reading of 'the same on whole photos').",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 2: of the 20 further sets of draws, number giving 'ahead'. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.5",
+   "status": "computed",
+   "point": -3.651,
+   "method": "Over sets, row 2: per-set gains at data (constant from other six) NYUv2 -53.06, KITTI 19.686, ETH3D -22.321, iBims-1 14.289, DDAD -6.918, DIODE 14.345, HAMMER 8.418; arithmetic mean, t interval 6 df.",
+   "ambiguity": "Primary arithmetic mean of per-set gains; alternative log-ratio reading (X29b R4, read after first comparison).",
+   "cannot_reason": "",
+   "lo": -27.935,
+   "hi": 20.632,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -1.118,
+     "lo": -25.566,
+     "hi": 18.57
+    }
+   ]
+  },
+  {
+   "id": "M706.2",
+   "status": "computed",
+   "point": -15.25,
+   "method": "[Intervals: NOTES.md s2] Row 3: .0407 over MoGe-2, true camera, cut, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -19.62,
+   "hi": -11.61,
+   "lo_sd": 0.168,
+   "hi_sd": 0.179,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M706.3",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 3: of the 20 further sets of draws, number giving 'behind'; other feeding (whole) also behind. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M706.4",
+   "status": "computed",
+   "point": -17.521,
+   "method": "Over sets, row 3: per-set gains NYUv2 -14.979, KITTI -38.793, ETH3D -11.327, iBims-1 -2.648, DDAD -27.481, DIODE -8.025, HAMMER -19.395; arithmetic mean, t interval 6 df.",
+   "ambiguity": "Primary arithmetic mean of per-set gains; alternative log-ratio reading (X29b R4, read after first comparison).",
+   "cannot_reason": "",
+   "lo": -28.92,
+   "hi": -6.123,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -16.985,
+     "lo": -28.634,
+     "hi": -6.39
+    }
+   ]
+  },
+  {
+   "id": "M706.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Same as M695.w2 (row 3 leave-one-out).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M707.2",
+   "status": "computed",
+   "point": -6.713,
+   "method": "[Intervals: NOTES.md s2] Row 4: .0407 over MoGe-2, true camera, whole (x22 W, DIODE published), 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.701,
+   "hi": -3.945,
+   "lo_sd": 0.11,
+   "hi_sd": 0.098,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M707.4",
+   "status": "computed",
+   "point": -1.859,
+   "method": "[Intervals: NOTES.md s2] Row 4 with HAMMER left out (six sets).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -5.377,
+   "hi": 1.76,
+   "lo_sd": 0.086,
+   "hi_sd": 0.178,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "90% interval [-4.84, 1.16] inside +-5 (M699.9): within 5%."
+  },
+  {
+   "id": "M707.5",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 4: of the 20 further sets of draws, number giving 'behind'; other feeding (cut) also behind. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M707.6",
+   "status": "computed",
+   "point": -5.388,
+   "method": "Over sets, row 4 (whole): per-set gains NYUv2 -10.769, KITTI 38.131, ETH3D -11.137, iBims-1 -5.423, DDAD -20.013, DIODE -8.025, HAMMER -20.48; arithmetic mean, t interval 6 df.",
+   "ambiguity": "Primary arithmetic mean of per-set gains; alternative log-ratio reading (X29b R4, read after first comparison).",
+   "cannot_reason": "",
+   "lo": -23.903,
+   "hi": 13.126,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -3.288,
+     "lo": -27.949,
+     "hi": 16.619
+    }
+   ]
+  },
+  {
+   "id": "M708.4",
+   "status": "computed",
+   "point": 8.537,
+   "method": "[Intervals: NOTES.md s2] Row 5: gain of .0407 (true camera) on whole minus on cut, points, same draws for both, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 6.71,
+   "hi": 10.832,
+   "lo_sd": 0.056,
+   "hi_sd": 0.152,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M708.5",
+   "status": "computed",
+   "point": 0.519,
+   "method": "[Intervals: NOTES.md s2] Row 5 with KITTI left out (six sets).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -0.278,
+   "hi": 1.39,
+   "lo_sd": 0.038,
+   "hi_sd": 0.061,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M708.6",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 5: of the 20 further sets of draws, number giving 'ahead' (less harm). [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M709.1",
+   "status": "computed",
+   "point": 18,
+   "method": "Runs in errors_44runs.npz present both without and with the true camera (name and name_withK), MoGe-2 excluded: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits.",
+   "ambiguity": "The paper does not say how the 18 are chosen; the rule 'both U and K runs, MoGe-2 excluded' is mine (leaves out metric3d_v2, metricanything_depthmap: U only; four K-only runs).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M710.2",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 6: of the 20 further sets of draws, number whose set of runs ahead equals {Depth Pro 2 largest, MetricAnything, UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L}. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M710.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Row 6: runs of the 18 with 95% interval above 0 over MoGe-2, camera unknown, cut, 7 sets (base draws): depthpro2, depthpro2_h, foundationgeo, metricanything_pointmap, unik3d.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Same five in all 20 further seeds."
+  },
+  {
+   "id": "M710.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 6 with KITTI left out: runs still ahead: depthpro2_h, metricanything_pointmap. Other cells: w/o iBims-1 {depthpro2, depthpro2_h, MA}; w/o HAMMER {depthpro2, depthpro2_h, MA, unik3d}; w/o DIODE {depthpro2_h, foundationgeo, MA}.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "KITTI-left-out word the same in all 20 further seeds."
+  },
+  {
+   "id": "M710.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 6: of its five leads, the number whose over-sets t interval (6 df, seven per-set gains) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M711.2",
+   "status": "computed",
+   "point": 11.785,
+   "method": "[Intervals: NOTES.md s2] FoundationGeo-1.1 over MoGe-2+.0407, camera unknown, cut, ETH3D left out.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 1.172,
+   "hi": 20.686,
+   "lo_sd": 0.678,
+   "hi_sd": 0.299,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M711.3",
+   "status": "computed",
+   "point": 10.68,
+   "method": "[Intervals: NOTES.md s2] Depth Pro 2 largest (depthpro2_h) over MoGe-2+.0407, camera unknown, cut, KITTI left out.",
+   "ambiguity": "'Depth Pro 2 (largest)' read as run depthpro2_h, 'Depth Pro 2 L' as depthpro2 (suffix-free = L, as for moge2, unik3d, unidepth_v2).",
+   "cannot_reason": "",
+   "lo": 0.353,
+   "hi": 19.494,
+   "lo_sd": 0.162,
+   "hi_sd": 0.477,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "At my rules-scheme base seed (10,000 draws) the lower end is -.03; above 0 in 19 of 20 further seeds and 92 of 100 independent seeds."
+  },
+  {
+   "id": "M711.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 7: of the 20 further sets of draws, number whose set ahead of MoGe-2+.0407 equals {Depth Pro 2 largest, MetricAnything}. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M711.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 7: runs ahead of MoGe-2+.0407, camera unknown, cut (base draws): depthpro2_h, metricanything_pointmap.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M711.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "Row 7 with KITTI left out: runs ahead of MoGe-2+.0407 at base draws: metricanything_pointmap only. [Draws: NOTES.md s3]",
+   "ambiguity": "Edge cell: at my base draws Depth Pro 2 largest w/o KITTI has lower end -.03 (not ahead), so 1; it is ahead in 19 of 20 further seeds and 92 of 100 independent seeds, and the 10-seed x 1,000 mean lower end is 0.35 (M711.3).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "majority of 20 further seeds",
+     "point": 2
+    },
+    {
+     "label": "class from 10-seed mean ends",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "M711.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 7: of its two leads, the number whose over-sets t interval lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M712.3",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 8: of the 20 further sets of draws, number whose set ahead (own constants, UniK3D-L excluded) equals {Depth Pro 2 largest, MetricAnything}. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M712.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 8: runs (UniK3D-L excluded) ahead of MoGe-2 when each has its own constant fitted on the other six sets, refitted in every draw: depthpro2_h, metricanything_pointmap. W/o KITTI {depthpro2_h}; w/o ETH3D {depthpro2, depthpro2_h, foundationgeo, MA}; w/o iBims-1 {depthpro2, depthpro2_h, MA}.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M712.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 8: of its two leads, the number whose over-sets t interval (own constants at data) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M713.2",
+   "status": "computed",
+   "point": 10.226,
+   "method": "[Intervals: NOTES.md s2] UniK3D-L with own constant over MoGe-2 with own constant (each fitted on the other six sets, refitted in every draw), camera unknown, cut.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.421,
+   "hi": 19.082,
+   "lo_sd": 0.309,
+   "hi_sd": 0.364,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "Rules-scheme seed 20261223 at 10,000 draws: [-0.10, 19.04]."
+  },
+  {
+   "id": "M713.3",
+   "status": "computed",
+   "point": 5.885,
+   "method": "Point: UniK3D-L own constant over MoGe-2 own constant, both fitted on whole photos of the other six sets (DIODE published), camera unknown; word: not shown.",
+   "ambiguity": "Constants fitted on whole-photo errors (not stated).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M713.4",
+   "status": "computed",
+   "point": 5,
+   "method": "Row 9: of the 20 further sets of draws (10,000 draws, constants refitted in every draw), number giving 'not shown'. [Draws: NOTES.md s3]",
+   "ambiguity": "Random count at the edge; over 100 independent seeds of 10,000 draws the share giving 'not shown' is 19/100.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "expected count 20 x share over 100 independent seeds",
+     "point": 3.8
+    }
+   ]
+  },
+  {
+   "id": "M714.2",
+   "status": "computed",
+   "point": 16.441,
+   "method": "[Intervals: NOTES.md s2] Depth Pro 2 largest over MoGe-2, true camera, cut, KITTI left out.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 2.327,
+   "hi": 28.314,
+   "lo_sd": 0.491,
+   "hi_sd": 0.404,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M714.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 10: of the 20 further sets of draws, number with no run ahead of MoGe-2 (true camera, cut). [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M714.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 10: runs of the 18 ahead of MoGe-2 with the true camera, cut, 7 sets (base draws): none.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M715.2",
+   "status": "computed",
+   "point": 8.811,
+   "method": "[Intervals: NOTES.md s2] Depth Pro 2 largest over MoGe-2, true camera, cut, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -5.943,
+   "hi": 21.248,
+   "lo_sd": 0.666,
+   "hi_sd": 0.398,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M715.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 11: of the 20 further sets of draws, number giving 'not shown'. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.2",
+   "status": "computed",
+   "point": 6,
+   "method": "Row 12: of the 20 further sets of draws, number whose set ahead (of MA, UK, FG; whole, camera unknown) equals {MetricAnything}. [Draws: NOTES.md s3]",
+   "ambiguity": "Random count at the edge (UniK3D-L whole); over 100 independent seeds the share giving {MetricAnything} alone is 26/100.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "expected count 20 x share over 100 independent seeds",
+     "point": 5.2
+    }
+   ]
+  },
+  {
+   "id": "M717.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Leads of row 6 (cut, camera unknown) among the four models run again on whole photos: foundationgeo, metricanything_pointmap, unik3d. On whole photos ahead: metricanything_pointmap only (row 12).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "Row 12 on cut photos: of the three, ahead of MoGe-2: foundationgeo, metricanything_pointmap, unik3d.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 12: of its lead (MetricAnything), the number whose over-sets t interval lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M718.2",
+   "status": "computed",
+   "point": 14.908,
+   "method": "[Intervals: NOTES.md s2] MetricAnything over MoGe-2, camera unknown, whole (x22 W, DIODE published), 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 9.687,
+   "hi": 20.462,
+   "lo_sd": 0.219,
+   "hi_sd": 0.251,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M718.3",
+   "status": "computed",
+   "point": 20.557,
+   "method": "Point: MetricAnything over MoGe-2, camera unknown, cut photos (published), 7 sets; word: ahead.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M718.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 13: of the 20 further sets of draws, number giving 'ahead'. [Draws: NOTES.md s3]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M718.5",
+   "status": "computed",
+   "point": 10.679,
+   "method": "Over sets, row 13 (whole): per-set gains NYUv2 -25.635, KITTI 45.032, ETH3D -4.592, iBims-1 -0.655, DDAD 33.077, DIODE 12.792, HAMMER 14.732; arithmetic mean, t interval 6 df.",
+   "ambiguity": "Primary arithmetic mean of per-set gains; alternative log-ratio reading (X29b R4, read after first comparison).",
+   "cannot_reason": "",
+   "lo": -11.282,
+   "hi": 32.639,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": 13.518,
+     "lo": -12.032,
+     "hi": 33.241
+    }
+   ]
+  },
+  {
+   "id": "M718.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 13 (MetricAnything over MoGe-2, camera unknown, whole): sets whose omission changes 'ahead': none (also none in all 20 further seeds).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  }
+ ],
+ "files_read": [
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/LIST_D11NEW.json (my 65 rows only)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/PAPER_d11b.md (lines 1-2, 60-125, 235-250, 271-323, 510-556, 606-735)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.md (headings; lines 10-35)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/README.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/records.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/log.txt (first 1,500 bytes)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/SHA256.txt (first 3 lines)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X29_verdict_ledger/RULES.md (pre-run rules, sections 3-7; method detail; it also quotes draft-10 printed values as gate references)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X29b_sets_as_unit/RULES.md (pre-run rules, lines 1-30; read after my first comparison of over-sets values)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X29d_equivalence/RULES.md (pre-run rules, lines 1-30)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/ (folder names of X29, X29b-e only)"
+ ],
+ "ambiguities": [
+  "Line numbers: the task puts S5 'Intervals' at line 518; in PAPER_d11b.md it is at line 542 (S5 starts at line 540). Table S8 rows 1-13 are at lines 704-718, as the list says.",
+  "Places: the stored npz labels make every NYUv2 and DDAD photo its own place, so I built the paper's blocks: NYUv2 photo number // 8, DDAD clip number // 80. The place counts then equal Table 4 (157, 28, 10, 100, 50, 20, 7), and the partition equals the place field of results/x22/records.jsonl.gz on all six re-run sets.",
+  "Over-sets values (M704.5, M705.5, M706.4, M707.6, M718.5): my primary reading, chosen before comparing, is the arithmetic mean of the seven per-set % gains with a t interval (6 df). The alternative takes the mean of ln(A_s/B_s) with a t interval, reported as 100(1-exp(.)). This matches the paper's 'their ratios count equally' and 'typical gain', and it is the method written in the X29b pre-run rules (R4). I read those rules only after my first comparison with the printed values, so this reading stays an alternative. Under both readings, only row 3 is shown over sets.",
+  "Words and counts (changes without, draws, claim counts, 36/32) come from one realisation of draws: the rules-file scheme default_rng([seed, j]).multinomial with base seed 20261223 and further seeds 1000-1019, 10,000 draws each. My draws are not byte-identical to X22's, so edge cells can fall the other way: row 7 without KITTI, row 14 without KITTI, row 20 without HAMMER or iBims-1, rows 9, 12 and 15, and UniK3D ViT-B over MoGe-2. The alternatives give the seed-majority values. M697.w1 is 10 (KITTI) and 8 (HAMMER) at my base draws, and 9 and 9 by seed majority. M711.w2 is 1 at base and 2 by seed majority.",
+  "M697.w1: the printed value '9' stands for two counts, KITTI and HAMMER. The point is the KITTI count; the HAMMER count is in the alternatives.",
+  "M697.6/M697.7: the paper does not list which 36 results were checked. I used the cell list of the X29d pre-run rules (93 comparisons plus 10 named leave-one-out cells). Over the 20 further seeds the counts range from 32 to 36 not shown (mode 34) and from 28 to 32 open (mode 30).",
+  "'Depth Pro 2 (largest)' = run depthpro2_h, and 'Depth Pro 2 L' = depthpro2. The paper gives no run names.",
+  "Own constants on whole photos (M705.3, M713.3) are fitted on the whole-photo errors of the other sets, with DIODE's published errors. The paper does not state this.",
+  "M709.1: I read the 18 published runs as the runs present both without and with the true camera, MoGe-2 excluded."
+ ],
+ "notes": "I computed all 65 rows from the raw per-photo errors (errors_44runs.npz for cut photos, x22 records.jsonl.gz for whole photos); none is 'cannot'. Place counts match Table 4 once the NYUv2 and DDAD blocks are built. No interval in this group is exact, because every comparison pools six or seven sets. Interval ends are the mean over 10 independent seeds of B = 1,000 draws, with the sd over seeds. Words and the 'Draws' counts use 10,000-draw sets: base seed 20261223 and further seeds 1000-1019, following the X29 rules scheme. Outputs are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text/: recomputed.json, NOTES.md, the scripts (s9lib.py, run_all.py, part_c.py, part_d.py, oversets_alt.py, assemble.py, finalize.py) and the raw part outputs partA.json to partD.json and oversets.json."
+}

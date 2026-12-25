@@ -1,0 +1,15 @@
+ORIGINAL (units.json as committed):
+  N637 n=43; N638 31; 8; 4 (inconsistent 0); N650 72.1% -> prints 72% -> KILL; N639 stand-in 17; N651 not stand-in 14; 'other' 12
+Evidence:
+    reasonedIdeas/other_directions_checks/power_audit/RULES.md:15: 1. **The ledger.** Every row of `research_autonomy/EXPERIMENT_LEDGER.jsonl` whose `status` contains one of: kill, KILL, killed, KILLED, fail, FAIL, fails, FAILS, failed, rejected, "missed".
+    reasonedIdeas/other_directions_checks/power_audit/RULES.md:16:    - A row that bundles several tests counts each test as one unit, with that test's own verdict, as listed in the source the row names. Examples: the R3 exploration (26 ideas, `experiments/R3_explore/RESULTS.md`) and "a
+    ledger R3.explore status: ['26 ideas tested: 19 killed, 5 inconclusive, 1 invalid, 1 survived as a ceiling']
+    research_autonomy/experiments/R3_explore/RESULTS.md:1: # Round 3 cheap tests: 26 ideas, 19 killed, 1 survived as a ceiling only (2026-12-23)
+    research_autonomy/experiments/R3_explore/capacity/RESULT.md:40: | shared-bias-1 | gain 0.8% < 5% (fail); interval above 0 and no set > 5% worse (ok); slope at k=0 favours extrapolation
+    research_autonomy/experiments/R3_explore/capacity/RESULT.md:41: | error-model-1 | 0.8% < 4% (fail); k > 0 in 7/7 (ok); no set > 5% worse (ok); best control gains more than the method (
+    ideas_agents shared-bias-1 kill_threshold: 'Kill if either holds:\n- Leave-one-set-out macro |e| does not fall at least 5% below the frozen ensemble (.101 '
+    ideas_agents error-model-1 kill_threshold: 'Kill unless all hold on the leave-one-family-out ensemble arm: (1) macro |e| at most .0970 against .1011, a 4%'
+  R3 units in units.json: 25 (Table 6 / N115 count 26 R3 ideas rejected)
+  split classes: R3.sb1 informative, R3.em1 informative; flags []
+FIXED (one unit per idea, RULES item 1):
+  N637 n=44; N638 32; 8; 4 (inconsistent 0); N650 72.7% -> prints 73% -> KILL; N639 stand-in 17; N651 not stand-in 15; 'other' 12

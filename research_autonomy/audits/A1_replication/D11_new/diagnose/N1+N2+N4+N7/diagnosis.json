@@ -1,0 +1,109 @@
+{
+ "rows": [
+  {
+   "id": "M40.4",
+   "numbers_row": "N821",
+   "source_value": "[−.31, .93] (s1.py: [−0.308, +0.930])",
+   "source_where": "research_autonomy/audits/A3_claims/followups/S1/run.out.txt:12; method s1.py:36-40; pre-registered RULES.md:78 (rule 9: 'computed on the Fisher-z scale')",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The source computes the prediction interval for one more benchmark on the Fisher-z scale: tanh(mean z ± t(.975,6)·sd_z·sqrt(1+1/7)). The paper never says so. Its section 3.1 (L83) describes only 'a t interval over their seven values', so a literal reader takes the raw scale. That is the replicator's primary reading, and its upper end of 1.25 lies outside the range of c_place. The replicator's own Fisher-z alternative (−.3078, .9300) equals the printed values.",
+   "verification": "pred_interval.py on the replicator's seven cut values (lines_out.json cutU/t4) and on the source's printed seven values. Raw t gives [−.1686, 1.2508]; Fisher z gives [−.3078, .9300]. Whole photos with Fisher z give [−.317, .910], matching N821's whole-photo value.",
+   "verified_value": null,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pred_interval.py ../../recompute/N2_51_53_S1_S2/lines_out.json",
+   "correction": "No change at L40: it points to section 5.3, where the M251.6 correction names the scale.",
+   "matters": "No. The lower end is below 0 under both readings, so 'a new one may show none' holds either way."
+  },
+  {
+   "id": "M251.6",
+   "numbers_row": "N821",
+   "source_value": "−.308",
+   "source_where": "research_autonomy/audits/A3_claims/followups/S1/run.out.txt:12 (s1.py:38-39; RULES.md:78)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as M40.4. The printed lower end is the Fisher-z prediction interval tanh(z̄ − t·s_z·sqrt(1+1/7)). The replicator's primary reading used the raw-scale t interval, which section 3.1 implies, and got −.1686. Its Fisher-z alternative gives −.3078, which equals the printed value.",
+   "verification": "pred_interval.py. Fisher z gives −.30782 from the replicator's values and −.30696 from the source's rounded values. Raw t gives −.16862.",
+   "verified_value": -0.308,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pred_interval.py ../../recompute/N2_51_53_S1_S2/lines_out.json",
+   "correction": "L251: 'One further benchmark could lie anywhere from −.31 to .93, so a new one may show none.' -> 'One further benchmark could lie anywhere from −.31 to .93 (95% prediction interval, t with 6 degrees of freedom on the Fisher-z scale), so a new one may show none.'",
+   "matters": "No. The lower end is below 0 either way."
+  },
+  {
+   "id": "M251.7",
+   "numbers_row": "N821",
+   "source_value": ".930",
+   "source_where": "research_autonomy/audits/A3_claims/followups/S1/run.out.txt:12 (s1.py:38-39; RULES.md:78)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as M251.6. The raw-scale upper end, 1.2508, cannot occur for c_place, which is at most 1. The Fisher-z upper end is .9300, which equals the printed value.",
+   "verification": "pred_interval.py gives .93002 with Fisher z and 1.25082 with raw t.",
+   "verified_value": 0.93,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pred_interval.py ../../recompute/N2_51_53_S1_S2/lines_out.json",
+   "correction": "Same correction as M251.6 (one sentence at L251).",
+   "matters": "No."
+  },
+  {
+   "id": "M103.7",
+   "numbers_row": "N805",
+   "source_value": ".0006: the largest of the per-model medians is .00062 (MetricAnything, unknown camera)",
+   "source_where": "research_autonomy/experiments/X25_tokens/controls.out.txt:7 (T1 lines 2-24); RESULT.md:11",
+   "cause": "DATA_DIFFERS",
+   "explanation": "The paper's number comes from X25's T1 control: highest tokens, cut photos, 218 control photos including DIODE. Each model's median |own − published| is .00058 to .00062 with unknown camera and .00030 to .00042 with the true camera. The largest is .00062, which prints as .0006, so the list's reading (largest of the per-model medians) is right. The replicator instead paired X22 frame L, an earlier run at the same settings with 179 photos and no DIODE, and got .000515. X25 SPEC.md:24 already gives that X22 figure as '.00051'. results/x25/records.jsonl.gz does exist, although the replicator wrote that x22 was the only stored pairing. The replicator computed correctly, but on a different run and different photos.",
+   "verification": "I reran X25's own control check with judge.py --controls (output m103_x25_controls.out.txt). The unknown-camera medians are .00060, .00062, .00058, .00061 and .00058; the largest is .00062. The run exited with status 0.",
+   "verified_value": 0.00062,
+   "command": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I code/x25/judge.py results/x25 --controls",
+   "correction": "",
+   "matters": "No. Both runs are far inside T1's bar of .001."
+  },
+  {
+   "id": "M147.w3",
+   "numbers_row": "N811",
+   "source_value": "1 (one pair: val/000148/CAMERA_05 = val/001879/CAMERA_05)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:87 (also RULES.md:43, pu_lib.py:284)",
+   "cause": "SOURCE_ERROR",
+   "explanation": "An md5 scan of all 1,000 DDAD image.jpg files finds two images that each occur twice, and each pair has two different depth.png files. The pairs are val/000148 = val/001879 and val/001705 = val/002506, all CAMERA_05. The place_units check found only the first pair, and its unit maps (pu_lib DDAD_DUP) merge only that pair. All four ids are in errors_44runs.npz with slightly different published errors. In the paper's places (step // 80) each pair is split across two places (1 and 23; 21 and 31). In the X20 scene map they fall in scenes 000151 and 000172, and 000170 and 000180.",
+   "verification": "I ran a read-only md5 over all DDAD image.jpg files on iLab, plus md5 of the depth and meta files of the four ids (ddad_dups.out.txt): 1,000 images, exactly two duplicate pairs, and four different depth files. m147_npz.py confirms that the four ids are rows 1814 and 2227, and 2195 and 2421, of the npz, with different e values (for example MoGe-2 .01803 and .01809).",
+   "verified_value": 2,
+   "command": "ilab run ilab1 'cd /common/users/$USER/vo/data/moge_eval/DDAD && find . -name image.jpg -print0 | xargs -0 md5sum | sort | uniq -w32 -D' | perl -pe 's/\\bva[0-9]{3}\\b/\\$USER/g'",
+   "correction": "L147: 'One photo of DDAD is in the set twice, with two depth files.' -> 'Two photos of DDAD are in the set twice, each with two depth files.' N811 also needs updating; it should cite this scan.",
+   "matters": "Only the sentence and the count. Two images out of 1,000 change no verdict, although the second pair is not merged in the place_units/S1 unit maps."
+  },
+  {
+   "id": "M263.3",
+   "numbers_row": "N829",
+   "source_value": ".309 cut; .298 whole (F_id +0.30915; +0.29781)",
+   "source_where": "research_autonomy/experiments/LS2_truthfree_channel/ls2.out.txt:9 and :31; RESULT.md:19",
+   "cause": "LIST_ERROR",
+   "explanation": "The paper prints 'about .30' as one rounded figure for the cut value (.309) and the whole-photo value (.298), parallel to '.09 to .10'. The frozen list set about=false and compared .30 as a point against the cut value. LIST.md rule 1 gives 'about' a tolerance of max(.0055, 5% of .30) = .015. Under that tolerance the replicator's .3091 agrees (difference .0091). The replicator's values (.3091 and .2978) equal the source's exactly.",
+   "verification": "m263_fid.py calls ls2.py's own photos, place_parts and split functions; its main, which writes files, is not run. NYUv2 cut gives F_id .3091 and F_pure .0974. NYUv2 whole gives F_id .2978 and F_pure .0901. The cut value agrees under the 'about' tolerance; the whole value agrees even as a point.",
+   "verified_value": 0.309,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I m263_fid.py",
+   "correction": "",
+   "matters": "No. An optional rewording would be '.30 to .31', parallel to '.09 to .10'; strictly, the complement would then be '.69 to .91'."
+  },
+  {
+   "id": "M570.6",
+   "numbers_row": "none (not in NUMBERS.md; source is the A2 repro T00)",
+   "source_value": "76 of 101",
+   "source_where": "research_autonomy/audits/A2_code_audit/repro/T00_edge_register_1.out.txt:35 (A2 RESULT.md:60, :169)",
+   "cause": "REDRAW_NOISE",
+   "explanation": "T00 counts runs whose 2.5% end lies above 0. It uses the stored seed 20261224 plus seeds 9000 to 9099, each with 10,000 multinomial place draws and the program constant .040744. That count is itself random. The replicator also used B = 10,000, but other seeds (5000 to 5100) and C = .0407, and got 90. Sixty further batches of 101 runs with the source's own logic give 74 to 92 (mean 83.8, sd 3.8). The source's 76 is a low draw (2 of 60 batches are at or below 76) and the replicator's 90 is a high one (3 of 60 are at or above 90). Both are draws from the same distribution. With the paper's printed constant .0407, the source's seeds give 79.",
+   "verification": "m570_count.py rebuilds T00's cell exactly and reproduces 76 of 101 with the stored interval 14.9 [.6, 27.3]. With C = .0407 the same seeds give 79. Ten more batches give 79 to 90. m570_batches.py adds 50 more batches; in total 5,031 of 6,060 runs (83.0%) have a lower end above 0.",
+   "verified_value": 76,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I m570_count.py m570_count.json",
+   "correction": "Optional, L570: 'above 0 in 76 of 101 runs of draws' -> 'above 0 in 76 of 101 runs of draws (83% of 6,060 runs with other seeds)'",
+   "matters": "No. The gain is 'ahead on the edge' either way, since the many-draw lower end is .18 > 0. The printed 76 is correct for its seeds but is a low draw."
+  },
+  {
+   "id": "M735.w3",
+   "numbers_row": "N993",
+   "source_value": "0 other rows (3 changed cells, all L01 = row 6)",
+   "source_where": "research_autonomy/experiments/X29e_calibration/calib.csv (110 cells); RESULT.md:27-32",
+   "cause": "REDRAW_NOISE",
+   "explanation": "At the printed table's base seed, only three cells change class, all in L01 (row 6): FoundationGeo-1.1, UniDepthV2-L and Depth Pro 2 B. Row 9 (L12, 10.2 [−.09, 19.1]) and row 15 (L19, 9.5 [−.007, 18.1]) are 'not shown' with the usual intervals and stay 'not shown' when widened. Row 12 depends on the L19 cell. The replicator's own ordinary intervals used other seeds, which put these edge cells 'ahead' (13 and 11 of 20 seeds), so widening flips them. Table S8's Draws column already marks them as on the edge (6, 4 and 4 of 20). Against the printed words the replicator itself gets 0, and widening never moves an end inward, so a printed 'not shown' cannot change.",
+   "verification": "m735_rows.py reads calib.csv: 110 cells, 3 changed, all mapped to row 6, and the word_change column sums to 3. It also lists the L12 and L19 cells as unchanged ('not shown' to 'not shown').",
+   "verified_value": 0,
+   "command": "cd '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7' && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I m735_rows.py /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X29e_calibration/calib.csv",
+   "correction": "",
+   "matters": "No. 'No other row' holds for the printed words, and rows 9, 12 and 15 are already marked as on the edge."
+  }
+ ],
+ "notes": "I found a cause for all eight DIFFERS rows. Only two of them call for a paper change.\n\n**Paper changes needed:**\n- **M147.w3 (source error):** DDAD has two images that appear twice in the set, not one, each pair with two depth files. The second pair is val/001705 = val/002506. L147 and N811 need the fix, and the place_units/S1 unit maps merge only the first pair.\n- **M40.4, M251.6, M251.7 (unclear text):** the printed [−.31, .93] is correct, but it is computed on the Fisher-z scale (S1 rule 9), and the paper never says so. One sentence at L251 should name the scale. The verdict does not change, because the lower end is below 0 either way.\n\n**No paper change needed:**\n- **M103.7 (different data):** the replicator used an earlier run (X22, 179 photos, no DIODE) and got .000515. Rerunning X25's own control check gives .00062, which prints as .0006.\n- **M263.3 (list error):** the paper says \"about .30\", but the frozen list was built without the \"about\" flag. Under the \"about\" tolerance the cut value .3091 agrees.\n- **M570.6 (redraw noise):** the source's seeds give exactly 76 of 101. Over 60 other batches the count runs from 74 to 92 (83% of 6,060 runs), and the replicator's 90 falls in that spread. A clarifying note is optional.\n- **M735.w3 (redraw noise):** the X29e table at the printed seed changes only row 6. Rows 9, 12 and 15 only change under the replicator's own seeds, and Table S8 already marks them as on the edge.\n\nAll runs were CPU only. The DDAD duplicate check was one read-only md5 scan on iLab, with the login name removed from the output; I checked that no file in the folder contains it. Nothing was written outside the diagnosis folder: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N1+N2+N4+N7/. DIAGNOSIS.md, the scripts and their outputs are there."
+}

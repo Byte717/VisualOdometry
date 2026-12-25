@@ -1,0 +1,661 @@
+{
+ "group": "N4_S6_S7",
+ "task": "N4_S6_S7: S6 the camera of DIODE and S7 the measured depth on the photos (draft 11)",
+ "items": [
+  {
+   "id": "M560.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "experiments/X15_benchmark_check/lens_result.json, key \"rows\" only (per-pair); usable = n>=50, n/matches>=.4, cells>=6 (X15 RULES A3): 607 usable of 675 decisive pairs (side+tilt), 6 scenes. Count of usable pairs whose best scale s for the camera-file lens (L887: 886.81/927.06) lies in [.95, 1.05]. (Same count for L1321: 607.)",
+   "ambiguity": "Best focal length read as the per-pair best scale of the file lens; the free fit (one f, no names) gives the same count.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "free-fit f within 5% of 886.81 (side) / 927.06 (tilt)",
+     "point": 0
+    },
+    {
+     "label": "free-fit f within 5% of either file value",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M562.2",
+   "status": "computed",
+   "point": 1321.38,
+   "method": "Read on iLab (read-only) from all 771 meta.json camera files of the MoGe benchmark copy of DIODE: normalised intrinsics x 1024 / x 768 give fx 1321.3827 px, fy 1321.7367 px in every file (ilab_meta_focal.txt); same values in cohort_v1.json K_pixels.",
+   "ambiguity": "Printed 1,321 may stand for fx (1321.38) or fy (1321.74); point = fx.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "fy",
+     "point": 1321.74
+    }
+   ]
+  },
+  {
+   "id": "M562.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Ways in S6 that measure the width focal length on the photos: (1) X15 free fit on the MoGe copy, sideways median 1336.34 px -> 1321.38 is 1.12% short; (2) X31b free fit on the makers' own photos, sideways median 1336.20 -> 1.11% short. Both lie in 1.1-1.2%. Count = 2.",
+   "ambiguity": "What counts as a \"way of measuring\" is not stated. A third candidate, X15 best scale of the stored lens (median s x 1321.38 = 1336.74 px, 1.15% short), also lies in 1.1-1.2%; counting it gives 3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "also count X15 best-scale measurement",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "M562.w4",
+   "status": "computed",
+   "point": 4,
+   "method": "Arithmetic: average of five models minus MoGe-2 = 5 - 1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M564.3",
+   "status": "computed",
+   "point": 0.000665,
+   "method": "X31b out_b/indoor_pairs.csv: median of per-pair gamma over the 218 pairs kept (why empty) in 3 indoor scenes; interval: whole scenes redrawn with all their pairs (stratification trivial, one set), percentile 2.5/97.5, 10 seeds x B=1000, mean over seeds.",
+   "ambiguity": "The paper does not say what is redrawn; X31 RULES (pre-run) says scenes (6, here 3). With 3 scenes the bootstrap distribution is discrete (sd over seeds ~0). Exact enumeration of all 27 scene draws given as alternatives.",
+   "cannot_reason": "",
+   "lo": 0.00052,
+   "hi": 0.00094,
+   "lo_sd": 1.14285e-19,
+   "hi_sd": 1.14285e-19,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "exact all scene draws, numpy linear",
+     "lo": 0.000585,
+     "hi": 0.000927,
+     "point": 0.000665
+    },
+    {
+     "label": "exact all scene draws, numpy lower",
+     "lo": 0.00052,
+     "hi": 0.00092,
+     "point": 0.000665
+    },
+    {
+     "label": "exact all scene draws, numpy higher",
+     "lo": 0.00062,
+     "hi": 0.00094,
+     "point": 0.000665
+    },
+    {
+     "label": "exact all scene draws, numpy nearest",
+     "lo": 0.00062,
+     "hi": 0.00092,
+     "point": 0.000665
+    },
+    {
+     "label": "exact all scene draws, numpy midpoint",
+     "lo": 0.00057,
+     "hi": 0.00093,
+     "point": 0.000665
+    }
+   ]
+  },
+  {
+   "id": "M564.4",
+   "status": "computed",
+   "point": 0.00075,
+   "method": "X31 out/pairs.csv: median of per-pair gamma of the loader reader (the scored truth, X31 verdict reader) over the 551 pairs kept, all 6 scenes; interval by redrawing whole scenes with their pairs, 10 seeds x B=1000.",
+   "ambiguity": "Copy value read as all scenes (the paper gives \"(indoor)\" only for the makers' files) and the loader reader; stored gamma has 5 decimals, so the median .00075 sits on a rounding edge of the 4th decimal. Raw reader and indoor-only given as alternatives.",
+   "cannot_reason": "",
+   "lo": 0.0006425,
+   "hi": 0.00091955,
+   "lo_sd": 3.53553e-06,
+   "hi_sd": 6.89686e-06,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "raw reader, all scenes",
+     "point": 0.00072,
+     "lo": 0.000642475,
+     "hi": 0.000817512
+    },
+    {
+     "label": "loader reader, indoor scenes only",
+     "point": 0.000785,
+     "lo": 0.000685,
+     "hi": 0.00104
+    },
+    {
+     "label": "exact all 6^6 scene draws (all percentile methods equal)",
+     "point": 0.00075,
+     "lo": 0.00064,
+     "hi": 0.00092
+    }
+   ]
+  },
+  {
+   "id": "M564.5",
+   "status": "computed",
+   "point": 1336.2,
+   "method": "X31b per-pair free fit (f, no names) on the makers' PNG photos, X15-usable pairs: median f of sideways pairs, indoor+outdoor pooled (n=392).",
+   "ambiguity": "Indoor/outdoor/pooled not specified for the focal lengths; all round to the same value.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "indoor only",
+     "point": 1336.05
+    },
+    {
+     "label": "outdoor only",
+     "point": 1336.36
+    }
+   ]
+  },
+  {
+   "id": "M564.6",
+   "status": "computed",
+   "point": 1320.03,
+   "method": "X31b free fit on makers' photos: median f of tilt pairs, smaller of the indoor and outdoor medians.",
+   "ambiguity": "Range \"1,320 to 1,321\" read as the tilt-pair medians of the makers' indoor and outdoor files (indoor 1320.03, outdoor 1321.00); pooled 1320.93.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "pooled indoor+outdoor",
+     "point": 1320.93
+    }
+   ]
+  },
+  {
+   "id": "M564.7",
+   "status": "computed",
+   "point": 1321.0,
+   "method": "X31b free fit on makers' photos: median f of tilt pairs, larger of the indoor and outdoor medians.",
+   "ambiguity": "Range \"1,320 to 1,321\" read as the tilt-pair medians of the makers' indoor and outdoor files (indoor 1320.03, outdoor 1321.00); pooled 1320.93.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "pooled indoor+outdoor",
+     "point": 1320.93
+    }
+   ]
+  },
+  {
+   "id": "M564.8",
+   "status": "computed",
+   "point": 7.77224,
+   "method": "X31b out_b/*_vs_moge.csv per photo: 100 x only_npy / (common + only_npy) = share of the makers' valid pixels not valid in the MoGe copy (only_png is 0 in every photo). Median over 325 indoor photos.",
+   "ambiguity": "Denominator = valid pixels of the makers' file (inferred).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M564.9",
+   "status": "computed",
+   "point": 37.9157,
+   "method": "X31b out_b/*_vs_moge.csv per photo: 100 x only_npy / (common + only_npy) = share of the makers' valid pixels not valid in the MoGe copy (only_png is 0 in every photo). Median over 446 outdoor photos.",
+   "ambiguity": "Denominator = valid pixels of the makers' file (inferred).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M564.10",
+   "status": "computed",
+   "point": 1.79934,
+   "method": "X31b out_b/*_vs_moge.csv per photo: 100 x only_npy / (common + only_npy) = share of the makers' valid pixels not valid in the MoGe copy (only_png is 0 in every photo). Minimum over outdoor photos.",
+   "ambiguity": "\"2 to 94%\" read as the range over outdoor photos.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M564.11",
+   "status": "computed",
+   "point": 94.0386,
+   "method": "X31b out_b/*_vs_moge.csv per photo: 100 x only_npy / (common + only_npy) = share of the makers' valid pixels not valid in the MoGe copy (only_png is 0 in every photo). Maximum over outdoor photos.",
+   "ambiguity": "\"2 to 94%\" read as the range over outdoor photos.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M566.1",
+   "status": "cannot",
+   "point": null,
+   "method": "not computed",
+   "ambiguity": "",
+   "cannot_reason": "UniK3D camera score rho_A needs (a) its exact definition, which is in UniK3D's released scoring code (only reachable as third-party .py files inside the repository/archives, which the blindness rules forbid; no internet), and (b) the makers' per-pixel depth masks of the 325 indoor photos (X31b extracted val.tar.gz to ilab3 scratch and deleted it; not in the checkout). No per-photo camera-score record exists among the allowed raw files (X31/X31b outputs hold gamma, focal fits and pixel counts only)."
+  },
+  {
+   "id": "M566.2",
+   "status": "computed",
+   "point": 325,
+   "method": "Rows (photos) of X31b out_b/indoor_vs_moge.csv = indoor validation photos compared; cohort_v1.json also lists archive_rows_total 325 for diode_indoor.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M568.1",
+   "status": "computed",
+   "point": 191,
+   "method": "Photos with older uncut runs: research_reset/experiments/E020_camera_consistency/records_*.jsonl hold 191 photos per model (MoGe-2 ViT-L, MetricAnything, FoundationGeo, UniDepthV2; no UniK3D), matched to cohort_v1.json: {'NYUv2': 40, 'KITTI': 40, 'ETH3D': 31, 'DIODE': 80}; all 191 found among the published per-photo errors.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M568.2",
+   "status": "computed",
+   "point": -3.89201,
+   "method": "Whole photos: results/x22/records.jsonl.gz, frame W, cam U, models moge2 and foundationgeo (six sets); DIODE from errors_44runs.npz published runs moge2, foundationgeo. |e| averaged photos->places->sets; MoGe-2 plus .0407 = |e+.0407|; gain = 100(1-M_FG/M_ref). Places: NYUv2 number//8 (157), KITTI drive (28), ETH3D scene (10), iBims-1 photo (100), DDAD frame//80 (50), HAMMER scene (7), DIODE scan (20). Seven sets.",
+   "ambiguity": "Point value only (the row is a point).",
+   "cannot_reason": "",
+   "note": "interval for reference: [-16.70, 7.03] (10 seeds x B=1000)"
+  },
+  {
+   "id": "M568.3",
+   "status": "computed",
+   "point": 0.661851,
+   "method": "Whole photos: results/x22/records.jsonl.gz, frame W, cam U, models moge2 and foundationgeo (six sets); DIODE from errors_44runs.npz published runs moge2, foundationgeo. |e| averaged photos->places->sets; MoGe-2 plus .0407 = |e+.0407|; gain = 100(1-M_FG/M_ref). Places: NYUv2 number//8 (157), KITTI drive (28), ETH3D scene (10), iBims-1 photo (100), DDAD frame//80 (50), HAMMER scene (7), DIODE scan (20). Six sets (without DIODE).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "interval for reference: [-14.12, 12.56]"
+  },
+  {
+   "id": "M568.w2",
+   "status": "computed",
+   "point": 6,
+   "method": "Arithmetic: 7 benchmarks - DIODE = 6.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M570.1",
+   "status": "computed",
+   "point": 191,
+   "method": "Same count as M568.1 (E020 records x cohort_v1.json): 40 NYUv2 + 40 KITTI + 31 ETH3D + 80 DIODE.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M570.2",
+   "status": "computed",
+   "point": 6.60759,
+   "method": "191 photos (cohort_v1.json x E020 records); cut = published per-photo errors in errors_44runs.npz (MoGe-2 = moge2_vitl_normal, the MoGe-2 with normals that Table S6 uses; metricanything_pointmap; foundationgeo; unidepth_v2); unknown camera; without DIODE = 111 photos of NYUv2 (places number//8, 40), KITTI (drives, 28), ETH3D (scenes, 10). |e| photos->places->sets equal; MoGe-2 plus .0407 = |e+.0407|. Interval: places redrawn within each set, same draws for both sides, percentile, 10 seeds x B=1000. MoGe-2+.0407 over MoGe-2.",
+   "ambiguity": "MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 5.78 [-0.08, 11.73].",
+   "cannot_reason": "",
+   "lo": -0.398968,
+   "hi": 12.8668,
+   "lo_sd": 0.278966,
+   "hi_sd": 0.338892,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "plain moge2 run",
+     "point": 5.78399,
+     "lo": -0.0815532,
+     "hi": 11.7296
+    }
+   ]
+  },
+  {
+   "id": "M570.3",
+   "status": "computed",
+   "point": 23.778,
+   "method": "191 photos (cohort_v1.json x E020 records); cut = published per-photo errors in errors_44runs.npz (MoGe-2 = moge2_vitl_normal, the MoGe-2 with normals that Table S6 uses; metricanything_pointmap; foundationgeo; unidepth_v2); unknown camera; without DIODE = 111 photos of NYUv2 (places number//8, 40), KITTI (drives, 28), ETH3D (scenes, 10). |e| photos->places->sets equal; MoGe-2 plus .0407 = |e+.0407|. Interval: places redrawn within each set, same draws for both sides, percentile, 10 seeds x B=1000. FoundationGeo-1.1 over MoGe-2+.0407.",
+   "ambiguity": "MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 28.74.",
+   "cannot_reason": "",
+   "lo": 6.0678,
+   "hi": 39.1352,
+   "lo_sd": 1.16613,
+   "hi_sd": 0.360436,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "plain moge2 run",
+     "point": 28.7383,
+     "lo": 12.0352,
+     "hi": 43.5813
+    }
+   ]
+  },
+  {
+   "id": "M570.4",
+   "status": "computed",
+   "point": 14.9235,
+   "method": "191 photos (cohort_v1.json x E020 records); cut = published per-photo errors in errors_44runs.npz (MoGe-2 = moge2_vitl_normal, the MoGe-2 with normals that Table S6 uses; metricanything_pointmap; foundationgeo; unidepth_v2); unknown camera; without DIODE = 111 photos of NYUv2 (places number//8, 40), KITTI (drives, 28), ETH3D (scenes, 10). |e| photos->places->sets equal; MoGe-2 plus .0407 = |e+.0407|. Interval: places redrawn within each set, same draws for both sides, percentile, 10 seeds x B=1000. MetricAnything over MoGe-2+.0407.",
+   "ambiguity": "MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 20.46.",
+   "cannot_reason": "",
+   "lo": 0.412748,
+   "hi": 27.3465,
+   "lo_sd": 0.761056,
+   "hi_sd": 0.609071,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "plain moge2 run",
+     "point": 20.4601,
+     "lo": 7.31833,
+     "hi": 32.0185
+    }
+   ]
+  },
+  {
+   "id": "M570.6",
+   "status": "computed",
+   "point": 90,
+   "method": "Same comparison as M570.4; 101 independent runs (seeds 5000-5100) of B=10,000 place redraws each (the paper's usual count); number of runs whose 2.5% end is above 0. Mean lower end over the 101 runs 0.237 (sd 0.182).",
+   "ambiguity": "The count depends strongly on B, which the sentence does not state for these runs; with B=1,000 per run the count is 67 of 101.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "B=1000 per run",
+     "point": 67
+    }
+   ]
+  },
+  {
+   "id": "M570.8",
+   "status": "computed",
+   "point": 21.3186,
+   "method": "191 photos, uncut = older runs research_reset/experiments/E020_camera_consistency, full_U.log_scale (the score S8 describes: ln of the ratio of medians), models moge2_vitl, metricanything, foundationgeo, unidepthv2; without DIODE = 111 photos, places as in M570.2. Average = mean of signed errors. 10 seeds x B=1000. Average of MetricAnything, FoundationGeo-1.1, UniDepthV2-L over MetricAnything.",
+   "ambiguity": "The three models are those named in S8 (\"The average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L\").",
+   "cannot_reason": "",
+   "lo": 9.32732,
+   "hi": 31.6263,
+   "lo_sd": 0.432783,
+   "hi_sd": 0.39719,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M570.9",
+   "status": "computed",
+   "point": -17.5729,
+   "method": "191 photos, uncut = older runs research_reset/experiments/E020_camera_consistency, full_U.log_scale (the score S8 describes: ln of the ratio of medians), models moge2_vitl, metricanything, foundationgeo, unidepthv2; without DIODE = 111 photos, places as in M570.2. Average = mean of signed errors. 10 seeds x B=1000. FoundationGeo-1.1 over MoGe-2+.0407.",
+   "ambiguity": "MoGe-2 of the older runs is moge2_vitl (only MoGe-2 ViT-L run stored).",
+   "cannot_reason": "",
+   "lo": -45.6429,
+   "hi": 4.56286,
+   "lo_sd": 2.00029,
+   "hi_sd": 0.930416,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M570.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Verdicts counted (camera unknown, cut and uncut): the four Table S6 rows over MoGe-2 (constant, MetricAnything, FoundationGeo-1.1, UniDepthV2-L) and the four gains below the table (the three models over MoGe-2+constant, the average of three over MetricAnything) = 16; verdict = ahead/behind/not shown from the mean interval ends of 10 seeds x B=1000, with DIODE (191 photos) vs without (111). Changes: cut const_over_moge: ahead -> not shown (9.32 -> 6.61); cut MA_over_mogec: not shown -> ahead (8.7 -> 14.92); cut FG_over_mogec: not shown -> ahead (9.98 -> 23.78); uncut FG_over_mogec: behind -> not shown (-22.16 -> -17.57); uncut avg3_over_MA: not shown -> ahead (10.0 -> 21.32). True-camera verdicts in and below Table S6 change 0 times.",
+   "ambiguity": "Which statements count as \"verdicts in and below Table S6\" is read from the text; the paragraph restricts to camera unknown.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M570.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "Verdicts counted (camera unknown, cut and uncut): the four Table S6 rows over MoGe-2 (constant, MetricAnything, FoundationGeo-1.1, UniDepthV2-L) and the four gains below the table (the three models over MoGe-2+constant, the average of three over MetricAnything) = 16; verdict = ahead/behind/not shown from the mean interval ends of 10 seeds x B=1000, with DIODE (191 photos) vs without (111). Gains not shown with or without DIODE whose point value changes sign: cut UD2_over_moge (-3.99 -> 9.82); cut UD2_over_mogec (-14.68 -> 3.44); uncut MA_over_moge (3.83 -> -1.44). True camera: 0.",
+   "ambiguity": "Same list of 16 unknown-camera gains.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M576.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "experiments/X14_old_truth/pilot.json: RELLIS-3D answers of the maker with a planted fault: 3, result \"found\": 0 (unplanted 5, called wrong 3).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.2",
+   "status": "computed",
+   "point": 640,
+   "method": "X14 units.json \"width\" (photo width as used in the drawings): NYUv2 640, iBims-1 640.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.3",
+   "status": "computed",
+   "point": 750,
+   "method": "X14 units.json width, KITTI.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.4",
+   "status": "computed",
+   "point": 1022,
+   "method": "X14 units.json widths of the other seven sets: {'RELLIS-3D': 1024, 'DDAD': 1022, 'ETH3D': 1024, 'DIODE': 1024, 'HAMMER': 1022, 'ZEDD': 1024, 'FIORD': 1024}; minimum.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.5",
+   "status": "computed",
+   "point": 1024,
+   "method": "X14 units.json widths of the other seven sets; maximum.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.7",
+   "status": "computed",
+   "point": 8.9,
+   "method": "X14 units.json \"unit\".\"shift\" (planted size 1 for faults where near things move more; record of the sizing procedure, size.json -> units.json). KITTI.",
+   "ambiguity": "Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.8",
+   "status": "computed",
+   "point": 7.3,
+   "method": "X14 units.json \"unit\".\"shift\" (planted size 1 for faults where near things move more; record of the sizing procedure, size.json -> units.json). DDAD.",
+   "ambiguity": "Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.9",
+   "status": "computed",
+   "point": 12.5,
+   "method": "X14 units.json \"unit\".\"shift\" (planted size 1 for faults where near things move more; record of the sizing procedure, size.json -> units.json). RELLIS-3D.",
+   "ambiguity": "Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M580.19",
+   "status": "computed",
+   "point": 21.07,
+   "method": "Table 4 lines (MoGe line = MoGe-2 + MetricAnything, Uni line = UniDepthV2-L + UniK3D-L, published cut runs; FIORD from R2 gate1_records/fiord.jsonl.gz, U arms); place errors = mean of members' place means; centred by set averages. Truth scatter that alone gives c_place: t^2 = mean(a'b') (section 3.4: V - mean(D^2)/2); largest possible = steadier line, min(mean a'^2, mean b'^2). Dagger where t^2 > bound: ['FIORD', 'KITTI', 'iBims-1'] (others not). Share of place redraws with t^2 <= bound (centring redone in each draw): {'iBims-1': 21.07, 'KITTI': 29.86, 'FIORD': 26.56}; iBims-1 and KITTI 10 seeds x B=1000 (sd over seeds 0.83, 1.99), FIORD exact over all 256 draws. Lowest of the three.",
+   "ambiguity": "Redraws with non-positive covariance counted as \"a wrong truth could give all of it\" (nothing left to explain). Counting only redraws with positive covariance: iBims-1 21.07, KITTI 29.86, FIORD 0.00.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "positive covariance only, lowest",
+     "point": 0.0
+    }
+   ]
+  },
+  {
+   "id": "M580.20",
+   "status": "computed",
+   "point": 29.86,
+   "method": "Table 4 lines (MoGe line = MoGe-2 + MetricAnything, Uni line = UniDepthV2-L + UniK3D-L, published cut runs; FIORD from R2 gate1_records/fiord.jsonl.gz, U arms); place errors = mean of members' place means; centred by set averages. Truth scatter that alone gives c_place: t^2 = mean(a'b') (section 3.4: V - mean(D^2)/2); largest possible = steadier line, min(mean a'^2, mean b'^2). Dagger where t^2 > bound: ['FIORD', 'KITTI', 'iBims-1'] (others not). Share of place redraws with t^2 <= bound (centring redone in each draw): {'iBims-1': 21.07, 'KITTI': 29.86, 'FIORD': 26.56}; iBims-1 and KITTI 10 seeds x B=1000 (sd over seeds 0.83, 1.99), FIORD exact over all 256 draws. Highest of the three.",
+   "ambiguity": "Redraws with non-positive covariance counted as \"a wrong truth could give all of it\" (nothing left to explain). Counting only redraws with positive covariance: iBims-1 21.07, KITTI 29.86, FIORD 0.00.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "positive covariance only, highest",
+     "point": 29.86
+    }
+   ]
+  },
+  {
+   "id": "M580.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "Distinct sets in X14 result/key.json other than the made-up pictures.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M596.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Rule written from S7 \"What the words mean\" and SPEC.md section 5-6 (count.py not read): per reader proof = at most 2 of 8 exact made-up pictures wrong and >= 2 of the set's 4 planted faults found (wrong, side within 45 deg; key direction 90 = down, 270 = up in image coordinates); fits = proof by both, >= 3 of 4 size-1 readings and >= 5 of 8 found, no unplanted photo wrong by both, >= 60% right/right or right/cannot say, and the program's common up-down move (result/shift.json) below half of size 1; does not fit = proof by both and >= 2 unplanted photos wrong by both to the same side; else cannot be judged. Answers a1-a5 (reader 1), b1-b5 (reader 2) joined to key.json by r1/r2. Outcomes: NYUv2 fits, KITTI cannot be judged, ETH3D cannot be judged, iBims-1 fits, DDAD cannot be judged, DIODE fits, HAMMER cannot be judged, ZEDD cannot be judged, RELLIS-3D cannot be judged, FIORD cannot be judged. Table S4 counts are reproduced by the same join.",
+   "ambiguity": "Direction convention of key.json inferred as image coordinates (y down); the other convention would make nearly all planted faults missed.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M596.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "RELLIS-3D unplanted photos called wrong by both readers (3 of 13): rellis_00004_000053: up-left/left, 6.2 px; rellis_00000_001095: down/down, 18.7 px; rellis_00002_001169: up-left/up-left, 7.4 px. Count with both sides left or up-left. Photo pixels = mean of the two readers' sizes (% of the enlarged box) x units.json limit.px/3 (READER.txt: 3% of a box = the limit), RELLIS-3D 1.133 px per %.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M596.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "Same 3 RELLIS-3D photos; count with both sides down (rellis_00004_000053: up-left/left, 6.2 px; rellis_00000_001095: down/down, 18.7 px; rellis_00002_001169: up-left/up-left, 7.4 px).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M596.w5",
+   "status": "computed",
+   "point": 1,
+   "method": "FIORD unplanted photos called wrong by both readers: Building_In_08: left/left, 4.8 px. Photo pixels = mean of the two readers' sizes (% of the enlarged box) x units.json limit.px/3 (READER.txt: 3% of a box = the limit), FIORD 1.133 px per %.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M596.w6",
+   "status": "computed",
+   "point": 4,
+   "method": "FIORD entries of key.json with role \"real\" (no planted fault).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M598.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Planted fault kinds in key.json: [['shift', 90], ['shift', 270], ['turn', 90], ['turn', 270]] (turn = all points alike, shift = near more; directions up/down only); none imitates a wrong distance or a camera off along the view.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M602.12",
+   "status": "computed",
+   "point": 4.8,
+   "method": "Half of size 1 for NYUv2: size 1 = 1.5% of the 640-px width = 9.6 px (units.json unit.turn), threshold = 9.6/2 = 4.8 px.",
+   "ambiguity": "The paper does not define the 4.8; method detail from SPEC.md section 6 (\"at half of size 1 or more, fits becomes cannot be judged\"). Program's common move for NYUv2 in result/shift.json: -4 px.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M604.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "not computed",
+   "ambiguity": "",
+   "cannot_reason": "Which agent slipped is not in any allowed raw record: answers/*.csv carry no notes on lost memory, and iLab old_truth_run holds only drawings, key.json and shift.json (no agent work files). The paper cites D134 (DECISIONS.md, forbidden) for it; not opened."
+  },
+  {
+   "id": "M604.w2",
+   "status": "computed",
+   "point": 10,
+   "method": "Recode the RELLIS-3D photo with the 19-px-down answers (rellis_00000_001095; either reader's answer) as \"cannot say\", plus every possible single second answer of either reader (2 x 260 cases); recount with the rule of M596.w1. Minimum number of sets whose outcome is unchanged = 10 (cases that change any outcome: 0); RELLIS-3D then has 2 photos wrong by both.",
+   "ambiguity": "The second slip (\"guessed where a photo came from\") is not identifiable from allowed files, so all possible second slips were tried; the identity of the first slip is taken from S7 (\"the photo with 19 pixels, the one with the slip\").",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M604.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "not computed",
+   "ambiguity": "",
+   "cannot_reason": "No allowed raw record says which drawings agents brightened: answers/*.csv have no such notes and no agent work files are stored locally or on iLab. The paper cites D134 (DECISIONS.md, forbidden); not opened."
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/D11_new/LIST_D11NEW.json",
+  "research_autonomy/audits/A1_replication/D11_new/PAPER_d11b.md (lines 67-134, 214-270, 510-620, 606-690 incl. S8)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-35: kinds, tolerances, blindness)",
+  "research_autonomy/experiments/X15_benchmark_check/pairs.csv (head only; not used)",
+  "research_autonomy/experiments/X15_benchmark_check/FROZEN.txt",
+  "research_autonomy/experiments/X15_benchmark_check/PLAN.md",
+  "research_autonomy/experiments/X15_benchmark_check/RULES.md",
+  "research_autonomy/experiments/X15_benchmark_check/lens_result.json (key names of \"judge\" seen, values not read; \"rows\" per-pair used)",
+  "research_autonomy/experiments/X31_diode_axis_ray/RULES.md",
+  "research_autonomy/experiments/X31_diode_axis_ray/AMENDMENT_X31b.md",
+  "research_autonomy/experiments/X31_diode_axis_ray/SCRUB_NOTE.md",
+  "research_autonomy/experiments/X31_diode_axis_ray/out_b/run.log, out_b/made.log",
+  "research_autonomy/experiments/X31_diode_axis_ray/out/pairs.csv",
+  "research_autonomy/experiments/X31_diode_axis_ray/out_b/indoor_pairs.csv",
+  "research_autonomy/experiments/X31_diode_axis_ray/out_b/outdoor_pairs.csv",
+  "research_autonomy/experiments/X31_diode_axis_ray/out_b/indoor_vs_moge.csv",
+  "research_autonomy/experiments/X31_diode_axis_ray/out_b/outdoor_vs_moge.csv",
+  "research_autonomy/experiments/X14_old_truth/SPEC.md",
+  "research_autonomy/experiments/X14_old_truth/READER.txt",
+  "research_autonomy/experiments/X14_old_truth/pilot.json",
+  "research_autonomy/experiments/X14_old_truth/result/key.json",
+  "research_autonomy/experiments/X14_old_truth/result/shift.json",
+  "research_autonomy/experiments/X14_old_truth/answers/a1-a5.csv, b1-b5.csv",
+  "research_autonomy/experiments/X14_old_truth/units.json",
+  "research_autonomy/experiments/X14_old_truth/size.json",
+  "research_autonomy/experiments/X14_old_truth/inside.json",
+  "research_autonomy/experiments/X14_old_truth/along.json",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz, SHA256.txt, log.txt (head)",
+  "research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz, zedd.jsonl.gz, rellis.jsonl.gz (structure checked: per-photo, per-arm records, no aggregates)",
+  "research_reset/experiments/E020_camera_consistency/records_{moge2_vitl,metricanything,foundationgeo,unidepthv2}.jsonl, model_{moge2_vitl,unidepthv2,foundationgeo,metricanything}.json",
+  "research_reset/experiments/H001_historical_crossmodel/crossmodel_results.json (structure only; aggregates, not used)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_main/per_image.csv, records.jsonl, models.json (heads; not used)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/L3600_dev/per_image.csv, command.txt (heads; not used)",
+  "DepthModelMax_Research/v6_v7_research_text/.../V601_gateA/per_image.csv, V6S2-09_fullmap_*/fullmap_per_view.csv (heads/counts; not used)",
+  "research_autonomy/results/r4_C1/dimed_ensemble.tgz, local_archive/cited_scratch_2026-12-24.tar.gz (file listings only)",
+  "iLab (read-only listings): /common/users/$USER/{vo/results, vo/data/moge_eval/DIODE, A1_twin_bundle (names only), vo/old_truth, vo/old_truth_run}; vo/results/r3/sweep/metricanything_pointmap.jsonl and r4/lens/moge2.jsonl (heads; not used); all 771 DIODE meta.json files (focal lengths)"
+ ],
+ "ambiguities": [
+  "M560.w1: Best focal length read as the per-pair best scale of the file lens; the free fit (one f, no names) gives the same count.",
+  "M562.2: Printed 1,321 may stand for fx (1321.38) or fy (1321.74); point = fx.",
+  "M562.w2: What counts as a \"way of measuring\" is not stated. A third candidate, X15 best scale of the stored lens (median s x 1321.38 = 1336.74 px, 1.15% short), also lies in 1.1-1.2%; counting it gives 3.",
+  "M564.3: The paper does not say what is redrawn; X31 RULES (pre-run) says scenes (6, here 3). With 3 scenes the bootstrap distribution is discrete (sd over seeds ~0). Exact enumeration of all 27 scene draws given as alternatives.",
+  "M564.4: Copy value read as all scenes (the paper gives \"(indoor)\" only for the makers' files) and the loader reader; stored gamma has 5 decimals, so the median .00075 sits on a rounding edge of the 4th decimal. Raw reader and indoor-only given as alternatives.",
+  "M564.5: Indoor/outdoor/pooled not specified for the focal lengths; all round to the same value.",
+  "M564.6: Range \"1,320 to 1,321\" read as the tilt-pair medians of the makers' indoor and outdoor files (indoor 1320.03, outdoor 1321.00); pooled 1320.93.",
+  "M564.7: Range \"1,320 to 1,321\" read as the tilt-pair medians of the makers' indoor and outdoor files (indoor 1320.03, outdoor 1321.00); pooled 1320.93.",
+  "M564.8: Denominator = valid pixels of the makers' file (inferred).",
+  "M564.9: Denominator = valid pixels of the makers' file (inferred).",
+  "M564.10: \"2 to 94%\" read as the range over outdoor photos.",
+  "M564.11: \"2 to 94%\" read as the range over outdoor photos.",
+  "M568.2: Point value only (the row is a point).",
+  "M570.2: MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 5.78 [-0.08, 11.73].",
+  "M570.3: MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 28.74.",
+  "M570.4: MoGe-2 version: the normals MoGe-2 (Table S6 note); with the plain moge2 run the value is 20.46.",
+  "M570.6: The count depends strongly on B, which the sentence does not state for these runs; with B=1,000 per run the count is 67 of 101.",
+  "M570.8: The three models are those named in S8 (\"The average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L\").",
+  "M570.9: MoGe-2 of the older runs is moge2_vitl (only MoGe-2 ViT-L run stored).",
+  "M570.w1: Which statements count as \"verdicts in and below Table S6\" is read from the text; the paragraph restricts to camera unknown.",
+  "M570.w3: Same list of 16 unknown-camera gains.",
+  "M580.7: Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+  "M580.8: Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+  "M580.9: Read from the procedure's record; I could not re-derive it from size.json with the stated log-log rule without the program (size.py not read).",
+  "M580.19: Redraws with non-positive covariance counted as \"a wrong truth could give all of it\" (nothing left to explain). Counting only redraws with positive covariance: iBims-1 21.07, KITTI 29.86, FIORD 0.00.",
+  "M580.20: Redraws with non-positive covariance counted as \"a wrong truth could give all of it\" (nothing left to explain). Counting only redraws with positive covariance: iBims-1 21.07, KITTI 29.86, FIORD 0.00.",
+  "M596.w1: Direction convention of key.json inferred as image coordinates (y down); the other convention would make nearly all planted faults missed.",
+  "M602.12: The paper does not define the 4.8; method detail from SPEC.md section 6 (\"at half of size 1 or more, fits becomes cannot be judged\"). Program's common move for NYUv2 in result/shift.json: -4 px.",
+  "M604.w2: The second slip (\"guessed where a photo came from\") is not identifiable from allowed files, so all possible second slips were tried; the identity of the first slip is taken from S7 (\"the photo with 19 pixels, the one with the slip\")."
+ ],
+ "notes": "Scripts: s6_diode.py, s7_count.py, gains.py, build_return.py; outputs s6_out.json, s7_out.json, gains_out.json. Place-label check (Table 4): stored npz labels give NYUv2 654 and DDAD 1000 places (one per photo), not 157 and 50; the paper's rules (photo number//8, frame number//80) give 157 and 50, used here; KITTI 28, ETH3D 10, iBims-1 100, HAMMER 7, DIODE 20, FIORD 4, ZEDD 46, RELLIS-3D 20 match. x22 whole-photo records store 157/50 already. Point values of Table 4 truth scatter (not my rows) come out .129/.034/.149/.076/.286/.053/.047/.041/.039/.046, a check of the reading. 3 rows cannot (M566.1, M604.w1, M604.w3)."
+}

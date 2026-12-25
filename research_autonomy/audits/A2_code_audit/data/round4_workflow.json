@@ -1,0 +1,106 @@
+[
+ {
+  "area": "F1_table6_rows_records",
+  "found": {
+   "candidates": [],
+   "checked_ok": [
+    "Row 2: L3 ETH3D indoor 30.8 [0.6, 49.5] and outdoor 46.6 [25.8, 58.5] pass; ARKit misses; Argoverse about 5.4x worse; the 'not passed' ruling and its reason match G2_RESULT and the protocol (seed edge already in seen S05)",
+    "Row 2: the paper leaves out 'interval above 0' from the 15% bar; both ETH3D halves meet it anyway, so no verdict change",
+    "Row 3: L2 ARKit -1.6 [-10.7, 4.3], ETH3D ten scenes 23.8 [12.4, 35.8], Argoverse .134 vs .026 (5.1x) all match gate2_*.json",
+    "Row 4: -40.1 [-58.1, -22.6] matches block_d.json; -20.2 without DIODE recomputed from per-set values; 849 sites matches D_RESULT; older place counting is disclosed",
+    "Row 5: C1 met two of three conditions (5 of 6; 11.1% [7.3, 14.9]; 3.8% [-1.3, 8.4] fails); 2,295 places matches the paper's 5.4",
+    "Row 6: 0 of 5 follows the frozen 4-of-5 rule; D79 UniDepthV2 repair keeps the verdict; without-DIODE largest crop effect .076 is under the .10 bar",
+    "Row 7 and Table 7: coverage, spread and correlation match results/r4_B/score (N095-N106); limits 1.5, .3, 50% and 30% match the frozen protocol",
+    "Table 7 note: first versions 1.76/.23 and 2.87/.56 match; Amendment 3 says repairs followed Stage 1 pictures and proposed corrections, without truth",
+    "Row 8: 0 of 80 pilot cases, 60% needed, not scored and not a kill; matches X1/K1 RESULT and RULING_2",
+    "Row 10: 16 ideas with 2 kept matches IDEAS.md; five focal fixes all have negative zoom mark Z under the frozen five-set mean (NYU reliance already judged in seen T06)"
+   ]
+  },
+  "skeptics": []
+ },
+ {
+  "area": "F2_x14_scripts",
+  "found": {
+   "candidates": [],
+   "checked_ok": [
+    "Table S4 counts, size-1 px, 'misfit that matters' px and outcome words match result/table.txt, units.json and SPEC section 1",
+    "5.3: on KITTI and DDAD each reader found exactly one of the two size-1 faults (repro/R4_F2_1)",
+    "RELLIS-3D: each reader found 1 of 4; 'wrong by one, cannot say' 2 are really cannot-say/wrong; .31 is the second count without the 19 px photo",
+    "RELLIS-3D notes about 6 and 7 px left/up-left and 19 px down; FIORD 5 px and 10 px left (repro/R4_F2_3)",
+    "Made-up pictures: 8 exact both 'right', 2 planted both found with the right side",
+    "123 of 130, missed by both 8, by one 5, 14 and 15 of 20, .98 and 1.00",
+    "Left-right at size 1 gives under .07 on every set (max .065, ETH3D) (repro/R4_F2_2)",
+    "Up to size-1 ranges, px widths, near-quarter values and the limit of 2.1 to 3.4 px agree with units and READER.txt",
+    "count.py word rule matches the paper's 'What the words mean' and SPEC section 5",
+    "ETH3D, HAMMER, FIORD plants come from places among the 80; the other sets' plants do not",
+    "The two further FIORD views (Building_In_08, _01) are not among the four borderline views",
+    "Program's common move: NYUv2 4 px up against a 4.8 limit; other readable sets 3 px or less",
+    "Odds 54%, 70% and 20% match N495 and N496 as quoted from try.txt"
+   ]
+  },
+  "skeptics": []
+ },
+ {
+  "area": "F3_hand_kept_numbers",
+  "found": {
+   "candidates": [
+    {
+     "title": "S4 'written after the halt' exceptions list misses whole-photo, S8 cut and 43-test audit numbers",
+     "file_line": "research_autonomy/reports/PAPER_DRAFT.md:510",
+     "affected_printed": "'The numbers on benchmarks and on the photos of Table 1 were there before, except for those on truth scatter, on whole drives, on DIODE's focal length and scenes, on one set left out and in S7'; line 359 '(full list in S4)'",
+     "original_value": "five kinds of benchmark numbers added after the halt",
+     "corrected_value": "Also added after it: whole-photo results (6.7% in the abstract, 1 of 3 leads, 5.5, Table S7), the S8 cut and feeding numbers, and the 43-test audit (72%) in 5.6",
+     "claim_changing": true,
+     "why": "Drafts up to draft 7 hold no whole-photo, cut-share or audit numbers; draft 10 does. The next S4 bullet says the photo-cutting text came last, but the exceptions sentence still says otherwise, and neither bullet names the audit paragraph.",
+     "repro": "research_autonomy/audits/A2_code_audit/repro/R4_hand_1.py (.out.txt)"
+    },
+    {
+     "title": "Locked-photo disclosure: four cases and two with all 81, not three and one (already filed, D182)",
+     "file_line": "research_autonomy/reports/PAPER_DRAFT.md:505 (also :359)",
+     "affected_printed": "S4 'Twice we saw averages...', 'all three still break our rule'; line 359 'in one case with all 81 of them'",
+     "original_value": "three cases, one with all 81 locked photos",
+     "corrected_value": "four cases, two with all 81 (adds Metric3D .117 over all 454 ETH3D photos, D104)",
+     "claim_changing": true,
+     "why": "A stated disclosure is incomplete. The lead has already recorded this in DECISIONS D182 from audit A1; it is listed only because it is not in A2's seen list.",
+     "repro": "DECISIONS.md:241 'Disclosure on the locked ETH3D scenes is incomplete in draft 10: four cases, not three; two with all 81 photos, not one.'"
+    }
+   ],
+   "checked_ok": [
+    "Table 7 and first-version spread/correlation values match B_sources/RESULT.md",
+    "C1 forecast 15% / pass 35% matches PREDICTION_driver.md (outcome C)",
+    "c1_training_data.csv columns sum to 41,068 / 2,538 / 2,295 / 165",
+    "S5 places needed 71-502 and 300-2,983 match power.py/power.json",
+    "X11: 0 of 46/50/50, ordinary 14 of 50",
+    "Table 6 row 9 class counts match ledger statuses (23 tests)",
+    "Table 6 row 10: five corrections, all with negative Z for MoGe-2 ViT-L",
+    "Audit: 43 units, 31 informative, 17 proxy, 14, other 12 match PA1 RESULT.md",
+    "S4 three truck places equal the trial scenes; walking count 169 to 166",
+    "S4 condition changes and 7-of-9 dry run match FINAL_REPORT 6.8 and D102",
+    "UniDepthV2 padding: benchmarks and Table 1 clean per D79",
+    "X14: 3 of 13 RELLIS-3D and two FIORD views match key and answers (one FIORD view is a planted drawing)",
+    "Table 2 truck timing ranges and 5.4 'about two thirds' agree",
+    "S6 camera-file and lens values match records"
+   ]
+  },
+  "skeptics": [
+   {
+    "title": "S4 'written after the halt' exceptions list misses whole-photo, S8 cut and 43-test audit numbers",
+    "vote": {
+     "refuted": true,
+     "independent_original": "S4 line 510 says: \"The numbers on benchmarks and on the photos of Table 1 were there before, except for those on truth scatter, on whole drives, on DIODE's focal length and scenes, on one set left out and in S7.\" The very next S4 bullet (line 511) says: \"How photos are cut (sections 3.2 and 5.5, S8) was written about last ... Then came a new run of MoGe-2 on 40 old photos of KITTI ... and last of all the run of five models on whole photos ... Most of the counts on what the averages of that run hang on were made after its results were known (S8).\"",
+     "independent_corrected": "No claim changes. The whole-photo numbers (6.7%, 1 of 3 leads, Table S7) and the S8 cut and feeding numbers are already listed in S4 as written last. The one gap left is a nit: S4 never names the 43-test audit paragraph in 5.6 (31/43 = 72% against an 80% mark, D151, new in draft 10) as written after the halt. That paragraph says its rules were fixed first, its figures count tests rather than benchmark values, and it argues against the paper's own count of rejections.",
+     "reasoning": "The sentence is quoted correctly, but S4 has to be read as a whole. In each of drafts 8, 9 and 10 the 'How photos are cut' bullet was extended to cover what was new in that draft: the S8 cut material, then the 40-photo KITTI run, then the five-model whole-photo run with 'counts made after its results were known'. Line 359's '(full list in S4)' therefore leads the reader to those disclosures. My check is R4_skeptic_1.py, with output in R4_skeptic_1.out.txt, under audits/A2_code_audit/repro/skeptic/R4_F3_hand_kept_numbers_0/. It confirms the bullet counts per draft and that S4 has no mention of the audit. The audit's 72% is a count of tests from the records, not a benchmark number, so it does not falsify the exceptions sentence. Leaving it unlisted changes no verdict, sign, pass/fail or shown/not-shown, and it is disclosure-neutral to unfavourable for the paper. That makes it a nit, not a change to any claim. Refuted."
+    }
+   },
+   {
+    "title": "Locked-photo disclosure: four cases and two with all 81, not three and one (already filed, D182)",
+    "vote": {
+     "refuted": false,
+     "independent_original": "Draft 10 says \"in one case with all 81 of them\" (L359). In S4 (L505) it lists three cases: the five-model published panel over 454 photos, and two averages holding 9 locked photos (the Table 6 / D111 work and E28_second_draw). It ends \"all three still break our rule\".",
+     "independent_corrected": "There are four cases, two of them with all 81 locked photos. The missing one is our own archive's Metric3D average on ETH3D: .117 over 454 photos and 13 scenes, made before the lock. It was seen after the lock in D104 (DECISIONS:153), X12 SPEC.md:197 and E28_trace.md section 4. S4 mentions neither Metric3D, .117 nor this archive.",
+     "reasoning": "(1) L359 and L505 of draft 10 say what the claim says. (2) The repro, which reads text records only and never opens accuracy.csv, quotes D104: \"Seen: ... .117 (our archive, accuracy.csv 861: 454 photos, so all 13 scenes...)\". That is separate from the N288 published panel and from the two 9-photo averages (D111, E28_second_draw:49). Count: 4 cases, 2 with all 81. D182 also accepts the gap. (3) Nothing saves the printed wording. D104 lets older averages stand as marked older numbers, but S4 itself says the older 9-photo averages break the rule \"read strictly\", so .117 falls in the same class. (4) Not seed-dependent. Caveat: this is a disclosure count, not a result; claim-changing only as an incomplete stated claim. Repro: RA/audits/A2_code_audit/repro/skeptic/R4_F3_hand_kept_numbers_1/R4_F3_hand_kept_numbers_1.py (.out.txt)."
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,146 @@
+{
+  "summary": "Free-time ideation for the team lead inbox: tooling/pipeline-correctness guards, 3 sub-angles + adversarial filter",
+  "agentCount": 4,
+  "logs": [],
+  "result": {
+    "kept": [
+      {
+        "id": "A2-VS1+P2 (merged; absorbs the seed and MC-point parts of VS2, SI2's draw-share field and P1's sentence binding)",
+        "title": "D163 edge gate for every interval behind the paper: a static screen on all NUMBERS rows, measured from the draws where the producer runs on this Mac, and the citing sentence must say 'on the edge'",
+        "question": "Can one command, run at every number freeze, list each verdict-bearing interval or count that fails D163 (fewer than 19 of 20 seeds at the paper's own draw count give the verdict)? It should work without rerunning cluster-only scripts, and it should fail unless the paper sentence that cites the row says 'on the edge' or the row is a registered exemption.",
+        "why_new": "D163 says the rule 'goes to every verdict', but no tool applies it. X29 axis (e) covers only its 23 ledger rows and excludes one-set statements (R§12 item 9). B02, B03 and B04 are all one-set or leave-one-out cells. A2's edge register was a one-off agent sweep of draft 10. check_numbers.py compares digits at printed precision, never reads PAPER_DRAFT.md (0 hits), and passed 656 of 656 rows with all 13 bugs in. New since the candidates were written: A1's blind recomputations already hold measured seed spreads (lo_sd, hi_sd) for 334 interval rows (10 or 20 seeds of B = 1,000; recompute/*/recomputed.json). Examples: B03, L607.6, hi -0.1 with sd 1.14; UniK3D N600, L298.8, lo .04 with sd .53; the knife edge L520.5, hi .02 with sd .55. So the screen can be calibrated on about 330 rows for free, not on 3. Design: (1) Static screen on NUMBERS shown values and key text. Key text matters because B04 lives only there: N517 'without ETH3D 11.9 [0.2, 22.8]'. The s.e. of an end is about 2.67*(width/3.92)/sqrt(B), with B per producer from MAP.md. Rows with unknown B are marked UNKNOWN, not passed. (2) Measured path: a runner wraps np.percentile and np.quantile at seed shift 0 (the output must be byte-identical). For each printed interval it logs the share of draws beyond 0 and beyond each registered bar (Gate 2's 15%, the 3% flat bar), with its binomial s.e. From these it computes the D163 probability exactly from one run, with no 20 reruns. (3) For a few rows, confirm by seed shift: default_rng(s) becomes default_rng([k, s]) for k = 1 to 19. The same runs flag full-sample point values that move with the seed (B11's class). (4) Count rows ('5 of 18', 'seven of ten', 'four', the abstract's '1 of 3 leads clear') get member lists, and their range over edge members must be disclosed. ONLINE: the Monte Carlo error of bootstrap percentile ends (from memory: Efron 1987; Booth and Sarkar 1998).",
+        "decision_it_changes": "Paper wording in draft 11. The tool gives the complete D163 list instead of the 3 rows found by hand. VS1's probe found about 10 flagged rows nobody examined (for example N053, N391, N516, N640 and N648), and the abstract's '1 of 3 leads clear' rests on an undisclosed UniK3D edge. Process: the gate's exit code becomes a step of every number freeze (draft 11+). X25, X28, X29b and ML2 numbers pass it before their RESULT.md freezes.",
+        "cheapest_decisive_test": "In a scratch copy, read-only on the repo, on NUMBERS.md and the paper at 8089f15 (draft 10, before the fixes). POSITIVE CONTROL: the static screen must flag B02 (N061, B = 2,000), B03 (N563), B04 (N517 key text) and N600, 4 of 4. Plant: in a copy, move one decided end (10.0 [.6, 17.4]) to 1 s.e. from 0; the gate must fire. Add 'on the edge' to the citing sentence; it must go quiet. CALIBRATION: scaled to B = 1,000, the width-based s.e. must lie within a factor of 2 of A1's measured sd on at least 90% of the about 330 rows. MEASURED PATH: run beside_constant.py and last_checks.py part B under the percentile wrapper. Shift 0 must be byte-identical. B03 and B04 must get a D163 probability below .95, and N563's cut row -56.3 [-92.6, -28.3] must get one above .99 (negative control). A 20-seed shift on those two producers must agree with the predicted counts within binomial noise. FIORD .22 must be flagged as a point that moves with the seed. PASS: all of the above, and flags on 10% or fewer of interval rows. KILL: any of B02 to B04 missed; or more than 20% of rows off by more than a factor of 2 in calibration (then drop the static screen and keep only the measured path); or shift 0 is not byte-identical (the wrapper leaks); or flags on more than 25% of rows.",
+        "cost": "CPU: under 1 h on this Mac (static screen and calibration take minutes; the wrapper runs once per producer; 2 producers x 20 seeds for the confirmation). 0 GPU h, 0 GB, no download. Agent: about 4 to 5 h. Nothing owner-only. The lead's yes is needed to commit, and the main lead's to make it a freeze step. B02's measured path needs the Gate 2 labels that exist only in another session's /private/tmp; without them, B02 is checked by the static screen only.",
+        "odds": "80% that it passes as a standing gate: VS1's probe already flags 3 of 3, and A1's measured spreads exist. About 40% that it changes at least one more printed verdict word in draft 11. Main risk: some percentile calls cannot be tied to printed lines. The static screen then carries those rows. EV: about 5 agent h and under 1 CPU h turn an already-decided paper-wide rule into a check that runs at every freeze, against the commonest class A2 found (3 of 13 bugs plus the unregistered counts)."
+      },
+      {
+        "id": "A2-SI1+P3 (merged; P3's named groups become the registry; SI3's held-out idea is supplied by a natural case)",
+        "title": "One run registry and a lint: no script picks runs by their name string or keeps a private run list, and every count stores its members and its population",
+        "question": "If run facts (camera known or not, model, size, line or family, U/K partner) come from one registry built from DIMED's own files and the paper's line table, and a lint refuses selection by name string and private run lists, would B01, B09 and B10 have been stopped, including a new, independent instance of B01, without false alarms on scripts that are right today?",
+        "why_new": "Found while filtering (read-only): the trap came back a third time, in code written blind to check the paper. A1's replicator audits/A1_replication/recompute/G11_cameras/hammer_runs.py selects `r.endswith('_withK')`. Its hammer_runs_out.json gives n_withK 23, min .1044 and 23 of 23 positive. So A1 will score S8's false 'all 23 too far' (L651) as REPLICATED. The lead should tell A1 before its comparison is read. The npz has no camera field (keys E, runs, ds, pl, fn), and the only exceptions are metric3d_v2 and metricanything_depthmap. So everyone infers the camera from the name. The rule was written down in X6 LINES_RESULT.md and in x4_constant HAD_CAMERA (12-23), and it still recurred in x16 (12-24) and A1 (12-25). Three files carry private copies of the list (x4_constant, X19 recount, X28). R3_explore/same-camera/check.py:141 and X24 selftest.py:135 treat any name without the suffix as U, which is latent. No existing guard looks at which runs made a number: check_numbers.py checks digits, X29 checks stability and A1 checks re-derivability (and fell into the trap).",
+        "decision_it_changes": "Method: new scripts select runs only through the registry. This covers X28, which reads exactly these HAMMER true-camera runs, and X29b and X20. Paper: B01's counts in S8 and 5.5 (25 runs, 24 too far, 'six' K-only), and a stated line definition for S1 (B10). Process: A1's L651 agreement is marked as a shared-convention agreement, not an independent replication.",
+        "cheapest_decisive_test": "In a scratch copy, read-only on the repo. (1) runs.json for the 44 runs, every field taken from DIMED's own run script or README and the paper's line table, none guessed. (2) A lint of about 40 lines that flags string tests on run names (endswith, 'in', [:-6], replace of '_withK') and module-level run lists outside the registry. (3) Count rows stored as member list plus population query. POSITIVE CONTROLS: the 4 known sites (same_photos:43, beside_constant:35, e28:107, a_dimed FAM). HELD-OUT natural case: A1's G11 hammer_runs.py, which was not used to design the lint. Rerun through the registry, it must give 25 runs, 24 too far and a minimum of -.144. Plant: a copy of e28 with one run dropped from OTHER must fail the population check for 'the 18'. NEGATIVE CONTROLS: x4_constant.py, X19 recount.py and X28 step1_join.py with their private lists replaced by the registry must give byte-identical outputs. PASS: 0 guessed fields; at least 3 of 4 known sites plus G11 flagged; 'all 23' fails against 25; at least 1 flag in 6 real or latent; negative controls identical. KILL: the camera of any run cannot be settled from DIMED's own files; or more than 25 flags with fewer than 1 in 8 real or latent; or registry selection changes the output of a script with no known bug.",
+        "cost": "Under 0.1 CPU h; 0 GPU h; 0 GB (the 1.4 MB npz is read in place); 2 to 3 agent h. Nothing owner-only. Adoption edits shared code/ and needs the lead's yes and coordination with the running X28 and X29 sessions.",
+        "odds": "80% that it passes: the B01 sites, the G11 case and the population check are near-certain. The risk is lint noise from the hard-coded lists in e28 and x22/judge. About 25% that the sweep finds a further latent selection error that feeds a printed number (R3_explore check.py:141 is unchecked). EV: 2 to 3 agent h close the one trap that recurred three times, the last time in a blind replication built to catch errors."
+      },
+      {
+        "id": "A2-VS3",
+        "title": "Replay invariant: every bootstrap row must equal the script's own point estimate recomputed on that row's resampled data",
+        "question": "If each place is repeated by its multinomial weight under a fresh label and the point estimate is recomputed (DRAWS = 0), does it equal the stored draw j? Any quantity fitted once outside the draw (constant, model choice, hindsight best) would then fail automatically, unless it is a listed, disclosed exemption.",
+        "why_new": "The fixed-fit class appears at least twice among the 13 bugs: B05 (x22/after.py:31-34) and B06 (c1_score.py:75, contested). SI2's agent reports a third, unprinted instance (judge.out.txt own-constant lines); this is unverified here, and the test would settle it. The archive mixes two interval methods without saying so: PN2 B4/B5, e28_2 own_constant and K42 refit in every draw; after.py and c1_score do not. No guard works at the level of the draws. x22/test_judge.py plants data changes and checks verdict words. A fixed fit judged by the same fixed fit is invisible to it. X29 checks its own refit against own_constant once, but that is a per-experiment equality, not a generic invariant. The width-based edge gate (first idea) cannot see this class: a fixed fit gives a narrower, self-consistent interval.",
+        "decision_it_changes": "Method: one convention (refit inside every draw) unless a fixed fit is declared and disclosed. The exemption list doubles as a check that every fixed fit is disclosed: e28 chosen(), N012/N296. Paper: any further undisclosed fixed fit widens its interval, as N627 widened from [13.0, 22.7] to [11.5, 26.3]. Process: a required test for the judge scripts still being written (X25, X28, X29b, ML2).",
+        "cheapest_decisive_test": "CALIBRATION: on e28 part 1 (gains of the 18 runs, nothing fitted), the replay of 5 draws must match the recorded rows to 1e-9 on 100% of gain calls. POSITIVE CONTROLS: after.py part 4 as stored must mismatch on its four lines, and A2's corrected refit (repro/L01_resample_units_2.py) must match. Through a 20-line adapter, c1_score's hindsight gain must mismatch. Plant: in a copy of e28_2.own_constant, move the fit out of the draw loop; it must fire. NEGATIVE CONTROLS: e28_2.own_constant, PN2 B4/B5 and x4_constant K42 must match. EXEMPTION: e28 chosen() must mismatch until it is listed. PASS: 100% calibration; B05, B06 and the plant fire; every negative control matches. KILL: calibration stays under 100% after 2 agent h of adapter fixes (place relabelling or the weighted-median rule breaks the invariant); or any audited refit function fires.",
+        "cost": "Under 1 CPU h on this Mac (5 point-only replays per script on the stored npz and the x22 records); 0 GPU h; 0 GB; 3 to 4 agent h. Nothing owner-only. A commit needs the lead's yes.",
+        "odds": "70% that it works on the e28 family and c1. A weighted median whose interpolation differs from duplication could break exact equality. 15 to 20% that it finds a new undisclosed fixed fit in existing code; A2's constant-fitting lens already looked. EV: small for draft 11. For half a day, it turns the refit convention from a reviewer's memory into a test that every remaining judge script must pass."
+      }
+    ],
+    "killed": [
+      "A2-VS2: merged into the first kept idea. It uses the same salted-seed mechanism as P2. Its extra axes are low-yield: A1's tolerance already accepts 5 percentile definitions for exact rows, and A2 cleared FIORD's quantile rule. The rounded-constant axis catches only B13, a digits change with no verdict. Its MC-point class (B11) is kept as the 'point moves with seed' output.",
+      "A2-P2: merged into the first kept idea as its confirmation mode. Run alone on every producer it costs up to 10 CPU h, to produce a list that A1's measured seed spreads (334 interval rows already on disk) plus one percentile-wrapped run per producer give in under 1 CPU h.",
+      "A2-VS1: kept as the core (the static screen) of the first kept idea, now calibrated on A1's about 330 measured spreads instead of 3 rows.",
+      "A2-P1: killed. It catches 0 of 13 bugs. Its main use, finding every sentence that repeats a corrected number, is already served by A1's LIST.json dup_of links (237 repeat rows) and A2's FOR_MAIN_LEAD. The /private/tmp scare is settled (D162, claim2_recount.py, A2 preserved/). Its paper-sentence binding is folded into the first kept idea. 4 to 6 agent h for a one-time propagation.",
+      "A2-P3: merged into A2-SI1. Its named-group definitions are SI1's registry. The dynamic per-line read log costs 5 to 8 agent h at 40% odds, for the same bug class (B01, B09) that SI1's static lint and population check catch at 80%.",
+      "A2-SI2: killed for now. 45% odds, 5 to 6 agent h, and adoption changes NUMBERS.md's format and shared helpers that the running X29 imports. Its fields are split among the kept ideas (run ids: SI1; share of draws beyond 0: edge gate; fit scope: VS3). The fields left (B08 photos vs places, B13 unrounded constant) are two no-verdict bugs. Reopen only if the kept ideas pass and a remaining class recurs.",
+      "A2-SI3: killed. It measures checks instead of adding one, and today's birth score (0 of 13) is already known. Its useful part, a held-out case written blind, is supplied naturally to SI1 by A1's G11 replicator, which repeated B01 independently."
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Ideate"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Filter"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "idea:stat",
+      "phaseIndex": 1,
+      "phaseTitle": "Ideate",
+      "agentId": "a621f593ba7011691",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798174570901,
+      "queuedAt": 1798174570821,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Repo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry (research_autonomy/ = RA). Owner's standing request: in free time, propose new research/tooling directions, each agent specialised. Protocol: team_lead/inbox/ideas/README.md (read it). Lens of this session (A2 code audit): TOOLING AND PIPELINE CORRECTNESS — guards, tests and invariants that would have prevented th…",
+      "promptFramed": true,
+      "lastProgressAt": 1798175026839,
+      "tokens": 195293,
+      "toolCalls": 29,
+      "durationMs": 455937,
+      "resultPreview": "{\"ideas\":[{\"id\":\"A2-VS1\",\"title\":\"Edge register in check_numbers.py: no verdict from an interval end within Monte Carlo noise of 0 or its bar, and no random-draw interval over 10 or fewer places, unless the sentence says so\",\"question\":\"Can check_numbers.py, on every run and without rerunning any script, flag each verdict-bearing interval with an end within 3 Monte Carlo s.e. of 0 or its bar, each…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "idea:prov",
+      "phaseIndex": 1,
+      "phaseTitle": "Ideate",
+      "agentId": "ada22a928b8150a66",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798174570901,
+      "queuedAt": 1798174570821,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Repo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry (research_autonomy/ = RA). Owner's standing request: in free time, propose new research/tooling directions, each agent specialised. Protocol: team_lead/inbox/ideas/README.md (read it). Lens of this session (A2 code audit): TOOLING AND PIPELINE CORRECTNESS — guards, tests and invariants that would have prevented th…",
+      "promptFramed": true,
+      "lastProgressAt": 1798174977223,
+      "tokens": 189062,
+      "toolCalls": 30,
+      "durationMs": 405190,
+      "resultPreview": "{\"ideas\":[{\"id\":\"A2-P1\",\"title\":\"One provenance check for the whole chain (paper sentence to N-row to output to producer to hashed inputs), with a rebuild from git archive and a byte comparison\",\"question\":\"Can one command show, for every number printed in PAPER_DRAFT.md, that (a) it equals the value of an N-row named in its own comment, (b) that row's output file is rebuilt byte for byte by a reg…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "idea:sem",
+      "phaseIndex": 1,
+      "phaseTitle": "Ideate",
+      "agentId": "a6fc87a182a69e735",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798174570902,
+      "queuedAt": 1798174570821,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Repo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry (research_autonomy/ = RA). Owner's standing request: in free time, propose new research/tooling directions, each agent specialised. Protocol: team_lead/inbox/ideas/README.md (read it). Lens of this session (A2 code audit): TOOLING AND PIPELINE CORRECTNESS — guards, tests and invariants that would have prevented th…",
+      "promptFramed": true,
+      "lastProgressAt": 1798174994695,
+      "tokens": 183369,
+      "toolCalls": 28,
+      "durationMs": 422661,
+      "resultPreview": "{\"ideas\":[{\"id\":\"A2-SI1\",\"title\":\"One run registry, so that no script picks runs by their name string (filed 2026-12-25 00:01 EST)\",\"question\":\"Suppose every script took run facts (camera known or not, model, size, line/family, cut or whole photos, U/K partner) from one registry built from DIMED's own run list and the paper's line table. Suppose also that a lint refused selection by name string an…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "filter",
+      "phaseIndex": 2,
+      "phaseTitle": "Filter",
+      "agentId": "a17bd6101d696e888",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798175026847,
+      "queuedAt": 1798175026845,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Repo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry (research_autonomy/ = RA). Owner's standing request: in free time, propose new research/tooling directions, each agent specialised. Protocol: team_lead/inbox/ideas/README.md (read it). Lens of this session (A2 code audit): TOOLING AND PIPELINE CORRECTNESS — guards, tests and invariants that would have prevented th…",
+      "promptFramed": true,
+      "lastProgressAt": 1798175334282,
+      "tokens": 173013,
+      "toolCalls": 30,
+      "durationMs": 307435,
+      "resultPreview": "{\"kept\":[{\"id\":\"A2-VS1+P2 (merged; absorbs the seed and MC-point parts of VS2, SI2's draw-share field and P1's sentence binding)\",\"title\":\"D163 edge gate for every interval behind the paper: a static screen on all NUMBERS rows, measured from the draws where the producer runs on this Mac, and the citing sentence must say 'on the edge'\",\"question\":\"Can one command, run at every number freeze, list e…"
+    }
+  ],
+  "totalTokens": 740737,
+  "totalToolCalls": 117
+}

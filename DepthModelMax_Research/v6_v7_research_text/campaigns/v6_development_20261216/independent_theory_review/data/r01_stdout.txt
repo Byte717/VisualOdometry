@@ -1,0 +1,73 @@
+      foundation   camera    n  sd_total  sd_within_domain  eta2_between_domain  mean_av2  sd_av2  mean_sun_kv1  sd_sun_kv1  mean_sun_kv2  sd_sun_kv2  mean_sun_realsense  sd_sun_realsense  mean_sun_xtion  sd_sun_xtion  eta2_between_scene_group  sd_within_scene_group
+0         A.vitb    known  581    0.0917            0.0853               0.1333   -0.0156  0.0778        0.0449      0.1147        0.0325      0.0799              0.0587            0.1532         -0.0900        0.0661                    0.3204                 0.0756
+1         A.vitb  unknown  581    0.1119            0.1066               0.0924    0.0092  0.0929        0.0437      0.1655        0.0989      0.0846              0.0617            0.2182          0.0452        0.0872                    0.3050                 0.0933
+2         A.vitl    known  581    0.0737            0.0690               0.1256    0.0241  0.0636        0.0193      0.1017        0.0173      0.0598              0.0295            0.1112         -0.0847        0.0690                    0.3562                 0.0592
+3         A.vitl  unknown  581    0.0829            0.0822               0.0185    0.0534  0.0760        0.0267      0.1620        0.0513      0.0665              0.0762            0.0928          0.0209        0.0800                    0.3342                 0.0677
+4    depthpro2-l    known  581    0.5120            0.5110               0.0040   -0.0891  0.6268       -0.0886      0.0913       -0.0410      0.0752             -0.0318            0.0925         -0.1786        0.0706                    0.0371                 0.5025
+5    depthpro2-l  unknown  581    0.5161            0.5152               0.0036   -0.1128  0.6296       -0.1447      0.1353       -0.0728      0.0895             -0.0041            0.1284         -0.1428        0.1245                    0.0373                 0.5064
+6  foundationgeo    known  581    0.0637            0.0585               0.1569   -0.0051  0.0478        0.0572      0.1148        0.0147      0.0629              0.0010            0.0811         -0.0820        0.0600                    0.4540                 0.0471
+7  foundationgeo  unknown  581    0.0740            0.0715               0.0686   -0.0183  0.0520        0.0033      0.1479        0.0300      0.0785              0.0211            0.1117         -0.0215        0.0901                    0.4379                 0.0555
+               a              b  pooled_corr  within_domain_corr  domain_mean_corr(5 pts)
+0         A.vitb         A.vitl        0.745               0.764                    0.888
+1         A.vitb  foundationgeo        0.516               0.460                    0.871
+2         A.vitb    depthpro2-l        0.005              -0.017                    0.915
+3         A.vitl  foundationgeo        0.566               0.536                    0.845
+4         A.vitl    depthpro2-l        0.018               0.002                    0.899
+5  foundationgeo    depthpro2-l        0.010              -0.009                    0.696
+                                   0       1              2
+foundation                    A.vitb  A.vitl  foundationgeo
+n                                581     581            581
+pooled_slope_ecam_on_dlogf   -0.5342  -0.448        -0.6048
+pooled_intercept              0.0026  0.0034         0.0074
+within_domain_slope          -0.4855 -0.4573        -0.5634
+corr                         -0.7918 -0.7338        -0.8954
+sd_e_cam                       0.059  0.0424           0.04
+sd_ystar_known                0.0917  0.0738         0.0638
+sd_ystar_unknown               0.112   0.083         0.0741
+cov_share_ecam_in_var_ystarU  0.3032  0.2349          0.276
+mean_dlogf                   -0.0626 -0.0696         0.0192
+sd_dlogf                      0.0875  0.0694         0.0593
+mean_dlogf_av2                -0.063 -0.0805         0.0361
+mean_ecam_av2                 0.0249  0.0292        -0.0133
+mean_dlogf_sun_kv1            0.0004 -0.0063         0.0609
+mean_ecam_sun_kv1            -0.0012  0.0074        -0.0539
+mean_dlogf_sun_kv2           -0.0723 -0.0382        -0.0164
+mean_ecam_sun_kv2             0.0664  0.0341         0.0152
+mean_dlogf_sun_realsense     -0.0014 -0.0457        -0.0218
+mean_ecam_sun_realsense       0.0031  0.0468         0.0201
+mean_dlogf_sun_xtion         -0.1429  -0.114        -0.0634
+mean_ecam_sun_xtion           0.1353  0.1056         0.0606
+                                  0       1       2       3       4       5       6       7              8              9              10             11
+foundation                    A.vitb  A.vitb  A.vitb  A.vitb  A.vitl  A.vitl  A.vitl  A.vitl  foundationgeo  foundationgeo  foundationgeo  foundationgeo
+regime                             U       U       K       K       U       U       K       K              U              U              K              K
+partition                      train     dev   train     dev   train     dev   train     dev          train            dev          train            dev
+n                               1345     581    1345     581    1345     581    1345     581           1345            581           1345            581
+identity_offset_mse           0.0035  0.0021  0.0018  0.0011  0.0023  0.0027  0.0006  0.0009         0.0022         0.0004         0.0012         0.0006
+identity_within_mse           0.0257  0.0114  0.0216  0.0073  0.0244  0.0068  0.0215  0.0048         0.0178         0.0051         0.0171         0.0034
+train_constant_offset_mse     0.0024  0.0012  0.0017  0.0011  0.0007  0.0001  0.0006  0.0007         0.0022         0.0004         0.0012         0.0006
+train_constant_within_mse     0.0257  0.0114  0.0216  0.0073  0.0244  0.0068  0.0215  0.0048         0.0178         0.0051         0.0171         0.0034
+domain_prior_PRIV_offset_mse     0.0  0.0004     0.0  0.0003     0.0  0.0005     0.0  0.0007            0.0         0.0007            0.0         0.0005
+domain_prior_PRIV_within_mse  0.0257  0.0114  0.0216  0.0073  0.0244  0.0068  0.0215  0.0048         0.0178         0.0051         0.0171         0.0034
+V6_head_offset_mse            0.0001  0.0001  0.0001  0.0002  0.0001  0.0001  0.0001  0.0002            0.0         0.0005            0.0         0.0007
+V6_head_within_mse            0.0151  0.0052  0.0123  0.0044  0.0177  0.0032  0.0136  0.0028         0.0127         0.0037         0.0132         0.0031
+head_within_domain_corr       0.6539  0.7452  0.6804  0.6309  0.5307  0.7257  0.6622   0.644         0.5592          0.527         0.5203         0.3772
+head_eta2_between_domain      0.1742   0.211   0.203  0.2611  0.0731  0.0633  0.0898  0.1341         0.4086         0.4623         0.3822         0.4393
+ystar_eta2_between_domain     0.0836  0.0924  0.0735  0.1333  0.0245  0.0185  0.0247  0.1256         0.1083         0.0686         0.0647         0.1569
+within_slope_ystar_on_head      1.24  1.1527  1.3675  0.9572  1.2005  1.0767  1.6671  1.0817         1.4403         0.9244         1.6719          0.662
+                                            0                 1                 2                 3            4            5            6            7
+head                         V604noaug(aug=0)  V604noaug(aug=0)  V604noaug(aug=0)  V604noaug(aug=0)  V604(aug=1)  V604(aug=1)  V604(aug=1)  V604(aug=1)
+regime                                      U                 U                 K                 K            U            U            K            K
+partition                               train               dev             train               dev        train          dev        train          dev
+n_pairs                                  2690               581              2690               581         2690          581         2690          581
+mean_dystar                             0.072            0.0664            0.0076            0.0133        0.072       0.0664       0.0076       0.0133
+sd_dystar                              0.1603            0.1341            0.1266            0.0867       0.1603       0.1341       0.1266       0.0867
+corr_dystar_logzoom                     0.243            0.2969           -0.0025            0.1183        0.243       0.2969      -0.0025       0.1183
+slope_dystar_on_logzoom                0.2592            1.1336           -0.0021            0.2921       0.2592       1.1336      -0.0021       0.2921
+mean_dyhat                            -0.1302            -0.138           -0.0391           -0.0473       0.0495       0.0487       0.0027       0.0132
+sd_dyhat                               0.0747            0.0686            0.0535            0.0546       0.0945       0.0897       0.0631       0.0584
+corr_dyhat_dystar                      0.0579            0.2202            0.1136           -0.0035       0.7341       0.7578       0.6296       0.6579
+rmse_equivariance_violation            0.2661            0.2457            0.1397            0.1191       0.1135         0.09       0.0998       0.0652
+rmse_if_head_ignores_zoom              0.1757            0.1495            0.1268            0.0876       0.1757       0.1495       0.1268       0.0876
+rmse_crop_resid                        0.2594            0.2574            0.1302            0.1381       0.0925       0.1232       0.0789       0.0961
+rmse_orig_resid                        0.1234            0.0722            0.1115            0.0676        0.124       0.0843       0.1113       0.0695
+{'lodo_units': 30, 'lodo_head_better_than_constant': 14, 'lodo_head_better_than_baseline': 11, 'lodo_constant_better_than_baseline': 13}

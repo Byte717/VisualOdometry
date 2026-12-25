@@ -1,0 +1,436 @@
+{
+ "gates": {
+  "G1": [
+   true,
+   "10 of 10 photos equal the cohort pixel for pixel (expected 10)"
+  ],
+  "G2": [
+   true,
+   "T vs X17 T36 and L vs X17 Lp; GPU cpu: not X17's (NVIDIA RTX A6000), judged on the median photo; infer() fov, U: median 0.0000, largest 0.0000 degrees (allowed .05); frame-wide error, U and K: median 0.00000, largest 0.00000 (allowed .0005); 0 records missing or of another size / tokens"
+  ],
+  "G3": [
+   true,
+   "ID equals T bit for bit on 10 of 10 photos"
+  ],
+  "G4": [
+   true,
+   "window solve on the whole of T against what MoGe's own infer() returned in the same pass: largest fov difference 0.0000 degrees (allowed .1); depth (z_net + shift) m from the window solve's shifts against infer()'s depth, inside infer()'s mask: largest relative difference U 9.8e-08, K 1.5e-07 (allowed 1e-3); 0 photos fail. Description: against MoGe's solve called again, shift U 0.0000 m, K 0.0000 m"
+  ],
+  "G5": [
+   true,
+   "focal x1.10 with the camera moves the window error by (middle photo) T +0.0563, L +0.0615 (allowed +.04 to +.11)"
+  ],
+  "G6": [
+   true,
+   "T resampled onto L's pixel grid (RL, L's tokens) against L, implied view on L's window: largest 0.001 degrees (allowed .5), drive-equal mean -0.000 (allowed .1). Description: T cut to L's window in T's pixels (RC) against L: largest 0.046, drive-equal mean -0.032"
+  ]
+ },
+ "identity": {
+  "whole": "identity holds",
+  "R": {
+   "T": [
+    0.9999283720564961,
+    0.9998055846315437,
+    1.000248664547133
+   ],
+   "L": [
+    0.9999757697219563,
+    0.9999184442558692,
+    1.000030332546551
+   ]
+  },
+  "lodo": {
+   "2011_09_26": "identity holds",
+   "2011_09_29": "identity holds",
+   "2011_09_30": "identity holds"
+  },
+  "day_dependent": false,
+  "verdict": "identity holds"
+ },
+ "answer": "shape",
+ "v1": "shape",
+ "v2": "opposite direction",
+ "lodo": {
+  "2011_09_26": {
+   "v1": "shape",
+   "v2": "opposite direction",
+   "answer": "shape",
+   "share": {
+    "SW": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "MI": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "GR": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "n": 4
+  },
+  "2011_09_29": {
+   "v1": "shape",
+   "v2": "opposite direction",
+   "answer": "shape",
+   "share": {
+    "SW": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "MI": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "GR": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "n": 8
+  },
+  "2011_09_30": {
+   "v1": "shape",
+   "v2": "opposite direction",
+   "answer": "shape",
+   "share": {
+    "SW": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "MI": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "GR": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "n": 8
+  }
+ },
+ "dd1": false,
+ "dd2": false,
+ "v2_role": "description only; it never changes the answer",
+ "v2_note": "the label names a pattern, not a cause: 'opposite direction' fits an error that follows ln(aspect) and also content in the rows the height cut removes",
+ "all": {
+  "v": {
+   "cut": [
+    -0.06052380957367236,
+    -0.06054661288690037,
+    -0.060496063840690825
+   ],
+   "sides": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "share": {
+    "SW": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "MI": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "GR": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   },
+   "mark": {
+    "SW": "low",
+    "MI": "low",
+    "GR": "low"
+   },
+   "v1": "shape",
+   "D_W": [
+    -0.06052380957367236,
+    -0.06054661288690037,
+    -0.060496063840690825
+   ],
+   "D_H": [
+    0.060335875204024454,
+    0.05929595950550636,
+    0.06117532276686943
+   ],
+   "rho": [
+    -0.9968948687967313,
+    -1.0108995674203973,
+    -0.9792481007752912
+   ],
+   "v2": "opposite direction",
+   "D_Wp": [
+    0.37006674902932896,
+    0.3690841942580503,
+    0.3706465641882465
+   ],
+   "D_Hp": [
+    0.08742110966122879,
+    0.08606950375097666,
+    0.08849136398501639
+   ],
+   "rhop": [
+    0.2362306526877409,
+    0.2321775452397339,
+    0.2391290648593656
+   ],
+   "pred": {
+    "aspect law in MoGe's unit (g = c + k ln aspect, k -0.73 fitted to the cut)": [
+     6.494072805403402,
+     -0.9889048187509326
+    ],
+    "v linear in ln(aspect) (k +0.12 fitted to the cut)": [
+     -0.9889048187509325,
+     0.2349238931133547
+    ],
+    "content in the sides only (v moves with the width cut only)": [
+     0.0,
+     0.07319013266727657
+    ],
+    "focal proportional to the frame width": [
+     -0.0,
+     -0.39858548708931724
+    ],
+    "constant focal in MoGe's unit (no cut in g)": [
+     0.06290252750798596,
+     NaN
+    ]
+   },
+   "share_Tmask": {
+    "SW": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "MI": [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    "GR": [
+     -0.0,
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  "lnm": {
+   "cut": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sides": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "share": {
+    "SW": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "MI": [
+     NaN,
+     NaN,
+     NaN
+    ],
+    "GR": [
+     NaN,
+     NaN,
+     NaN
+    ]
+   },
+   "mark": {
+    "SW": "middle",
+    "MI": "middle",
+    "GR": "middle"
+   },
+   "v1": "no verdict: the interval of the cut effect holds 0",
+   "D_W": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "D_H": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rho": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "v2": "no label: the width cut's interval holds 0"
+  },
+  "eU": {
+   "cut": [
+    9.476074618333236e-07,
+    -2.7891355031850213e-05,
+    4.126751081145162e-05
+   ],
+   "sides": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "share": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "mark": {
+    "SW": "low",
+    "MI": "low",
+    "GR": "low"
+   },
+   "v1": "no verdict: the interval of the cut effect holds 0",
+   "D_W": [
+    9.476074618333236e-07,
+    -2.7891355031850213e-05,
+    4.126751081145162e-05
+   ],
+   "D_H": [
+    0.00021697654302403195,
+    0.00016597247847309284,
+    0.00026893806293524613
+   ],
+   "rho": [
+    228.9730207529712,
+    -217.28626390778004,
+    228.9730207529712
+   ],
+   "v2": "no label: the width cut's interval holds 0"
+  },
+  "eK": {
+   "cut": [
+    0.03566406327479887,
+    0.033458984854353314,
+    0.03814659039586382
+   ],
+   "sides": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "share": {
+    "SW": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "MI": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "GR": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "mark": {
+    "SW": "low",
+    "MI": "low",
+    "GR": "low"
+   },
+   "v1": "shape",
+   "D_W": [
+    0.03566406327479887,
+    0.033458984854353314,
+    0.03814659039586382
+   ],
+   "D_H": [
+    -0.04170529800563075,
+    -0.043016508037149424,
+    -0.04036242025925026
+   ],
+   "rho": [
+    -1.1693927773816162,
+    -1.2747194145101346,
+    -1.0670632388664276
+   ],
+   "v2": "opposite direction"
+  }
+ }
+}

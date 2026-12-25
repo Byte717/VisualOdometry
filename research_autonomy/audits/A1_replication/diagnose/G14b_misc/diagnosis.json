@@ -1,0 +1,30 @@
+{
+ "group": "G14b_misc",
+ "rows": [
+  {
+   "id": "L524.5",
+   "source_value": "300",
+   "source_where": "experiments/R4_final/power.json:23 (\"rellis: ensemble vs UniK3D\" sites_for_5pct = 300; paired_sd_over_mean .3088588 at :22); NUMBERS.md:417 row N168 (paper comment cites only N167)",
+   "source_method": "experiments/R4_final/power.py:12-19: per data set, |e_med| per photo with unknown camera, photos equal within a place; sd = SD(ddof 1) over places of (single - average of four), divided by the AVERAGE OF FOUR's mean |e| over places; n = ceil((2.8*sd/.05)^2) (paired test, two-sided at 5%, 80% power). The paper prints the minimum over the 6 values (3 sets x 2 models); the docstring frames it as a gain over the frozen ensemble.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same data, same place means, same SD; the only material difference is the reference of the 5%. The source divides by the average's mean error (a 5% gain over the average of four). The replicator divided by the single model's mean (a 5% gain of the average over MetricAnything/UniK3D, as gains are stated elsewhere in the paper, e.g. Table 1). The paper defines a gain as against a named model (line 79) but names none for this 5%, so both readings fit. Because UniK3D has less error than the average on RELLIS-3D (ratio .81) and MetricAnything has more (1.26), the minimum moves from RELLIS vs UniK3D (300, source) to RELLIS vs MetricAnything (247.9, replicator). The 2.8 shortcut and the ceil are immaterial (exact z: 299.5).",
+   "verification": "diagnose/G14b_misc/check_power.py on experiments/R2/gate1_records/*.jsonl.gz: (1) the source method reproduces all six paired_sd_over_mean and sites_for_5pct in power.json exactly (min 300 = RELLIS vs UniK3D; RELLIS motion-corrected, rellis_nocomp would give 328/346 and does not match); (2) the same place means with the single model's mean as denominator and the exact z give 247.86 (RELLIS vs MetricAnything), the replicator's value; (3) the source denominator with the exact z instead of 2.8/ceil gives 299.49.",
+   "verified_value": 300,
+   "correction": "Line 524: 'To find a 5% gain in about 80% of tests takes about 71 to 502 separate places' -> 'To find a gain of 5% over our average in about 80% of tests (paired test, two-sided at the 5% level, spread divided by the average's error) takes about 71 to 502 separate places'; and '... MetricAnything and UniK3D. [P] <!-- N167; experiments/R4_final/power.json -->' -> '... MetricAnything and UniK3D, one spread per data set. [P] <!-- N167, N168; experiments/R4_final/power.json -->'. (If the authors prefer the gain of the average over the single model, as in Table 1, the range becomes '248 to 2,254'.)",
+   "matters": "no; a [P] description, and under either reference a 5% gain needs hundreds to thousands of places, so 'small gains need many places' and every verdict stand."
+  },
+  {
+   "id": "L524.6",
+   "source_value": "2,983",
+   "source_where": "experiments/R4_final/power.json:11 (\"zedd: ensemble vs UniK3D\" sites_for_5pct = 2983; paired_sd_over_mean .9752490 at :10); NUMBERS.md:417 row N168",
+   "source_method": "experiments/R4_final/power.py:12-19: same as L524.5. ZEDD (46 places, one photo each): SD(ddof 1) over places of (UniK3D - average of four) |e|, divided by the average of four's mean |e|; n = ceil((2.8*sd/.05)^2); the paper prints the maximum over the 6 set-by-model values.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same comparison (ZEDD vs UniK3D) and the same SD in source and replicator. The source divides by the average's mean error; the replicator divides by UniK3D's, which is 1.151 times larger, so cv falls from .975 to .847 and n from 2,983 to 2,254 (ratio 1.151^2 = 1.325). The paper does not name the model against which the 5% is measured, so both readings fit; neither is wrong. The 2.8 shortcut and the ceil make 2,983 instead of 2,986 (exact z), a 0.1% difference covered by 'about'.",
+   "verification": "diagnose/G14b_misc/check_power.py: the source method on the stored ZEDD records gives cv .9752490 and 2,983, identical to power.json; the same place means with UniK3D's mean as denominator and the exact z give 2,254.00, the replicator's value; the source denominator with the exact z gives 2,986.06.",
+   "verified_value": 2983,
+   "correction": "Same clarification as L524.5 (one edit covers both ends): state that the 5% is a gain over our average (spread divided by the average's error), the paired two-sided 5% test, one spread per data set, and cite N168 next to N167. No number changes under the source's reading.",
+   "matters": "no; the upper end only illustrates that small gains need thousands of places; under either reading (2,254 or 2,983) no claim or verdict changes."
+  }
+ ],
+ "notes": "Both rows have one cause: the paper does not say against which model the 5% gain is measured. The source (experiments/R4_final/power.py, the question being a gain over the frozen ensemble) divides the paired SD by the average of four's mean |e|. The replicator divided by the single model's mean |e|, the convention of the paper's other gains between the average and a single model. With the source's method, the stored gate1_records reproduce power.json exactly (all six spreads and sample sizes), so DATA_DIFFERS, SOURCE_ERROR and PAPER_TRANSCRIPTION are ruled out. The replicator's numbers are reproduced exactly under its own reading, so it is not REPLICATOR_ERROR. One minor point: the paper's HTML comment cites only N167 (71, 502); the measured-spread pair is N168. Another minor point: power.py uses 2.8 with ceil in place of the exact z.975 + z.80 = 2.8016, which gives 300 and 2,983 instead of 299.5 and 2,986, covered by 'about'. Files: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/diagnose/G14b_misc/DIAGNOSIS.md, check_power.py, check_power.json (same folder)."
+}

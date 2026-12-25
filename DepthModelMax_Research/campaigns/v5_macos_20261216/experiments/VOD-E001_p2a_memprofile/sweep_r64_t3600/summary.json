@@ -1,0 +1,178 @@
+{
+ "schema": "vod.memprofile.v1.sweep",
+ "started": "2026-12-24T17:04:52-0500",
+ "runs": [
+  {
+   "tag": "full_untied24_r64_dense_e4_t3600_solve-dense_U_float32",
+   "config": "untied24",
+   "decoder": "dense",
+   "expansion": 4,
+   "returncode": 0,
+   "seconds": 5.916344881057739,
+   "status": "ok",
+   "unique_params": 331525967,
+   "summary": {
+    "forward_alloc_max": 2848131840,
+    "forward_driver_max": 6085197824,
+    "forward_rss_max": 470532096,
+    "forward_footprint_max": 6502401176,
+    "cold_forward_alloc_max": 2848131840,
+    "cold_forward_driver_max": 6072614912,
+    "cold_forward_rss_max": 456720384,
+    "cold_forward_footprint_max": 6478791808,
+    "peak_phase": "decoder",
+    "peak_metric": "alloc",
+    "driver_growth_phase": "decoder",
+    "peak_subphase": "decoder.stages.4",
+    "decoder_is_peak_phase": true,
+    "decoder_or_stem_is_peak_phase": true,
+    "decoder_is_driver_growth_phase": true
+   }
+  },
+  {
+   "tag": "full_untied24_r64_strips8_e4_t3600_solve-dense_U_float32",
+   "config": "untied24",
+   "decoder": "strips",
+   "expansion": 4,
+   "returncode": 0,
+   "seconds": 5.5930750370025635,
+   "status": "ok",
+   "unique_params": 331525967,
+   "summary": {
+    "forward_alloc_max": 1892875008,
+    "forward_driver_max": 3937812480,
+    "forward_rss_max": 489832448,
+    "forward_footprint_max": 4373890200,
+    "cold_forward_alloc_max": 1892875008,
+    "cold_forward_driver_max": 3925229568,
+    "cold_forward_rss_max": 474759168,
+    "cold_forward_footprint_max": 4349133976,
+    "peak_phase": "decoder",
+    "peak_metric": "alloc",
+    "driver_growth_phase": "trunk",
+    "peak_subphase": "decoder.stages.2",
+    "decoder_is_peak_phase": true,
+    "decoder_or_stem_is_peak_phase": true,
+    "decoder_is_driver_growth_phase": false
+   }
+  },
+  {
+   "tag": "full_F9_r64_dense_e4_t3600_solve-dense_U_float32",
+   "config": "F9",
+   "decoder": "dense",
+   "expansion": 4,
+   "returncode": 0,
+   "seconds": 5.503714084625244,
+   "status": "ok",
+   "unique_params": 237154127,
+   "summary": {
+    "forward_alloc_max": 2470644480,
+    "forward_driver_max": 4839587840,
+    "forward_rss_max": 472449024,
+    "forward_footprint_max": 5258364080,
+    "cold_forward_alloc_max": 2470644480,
+    "cold_forward_driver_max": 4827004928,
+    "cold_forward_rss_max": 457277440,
+    "cold_forward_footprint_max": 5233427608,
+    "peak_phase": "decoder",
+    "peak_metric": "alloc",
+    "driver_growth_phase": "trunk",
+    "peak_subphase": "decoder.stages.4",
+    "decoder_is_peak_phase": true,
+    "decoder_or_stem_is_peak_phase": true,
+    "decoder_is_driver_growth_phase": false
+   }
+  },
+  {
+   "tag": "full_F9_r64_strips8_e4_t3600_solve-dense_U_float32",
+   "config": "F9",
+   "decoder": "strips",
+   "expansion": 4,
+   "returncode": 0,
+   "seconds": 5.665484189987183,
+   "status": "ok",
+   "unique_params": 237154127,
+   "summary": {
+    "forward_alloc_max": 1515404032,
+    "forward_driver_max": 3765911552,
+    "forward_rss_max": 491962368,
+    "forward_footprint_max": 4203938992,
+    "cold_forward_alloc_max": 1515404032,
+    "cold_forward_driver_max": 3753328640,
+    "cold_forward_rss_max": 476872704,
+    "cold_forward_footprint_max": 4179084464,
+    "peak_phase": "decoder",
+    "peak_metric": "alloc",
+    "driver_growth_phase": "trunk",
+    "peak_subphase": "decoder.stages.2",
+    "decoder_is_peak_phase": true,
+    "decoder_or_stem_is_peak_phase": true,
+    "decoder_is_driver_growth_phase": false
+   }
+  }
+ ],
+ "status": "ok",
+ "combos": [
+  [
+   "untied24",
+   "dense",
+   4
+  ],
+  [
+   "untied24",
+   "strips",
+   4
+  ],
+  [
+   "F9",
+   "dense",
+   4
+  ],
+  [
+   "F9",
+   "strips",
+   4
+  ]
+ ],
+ "comparisons": [
+  {
+   "config": "untied24",
+   "expansion": 4,
+   "dense_status": "ok",
+   "strips_status": "ok",
+   "strip_kill_rule": "strips pass (driver peak drop >= 150 MB)",
+   "cold_forward_driver_saving_bytes": 2147385344,
+   "cold_forward_alloc_saving_bytes": 955256832,
+   "cold_forward_footprint_saving_bytes": 2129657832,
+   "forward_driver_saving_bytes": 2147385344,
+   "forward_alloc_saving_bytes": 955256832,
+   "forward_footprint_saving_bytes": 2128510976,
+   "dense_peak_phase": "decoder",
+   "dense_driver_growth_phase": "decoder",
+   "decoder_is_dense_peak_phase": true,
+   "decoder_or_stem_is_dense_peak_phase": true,
+   "decoder_is_dense_driver_growth_phase": true,
+   "strips_peak_phase": "decoder"
+  },
+  {
+   "config": "F9",
+   "expansion": 4,
+   "dense_status": "ok",
+   "strips_status": "ok",
+   "strip_kill_rule": "strips pass (driver peak drop >= 150 MB)",
+   "cold_forward_driver_saving_bytes": 1073676288,
+   "cold_forward_alloc_saving_bytes": 955240448,
+   "cold_forward_footprint_saving_bytes": 1054343144,
+   "forward_driver_saving_bytes": 1073676288,
+   "forward_alloc_saving_bytes": 955240448,
+   "forward_footprint_saving_bytes": 1054425088,
+   "dense_peak_phase": "decoder",
+   "dense_driver_growth_phase": "trunk",
+   "decoder_is_dense_peak_phase": true,
+   "decoder_or_stem_is_dense_peak_phase": true,
+   "decoder_is_dense_driver_growth_phase": false,
+   "strips_peak_phase": "decoder"
+  }
+ ],
+ "expansion_comparisons": []
+}

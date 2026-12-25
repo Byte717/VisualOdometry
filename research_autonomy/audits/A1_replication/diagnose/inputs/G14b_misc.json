@@ -1,0 +1,50 @@
+[
+ {
+  "id": "L524.5",
+  "line": 524,
+  "kind": "R",
+  "task": "G14b_misc",
+  "printed": {
+   "point": "300",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 300.0,
+    "recomputed": 247.9,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Lower end of the range: number of separate places needed to detect a 5% gain in about 80% of tests. Uses the between-place spread measured on the photos of Table 1 (ZEDD, RELLIS-3D, FIORD: 338 photos, 70 places; unknown camera, cut photos) for the difference between the fixed average of four models (MetricAnything, FoundationGeo-1.1, UniDepthV2-L, UniK3D-L; equal weights on ln depth) and one single model, MetricAnything or UniK3D-L. [P]",
+  "replicator_ambiguity": "The paper does not state the spread statistic, the grouping, the test or the level. Primary: one spread per set and per comparison (6 values; the grouping is taken from the key structure of power.json, values not read), range = min to max. Spread = SD (ddof 1) over places of the per-place difference of mean |e| (reference minus average of four, photos equal within a place), divided by the reference model's mean |e| over places; same formula as L524.3. RELLIS-3D from rellis.jsonl.gz (motion-corrected, as in Table 1). Alternatives: pooled over the 70 places (one value per comparison), denominator = mean of both arms, one-sided test.",
+  "source_row": "L524.5"
+ },
+ {
+  "id": "L524.6",
+  "line": 524,
+  "kind": "R",
+  "task": "G14b_misc",
+  "printed": {
+   "point": "2,983",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 2983.0,
+    "recomputed": 2254.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Upper end of the range: number of separate places needed to detect a 5% gain in about 80% of tests, using the spread measured on the Table 1 photos between the average of four and MetricAnything or UniK3D-L (the other of the two comparisons). [P]",
+  "replicator_ambiguity": "The paper does not state the spread statistic, the grouping, the test or the level. Primary: one spread per set and per comparison (6 values; the grouping is taken from the key structure of power.json, values not read), range = min to max. Spread = SD (ddof 1) over places of the per-place difference of mean |e| (reference minus average of four, photos equal within a place), divided by the reference model's mean |e| over places; same formula as L524.3. RELLIS-3D from rellis.jsonl.gz (motion-corrected, as in Table 1). Alternatives: pooled over the 70 places (one value per comparison), denominator = mean of both arms, one-sided test.",
+  "source_row": "L524.6"
+ }
+]

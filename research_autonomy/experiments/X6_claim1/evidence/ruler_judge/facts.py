@@ -1,7 +1,7 @@
 """Judge's own count of the truck facts, from public tables only."""
 import json, collections as C, datetime as D, numpy as np
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/'
-M='/Users/akellavarun108/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/'
+M='/Users/<owner>/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
 J=lambda n: json.load(open(M+n+'.json')); K=json.load(open(R+'truck_ruler_scenes.json')); cand={r['scene']:r for r in K}
 sc=J('scene'); sm=J('sample'); ep=J('ego_pose'); print('scenes',len(sc),'samples',len(sm),'poses',len(ep)); print(sc[0]); print(sm[0]); print(ep[0])
 T=np.array([p['timestamp'] for p in ep]); X=np.array([p['translation'] for p in ep]); o=np.argsort(T); T,X=T[o],X[o]

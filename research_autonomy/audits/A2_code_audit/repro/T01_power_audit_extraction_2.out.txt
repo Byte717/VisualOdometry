@@ -1,0 +1,14 @@
+ORIGINAL (with the gate stops):
+  N637 n=43; N638 31; 8; 4 (inconsistent 0); N650 72.1% -> prints 72% -> KILL; N639 stand-in 17; N651 not stand-in 14; 'other' 12
+Evidence (RULES step 1 word list applied to the ledger statuses; step 2 to the RESULT titles):
+    ledger R4.B1: status 'STOPPED at Stage 1, confirmed' -> kill word: False
+    ledger R4.B2: status 'STOPPED at Stage 1, confirmed' -> kill word: False
+    ledger R4.B3: status 'STOPPED at Stage 1, confirmed' -> kill word: False
+    ledger X5.K44: status 'stopped' -> kill word: False
+    experiments/R4_final/B_sources/RESULT.md: first lines have a kill word: False; anywhere in file: True
+    experiments/X5/K44/RESULT.md: first lines have a kill word: False; anywhere in file: False
+    research_autonomy/DECISIONS.md:75: - 2026-12-23 D64 (13:58 EST). **K25: KILL for both averages** (`experiments/X3/K25/RESULT.md`), as forecast. **K44: STOP, so X5.2 is not trained** (`e
+    reasonedIdeas/other_directions_checks/power_audit/RESULT.md:98: - "Closed on paper" is my column, and so is including the four gate stops; both are shown with and without.
+  gate_stop units: ['K44', 'R4.B1', 'R4.B2', 'R4.B3'] -> classes [('K44', 'borderline'), ('R4.B1', 'informative'), ('R4.B2', 'informative'), ('R4.B3', 'informative')]
+FIXED (registered selection, steps 1-3):
+  N637 n=39; N638 28; 7; 4 (inconsistent 0); N650 71.8% -> prints 72% -> KILL; N639 stand-in 17; N651 not stand-in 11; 'other' 11

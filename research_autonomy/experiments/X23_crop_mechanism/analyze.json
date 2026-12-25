@@ -1,0 +1,545 @@
+{
+ "gates": {
+  "G1": [
+   true,
+   "40 of 40 photos equal the cohort pixel for pixel (expected 40)"
+  ],
+  "G2": [
+   true,
+   "X23's T against the in-job rerun of X17's T36 and L against Lp (X17's own frames, settings, Model call and line; same job, same loaded network), every photo, any GPU: infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 0.00000, L U 0.00000, K 0.00000 (allowed 0.0005); 0 of 40 photos fail; 0 pairs missing or of another size / tokens"
+  ],
+  "G3": [
+   true,
+   "ID's input equals T's bit for bit on 40 of 40 photos (ID is input only: not fed to the model)"
+  ],
+  "G4": [
+   true,
+   "window solve on the whole of T against what MoGe's own infer() returned in the same pass: largest fov difference 0.0000 degrees (allowed .1); depth (z_net + shift) m from the window solve's shifts against infer()'s depth, inside infer()'s mask: largest relative difference U 1.2e-07, K 3.3e-07 (allowed 1e-3); 0 photos fail. Description: against MoGe's solve called again, shift U 0.0000 m, K 0.0000 m"
+  ],
+  "G5": [
+   true,
+   "focal x1.10 with the camera moves the window error by (middle photo) T +0.0857, L +0.0891 (allowed +.04 to +.11)"
+  ],
+  "G6": [
+   false,
+   "T resampled onto L's pixel grid (RL, L's tokens) against L, implied view on L's window: largest 1.316 degrees (allowed .5), drive-equal mean -0.385 (allowed .1). Description: T cut to L's window in T's pixels (RC) against L: largest 0.918, drive-equal mean -0.133"
+  ]
+ },
+ "g2_description": {
+  "determinism": {
+   "T": {
+    "fov_U": 0.0,
+    "new_U": 0.0,
+    "new_K": 0.0,
+    "same_input": 40,
+    "pairs": 40
+   },
+   "L": {
+    "fov_U": 0.0,
+    "new_U": 0.0,
+    "new_K": 0.0,
+    "same_input": 40,
+    "pairs": 40
+   }
+  },
+  "cross_gpu": {
+   "missing": 0,
+   "lines": 160,
+   "fov U": {
+    "middle": 0.0016924886438545172,
+    "largest": 0.0049052915755680715,
+    "photos_beyond": 0,
+    "photos": 40,
+    "beyond_by_setting": {
+     "T36": 0,
+     "Lp": 0
+    }
+   },
+   "new U": {
+    "middle": 1.2376030277289063e-05,
+    "largest": 7.418747931903225e-05,
+    "photos_beyond": 0,
+    "photos": 40,
+    "beyond_by_setting": {
+     "T36": 0,
+     "Lp": 0
+    }
+   },
+   "new K": {
+    "middle": 2.292324973030002e-05,
+    "largest": 8.174156034667507e-05,
+    "photos_beyond": 0,
+    "photos": 40,
+    "beyond_by_setting": {
+     "T36": 0,
+     "Lp": 0
+    }
+   }
+  },
+  "runs": "GPU NVIDIA RTX 4500 Ada Generation (device cuda), torch 2.11.0+cu128, CUDA 12.8",
+  "lines": [
+   "determinism (a description, not a gate; the same numbers G2 uses): X23's T arm and the in-job X17 reference T36 are the same input through the same network twice: largest |difference| infer() fov U 0.0000 degrees, 'new' U 0.00000, K 0.00000; inputs equal bit for bit on 40 of 40 photos. L against Lp likewise: fov U 0.0000, 'new' U 0.00000, K 0.00000; inputs equal on 40 of 40",
+   "cross-GPU description (a description, not a gate; it changes no gate and no verdict): the in-job X17 reference (run start record: GPU NVIDIA RTX 4500 Ada Generation (device cuda), torch 2.11.0+cu128, CUDA 12.8) against X17's stored records (rlab7, NVIDIA RTX A6000), same photo, setting and camera; tolerances, stated for reading only: 0.05 degree (fov U), 0.0005 ('new' U and K)",
+   "   infer() fov, U: middle 0.0017, largest 0.0049 degrees; photos beyond 0.05: 0 of 40 (T36 0, Lp 0)",
+   "   X17's 'new' score, U: middle 0.00001, largest 0.00007; photos beyond 0.0005: 0 of 40 (T36 0, Lp 0)",
+   "   X17's 'new' score, K: middle 0.00002, largest 0.00008; photos beyond 0.0005: 0 of 40 (T36 0, Lp 0)",
+   "   0 of 160 reference lines have no stored X17 line of the same size and tokens"
+  ]
+ },
+ "identity": {
+  "whole": "identity holds",
+  "R": {
+   "T": [
+    1.0003736731662103,
+    0.9990357538513774,
+    1.0013867879027962
+   ],
+   "L": [
+    0.9999979355273725,
+    0.9994132133468087,
+    1.0004954647265751
+   ]
+  },
+  "lodo": {
+   "2011_09_26": "identity holds",
+   "2011_09_28": "identity holds",
+   "2011_09_29": "identity holds",
+   "2011_09_30": "identity holds",
+   "2011_10_03": "identity holds"
+  },
+  "day_dependent": false,
+  "verdict": "identity holds"
+ },
+ "answer": "no verdict: a gate fails",
+ "v1": "not decided",
+ "v2": "opposite direction",
+ "lodo": {
+  "2011_09_26": {
+   "v1": "not decided",
+   "v2": "opposite direction",
+   "answer": "no verdict: a gate fails",
+   "share": {
+    "SW": [
+     -0.12083415468447933,
+     -0.3559769140407861,
+     0.10252240103384239
+    ],
+    "MI": [
+     -1.2890701612243118,
+     -1.6376682749558327,
+     -1.0070227262731986
+    ],
+    "GR": [
+     -0.33832107532813516,
+     -0.5014026164540544,
+     -0.18705708341030317
+    ]
+   },
+   "n": 9
+  },
+  "2011_09_28": {
+   "v1": "not decided",
+   "v2": "opposite direction",
+   "answer": "no verdict: a gate fails",
+   "share": {
+    "SW": [
+     -0.08965853034795841,
+     -0.16909157097663433,
+     -0.013118852325467365
+    ],
+    "MI": [
+     -1.2253609094294597,
+     -1.4284285277225346,
+     -1.0418464961917533
+    ],
+    "GR": [
+     -0.3415344618250341,
+     -0.42718264398318234,
+     -0.265736111219472
+    ]
+   },
+   "n": 38
+  },
+  "2011_09_29": {
+   "v1": "not decided",
+   "v2": "opposite direction",
+   "answer": "no verdict: a gate fails",
+   "share": {
+    "SW": [
+     -0.09060714902899708,
+     -0.16936320069899077,
+     -0.014929613714973389
+    ],
+    "MI": [
+     -1.2022669086849425,
+     -1.401145390562895,
+     -1.0184052923008955
+    ],
+    "GR": [
+     -0.3399081049461959,
+     -0.42442745142971644,
+     -0.264887944959107
+    ]
+   },
+   "n": 38
+  },
+  "2011_09_30": {
+   "v1": "not decided",
+   "v2": "opposite direction",
+   "answer": "no verdict: a gate fails",
+   "share": {
+    "SW": [
+     -0.09542214237614549,
+     -0.17230278922855474,
+     -0.02777428893699528
+    ],
+    "MI": [
+     -1.2425828343306922,
+     -1.45740371554274,
+     -1.0456209892496935
+    ],
+    "GR": [
+     -0.37474380037899796,
+     -0.46337453847133603,
+     -0.29439142677608193
+    ]
+   },
+   "n": 37
+  },
+  "2011_10_03": {
+   "v1": "not decided",
+   "v2": "opposite direction",
+   "answer": "no verdict: a gate fails",
+   "share": {
+    "SW": [
+     -0.06332840934305312,
+     -0.13365949957130585,
+     0.006403463829934681
+    ],
+    "MI": [
+     -1.1769457872947409,
+     -1.3645915801956774,
+     -0.9933277814323515
+    ],
+    "GR": [
+     -0.32882021045978943,
+     -0.41364197826128274,
+     -0.25457931068485573
+    ]
+   },
+   "n": 38
+  }
+ },
+ "dd1": false,
+ "dd2": false,
+ "v2_role": "description only; it never changes the answer",
+ "v2_note": "the label names a pattern, not a cause: 'opposite direction' fits an error that follows ln(aspect) and also content in the rows the height cut removes",
+ "all": {
+  "v": {
+   "cut": [
+    -0.16574976918125747,
+    -0.17620704806475299,
+    -0.15553453014116556
+   ],
+   "sides": {
+    "SW": [
+     0.01440153703881264,
+     0.0019349454206513182,
+     0.027555584168881354
+    ],
+    "MI": [
+     0.20156949229953025,
+     0.1718728474297418,
+     0.23095979029565047
+    ],
+    "GR": [
+     0.05723412420254877,
+     0.04699177413941916,
+     0.06802648302428642
+    ]
+   },
+   "share": {
+    "SW": [
+     -0.08688722228664875,
+     -0.16395891995886377,
+     -0.01188399735351717
+    ],
+    "MI": [
+     -1.2161072277518632,
+     -1.4083812218924767,
+     -1.0349199199890902
+    ],
+    "GR": [
+     -0.34530439761855575,
+     -0.43159111262648014,
+     -0.2710888171686206
+    ]
+   },
+   "mark": {
+    "SW": "low",
+    "MI": "middle",
+    "GR": "middle"
+   },
+   "v1": "not decided",
+   "D_W": [
+    -0.16574976918125747,
+    -0.17620704806475299,
+    -0.15553453014116556
+   ],
+   "D_H": [
+    0.1462865310990445,
+    0.12922421993918165,
+    0.16461395938522727
+   ],
+   "rho": [
+    -0.8825745690123481,
+    -1.0202212372320316,
+    -0.7592367301117995
+   ],
+   "v2": "opposite direction",
+   "D_Wp": [
+    0.2650835769383897,
+    0.25476730833413525,
+    0.2752130206330453
+   ],
+   "D_Hp": [
+    0.17349222746070858,
+    0.15641420083757282,
+    0.19181852512646672
+   ],
+   "rhop": [
+    0.6544812374439605,
+    0.5911210252505148,
+    0.7263513898661439
+   ],
+   "pred": {
+    "aspect law in MoGe's unit (g = c + k ln aspect, k -0.53 fitted to the cut)": [
+     1.7568112475162,
+     -0.9958571008363077
+    ],
+    "v linear in ln(aspect) (k +0.33 fitted to the cut)": [
+     -0.9958571008363077,
+     0.7253138168098779
+    ],
+    "content in the sides only (v moves with the width cut only)": [
+     0.0,
+     0.10263063700844509
+    ],
+    "focal proportional to the frame width": [
+     -0.0,
+     -0.4005089746704456
+    ],
+    "constant focal in MoGe's unit (no cut in g)": [
+     0.06314668213752603,
+     NaN
+    ]
+   },
+   "share_Tmask": {
+    "SW": [
+     -0.08706408014247462,
+     -0.16408362070794316,
+     -0.011986987279269966
+    ],
+    "MI": [
+     -1.2164505421144174,
+     -1.4087089674258673,
+     -1.0353965593349352
+    ],
+    "GR": [
+     -0.34541237622089677,
+     -0.43172001213766076,
+     -0.2711532701203565
+    ]
+   }
+  },
+  "lnm": {
+   "cut": [
+    -0.08868624807590049,
+    -0.10386174214218143,
+    -0.07235480406776378
+   ],
+   "sides": {
+    "SW": [
+     -0.2857515562141621,
+     -0.3153914360371479,
+     -0.25729047696659707
+    ],
+    "MI": [
+     0.049246401613411206,
+     0.026915395072095488,
+     0.07244965491617474
+    ],
+    "GR": [
+     -0.06363368660455333,
+     -0.07946899357027547,
+     -0.04753321743768734
+    ]
+   },
+   "share": {
+    "SW": [
+     3.222050345050192,
+     2.784708034012447,
+     3.8485244968073617
+    ],
+    "MI": [
+     -0.5552879130850656,
+     -0.9501963859825939,
+     -0.2715982804280068
+    ],
+    "GR": [
+     0.7175146991232916,
+     0.6126663965987049,
+     0.8207744285561541
+    ]
+   },
+   "mark": {
+    "SW": "high",
+    "MI": "middle",
+    "GR": "high"
+   },
+   "v1": "not decided",
+   "D_W": [
+    -0.08868624807590049,
+    -0.10386174214218143,
+    -0.07235480406776378
+   ],
+   "D_H": [
+    -0.004783571818659563,
+    -0.019341843433927284,
+    0.007680487905531289
+   ],
+   "rho": [
+    0.05393814624524009,
+    -0.0838576462236066,
+    0.23654896038201575
+   ],
+   "v2": "not opposite"
+  },
+  "eU": {
+   "cut": [
+    -0.05903755270126989,
+    -0.07229385418624382,
+    -0.046541500129014465
+   ],
+   "sides": {
+    "SW": [
+     -0.08234445792822125,
+     -0.12320452585214167,
+     -0.04698664190527632
+    ],
+    "MI": [
+     0.16310033932274148,
+     0.12801586755498412,
+     0.19777338523667404
+    ],
+    "GR": [
+     0.03873814022880137,
+     0.02867171611876782,
+     0.048821550188432816
+    ]
+   },
+   "share": {
+    "SW": [
+     1.3947810192079664,
+     0.7063972111383872,
+     2.4080687815011554
+    ],
+    "MI": [
+     -2.7626541389347463,
+     -3.7258611868568536,
+     -2.023090391662413
+    ],
+    "GR": [
+     -0.6561610103456764,
+     -0.9972875693428999,
+     -0.417883932151025
+    ]
+   },
+   "mark": {
+    "SW": "high",
+    "MI": "middle",
+    "GR": "middle"
+   },
+   "v1": "not decided",
+   "D_W": [
+    -0.05903755270126989,
+    -0.07229385418624382,
+    -0.046541500129014465
+   ],
+   "D_H": [
+    -0.036923898885325455,
+    -0.05668542765537966,
+    -0.015555061504242023
+   ],
+   "rho": [
+    0.6254307164824471,
+    0.2874041791197447,
+    0.916966274364576
+   ],
+   "v2": "not opposite"
+  },
+  "eK": {
+   "cut": [
+    0.08832893769842234,
+    0.07880774376697573,
+    0.09829130048864648
+   ],
+   "sides": {
+    "SW": [
+     -0.09693835858572762,
+     -0.13114772990865478,
+     -0.06954869602819047
+    ],
+    "MI": [
+     0.0018540551616938305,
+     -0.0168998752168111,
+     0.02009290624695758
+    ],
+    "GR": [
+     -0.008391316832024867,
+     -0.01541967925755419,
+     -0.001413350569234211
+    ]
+   },
+   "share": {
+    "SW": [
+     -1.097469992412906,
+     -1.4986494681355376,
+     -0.7807300118571077
+    ],
+    "MI": [
+     0.020990348236996244,
+     -0.20000623700235087,
+     0.21813261424742558
+    ],
+    "GR": [
+     -0.09500076702693941,
+     -0.18247870065844618,
+     -0.014892374272472312
+    ]
+   },
+   "mark": {
+    "SW": "middle",
+    "MI": "low",
+    "GR": "low"
+   },
+   "v1": "not decided",
+   "D_W": [
+    0.08832893769842234,
+    0.07880774376697573,
+    0.09829130048864648
+   ],
+   "D_H": [
+    -0.12681432692236055,
+    -0.14544872490000751,
+    -0.1065239061660787
+   ],
+   "rho": [
+    -1.4357053331189966,
+    -1.7165247110766182,
+    -1.1714537632816422
+   ],
+   "v2": "opposite direction"
+  }
+ }
+}

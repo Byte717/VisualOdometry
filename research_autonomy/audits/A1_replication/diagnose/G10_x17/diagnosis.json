@@ -1,0 +1,90 @@
+{
+ "group": "G10_x17",
+ "rows": [
+  {
+   "id": "L609.2",
+   "source_value": "G2 middle .0000 (largest .0001), both cameras; exact: median .000014 (U and K), max .000078 (U), .000058 (K)",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/judge.out.txt:2-3; reports/NUMBERS.md:731-732 (N567, N568); code/x17/judge.py:26 and :75-77",
+   "source_method": "judge.py takes |A0 'old' score − stored old error| per photo and prints its median and maximum over the 40 photos. The stored old errors come from research_reset/experiments/E020_camera_consistency/records_moge2_vitl.jsonl (full_U/full_K.log_scale): model sha256 280741fd, 1,800 tokens. This is the same run behind Table S6 'uncut (ours)' (code/x16/same_photos.py:14; 191 records = 191 photos).",
+   "cause": "REPLICATOR_ERROR",
+   "explanation": "The replicator compared against a different stored old run, DepthModelMax_Research/.../D001_main/per_image.csv. It believed this was the only stored 1,800-token/384-px run of this model file. E020 is another such run, and it is the one the paper means. D001_main and E020 differ from each other by a median of .00058, which is exactly the replicator's value. Secondary: the paper's '.0001' is the source's largest value, not its middle one (.0000). The trailing '(middle photo)' could make readers take it for the middle. The bound 'within .0001' is true either way.",
+   "verification": "Ran diagnose/G10_x17/check_gate_and_steps.py. Against E020: median |diff| .000014 (U), .000014 (K); max .000078 (U), .000058 (K). Against D001_main: median .000576 (U), .000464 (K), which reproduces the replicator. E020 against D001_main: median .00058 (U), .00047 (K).",
+   "verified_value": 7.8e-05,
+   "correction": "Optional clarification only: \"back to within .0001 and the published ones to within .0005 (middle photo)\" -> \"back to within .0001 on every photo and the published ones to within .0005 on the middle photo\"",
+   "matters": "no; gate G2 holds by a wide margin (rule: middle at most .01), and the printed bound is true for the middle photo and for every photo."
+  },
+  {
+   "id": "L611.11",
+   "source_value": "-0.028 [-0.033, -0.023]",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/judge.out.txt:13 ('chain, tokens (W18 new to W36 new)'); reports/NUMBERS.md:748 (N584); code/x17/judge.py:10, :39",
+   "source_method": "One step of the SPEC chain from the old to the published feeding: W36 new − W18 new (whole photo, no turn, score of section 3.1), unknown camera, drives counted equally. It is a single comparison, not a mean of four.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper defines 'mean of four comparisons' only for the cut. 'The other steps ... 3,600 instead of 1,800 tokens give −.028' does not say which comparison is meant. The replicator, by analogy with the cut, took the mean of W/T/C/L 36−18 (−.0198). The source takes the chain step W36−W18. Both readings fit the text; the replicator's own 'SPEC chain' alternative (−.0282) equals the source.",
+   "verification": "check_gate_and_steps.py, drives-equal point values, unknown camera: W36−W18 −.0282; T36−T18 −.0171; C36−C18 −.0155; L36−L18 −.0182; mean of four −.0198. The printed −.028 is W36−W18.",
+   "verified_value": -0.0282,
+   "correction": "\"3,600 instead of 1,800 tokens give −.028 and −.012, the turn +.016 and −.002\" -> \"3,600 instead of 1,800 tokens give −.028 and −.012 (whole photo, no turn), the turn +.016 and −.002 (cut photo, 3,600 tokens)\"",
+   "matters": "no; under either reading the token step is far smaller than the cut (−.071), so 'most of the difference comes from the cut' stands."
+  },
+  {
+   "id": "L611.12",
+   "source_value": "-0.012 [-0.016, -0.008]",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/judge.out.txt:28; reports/NUMBERS.md:749 (N585); code/x17/judge.py:10, :39",
+   "source_method": "Chain step W36 new − W18 new, true camera, drives counted equally (single comparison on the whole photo, no turn).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "As for L611.11. The replicator's mean of four is −.0041. Its 'SPEC chain' alternative (−.0124) equals the source. The text hides a nuance: with the true camera, more tokens lower the error only on whole photos (W −.0124, T −.0113). On cut photos the change is about 0 or slightly positive (C +.0053, L +.0018).",
+   "verification": "check_gate_and_steps.py, true camera: W36−W18 −.0124; T36−T18 −.0113; C36−C18 +.0053; L36−L18 +.0018; mean of four −.0041.",
+   "verified_value": -0.0124,
+   "correction": "Same sentence as L611.11: add \"(whole photo, no turn)\" after \"−.028 and −.012\".",
+   "matters": "no; small against the cut (+.083) under either reading."
+  },
+  {
+   "id": "L611.13",
+   "source_value": "+0.016 [+0.011, +0.021]",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/judge.out.txt:16 ('chain, turn (C36 new to L36 new)'); reports/NUMBERS.md:750 (N586); code/x17/judge.py:10, :39",
+   "source_method": "Last chain step: L36 new − C36 new (cut photo at 3,600 tokens, turned by the loader against not turned), unknown camera, drives counted equally.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper does not define the comparison for the turn. The replicator took the mean of T18−W18, T36−W36, L18−C18 and L36−C36 (+.0118). The source takes L36−C36. The replicator's 'SPEC chain' alternative (+.0161) equals the source.",
+   "verification": "check_gate_and_steps.py, unknown camera: T18−W18 +.0005; T36−W36 +.0117; L18−C18 +.0188; L36−C36 +.0161; mean of four +.0118.",
+   "verified_value": 0.0161,
+   "correction": "Same sentence as L611.11: add \"(cut photo, 3,600 tokens)\" after \"the turn +.016 and −.002\".",
+   "matters": "no; the turn stays small and partly offsets the token step under either reading."
+  },
+  {
+   "id": "L611.14",
+   "source_value": "-0.002 [-0.005, +0.002]",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/judge.out.txt:31; reports/NUMBERS.md:751 (N587); code/x17/judge.py:10, :39",
+   "source_method": "Chain step L36 new − C36 new, true camera, drives counted equally.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "As for L611.13. The replicator's mean of four is +.0006; its 'SPEC chain' alternative (−.0015, which rounds to −.002) equals the source. The two readings differ in sign, but both values are within noise of 0: the source interval is [−.005, +.002].",
+   "verification": "check_gate_and_steps.py, true camera: T18−W18 +.0005; T36−W36 +.0015; L18−C18 +.0020; L36−C36 −.0015; mean of four +.0006.",
+   "verified_value": -0.0015,
+   "correction": "Same sentence as L611.11: add \"(cut photo, 3,600 tokens)\".",
+   "matters": "no; the effect is about 0 under either reading."
+  },
+  {
+   "id": "L613.22",
+   "source_value": "12 m (edge of the source's bands). C36_K: constant helps on 0/40 photos at 0–8 m (error +.106) and 4/40 at 8–12 m (+.041); 12–18 m 20/40 (neutral); share nearer than 12 m .51",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/after.out.txt:14-16; reports/NUMBERS.md:744-746 (N580–N582); code/x17/after.py:9 (BINS), :23 (criterion)",
+   "source_method": "after.py uses fixed post-hoc bands of true depth: 0–8, 8–12, 12–18, 18–30 and beyond 30 m. Per photo it takes the median ln(d̂/d) over the band's points on C36 with the true camera. It counts the photos where |med+.0407| < |med|. The 12 m is a band edge, not an estimated crossover.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Read as a summary of the source's bands, 12 m is the edge between the harmed bands (0–8, 8–12) and the neutral band (12–18). Read as a threshold, as the replicator did, the crossover of the drives-equal harm |e+c|−|e| in 1-m bins is 14 m. The text does not name the bands. Its claim 'harms points nearer than 12 m' is true under both readings: every 1-m bin below 12 m is harmed. But 12 is not tight, because points at 12–14 m are still mildly harmed (+.010, +.003).",
+   "verification": "Reran code/x17/after.py on the 40 point files (sha256 matching the cluster): output byte-identical to after.out.txt. check_constant_by_depth.py, same criterion: 1-m bins harm 11–12 +.016, 12–13 +.010, 13–14 +.003, 14–15 −.005, which confirms the replicator's 14. Photos helped per bin 14, 16, 19, 23 of 40. Cumulative band nearer than 12 m helped on 1/40. Share of points nearer than 14 m .60, against .51 for 12 m.",
+   "verified_value": 12,
+   "correction": "\"The constant harms points nearer than 12 m, about half of all, and helps on most of the photos beyond 18 m.\" -> \"In bands of 0–8, 8–12, 12–18, 18–30 m and beyond, the constant harms the points nearer than 12 m, about half of all (it helps on 0 and 4 of the 40 photos there), changes little from 12 to 18 m (20 of 40), and helps on most of the photos beyond 18 m (31 and 36 of 40); in 1-m bands its harm ends near 14 m.\"",
+   "matters": "no; this is post-hoc description, and verdict 2 (the cut turns the constant's sign, −50.2% on C36) does not depend on it."
+  },
+  {
+   "id": "L613.23",
+   "source_value": "18 m (edge of the source's bands): constant helps on 31/40 photos at 18–30 m and 36/40 beyond 30 m; 12–18 m only 20/40",
+   "source_where": "research_autonomy/experiments/X17_feeding_steps/after.out.txt:16-18; reports/NUMBERS.md:744-745 (N580, N581); code/x17/after.py:9, :23",
+   "source_method": "Same fixed bands and per-photo criterion as L613.22. 18 m is the lower edge of the first source band where the constant helps on more than half of the photos.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper's 18 is a band edge and does not claim to be the smallest such depth. The replicator took the smallest D whose cumulative band 'beyond D' is helped on more than 20/40 photos, which gives 8 m (22/40). The statement 'helps on most photos beyond 18 m' is true under every reading tried: the source bands (31 and 36 of 40), 1-m bins (every bin from 14 m on is helped on 23–34 of 40), and cumulative bands (33/40 at D = 18). The replicator's note '36/40' should read 33/40 at D = 18. The cumulative reading at 8 m mixes harmed 8–12 m points into a band dominated by far points, so it does not contradict the claim.",
+   "verification": "check_constant_by_depth.py: cumulative beyond D helped on 22/40 at D = 8, 31 at D = 12, 33 at D = 18, 36 at D = 19 (matches the replicator). The first 1-m bin with >20/40 is 14–15 m (23/40). Source bands reproduced exactly: 20/40, 31/40, 36/40.",
+   "verified_value": 18,
+   "correction": "Same replacement sentence as L613.22 (names the bands and the counts 31 and 36 of 40).",
+   "matters": "no; the claim holds under every reading, and it is post-hoc description."
+  }
+ ],
+ "notes": "None of the seven printed numbers is wrong against its own source, and no verdict changes.\n\n- L609.2 (REPLICATOR_ERROR): the replicator compared against the wrong stored old run. It used D001_main per_image.csv; the run the paper means is research_reset/experiments/E020_camera_consistency/records_moge2_vitl.jsonl, which judge.py and Table S6 also use. Against E020 the median |diff| is .000014 and the largest .000078. The paper's '.0001' is the source's largest value, so an optional wording fix is offered.\n- L611.11–14 (AMBIGUOUS_TEXT): the paper prints the single chain steps from SPEC.md (tokens W36−W18, turn L36−C36); the replicator took a mean of four comparisons. The replicator's own 'SPEC chain' alternatives equal the printed values. The text should name the comparison.\n- L613.22/23 (AMBIGUOUS_TEXT): 12 m and 18 m are edges of the fixed post-hoc bands in after.py (0–8, 8–12, 12–18, 18–30, 30+), not estimated thresholds. In 1-m bands the harm ends near 14 m. 'Helps on most photos beyond 18 m' is true under every reading tried. The text should name the bands.\n- Reruns: after.py on the 40 point files gave output byte-identical to after.out.txt. The point files are read-only copies in the session scratchpad, with sha256 matching the cluster list.\n\nFiles are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/diagnose/G10_x17/:\n- DIAGNOSIS.md\n- check_gate_and_steps.py and check_gate_and_steps.out.txt\n- check_constant_by_depth.py and check_constant_by_depth.out.txt\n- after_rerun.out.txt\n\nNothing outside that directory was edited, and nothing was added to git."
+}

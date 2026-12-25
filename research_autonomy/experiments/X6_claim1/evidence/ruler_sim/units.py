@@ -1,9 +1,9 @@
 """Places, drives and days behind the ruler scenes and the scored places (public tables only)."""
 import json, numpy as np, collections as C, datetime as D
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
 W='/private/tmp/claude-501/s/926784174036/scratchpad/ruler_sim/'
 rows=json.load(open(W+'speed_all.json')); L={r['scene']:r for r in json.load(open(R))}
-M='/Users/akellavarun108/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
+M='/Users/<owner>/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
 J=lambda n: json.load(open(M+n+'.json')); ts={}; sc={s['token']:s['name'] for s in J('scene')}
 for s in J('sample'): ts[sc[s['scene_token']]]=s['timestamp']
 for r in rows: r['day']=D.datetime.fromtimestamp(ts[r['scene']]/1e6,D.timezone.utc).strftime('%m-%d'); r['drive']=r['scene'].rsplit('-',1)[0]; r['place']=L[r['scene']]['place'] if r['cand'] else None; r['t']=ts[r['scene']]

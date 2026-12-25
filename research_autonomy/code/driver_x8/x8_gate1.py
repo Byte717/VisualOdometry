@@ -1,7 +1,7 @@
 """Own recount of the fresh-data test (four-model average against MetricAnything) from the stored per-photo records; photos equal in a site, sites equal in a family, families equal."""
 import gzip, json, sys
 import numpy as np
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 def main(argc,*argv):
     rng=np.random.default_rng(77); T={}
     for z in('zedd','rellis','fiord'):

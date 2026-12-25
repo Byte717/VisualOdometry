@@ -1,0 +1,170 @@
+[
+ {
+  "id": "L609.2",
+  "line": 609,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": ".0001",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 0.0001,
+    "recomputed": 0.00057626,
+    "tol": 5.500000000000001e-05,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Reproduction tolerance of the X17 run against our older runs. For MoGe-2 with normals on the 40 KITTI photos, take the X17 configurations that mimic our older uncut runs: whole photos, shorter side 384 px (about half the image tokens), each model's own mask, and the score ln(median d̂ / median d). Compare their per-photo size errors e with the stored errors of the older runs (Table S6, 'uncut (ours)'). The claim is that |e_X17 − e_old| ≤ .0001 ln units, presumably on the middle (median) photo and for both unknown and true camera.",
+  "replicator_ambiguity": "Stored old source not named in the paper; D001_main is the only stored 1,800-token/384-px run of this model file on these 40 photos (old run on Apple MPS, X17 on cluster GPU). 'Middle photo' read as median of per-photo |diff|; max over cameras taken.",
+  "source_row": "L609.2"
+ },
+ {
+  "id": "L611.11",
+  "line": 611,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "−.028",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -0.028,
+    "recomputed": -0.0197653,
+    "tol": 0.00055,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Effect of 3,600 instead of 1,800 image tokens on the mean signed error of MoGe-2 with normals, unknown camera, X17, 40 KITTI photos. Same measure as L611.1: all measured points, drives counted equally. Presumably the mean over the four comparisons (cut/whole × turn off/on) of ē(3,600) − ē(1,800). Ln units; no interval printed.",
+  "replicator_ambiguity": "Paper defines averaging only for the cut; primary = mean of the four factorial comparisons of this step (fixed before computing). SPEC chain defines tokens as W18->W36 only.",
+  "source_row": "L611.11"
+ },
+ {
+  "id": "L611.12",
+  "line": 611,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "−.012",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -0.012,
+    "recomputed": -0.00414572,
+    "tol": 0.00055,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Same as L611.11 (3,600 minus 1,800 tokens, mean signed error of MoGe-2 with normals, 40 KITTI photos, drives equal), with the true camera. Ln units; no interval.",
+  "replicator_ambiguity": "As L611.11.",
+  "source_row": "L611.12"
+ },
+ {
+  "id": "L611.13",
+  "line": 611,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "+.016",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 0.016,
+    "recomputed": 0.0117841,
+    "tol": 0.00055,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Effect of the loader's turn, which rotates the view so the optical axis runs through the middle. Computed as ē(with turn) − ē(without turn) for MoGe-2 with normals, unknown camera, X17, 40 KITTI photos, all measured points, drives counted equally. Presumably the mean over the four comparisons (cut/whole × 1,800/3,600 tokens). Ln units; no interval.",
+  "replicator_ambiguity": "As L611.11; SPEC chain defines the turn as C36->L36.",
+  "source_row": "L611.13"
+ },
+ {
+  "id": "L611.14",
+  "line": 611,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "−.002",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -0.002,
+    "recomputed": 0.000623202,
+    "tol": 0.00055,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Same as L611.13 (turn effect on the mean signed error of MoGe-2 with normals, 40 KITTI photos, drives equal), with the true camera. Ln units; no interval.",
+  "replicator_ambiguity": "As L611.13.",
+  "source_row": "L611.14"
+ },
+ {
+  "id": "L613.22",
+  "line": 613,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "12",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 12.0,
+    "recomputed": 14.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Depth threshold in metres below which adding the constant .0407 raises the |ln error| of MoGe-2 (with normals) on the cut KITTI photos with the true camera: points nearer than 12 m are harmed. 40 photos.",
+  "replicator_ambiguity": "Procedure not stated (post hoc); primary fixed before computing.",
+  "source_row": "L613.22"
+ },
+ {
+  "id": "L613.23",
+  "line": 613,
+  "kind": "R",
+  "task": "G10_x17",
+  "printed": {
+   "point": "18",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 18.0,
+    "recomputed": 8.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Depth in metres beyond which the constant .0407 lowers MoGe-2's (with normals) error for the points on most (more than half) of the 40 cut KITTI photos, true camera.",
+  "replicator_ambiguity": "Binning and criterion not stated (post hoc); primary fixed before computing. 'Helps on most photos beyond 18 m' is true under it (36/40) but the smallest such D is 8.",
+  "source_row": "L613.23"
+ }
+]

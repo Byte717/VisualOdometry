@@ -1,0 +1,612 @@
+{
+ "group": "G08b_s8_whole_text",
+ "task": "G08b_s8_whole_text__a",
+ "items": [
+  {
+   "id": "L16.8",
+   "status": "computed",
+   "point": 2,
+   "method": "Count of MetricAnything, UniK3D-L, FoundationGeo-1.1 whose whole-photo unknown-camera gain over whole-photo MoGe-2 (seven sets) has mean-over-seeds lower end > 0. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). Values: MetricAnything 14.91 [9.59 (sd 0.18), 20.42 (sd 0.21)], share of seeds with lo>0 1.0; UniK3D-L 9.54 [0.10 (sd 0.60), 18.06 (sd 0.24)], share of seeds with lo>0 0.5; FoundationGeo-1.1 4.17 [-6.91 (sd 0.37), 13.79 (sd 0.35)], share of seeds with lo>0 0.0",
+   "ambiguity": "Fragile: UniK3D-L lower end is +0.10 at B=1000 (mean of 10 seeds, sd 0.60; 5 of 10 seeds above 0) and +0.09 at B=10000 (200 seeds, 73.5% above 0). Primary rule (fixed before comparing): an interval is above 0 if the mean-over-seeds lower end is > 0, which counts UniK3D-L. With a single run of draws the count is 1 or 2 by chance.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "lower end treated as not above 0 when within 2 sd (over seeds) of 0 (UniK3D-L lo = +0.10, sd 0.60 at B=1000)",
+     "point": 1
+    },
+    {
+     "label": "B=10000, 200 seeds: UniK3D-L lower end mean 0.093 (sd 0.134) > 0, share of seeds with lo>0 0.735: count",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L16.9",
+   "status": "computed",
+   "point": 3,
+   "method": "Leads = the 18 published runs that have both an unknown- and a true-camera run (MoGe-2 excluded) whose cut-photo unknown-camera gain over published MoGe-2 (seven sets) has lower end > 0: depthpro2 9.08 [2.02 (sd 0.34), 15.53 (sd 0.28)], depthpro2_h 23.67 [17.13 (sd 0.22), 29.49 (sd 0.24)], foundationgeo 11.30 [1.26 (sd 0.28), 20.04 (sd 0.16)], metricanything_pointmap 20.56 [14.68 (sd 0.28), 26.65 (sd 0.19)], unik3d 11.89 [1.95 (sd 0.64), 20.79 (sd 0.25)]. Rerun = models with W-frame records on all six sets in results/x22/records.jsonl.gz other than moge2: ['foundationgeo', 'metricanything_pointmap', 'unidepth_v2', 'unik3d']. Count = |leads ∩ rerun| = ['foundationgeo', 'metricanything_pointmap', 'unik3d'].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L16.13",
+   "status": "computed",
+   "point": 0.4593,
+   "method": "c_place per set, unknown camera: a = MoGe line place error = place mean of (e_MoGe-2 + e_MetricAnything)/2, b = Uni line = place mean of (e_UniDepthV2-L + e_UniK3D-L)/2 (photos equal within place); each line centred on its mean over places; c_place = 2 mean(a0 b0)/(mean(a0^2)+mean(b0^2)). Cut = published DIMED errors (seven benchmarks), whole = X22 W frame (six benchmarks). Intervals: place redraws (10 seeds x B=1000, mean of ends) for >10 places; exact enumeration of all P^P draws (multiset weights; the P draws with all mass on one place are undefined and dropped) for ETH3D (10) and HAMMER (7). Values: cut|NYUv2 0.772 [0.687, 0.838]; cut|KITTI 0.686 [0.307, 0.813]; cut|ETH3D 0.198 [-0.514, 0.672] exact; cut|iBims-1 0.730 [0.462, 0.821]; cut|DDAD 0.495 [0.304, 0.627]; cut|DIODE 0.141 [-0.197, 0.471]; cut|HAMMER 0.767 [0.037, 0.937] exact; whole|NYUv2 0.760 [0.662, 0.838]; whole|KITTI 0.494 [0.347, 0.709]; whole|ETH3D 0.208 [-0.494, 0.681] exact; whole|iBims-1 0.646 [0.474, 0.729]; whole|DDAD 0.459 [0.259, 0.609]; whole|HAMMER 0.778 [0.119, 0.938] exact. Minimum over all (benchmark, feeding) pairs whose interval is above 0: whole|DDAD.",
+   "ambiguity": "Abstract range \".46 to .78\" read as over both feedings (cut and whole), as the row says; could also be whole photos only (same value here).",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "whole photos only (whole|DDAD)",
+     "point": 0.4593
+    },
+    {
+     "label": "cut photos only (cut|DDAD)",
+     "point": 0.4945
+    }
+   ]
+  },
+  {
+   "id": "L16.14",
+   "status": "computed",
+   "point": 0.7781,
+   "method": "c_place per set, unknown camera: a = MoGe line place error = place mean of (e_MoGe-2 + e_MetricAnything)/2, b = Uni line = place mean of (e_UniDepthV2-L + e_UniK3D-L)/2 (photos equal within place); each line centred on its mean over places; c_place = 2 mean(a0 b0)/(mean(a0^2)+mean(b0^2)). Cut = published DIMED errors (seven benchmarks), whole = X22 W frame (six benchmarks). Intervals: place redraws (10 seeds x B=1000, mean of ends) for >10 places; exact enumeration of all P^P draws (multiset weights; the P draws with all mass on one place are undefined and dropped) for ETH3D (10) and HAMMER (7). Values: cut|NYUv2 0.772 [0.687, 0.838]; cut|KITTI 0.686 [0.307, 0.813]; cut|ETH3D 0.198 [-0.514, 0.672] exact; cut|iBims-1 0.730 [0.462, 0.821]; cut|DDAD 0.495 [0.304, 0.627]; cut|DIODE 0.141 [-0.197, 0.471]; cut|HAMMER 0.767 [0.037, 0.937] exact; whole|NYUv2 0.760 [0.662, 0.838]; whole|KITTI 0.494 [0.347, 0.709]; whole|ETH3D 0.208 [-0.494, 0.681] exact; whole|iBims-1 0.646 [0.474, 0.729]; whole|DDAD 0.459 [0.259, 0.609]; whole|HAMMER 0.778 [0.119, 0.938] exact. Maximum over all (benchmark, feeding) pairs whose interval is above 0: whole|HAMMER.",
+   "ambiguity": "As L16.13: over both feedings; whole only gives the same value.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "whole photos only (whole|HAMMER)",
+     "point": 0.7781
+    },
+    {
+     "label": "cut photos only (cut|NYUv2)",
+     "point": 0.7723
+    }
+   ]
+  },
+  {
+   "id": "L16.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "Gain of MoGe-2+.0407 over MoGe-2, both true camera, whole photos (seven sets, DIODE published) is below 0 with all sets (-6.71 [-9.72 (sd 0.13), -3.94 (sd 0.10)]). Left out one set at a time (six sets): count of sets whose omission gives an interval that includes 0 (or turns). Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). LOO gains: no NYUv2: -6.39 [-9.58 (sd 0.10), -3.52 (sd 0.07)]; no KITTI: -13.34 [-17.50 (sd 0.21), -9.79 (sd 0.12)]; no ETH3D: -6.01 [-8.77 (sd 0.11), -3.67 (sd 0.06)]; no iBims-1: -6.88 [-10.13 (sd 0.11), -4.00 (sd 0.18)]; no DDAD: -5.42 [-8.55 (sd 0.12), -2.52 (sd 0.15)]; no DIODE: -6.39 [-9.86 (sd 0.20), -3.29 (sd 0.12)]; no HAMMER: -1.86 [-5.35 (sd 0.11), 1.76 (sd 0.12)]. Sets: ['HAMMER'].",
+   "ambiguity": "'Hanging on one set' read as: exactly the number of single sets whose omission removes the clear harm.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L38.w4",
+   "status": "computed",
+   "point": 3,
+   "method": "Same computation as L16.9 (duplicate).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L38.w6",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of the three rerun leads whose whole-photo true-camera gain over whole-photo true-camera MoGe-2 (seven sets) has lower end > 0. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). Values: MetricAnything -12.10 [-18.64 (sd 0.20), -6.86 (sd 0.12)]; UniK3D-L 8.21 [-5.32 (sd 0.83), 18.93 (sd 0.32)]; FoundationGeo-1.1 -4.26 [-18.03 (sd 0.63), 7.02 (sd 0.33)]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L245.4",
+   "status": "computed",
+   "point": 0.4593,
+   "method": "c_place per set, unknown camera: a = MoGe line place error = place mean of (e_MoGe-2 + e_MetricAnything)/2, b = Uni line = place mean of (e_UniDepthV2-L + e_UniK3D-L)/2 (photos equal within place); each line centred on its mean over places; c_place = 2 mean(a0 b0)/(mean(a0^2)+mean(b0^2)). Cut = published DIMED errors (seven benchmarks), whole = X22 W frame (six benchmarks). Intervals: place redraws (10 seeds x B=1000, mean of ends) for >10 places; exact enumeration of all P^P draws (multiset weights; the P draws with all mass on one place are undefined and dropped) for ETH3D (10) and HAMMER (7). Values: cut|NYUv2 0.772 [0.687, 0.838]; cut|KITTI 0.686 [0.307, 0.813]; cut|ETH3D 0.198 [-0.514, 0.672] exact; cut|iBims-1 0.730 [0.462, 0.821]; cut|DDAD 0.495 [0.304, 0.627]; cut|DIODE 0.141 [-0.197, 0.471]; cut|HAMMER 0.767 [0.037, 0.937] exact; whole|NYUv2 0.760 [0.662, 0.838]; whole|KITTI 0.494 [0.347, 0.709]; whole|ETH3D 0.208 [-0.494, 0.681] exact; whole|iBims-1 0.646 [0.474, 0.729]; whole|DDAD 0.459 [0.259, 0.609]; whole|HAMMER 0.778 [0.119, 0.938] exact. Minimum over the whole-photo sets whose interval is above 0: whole|DDAD.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L245.5",
+   "status": "computed",
+   "point": 0.7781,
+   "method": "c_place per set, unknown camera: a = MoGe line place error = place mean of (e_MoGe-2 + e_MetricAnything)/2, b = Uni line = place mean of (e_UniDepthV2-L + e_UniK3D-L)/2 (photos equal within place); each line centred on its mean over places; c_place = 2 mean(a0 b0)/(mean(a0^2)+mean(b0^2)). Cut = published DIMED errors (seven benchmarks), whole = X22 W frame (six benchmarks). Intervals: place redraws (10 seeds x B=1000, mean of ends) for >10 places; exact enumeration of all P^P draws (multiset weights; the P draws with all mass on one place are undefined and dropped) for ETH3D (10) and HAMMER (7). Values: cut|NYUv2 0.772 [0.687, 0.838]; cut|KITTI 0.686 [0.307, 0.813]; cut|ETH3D 0.198 [-0.514, 0.672] exact; cut|iBims-1 0.730 [0.462, 0.821]; cut|DDAD 0.495 [0.304, 0.627]; cut|DIODE 0.141 [-0.197, 0.471]; cut|HAMMER 0.767 [0.037, 0.937] exact; whole|NYUv2 0.760 [0.662, 0.838]; whole|KITTI 0.494 [0.347, 0.709]; whole|ETH3D 0.208 [-0.494, 0.681] exact; whole|iBims-1 0.646 [0.474, 0.729]; whole|DDAD 0.459 [0.259, 0.609]; whole|HAMMER 0.778 [0.119, 0.938] exact. Maximum over the whole-photo sets whose interval is above 0: whole|HAMMER.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L296.1",
+   "status": "computed",
+   "point": 14,
+   "method": "18 published runs = runs in errors_44runs.npz with both unknown and _withK versions, MoGe-2 excluded (18). Rerun on whole photos of six benchmarks (W frame on all six sets in records): ['foundationgeo', 'metricanything_pointmap', 'unidepth_v2', 'unik3d']. 18 - 4.",
+   "ambiguity": "moge2_normal (= published moge2_vitl_normal, one of the 18) was run on 40 whole KITTI photos only (X17 control); not counted as rerun on whole photos of six benchmarks.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "counting moge2_vitl_normal as rerun (40 KITTI photos)",
+     "point": 13
+    }
+   ]
+  },
+  {
+   "id": "L296.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Own runs on the loader cut photos (frame L, 179 photos) vs published per-photo e of the same model and camera: median over photos of |e_ours - e_pub|; a model reproduces if this is .0005 at printed precision (< .00055) for both cameras. MoGe2_U: median |diff| 0.000443; MoGe2_K: median |diff| 0.000316; MA_U: median |diff| 0.000515; MA_K: median |diff| 0.000295; FG_U: median |diff| 0.000515; FG_K: median |diff| 0.000355; UniK3D_U: median |diff| 0.000470; UniK3D_K: median |diff| 0.000293; UniD2_U: median |diff| 0.000425; UniD2_K: median |diff| 0.000243",
+   "ambiguity": "'Reproduce' read with the paper's bound '.0005 (middle photo)' at printed precision. Strictly <= .0005, MetricAnything (U .000515) and FoundationGeo-1.1 (U .000515) miss it.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "strict <= .0005 both cameras",
+     "point": 3
+    },
+    {
+     "label": "pre-registered control C1 of X22 SPEC (median <= .002 over 179, <= .005 per set)",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L296.w2",
+   "status": "computed",
+   "point": 6,
+   "method": "Sets with W-frame (whole photo) records of moge2 in results/x22/records.jsonl.gz: ['DDAD', 'ETH3D', 'HAMMER', 'KITTI', 'NYUv2', 'iBims-1']; photos {'NYUv2': 654, 'KITTI': 652, 'ETH3D': 373, 'iBims-1': 100, 'DDAD': 1000, 'HAMMER': 775} (sum 3554).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L297.3",
+   "status": "computed",
+   "point": 1.859,
+   "method": "Harm (%) = -(gain of MoGe-2+.0407 over MoGe-2), both true camera, whole photos, six sets without HAMMER (NYUv2, KITTI, ETH3D, iBims-1, DDAD whole + DIODE published). Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). Interval ends converted by sign: harm lo = -gain hi.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -1.764,
+   "hi": 5.349,
+   "lo_sd": 0.116,
+   "hi_sd": 0.108,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L298.3",
+   "status": "computed",
+   "point": 1.469,
+   "method": "Gain of MetricAnything over MoGe-2+.0407, unknown camera, whole photos, six sets without DDAD. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -4.325,
+   "hi": 7.097,
+   "lo_sd": 0.179,
+   "hi_sd": 0.24,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L298.4",
+   "status": "computed",
+   "point": 4.994,
+   "method": "Gain of MetricAnything over MoGe-2+.0407, unknown camera, whole photos, six sets without KITTI. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -0.034,
+   "hi": 10.104,
+   "lo_sd": 0.241,
+   "hi_sd": 0.254,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L298.9",
+   "status": "computed",
+   "point": 15,
+   "method": "UniK3D-L unknown-camera whole-photo gain over MoGe-2, seven sets: 20 repetitions (seeds 1000-1019) of the place-redraw percentile interval with B=10,000 draws each (B from X22 SPEC.md: the counting program used 10,000 redraws); count of repetitions whose lower end > 0. Lower ends: [-0.126, 0.229, 0.236, 0.056, 0.074, 0.099, 0.25, 0.177, 0.29, -0.017, -0.03, 0.107, 0.218, 0.121, -0.005, -0.103, 0.063, 0.202, 0.036, 0.21]",
+   "ambiguity": "The paper does not state B or the seeds of the 20 repetitions; the count is a random variable. Over 200 seeds the share above 0 is 0.735 at B=10000 and 0.605 at B=1000.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "B=1000, seeds 1000-1019",
+     "point": 14
+    },
+    {
+     "label": "expected count of 20 at B=10000 (200 seeds)",
+     "point": 14.7
+    },
+    {
+     "label": "expected count of 20 at B=1000 (200 seeds)",
+     "point": 12.1
+    }
+   ]
+  },
+  {
+   "id": "L298.12",
+   "status": "computed",
+   "point": 12.643,
+   "method": "Gain of FoundationGeo-1.1 over MoGe-2, unknown camera, whole photos, six sets without ETH3D. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). ",
+   "ambiguity": "Assumed FoundationGeo-1.1 is the first value of the pair (named first in the text).",
+   "cannot_reason": "",
+   "lo": 2.9,
+   "hi": 20.853,
+   "lo_sd": 0.345,
+   "hi_sd": 0.304,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L298.13",
+   "status": "computed",
+   "point": 17.095,
+   "method": "Gain of UniK3D-L over MoGe-2, unknown camera, whole photos, six sets without ETH3D. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). ",
+   "ambiguity": "Assumed UniK3D-L is the second value of the pair.",
+   "cannot_reason": "",
+   "lo": 7.117,
+   "hi": 26.031,
+   "lo_sd": 0.759,
+   "hi_sd": 0.258,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L298.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Count of FoundationGeo-1.1, UniK3D-L with lower end > 0 for unknown-camera whole gain over MoGe-2 without ETH3D: FoundationGeo-1.1 12.64 [2.90 (sd 0.34), 20.85 (sd 0.30)]; UniK3D-L 17.09 [7.12 (sd 0.76), 26.03 (sd 0.26)]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L299.1",
+   "status": "computed",
+   "point": 17.707,
+   "method": "Gain of UniK3D-L over MoGe-2, both true camera, whole photos, six sets without HAMMER. Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 11.067,
+   "hi": 23.677,
+   "lo_sd": 0.249,
+   "hi_sd": 0.212,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L299.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of the four rerun models with lower end > 0 for true-camera whole gain over true-camera whole MoGe-2, seven sets: MetricAnything -12.10 [-18.64 (sd 0.20), -6.86 (sd 0.12)]; UniK3D-L 8.21 [-5.32 (sd 0.83), 18.93 (sd 0.32)]; FoundationGeo-1.1 -4.26 [-18.03 (sd 0.63), 7.02 (sd 0.33)]; UniDepthV2-L -28.13 [-45.76 (sd 0.64), -13.72 (sd 0.68)]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.2",
+   "status": "computed",
+   "point": 0.1988,
+   "method": "MoGe-2 mean |e| on KITTI, photos equal within drive, 28 drives equal. Published run moge2 (cut photos), unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.3",
+   "status": "computed",
+   "point": 0.1433,
+   "method": "MoGe-2 mean |e| on KITTI, photos equal within drive, 28 drives equal. X22 moge2 W frame (whole photos), unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.4",
+   "status": "computed",
+   "point": 0.0359,
+   "method": "MoGe-2 mean |e| on KITTI, photos equal within drive, 28 drives equal. Published moge2_withK (cut photos), true camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.5",
+   "status": "computed",
+   "point": 0.0883,
+   "method": "MoGe-2 mean |e| on KITTI, photos equal within drive, 28 drives equal. X22 moge2 W frame, cam K (true camera).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.6",
+   "status": "computed",
+   "point": 0.519,
+   "method": "Without KITTI (six sets: NYUv2, ETH3D, iBims-1, DDAD, HAMMER + DIODE published in both): gain of MoGe-2+.0407 over MoGe-2 (true camera) on whole photos minus the same gain on cut photos (published), in points; paired: the same place draw for whole and cut. Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). Parts: whole -13.34 [-17.50 (sd 0.21), -9.79 (sd 0.12)], cut -13.86 [-18.13 (sd 0.21), -10.33 (sd 0.08)].",
+   "ambiguity": "Sign: Table S7 convention (whole gain minus cut gain), as the row says; in harm terms (whole harm minus cut harm) it is the negative.",
+   "cannot_reason": "",
+   "lo": -0.273,
+   "hi": 1.358,
+   "lo_sd": 0.033,
+   "hi_sd": 0.029,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "harm whole minus harm cut",
+     "point": -0.519,
+     "lo": -1.358,
+     "hi": 0.273
+    }
+   ]
+  },
+  {
+   "id": "L300.7",
+   "status": "computed",
+   "point": -4.145,
+   "method": "Without KITTI: gain of UniDepthV2-L over MoGe-2, unknown camera, whole minus cut, in points; paired place draws. Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). All seven sets for reference: -7.68 [-10.49 (sd 0.16), -4.92 (sd 0.17)].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -7.189,
+   "hi": -0.874,
+   "lo_sd": 0.092,
+   "hi_sd": 0.126,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L300.9",
+   "status": "computed",
+   "point": 40,
+   "method": "Distinct KITTI photos with moge2_normal W-frame records in results/x22/records.jsonl.gz (sets with moge2_normal: ['KITTI']).",
+   "ambiguity": "The X22 records hold the 40-photo MoGe-2-with-normals control (C2); the X17 run itself was not opened (its raw records were not in the data named for this group). Same 40 photos as the X17 control by the X22 SPEC.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L300.w1",
+   "status": "computed",
+   "point": 0.5325,
+   "method": "Arithmetic from the printed numbers: -4.1 / -7.7 (printed 'about half').",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "from recomputed values",
+     "point": 0.54
+    }
+   ]
+  },
+  {
+   "id": "L302.1",
+   "status": "computed",
+   "point": 38.793,
+   "method": "KITTI alone (28 drives as places): harm (%) = -(gain of moge2_withK+.0407 over moge2_withK), published cut photos; interval redraws drives (10 seeds x B=1000); ends converted by sign. Printed as \"% worse\".",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 20.336,
+   "hi": 59.407,
+   "lo_sd": 0.788,
+   "hi_sd": 1.181,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L302.2",
+   "status": "computed",
+   "point": 38.131,
+   "method": "KITTI alone (28 drives): gain of MoGe-2+.0407 over MoGe-2, both true camera, X22 whole photos (W, cam K); interval redraws drives.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 34.014,
+   "hi": 42.357,
+   "lo_sd": 0.155,
+   "hi_sd": 0.145,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L353.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Same computation as L16.w3. Gain of MoGe-2+.0407 over MoGe-2, both true camera, whole photos (seven sets, DIODE published) is below 0 with all sets (-6.71 [-9.72 (sd 0.13), -3.94 (sd 0.10)]). Left out one set at a time (six sets): count of sets whose omission gives an interval that includes 0 (or turns). Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). LOO gains: no NYUv2: -6.39 [-9.58 (sd 0.10), -3.52 (sd 0.07)]; no KITTI: -13.34 [-17.50 (sd 0.21), -9.79 (sd 0.12)]; no ETH3D: -6.01 [-8.77 (sd 0.11), -3.67 (sd 0.06)]; no iBims-1: -6.88 [-10.13 (sd 0.11), -4.00 (sd 0.18)]; no DDAD: -5.42 [-8.55 (sd 0.12), -2.52 (sd 0.15)]; no DIODE: -6.39 [-9.86 (sd 0.20), -3.29 (sd 0.12)]; no HAMMER: -1.86 [-5.35 (sd 0.11), 1.76 (sd 0.12)]. Sets: ['HAMMER'].",
+   "ambiguity": "Read as the number of single sets whose omission removes the clear harm; the paper names only HAMMER.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L353.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Same computation as L16.8. Values: MetricAnything 14.91 [9.59 (sd 0.18), 20.42 (sd 0.21)], share of seeds with lo>0 1.0; UniK3D-L 9.54 [0.10 (sd 0.60), 18.06 (sd 0.24)], share of seeds with lo>0 0.5; FoundationGeo-1.1 4.17 [-6.91 (sd 0.37), 13.79 (sd 0.35)], share of seeds with lo>0 0.0",
+   "ambiguity": "Same fragility as L16.8 (UniK3D-L lower end about +0.1, within seed noise of 0).",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "lower end treated as not above 0 when within 2 sd (over seeds) of 0 (UniK3D-L lo = +0.10, sd 0.60 at B=1000)",
+     "point": 1
+    },
+    {
+     "label": "B=10000, 200 seeds: UniK3D-L lower end mean 0.093 (sd 0.134) > 0, share of seeds with lo>0 0.735: count",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L353.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "Same computation as L16.9.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L353.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "Unknown camera, whole photos, leave one set out: count of single sets whose omission makes both FoundationGeo-1.1 and UniK3D-L (not shown with all sets in the paper) shown ahead of MoGe-2 (lower end > 0). Whole = our X22 runs on stored photos (frame W) for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; DIODE = published DIMED errors (errors_44runs.npz). Mean |e| with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_model/M_ref). Interval: places redrawn with replacement within each set (multinomial counts), same draw for all series, percentile (linear) 2.5/97.5; mean over 10 seeds (0-9) of B=1000 each; sd over seeds. Places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, KITTI drives, ETH3D scenes, HAMMER scenes, DIODE scans, iBims-1 photos (X22 labels equal these derived labels for all photos). Shown leads per omitted set: {'NYUv2': ['MA', 'UniK3D'], 'KITTI': ['MA'], 'ETH3D': ['MA', 'UniK3D', 'FG'], 'iBims-1': ['MA'], 'DDAD': ['MA', 'UniK3D'], 'DIODE': ['MA'], 'HAMMER': ['MA', 'UniK3D']}; with all seven: ['MA', 'UniK3D'].",
+   "ambiguity": "'Hangs on one set' read, as on line 298, as: without that set both not-shown leads are ahead. Other readings: number of sets whose omission makes at least one of the two shown; or number of sets whose omission changes the set of shown leads relative to the all-set result (which under our primary all-set result already includes UniK3D-L, lower end +0.10).",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "sets whose omission makes at least one of FG/UniK3D shown: ['NYUv2', 'ETH3D', 'DDAD', 'HAMMER']",
+     "point": 4
+    },
+    {
+     "label": "sets whose omission changes the shown set relative to our all-set result ['MA', 'UniK3D']: ['KITTI', 'ETH3D', 'iBims-1', 'DIODE']",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "L353.w5",
+   "status": "computed",
+   "point": 5,
+   "method": "c_place per set, unknown camera: a = MoGe line place error = place mean of (e_MoGe-2 + e_MetricAnything)/2, b = Uni line = place mean of (e_UniDepthV2-L + e_UniK3D-L)/2 (photos equal within place); each line centred on its mean over places; c_place = 2 mean(a0 b0)/(mean(a0^2)+mean(b0^2)). Cut = published DIMED errors (seven benchmarks), whole = X22 W frame (six benchmarks). Intervals: place redraws (10 seeds x B=1000, mean of ends) for >10 places; exact enumeration of all P^P draws (multiset weights; the P draws with all mass on one place are undefined and dropped) for ETH3D (10) and HAMMER (7). Values: cut|NYUv2 0.772 [0.687, 0.838]; cut|KITTI 0.686 [0.307, 0.813]; cut|ETH3D 0.198 [-0.514, 0.672] exact; cut|iBims-1 0.730 [0.462, 0.821]; cut|DDAD 0.495 [0.304, 0.627]; cut|DIODE 0.141 [-0.197, 0.471]; cut|HAMMER 0.767 [0.037, 0.937] exact; whole|NYUv2 0.760 [0.662, 0.838]; whole|KITTI 0.494 [0.347, 0.709]; whole|ETH3D 0.208 [-0.494, 0.681] exact; whole|iBims-1 0.646 [0.474, 0.729]; whole|DDAD 0.459 [0.259, 0.609]; whole|HAMMER 0.778 [0.119, 0.938] exact. Benchmarks with c_place interval above 0 on cut photos: ['DDAD', 'HAMMER', 'KITTI', 'NYUv2', 'iBims-1']; on whole photos: ['DDAD', 'HAMMER', 'KITTI', 'NYUv2', 'iBims-1']; on both: ['DDAD', 'HAMMER', 'KITTI', 'NYUv2', 'iBims-1'].",
+   "ambiguity": "Count of benchmarks shown on both feedings; the two sets of benchmarks are identical.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L354.8",
+   "status": "computed",
+   "point": 0.000515,
+   "method": "Max over the five models x two cameras of the median over the 179 cut photos (X22 frame L) of |e_ours - e_published| (ln units). Max at MA_U. MoGe2_U: median |diff| 0.000443; MoGe2_K: median |diff| 0.000316; MA_U: median |diff| 0.000515; MA_K: median |diff| 0.000295; FG_U: median |diff| 0.000515; FG_K: median |diff| 0.000355; UniK3D_U: median |diff| 0.000470; UniK3D_K: median |diff| 0.000293; UniD2_U: median |diff| 0.000425; UniD2_K: median |diff| 0.000243",
+   "ambiguity": "'Difference for the middle photo' read as the median of per-photo absolute differences (as in the X22 SPEC control C1 'middle |difference|'). Alternative: |median(e_ours) - median(e_pub)|.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "max |median(ours) - median(published)| (at MoGe2_U)",
+     "point": 0.002538
+    }
+   ]
+  },
+  {
+   "id": "L354.9",
+   "status": "computed",
+   "point": 179,
+   "method": "Photos with an L-frame (loader cut) record per model and camera in results/x22/records.jsonl.gz: {'MoGe2_U': 179, 'MoGe2_K': 179, 'MA_U': 179, 'MA_K': 179, 'FG_U': 179, 'FG_K': 179, 'UniK3D_U': 179, 'UniK3D_K': 179, 'UniD2_U': 179, 'UniD2_K': 179}.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L374.w5",
+   "status": "computed",
+   "point": 3,
+   "method": "Same computation as L16.9.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L374.w6",
+   "status": "computed",
+   "point": 0,
+   "method": "Same computation as L38.w6. Values: MetricAnything -12.10 [-18.64 (sd 0.20), -6.86 (sd 0.12)]; UniK3D-L 8.21 [-5.32 (sd 0.83), 18.93 (sd 0.32)]; FoundationGeo-1.1 -4.26 [-18.03 (sd 0.63), 7.02 (sd 0.33)]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L374.w7",
+   "status": "computed",
+   "point": 3,
+   "method": "Count of the three rerun leads with lower end > 0 for unknown-camera whole gain over MoGe-2, six sets without ETH3D: MetricAnything 17.05 [11.28 (sd 0.26), 23.02 (sd 0.23)]; UniK3D-L 17.09 [7.12 (sd 0.76), 26.03 (sd 0.26)]; FoundationGeo-1.1 12.64 [2.90 (sd 0.34), 20.85 (sd 0.30)]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L511.1",
+   "status": "computed",
+   "point": 40,
+   "method": "Same computation as L300.9.",
+   "ambiguity": "As L300.9: counted from the X22 control records, not from X17 records.",
+   "cannot_reason": "",
+   "lo": null,
+   "hi": null
+  }
+ ],
+ "files_read": [
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 1-130, 228-310, 345-380, 455-465, 505-525, 570-667)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-36: header, Kinds, Tolerances, Blindness, Positive control)",
+  "research_autonomy/audits/A1_replication/LIST.json (rows of this task only)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json (key G08b_s8_whole_text__a)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS_args.json (first 1,500 characters only, by mistake while printing; task descriptions of G01-G03, no values)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/SHA256.txt",
+  "research_autonomy/results/x22/.gitignore",
+  "research_autonomy/results/x22/log.txt (head and tail only: slurm job log with smoke tests, no aggregates)",
+  "research_autonomy/experiments/X22_table5_uncut/SPEC.md (pre-run spec, for the meaning of frame W/L/R and camera U/K/X, the C1 control definition and the 10,000 redraws)",
+  "directory listings only (names, not opened): research_autonomy/results/x22/, research_autonomy/results/dimed_errors/, research_autonomy/experiments/ (grep x22), research_autonomy/experiments/X22_table5_uncut/, research_autonomy/audits/A1_replication/, research_autonomy/audits/A1_replication/recompute/",
+  "own files: recompute.py, boot.py, assemble.py, _info.json, _boot.json, _placedata.npz, _assembled.json in research_autonomy/audits/A1_replication/recompute/G08b_s8_whole_text__a/"
+ ],
+ "ambiguities": [
+  "L16.8: Fragile: UniK3D-L lower end is +0.10 at B=1000 (mean of 10 seeds, sd 0.60; 5 of 10 seeds above 0) and +0.09 at B=10000 (200 seeds, 73.5% above 0). Primary rule (fixed before comparing): an interval is above 0 if the mean-over-seeds lower end is > 0, which counts UniK3D-L. With a single run of draws the count is 1 or 2 by chance.",
+  "L16.13: Abstract range \".46 to .78\" read as over both feedings (cut and whole), as the row says; could also be whole photos only (same value here).",
+  "L16.14: As L16.13: over both feedings; whole only gives the same value.",
+  "L16.w3: 'Hanging on one set' read as: exactly the number of single sets whose omission removes the clear harm.",
+  "L296.1: moge2_normal (= published moge2_vitl_normal, one of the 18) was run on 40 whole KITTI photos only (X17 control); not counted as rerun on whole photos of six benchmarks.",
+  "L296.w1: 'Reproduce' read with the paper's bound '.0005 (middle photo)' at printed precision. Strictly <= .0005, MetricAnything (U .000515) and FoundationGeo-1.1 (U .000515) miss it.",
+  "L298.9: The paper does not state B or the seeds of the 20 repetitions; the count is a random variable. Over 200 seeds the share above 0 is 0.735 at B=10000 and 0.605 at B=1000.",
+  "L298.12: Assumed FoundationGeo-1.1 is the first value of the pair (named first in the text).",
+  "L298.13: Assumed UniK3D-L is the second value of the pair.",
+  "L300.6: Sign: Table S7 convention (whole gain minus cut gain), as the row says; in harm terms (whole harm minus cut harm) it is the negative.",
+  "L300.9: The X22 records hold the 40-photo MoGe-2-with-normals control (C2); the X17 run itself was not opened (its raw records were not in the data named for this group). Same 40 photos as the X17 control by the X22 SPEC.",
+  "L353.w1: Read as the number of single sets whose omission removes the clear harm; the paper names only HAMMER.",
+  "L353.w2: Same fragility as L16.8 (UniK3D-L lower end about +0.1, within seed noise of 0).",
+  "L353.w4: 'Hangs on one set' read, as on line 298, as: without that set both not-shown leads are ahead. Other readings: number of sets whose omission makes at least one of the two shown; or number of sets whose omission changes the set of shown leads relative to the all-set result (which under our primary all-set result already includes UniK3D-L, lower end +0.10).",
+  "L353.w5: Count of benchmarks shown on both feedings; the two sets of benchmarks are identical.",
+  "L354.8: 'Difference for the middle photo' read as the median of per-photo absolute differences (as in the X22 SPEC control C1 'middle |difference|'). Alternative: |median(e_ours) - median(e_pub)|.",
+  "L511.1: As L300.9: counted from the X22 control records, not from X17 records."
+ ],
+ "notes": "Data: published per-photo e (cut photos, results/dimed_errors/errors_44runs.npz) and our X22 per-photo e (results/x22/records.jsonl.gz; frame W = whole stored photo, L = loader cut photo on every 20th photo, R = KITTI downscaled; cam U unknown, K true, X focal x1.10). Place counts: derived labels (NYUv2 int(id)//8, DDAD int(frame)//80, KITTI drive, ETH3D scene, HAMMER scene, DIODE scan, iBims-1 photo) give NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, DIODE 20, HAMMER 7 = Table 4; the X22 place labels equal the derived labels on all 3,554 whole photos; no whole-photo record missing. Seven-set whole-photo averages use DIODE published errors for all models (DIODE not rerun). MoGe-2 plus the constant = e + .0407. Bootstrap: places redrawn within each set (stratified), same draw for all series of a comparison (and for whole and cut in paired differences), percentile linear, 10 seeds x B=1000, mean of ends reported with sd over seeds. Exact enumeration (all P^P draws, multiset weights) only for c_place on ETH3D and HAMMER; all five percentile definitions agree there. Notable: (1) L16.8/L353.w2: UniK3D-L lower end of the seven-set unknown-camera whole gain is +0.10 (sd 0.60 over seeds at B=1000; +0.093, sd 0.134, at B=10000 over 200 seeds), so under the primary rule the count of clear rerun leads is 2, not 1; the result is within bootstrap noise. (2) L298.9: 15 of 20 repeats at B=10000 (14 at B=1000); expected 14.7 and 12.1 of 20. (3) L354.8: largest median |ours - published| on the 179 cut photos is .000515 (MetricAnything and FoundationGeo-1.1 unknown camera); |difference of medians| would reach .0025 (MoGe-2 unknown camera). Counts L16.9 etc.: leads of the 18 published runs recomputed from the npz (Depth Pro 2 L, largest Depth Pro 2, FoundationGeo-1.1, MetricAnything, UniK3D-L); rerun models read from the records (MetricAnything, FoundationGeo-1.1, UniK3D-L, UniDepthV2-L)."
+}

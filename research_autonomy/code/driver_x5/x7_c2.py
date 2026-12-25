@@ -1,7 +1,7 @@
 """Claim 2 rehearsal on exposed photos. Per set: MoGe-2's offset, what +.0407 brings, what published models bring raw, and what is left when every model loses its own set offset (taken from the other half of the places). Places equal in a set."""
 import gzip, json, re, sys, hashlib
 import numpy as np
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'; D='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'; D='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main/'
 SETS=['NYUv2','KITTI','ETH3D','iBims-1','DDAD','DIODE','HAMMER']; M=['moge2','metricanything_pointmap','foundationgeo','unidepth_v2','unik3d']; SH=['MoGe-2','MetricA','FoundG','UniD2','UniK3D']
 locked=lambda s:int(hashlib.sha256(f'v6split1:eth3d:{s}'.encode()).hexdigest(),16)%100>=80
 def site(f,i):

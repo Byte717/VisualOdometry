@@ -1,0 +1,67 @@
+TB1, truth-error bound from all stored runs. Rules: PREREG.md (sha256 985910bb1c089bea)
+inputs sha256: odds 5f013beec5279fd2, npz 3a4c1fb53e95c176, this program 20c2dfeec744cc8a
+
+== DDAD: 50 places, 1000 photos; c_place 0.49, S 0.034, steadier line 0.044, V 0.00234
+  camera unknown: 19 eligible; smallest SD 0.038 (depthpro2_h); second foundationgeo 0.048; upper 95% end U 0.050 (from depthpro2_h); truth can give at most 0.49 (point) / 0.49 (upper end) of c_place 0.49; U < S? no pass
+  true camera: 18 eligible; smallest SD 0.025 (unik3d_withK); second unidepth_v2_withK 0.028; upper 95% end U 0.031 (from unik3d_withK); truth can give at most 0.26 (point) / 0.40 (upper end) of c_place 0.49; U < S? PASS
+  verified five, camera unknown: 12 eligible; smallest SD 0.048 (foundationgeo); second unik3d_vitb 0.050; upper 95% end U 0.058 (from foundationgeo); truth can give at most 0.49 (point) / 0.49 (upper end) of c_place 0.49; U < S? no pass
+  positive control (200 plants of a shared truth error with SD S = 0.034): U >= planted SD in 200 of 200 -> control passes; null control (no plant) reproduces the point exactly
+
+== KITTI: 28 places, 652 photos; c_place 0.69, S 0.046, steadier line 0.041, V 0.00309
+  camera unknown: 19 eligible; smallest SD 0.034 (unidepth_v2_vitb); second depthpro2_h 0.036; upper 95% end U 0.043 (from unidepth_v2_vitb); truth can give at most 0.36 (point) / 0.61 (upper end) of c_place 0.69; U < S? PASS
+  true camera: 23 eligible; smallest SD 0.018 (unidepth_v2_vits_withK); second unik3d_withK 0.019; upper 95% end U 0.024 (from unik3d_withK); truth can give at most 0.11 (point) / 0.18 (upper end) of c_place 0.69; U < S? PASS
+  verified five, camera unknown: 12 eligible; smallest SD 0.034 (unidepth_v2_vitb); second unik3d_vitb 0.039; upper 95% end U 0.043 (from unidepth_v2_vitb); truth can give at most 0.36 (point) / 0.60 (upper end) of c_place 0.69; U < S? PASS
+  positive control (200 plants of a shared truth error with SD S = 0.046): U >= planted SD in 200 of 200 -> control passes; null control (no plant) reproduces the point exactly
+
+== NYUv2: 157 places, 654 photos; c_place 0.77, S 0.053, steadier line 0.059, V 0.00367
+  camera unknown: 22 eligible; smallest SD 0.051 (moge2_vitl_normal); second moge3 0.051; upper 95% end U 0.062 (from moge2_vitl_normal); truth can give at most 0.70 (point) / 0.77 (upper end) of c_place 0.77; U < S? no pass
+  true camera: 25 eligible; smallest SD 0.040 (depthvlm_withK); second moge2_vitl_normal_withK 0.043; upper 95% end U 0.046 (from depthvlm_withK); truth can give at most 0.44 (point) / 0.57 (upper end) of c_place 0.77; U < S? PASS
+  verified five, camera unknown: 15 eligible; smallest SD 0.051 (moge2_vitl_normal); second four-model average 0.057; upper 95% end U 0.062 (from moge2_vitl_normal); truth can give at most 0.70 (point) / 0.77 (upper end) of c_place 0.77; U < S? no pass
+  positive control (200 plants of a shared truth error with SD S = 0.053): U >= planted SD in 200 of 200 -> control passes; null control (no plant) reproduces the point exactly
+
+== iBims-1: 100 places, 100 photos; c_place 0.73, S 0.129, steadier line 0.113, V 0.02285
+  camera unknown: 22 eligible; smallest SD 0.096 (foundationgeo); second Uni line 0.113; upper 95% end U 0.114 (from foundationgeo); truth can give at most 0.41 (point) / 0.56 (upper end) of c_place 0.73; U < S? PASS
+  true camera: 25 eligible; smallest SD 0.078 (da3_metric_withK); second foundationgeo_withK 0.078; upper 95% end U 0.095 (from da3_metric_withK); truth can give at most 0.26 (point) / 0.39 (upper end) of c_place 0.73; U < S? PASS
+  verified five, camera unknown: 15 eligible; smallest SD 0.096 (foundationgeo); second Uni line 0.113; upper 95% end U 0.113 (from foundationgeo); truth can give at most 0.41 (point) / 0.56 (upper end) of c_place 0.73; U < S? PASS
+  positive control (200 plants of a shared truth error with SD S = 0.129): U >= planted SD in 200 of 200 -> control passes; null control (no plant) reproduces the point exactly
+
+== HAMMER: 7 places, 775 photos; c_place 0.77, S 0.149, steadier line 0.165, V 0.02898  [fewer than 10 places: too few to read]
+  camera unknown: 22 eligible; smallest SD 0.077 (depthpro2_h); second foundationgeo 0.134; upper 95% end U 0.114 (from depthpro2_h); truth can give at most 0.20 (point) / 0.44 (upper end) of c_place 0.77; U < S? too few places
+  true camera: 25 eligible; smallest SD 0.066 (depthpro2_h_withK); second metricanything_depthmap 0.079; upper 95% end U 0.095 (from depthpro2_h_withK); truth can give at most 0.15 (point) / 0.31 (upper end) of c_place 0.77; U < S? too few places
+  verified five, camera unknown: 15 eligible; smallest SD 0.134 (foundationgeo); second moge2_vitb 0.149; upper 95% end U 0.186 (from foundationgeo); truth can give at most 0.62 (point) / 0.77 (upper end) of c_place 0.77; U < S? too few places
+  positive control (200 plants of a shared truth error with SD S = 0.149): U >= planted SD in 184 of 200 -> CONTROL FAILS: bound not reliable; null control (no plant) reproduces the point exactly
+
+== ZEDD: 46 places, 46 photos; c_place 0.71, S 0.286, steadier line 0.335, V 0.11495
+  camera unknown: 8 eligible; smallest SD 0.212 (foundationgeo/U); second four-model average 0.314; upper 95% end U 0.271 (from foundationgeo/U); truth can give at most 0.39 (point) / 0.64 (upper end) of c_place 0.71; U < S? PASS
+  true camera: 5 eligible; smallest SD 0.240 (foundationgeo/K); second unidepth_v2/K 0.291; upper 95% end U 0.346 (from foundationgeo/K); truth can give at most 0.50 (point) / 0.71 (upper end) of c_place 0.71; U < S? no pass
+  verified five, camera unknown: 8 eligible; smallest SD 0.212 (foundationgeo/U); second four-model average 0.314; upper 95% end U 0.271 (from foundationgeo/U); truth can give at most 0.39 (point) / 0.64 (upper end) of c_place 0.71; U < S? PASS
+  positive control (200 plants of a shared truth error with SD S = 0.286): U >= planted SD in 200 of 200 -> control passes; null control (no plant) reproduces the point exactly
+
+== DIODE: 20 places, 771 photos; c_place 0.14, S 0.047, steadier line 0.085, V 0.01598
+  camera unknown: 22 eligible; smallest SD 0.074 (moge2); second moge3 0.076; upper 95% end U 0.094 (from moge3); truth can give at most 0.14 (point) / 0.14 (upper end) of c_place 0.14; U < S? no pass
+  true camera: 25 eligible; smallest SD 0.024 (metric3d_v2_vitg_withK); second metric3d_v2 0.027; upper 95% end U 0.036 (from metric3d_v2_vitg_withK); truth can give at most 0.04 (point) / 0.08 (upper end) of c_place 0.14; U < S? PASS
+  verified five, camera unknown: 15 eligible; smallest SD 0.074 (moge2); second moge2_vitl_normal 0.077; upper 95% end U 0.098 (from moge2); truth can give at most 0.14 (point) / 0.14 (upper end) of c_place 0.14; U < S? no pass
+
+== ETH3D: 10 places, 373 photos; c_place 0.20, S 0.041, steadier line 0.075, V 0.00852
+  camera unknown: 17 eligible; smallest SD 0.074 (metricanything_pointmap); second MoGe line 0.075; upper 95% end U 0.106 (from moge2_vitb); truth can give at most 0.20 (point) / 0.20 (upper end) of c_place 0.20; U < S? no pass
+  true camera: 22 eligible; smallest SD 0.020 (depthvlm_withK); second moge3_withK 0.062; upper 95% end U 0.030 (from depthvlm_withK); truth can give at most 0.05 (point) / 0.11 (upper end) of c_place 0.20; U < S? PASS
+  verified five, camera unknown: 10 eligible; smallest SD 0.074 (metricanything_pointmap); second MoGe line 0.075; upper 95% end U 0.104 (from moge2_vitb); truth can give at most 0.20 (point) / 0.20 (upper end) of c_place 0.20; U < S? no pass
+
+== RELLIS-3D: 20 places, 200 photos; c_place 0.35, S 0.039, steadier line 0.052, V 0.00446
+  camera unknown: 8 eligible; smallest SD 0.052 (MoGe line); second metricanything_pointmap/U 0.053; upper 95% end U 0.064 (from MoGe line); truth can give at most 0.35 (point) / 0.35 (upper end) of c_place 0.35; U < S? no pass
+  true camera: 5 eligible; smallest SD 0.039 (unidepth_v2/K); second unik3d/K 0.058; upper 95% end U 0.052 (from unidepth_v2/K); truth can give at most 0.34 (point) / 0.35 (upper end) of c_place 0.35; U < S? no pass
+  verified five, camera unknown: 8 eligible; smallest SD 0.052 (MoGe line); second metricanything_pointmap/U 0.053; upper 95% end U 0.064 (from MoGe line); truth can give at most 0.35 (point) / 0.35 (upper end) of c_place 0.35; U < S? no pass
+
+== FIORD: 4 places, 92 photos; c_place 0.41, S 0.076, steadier line 0.056, V 0.01382  [fewer than 10 places: too few to read]
+  camera unknown: 8 eligible; smallest SD 0.054 (moge2/U); second MoGe line 0.056; upper 95% end U 0.071 (from MoGe line); truth can give at most 0.21 (point) / 0.36 (upper end) of c_place 0.41; U < S? too few places
+  true camera: 5 eligible; smallest SD 0.052 (moge2/K); second metricanything_pointmap/K 0.068; upper 95% end U 0.069 (from moge2/K); truth can give at most 0.19 (point) / 0.34 (upper end) of c_place 0.41; U < S? too few places
+  verified five, camera unknown: 8 eligible; smallest SD 0.054 (moge2/U); second MoGe line 0.056; upper 95% end U 0.071 (from MoGe line); truth can give at most 0.21 (point) / 0.36 (upper end) of c_place 0.41; U < S? too few places
+
+== Marks (headline: camera unknown)
+  DDAD: no pass: U 0.050 >= S 0.034
+  KITTI: PASS: a truth error unrelated to the runs can give at most 0.61 of c_place 0.69
+  NYUv2: no pass: U 0.062 >= S 0.053
+  iBims-1: PASS: a truth error unrelated to the runs can give at most 0.56 of c_place 0.73
+  HAMMER: too few places to read
+  ZEDD: PASS: a truth error unrelated to the runs can give at most 0.64 of c_place 0.71
+KILL (U >= S on both DDAD and NYUv2, camera unknown): YES

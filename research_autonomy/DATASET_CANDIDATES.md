@@ -1,12 +1,13 @@
 # Dataset candidates
 
-Updated 2026-12-23 15:19 EST, final. Written only by the dataset session; the lead session commits it. `$USER` stands for the cluster user name.
+Updated 2026-12-23 15:19 EST, final; the entries of MAN TruckScenes and Wanderland corrected 22:28 EST (D112). Written only by the dataset session; the lead session commits it. `$USER` stands for the cluster user name.
 
 ## Summary
 - **105 training candidates**, 80 of them open to download now.
 - **71 fresh test candidates**, 46 open now, with 1961 counted places in the open ones; sets without a count add nothing.
 - **46 need the owner.** 83 rejected, with reasons.
 - **Two open laser fresh test sets clear the 70-place mark with no owner action:** MAN TruckScenes (330 places; 75 that are not motorway may be scored, in 55 map cells of 5 x 5 km, after leaving out three that a format check of ours had read; D57; download complete, every file matches its checksum) and Wanderland (105 separate 60-minute groups in the 169 downloaded scenes, after leaving out group g008, which may show the scene we opened; D49).
+- **Warning (D112): in both of these sets the makers' own data do not lay the laser exactly on the photo.** MAN TruckScenes: photos later than their time stamp by an amount that differs per scene (seen in 3 scenes). Wanderland: camera places 55 to 68 mm off (seen in 1 scene). How many other scenes are affected is not known. The main test on them is halted.
 - **Open, indoor, kept closed (D49):** Ropedia Xperience 2, 404 hand-held laser scans, mostly homes. By the scanner's own clock, with all crews pooled, they form 56 groups, not 150, and no accuracy is stated. It stays fresh for a later test.
 - **New and open, close range:** SNAPMe (95 people's food photos with a marker of known size; it tests size on the table plane only) and Pumpire-6k (100 set-ups, each with one tape-measured distance of 0.22 to 1.49 m; one camera, probably only a few sites). No open set was found that has laser or scanner depth at 0.1 to 3 m in 70 or more places.
 - **If the owner does only three things, in this order:** the Realsee3D agreement, the ZOD access e-mail and the SYNS account.
@@ -25,8 +26,8 @@ Updated 2026-12-23 15:19 EST, final. Written only by the dataset session; the le
 ## FRESH TEST candidates (ranked)
 | # | Dataset | Kind | Places | Depth | Licence | Access | Size | Checked |
 |---:|---|---|---:|---|---|---|---|---|
-| 1 | [MAN TruckScenes](https://registry.opendata.aws/man-truckscenes/) | driving | 330 | Six lasers: two Hesai Pandar64 (200 m) and four Ouster OS0 (35 m). Accuracy: Laser range ... | CC BY-NC-SA 4.0 | open download | 747 scenes of 20 s. v1.2: mini 9.6 GB, ... | yes |
-| 2 | [Wanderland](https://huggingface.co/datasets/ai4ce/wanderland) | indoor and outdoor on foot | 188 | Livox Mid-360 laser + motion sensor + RTK satellite position, fused by closed software. ... | Apache-2.0 (dataset card) | open download | 1,149 GB in all; taken: 145.4 GB | yes, sample passed |
+| 1 | [MAN TruckScenes](https://registry.opendata.aws/man-truckscenes/) | driving | 330 | Six lasers: two Hesai Pandar64 (200 m) and four Ouster OS0 (35 m). Accuracy: Laser range ... | CC BY-NC-SA 4.0 | open download | 747 scenes of 20 s. v1.2: mini 9.6 GB, ... | yes; laser and photo do not fit, seen in 3 scenes (D112) |
+| 2 | [Wanderland](https://huggingface.co/datasets/ai4ce/wanderland) | indoor and outdoor on foot | 188 | Livox Mid-360 laser + motion sensor + RTK satellite position, fused by closed software. ... | Apache-2.0 (dataset card) | open download | 1,149 GB in all; taken: 145.4 GB | yes; laser and photo do not fit, seen in 1 scene (D112) |
 | 3 | [Ropedia Xperience 2 (public release)](https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2) | indoor, homes | 56 | No depth maps shipped. Handheld LiDAR mesh (mesh.obj) and a dense point set share one ... | CC BY-NC 4.0 (page: 'CC BY-NC 4.0: free ... | open download | 1.95 TB. By kind: scanner photos 1,470 ... | yes |
 | 4 | [SYNS (Southampton-York Natural Scenes)](https://syns.soton.ac.uk/) | outdoor on foot | 56 | Leica ScanStation P20 laser scanner. Site: range accuracy 0.4 mm to 9 mm at 100 m, ... | "TERMS OF WEBSITE USE": "non-exclusive, ... | free account | Per-scene sizes are public. Stereo ... | yes, twice |
 | 5 | [Realsee3D (real part only)](https://dataset.realsee.ai/) | indoor | 1000 | The device's own laser scanner, merged and projected into the panorama with calibrated ... | "REALSEE OPEN DATASET END USER LICENSE ... | form or request | unknown. Not stated on the site, ... | yes, twice |
@@ -107,7 +108,8 @@ Updated 2026-12-23 15:19 EST, final. Written only by the dataset session; the le
 - Overlap and models: None found with our sets. No GPS check was run. Models: Not named in any of the five model papers (text search).
 - Privacy: unknown
 - Size: 747 scenes of 20 s. v1.2: mini 9.6 GB, trainval about 560.7 GB in 7 zips, test 143.8 GB.
-- Seen in the files: Passed on 3 places, numbers only, no photo shown: the merged laser puts the road at 0.02 to 0.12 m in the truck frame; cameras are 2.1 m up; laser edges line up with photo edges within one 8-pixel cell in 10 of 12 views (the other 2 give a weak, unclear answer). All four cameras are one type: 1980x943, focal length 640 pixels, about 114 degrees wide. The truck body may show in the laser and must be masked.
+- **Fault in the makers' data, seen in 3 scenes (D112, `experiments/X6_claim1/fault_hunt/trucks_judge.md`):** the photo was taken later than its time stamp, measured against the laser's stamps, by an amount that differs per scene: about 30, 20 and 0 ms. The truck and other cars move on in that time, so near things lie beside their laser points: on average 3 to 6 pixels, at most 31, in the two late scenes. No table of the makers shows the delay, so it cannot be corrected from their documents. Why it happens and how many of the other scenes have it is not known.
+- Seen in the files: The format is as described; the fit of laser and photo is NOT confirmed (see the fault above). Our first check on 3 places, numbers only, called the fit good because laser edges lay within one 8-pixel cell of photo edges in 10 of 12 views. That check was too coarse to see the fault. Still valid: the merged laser puts the road at 0.02 to 0.12 m in the truck frame, and the cameras are 2.1 m up. All four cameras are one type: 1980x943, focal length 640 pixels, about 114 degrees wide. The truck body may show in the laser and must be masked.
 - Why this rank: The largest open laser test: 330 places, no owner action. Weak point: mostly motorway, so one kind of scene.
 
 **2. Wanderland** ([page](https://huggingface.co/datasets/ai4ce/wanderland))
@@ -118,7 +120,8 @@ Updated 2026-12-23 15:19 EST, final. Written only by the dataset session; the le
 - Overlap and models: None with our sets by city. Argoverse 2 did not drive in New York. Models: Finder found it in none of the five papers. I did not re-read those papers. Our train_overlap file does not name it.
 - Privacy: unknown
 - Size: 1,149 GB in all; taken: 145.4 GB
-- Seen in the files: Format passed on one scene, which is marked never to be scored. Laser depth in metres; camera 1.2 to 1.3 m above the floor; overlay lines up. Use the `sparse/0` poses, not `transforms.json`. Points behind near surfaces show through and must be filtered. Taken: 169 of 188 places, one scene each, chosen by a fixed rule before viewing (`picked_places.json`).
+- **Fault in the makers' data, seen in 1 scene (D112, `experiments/X6_claim1/fault_hunt/walk_judge.md`):** the filed camera places are 55 to 68 mm off against the makers' own laser cloud, by a shift that is fixed to the scanner. Photos and filed poses alone show it too, without the laser. Added to that are about 10 ms of time and a read-out of about 29 ms per photo. At a focal length of 900 pixels the shift moves points by about 100 pixels at 0.6 m and 6 pixels at 10 m. Probable cause, not proven: the step between motion sensor and laser was left out. Other scenes were not measured.
+- Seen in the files: The format is as described on one scene, which is marked never to be scored; the fit of laser and photo is NOT confirmed (see the fault above). Our first check said that the overlay lines up. That was wrong for near things: it was judged by eye. Still valid: laser depth in metres, camera 1.2 to 1.3 m above the floor. Use the `sparse/0` poses, not `transforms.json`. Points behind near surfaces show through and must be filtered. Taken: 169 of 188 places, one scene each, chosen by a fixed rule before viewing (`picked_places.json`).
 - Why this rank: OPEN, laser, homes to plazas, seconds to fetch per scene. 335 scenes; grouped by capture time they are 121 places (gap over 60 min) to 188 (over 10 min). An estimate, since no location is published.
 
 **3. Ropedia Xperience 2 (public release)** ([page](https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2))
@@ -2299,6 +2302,16 @@ Asked by the lead; checked by two agents on 2026-12-23. **No open set gives new 
 | Matterport3D; HM3D | Matterport academic agreement | signed form; login and request | 90 buildings; 216 spaces | 50,811; 142,646 | 40; 40 | needs the owner |
 | 3D-FRONT; Structured3D | own research terms | signed e-mail; form | 18,968 and 21,835 synthetic rooms | not stated | not stated; none | needs the owner; synthetic |
 
+## Facts about sets already in use (found while working with their own files)
+**DDAD, validation part** (2026-12-25, experiment X20; files in `experiments/X20_ddad_second_truth/`):
+- **50 scenes, but only 23 drive groups** (scenes at most 60 s apart). Four pairs of scenes overlap in time and hold the same photos: 000151+000172, 000152+000168, 000165+000185, 000170+000180. Use drive groups as places (`scene_drives.json`, `ddad_val_scene_map.csv`).
+- **One of our 1,000 photos is in twice:** val/000148/CAMERA_05 = val/001879/CAMERA_05. Its depth is practically the same in both.
+- **Times:** the "timestamp" fields of 36 scenes are wrong (year 2464, one digit too many). Use the photo file names.
+- **Calibration files are not fixed mounts:** they contain the car's movement between laser and photo, 10 to 20 cm from scene to scene (`DS_I1_RESULT.md`). For laser-to-photo work use the poses in the scene files.
+- Single files can be read from the makers' 275 GB archive without fetching it whole (`fetch.py`).
+
+**Redwood Indoor LiDAR-RGBD** (row 41): Google Drive refused all 35 files on 2026-12-24 ("quota exceeded") and let the bedroom through on 2026-12-25 at 03:00 EST (4.46 GB). The first step of X21 ran on that room: `experiments/X21_nyu_sensor_type/RESULT.md`. In the bedroom, 99% of the used depth is nearer than 2.9 m. The other four rooms are not fetched.
+
 ## NEEDS THE OWNER
 | Dataset | Group | Page | What must be accepted or filled in | What it gives |
 |---|---|---|---|---|
@@ -2446,6 +2459,8 @@ Asked by the lead; checked by two agents on 2026-12-23. **No open set gives new 
 | Wanderland, ruler-only scenes | HF ai4ce/wanderland @ 2ef8b26ff0 | 31.0e9 of laser clouds (limit 45e9) | 31329109003 | byte count of each laser cloud | ilab3 /freespace/local/$USER/fresh_test/ruler_only/wanderland/scenes | never scored: laser error only. 40 scenes in 26 groups (D59) | done, 440 of 440 files present |
 | Wanderland, 12 more ruler-only scenes | HF ai4ce/wanderland @ 2ef8b26ff0 | 10.5e9 of laser clouds, at most 16.1e9 of traffic (stop at 20e9) | 10549037444 | byte count of each laser cloud | ilab3 /freespace/local/$USER/fresh_test/ruler_only/wanderland/scenes | never scored: laser error only. Named by the lead session on 2026-12-23: 6 scenes with 760x1008 raw photos, 6 with 1520x2016, 9 groups | done, 12 of 12 scenes, 36 raw photos |
 | Wanderland, raw fisheye twins | HF ai4ce/wanderland @ 2ef8b26ff0 | about 15e9 traffic, 1.5e9 kept (limit 160e9 with the clouds) | 587894741 | length of each file inside the archive | ilab3 /freespace/local/$USER/fresh_test/wanderland/scenes/*/fisheye | fresh test: raw photos with lens values of the three photos per scene | done, 507 photos |
+| Wanderland, the one scene opened for the format check | HF ai4ce/wanderland @ 2ef8b26ff0 | about 0.3e9 (inside the 230e9 limit) | 266782139 | laser cloud, transforms.json and images.bin equal by sha256 to the files of the format check | ilab3 /freespace/local/$USER/fresh_test/wanderland/scenes/1-9ZBpkK... | never scored: dry run only. Its photos had not been on the disk; fetched with the same functions (`experiments/X6_claim1/evidence/dry_fetch.py`) | done, 15 files, 2026-12-23 20:12 EST |
+| Wanderland, more photos of that same opened scene | HF ai4ce/wanderland @ 2ef8b26ff0 | limit 0.3e9 | about 290e6 (from the report of the fetching agent, not a byte count) | 185 left and 32 right photos whole, 53 damaged ones deleted | ilab3 /freespace/local/$USER/claim1/fault/walk_docs | never scored: search for the cause of the laser misfit only (D112) | done, 2026-12-23 |
 | Q-Spatial++ | HF andrewliao11/Q-Spatial-Bench @ 17b92e470d | 0.13e9 (limit 0.5e9) | 129412715 | sha256 match for the data file | ilab3 /freespace/local/$USER/fresh_test/qspatial_plus | fresh test: 87 new photos with one measured distance per question | done |
 | SNAPMe | figshare 24856449, file 44532971 | 2.03e9 (limit 3e9) | 2034227035 | md5 match | ilab3 /freespace/local/$USER/fresh_test/snapme | fresh test: food photos with a marker; archive not unpacked | done |
 | Pumpire-6k, 3 frames per set-up | HF Rain729/pumpire-6k @ 22b0389c68 | 0.53e9 (limit 2e9) | 527605036 | 600 files by sha256, 401 by size | ilab3 /freespace/local/$USER/fresh_test/pumpire6k | fresh test: tape-measured distances | done |

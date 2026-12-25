@@ -1,0 +1,14 @@
+(a) all views, train_c1.load rule (al >= .25 or |e| >= 1):
+    ARKitScenes                            0 of  3596 =  0.00%
+    Argoverse 2                           35 of  4722 =  0.74%
+    CARLA                                 51 of  4000 =  1.27%
+    Hypersim                               3 of  2080 =  0.14%
+    PanoInfinigen                        736 of  6840 = 10.76%
+    TartanAir V2                         469 of  4297 = 10.91%
+    MetricScenes (photos and videos)    1244 of 15533 =  8.01%
+    Total                               2538 of 41068 =  6.18%
+(b) gate.jsonl, role gate: frames, one view missing, lower bound of the dropped share of views
+    MetricScenes   frames  546, views 1080, frames with one view missing  12 -> >= 1.1% of views; full views missing in surviving frames 3 -> >= 0.5% of full views
+    PanoInfinigen  frames  298, views  580, frames with one view missing  16 -> >= 2.7% of views; full views missing in surviving frames 6 -> >= 2.0% of full views
+    TartanAirV2    frames  213, views  411, frames with one view missing  15 -> >= 3.5% of views; full views missing in surviving frames 3 -> >= 1.4% of full views
+    an upper bound needs the number of gate frames before drops, which is not stored

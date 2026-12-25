@@ -1,7 +1,7 @@
 """Speed and time gaps of the truck at the 165 candidate key frames, from public tables only."""
 import json, numpy as np, collections as C
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
-M='/Users/akellavarun108/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
+M='/Users/<owner>/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
 L=json.load(open(R)); P=json.load(open(M+'ego_pose.json')); T=np.array([p['timestamp'] for p in P]); X=np.array([p['translation'] for p in P]); o=np.argsort(T); T,X=T[o],X[o]
 print('poses',len(T),'candidates',len(L),'tables: scenes',len(json.load(open(M+'scene.json'))),'samples',len(json.load(open(M+'sample.json'))))
 names={s['name'] for s in json.load(open(M+'scene.json'))}; print('scenes of the 165 in the small table',sum(r['scene'] in names for r in L),'other scenes',len(names-{r['scene'] for r in L}))

@@ -1,0 +1,8 @@
+checker verdicts (as printed, N115): 33 tested; rejected 26, unclear 5, not valid 1, passed first test 1
+  driver-6: checker 'unclear', written rule 'passed first test' (record strings found: True)
+  weak-supervision-1: checker 'unclear', written rule 'passed first test' (record strings found: True)
+  distillation-1: checker 'unclear', written rule 'rejected' (record strings found: True)
+  driver-5: checker 'rejected', written rule 'passed first test' (record strings found: True)
+written rules, strict (driver-5 survived its kill rule): rejected 26, unclear 2, not valid 1, passed first test 4 (sum 33); passed: distillation-2, driver-5, driver-6, weak-supervision-1
+written rules + driver-5's frozen added reading (its pass 'does not support the idea': unclear, the tester's verdict): rejected 26, unclear 3, not valid 1, passed first test 3 (sum 33); passed: distillation-2, driver-6, weak-supervision-1
+even if the checker may overrule driver-6 and distillation-1 (both test-design points) and driver-5 as the plan says, weak-supervision-1 (sd .0796 against a kill at > .08; checker reason: fragile, not an error) gives at least 2 that passed their first test.

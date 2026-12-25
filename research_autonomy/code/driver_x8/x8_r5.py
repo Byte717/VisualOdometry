@@ -17,7 +17,7 @@ for tag,R in(('no camera',U),('camera',K)):
     L=tab(R,['moge2','metricanything_pointmap','unidepth_v2','unik3d'])
     for s in('NYUv2','KITTI','iBims-1','DDAD','DIODE'):
         a,b2=np.array([[v[:,:2].mean(),v[:,2:].mean()] for v in L[s]]).T; c=lambda x,y:2*(x*y).mean()/((x*x).mean()+(y*y).mean()); print('   lines',s,'averages %.3f %.3f c %.2f c_place %.2f'%(a.mean(),b2.mean(),c(a,b2),c(a-a.mean(),b2-b2.mean())),'root mean product by place %.3f'%np.sqrt(max((a*b2).mean(),0)),'by photo %.3f'%np.sqrt(max(np.mean([(v[:,:2].mean(1)*v[:,2:].mean(1)).mean() for v in L[s]]),0)))
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 for z in('zedd','rellis','fiord'):
     S={}
     for l in gzip.open(B+z+'.jsonl.gz','rt'):

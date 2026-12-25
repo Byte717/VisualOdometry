@@ -1,0 +1,267 @@
+{
+ "version": "size_table_v1_2026-12-17",
+ "frozen": true,
+ "units": "metres; log_sd in natural-log units",
+ "prior_variants": {
+  "P-phys": "entries with status external_nominal_and_variability_frozen only",
+  "P-phys+meas": "external nominal/modes + variability measured on TRAINING families (dataset-fitted spread; centres stay external)",
+  "P-emp": "centres and spreads measured on TRAINING families (fully dataset-fitted)"
+ },
+ "entries": [
+  {
+   "id": "person_adult_standing_height",
+   "category": "person",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "upright STANDING adults only (reject sitting, bending, children, crowds, partial bodies); pose and footwear are not in the published variability",
+   "nominal_m": 1.680643076148497,
+   "log_sd_published": 0.05990179443444681,
+   "modes_m": null,
+   "variability": "published_percentiles_derived_mixture",
+   "derivation": "normal approximation per sex (mean = p50, sd = (p95-p05)/3.29), 50:50 sex mixture; numbers computed in build_size_table.person_entry()",
+   "source": {
+    "citation": "Fryar CD, Carroll MD, Gu Q, Afful J, Ogden CL. Anthropometric reference data for children and adults: United States, 2015-2018. NCHS, Vital Health Stat 3(46), 2021, Tables 9 and 11 (adults 20+, all groups)",
+    "inputs_cm": {
+     "men": {
+      "p05": 162.8,
+      "p10": 165.8,
+      "p15": 167.6,
+      "p25": 170.1,
+      "p50": 175.4,
+      "p75": 180.2,
+      "p85": 182.9,
+      "p90": 184.7,
+      "p95": 187.4
+     },
+     "women": {
+      "p05": 149.8,
+      "p10": 152.5,
+      "p15": 153.9,
+      "p25": 156.4,
+      "p50": 161.3,
+      "p75": 166.0,
+      "p85": 168.4,
+      "p90": 170.2,
+      "p95": 172.5
+     }
+    },
+    "quality": "primary tables transcribed by secondary web pages that quote the NCHS percentiles; the PDF itself was not retrievable (HTTP 403)"
+   },
+   "caveats": [
+    "US civilian non-institutionalised adults only; other populations differ by several cm",
+    "sex ratio 50:50 is an assumption",
+    "standing height only",
+    "children and sitting people are an atypical component that must be handled by the outlier model, not by this entry"
+   ],
+   "status": "external_nominal_and_variability_frozen"
+  },
+  {
+   "id": "paper_sheet_long_edge",
+   "category": "paper sheet",
+   "dimension": "long edge",
+   "orientation": "planar",
+   "applicability": "a flat, fully visible sheet; extent measured in the sheet plane; rejected if the plane normal is not within 30 deg of the viewing ray (foreshortening)",
+   "nominal_m": null,
+   "log_sd_published": 0.0017,
+   "modes_m": [
+    0.2794,
+    0.297
+   ],
+   "mode_weights": "unknown_region_dependent (equal weights assumed, flagged)",
+   "variability": "standardised_two_modes",
+   "derivation": "US Letter 8.5 x 11 in = 215.9 x 279.4 mm; ISO 216 A4 = 210 x 297 mm (A-series: aspect sqrt 2, A0 = 1 m^2, rounded to mm); log_sd_published is the mm rounding only",
+   "source": {
+    "citation": "ANSI/ASME Y14.1 (Letter) and ISO 216:2007 (A4); numbers confirmed on Wikipedia \"Paper size\" (Letter 8.5 in x 11 in; 216 mm x 279 mm) and \"ISO 216\" (A-series definition)",
+    "quality": "standards are paywalled; secondary transcription"
+   },
+   "caveats": [
+    "sheets are rarely resolved to >= 30 px in the datasets; documents may be cut, folded or other sizes (Legal, A5)"
+   ],
+   "status": "external_nominal_and_variability_frozen"
+  },
+  {
+   "id": "door_height_us_customary",
+   "category": "door",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "door leaf or frame opening standing on the floor, fully visible vertically; leaf height, not frame+transom",
+   "nominal_m": 2.032,
+   "log_sd_published": null,
+   "modes_m": [
+    1.9812,
+    2.032
+   ],
+   "mode_weights": "unknown (most residential passage doors are 80 in)",
+   "variability": "measured_required",
+   "derivation": "78 in = 1.9812 m; 80 in = 2.032 m",
+   "source": {
+    "citation": "Wikipedia \"Door\" (standard US door sizes: customary heights 78 or 80 in; most residential passage doors 30 in x 80 in), itself citing a mill-work catalogue",
+    "quality": "secondary; says nothing about the share of 84/96 in doors, commercial doors, or non-US doors"
+   },
+   "caveats": [
+    "the published modes are an INCOMPLETE description of the population; the real spread (including other regions and 84/96 in doors) must be measured on training families"
+   ],
+   "status": "external_nominal_variability_must_be_measured"
+  },
+  {
+   "id": "chair_total_height",
+   "category": "chair",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "table_desk_height",
+   "category": "table/desk",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "kitchen_counter_height",
+   "category": "counter",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "refrigerator_height",
+   "category": "refrigerator",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "bed_length",
+   "category": "bed",
+   "dimension": "length",
+   "orientation": "horizontal",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "monitor_tv_width",
+   "category": "monitor/tv",
+   "dimension": "width",
+   "orientation": "horizontal",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "car_width",
+   "category": "car",
+   "dimension": "width",
+   "orientation": "horizontal",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "car_height",
+   "category": "car",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "bus_height",
+   "category": "bus",
+   "dimension": "height",
+   "orientation": "vertical",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  },
+  {
+   "id": "stop_sign_width",
+   "category": "stop sign",
+   "dimension": "width",
+   "orientation": "horizontal",
+   "applicability": "to be defined with the source",
+   "nominal_m": null,
+   "log_sd_published": null,
+   "modes_m": null,
+   "variability": "measured_required",
+   "source": null,
+   "caveats": [
+    "no verified source obtained for this review; estimating a nominal value from memory is not permitted"
+   ],
+   "status": "excluded_no_verified_source"
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "part": "target",
+ "attempt": 1,
+ "code": "487ba6d78afb20ad+11c09ee0c76a5412",
+ "code_of_earlier_parts": {
+  "ordinary": "487ba6d78afb20ad+11c09ee0c76a5412"
+ },
+ "when": "2026-12-24T04:03:15-05:00",
+ "machines": [
+  "NVIDIA A100-PCIE-40GB"
+ ],
+ "code_check": false,
+ "passed": true,
+ "words": [
+  "edge of the grid: OR batch 128 rate 0.00025 is best, so OR batch 32 rate 0.00025 was added on 4 seeds",
+  "step 2: most accurate is OR batch 128 rate 0.00025 with averages over 300 u: target 0.9083 on dev-A, 0.9032 on dev-B",
+  "step 2: fastest is OR batch 128 rate 0.00025 with averages over 300 u: median work 1425 u, so the budget W is 7123 u",
+  "kept for the race, fastest of each batch size: OR batch 128 rate 0.00025, OR batch 32 rate 0.00025, OR batch 512 rate 0.0005, OR batch 2048 rate 0.001, OR batch 8192 rate 0.001",
+  "V1: coupling measured at 4 times the size, measurements at or after 5000 u left out",
+  "V2: coupling measured at 4 times the size, measurements at or after 5000 u left out",
+  "V3: coupling measured at 4 times the size, measurements at or after 5000 u left out",
+  "Next: tune"
+ ],
+ "gpu_hours_of_items": 0.05,
+ "rows_sha256": "ea3024fbc70f8e7b6e1eccf0318932378fe91751867451b98a5d23e4686f27f6",
+ "aim": {
+  "devA": 0.9082500000000001,
+  "devB": 0.9032
+ },
+ "budget": 7122.666666666675,
+ "ordinary_work": [
+  1330.6666666666683,
+  980.0000000000014,
+  3900,
+  1518.400000000002
+ ],
+ "most_accurate": [
+  "OR",
+  null,
+  null,
+  0.00025,
+  128,
+  false,
+  null,
+  2
+ ],
+ "fastest_per_batch": {
+  "128": [
+   "OR",
+   null,
+   null,
+   0.00025,
+   128,
+   false,
+   null
+  ],
+  "32": [
+   "OR",
+   null,
+   null,
+   0.00025,
+   32,
+   false,
+   null
+  ],
+  "512": [
+   "OR",
+   null,
+   null,
+   0.0005,
+   512,
+   false,
+   null
+  ],
+  "2048": [
+   "OR",
+   null,
+   null,
+   0.001,
+   2048,
+   false,
+   null
+  ],
+  "8192": [
+   "OR",
+   null,
+   null,
+   0.001,
+   8192,
+   false,
+   null
+  ]
+ },
+ "measuring": {
+  "V1": {
+   "times": 4,
+   "until": 5000,
+   "proven": true
+  },
+  "V2": {
+   "times": 4,
+   "until": 5000,
+   "proven": true
+  },
+  "V3": {
+   "times": 4,
+   "until": 5000,
+   "proven": true
+  }
+ },
+ "spent": [
+  "OR batch 32 rate 0.00025 seed 1",
+  "OR batch 32 rate 0.00025 seed 2",
+  "OR batch 32 rate 0.00025 seed 3",
+  "OR batch 32 rate 0.00025 seed 4"
+ ]
+}

@@ -1,0 +1,20 @@
+Inputs: npz and records sha256 as listed; 4,325 photos, 38 columns finite; places 372 = X6 partition; P_whole 3,554 W photos x 5 models x 2 cams, 0 missing/dup/unmatched. Refit = imported own_constant exactly: True; photos-equal refit vs loop 5.6e-17.
+Gate P: HOLDS. L13 third element (other runs ahead besides DPH, MA, UK): none. Border at base (printed class differs): ['L12'].
+P3 (other draws, not gated): L04 [5.2,10.7] vs [5.4,10.7]; L06 [-19.6,-11.7] vs [-19.7,-11.7]; L12 [-0.1,19.1] vs [0.1,19.0]; L14 [-5.9,21.2] vs [-6.0,21.0]; L13/depthpro2_h [10.8,27.2] vs [10.5,27.3]; L13/metricanything_pointmap [10.8,24.0] vs [10.9,24.1]; L13/unik3d [-0.1,19.1] vs [0.1,19.0]; L13/foundationgeo [-6.5,15.4] vs [-6.3,15.8]; L13/depthpro2 [-4.5,11.7] vs [-4.4,11.7]; L13/unidepth_v2 [-33.4,-8.5] vs [-33.6,-8.3]
+C-a: holds.
+PC-b (+.20 plain MoGe-2 K on HAMMER): HOLDS. L06: planted 11.7 [9.1, 14.6] ahead -> without HAMMER -13.4 [-17.7, -9.3] behind: flagged, max |diff| unplanted 0.0e+00 | L07: planted 16.9 [14.1, 20.1] ahead -> without HAMMER -1.9 [-5.4, 1.7] not shown: flagged, max |diff| unplanted 0.0e+00
+Dose series (plain only): +0.05: L06 -7.4 behind, L07 -0.1 not shown; +0.10: L06 -0.3 not shown, L07 6.2 ahead; +0.15: L06 6.1 ahead, L07 11.9 ahead; +0.20: L06 11.7 ahead, L07 16.9 ahead
+Brief's +.05 version (plain and +c): L06 behind->behind not flagged; L07 behind->not shown flagged.
+Null control (original wording, 23 rows): FAILS; unstable (>=5 of 20 seeds) [('L08', 16), ('L12', 14), ('L19', 16)]; border (1-4) []; unstable AL rows ['L08']; distinct unstable comparisons 3: unik3d U/M2 w, unik3d_vitb U/M2 c, own unik3d c.
+R7.3 U1 (8 claim rows): F=1 B=6 largest single drop=5 (HAMMER) max s(v)=5/8 (without HAMMER) -> KEEP FRAME; changed per value feeding:1 -NYUv2:1 -KITTI:3 -ETH3D:2 -iBims-1:2 -DDAD:2 -HAMMER:5 DIODE out:2.
+R7.3 U2 (25 units): F=3 B=14 largest single drop=6 (KITTI, HAMMER) max s(v)=6/25 (without KITTI, without HAMMER) -> MIDDLE; changed per value feeding:5 -NYUv2:3 -KITTI:6 -ETH3D:5 -iBims-1:3 -DDAD:2 -HAMMER:6 DIODE out:5.
+Mark (original wording): NO MARK (null control), the rule gives MIDDLE.
+EDGE rows (base): L08 (claim), L12 (not shown), L19 (not shown). U2 units EDGE at base: ['L08:unik3d'].
+R7.5 counted changes per axis (AL, all rows): feeding 0/1, -NYUv2 0/1, -KITTI 3/8, -ETH3D 1/4, -iBims-1 2/3, -DDAD 1/3, -DIODE 1/1, -HAMMER 4/5, DIODE out 1/2.
+R7.5 U1: F=0 B=5 largest single drop=4 (HAMMER) max s(v)=4/8 (without HAMMER) -> KEEP FRAME.
+R7.5 U2: F=2 B=13 largest single drop=6 (KITTI) max s(v)=6/25 (without KITTI) -> MIDDLE.
+Mark (EDGE reading): MIDDLE. Null control in this reading (unstable among non-EDGE rows): none (holds by construction).
+Shared offset (R8, [E, P_whole - P_cut]): share explained by a, 12 cells 0.792 [0.767, 0.810]; 10 cells without KITTI 0.758 [0.721, 0.785]; KITTI-K range 0.0267 [0.0225, 0.0338].
+KITTI-K deltas (whole - cut, places equal): moge2 -0.0859 [-0.0923, -0.0802]; metricanything_pointmap -0.0626 [-0.0684, -0.0557]; unik3d -0.0672 [-0.0711, -0.0633]; foundationgeo -0.0709 [-0.0779, -0.0631]; unidepth_v2 -0.0893 [-0.0931, -0.0852]. SO1 holds, SO2 holds.
+Skipped as allowed: R7.4 (seed robustness of the mark) and D3. CPU minutes: this final run 0.1 (refits read from its own cache); all runs of this recount together about 7.3 (timing tests, a 2-seed test run, the full run, one check script). Refits 753 (all exact vs the reference algorithm).
+Reading choices: EDGE of a claim member uses its three-way class (R7.5 wording); the one not-counted claim change where this could matter (L01 without DIODE / DIODE out, UniK3D-L) differs in 7 of 20 seeds under both the three-way and the ahead-or-not status. Cut rows carry both 'without DIODE' and 'DIODE out' (same cell); 'feeding' cells are absent for not-run (L01-L03, L13, L14) and n/a (change) rows. Program: /private/tmp/claude-501/s/090657724405/scratchpad/recount/recount.py (+ ownfast.py).

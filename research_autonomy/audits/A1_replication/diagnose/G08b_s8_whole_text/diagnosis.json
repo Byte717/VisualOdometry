@@ -1,0 +1,54 @@
+{
+ "group": "G08b_s8_whole_text",
+ "rows": [
+  {
+   "id": "L16.8",
+   "source_value": "1 (MetricAnything ahead 14.9 [9.5, 20.2]; UniK3D-L not shown 9.5 [-0.0, 18.1]; FoundationGeo-1.1 not shown 4.2 [-6.8, 13.7])",
+   "source_where": "experiments/X22_table5_uncut/judge.out.txt:271,274,277 (verdict lines); NUMBERS.md N595, N598, N600 (reports/NUMBERS.md:759,762,764)",
+   "source_method": "judge.py table() via e28_without_diode.means(): places redrawn within each set by multinomial counts, one fixed generator per set (default_rng([20261223, i])), B=10,000, same draws for every column, places and sets equal, gain 100(1-M/M_MoGe2), 2.5/97.5 percentiles of that one run. A lead counts if its lower end is > 0. SPEC.md fixed a single run.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "Point values are identical (9.5). The only difference is the sign of UniK3D-L's lower end, which sits at 0. The source's frozen draw gives -0.0068, so the count is 1. The replicator's pre-fixed rule (mean of the end over seeds) gives about +0.1, so the count is 2. Neither side has a bug. Over repeated draws the lower end is above 0 about 80% of the time, so most other draws would give 2 of 3. Raw inputs are identical: the jsonl SHA256 values match, and records.jsonl.gz equals the jsonl files (40,916 records, 0 differ).",
+   "verification": "Ran check.py (diagnose/G08b_s8_whole_text/check.py, output check.out.txt). It calls judge.table() on the raw results/x22/*.jsonl and gives lower ends MetricAnything +9.5203, UniK3D-L -0.0068, FoundationGeo -6.7919, so the count is 1. The same gain redrawn with after.py's scheme over 420 seeds averages +0.113 (sd .138) and is > 0 in 79.8%. With judge's multinomial scheme over 100 other base seeds it averages +0.107 and is > 0 in 82%. The replicator's figures (+0.093, 73.5% of 200) agree within noise.",
+   "verified_value": 1,
+   "correction": "Advisory, wording only: L16 'uncropped, 1 of 3 rerun leads is clear.' -> 'uncropped, 1 of 3 rerun leads is clear and a second lies on the border.'",
+   "matters": "No for the verdict: the pre-registered single-run rule gives 1, and 5.5 discloses the border. But the abstract's '1 of 3' depends on one draw (about 80% of other draws give 2), and the abstract does not say so."
+  },
+  {
+   "id": "L353.w2",
+   "source_value": "1 (same verdicts as L16.8)",
+   "source_where": "experiments/X22_table5_uncut/judge.out.txt:271,274,277; NUMBERS.md N595, N598, N600",
+   "source_method": "Same as L16.8: the frozen single run of judge.py (seed 20261223, B=10,000, multinomial place redraws within sets, places and sets equal, percentile interval). A lead is 'shown' if its lower end is > 0.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "This is the same quantity as L16.8. UniK3D-L's lower end is -0.0068 in the frozen draw and about +0.1 on average over draws, so the count flips between 1 and 2 with the draw. The paper follows its pre-registered single run. The replicator's mean-over-seeds rule gives 2. Neither is a bug.",
+   "verification": "check.py re-ran judge.table() on the raw records and reproduced -0.0068, so the count is 1. Over 420 after.py-scheme seeds and 100 judge-scheme seeds the lower end is > 0 in about 80%.",
+   "verified_value": 1,
+   "correction": "Advisory: L353 'one of the three leads that we ran again is shown, which hangs on one set too' -> 'one of the three leads that we ran again is shown and a second (UniK3D-L) just misses, which hangs on one set too'.",
+   "matters": "No for the verdict (frozen rule, consistent with D152 and RESULT.md). The limitations sentence omits that the count is draw-dependent."
+  },
+  {
+   "id": "L298.9",
+   "source_value": "18 of 20",
+   "source_where": "experiments/X22_table5_uncut/after.out.txt:196 ('above 0 for 18 of 20 seeds, from -0.07 to 0.27'); NUMBERS.md N641 (reports/NUMBERS.md:805)",
+   "source_method": "code/x22/after.py section 3: for seeds 1000-1019, default_rng(seed). In each set it draws places uniformly with replacement (r.integers, B=10,000), averages place means of |e| for UniK3D-L and MoGe-2 (places and sets equal), and counts the seeds whose 2.5% percentile of the gain is > 0.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The count is a random variable, and the paper gives neither B nor the seeds. The source's 18 comes from its fixed seeds 1000-1019 (the first 20 run, not a selection). The replicator's 15 uses an equivalent multinomial scheme with different random numbers. With about 79-80% of seeds above 0, a batch of 20 averages about 16. P(>=18)=.18 and P(<=15)=.40, so both are ordinary outcomes.",
+   "verification": "Re-ran after.py section 3 exactly (check.py) and got 18 of 20 with identical lows (two below 0: -0.005, -0.075). 400 fresh seeds (2000-2399) with the same method gave 79.2% above 0. All 420 seeds together: 335 of 420 (79.8%), mean lower end +0.113.",
+   "verified_value": 18,
+   "correction": "Advisory: L298 'was above it in 18 of 20 repeats of the draws' -> 'was above it in about four of five repeats of the draws (18 of 20 here; 335 of 420 with more seeds)'.",
+   "matters": "No. 'Not shown, but only just' and the frozen verdict are unchanged. One batch of 20 slightly overstates the rate (90% against about 80%)."
+  },
+  {
+   "id": "L621.w1",
+   "source_value": "0.0005 (largest median |e_L - e_pub|, printed to 4 dp); exact .000515",
+   "source_where": "experiments/X22_table5_uncut/judge.out.txt:7 (C1 MetricAnything U, 'middle difference 0.0005') and :13 (C1 FoundationGeo U, 0.0005); after.out.txt:207,211; NUMBERS.md N612, N613 (reports/NUMBERS.md:776-777)",
+   "source_method": "judge.py controls() C1: for each model and camera, the median over the 179 every-20th photos of |e(frame L, loader cut) - e(published)|, printed with :.4f. The pre-registered pass bound is <= .002 overall and <= .005 per set.",
+   "cause": "PAPER_TRANSCRIPTION",
+   "explanation": "The source's 4-decimal print rounds .000515 down to 0.0005. The paper used that rounded maximum as a strict bound ('to within .0005'), which is false for MetricAnything U (.00051484) and FoundationGeo-1.1 U (.00051471), by about .000015. Strictly 3 of 5 models are within .0005, and 5 of 5 at the printed precision. The replicator's values are right.",
+   "verification": "check.py recomputed the C1 medians from the raw L-frame records and the published npz with judge's own value() filter. MoGe-2 .000443/.000316, MetricAnything .000515/.000295, UniK3D-L .000470/.000293, FoundationGeo .000515/.000355, UniDepthV2-L .000425/.000243 (U/K). Strict <= .0005: 3 of 5. Rounded to 4 dp: 5 of 5.",
+   "verified_value": 3,
+   "correction": "L621 'back to within .0005 (middle photo)' -> 'back to within .0006 (middle photo)'. Make the same change at L354: 'to within .0005 on the middle photo' -> 'to within .0006 on the middle photo'.",
+   "matters": "No. All models pass the pre-registered C1 bound (.002) by almost 4 times, and the conclusion that the published runs were fed cut photos stands."
+  }
+ ],
+ "notes": "The raw inputs are identical for source and replicator: the 12 results/x22/*.jsonl files match SHA256.txt, and records.jsonl.gz equals them (40,916 records, 0 differ). The check uses the source's own functions read-only, run with python -I -B (no bytecode written outside the folder). Files: diagnose/G08b_s8_whole_text/check.py, check.out.txt, DIAGNOSIS.md. Three rows (L16.8, L353.w2, L298.9) come down to one border value: UniK3D-L's unknown-camera whole-photo lower end is -0.0068 in the frozen pre-registered draw and > 0 in about 80% of other draws. The paper follows its frozen rule and says so in 5.5, but not in the abstract (L16) or the limitations (L353). L621.w1 is a rounding issue: .000515 printed as .0005 and then used as a bound. The same sentence at L354 has the same issue, and N613 names FoundationGeo as largest while MetricAnything U is larger by 1e-7 (immaterial)."
+}

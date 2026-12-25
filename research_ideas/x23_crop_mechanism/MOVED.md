@@ -1,0 +1,1 @@
+Moved: the frozen X23 (RULES.md and code) is research_autonomy/experiments/X23_crop_mechanism/. This folder keeps the drafts, the reviews (review_r1, review_r2, review_g2_1) and the repairs (repair_r1, repair_r2, repair_g2); its RULES.md is the last draft before the freeze, not the frozen rules.

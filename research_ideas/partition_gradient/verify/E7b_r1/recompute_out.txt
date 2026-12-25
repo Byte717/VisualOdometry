@@ -1,0 +1,1385 @@
+## Section 1: row counts and codes
+OK   tune rows: mine 1116 RESULT 1116
+OK   final rows: mine 1884 RESULT 1884
+OK   small rows: mine 1369 RESULT 1369
+OK   lora rows: mine 390 RESULT 390
+OK   ft_tune runs: mine 648 RESULT 648
+OK   tune code ids: mine ['8e9c112297135642'] RESULT ['8e9c112297135642']
+OK   final code ids: mine ['8e9c112297135642'] RESULT ['8e9c112297135642']
+OK   small code ids: mine ['d706696faa3d1964'] RESULT ['d706696faa3d1964']
+OK   lora code ids: mine ['d706696faa3d1964'] RESULT ['d706696faa3d1964']
+OK   rows with error field: mine 3 RESULT 3
+OK   error rows are lora infeasible 1/32: mine [('infeasible', '1/32'), ('infeasible', '1/32'), ('infeasible', '1/32')] RESULT [('infeasible', '1/32'), ('infeasible', '1/32'), ('infeasible', '1/32')]
+OK   code id posthoc (files now): mine 8e9c112297135642 RESULT 8e9c112297135642
+OK   code id small/lora (files now): mine d706696faa3d1964 RESULT d706696faa3d1964
+## Completeness and duplicates
+OK   posthoc final duplicate keys: mine 0 RESULT 0
+OK   posthoc final rows (3 tasks x 10 seeds x (13 x 4 - 1)): mine 1530 RESULT 1530
+OK   posthoc tune rows: mine 459 RESULT 459
+OK   posthoc rows with test in tune phase: mine 0 RESULT 0
+OK   ft_tune rows with test field: mine 0 RESULT 0
+OK   small/lora tune rows with test: mine 0 RESULT 0
+OK   small/lora tune seeds: mine [100, 101, 102] RESULT [100, 101, 102]
+OK   posthoc tune seeds: mine [100, 101, 102] RESULT [100, 101, 102]
+OK   small final duplicate keys: mine 0 RESULT 0
+OK   lora final duplicate keys: mine 0 RESULT 0
+OK   ft_final duplicate keys: mine 0 RESULT 0
+OK   ft_final rows: mine 240 RESULT 240
+## Section 2: built-in checks
+OK   base nets equal e6c full test (my join): mine 30 RESULT 30
+OK   E6d ranks match (my join): mine 60 RESULT 60
+OK   E6d test match (my join): mine 60 RESULT 60
+OK   step0 match tune: mine 648 RESULT 648
+OK   step0 match final: mine 240 RESULT 240
+OK   ft_tune posthoc_val equals posthoc row val: mine 648 RESULT 648
+OK   ft_final posthoc_val equals posthoc row val: mine 240 RESULT 240
+OK   posthoc rows whose recorded bytes equal my recount: mine 1989 RESULT 1989
+OK   posthoc rows whose budget and leftover equal my recount: mine 1989 RESULT 1989
+OK   posthoc rows fitting the budget (my count): mine 1950 RESULT 1950
+OK   overshoots (arm, beta, task, bytes over): mine [('seed+sign-dW', '1/32', 'digits10', 32), ('seed+sign-dW', '1/32', 'global', 32), ('seed+sign-dW', '1/32', 'planted', 32)] RESULT [('seed+sign-dW', '1/32', 'digits10', 32), ('seed+sign-dW', '1/32', 'global', 32), ('seed+sign-dW', '1/32', 'planted', 32)]
+OK   total posthoc rows: mine 1989 RESULT 1989
+info: max leftover of fp32 low-rank arms (single row) = 330
+OK   trained final rows: mine 330 RESULT 330
+OK   trained rows: bytes equal my recount: mine 330 RESULT 330
+OK   trained rows fit budget (my count): mine 330 RESULT 330
+OK   small-dense widths maximal: mine 240 RESULT 240
+OK   lora ranks maximal: mine 90 RESULT 90
+OK   trained rows bias bytes: mine 330 RESULT 330
+OK   nest check: mine [True] RESULT [True]
+## +ft picks re-derived from tuning rows
+OK   pick digits10 1/32 R250: mine ('seed+kfac-dW-q4', 0.01) RESULT ('seed+kfac-dW-q4', 0.01)
+OK   pick digits10 1/32 R1000: mine ('seed+kfac-dW-q4', 0.01) RESULT ('seed+kfac-dW-q4', 0.01)
+OK   pick digits10 0.05 R250: mine ('seed+kfac-dW-q4', 0.01) RESULT ('seed+kfac-dW-q4', 0.01)
+OK   pick digits10 0.05 R1000: mine ('seed+kfac-dW-q4', 0.01) RESULT ('seed+kfac-dW-q4', 0.01)
+OK   pick digits10 0.1 R250: mine ('seed+kfac-dW-q4', 0.01) RESULT ('seed+kfac-dW-q4', 0.01)
+OK   pick digits10 0.1 R1000: mine ('seed+kfac-dW-q4', 0.003) RESULT ('seed+kfac-dW-q4', 0.003)
+info: tie at pick digits10 0.1 R1000: [(0.9572887619336446, 'seed+kfac-dW-q4', 0.003), (0.9572887619336446, 'seed+kfac-dW-q4', 0.01)]
+OK   pick digits10 0.2 R250: mine ('seed+kfac-dW-q8', 0.001) RESULT ('seed+kfac-dW-q8', 0.001)
+info: tie at pick digits10 0.2 R250: [(0.9591457645098368, 'seed+kfac-dW-q8', 0.001), (0.9591457645098368, 'seed+kfac-dW-q8', 0.003), (0.9591457645098368, 'seed+kfac-dW-q8', 0.01)]
+OK   pick digits10 0.2 R1000: mine ('seed+kfac-dW-q8', 0.01) RESULT ('seed+kfac-dW-q8', 0.01)
+OK   pick planted 1/32 R250: mine ('seed+kfac-dW-q8', 0.003) RESULT ('seed+kfac-dW-q8', 0.003)
+OK   pick planted 1/32 R1000: mine ('seed+kfac-dW-q8', 0.001) RESULT ('seed+kfac-dW-q8', 0.001)
+OK   pick planted 0.05 R250: mine ('seed+kfac-dW-q8', 0.001) RESULT ('seed+kfac-dW-q8', 0.001)
+OK   pick planted 0.05 R1000: mine ('seed+kfac-dW-q8', 0.001) RESULT ('seed+kfac-dW-q8', 0.001)
+OK   pick planted 0.1 R250: mine ('kfac-W', 0.003) RESULT ('kfac-W', 0.003)
+OK   pick planted 0.1 R1000: mine ('kfac-W', 0.001) RESULT ('kfac-W', 0.001)
+OK   pick planted 0.2 R250: mine ('kfac-W', 0.001) RESULT ('kfac-W', 0.001)
+OK   pick planted 0.2 R1000: mine ('kfac-W', 0.001) RESULT ('kfac-W', 0.001)
+OK   pick global 1/32 R250: mine ('seed+kfac-dW-q8', 0.003) RESULT ('seed+kfac-dW-q8', 0.003)
+OK   pick global 1/32 R1000: mine ('seed+kfac-dW-q8', 0.003) RESULT ('seed+kfac-dW-q8', 0.003)
+OK   pick global 0.05 R250: mine ('seed+kfac-dW-q8', 0.003) RESULT ('seed+kfac-dW-q8', 0.003)
+OK   pick global 0.05 R1000: mine ('seed+kfac-dW-q8', 0.001) RESULT ('seed+kfac-dW-q8', 0.001)
+OK   pick global 0.1 R250: mine ('kfac-W', 0.003) RESULT ('kfac-W', 0.003)
+OK   pick global 0.1 R1000: mine ('kfac-W', 0.001) RESULT ('kfac-W', 0.001)
+OK   pick global 0.2 R250: mine ('kfac-W', 0.003) RESULT ('kfac-W', 0.003)
+OK   pick global 0.2 R1000: mine ('kfac-W', 0.003) RESULT ('kfac-W', 0.003)
+OK   post-hoc-only pick agrees (cells): mine 18 RESULT 18
+OK   ft lr at grid edge (cells): mine 15 RESULT 15
+OK   ft_final rows use the pick: mine 240 RESULT 240
+OK   small picks re-derived from tune_seed val: mine 24 RESULT 24
+OK   lora picks re-derived from tune_seed val: mine 9 RESULT 9
+OK   rival rows: lr = picked lr and steps = picked + R: mine 240 RESULT 240
+OK   final trained rows use picked recipe: mine 330 RESULT 330
+## Section 3 primary table
+OK   HB1 digits10 A mean: mine 0.42 RESULT 0.42
+OK   HB1 digits10 B mean: mine 0.181 RESULT 0.181
+OK   HB1 digits10 0.05 mean: mine 23.9 RESULT 23.9
+OK   HB1 digits10 0.05 lo: mine 17.8 RESULT 17.8
+OK   HB1 digits10 0.05 hi: mine 30.3 RESULT 30.3
+OK   HB1 digits10 0.05 wins: mine 10 RESULT 10
+OK   HB1 digits10 0.05 n: mine 10 RESULT 10
+OK   HB1 digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   HB1 planted A mean: mine 0.612 RESULT 0.612
+OK   HB1 planted B mean: mine 0.556 RESULT 0.556
+OK   HB1 planted 0.05 mean: mine 5.7 RESULT 5.7
+OK   HB1 planted 0.05 lo: mine 2.1 RESULT 2.1
+OK   HB1 planted 0.05 hi: mine 9.6 RESULT 9.6
+OK   HB1 planted 0.05 wins: mine 8 RESULT 8
+OK   HB1 planted 0.05 n: mine 10 RESULT 10
+OK   HB1 planted 0.05 mark: mine WORKS RESULT WORKS
+OK   HB1 global A mean: mine 0.678 RESULT 0.678
+OK   HB1 global B mean: mine 0.63 RESULT 0.63
+OK   HB1 global 0.05 mean: mine 4.8 RESULT 4.8
+OK   HB1 global 0.05 lo: mine -0.9 RESULT -0.9
+OK   HB1 global 0.05 hi: mine 10.5 RESULT 10.5
+OK   HB1 global 0.05 wins: mine 8 RESULT 8
+OK   HB1 global 0.05 n: mine 10 RESULT 10
+OK   HB1 global 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   HB2 digits10 A mean: mine 0.42 RESULT 0.42
+OK   HB2 digits10 B mean: mine 0.348 RESULT 0.348
+OK   HB2 digits10 0.05 mean: mine 7.3 RESULT 7.3
+OK   HB2 digits10 0.05 lo: mine 2.4 RESULT 2.4
+OK   HB2 digits10 0.05 hi: mine 11.9 RESULT 11.9
+OK   HB2 digits10 0.05 wins: mine 8 RESULT 8
+OK   HB2 digits10 0.05 n: mine 10 RESULT 10
+OK   HB2 digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   HB2 planted A mean: mine 0.612 RESULT 0.612
+OK   HB2 planted B mean: mine 0.524 RESULT 0.524
+OK   HB2 planted 0.05 mean: mine 8.8 RESULT 8.8
+OK   HB2 planted 0.05 lo: mine 5.0 RESULT 5.0
+OK   HB2 planted 0.05 hi: mine 12.8 RESULT 12.8
+OK   HB2 planted 0.05 wins: mine 10 RESULT 10
+OK   HB2 planted 0.05 n: mine 10 RESULT 10
+OK   HB2 planted 0.05 mark: mine WORKS RESULT WORKS
+OK   HB2 global A mean: mine 0.678 RESULT 0.678
+OK   HB2 global B mean: mine 0.58 RESULT 0.58
+OK   HB2 global 0.05 mean: mine 9.8 RESULT 9.8
+OK   HB2 global 0.05 lo: mine 5.5 RESULT 5.5
+OK   HB2 global 0.05 hi: mine 13.9 RESULT 13.9
+OK   HB2 global 0.05 wins: mine 9 RESULT 9
+OK   HB2 global 0.05 n: mine 10 RESULT 10
+OK   HB2 global 0.05 mark: mine WORKS RESULT WORKS
+OK   HB3 digits10 A mean: mine 0.42 RESULT 0.42
+OK   HB3 digits10 B mean: mine 0.353 RESULT 0.353
+OK   HB3 digits10 0.05 mean: mine 6.7 RESULT 6.7
+OK   HB3 digits10 0.05 lo: mine 0.7 RESULT 0.7
+OK   HB3 digits10 0.05 hi: mine 12.8 RESULT 12.8
+OK   HB3 digits10 0.05 wins: mine 8 RESULT 8
+OK   HB3 digits10 0.05 n: mine 10 RESULT 10
+OK   HB3 digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   HB3 planted A mean: mine 0.612 RESULT 0.612
+OK   HB3 planted B mean: mine 0.543 RESULT 0.543
+OK   HB3 planted 0.05 mean: mine 7.0 RESULT 7.0
+OK   HB3 planted 0.05 lo: mine 2.4 RESULT 2.4
+OK   HB3 planted 0.05 hi: mine 11.7 RESULT 11.7
+OK   HB3 planted 0.05 wins: mine 8 RESULT 8
+OK   HB3 planted 0.05 n: mine 10 RESULT 10
+OK   HB3 planted 0.05 mark: mine WORKS RESULT WORKS
+OK   HB3 global A mean: mine 0.678 RESULT 0.678
+OK   HB3 global B mean: mine 0.595 RESULT 0.595
+OK   HB3 global 0.05 mean: mine 8.3 RESULT 8.3
+OK   HB3 global 0.05 lo: mine 4.0 RESULT 4.0
+OK   HB3 global 0.05 hi: mine 12.1 RESULT 12.1
+OK   HB3 global 0.05 wins: mine 9 RESULT 9
+OK   HB3 global 0.05 n: mine 10 RESULT 10
+OK   HB3 global 0.05 mark: mine WORKS RESULT WORKS
+OK   HB4 digits10 A mean: mine 0.433 RESULT 0.433
+OK   HB4 digits10 B mean: mine 0.42 RESULT 0.42
+OK   HB4 digits10 0.05 mean: mine 1.3 RESULT 1.3
+OK   HB4 digits10 0.05 lo: mine -0.9 RESULT -0.9
+OK   HB4 digits10 0.05 hi: mine 4.4 RESULT 4.4
+OK   HB4 digits10 0.05 wins: mine 4 RESULT 4
+OK   HB4 digits10 0.05 n: mine 10 RESULT 10
+OK   HB4 digits10 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   HB4 planted A mean: mine 0.616 RESULT 0.616
+OK   HB4 planted B mean: mine 0.612 RESULT 0.612
+OK   HB4 planted 0.05 mean: mine 0.3 RESULT 0.3
+OK   HB4 planted 0.05 lo: mine -2.4 RESULT -2.4
+OK   HB4 planted 0.05 hi: mine 2.6 RESULT 2.6
+OK   HB4 planted 0.05 wins: mine 6 RESULT 6
+OK   HB4 planted 0.05 n: mine 10 RESULT 10
+OK   HB4 planted 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   HB4 global A mean: mine 0.677 RESULT 0.677
+OK   HB4 global B mean: mine 0.678 RESULT 0.678
+OK   HB4 global 0.05 mean: mine -0.1 RESULT -0.1
+OK   HB4 global 0.05 lo: mine -2.8 RESULT -2.8
+OK   HB4 global 0.05 hi: mine 3.1 RESULT 3.1
+OK   HB4 global 0.05 wins: mine 4 RESULT 4
+OK   HB4 global 0.05 n: mine 10 RESULT 10
+OK   HB4 global 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   HB5 digits10 A mean: mine 0.895 RESULT 0.895
+OK   HB5 digits10 B mean: mine 0.42 RESULT 0.42
+OK   HB5 digits10 0.05 mean: mine 47.5 RESULT 47.5
+OK   HB5 digits10 0.05 lo: mine 42.0 RESULT 42.0
+OK   HB5 digits10 0.05 hi: mine 52.7 RESULT 52.7
+OK   HB5 digits10 0.05 wins: mine 10 RESULT 10
+OK   HB5 digits10 0.05 n: mine 10 RESULT 10
+OK   HB5 digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   HB5 planted A mean: mine 0.885 RESULT 0.885
+OK   HB5 planted B mean: mine 0.612 RESULT 0.612
+OK   HB5 planted 0.05 mean: mine 27.3 RESULT 27.3
+OK   HB5 planted 0.05 lo: mine 23.5 RESULT 23.5
+OK   HB5 planted 0.05 hi: mine 31.0 RESULT 31.0
+OK   HB5 planted 0.05 wins: mine 10 RESULT 10
+OK   HB5 planted 0.05 n: mine 10 RESULT 10
+OK   HB5 planted 0.05 mark: mine WORKS RESULT WORKS
+OK   HB5 global A mean: mine 0.894 RESULT 0.894
+OK   HB5 global B mean: mine 0.678 RESULT 0.678
+OK   HB5 global 0.05 mean: mine 21.6 RESULT 21.6
+OK   HB5 global 0.05 lo: mine 16.4 RESULT 16.4
+OK   HB5 global 0.05 hi: mine 26.7 RESULT 26.7
+OK   HB5 global 0.05 wins: mine 10 RESULT 10
+OK   HB5 global 0.05 n: mine 10 RESULT 10
+OK   HB5 global 0.05 mark: mine WORKS RESULT WORKS
+OK   primary rows parsed: mine 15 RESULT 15
+OK   full digits10: mine 0.963 RESULT 0.963
+OK   full planted: mine 0.882 RESULT 0.882
+OK   full global: mine 0.887 RESULT 0.887
+## HB6 table
+OK   HB6 digits10 arm: mine seed+kfac-dW-q4 RESULT seed+kfac-dW-q4
+OK   HB6 digits10 lr: mine 0.01 RESULT 0.01
+OK   HB6 digits10 ft test: mine 0.958 RESULT 0.958
+OK   HB6 digits10 sd steps: mine 8000 + 1000 RESULT 8000 + 1000
+OK   HB6 digits10 rival test: mine 0.918 RESULT 0.918
+OK   HB6 digits10 mean: mine 4.0 RESULT 4.0
+OK   HB6 digits10 lo: mine 1.8 RESULT 1.8
+OK   HB6 digits10 hi: mine 7.2 RESULT 7.2
+OK   HB6 digits10 wins: mine 9 RESULT 9
+OK   HB6 digits10 n: mine 10 RESULT 10
+OK   HB6 digits10 mark: mine WORKS RESULT WORKS
+OK   HB6 planted arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   HB6 planted lr: mine 0.001 RESULT 0.001
+OK   HB6 planted ft test: mine 0.907 RESULT 0.907
+OK   HB6 planted sd steps: mine 8000 + 1000 RESULT 8000 + 1000
+OK   HB6 planted rival test: mine 0.903 RESULT 0.903
+OK   HB6 planted mean: mine 0.3 RESULT 0.3
+OK   HB6 planted lo: mine -0.6 RESULT -0.6
+OK   HB6 planted hi: mine 1.5 RESULT 1.5
+OK   HB6 planted wins: mine 6 RESULT 6
+OK   HB6 planted n: mine 10 RESULT 10
+OK   HB6 planted mark: mine UNCLEAR RESULT UNCLEAR
+OK   HB6 global arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   HB6 global lr: mine 0.001 RESULT 0.001
+OK   HB6 global ft test: mine 0.913 RESULT 0.913
+OK   HB6 global sd steps: mine 8000 + 1000 RESULT 8000 + 1000
+OK   HB6 global rival test: mine 0.923 RESULT 0.923
+OK   HB6 global mean: mine -1.0 RESULT -1.0
+OK   HB6 global lo: mine -1.3 RESULT -1.3
+OK   HB6 global hi: mine -0.8 RESULT -0.8
+OK   HB6 global wins: mine 0 RESULT 0
+OK   HB6 global n: mine 10 RESULT 10
+OK   HB6 global mark: mine FAILS RESULT FAILS
+OK   digits10 sd seed1 8000 test: mine 0.925 RESULT 0.925
+OK   digits10 sd seed1 9000 test: mine 0.797 RESULT 0.797
+OK   HB6 digits10 vs sd at picked steps mean: mine 2.6 RESULT 2.6
+OK   HB6 digits10 vs sd at picked steps lo: mine 1.8 RESULT 1.8
+OK   HB6 digits10 vs sd at picked steps hi: mine 3.4 RESULT 3.4
+OK   HB6 digits10 vs sd at picked steps wins: mine 9 RESULT 9
+OK   HB6 digits10 vs sd at picked steps n: mine 10 RESULT 10
+OK   digits10 q4 bytes beta 0.05 (mean): mine 4202 RESULT 4202
+OK   digits10 small-dense 0.05 bytes+bias: mine 4180 RESULT 4180
+extra: HB6 digits10 without seed 1: +2.56 [+1.51, +3.52] 8/9 WORKS
+extra: HB6 per seed: digits10: +5.0, +16.9, +2.8, +2.5, +3.1, +1.1, -0.3, +3.6, +1.4, +3.9; planted: +0.0, -2.3, -0.2, +0.2, +0.6, +1.0, +4.4, -0.8, -0.5, +1.0; global: -1.1, -1.2, -0.8, -1.6, -1.0, -0.4, -1.0, -0.4, -1.2, -1.6
+## 4.1 every arm at every beta
+OK   4.1 digits10 full: mine 0.963 RESULT 0.963
+OK   4.1 digits10 kfac-W 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W 1/32: mine 0.095 RESULT 0.095
+OK   4.1 digits10 kfac-W 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W 0.05: mine 0.181 RESULT 0.181
+OK   4.1 digits10 kfac-W 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W 0.1: mine 0.336 RESULT 0.336
+OK   4.1 digits10 kfac-W 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W 0.2: mine 0.681 RESULT 0.681
+OK   4.1 digits10 kfac-W-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W-lg 1/32: mine 0.095 RESULT 0.095
+OK   4.1 digits10 kfac-W-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W-lg 0.05: mine 0.191 RESULT 0.191
+OK   4.1 digits10 kfac-W-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W-lg 0.1: mine 0.246 RESULT 0.246
+OK   4.1 digits10 kfac-W-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 kfac-W-lg 0.2: mine 0.32 RESULT 0.32
+OK   4.1 digits10 seed+svd-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+svd-dW 1/32: mine 0.244 RESULT 0.244
+OK   4.1 digits10 seed+svd-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+svd-dW 0.05: mine 0.353 RESULT 0.353
+OK   4.1 digits10 seed+svd-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+svd-dW 0.1: mine 0.58 RESULT 0.58
+OK   4.1 digits10 seed+svd-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+svd-dW 0.2: mine 0.908 RESULT 0.908
+OK   4.1 digits10 seed+act-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+act-dW 1/32: mine 0.209 RESULT 0.209
+OK   4.1 digits10 seed+act-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+act-dW 0.05: mine 0.348 RESULT 0.348
+OK   4.1 digits10 seed+act-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+act-dW 0.1: mine 0.48 RESULT 0.48
+OK   4.1 digits10 seed+act-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+act-dW 0.2: mine 0.863 RESULT 0.863
+OK   4.1 digits10 seed+grad-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+grad-dW 1/32: mine 0.156 RESULT 0.156
+OK   4.1 digits10 seed+grad-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+grad-dW 0.05: mine 0.298 RESULT 0.298
+OK   4.1 digits10 seed+grad-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+grad-dW 0.1: mine 0.447 RESULT 0.447
+OK   4.1 digits10 seed+grad-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+grad-dW 0.2: mine 0.832 RESULT 0.832
+OK   4.1 digits10 seed+kfac-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW 1/32: mine 0.29 RESULT 0.29
+OK   4.1 digits10 seed+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW 0.05: mine 0.42 RESULT 0.42
+OK   4.1 digits10 seed+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW 0.1: mine 0.663 RESULT 0.663
+OK   4.1 digits10 seed+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW 0.2: mine 0.907 RESULT 0.907
+OK   4.1 digits10 seed+kfac-dW-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-lg 1/32: mine 0.329 RESULT 0.329
+OK   4.1 digits10 seed+kfac-dW-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-lg 0.05: mine 0.433 RESULT 0.433
+OK   4.1 digits10 seed+kfac-dW-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-lg 0.1: mine 0.706 RESULT 0.706
+OK   4.1 digits10 seed+kfac-dW-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-lg 0.2: mine 0.904 RESULT 0.904
+OK   4.1 digits10 seed+kfac-dW-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q8 1/32: mine 0.717 RESULT 0.717
+OK   4.1 digits10 seed+kfac-dW-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q8 0.05: mine 0.895 RESULT 0.895
+OK   4.1 digits10 seed+kfac-dW-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q8 0.1: mine 0.961 RESULT 0.961
+OK   4.1 digits10 seed+kfac-dW-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q8 0.2: mine 0.962 RESULT 0.962
+OK   4.1 digits10 seed+kfac-dW-q4 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q4 1/32: mine 0.922 RESULT 0.922
+OK   4.1 digits10 seed+kfac-dW-q4 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q4 0.05: mine 0.958 RESULT 0.958
+OK   4.1 digits10 seed+kfac-dW-q4 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q4 0.1: mine 0.961 RESULT 0.961
+OK   4.1 digits10 seed+kfac-dW-q4 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+kfac-dW-q4 0.2: mine 0.962 RESULT 0.962
+OK   4.1 digits10 seed+sign-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign-dW 1/32: mine 0.861 RESULT 0.861
+OK   4.1 digits10 seed+sign-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign-dW 0.05: mine 0.861 RESULT 0.861
+OK   4.1 digits10 seed+sign-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign-dW 0.1: mine 0.861 RESULT 0.861
+OK   4.1 digits10 seed+sign-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign-dW 0.2: mine 0.861 RESULT 0.861
+OK   4.1 digits10 seed+sign+kfac-dW 1/32 absent: mine 0 RESULT 0
+OK   4.1 digits10 seed+sign+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign+kfac-dW 0.05: mine 0.877 RESULT 0.877
+OK   4.1 digits10 seed+sign+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign+kfac-dW 0.1: mine 0.905 RESULT 0.905
+OK   4.1 digits10 seed+sign+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sign+kfac-dW 0.2: mine 0.943 RESULT 0.943
+OK   4.1 digits10 seed+sparse-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sparse-dW 1/32: mine 0.593 RESULT 0.593
+OK   4.1 digits10 seed+sparse-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sparse-dW 0.05: mine 0.752 RESULT 0.752
+OK   4.1 digits10 seed+sparse-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sparse-dW 0.1: mine 0.891 RESULT 0.891
+OK   4.1 digits10 seed+sparse-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+sparse-dW 0.2: mine 0.95 RESULT 0.95
+OK   4.1 digits10 seed+obs-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+obs-dW 1/32: mine 0.474 RESULT 0.474
+OK   4.1 digits10 seed+obs-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+obs-dW 0.05: mine 0.618 RESULT 0.618
+OK   4.1 digits10 seed+obs-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+obs-dW 0.1: mine 0.833 RESULT 0.833
+OK   4.1 digits10 seed+obs-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 seed+obs-dW 0.2: mine 0.946 RESULT 0.946
+OK   4.1 digits10 ft250 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 ft250 1/32: mine 0.939 RESULT 0.939
+OK   4.1 digits10 ft250 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 ft250 0.05: mine 0.959 RESULT 0.959
+OK   4.1 digits10 ft250 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 ft250 0.1: mine 0.961 RESULT 0.961
+OK   4.1 digits10 ft250 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 ft250 0.2: mine 0.962 RESULT 0.962
+OK   4.1 digits10 ft1000 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 ft1000 1/32: mine 0.944 RESULT 0.944
+OK   4.1 digits10 ft1000 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 ft1000 0.05: mine 0.958 RESULT 0.958
+OK   4.1 digits10 ft1000 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 ft1000 0.1: mine 0.961 RESULT 0.961
+OK   4.1 digits10 ft1000 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 ft1000 0.2: mine 0.962 RESULT 0.962
+OK   4.1 digits10 small-dense 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense 1/32: mine 0.857 RESULT 0.857
+OK   4.1 digits10 small-dense 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense 0.05: mine 0.932 RESULT 0.932
+OK   4.1 digits10 small-dense 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense 0.1: mine 0.949 RESULT 0.949
+OK   4.1 digits10 small-dense 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense 0.2: mine 0.954 RESULT 0.954
+OK   4.1 digits10 small-dense+250 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+250 1/32: mine 0.856 RESULT 0.856
+OK   4.1 digits10 small-dense+250 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+250 0.05: mine 0.933 RESULT 0.933
+OK   4.1 digits10 small-dense+250 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+250 0.1: mine 0.949 RESULT 0.949
+OK   4.1 digits10 small-dense+250 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+250 0.2: mine 0.954 RESULT 0.954
+OK   4.1 digits10 small-dense+1000 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+1000 1/32: mine 0.854 RESULT 0.854
+OK   4.1 digits10 small-dense+1000 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+1000 0.05: mine 0.918 RESULT 0.918
+OK   4.1 digits10 small-dense+1000 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+1000 0.1: mine 0.949 RESULT 0.949
+OK   4.1 digits10 small-dense+1000 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense+1000 0.2: mine 0.954 RESULT 0.954
+OK   4.1 digits10 small-dense-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense-q8 1/32: mine 0.947 RESULT 0.947
+OK   4.1 digits10 small-dense-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense-q8 0.05: mine 0.955 RESULT 0.955
+OK   4.1 digits10 small-dense-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense-q8 0.1: mine 0.958 RESULT 0.958
+OK   4.1 digits10 small-dense-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 small-dense-q8 0.2: mine 0.961 RESULT 0.961
+OK   4.1 digits10 lora-scratch 1/32 absent: mine 0 RESULT 0
+OK   4.1 digits10 lora-scratch 0.05 n: mine 10 RESULT 10
+OK   4.1 digits10 lora-scratch 0.05: mine 0.909 RESULT 0.909
+OK   4.1 digits10 lora-scratch 0.1 n: mine 10 RESULT 10
+OK   4.1 digits10 lora-scratch 0.1: mine 0.935 RESULT 0.935
+OK   4.1 digits10 lora-scratch 0.2 n: mine 10 RESULT 10
+OK   4.1 digits10 lora-scratch 0.2: mine 0.948 RESULT 0.948
+OK   4.1 planted full: mine 0.882 RESULT 0.882
+OK   4.1 planted kfac-W 1/32 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W 1/32: mine 0.501 RESULT 0.501
+OK   4.1 planted kfac-W 0.05 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W 0.05: mine 0.556 RESULT 0.556
+OK   4.1 planted kfac-W 0.1 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W 0.1: mine 0.8 RESULT 0.8
+OK   4.1 planted kfac-W 0.2 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W 0.2: mine 0.879 RESULT 0.879
+OK   4.1 planted kfac-W-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W-lg 1/32: mine 0.501 RESULT 0.501
+OK   4.1 planted kfac-W-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W-lg 0.05: mine 0.545 RESULT 0.545
+OK   4.1 planted kfac-W-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W-lg 0.1: mine 0.655 RESULT 0.655
+OK   4.1 planted kfac-W-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 planted kfac-W-lg 0.2: mine 0.739 RESULT 0.739
+OK   4.1 planted seed+svd-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+svd-dW 1/32: mine 0.515 RESULT 0.515
+OK   4.1 planted seed+svd-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+svd-dW 0.05: mine 0.543 RESULT 0.543
+OK   4.1 planted seed+svd-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+svd-dW 0.1: mine 0.664 RESULT 0.664
+OK   4.1 planted seed+svd-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+svd-dW 0.2: mine 0.851 RESULT 0.851
+OK   4.1 planted seed+act-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+act-dW 1/32: mine 0.515 RESULT 0.515
+OK   4.1 planted seed+act-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+act-dW 0.05: mine 0.524 RESULT 0.524
+OK   4.1 planted seed+act-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+act-dW 0.1: mine 0.748 RESULT 0.748
+OK   4.1 planted seed+act-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+act-dW 0.2: mine 0.877 RESULT 0.877
+OK   4.1 planted seed+grad-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+grad-dW 1/32: mine 0.531 RESULT 0.531
+OK   4.1 planted seed+grad-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+grad-dW 0.05: mine 0.603 RESULT 0.603
+OK   4.1 planted seed+grad-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+grad-dW 0.1: mine 0.751 RESULT 0.751
+OK   4.1 planted seed+grad-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+grad-dW 0.2: mine 0.868 RESULT 0.868
+OK   4.1 planted seed+kfac-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW 1/32: mine 0.544 RESULT 0.544
+OK   4.1 planted seed+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW 0.05: mine 0.612 RESULT 0.612
+OK   4.1 planted seed+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW 0.1: mine 0.834 RESULT 0.834
+OK   4.1 planted seed+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW 0.2: mine 0.884 RESULT 0.884
+OK   4.1 planted seed+kfac-dW-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-lg 1/32: mine 0.552 RESULT 0.552
+OK   4.1 planted seed+kfac-dW-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-lg 0.05: mine 0.616 RESULT 0.616
+OK   4.1 planted seed+kfac-dW-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-lg 0.1: mine 0.717 RESULT 0.717
+OK   4.1 planted seed+kfac-dW-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-lg 0.2: mine 0.734 RESULT 0.734
+OK   4.1 planted seed+kfac-dW-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q8 1/32: mine 0.848 RESULT 0.848
+OK   4.1 planted seed+kfac-dW-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q8 0.05: mine 0.885 RESULT 0.885
+OK   4.1 planted seed+kfac-dW-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q8 0.1: mine 0.884 RESULT 0.884
+OK   4.1 planted seed+kfac-dW-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q8 0.2: mine 0.882 RESULT 0.882
+OK   4.1 planted seed+kfac-dW-q4 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q4 1/32: mine 0.857 RESULT 0.857
+OK   4.1 planted seed+kfac-dW-q4 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q4 0.05: mine 0.856 RESULT 0.856
+OK   4.1 planted seed+kfac-dW-q4 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q4 0.1: mine 0.854 RESULT 0.854
+OK   4.1 planted seed+kfac-dW-q4 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+kfac-dW-q4 0.2: mine 0.854 RESULT 0.854
+OK   4.1 planted seed+sign-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign-dW 1/32: mine 0.639 RESULT 0.639
+OK   4.1 planted seed+sign-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign-dW 0.05: mine 0.639 RESULT 0.639
+OK   4.1 planted seed+sign-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign-dW 0.1: mine 0.639 RESULT 0.639
+OK   4.1 planted seed+sign-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign-dW 0.2: mine 0.639 RESULT 0.639
+OK   4.1 planted seed+sign+kfac-dW 1/32 absent: mine 0 RESULT 0
+OK   4.1 planted seed+sign+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign+kfac-dW 0.05: mine 0.743 RESULT 0.743
+OK   4.1 planted seed+sign+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign+kfac-dW 0.1: mine 0.837 RESULT 0.837
+OK   4.1 planted seed+sign+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+sign+kfac-dW 0.2: mine 0.884 RESULT 0.884
+OK   4.1 planted seed+sparse-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+sparse-dW 1/32: mine 0.546 RESULT 0.546
+OK   4.1 planted seed+sparse-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+sparse-dW 0.05: mine 0.606 RESULT 0.606
+OK   4.1 planted seed+sparse-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+sparse-dW 0.1: mine 0.755 RESULT 0.755
+OK   4.1 planted seed+sparse-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+sparse-dW 0.2: mine 0.861 RESULT 0.861
+OK   4.1 planted seed+obs-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 planted seed+obs-dW 1/32: mine 0.575 RESULT 0.575
+OK   4.1 planted seed+obs-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 planted seed+obs-dW 0.05: mine 0.628 RESULT 0.628
+OK   4.1 planted seed+obs-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 planted seed+obs-dW 0.1: mine 0.742 RESULT 0.742
+OK   4.1 planted seed+obs-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 planted seed+obs-dW 0.2: mine 0.848 RESULT 0.848
+OK   4.1 planted ft250 1/32 n: mine 10 RESULT 10
+OK   4.1 planted ft250 1/32: mine 0.904 RESULT 0.904
+OK   4.1 planted ft250 0.05 n: mine 10 RESULT 10
+OK   4.1 planted ft250 0.05: mine 0.906 RESULT 0.906
+OK   4.1 planted ft250 0.1 n: mine 10 RESULT 10
+OK   4.1 planted ft250 0.1: mine 0.903 RESULT 0.903
+OK   4.1 planted ft250 0.2 n: mine 10 RESULT 10
+OK   4.1 planted ft250 0.2: mine 0.91 RESULT 0.91
+OK   4.1 planted ft1000 1/32 n: mine 10 RESULT 10
+OK   4.1 planted ft1000 1/32: mine 0.907 RESULT 0.907
+OK   4.1 planted ft1000 0.05 n: mine 10 RESULT 10
+OK   4.1 planted ft1000 0.05: mine 0.907 RESULT 0.907
+OK   4.1 planted ft1000 0.1 n: mine 10 RESULT 10
+OK   4.1 planted ft1000 0.1: mine 0.91 RESULT 0.91
+OK   4.1 planted ft1000 0.2 n: mine 10 RESULT 10
+OK   4.1 planted ft1000 0.2: mine 0.913 RESULT 0.913
+OK   4.1 planted small-dense 1/32 n: mine 10 RESULT 10
+OK   4.1 planted small-dense 1/32: mine 0.896 RESULT 0.896
+OK   4.1 planted small-dense 0.05 n: mine 10 RESULT 10
+OK   4.1 planted small-dense 0.05: mine 0.902 RESULT 0.902
+OK   4.1 planted small-dense 0.1 n: mine 10 RESULT 10
+OK   4.1 planted small-dense 0.1: mine 0.9 RESULT 0.9
+OK   4.1 planted small-dense 0.2 n: mine 10 RESULT 10
+OK   4.1 planted small-dense 0.2: mine 0.895 RESULT 0.895
+OK   4.1 planted small-dense+250 1/32 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+250 1/32: mine 0.895 RESULT 0.895
+OK   4.1 planted small-dense+250 0.05 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+250 0.05: mine 0.917 RESULT 0.917
+OK   4.1 planted small-dense+250 0.1 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+250 0.1: mine 0.9 RESULT 0.9
+OK   4.1 planted small-dense+250 0.2 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+250 0.2: mine 0.898 RESULT 0.898
+OK   4.1 planted small-dense+1000 1/32 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+1000 1/32: mine 0.899 RESULT 0.899
+OK   4.1 planted small-dense+1000 0.05 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+1000 0.05: mine 0.903 RESULT 0.903
+OK   4.1 planted small-dense+1000 0.1 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+1000 0.1: mine 0.904 RESULT 0.904
+OK   4.1 planted small-dense+1000 0.2 n: mine 10 RESULT 10
+OK   4.1 planted small-dense+1000 0.2: mine 0.891 RESULT 0.891
+OK   4.1 planted small-dense-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 planted small-dense-q8 1/32: mine 0.901 RESULT 0.901
+OK   4.1 planted small-dense-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 planted small-dense-q8 0.05: mine 0.896 RESULT 0.896
+OK   4.1 planted small-dense-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 planted small-dense-q8 0.1: mine 0.887 RESULT 0.887
+OK   4.1 planted small-dense-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 planted small-dense-q8 0.2: mine 0.884 RESULT 0.884
+OK   4.1 planted lora-scratch 1/32 absent: mine 0 RESULT 0
+OK   4.1 planted lora-scratch 0.05 n: mine 10 RESULT 10
+OK   4.1 planted lora-scratch 0.05: mine 0.866 RESULT 0.866
+OK   4.1 planted lora-scratch 0.1 n: mine 10 RESULT 10
+OK   4.1 planted lora-scratch 0.1: mine 0.877 RESULT 0.877
+OK   4.1 planted lora-scratch 0.2 n: mine 10 RESULT 10
+OK   4.1 planted lora-scratch 0.2: mine 0.882 RESULT 0.882
+OK   4.1 global full: mine 0.887 RESULT 0.887
+OK   4.1 global kfac-W 1/32 n: mine 10 RESULT 10
+OK   4.1 global kfac-W 1/32: mine 0.499 RESULT 0.499
+OK   4.1 global kfac-W 0.05 n: mine 10 RESULT 10
+OK   4.1 global kfac-W 0.05: mine 0.63 RESULT 0.63
+OK   4.1 global kfac-W 0.1 n: mine 10 RESULT 10
+OK   4.1 global kfac-W 0.1: mine 0.898 RESULT 0.898
+OK   4.1 global kfac-W 0.2 n: mine 10 RESULT 10
+OK   4.1 global kfac-W 0.2: mine 0.895 RESULT 0.895
+OK   4.1 global kfac-W-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 global kfac-W-lg 1/32: mine 0.499 RESULT 0.499
+OK   4.1 global kfac-W-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 global kfac-W-lg 0.05: mine 0.618 RESULT 0.618
+OK   4.1 global kfac-W-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 global kfac-W-lg 0.1: mine 0.857 RESULT 0.857
+OK   4.1 global kfac-W-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 global kfac-W-lg 0.2: mine 0.877 RESULT 0.877
+OK   4.1 global seed+svd-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+svd-dW 1/32: mine 0.611 RESULT 0.611
+OK   4.1 global seed+svd-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+svd-dW 0.05: mine 0.595 RESULT 0.595
+OK   4.1 global seed+svd-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+svd-dW 0.1: mine 0.758 RESULT 0.758
+OK   4.1 global seed+svd-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+svd-dW 0.2: mine 0.858 RESULT 0.858
+OK   4.1 global seed+act-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+act-dW 1/32: mine 0.509 RESULT 0.509
+OK   4.1 global seed+act-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+act-dW 0.05: mine 0.58 RESULT 0.58
+OK   4.1 global seed+act-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+act-dW 0.1: mine 0.783 RESULT 0.783
+OK   4.1 global seed+act-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+act-dW 0.2: mine 0.89 RESULT 0.89
+OK   4.1 global seed+grad-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+grad-dW 1/32: mine 0.676 RESULT 0.676
+OK   4.1 global seed+grad-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+grad-dW 0.05: mine 0.775 RESULT 0.775
+OK   4.1 global seed+grad-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+grad-dW 0.1: mine 0.886 RESULT 0.886
+OK   4.1 global seed+grad-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+grad-dW 0.2: mine 0.887 RESULT 0.887
+OK   4.1 global seed+kfac-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW 1/32: mine 0.678 RESULT 0.678
+OK   4.1 global seed+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW 0.05: mine 0.678 RESULT 0.678
+OK   4.1 global seed+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW 0.1: mine 0.887 RESULT 0.887
+OK   4.1 global seed+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW 0.2: mine 0.893 RESULT 0.893
+OK   4.1 global seed+kfac-dW-lg 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-lg 1/32: mine 0.684 RESULT 0.684
+OK   4.1 global seed+kfac-dW-lg 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-lg 0.05: mine 0.677 RESULT 0.677
+OK   4.1 global seed+kfac-dW-lg 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-lg 0.1: mine 0.828 RESULT 0.828
+OK   4.1 global seed+kfac-dW-lg 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-lg 0.2: mine 0.829 RESULT 0.829
+OK   4.1 global seed+kfac-dW-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q8 1/32: mine 0.895 RESULT 0.895
+OK   4.1 global seed+kfac-dW-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q8 0.05: mine 0.894 RESULT 0.894
+OK   4.1 global seed+kfac-dW-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q8 0.1: mine 0.888 RESULT 0.888
+OK   4.1 global seed+kfac-dW-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q8 0.2: mine 0.888 RESULT 0.888
+OK   4.1 global seed+kfac-dW-q4 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q4 1/32: mine 0.884 RESULT 0.884
+OK   4.1 global seed+kfac-dW-q4 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q4 0.05: mine 0.88 RESULT 0.88
+OK   4.1 global seed+kfac-dW-q4 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q4 0.1: mine 0.879 RESULT 0.879
+OK   4.1 global seed+kfac-dW-q4 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+kfac-dW-q4 0.2: mine 0.878 RESULT 0.878
+OK   4.1 global seed+sign-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+sign-dW 1/32: mine 0.754 RESULT 0.754
+OK   4.1 global seed+sign-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+sign-dW 0.05: mine 0.754 RESULT 0.754
+OK   4.1 global seed+sign-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+sign-dW 0.1: mine 0.754 RESULT 0.754
+OK   4.1 global seed+sign-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+sign-dW 0.2: mine 0.754 RESULT 0.754
+OK   4.1 global seed+sign+kfac-dW 1/32 absent: mine 0 RESULT 0
+OK   4.1 global seed+sign+kfac-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+sign+kfac-dW 0.05: mine 0.819 RESULT 0.819
+OK   4.1 global seed+sign+kfac-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+sign+kfac-dW 0.1: mine 0.869 RESULT 0.869
+OK   4.1 global seed+sign+kfac-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+sign+kfac-dW 0.2: mine 0.889 RESULT 0.889
+OK   4.1 global seed+sparse-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+sparse-dW 1/32: mine 0.601 RESULT 0.601
+OK   4.1 global seed+sparse-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+sparse-dW 0.05: mine 0.639 RESULT 0.639
+OK   4.1 global seed+sparse-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+sparse-dW 0.1: mine 0.786 RESULT 0.786
+OK   4.1 global seed+sparse-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+sparse-dW 0.2: mine 0.878 RESULT 0.878
+OK   4.1 global seed+obs-dW 1/32 n: mine 10 RESULT 10
+OK   4.1 global seed+obs-dW 1/32: mine 0.682 RESULT 0.682
+OK   4.1 global seed+obs-dW 0.05 n: mine 10 RESULT 10
+OK   4.1 global seed+obs-dW 0.05: mine 0.721 RESULT 0.721
+OK   4.1 global seed+obs-dW 0.1 n: mine 10 RESULT 10
+OK   4.1 global seed+obs-dW 0.1: mine 0.819 RESULT 0.819
+OK   4.1 global seed+obs-dW 0.2 n: mine 10 RESULT 10
+OK   4.1 global seed+obs-dW 0.2: mine 0.87 RESULT 0.87
+OK   4.1 global ft250 1/32 n: mine 10 RESULT 10
+OK   4.1 global ft250 1/32: mine 0.915 RESULT 0.915
+OK   4.1 global ft250 0.05 n: mine 10 RESULT 10
+OK   4.1 global ft250 0.05: mine 0.912 RESULT 0.912
+OK   4.1 global ft250 0.1 n: mine 10 RESULT 10
+OK   4.1 global ft250 0.1: mine 0.934 RESULT 0.934
+OK   4.1 global ft250 0.2 n: mine 10 RESULT 10
+OK   4.1 global ft250 0.2: mine 0.916 RESULT 0.916
+OK   4.1 global ft1000 1/32 n: mine 10 RESULT 10
+OK   4.1 global ft1000 1/32: mine 0.921 RESULT 0.921
+OK   4.1 global ft1000 0.05 n: mine 10 RESULT 10
+OK   4.1 global ft1000 0.05: mine 0.913 RESULT 0.913
+OK   4.1 global ft1000 0.1 n: mine 10 RESULT 10
+OK   4.1 global ft1000 0.1: mine 0.941 RESULT 0.941
+OK   4.1 global ft1000 0.2 n: mine 10 RESULT 10
+OK   4.1 global ft1000 0.2: mine 0.918 RESULT 0.918
+OK   4.1 global small-dense 1/32 n: mine 10 RESULT 10
+OK   4.1 global small-dense 1/32: mine 0.919 RESULT 0.919
+OK   4.1 global small-dense 0.05 n: mine 10 RESULT 10
+OK   4.1 global small-dense 0.05: mine 0.921 RESULT 0.921
+OK   4.1 global small-dense 0.1 n: mine 10 RESULT 10
+OK   4.1 global small-dense 0.1: mine 0.912 RESULT 0.912
+OK   4.1 global small-dense 0.2 n: mine 10 RESULT 10
+OK   4.1 global small-dense 0.2: mine 0.902 RESULT 0.902
+OK   4.1 global small-dense+250 1/32 n: mine 10 RESULT 10
+OK   4.1 global small-dense+250 1/32: mine 0.92 RESULT 0.92
+OK   4.1 global small-dense+250 0.05 n: mine 10 RESULT 10
+OK   4.1 global small-dense+250 0.05: mine 0.923 RESULT 0.923
+OK   4.1 global small-dense+250 0.1 n: mine 10 RESULT 10
+OK   4.1 global small-dense+250 0.1: mine 0.913 RESULT 0.913
+OK   4.1 global small-dense+250 0.2 n: mine 10 RESULT 10
+OK   4.1 global small-dense+250 0.2: mine 0.905 RESULT 0.905
+OK   4.1 global small-dense+1000 1/32 n: mine 10 RESULT 10
+OK   4.1 global small-dense+1000 1/32: mine 0.923 RESULT 0.923
+OK   4.1 global small-dense+1000 0.05 n: mine 10 RESULT 10
+OK   4.1 global small-dense+1000 0.05: mine 0.923 RESULT 0.923
+OK   4.1 global small-dense+1000 0.1 n: mine 10 RESULT 10
+OK   4.1 global small-dense+1000 0.1: mine 0.912 RESULT 0.912
+OK   4.1 global small-dense+1000 0.2 n: mine 10 RESULT 10
+OK   4.1 global small-dense+1000 0.2: mine 0.903 RESULT 0.903
+OK   4.1 global small-dense-q8 1/32 n: mine 10 RESULT 10
+OK   4.1 global small-dense-q8 1/32: mine 0.912 RESULT 0.912
+OK   4.1 global small-dense-q8 0.05 n: mine 10 RESULT 10
+OK   4.1 global small-dense-q8 0.05: mine 0.867 RESULT 0.867
+OK   4.1 global small-dense-q8 0.1 n: mine 10 RESULT 10
+OK   4.1 global small-dense-q8 0.1: mine 0.9 RESULT 0.9
+OK   4.1 global small-dense-q8 0.2 n: mine 10 RESULT 10
+OK   4.1 global small-dense-q8 0.2: mine 0.892 RESULT 0.892
+OK   4.1 global lora-scratch 1/32 absent: mine 0 RESULT 0
+OK   4.1 global lora-scratch 0.05 n: mine 10 RESULT 10
+OK   4.1 global lora-scratch 0.05: mine 0.791 RESULT 0.791
+OK   4.1 global lora-scratch 0.1 n: mine 10 RESULT 10
+OK   4.1 global lora-scratch 0.1: mine 0.858 RESULT 0.858
+OK   4.1 global lora-scratch 0.2 n: mine 10 RESULT 10
+OK   4.1 global lora-scratch 0.2: mine 0.893 RESULT 0.893
+OK   4.1 cells parsed: mine 240 RESULT 240
+## 4.2 HB1-HB5 at beta 0.1
+OK   4.2 HB1 digits10 0.1 mean: mine 32.7 RESULT 32.7
+OK   4.2 HB1 digits10 0.1 lo: mine 29.5 RESULT 29.5
+OK   4.2 HB1 digits10 0.1 hi: mine 35.8 RESULT 35.8
+OK   4.2 HB1 digits10 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB1 digits10 0.1 n: mine 10 RESULT 10
+OK   4.2 HB1 digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB1 planted 0.1 mean: mine 3.4 RESULT 3.4
+OK   4.2 HB1 planted 0.1 lo: mine 1.5 RESULT 1.5
+OK   4.2 HB1 planted 0.1 hi: mine 5.6 RESULT 5.6
+OK   4.2 HB1 planted 0.1 wins: mine 9 RESULT 9
+OK   4.2 HB1 planted 0.1 n: mine 10 RESULT 10
+OK   4.2 HB1 planted 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB1 global 0.1 mean: mine -1.0 RESULT -1.0
+OK   4.2 HB1 global 0.1 lo: mine -2.4 RESULT -2.4
+OK   4.2 HB1 global 0.1 hi: mine 0.4 RESULT 0.4
+OK   4.2 HB1 global 0.1 wins: mine 3 RESULT 3
+OK   4.2 HB1 global 0.1 n: mine 10 RESULT 10
+OK   4.2 HB1 global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.2 HB2 digits10 0.1 mean: mine 18.3 RESULT 18.3
+OK   4.2 HB2 digits10 0.1 lo: mine 12.0 RESULT 12.0
+OK   4.2 HB2 digits10 0.1 hi: mine 23.0 RESULT 23.0
+OK   4.2 HB2 digits10 0.1 wins: mine 9 RESULT 9
+OK   4.2 HB2 digits10 0.1 n: mine 10 RESULT 10
+OK   4.2 HB2 digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB2 planted 0.1 mean: mine 8.6 RESULT 8.6
+OK   4.2 HB2 planted 0.1 lo: mine 5.7 RESULT 5.7
+OK   4.2 HB2 planted 0.1 hi: mine 12.1 RESULT 12.1
+OK   4.2 HB2 planted 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB2 planted 0.1 n: mine 10 RESULT 10
+OK   4.2 HB2 planted 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB2 global 0.1 mean: mine 10.5 RESULT 10.5
+OK   4.2 HB2 global 0.1 lo: mine 9.0 RESULT 9.0
+OK   4.2 HB2 global 0.1 hi: mine 12.0 RESULT 12.0
+OK   4.2 HB2 global 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB2 global 0.1 n: mine 10 RESULT 10
+OK   4.2 HB2 global 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB3 digits10 0.1 mean: mine 8.3 RESULT 8.3
+OK   4.2 HB3 digits10 0.1 lo: mine 1.9 RESULT 1.9
+OK   4.2 HB3 digits10 0.1 hi: mine 14.9 RESULT 14.9
+OK   4.2 HB3 digits10 0.1 wins: mine 8 RESULT 8
+OK   4.2 HB3 digits10 0.1 n: mine 10 RESULT 10
+OK   4.2 HB3 digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB3 planted 0.1 mean: mine 17.0 RESULT 17.0
+OK   4.2 HB3 planted 0.1 lo: mine 12.6 RESULT 12.6
+OK   4.2 HB3 planted 0.1 hi: mine 21.6 RESULT 21.6
+OK   4.2 HB3 planted 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB3 planted 0.1 n: mine 10 RESULT 10
+OK   4.2 HB3 planted 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB3 global 0.1 mean: mine 12.9 RESULT 12.9
+OK   4.2 HB3 global 0.1 lo: mine 7.3 RESULT 7.3
+OK   4.2 HB3 global 0.1 hi: mine 19.0 RESULT 19.0
+OK   4.2 HB3 global 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB3 global 0.1 n: mine 10 RESULT 10
+OK   4.2 HB3 global 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB4 digits10 0.1 mean: mine 4.3 RESULT 4.3
+OK   4.2 HB4 digits10 0.1 lo: mine 0.8 RESULT 0.8
+OK   4.2 HB4 digits10 0.1 hi: mine 8.0 RESULT 8.0
+OK   4.2 HB4 digits10 0.1 wins: mine 7 RESULT 7
+OK   4.2 HB4 digits10 0.1 n: mine 10 RESULT 10
+OK   4.2 HB4 digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB4 planted 0.1 mean: mine -11.7 RESULT -11.7
+OK   4.2 HB4 planted 0.1 lo: mine -18.7 RESULT -18.7
+OK   4.2 HB4 planted 0.1 hi: mine -4.9 RESULT -4.9
+OK   4.2 HB4 planted 0.1 wins: mine 1 RESULT 1
+OK   4.2 HB4 planted 0.1 n: mine 10 RESULT 10
+OK   4.2 HB4 planted 0.1 mark: mine FAILS RESULT FAILS
+OK   4.2 HB4 global 0.1 mean: mine -6.0 RESULT -6.0
+OK   4.2 HB4 global 0.1 lo: mine -11.7 RESULT -11.7
+OK   4.2 HB4 global 0.1 hi: mine -1.7 RESULT -1.7
+OK   4.2 HB4 global 0.1 wins: mine 0 RESULT 0
+OK   4.2 HB4 global 0.1 n: mine 10 RESULT 10
+OK   4.2 HB4 global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.2 HB5 digits10 0.1 mean: mine 29.8 RESULT 29.8
+OK   4.2 HB5 digits10 0.1 lo: mine 26.4 RESULT 26.4
+OK   4.2 HB5 digits10 0.1 hi: mine 33.4 RESULT 33.4
+OK   4.2 HB5 digits10 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB5 digits10 0.1 n: mine 10 RESULT 10
+OK   4.2 HB5 digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB5 planted 0.1 mean: mine 5.0 RESULT 5.0
+OK   4.2 HB5 planted 0.1 lo: mine 3.6 RESULT 3.6
+OK   4.2 HB5 planted 0.1 hi: mine 7.0 RESULT 7.0
+OK   4.2 HB5 planted 0.1 wins: mine 10 RESULT 10
+OK   4.2 HB5 planted 0.1 n: mine 10 RESULT 10
+OK   4.2 HB5 planted 0.1 mark: mine WORKS RESULT WORKS
+OK   4.2 HB5 global 0.1 mean: mine 0.1 RESULT 0.1
+OK   4.2 HB5 global 0.1 lo: mine -0.6 RESULT -0.6
+OK   4.2 HB5 global 0.1 hi: mine 0.9 RESULT 0.9
+OK   4.2 HB5 global 0.1 wins: mine 4 RESULT 4
+OK   4.2 HB5 global 0.1 n: mine 10 RESULT 10
+OK   4.2 HB5 global 0.1 mark: mine UNCLEAR RESULT UNCLEAR
+OK   global kfac-W 0.1: mine 0.898 RESULT 0.898
+OK   global seed+kfac-dW 0.1: mine 0.887 RESULT 0.887
+OK   HB4 planted 0.2: mine -15.0 RESULT -15.0
+OK   HB4 global 0.2: mine -6.4 RESULT -6.4
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 0: mine 5.1 RESULT 5.1
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 1: mine 3.7 RESULT 3.7
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 2: mine 4.5 RESULT 4.5
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 3: mine 8.9 RESULT 8.9
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 4: mine 6.4 RESULT 6.4
+OK   planted 0.2 seed+kfac-dW-lg mean rank layer 5: mine 1.0 RESULT 1.0
+OK   planted 0.2 seed+kfac-dW mean rank layer 0: mine 10.4 RESULT 10.4
+OK   planted 0.2 seed+kfac-dW mean rank layer 1: mine 8.3 RESULT 8.3
+OK   planted 0.2 seed+kfac-dW mean rank layer 2: mine 5.8 RESULT 5.8
+OK   planted 0.2 seed+kfac-dW mean rank layer 3: mine 3.7 RESULT 3.7
+OK   planted 0.2 seed+kfac-dW mean rank layer 4: mine 2.1 RESULT 2.1
+OK   planted 0.2 seed+kfac-dW mean rank layer 5: mine 1.0 RESULT 1.0
+## 4.3 sparse
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 1/32 mean: mine 30.3 RESULT 30.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 1/32 lo: mine 26.0 RESULT 26.0
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 1/32 hi: mine 34.4 RESULT 34.4
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 1/32 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.05 mean: mine 33.2 RESULT 33.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.05 lo: mine 27.2 RESULT 27.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.05 hi: mine 39.2 RESULT 39.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.1 mean: mine 22.8 RESULT 22.8
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.1 lo: mine 18.9 RESULT 18.9
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.1 hi: mine 26.9 RESULT 26.9
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.2 mean: mine 4.3 RESULT 4.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.2 lo: mine 3.1 RESULT 3.1
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.2 hi: mine 5.6 RESULT 5.6
+OK   4.3 seed+sparse-dW - seed+kfac-dW digits10 0.2 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 1/32 mean: mine 0.2 RESULT 0.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 1/32 lo: mine -2.9 RESULT -2.9
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 1/32 hi: mine 2.9 RESULT 2.9
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 1/32 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.05 mean: mine -0.7 RESULT -0.7
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.05 lo: mine -5.0 RESULT -5.0
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.05 hi: mine 4.1 RESULT 4.1
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.1 mean: mine -7.8 RESULT -7.8
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.1 lo: mine -12.3 RESULT -12.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.1 hi: mine -3.9 RESULT -3.9
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.1 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.2 mean: mine -2.3 RESULT -2.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.2 lo: mine -3.4 RESULT -3.4
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.2 hi: mine -1.4 RESULT -1.4
+OK   4.3 seed+sparse-dW - seed+kfac-dW planted 0.2 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 1/32 mean: mine -7.6 RESULT -7.6
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 1/32 lo: mine -12.5 RESULT -12.5
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 1/32 hi: mine -3.3 RESULT -3.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 1/32 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.05 mean: mine -3.8 RESULT -3.8
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.05 lo: mine -11.4 RESULT -11.4
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.05 hi: mine 4.2 RESULT 4.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.1 mean: mine -10.2 RESULT -10.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.1 lo: mine -15.8 RESULT -15.8
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.1 hi: mine -5.3 RESULT -5.3
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.2 mean: mine -1.5 RESULT -1.5
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.2 lo: mine -2.0 RESULT -2.0
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.2 hi: mine -1.2 RESULT -1.2
+OK   4.3 seed+sparse-dW - seed+kfac-dW global 0.2 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 1/32 mean: mine 18.4 RESULT 18.4
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 1/32 lo: mine 13.4 RESULT 13.4
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 1/32 hi: mine 22.7 RESULT 22.7
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 1/32 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.05 mean: mine 19.7 RESULT 19.7
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.05 lo: mine 13.0 RESULT 13.0
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.05 hi: mine 26.3 RESULT 26.3
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.1 mean: mine 17.1 RESULT 17.1
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.1 lo: mine 13.2 RESULT 13.2
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.1 hi: mine 21.1 RESULT 21.1
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.2 mean: mine 3.9 RESULT 3.9
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.2 lo: mine 2.7 RESULT 2.7
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.2 hi: mine 5.0 RESULT 5.0
+OK   4.3 seed+obs-dW - seed+kfac-dW digits10 0.2 mark: mine WORKS RESULT WORKS
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 1/32 mean: mine 3.2 RESULT 3.2
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 1/32 lo: mine -1.4 RESULT -1.4
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 1/32 hi: mine 7.4 RESULT 7.4
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 1/32 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.05 mean: mine 1.5 RESULT 1.5
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.05 lo: mine -3.3 RESULT -3.3
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.05 hi: mine 6.3 RESULT 6.3
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.1 mean: mine -9.2 RESULT -9.2
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.1 lo: mine -14.2 RESULT -14.2
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.1 hi: mine -4.9 RESULT -4.9
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.1 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.2 mean: mine -3.7 RESULT -3.7
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.2 lo: mine -5.6 RESULT -5.6
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.2 hi: mine -2.0 RESULT -2.0
+OK   4.3 seed+obs-dW - seed+kfac-dW planted 0.2 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+obs-dW - seed+kfac-dW global 1/32 mean: mine 0.4 RESULT 0.4
+OK   4.3 seed+obs-dW - seed+kfac-dW global 1/32 lo: mine -4.4 RESULT -4.4
+OK   4.3 seed+obs-dW - seed+kfac-dW global 1/32 hi: mine 5.4 RESULT 5.4
+OK   4.3 seed+obs-dW - seed+kfac-dW global 1/32 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.05 mean: mine 4.3 RESULT 4.3
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.05 lo: mine -2.7 RESULT -2.7
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.05 hi: mine 10.6 RESULT 10.6
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.1 mean: mine -6.8 RESULT -6.8
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.1 lo: mine -10.2 RESULT -10.2
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.1 hi: mine -3.9 RESULT -3.9
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.2 mean: mine -2.4 RESULT -2.4
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.2 lo: mine -3.7 RESULT -3.7
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.2 hi: mine -1.3 RESULT -1.3
+OK   4.3 seed+obs-dW - seed+kfac-dW global 0.2 mark: mine FAILS RESULT FAILS
+OK   obs - sparse digits10 0.05 mean: mine -13.4 RESULT -13.4
+OK   obs - sparse digits10 0.05 lo: mine -16.7 RESULT -16.7
+OK   obs - sparse digits10 0.05 hi: mine -10.1 RESULT -10.1
+OK   obs - sparse global 0.05 mean: mine 8.1 RESULT 8.1
+OK   obs - sparse global 0.05 lo: mine 4.0 RESULT 4.0
+OK   obs - sparse global 0.05 hi: mine 13.0 RESULT 13.0
+info: obs - sparse digits10 1/32: -11.9 [-16.1, -7.6] 1/10 FAILS
+info: obs - sparse digits10 0.05: -13.4 [-16.7, -10.1] 0/10 FAILS
+info: obs - sparse digits10 0.1: -5.7 [-8.0, -3.8] 0/10 FAILS
+info: obs - sparse global 1/32: +8.0 [+3.5, +13.1] 9/10 WORKS
+info: obs - sparse global 0.05: +8.1 [+4.0, +13.0] 9/10 WORKS
+## 4.4 sign
+OK   4.4 sign - kfac digits10 1/32 mean: mine 57.1 RESULT 57.1
+OK   4.4 sign - kfac digits10 1/32 lo: mine 52.1 RESULT 52.1
+OK   4.4 sign - kfac digits10 1/32 hi: mine 62.1 RESULT 62.1
+OK   4.4 sign - kfac digits10 1/32 wins: mine 10 RESULT 10
+OK   4.4 sign - kfac digits10 1/32 n: mine 10 RESULT 10
+OK   4.4 sign - kfac digits10 1/32 mark: mine WORKS RESULT WORKS
+OK   4.4 sign - kfac planted 1/32 mean: mine 9.6 RESULT 9.6
+OK   4.4 sign - kfac planted 1/32 lo: mine 6.1 RESULT 6.1
+OK   4.4 sign - kfac planted 1/32 hi: mine 13.0 RESULT 13.0
+OK   4.4 sign - kfac planted 1/32 wins: mine 10 RESULT 10
+OK   4.4 sign - kfac planted 1/32 n: mine 10 RESULT 10
+OK   4.4 sign - kfac planted 1/32 mark: mine WORKS RESULT WORKS
+OK   4.4 sign - kfac global 1/32 mean: mine 7.6 RESULT 7.6
+OK   4.4 sign - kfac global 1/32 lo: mine 1.3 RESULT 1.3
+OK   4.4 sign - kfac global 1/32 hi: mine 14.8 RESULT 14.8
+OK   4.4 sign - kfac global 1/32 wins: mine 8 RESULT 8
+OK   4.4 sign - kfac global 1/32 n: mine 10 RESULT 10
+OK   4.4 sign - kfac global 1/32 mark: mine WORKS RESULT WORKS
+OK   4.4 sign+kfac - kfac digits10 0.05 mean: mine 45.7 RESULT 45.7
+OK   4.4 sign+kfac - kfac digits10 0.05 lo: mine 39.0 RESULT 39.0
+OK   4.4 sign+kfac - kfac digits10 0.05 hi: mine 51.7 RESULT 51.7
+OK   4.4 sign+kfac - kfac digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   4.4 sign+kfac - kfac planted 0.05 mean: mine 13.1 RESULT 13.1
+OK   4.4 sign+kfac - kfac planted 0.05 lo: mine 11.1 RESULT 11.1
+OK   4.4 sign+kfac - kfac planted 0.05 hi: mine 15.1 RESULT 15.1
+OK   4.4 sign+kfac - kfac planted 0.05 mark: mine WORKS RESULT WORKS
+OK   4.4 sign+kfac - kfac global 0.05 mean: mine 14.1 RESULT 14.1
+OK   4.4 sign+kfac - kfac global 0.05 lo: mine 9.1 RESULT 9.1
+OK   4.4 sign+kfac - kfac global 0.05 hi: mine 19.2 RESULT 19.2
+OK   4.4 sign+kfac - kfac global 0.05 mark: mine WORKS RESULT WORKS
+OK   4.4 digits10 sign: mine 0.861 RESULT 0.861
+OK   4.4 digits10 q4 1/32: mine 0.922 RESULT 0.922
+OK   4.4 digits10 q8 1/32: mine 0.717 RESULT 0.717
+OK   4.4 planted sign: mine 0.639 RESULT 0.639
+OK   4.4 planted q4 1/32: mine 0.857 RESULT 0.857
+OK   4.4 planted q8 1/32: mine 0.848 RESULT 0.848
+OK   4.4 global sign: mine 0.754 RESULT 0.754
+OK   4.4 global q4 1/32: mine 0.884 RESULT 0.884
+OK   4.4 global q8 1/32: mine 0.895 RESULT 0.895
+## 4.5 trained
+OK   4.5 small-dense-q8 - small-dense digits10 1/32 mean: mine 9.0 RESULT 9.0
+OK   4.5 small-dense-q8 - small-dense digits10 1/32 lo: mine 7.1 RESULT 7.1
+OK   4.5 small-dense-q8 - small-dense digits10 1/32 hi: mine 11.4 RESULT 11.4
+OK   4.5 small-dense-q8 - small-dense digits10 1/32 mark: mine WORKS RESULT WORKS
+OK   4.5 small-dense-q8 - small-dense digits10 0.05 mean: mine 2.3 RESULT 2.3
+OK   4.5 small-dense-q8 - small-dense digits10 0.05 lo: mine 1.9 RESULT 1.9
+OK   4.5 small-dense-q8 - small-dense digits10 0.05 hi: mine 2.7 RESULT 2.7
+OK   4.5 small-dense-q8 - small-dense digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   4.5 small-dense-q8 - small-dense digits10 0.1 mean: mine 0.9 RESULT 0.9
+OK   4.5 small-dense-q8 - small-dense digits10 0.1 lo: mine 0.2 RESULT 0.2
+OK   4.5 small-dense-q8 - small-dense digits10 0.1 hi: mine 1.6 RESULT 1.6
+OK   4.5 small-dense-q8 - small-dense digits10 0.1 mark: mine WORKS RESULT WORKS
+OK   4.5 small-dense-q8 - small-dense digits10 0.2 mean: mine 0.7 RESULT 0.7
+OK   4.5 small-dense-q8 - small-dense digits10 0.2 lo: mine -0.2 RESULT -0.2
+OK   4.5 small-dense-q8 - small-dense digits10 0.2 hi: mine 1.5 RESULT 1.5
+OK   4.5 small-dense-q8 - small-dense digits10 0.2 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.5 small-dense-q8 - small-dense planted 1/32 mean: mine 0.5 RESULT 0.5
+OK   4.5 small-dense-q8 - small-dense planted 1/32 lo: mine -0.2 RESULT -0.2
+OK   4.5 small-dense-q8 - small-dense planted 1/32 hi: mine 1.1 RESULT 1.1
+OK   4.5 small-dense-q8 - small-dense planted 1/32 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.5 small-dense-q8 - small-dense planted 0.05 mean: mine -0.6 RESULT -0.6
+OK   4.5 small-dense-q8 - small-dense planted 0.05 lo: mine -2.1 RESULT -2.1
+OK   4.5 small-dense-q8 - small-dense planted 0.05 hi: mine 0.9 RESULT 0.9
+OK   4.5 small-dense-q8 - small-dense planted 0.05 mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.5 small-dense-q8 - small-dense planted 0.1 mean: mine -1.3 RESULT -1.3
+OK   4.5 small-dense-q8 - small-dense planted 0.1 lo: mine -2.0 RESULT -2.0
+OK   4.5 small-dense-q8 - small-dense planted 0.1 hi: mine -0.6 RESULT -0.6
+OK   4.5 small-dense-q8 - small-dense planted 0.1 mark: mine FAILS RESULT FAILS
+OK   4.5 small-dense-q8 - small-dense planted 0.2 mean: mine -1.1 RESULT -1.1
+OK   4.5 small-dense-q8 - small-dense planted 0.2 lo: mine -2.0 RESULT -2.0
+OK   4.5 small-dense-q8 - small-dense planted 0.2 hi: mine -0.3 RESULT -0.3
+OK   4.5 small-dense-q8 - small-dense planted 0.2 mark: mine FAILS RESULT FAILS
+OK   4.5 small-dense-q8 - small-dense global 1/32 mean: mine -0.8 RESULT -0.8
+OK   4.5 small-dense-q8 - small-dense global 1/32 lo: mine -1.1 RESULT -1.1
+OK   4.5 small-dense-q8 - small-dense global 1/32 hi: mine -0.5 RESULT -0.5
+OK   4.5 small-dense-q8 - small-dense global 1/32 mark: mine FAILS RESULT FAILS
+OK   4.5 small-dense-q8 - small-dense global 0.05 mean: mine -5.4 RESULT -5.4
+OK   4.5 small-dense-q8 - small-dense global 0.05 lo: mine -12.9 RESULT -12.9
+OK   4.5 small-dense-q8 - small-dense global 0.05 hi: mine -1.5 RESULT -1.5
+OK   4.5 small-dense-q8 - small-dense global 0.05 mark: mine FAILS RESULT FAILS
+OK   4.5 small-dense-q8 - small-dense global 0.1 mean: mine -1.2 RESULT -1.2
+OK   4.5 small-dense-q8 - small-dense global 0.1 lo: mine -1.6 RESULT -1.6
+OK   4.5 small-dense-q8 - small-dense global 0.1 hi: mine -0.7 RESULT -0.7
+OK   4.5 small-dense-q8 - small-dense global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.5 small-dense-q8 - small-dense global 0.2 mean: mine -1.0 RESULT -1.0
+OK   4.5 small-dense-q8 - small-dense global 0.2 lo: mine -1.5 RESULT -1.5
+OK   4.5 small-dense-q8 - small-dense global 0.2 hi: mine -0.5 RESULT -0.5
+OK   4.5 small-dense-q8 - small-dense global 0.2 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch digits10 1/32 absent: mine 0 RESULT 0
+OK   4.5 lora-scratch - small-dense digits10 0.05 mean: mine -2.3 RESULT -2.3
+OK   4.5 lora-scratch - small-dense digits10 0.05 lo: mine -3.3 RESULT -3.3
+OK   4.5 lora-scratch - small-dense digits10 0.05 hi: mine -1.4 RESULT -1.4
+OK   4.5 lora-scratch - small-dense digits10 0.05 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense digits10 0.1 mean: mine -1.4 RESULT -1.4
+OK   4.5 lora-scratch - small-dense digits10 0.1 lo: mine -2.5 RESULT -2.5
+OK   4.5 lora-scratch - small-dense digits10 0.1 hi: mine -0.5 RESULT -0.5
+OK   4.5 lora-scratch - small-dense digits10 0.1 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense digits10 0.2 mean: mine -0.6 RESULT -0.6
+OK   4.5 lora-scratch - small-dense digits10 0.2 lo: mine -1.3 RESULT -1.3
+OK   4.5 lora-scratch - small-dense digits10 0.2 hi: mine 0.2 RESULT 0.2
+OK   4.5 lora-scratch - small-dense digits10 0.2 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch planted 1/32 absent: mine 0 RESULT 0
+OK   4.5 lora-scratch - small-dense planted 0.05 mean: mine -3.6 RESULT -3.6
+OK   4.5 lora-scratch - small-dense planted 0.05 lo: mine -5.1 RESULT -5.1
+OK   4.5 lora-scratch - small-dense planted 0.05 hi: mine -1.9 RESULT -1.9
+OK   4.5 lora-scratch - small-dense planted 0.05 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense planted 0.1 mean: mine -2.3 RESULT -2.3
+OK   4.5 lora-scratch - small-dense planted 0.1 lo: mine -3.1 RESULT -3.1
+OK   4.5 lora-scratch - small-dense planted 0.1 hi: mine -1.3 RESULT -1.3
+OK   4.5 lora-scratch - small-dense planted 0.1 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense planted 0.2 mean: mine -1.3 RESULT -1.3
+OK   4.5 lora-scratch - small-dense planted 0.2 lo: mine -2.0 RESULT -2.0
+OK   4.5 lora-scratch - small-dense planted 0.2 hi: mine -0.6 RESULT -0.6
+OK   4.5 lora-scratch - small-dense planted 0.2 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch global 1/32 absent: mine 0 RESULT 0
+OK   4.5 lora-scratch - small-dense global 0.05 mean: mine -13.1 RESULT -13.1
+OK   4.5 lora-scratch - small-dense global 0.05 lo: mine -14.2 RESULT -14.2
+OK   4.5 lora-scratch - small-dense global 0.05 hi: mine -11.8 RESULT -11.8
+OK   4.5 lora-scratch - small-dense global 0.05 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense global 0.1 mean: mine -5.3 RESULT -5.3
+OK   4.5 lora-scratch - small-dense global 0.1 lo: mine -6.0 RESULT -6.0
+OK   4.5 lora-scratch - small-dense global 0.1 hi: mine -4.7 RESULT -4.7
+OK   4.5 lora-scratch - small-dense global 0.1 mark: mine FAILS RESULT FAILS
+OK   4.5 lora-scratch - small-dense global 0.2 mean: mine -0.9 RESULT -0.9
+OK   4.5 lora-scratch - small-dense global 0.2 lo: mine -1.5 RESULT -1.5
+OK   4.5 lora-scratch - small-dense global 0.2 hi: mine -0.4 RESULT -0.4
+OK   4.5 lora-scratch - small-dense global 0.2 mark: mine FAILS RESULT FAILS
+OK   global q8 seed 8 test: mine 0.534 RESULT 0.534
+OK   global q8 seed 8 fp32 val: mine 0.536 RESULT 0.536
+OK   global q8 0.05 lr: mine 0.1 RESULT 0.1
+OK   lora digits10 0.1 rank, bytes, budget: mine (2, 5720, 8448) RESULT (2, 5720, 8448)
+OK   lora picks at 8000 steps: mine 5 RESULT 5
+OK   lora corner picks: mine [('planted', '0.1')] RESULT [('planted', '0.1')]
+info: small-dense + small-dense-q8 corner picks (lr 0.01, 8000 steps) of 24: 3 (the RESULT's '2 of 12' is fp32 small-dense only, checked next)
+info: small-dense (fp32) picks with steps at the grid maximum: 5/12
+OK   small-dense (fp32 only) corner picks of 12: mine 2 RESULT 2
+## 4.6 +ft at every beta
+OK   4.6 digits10 1/32 R1000 arm: mine seed+kfac-dW-q4 RESULT seed+kfac-dW-q4
+OK   4.6 digits10 1/32 R1000 ft: mine 0.944 RESULT 0.944
+OK   4.6 digits10 1/32 R1000 rival: mine 0.854 RESULT 0.854
+OK   4.6 digits10 1/32 R1000 ft - rival mean: mine 9.1 RESULT 9.1
+OK   4.6 digits10 1/32 R1000 ft - rival lo: mine 7.4 RESULT 7.4
+OK   4.6 digits10 1/32 R1000 ft - rival hi: mine 11.1 RESULT 11.1
+OK   4.6 digits10 1/32 R1000 ft - rival wins: mine 10 RESULT 10
+OK   4.6 digits10 1/32 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 digits10 1/32 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 digits10 1/32 R1000 ft - posthoc mean: mine 2.3 RESULT 2.3
+OK   4.6 digits10 1/32 R1000 ft - posthoc lo: mine 1.5 RESULT 1.5
+OK   4.6 digits10 1/32 R1000 ft - posthoc hi: mine 3.1 RESULT 3.1
+OK   4.6 digits10 0.1 R1000 arm: mine seed+kfac-dW-q4 RESULT seed+kfac-dW-q4
+OK   4.6 digits10 0.1 R1000 ft: mine 0.961 RESULT 0.961
+OK   4.6 digits10 0.1 R1000 rival: mine 0.949 RESULT 0.949
+OK   4.6 digits10 0.1 R1000 ft - rival mean: mine 1.2 RESULT 1.2
+OK   4.6 digits10 0.1 R1000 ft - rival lo: mine 0.1 RESULT 0.1
+OK   4.6 digits10 0.1 R1000 ft - rival hi: mine 2.4 RESULT 2.4
+OK   4.6 digits10 0.1 R1000 ft - rival wins: mine 7 RESULT 7
+OK   4.6 digits10 0.1 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 digits10 0.1 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 digits10 0.1 R1000 ft - posthoc mean: mine 0.0 RESULT 0.0
+OK   4.6 digits10 0.1 R1000 ft - posthoc lo: mine 0.0 RESULT 0.0
+OK   4.6 digits10 0.1 R1000 ft - posthoc hi: mine 0.1 RESULT 0.1
+OK   4.6 digits10 0.2 R1000 arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   4.6 digits10 0.2 R1000 ft: mine 0.962 RESULT 0.962
+OK   4.6 digits10 0.2 R1000 rival: mine 0.954 RESULT 0.954
+OK   4.6 digits10 0.2 R1000 ft - rival mean: mine 0.8 RESULT 0.8
+OK   4.6 digits10 0.2 R1000 ft - rival lo: mine 0.1 RESULT 0.1
+OK   4.6 digits10 0.2 R1000 ft - rival hi: mine 1.6 RESULT 1.6
+OK   4.6 digits10 0.2 R1000 ft - rival wins: mine 7 RESULT 7
+OK   4.6 digits10 0.2 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 digits10 0.2 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 digits10 0.2 R1000 ft - posthoc mean: mine 0.0 RESULT 0.0
+OK   4.6 digits10 0.2 R1000 ft - posthoc lo: mine 0.0 RESULT 0.0
+OK   4.6 digits10 0.2 R1000 ft - posthoc hi: mine 0.0 RESULT 0.0
+OK   4.6 planted 1/32 R1000 arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   4.6 planted 1/32 R1000 ft: mine 0.907 RESULT 0.907
+OK   4.6 planted 1/32 R1000 rival: mine 0.899 RESULT 0.899
+OK   4.6 planted 1/32 R1000 ft - rival mean: mine 0.8 RESULT 0.8
+OK   4.6 planted 1/32 R1000 ft - rival lo: mine 0.2 RESULT 0.2
+OK   4.6 planted 1/32 R1000 ft - rival hi: mine 1.5 RESULT 1.5
+OK   4.6 planted 1/32 R1000 ft - rival wins: mine 8 RESULT 8
+OK   4.6 planted 1/32 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 planted 1/32 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 planted 1/32 R1000 ft - posthoc mean: mine 5.9 RESULT 5.9
+OK   4.6 planted 1/32 R1000 ft - posthoc lo: mine 4.5 RESULT 4.5
+OK   4.6 planted 1/32 R1000 ft - posthoc hi: mine 7.7 RESULT 7.7
+OK   4.6 planted 0.1 R1000 arm: mine kfac-W RESULT kfac-W
+OK   4.6 planted 0.1 R1000 ft: mine 0.91 RESULT 0.91
+OK   4.6 planted 0.1 R1000 rival: mine 0.904 RESULT 0.904
+OK   4.6 planted 0.1 R1000 ft - rival mean: mine 0.6 RESULT 0.6
+OK   4.6 planted 0.1 R1000 ft - rival lo: mine -0.2 RESULT -0.2
+OK   4.6 planted 0.1 R1000 ft - rival hi: mine 1.4 RESULT 1.4
+OK   4.6 planted 0.1 R1000 ft - rival wins: mine 9 RESULT 9
+OK   4.6 planted 0.1 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 planted 0.1 R1000 ft - rival mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.6 planted 0.1 R1000 ft - posthoc mean: mine 11.0 RESULT 11.0
+OK   4.6 planted 0.1 R1000 ft - posthoc lo: mine 8.8 RESULT 8.8
+OK   4.6 planted 0.1 R1000 ft - posthoc hi: mine 13.5 RESULT 13.5
+OK   4.6 planted 0.2 R1000 arm: mine kfac-W RESULT kfac-W
+OK   4.6 planted 0.2 R1000 ft: mine 0.913 RESULT 0.913
+OK   4.6 planted 0.2 R1000 rival: mine 0.891 RESULT 0.891
+OK   4.6 planted 0.2 R1000 ft - rival mean: mine 2.2 RESULT 2.2
+OK   4.6 planted 0.2 R1000 ft - rival lo: mine 1.6 RESULT 1.6
+OK   4.6 planted 0.2 R1000 ft - rival hi: mine 2.9 RESULT 2.9
+OK   4.6 planted 0.2 R1000 ft - rival wins: mine 10 RESULT 10
+OK   4.6 planted 0.2 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 planted 0.2 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 planted 0.2 R1000 ft - posthoc mean: mine 3.4 RESULT 3.4
+OK   4.6 planted 0.2 R1000 ft - posthoc lo: mine 2.5 RESULT 2.5
+OK   4.6 planted 0.2 R1000 ft - posthoc hi: mine 4.3 RESULT 4.3
+OK   4.6 global 1/32 R1000 arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   4.6 global 1/32 R1000 ft: mine 0.921 RESULT 0.921
+OK   4.6 global 1/32 R1000 rival: mine 0.923 RESULT 0.923
+OK   4.6 global 1/32 R1000 ft - rival mean: mine -0.2 RESULT -0.2
+OK   4.6 global 1/32 R1000 ft - rival lo: mine -0.6 RESULT -0.6
+OK   4.6 global 1/32 R1000 ft - rival hi: mine 0.2 RESULT 0.2
+OK   4.6 global 1/32 R1000 ft - rival wins: mine 4 RESULT 4
+OK   4.6 global 1/32 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 global 1/32 R1000 ft - rival mark: mine FAILS RESULT FAILS
+OK   4.6 global 1/32 R1000 ft - posthoc mean: mine 2.6 RESULT 2.6
+OK   4.6 global 1/32 R1000 ft - posthoc lo: mine 2.2 RESULT 2.2
+OK   4.6 global 1/32 R1000 ft - posthoc hi: mine 3.1 RESULT 3.1
+OK   4.6 global 0.1 R1000 arm: mine kfac-W RESULT kfac-W
+OK   4.6 global 0.1 R1000 ft: mine 0.941 RESULT 0.941
+OK   4.6 global 0.1 R1000 rival: mine 0.912 RESULT 0.912
+OK   4.6 global 0.1 R1000 ft - rival mean: mine 2.9 RESULT 2.9
+OK   4.6 global 0.1 R1000 ft - rival lo: mine 2.7 RESULT 2.7
+OK   4.6 global 0.1 R1000 ft - rival hi: mine 3.2 RESULT 3.2
+OK   4.6 global 0.1 R1000 ft - rival wins: mine 10 RESULT 10
+OK   4.6 global 0.1 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 global 0.1 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 global 0.1 R1000 ft - posthoc mean: mine 4.3 RESULT 4.3
+OK   4.6 global 0.1 R1000 ft - posthoc lo: mine 3.1 RESULT 3.1
+OK   4.6 global 0.1 R1000 ft - posthoc hi: mine 5.8 RESULT 5.8
+OK   4.6 global 0.2 R1000 arm: mine kfac-W RESULT kfac-W
+OK   4.6 global 0.2 R1000 ft: mine 0.918 RESULT 0.918
+OK   4.6 global 0.2 R1000 rival: mine 0.903 RESULT 0.903
+OK   4.6 global 0.2 R1000 ft - rival mean: mine 1.5 RESULT 1.5
+OK   4.6 global 0.2 R1000 ft - rival lo: mine 1.1 RESULT 1.1
+OK   4.6 global 0.2 R1000 ft - rival hi: mine 1.9 RESULT 1.9
+OK   4.6 global 0.2 R1000 ft - rival wins: mine 10 RESULT 10
+OK   4.6 global 0.2 R1000 ft - rival n: mine 10 RESULT 10
+OK   4.6 global 0.2 R1000 ft - rival mark: mine WORKS RESULT WORKS
+OK   4.6 global 0.2 R1000 ft - posthoc mean: mine 2.3 RESULT 2.3
+OK   4.6 global 0.2 R1000 ft - posthoc lo: mine 1.9 RESULT 1.9
+OK   4.6 global 0.2 R1000 ft - posthoc hi: mine 2.7 RESULT 2.7
+OK   cells where R=250 mark differs from R=1000: mine [('planted', '0.05', 'FAILS', 'UNCLEAR')] RESULT [('planted', '0.05', 'FAILS', 'UNCLEAR')]
+OK   planted 0.05 R250 mean: mine -1.1 RESULT -1.1
+OK   planted 0.05 R250 lo: mine -1.6 RESULT -1.6
+OK   planted 0.05 R250 hi: mine -0.7 RESULT -0.7
+OK   planted sd+250 0.05: mine 0.917 RESULT 0.917
+info picks digits10: 1/32/R250: seed+kfac-dW-q4 lr 0.01, 1/32/R1000: seed+kfac-dW-q4 lr 0.01, 0.05/R250: seed+kfac-dW-q4 lr 0.01, 0.05/R1000: seed+kfac-dW-q4 lr 0.01, 0.1/R250: seed+kfac-dW-q4 lr 0.01, 0.1/R1000: seed+kfac-dW-q4 lr 0.003, 0.2/R250: seed+kfac-dW-q8 lr 0.001, 0.2/R1000: seed+kfac-dW-q8 lr 0.01
+info picks planted: 1/32/R250: seed+kfac-dW-q8 lr 0.003, 1/32/R1000: seed+kfac-dW-q8 lr 0.001, 0.05/R250: seed+kfac-dW-q8 lr 0.001, 0.05/R1000: seed+kfac-dW-q8 lr 0.001, 0.1/R250: kfac-W lr 0.003, 0.1/R1000: kfac-W lr 0.001, 0.2/R250: kfac-W lr 0.001, 0.2/R1000: kfac-W lr 0.001
+info picks global: 1/32/R250: seed+kfac-dW-q8 lr 0.003, 1/32/R1000: seed+kfac-dW-q8 lr 0.003, 0.05/R250: seed+kfac-dW-q8 lr 0.003, 0.05/R1000: seed+kfac-dW-q8 lr 0.001, 0.1/R250: kfac-W lr 0.003, 0.1/R1000: kfac-W lr 0.001, 0.2/R250: kfac-W lr 0.003, 0.2/R1000: kfac-W lr 0.003
+OK   digits10 sd 0.05 picked steps: mine 8000 RESULT 8000
+OK   4.6x digits10 small-dense test: mine 0.932 RESULT 0.932
+OK   4.6x digits10 ft1000 - small-dense mean: mine 2.6 RESULT 2.6
+OK   4.6x digits10 ft1000 - small-dense lo: mine 1.8 RESULT 1.8
+OK   4.6x digits10 ft1000 - small-dense hi: mine 3.4 RESULT 3.4
+OK   4.6x digits10 ft1000 - small-dense wins: mine 9 RESULT 9
+OK   4.6x digits10 ft1000 - small-dense n: mine 10 RESULT 10
+OK   4.6x digits10 ft1000 - small-dense mark: mine WORKS RESULT WORKS
+OK   4.6x digits10 small-dense-q8 test: mine 0.955 RESULT 0.955
+OK   4.6x digits10 ft1000 - small-dense-q8 mean: mine 0.3 RESULT 0.3
+OK   4.6x digits10 ft1000 - small-dense-q8 lo: mine -0.6 RESULT -0.6
+OK   4.6x digits10 ft1000 - small-dense-q8 hi: mine 1.2 RESULT 1.2
+OK   4.6x digits10 ft1000 - small-dense-q8 wins: mine 6 RESULT 6
+OK   4.6x digits10 ft1000 - small-dense-q8 n: mine 10 RESULT 10
+OK   4.6x digits10 ft1000 - small-dense-q8 mark: mine UNCLEAR RESULT UNCLEAR
+OK   planted sd 0.05 picked steps: mine 8000 RESULT 8000
+OK   4.6x planted small-dense test: mine 0.902 RESULT 0.902
+OK   4.6x planted ft1000 - small-dense mean: mine 0.5 RESULT 0.5
+OK   4.6x planted ft1000 - small-dense lo: mine -0.3 RESULT -0.3
+OK   4.6x planted ft1000 - small-dense hi: mine 1.3 RESULT 1.3
+OK   4.6x planted ft1000 - small-dense wins: mine 4 RESULT 4
+OK   4.6x planted ft1000 - small-dense n: mine 10 RESULT 10
+OK   4.6x planted ft1000 - small-dense mark: mine UNCLEAR RESULT UNCLEAR
+OK   4.6x planted small-dense+250 test: mine 0.917 RESULT 0.917
+OK   4.6x planted ft1000 - small-dense+250 mean: mine -1.0 RESULT -1.0
+OK   4.6x planted ft1000 - small-dense+250 lo: mine -1.5 RESULT -1.5
+OK   4.6x planted ft1000 - small-dense+250 hi: mine -0.6 RESULT -0.6
+OK   4.6x planted ft1000 - small-dense+250 wins: mine 1 RESULT 1
+OK   4.6x planted ft1000 - small-dense+250 n: mine 10 RESULT 10
+OK   4.6x planted ft1000 - small-dense+250 mark: mine FAILS RESULT FAILS
+OK   global sd 0.05 picked steps: mine 8000 RESULT 8000
+OK   4.6x global small-dense test: mine 0.921 RESULT 0.921
+OK   4.6x global ft1000 - small-dense mean: mine -0.9 RESULT -0.9
+OK   4.6x global ft1000 - small-dense lo: mine -1.1 RESULT -1.1
+OK   4.6x global ft1000 - small-dense hi: mine -0.6 RESULT -0.6
+OK   4.6x global ft1000 - small-dense wins: mine 0 RESULT 0
+OK   4.6x global ft1000 - small-dense n: mine 10 RESULT 10
+OK   4.6x global ft1000 - small-dense mark: mine FAILS RESULT FAILS
+OK   bias digits10 arm: mine seed+kfac-dW-q4 RESULT seed+kfac-dW-q4
+OK   bias digits10 ft total: mine 3942 RESULT 3942.0
+OK   bias digits10 sd total: mine 4180 RESULT 4180
+OK   bias digits10 ft: mine 0.944 RESULT 0.944
+OK   bias digits10 sd: mine 0.932 RESULT 0.932
+OK   bias digits10 diff mean: mine 1.2 RESULT 1.2
+OK   bias digits10 diff lo: mine 0.5 RESULT 0.5
+OK   bias digits10 diff hi: mine 2.1 RESULT 2.1
+OK   bias digits10 diff wins: mine 8 RESULT 8
+OK   bias digits10 diff n: mine 10 RESULT 10
+OK   bias digits10 diff mark: mine WORKS RESULT WORKS
+OK   bias planted arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   bias planted ft total: mine 3423 RESULT 3423.0
+OK   bias planted sd total: mine 3556 RESULT 3556
+OK   bias planted ft: mine 0.907 RESULT 0.907
+OK   bias planted sd: mine 0.902 RESULT 0.902
+OK   bias planted diff mean: mine 0.5 RESULT 0.5
+OK   bias planted diff lo: mine -0.3 RESULT -0.3
+OK   bias planted diff hi: mine 1.5 RESULT 1.5
+OK   bias planted diff wins: mine 4 RESULT 4
+OK   bias planted diff n: mine 10 RESULT 10
+OK   bias planted diff mark: mine UNCLEAR RESULT UNCLEAR
+OK   bias global arm: mine seed+kfac-dW-q8 RESULT seed+kfac-dW-q8
+OK   bias global ft total: mine 3457 RESULT 3457.0
+OK   bias global sd total: mine 3556 RESULT 3556
+OK   bias global ft: mine 0.921 RESULT 0.921
+OK   bias global sd: mine 0.921 RESULT 0.921
+OK   bias global diff mean: mine -0.0 RESULT -0.0
+OK   bias global diff lo: mine -0.3 RESULT -0.3
+OK   bias global diff hi: mine 0.3 RESULT 0.3
+OK   bias global diff wins: mine 5 RESULT 5
+OK   bias global diff n: mine 10 RESULT 10
+OK   bias global diff mark: mine FAILS RESULT FAILS
+## 4.7 other
+OK   grad - svd global 0.05 mean: mine 18.0 RESULT 18.0
+OK   grad - svd global 0.05 lo: mine 13.3 RESULT 13.3
+OK   grad - svd global 0.05 hi: mine 22.3 RESULT 22.3
+OK   grad - svd digits10 0.05 mean: mine -5.5 RESULT -5.5
+OK   grad - svd digits10 0.05 lo: mine -10.4 RESULT -10.4
+OK   grad - svd digits10 0.05 hi: mine -0.6 RESULT -0.6
+OK   grad - svd global marks at every beta: mine ['WORKS', 'WORKS', 'WORKS', 'WORKS'] RESULT ['WORKS', 'WORKS', 'WORKS', 'WORKS']
+OK   grad - svd digits10 marks at every beta: mine ['FAILS', 'FAILS', 'FAILS', 'FAILS'] RESULT ['FAILS', 'FAILS', 'FAILS', 'FAILS']
+OK   global grad 0.05: mine 0.775 RESULT 0.775
+OK   q4 - q8 digits10 1/32: mine 20.4 RESULT 20.4
+OK   q4 - q8 digits10 1/32 mark: mine WORKS RESULT WORKS
+OK   q4 - q8 digits10 0.05: mine 6.3 RESULT 6.3
+OK   q4 - q8 digits10 0.05 mark: mine WORKS RESULT WORKS
+OK   q4 - q8 planted marks (0.05, 0.1, 0.2): mine ['FAILS', 'FAILS', 'FAILS'] RESULT ['FAILS', 'FAILS', 'FAILS']
+info q4 - q8 planted 1/32: +0.8 [-0.4, +2.0] 7/10 UNCLEAR
+OK   q4 - q8 global marks: mine ['FAILS', 'FAILS', 'FAILS', 'FAILS'] RESULT ['FAILS', 'FAILS', 'FAILS', 'FAILS']
+OK   HB1 global 0.2 mean: mine -0.1 RESULT -0.1
+OK   HB1 global 0.2 lo: mine -0.4 RESULT -0.4
+OK   HB1 global 0.2 hi: mine 0.2 RESULT 0.2
+OK   HB1 global 0.2 mark: mine FAILS RESULT FAILS
+OK   HB5 0.2 marks planted, global: mine ['FAILS', 'FAILS'] RESULT ['FAILS', 'FAILS']
+info best post-hoc (no tuning) digits10 1/32: ['seed+kfac-dW-q4', 'seed+sign-dW', 'seed+kfac-dW-q8']
+info best post-hoc (no tuning) digits10 0.05: ['seed+kfac-dW-q4', 'seed+kfac-dW-q8', 'seed+sign+kfac-dW']
+info best post-hoc (no tuning) planted 1/32: ['seed+kfac-dW-q4', 'seed+kfac-dW-q8', 'seed+sign-dW']
+info best post-hoc (no tuning) planted 0.05: ['seed+kfac-dW-q8', 'seed+kfac-dW-q4', 'seed+sign+kfac-dW']
+info best post-hoc (no tuning) global 1/32: ['seed+kfac-dW-q8', 'seed+kfac-dW-q4', 'seed+sign-dW']
+info best post-hoc (no tuning) global 0.05: ['seed+kfac-dW-q8', 'seed+kfac-dW-q4', 'seed+sign+kfac-dW']
+OK   best post-hoc at beta <= 0.05 is int4 or int8 everywhere: mine True RESULT True
+OK   digits10 1/32 second best is sign: mine seed+sign-dW RESULT seed+sign-dW
+OK   small-dense above every untuned post-hoc arm on planted/global at every beta: mine True RESULT True
+OK   q8 - small-dense planted 0.05 mean: mine -1.7 RESULT -1.7
+OK   q8 - small-dense global 0.05 mean: mine -2.7 RESULT -2.7
+## Section 5 costs
+OK   5 digits10 seed+kfac-dW rank l0: mine 2.0 RESULT 2.0
+OK   5 digits10 seed+kfac-dW rank l1: mine 1.3 RESULT 1.3
+OK   5 digits10 seed+kfac-dW rank l2: mine 1.0 RESULT 1.0
+OK   5 digits10 seed+kfac-dW rank l3: mine 1.0 RESULT 1.0
+OK   5 digits10 seed+kfac-dW rank l4: mine 1.1 RESULT 1.1
+OK   5 digits10 seed+kfac-dW rank l5: mine 2.6 RESULT 2.6
+OK   5 digits10 seed+kfac-dW bytes: mine 4054 RESULT 4054
+OK   5 digits10 seed+kfac-dW-q8 rank l0: mine 6.5 RESULT 6.5
+OK   5 digits10 seed+kfac-dW-q8 rank l1: mine 5.5 RESULT 5.5
+OK   5 digits10 seed+kfac-dW-q8 rank l2: mine 5.0 RESULT 5.0
+OK   5 digits10 seed+kfac-dW-q8 rank l3: mine 4.8 RESULT 4.8
+OK   5 digits10 seed+kfac-dW-q8 rank l4: mine 4.9 RESULT 4.9
+OK   5 digits10 seed+kfac-dW-q8 rank l5: mine 6.6 RESULT 6.6
+OK   5 digits10 seed+kfac-dW-q8 bytes: mine 4180 RESULT 4180
+OK   5 digits10 seed+kfac-dW-q4 rank l0: mine 15.5 RESULT 15.5
+OK   5 digits10 seed+kfac-dW-q4 rank l1: mine 10.5 RESULT 10.5
+OK   5 digits10 seed+kfac-dW-q4 rank l2: mine 8.9 RESULT 8.9
+OK   5 digits10 seed+kfac-dW-q4 rank l3: mine 8.5 RESULT 8.5
+OK   5 digits10 seed+kfac-dW-q4 rank l4: mine 8.6 RESULT 8.6
+OK   5 digits10 seed+kfac-dW-q4 rank l5: mine 10.0 RESULT 10.0
+OK   5 digits10 seed+kfac-dW-q4 bytes: mine 4202 RESULT 4202
+OK   5 planted seed+kfac-dW rank l0: mine 3.0 RESULT 3.0
+OK   5 planted seed+kfac-dW rank l1: mine 1.0 RESULT 1.0
+OK   5 planted seed+kfac-dW rank l2: mine 1.0 RESULT 1.0
+OK   5 planted seed+kfac-dW rank l3: mine 1.0 RESULT 1.0
+OK   5 planted seed+kfac-dW rank l4: mine 1.0 RESULT 1.0
+OK   5 planted seed+kfac-dW rank l5: mine 1.0 RESULT 1.0
+OK   5 planted seed+kfac-dW bytes: mine 3324 RESULT 3324
+OK   5 planted seed+kfac-dW-q8 rank l0: mine 9.4 RESULT 9.4
+OK   5 planted seed+kfac-dW-q8 rank l1: mine 7.8 RESULT 7.8
+OK   5 planted seed+kfac-dW-q8 rank l2: mine 5.7 RESULT 5.7
+OK   5 planted seed+kfac-dW-q8 rank l3: mine 3.3 RESULT 3.3
+OK   5 planted seed+kfac-dW-q8 rank l4: mine 2.1 RESULT 2.1
+OK   5 planted seed+kfac-dW-q8 rank l5: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW rank l0: mine 3.0 RESULT 3.0
+OK   5 global seed+kfac-dW rank l1: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW rank l2: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW rank l3: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW rank l4: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW rank l5: mine 1.0 RESULT 1.0
+OK   5 global seed+kfac-dW bytes: mine 3324 RESULT 3324
+OK   5 global seed+kfac-dW-q8 rank l0: mine 13.8 RESULT 13.8
+OK   5 global seed+kfac-dW-q8 rank l1: mine 6.3 RESULT 6.3
+OK   5 global seed+kfac-dW-q8 rank l2: mine 5.0 RESULT 5.0
+OK   5 global seed+kfac-dW-q8 rank l3: mine 2.7 RESULT 2.7
+OK   5 global seed+kfac-dW-q8 rank l4: mine 2.0 RESULT 2.0
+OK   5 global seed+kfac-dW-q8 rank l5: mine 1.0 RESULT 1.0
+OK   max mean leftover sparse arms: mine 3 RESULT 3
+OK   max mean leftover fp32 low-rank arms: mine 246 RESULT 246
+OK   5 sd digits10: mine (9, 3960, 220) RESULT (9, 3960, 220)
+OK   5 sd planted: mine (12, 3312, 244) RESULT (12, 3312, 244)
+OK   5 sd global: mine (12, 3312, 244) RESULT (12, 3312, 244)
+OK   5 sdq8 digits10: mine (22, 4044, 480) RESULT (22, 4044, 480)
+OK   5 sdq8 planted: mine (25, 3529, 504) RESULT (25, 3529, 504)
+OK   5 sdq8 global: mine (25, 3529, 504) RESULT (25, 3529, 504)
+OK   5 lora digits10: mine (1, 2864, 1320) RESULT (1, 2864, 1320)
+OK   5 lora planted: mine (1, 2648, 1284) RESULT (1, 2648, 1284)
+OK   5 lora global: mine (1, 2648, 1284) RESULT (1, 2648, 1284)
+OK   5 full digits10: mine (84480, 1320) RESULT (84480, 1320)
+OK   5 full planted: mine (70912, 1284) RESULT (70912, 1284)
+OK   5 full global: mine (70912, 1284) RESULT (70912, 1284)
+OK   budgets digits10: mine [2640, 4224, 8448, 16896] RESULT [2640, 4224, 8448, 16896]
+OK   budgets planted: mine [2216, 3545, 7091, 14182] RESULT [2216, 3545, 7091, 14182]
+OK   budgets global: mine [2216, 3545, 7091, 14182] RESULT [2216, 3545, 7091, 14182]
+## Section 6 divergences
+OK   ft tune non-finite: mine 0 RESULT 0
+OK   ft final non-finite: mine 0 RESULT 0
+OK   small tuning runs non-finite: mine 5 RESULT 5
+OK   small tuning runs total: mine 216 RESULT 216
+OK   small non-finite rows: mine 15 RESULT 15
+OK   small non-finite all digits10 lr 0.1: mine {('digits10', 0.1)} RESULT {('digits10', 0.1)}
+OK   lora tuning runs non-finite: mine 14 RESULT 14
+OK   lora tuning runs total: mine 108 RESULT 108
+OK   lora non-finite rows: mine 28 RESULT 28
+OK   lora non-finite all lr 0.1: mine {0.1} RESULT {0.1}
+OK   trained final non-finite: mine 0 RESULT 0
+OK   picked settings with a non-finite tuning run: mine 0 RESULT 0
+info: trained final/rival rows with test < 0.6: [('final', 'global', '0.05', 'small-dense-q8', 8, 0.534)]
+
+checks 1345, mismatches 0

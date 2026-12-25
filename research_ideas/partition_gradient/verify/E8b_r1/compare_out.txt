@@ -1,0 +1,31 @@
+# E8b review round 1: my rerun vs the builder's records
+
+- my rows: {'full': 39, 'tables': 39, 'refit_mono': 39, 'kron_check': 117, 'arm': 2340}; code ['bdb1168b9baeb571']
+- dense nets: 39; val equal 39/39; test equal 39/39 (tune rows have test None on both sides); my K-FAC square roots equal e6c_kfac.sqrt_pair in 39/39
+- error tables: 39 nets; spectra identical 39/39; table entries bit-identical 93808/93808; max relative difference 0.0e+00
+- refit worse than the original V before quantising V (my count): 104 of 45968 cells; equal to the builder's per-net count in 39/39 nets; layers {5: 104}, r {1: 104}; max original/E0 2.1e-29, max refit/E0 1.0e-16
+- refit vs Kronecker least squares with A kept, (layer, r, b) = ('out', 1, 3): 39 nets, V max rel diff 1.0e-08, objective: refit <= lstsq x (1 + 1e-9) in 13/39, max rel diff 3.1e+15
+- refit vs Kronecker least squares with A kept, (layer, r, b) = (0, 4, 2): 39 nets, V max rel diff 8.7e-08, objective: refit <= lstsq x (1 + 1e-9) in 39/39, max rel diff 5.0e-15
+- refit vs Kronecker least squares with A kept, (layer, r, b) = (1, 8, 3): 39 nets, V max rel diff 4.5e-08, objective: refit <= lstsq x (1 + 1e-9) in 39/39, max rel diff 1.1e-14
+- arm rows compared: 2340; equal: ranks 2340, bits 2340, bytes/budget 2340, predicted E bit-identical 2340 (within 1e-12: 2340), weights rebuilt reproduce the predicted E (1e-9) 2340, val 2340, test 2340; within budget 2340; rows equal in every field 2340
+- arm rows per (phase, task): {('tune', 'digits10'): 180, ('tune', 'planted'): 180, ('tune', 'global'): 180, ('final', 'digits10'): 600, ('final', 'planted'): 600, ('final', 'global'): 600}
+- picks re-made from my tune rows (float means, earlier arm on exact ties): differ from the recorded picks in 0 of 54
+
+Primary differences from my final rows (recorded picks):
+- HE6 digits10: qmix-refit - q4-refit = +0.0 [-0.2, +0.2] 3/10 FAILS
+- HE6 planted: qmix-refit - q8-refit = -0.1 [-0.3, +0.1] 3/10 FAILS
+- HE6 global: qmix-refit - q8-refit = -0.3 [-0.4, -0.1] 1/10 FAILS
+- HE7 digits10: q3-refit - q3 = +0.3 [+0.0, +0.6] 6/10 UNCLEAR
+- HE7 planted: q3-refit - q3 = +1.5 [-1.1, +5.2] 6/10 UNCLEAR
+- HE7 global: q3-refit - q3 = +0.5 [+0.1, +1.0] 8/10 WORKS
+- HE7 digits10: q2-refit - q2 = +7.3 [+2.1, +12.3] 8/10 WORKS
+- HE7 planted: q2-refit - q2 = +2.9 [-0.7, +6.6] 6/10 UNCLEAR
+- HE7 global: q2-refit - q2 = +7.1 [+4.1, +10.0] 9/10 WORKS
+- HE8 digits10 beta 0.05: q4-refit - small-dense = +2.5 [+1.8, +3.1] 10/10 WORKS
+- HE8 planted beta 0.05: q8-refit - small-dense = -1.7 [-3.0, -0.5] 2/10 FAILS, HURTS
+- HE8 global beta 0.05: q8-refit - small-dense = -2.7 [-3.1, -2.4] 0/10 FAILS, HURTS
+- HE8 digits10 beta 0.03125: q3-refit - small-dense = +8.4 [+6.8, +10.5] 10/10 WORKS
+- HE8 planted beta 0.03125: qmix - small-dense = -1.5 [-3.2, -0.3] 2/10 FAILS, HURTS
+- HE8 global beta 0.03125: q8-refit - small-dense = -2.5 [-3.1, -1.9] 0/10 FAILS, HURTS
+
+EXIT 0

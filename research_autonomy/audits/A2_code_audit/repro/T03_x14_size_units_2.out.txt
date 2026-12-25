@@ -1,0 +1,14 @@
+A. set | kind | need, original | printed | smallest relative understatement b of up_down (true = ud/(1-b)) that changes the print
+   RELLIS-3D | turn | 8.480 | 8.5 | 0.0046 (then 8.45); at b=.07: 8.0
+   RELLIS-3D | shift | 12.474 | 12.5 | 0.0024 (then 12.45); at b=.07: 11.8
+   KITTI | turn | 5.913 | 5.9 | 0.0100 (then 5.85); at b=.07: 5.5
+   KITTI | shift | 8.944 | 8.9 | 0.0096 (then 8.85); at b=.07: 8.3
+   DDAD | turn | 5.474 | 5.5 | 0.0046 (then 5.45); at b=.07: 5.1
+   DDAD | shift | 7.266 | 7.3 | 0.0025 (then 7.25); at b=.07: 6.8
+B. synthetic street, 10 pictures | px | dir | points lost by reader | of them landing on sky | push code | oracle sky=300 m | oracle, sky landings left out | oracle on the points the reader keeps (gap code-vs-this = how the reader reads, not the drop)
+   4 | down | 0.014 | 0.000 | 0.0199 | 0.0206 | 0.0207 | 0.0196
+   4 | up | 0.023 | 0.005 | -0.0197 | -0.0231 | -0.0214 | -0.0212
+   4 px RMS: code 0.0201 | oracle sky=300 0.0221 (code low by 9%) | oracle no sky 0.0213 (code low by 6%) | oracle on kept points 0.0207: drop alone lowers by 7% (sky=300), 3% (no sky)
+   8 | down | 0.031 | 0.000 | 0.0374 | 0.0382 | 0.0382 | 0.0371
+   8 | up | 0.037 | 0.017 | -0.0372 | -0.0418 | -0.0381 | -0.0385
+   8 px RMS: code 0.0379 | oracle sky=300 0.0406 (code low by 7%) | oracle no sky 0.0387 (code low by 2%) | oracle on kept points 0.0384: drop alone lowers by 5% (sky=300), 1% (no sky)

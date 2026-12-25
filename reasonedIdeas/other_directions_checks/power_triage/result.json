@@ -1,0 +1,503 @@
+{
+ "controls": {
+  "P1": {
+   "median_lower_half_width_90": 0.2323677386792742,
+   "se": 0.14126955424595347,
+   "mean_planted_rise": 0.22163622441836797,
+   "power_at_mean_rise": 0.4697235490623716,
+   "x26_simulated": 0.43333333333333335
+  },
+  "P2": {
+   "joint_power": 0.9928562961511727,
+   "rows": [
+    {
+     "group": "A",
+     "name": "with the consensus focal, the gain rule does not beat the frozen ensemble by at least 3%",
+     "type": "point",
+     "side": "below",
+     "bar": 3,
+     "estimate": 1.7,
+     "interval": [
+      1.1,
+      2.3
+     ],
+     "level": 95,
+     "se": 0.30612807415479243,
+     "margin": 3.75,
+     "power_at_margin": 0.9928562961511727,
+     "mde80": 3.257643887401457,
+     "kept": true
+    }
+   ]
+  },
+  "passed": true
+ },
+ "inputs": {
+  "extraction.json": "501597cb2319d008b38d3721952983572849a75250c83d85e592dc06232b03d9",
+  "rule_types.json": "8546ff0506fe0ac2d4668c41fdfaa943f520eb2a1309d452ad40ace34abdd0bd",
+  "supply.json": "a837315c64676183d23765b28f29cc02c0b3850589e0365e7a7b9cfc19272201",
+  "controls.json": "488f33a510fffd84c26bf4bbdd6d00430448eabc0eea4568f16447dc6abfc6e6"
+ },
+ "program_sha256": "f7d6e3c6dd5b1819f25d887295f541c6eee2a3b687dc99128421acf72fc39aa0",
+ "items": [
+  {
+   "id": "R4.C1",
+   "design_effect": 5.0,
+   "design_effect_default": true,
+   "supply": {
+    "unit": "site, within 7 benchmark sets (sets equal; 3 seeds averaged)",
+    "n_used": 372,
+    "supply_max": 442,
+    "design_effect": null,
+    "design": "Add the already-scored ZEDD (46), RELLIS-3D (20) and FIORD (4) sites to condition 3 (this changes the registered 7-set estimand; the 7 sets have no unused sites); no design effect is named for condition 3.",
+    "cost": "CPU under 0.1 h, 0 GPU h, 0 GB (saved predictions); not costed by the archive. Full-recipe retrain instead: about 23 GPU h a run.",
+    "citations": [
+     "research_autonomy/results/r4_C1/verdict.json:6-200 (sites 157,28,10,100,50,20,7)",
+     "research_autonomy/results/r4_C1/audit.txt:19-21 (46,20,4)",
+     "research_autonomy/results/r4_C1/runs/b0/panel/ (ZEDD, RELLIS-3D, FIORD files)",
+     "research_autonomy/code/c1_score.py:48-53",
+     "research_autonomy/experiments/R4_final/PROTOCOL.md:86",
+     "research_autonomy/context/driver/R4_rulings.md:55",
+     "research_autonomy/reports/FINAL_REPORT.md:669"
+    ],
+    "same_estimand": false,
+    "within_limits": true,
+    "flag_note": "adds the three Gate 1 sets to a set-equal seven-set macro: another estimand"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "Lower macro |e| than MoGe-2 plus one stop-site constant, interval above 0 (stored constant .0407)",
+     "type": "interval",
+     "side": "below",
+     "bar": 0,
+     "estimate": 3.8,
+     "interval": [
+      -1.3,
+      8.4
+     ],
+     "level": 95,
+     "se": 2.6020886303157362,
+     "margin": 5.0,
+     "power_at_margin": 0.484672155406544,
+     "mde80": 7.289973042912385,
+     "kept": false
+    },
+    {
+     "group": "A",
+     "name": "Same condition with the constant refitted at MoGe-2's normal setting (.0469); must hold for both",
+     "type": "interval",
+     "side": "below",
+     "bar": 0,
+     "estimate": 3.3,
+     "interval": [
+      -2,
+      8.1
+     ],
+     "level": 95,
+     "se": 2.7041313217006673,
+     "margin": 5.0,
+     "power_at_margin": 0.4558314246872559,
+     "mde80": 7.575854338712869,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.4558314246872559,
+   "joint_power_if_fully_dependent": 0.4558314246872559,
+   "k_needed": 2.295742758455785,
+   "n_used": 372,
+   "n_needed": 855,
+   "supply_max": 442,
+   "power_other_half": 0.5325435103556578,
+   "site_scaling_optimistic": true,
+   "cls": "not readable, stays closed"
+  },
+  {
+   "id": "K44",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "site (family-equal; 90% interval over site draws)",
+    "n_used": 147,
+    "supply_max": 437,
+    "design_effect": null,
+    "design": "Refit b_lens on C1 saved corrections over all stop sites (163) plus the gate sites (274, held out from training and selection), adding MoGe-2 true-focal errors where missing; no X5.2 run. X26 retested K44 and was stopped by its own positive control (43% at size rise .20, needed 80%), 0 GPU h.",
+    "cost": "About 0.2 GPU h or less, CPU minutes, under 1 GB (estimate; archive gives about 12 min GPU for the 1,129 stop-photo check step, none for gate views). design_effect .5 is the lens repair planted in the self-test, not a registered mark.",
+    "citations": [
+     "research_autonomy/experiments/X5/K44/RESULT.md:6",
+     "research_autonomy/experiments/X5/K44/AMENDMENT_1.md:11,16",
+     "research_autonomy/experiments/X5/K44/NOTES.md:7,87,116",
+     "research_autonomy/code/x5_lens.py:381-383",
+     "research_autonomy/experiments/X26_k44_retest/RESULT.md:10-22,56",
+     "research_autonomy/results/r4_C1/verdict.json (gate sites 45,40,1,21,78,83,6)"
+    ],
+    "same_estimand": false,
+    "within_limits": true,
+    "flag_note": "adds C1's 274 gate sites, which K44 and X26 never opened: another estimand; K44 is closed by X26",
+    "design_effect_note": "none named by K44; .5 was a self-test plant (x5_lens.py:381-383), reported only as a sensitivity"
+   },
+   "cls": "closed by X26 (not readable at its own bar)",
+   "sensitivity": [
+    {
+     "design_effect": 0.2,
+     "joint_power": 0.1451631893085989,
+     "k_needed": 17.915531397458608
+    },
+    {
+     "design_effect": 0.4,
+     "joint_power": 0.31919244840362326,
+     "k_needed": 4.478882849364652
+    },
+    {
+     "design_effect": 0.5,
+     "joint_power": 0.4300549307436346,
+     "k_needed": 2.8664850235933774
+    }
+   ]
+  },
+  {
+   "id": "R3.cam1A",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "scene (ETH3D and ARKit judge half; the rule should also resample cameras, only 3 camera types)",
+    "n_used": 14,
+    "supply_max": 30,
+    "design_effect": null,
+    "design": "Use all ETH3D and ARKit pack scenes (10 + 20), resampling cameras and scenes; the 16 added dev scenes were already seen (post hoc all-scene figure 8.8 [-5.9, 18.6]), so it is not a clean retest.",
+    "cost": "CPU under 0.1 h on stored records, 0 GPU h, 0 GB. K53-style real run about 0.2 GPU h.",
+    "citations": [
+     "research_autonomy/experiments/R3_explore/same-camera/RESULT.md:4,44",
+     "research_autonomy/experiments/R3_explore/same-camera/CHECK.md:17",
+     "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:2",
+     "research_autonomy/experiments/X10/K53/SPEC.md:12",
+     "research_autonomy/experiments/X10/K53/RESULT.md:2"
+    ],
+    "same_estimand": true,
+    "within_limits": false,
+    "flag_note": "the 16 added dev scenes were already seen (post-hoc all-scene figure exists)"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "Kill the same-camera half if Test A lowers ensemble |e| by less than 5%, averaged over ETH3D and ARKit",
+     "type": "point",
+     "side": "below",
+     "bar": 5,
+     "estimate": 4.8,
+     "interval": [
+      -0.6,
+      9.6
+     ],
+     "level": 95,
+     "se": 2.755152667393132,
+     "margin": 6.25,
+     "power_at_margin": 0.6749759489283018,
+     "mde80": 7.318794986613112,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.6749759489283018,
+   "joint_power_if_fully_dependent": 0.6749759489283018,
+   "k_needed": 3.4411585215629468,
+   "n_used": 14,
+   "n_needed": 49,
+   "supply_max": 30,
+   "power_other_half": 0.6951169238349043,
+   "site_scaling_optimistic": true,
+   "cls": "not readable, stays closed"
+  },
+  {
+   "id": "R3.d11",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "scene/site (judge half)",
+    "n_used": 24,
+    "supply_max": 386,
+    "design_effect": null,
+    "design": "Run MetricAnything plus the four consensus members on the exposed benchmark sites not in the pack (362 = 372 less 10 ETH3D) and apply the frozen prior weight offline.",
+    "cost": "Inference on one 24 GB GPU (tier T1) plus CPU re-solve; hours and GB not estimated by the archive.",
+    "citations": [
+     "research_autonomy/experiments/R3_explore/observability/RESULT.md:6",
+     "research_autonomy/experiments/R3_explore/observability/CHECK.md:14-17",
+     "research_autonomy/results/r4_C1/verdict.json:6-200",
+     "research_autonomy/context/driver/R3_ideas_driver.md:104-105"
+    ],
+    "same_estimand": false,
+    "within_limits": true,
+    "flag_note": "swaps judge-half scenes for one-image exposed benchmark sites: another estimand; needs GPU inference"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "kill if MetricAnything gains under 5%",
+     "type": "point",
+     "side": "below",
+     "bar": 5,
+     "estimate": -0.1,
+     "interval": [
+      -7.8,
+      5
+     ],
+     "level": 95,
+     "se": 3.928643618319837,
+     "margin": 6.25,
+     "power_at_margin": 0.6248242708213027,
+     "mde80": 8.306429888318696,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.6248242708213027,
+   "joint_power_if_fully_dependent": 0.6248242708213027,
+   "k_needed": 6.996786308075007,
+   "n_used": 24,
+   "n_needed": 168,
+   "supply_max": 386,
+   "power_other_half": 0.6845225770650857,
+   "site_scaling_optimistic": false,
+   "cls": "reopenable only as a new test"
+  },
+  {
+   "id": "R3.d15",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "scene (4 video families, judge half)",
+    "n_used": 24,
+    "supply_max": 386,
+    "design_effect": null,
+    "design": "Apply the factor-1 readout (nothing fitted) to per-pixel four-member maps of the exposed benchmark sites (362 new), at full resolution.",
+    "cost": "Member inference on one 24 GB GPU (tier T0-T1); hours and GB not estimated by the archive.",
+    "citations": [
+     "research_autonomy/experiments/R3_explore/per-pixel-size/RESULT.md:42",
+     "research_autonomy/experiments/R3_explore/per-pixel-size/CHECK.md:13-22",
+     "research_autonomy/experiments/R3_explore/per-pixel-size/PLAN.md:16",
+     "research_autonomy/results/r4_C1/verdict.json:6-200",
+     "research_autonomy/context/driver/R3_ideas_driver.md:129"
+    ],
+    "same_estimand": false,
+    "within_limits": true,
+    "flag_note": "swaps judge-half scenes for exposed benchmark sites: another estimand; needs GPU inference"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "kill if raw AbsRel improves under 1.5%, leave-one-set-out",
+     "type": "point",
+     "side": "below",
+     "bar": 1.5,
+     "estimate": 0.5,
+     "interval": [
+      -1.9,
+      3.4
+     ],
+     "level": 95,
+     "se": 1.22451229661917,
+     "margin": 1.875,
+     "power_at_margin": 0.6202907050732185,
+     "mde80": 2.530575549605828,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.6202907050732185,
+   "joint_power_if_fully_dependent": 0.6202907050732185,
+   "k_needed": 7.552611295611407,
+   "n_used": 24,
+   "n_needed": 182,
+   "supply_max": 386,
+   "power_other_half": 0.6000372876079971,
+   "site_scaling_optimistic": true,
+   "cls": "reopenable only as a new test"
+  },
+  {
+   "id": "R3.sweep.4",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "scene (judge half)",
+    "n_used": 24,
+    "supply_max": 386,
+    "design_effect": null,
+    "design": "Run the fixed stability-weight rule on one image per new exposed benchmark site (362), nothing refitted.",
+    "cost": "At most about 3.1 GPU h (the whole six-idea sweep on 400 images took 3.09); GB not estimated.",
+    "citations": [
+     "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:2",
+     "research_autonomy/experiments/R3_explore/gpu-sweep/PLAN.md:2",
+     "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_A.md:22-24",
+     "research_autonomy/reports/FINAL_REPORT.md:664",
+     "research_autonomy/results/r4_C1/verdict.json:6-200"
+    ],
+    "same_estimand": false,
+    "within_limits": true,
+    "flag_note": "swaps judge-half scenes for exposed benchmark sites: another estimand; gain SE driven by one outlier scene"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "Kill if within-set rank correlation between instability and |e| is below .2",
+     "type": "point",
+     "side": "below",
+     "bar": 0.2,
+     "estimate": 0.13,
+     "interval": [
+      0.02,
+      0.22
+     ],
+     "level": 95,
+     "se": 0.05612348026171196,
+     "margin": 0.25,
+     "power_at_margin": 0.8135066369547637,
+     "mde80": 0.24723471269026714,
+     "kept": true
+    },
+    {
+     "group": "B",
+     "name": "Kill if gain over equal weights is under 4%",
+     "type": "point",
+     "side": "below",
+     "bar": 4,
+     "estimate": -18,
+     "interval": [
+      -43.4,
+      10.2
+     ],
+     "level": 95,
+     "se": 12.959421805886215,
+     "margin": 5.0,
+     "power_at_margin": 0.5307534346698976,
+     "mde80": 14.90692456666168,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.4317714416904982,
+   "joint_power_if_fully_dependent": 0.5307534346698976,
+   "k_needed": 118.96100350284806,
+   "n_used": 24,
+   "n_needed": 2856,
+   "supply_max": 386,
+   "power_other_half": 0.45482592417096757,
+   "site_scaling_optimistic": false,
+   "cls": "not readable, stays closed"
+  },
+  {
+   "id": "K7",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "ZEDD scene (usable)",
+    "n_used": 18,
+    "supply_max": 18,
+    "design_effect": null,
+    "design": "No added units without opening the closed ZEDD judge half and downloading its F2.8 frames; with both (not allowed here) the other 23 scenes could be run unchanged.",
+    "cost": "Within limits: none available. If opened: about 2 CPU min, 23 frames (about 33 MB), 0 GPU h. n_used is 18 usable of 23; supply_max counts the 23 open scenes.",
+    "citations": [
+     "research_autonomy/experiments/X1/K7/RESULT.md:2,13,18",
+     "research_autonomy/experiments/X1/K7/NOTES.md:13,55"
+    ],
+    "same_estimand": true,
+    "within_limits": true,
+    "flag_note": "no added unit within limits: the other ZEDD scenes are the closed judge half (and a download)"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "KILL: sd of log scale > .20",
+     "type": "point",
+     "side": "above",
+     "bar": 0.2,
+     "estimate": 0.252,
+     "interval": [
+      0.149,
+      0.328
+     ],
+     "level": 95,
+     "se": 0.03877622272627373,
+     "margin": 0.15000000000000002,
+     "power_at_margin": 0.9013791540722651,
+     "mde80": 0.16736510759581547,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.9013791540722651,
+   "joint_power_if_fully_dependent": 0.9013791540722651,
+   "k_needed": 1.0,
+   "n_used": 18,
+   "n_needed": 18,
+   "supply_max": 18,
+   "power_other_half": 0.8293091709921733,
+   "site_scaling_optimistic": false,
+   "cls": "readable as run"
+  },
+  {
+   "id": "K13",
+   "design_effect": null,
+   "design_effect_default": false,
+   "supply": {
+    "unit": "usable stop sign",
+    "n_used": 71,
+    "supply_max": 77,
+    "design_effect": null,
+    "design": "Without a download only the 16 pilot spare backs are on the cluster (about 6 usable, and they were used to check the mask rule); the 85 spare back signs (about 34 usable, total about 105) need new photos and sweeps.",
+    "cost": "With download: about 0.1 GPU h, about 300 MB, stop at 500 MB (archive, part B). supply_max 77 is estimated at the 71/176 usable rate and assumes the pilot files still exist.",
+    "citations": [
+     "research_autonomy/experiments/X2/K13/RESULT.md:6,8,20-21",
+     "research_autonomy/experiments/X2/K13/NOTES.md:9,84-90,121",
+     "research_autonomy/experiments/X2/K13/AMENDMENT_1.md:17,38"
+    ],
+    "same_estimand": true,
+    "within_limits": true,
+    "flag_note": "about 6 usable spare signs on the cluster without a download"
+   },
+   "quantities": [
+    {
+     "group": "A",
+     "name": "KILL: sd of r > .12 over all usable signs (r = ln(S from the sign / laser S))",
+     "type": "point",
+     "side": "above",
+     "bar": 0.12,
+     "estimate": 0.136,
+     "interval": [
+      0.09,
+      0.18
+     ],
+     "level": 95,
+     "se": 0.022449392104684777,
+     "margin": 0.09,
+     "power_at_margin": 0.909280765813683,
+     "mde80": 0.10110611492389315,
+     "kept": true
+    }
+   ],
+   "joint_power": 0.909280765813683,
+   "joint_power_if_fully_dependent": 0.909280765813683,
+   "k_needed": 1.0,
+   "n_used": 71,
+   "n_needed": 71,
+   "supply_max": 77,
+   "power_other_half": 0.8994171303110775,
+   "site_scaling_optimistic": false,
+   "cls": "readable as run"
+  },
+  {
+   "id": "R3.ws3",
+   "cls": "not triageable",
+   "why": "no interval to estimate noise from (PA1: unreadable)"
+  },
+  {
+   "id": "R3.tt1",
+   "cls": "not triageable",
+   "why": "no interval to estimate noise from (PA1: unreadable)"
+  },
+  {
+   "id": "X11.speed",
+   "cls": "not triageable",
+   "why": "no interval to estimate noise from (PA1: unreadable)"
+  },
+  {
+   "id": "TB1",
+   "cls": "not applicable",
+   "why": "a one-sided bound, not a gain; its question is now with PU1 and X20 (RULES)"
+  }
+ ]
+}

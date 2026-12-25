@@ -1,0 +1,146 @@
+{
+ "set": "DDAD",
+ "reading": "describes how each unit behaves under a planted structure at the measured strength; gates nothing (RULES)",
+ "measured": {
+  "per_line": {
+   "MoGe line": [
+    0.6746004384835353,
+    0.30246894292805354
+   ],
+   "Uni line": [
+    0.7247215042559152,
+    0.41585796940539016
+   ]
+  },
+  "targets": [
+   0.6996609713697253,
+   0.35916345616672185
+  ],
+  "groups": [
+   "index // 160",
+   "index // 400"
+  ],
+  "block": 80
+ },
+ "paper_B": 80,
+ "bstar": 160,
+ "units_info": {
+  "DDAD scenes": {
+   "file": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X20_ddad_second_truth/scene_list.json",
+   "sha256": "727da596ba2a873dc9f5f2462ec789e843da654de8207654ea5545444c815b1f",
+   "scenes": 50,
+   "photos": 1000,
+   "our_photos_reproduced": true,
+   "photos_past_their_scene_steps": 0
+  },
+  "DDAD drive groups": {
+   "rule": "scenes starting within 60 s of each other on one drive, joined transitively",
+   "drive_field": "the file has no drive id (drive_id: 'none: every \"log\" field in the tables is empty'); scenes are joined by start time alone",
+   "groups_by_rules": 25,
+   "groups_in_file": 23,
+   "file_rule": "scenes sorted by start; a new group begins when a scene starts more than 60 s after the end of all scenes before it",
+   "same_partition_as_file": false,
+   "used": "file",
+   "groups": 23,
+   "file_sha256": "9a452c5318fc83fa2c8edf1c67552719860136ff0752efb6be31128e4bcf8b3a"
+  }
+ },
+ "notes": [],
+ "toggles": {
+  "DRIVE_GROUPS": "file"
+ },
+ "plant": {
+  "real_units": 50,
+  "coarse_units": 5,
+  "photos": 1000,
+  "plants": 200,
+  "generator": "default_rng(7): real units, coarse units, photos",
+  "coarse": "index // 800",
+  "true_mean": 0
+ },
+ "calibration": {
+  "shares": {
+   "room_or_scene": 0.858,
+   "coarse": 0.14150000000000001,
+   "photo": 0.0005000000000000004
+  },
+  "targets": [
+   0.6996609713697253,
+   0.35916345616672185
+  ],
+  "mean_eta2": [
+   0.6762120315497364,
+   0.382592617763835
+  ],
+  "miss": [
+   -0.023448939819988857,
+   0.02342916159711317
+  ],
+  "within_tol": [
+   true,
+   true
+  ],
+  "matched": true,
+  "tol": 0.03,
+  "note": "",
+  "search": "simplex grid 0.01, then 0.0005 within 0.01 of the best; closest = smallest largest miss, then squared misses",
+  "mean_eta2_direct": [
+   0.6762120315497362,
+   0.382592617763835
+  ]
+ },
+ "coverage": {
+  "paper //80": {
+   "units": 50,
+   "coverage": 0.63,
+   "covered": 126,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "scenes": {
+   "units": 50,
+   "coverage": 0.695,
+   "covered": 139,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "2x //160": {
+   "units": 25,
+   "coverage": 0.69,
+   "covered": 138,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "4x //320": {
+   "units": 13,
+   "coverage": 0.72,
+   "covered": 144,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "B* //160": {
+   "units": 25,
+   "coverage": 0.69,
+   "covered": 138,
+   "plants": 200,
+   "word": "too fine"
+  },
+  "drive groups": {
+   "units": 23,
+   "coverage": 0.705,
+   "covered": 141,
+   "plants": 200,
+   "word": "too fine"
+  }
+ },
+ "n_eff": {
+  "n": 50,
+  "V_indep": 0.013929454525505567,
+  "V_true": 0.047310747200670064,
+  "N_eff": 14.721237086388992,
+  "sentence": "under the measured relatedness, DDAD behaves like about 15 independent places (description only; the paper redraws 50)"
+ },
+ "level": 0.9,
+ "draws": 10000,
+ "draw_seed": "[20261223, 4] as e28_without_diode.means"
+}

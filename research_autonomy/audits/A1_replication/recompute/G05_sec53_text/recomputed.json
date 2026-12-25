@@ -1,0 +1,752 @@
+{
+ "group": "G05_sec53_text",
+ "task": "G05_sec53_text: section 5.3 text after Table 4 and abstract place-part statements",
+ "items": [
+  {
+   "id": "L16.w4",
+   "status": "computed",
+   "point": 5,
+   "method": "Count of the seven benchmarks whose 95% c_place interval lies wholly above 0 both on cut photos (Table 4 setting, published runs) and on whole photos (results/x22/records.jsonl.gz, frame W, camera U, same four models and places; DIODE not rerun, so whole = cut). c_place = 2 mean(a'b')/(mean(a'^2)+mean(b'^2)), a', b' = line place errors minus the line's mean over places. [Intervals per I_BOOT, see notes.] Sets: NYUv2, KITTI, iBims-1, DDAD, HAMMER. Cut: NYUv2 0.772 [0.687, 0.837]; KITTI 0.686 [0.313, 0.817]; ETH3D 0.198 [-0.514, 0.672]; iBims-1 0.730 [0.466, 0.824]; DDAD 0.495 [0.302, 0.626]; DIODE 0.141 [-0.192, 0.468]; HAMMER 0.767 [0.037, 0.937]. Whole: NYUv2 0.760 [0.662, 0.836]; KITTI 0.494 [0.340, 0.709]; ETH3D 0.208 [-0.494, 0.681]; iBims-1 0.646 [0.477, 0.730]; DDAD 0.459 [0.259, 0.612]; HAMMER 0.778 [0.119, 0.938].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L16.w5",
+   "status": "computed",
+   "point": 2,
+   "method": "Count of the seven benchmarks whose Table 4 (cut photos) c_place interval includes 0: ETH3D, DIODE.",
+   "ambiguity": "\"not clearly on two\": read as the Table 4 (cut) interval including 0. Same count if read on whole photos (2: ETH3D, DIODE) or as not above 0 in both feedings (2).",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "whole photos, interval includes 0",
+     "point": 2
+    },
+    {
+     "label": "seven minus those above 0 in both feedings",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L16.w6",
+   "status": "computed",
+   "point": 7,
+   "method": "[X14 counts per R_X14, see notes.] Cannot be judged: KITTI, DDAD, RELLIS-3D, ETH3D, HAMMER, ZEDD, FIORD; fits: NYUv2, iBims-1, DIODE.",
+   "ambiguity": "Answers taken as stored (the two slips of S7 not recoded; the paper says the outcome is the same either way).",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L245.1",
+   "status": "computed",
+   "point": 41.6401,
+   "method": "KITTI, Table 4 setting: cut = 100 (1 - sqrt(mean_places(((a+b)/2)^2)) / R), R = sqrt((mean(a^2)+mean(b^2))/2), uncentred, places equal (28). Equals 100 (1 - sqrt((1+c)/2)) with c = -0.3188. [Setting S_U, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L245.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "Count of the ten Table 4 sets whose c_place interval includes 0: FIORD, DIODE, ETH3D, RELLIS-3D. iBims-1 0.730 [0.466, 0.824]; DDAD 0.495 [0.302, 0.626]; HAMMER 0.767 [0.037, 0.937]; FIORD 0.414 [-0.855, 0.978]; ZEDD 0.713 [0.570, 0.858]; NYUv2 0.772 [0.687, 0.837]; DIODE 0.141 [-0.192, 0.468]; ETH3D 0.198 [-0.514, 0.672]; RELLIS-3D 0.347 [-0.136, 0.828]; KITTI 0.686 [0.313, 0.817]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L245.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "Whole photos (X22 frame W, camera U), six rerun benchmarks: count with c_place interval above 0: NYUv2, KITTI, iBims-1, DDAD, HAMMER. NYUv2 0.760 [0.662, 0.836]; KITTI 0.494 [0.340, 0.709]; ETH3D 0.208 [-0.494, 0.681]; iBims-1 0.646 [0.477, 0.730]; DDAD 0.459 [0.259, 0.612]; HAMMER 0.778 [0.119, 0.938]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L247.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of the models' training-data lists that name ZEDD, RELLIS-3D or FIORD. The lists are documents of the model makers (no internet in this audit); the project's own record of them named by the paper (code/train_overlap.md) is under code/, which the blindness rules forbid. No raw per-unit file holds it.",
+   "note": ""
+  },
+  {
+   "id": "L247.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "Of ZEDD, RELLIS-3D, FIORD (own runs, Table 4 setting), count with c_place interval above 0: ZEDD 0.713 [0.570, 0.858]; RELLIS-3D 0.347 [-0.136, 0.828]; FIORD 0.414 [-0.855, 0.978]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L247.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "Of ZEDD, RELLIS-3D, FIORD, count with c_place interval including 0 (same numbers as L247.w2).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.2",
+   "status": "computed",
+   "point": 0.0339986,
+   "method": "Truth scatter on DDAD, ln units: s = sqrt(mean over places of a'b'), a', b' centred line place errors. [Setting S_U, see notes.] [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "Truth scatter read from 3.4 and 5.3: a truth error t unrelated to the models adds mean(t^2) to mean(a'b') and to both mean squares, so the scatter that alone gives c_place is s = sqrt(mean(a'b')) = sqrt(c_place V'), V' = (mean(a'^2)+mean(b'^2))/2. In each redraw the set averages are taken again over the redrawn places. Draws with mean(a'b') < 0 would be left out (none occurred); setting them to 0 instead gives the same ends.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "negative mean(a'b') set to 0 in redraws",
+     "point": 0.0339986,
+     "lo": 0.0223393,
+     "hi": 0.0430282
+    }
+   ],
+   "lo": 0.0224524,
+   "hi": 0.0433799,
+   "exact_interval": false,
+   "lo_sd": 0.000591503,
+   "hi_sd": 0.000298505,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L251.3",
+   "status": "computed",
+   "point": 0.0532534,
+   "method": "Truth scatter on NYUv2, ln units: s = sqrt(mean over places of a'b'), a', b' centred line place errors. [Setting S_U, see notes.] [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "Truth scatter read from 3.4 and 5.3: a truth error t unrelated to the models adds mean(t^2) to mean(a'b') and to both mean squares, so the scatter that alone gives c_place is s = sqrt(mean(a'b')) = sqrt(c_place V'), V' = (mean(a'^2)+mean(b'^2))/2. In each redraw the set averages are taken again over the redrawn places. Draws with mean(a'b') < 0 would be left out (none occurred); setting them to 0 instead gives the same ends.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "negative mean(a'b') set to 0 in redraws",
+     "point": 0.0532534,
+     "lo": 0.0442756,
+     "hi": 0.0613498
+    }
+   ],
+   "lo": 0.0440903,
+   "hi": 0.0615445,
+   "exact_interval": false,
+   "lo_sd": 0.000459998,
+   "hi_sd": 0.000327356,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L251.4",
+   "status": "computed",
+   "point": 3.45846,
+   "method": "Arithmetic from the printed .034 ln units: 100 (exp(.034) - 1) = 3.46%.",
+   "ambiguity": "Read as a multiplicative depth error exp(s)-1; linear reading 100 s = 3.4.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "linear 100*s",
+     "point": 3.4
+    }
+   ]
+  },
+  {
+   "id": "L251.5",
+   "status": "computed",
+   "point": 5.44296,
+   "method": "Arithmetic from the printed .053 ln units: 100 (exp(.053) - 1) = 5.44%.",
+   "ambiguity": "Linear reading 100 s = 5.3.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "linear 100*s",
+     "point": 5.3
+    }
+   ]
+  },
+  {
+   "id": "L251.6",
+   "status": "computed",
+   "point": 0.0414582,
+   "method": "Largest possible truth scatter on KITTI (ln units) = min over the two lines of the centred RMS of place errors. [Setting S_U, see notes.]",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "uncentred RMS of the steadier line",
+     "point": 0.0630149
+    }
+   ]
+  },
+  {
+   "id": "L251.7",
+   "status": "computed",
+   "point": 0.556106,
+   "method": "Part of c_place that a truth error of the largest possible scatter gives alone on KITTI: s_max^2 / V' = min(mean(a'^2), mean(b'^2)) / ((mean(a'^2)+mean(b'^2))/2); observed c_place 0.6859, s_max 0.0415. [Setting S_U, see notes.]",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.9",
+   "status": "computed",
+   "point": 0.112914,
+   "method": "Largest possible truth scatter on iBims-1 (ln units) = min over the two lines of the centred RMS of place errors. [Setting S_U, see notes.]",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "uncentred RMS of the steadier line",
+     "point": 0.113119
+    }
+   ]
+  },
+  {
+   "id": "L251.10",
+   "status": "computed",
+   "point": 0.557908,
+   "method": "Part of c_place that a truth error of the largest possible scatter gives alone on iBims-1: s_max^2 / V' = min(mean(a'^2), mean(b'^2)) / ((mean(a'^2)+mean(b'^2))/2); observed c_place 0.7299, s_max 0.1129. [Setting S_U, see notes.]",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.16",
+   "status": "computed",
+   "point": 0.225427,
+   "method": "Part of c_place that a truth error of the largest possible scatter gives alone on FIORD: s_max^2 / V' = min(mean(a'^2), mean(b'^2)) / ((mean(a'^2)+mean(b'^2))/2); observed c_place 0.4141, s_max 0.0558. [Setting S_U, see notes.]",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.18",
+   "status": "computed",
+   "point": 20.35,
+   "method": "Share (%) of place redraws in which a wrong truth could give all of c_place, i.e. mean(a'b') <= min(mean(a'^2), mean(b'^2)) with set averages taken again in each redraw, on the three sets marked dagger (iBims-1, KITTI, FIORD). iBims-1 and KITTI: 10 seeds x B=1000 random draws, mean over seeds (sd over seeds: iBims-1 1.68, KITTI 1.45 points). FIORD (4 places): all 256 draws enumerated, the 4 draws with one distinct place left out. Shares: iBims-1 20.35, KITTI 28.72, FIORD 25.40. Lowest: iBims-1.",
+   "ambiguity": "Not stated: whether FIORD is enumerated (taken: yes, as for its interval); how draws with one distinct place count (taken: left out; counted in, FIORD 26.56); whether draws with a place part <= 0 count (taken: yes, by the inequality; if only draws with mean(a'b') > 0 count, FIORD gives 0.00, iBims-1 20.35, KITTI 28.72).",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "FIORD degenerate draws counted in",
+     "point": 20.35
+    },
+    {
+     "label": "only draws with positive place part count",
+     "point": 0.0
+    }
+   ]
+  },
+  {
+   "id": "L251.19",
+   "status": "computed",
+   "point": 28.72,
+   "method": "Share (%) of place redraws in which a wrong truth could give all of c_place, i.e. mean(a'b') <= min(mean(a'^2), mean(b'^2)) with set averages taken again in each redraw, on the three sets marked dagger (iBims-1, KITTI, FIORD). iBims-1 and KITTI: 10 seeds x B=1000 random draws, mean over seeds (sd over seeds: iBims-1 1.68, KITTI 1.45 points). FIORD (4 places): all 256 draws enumerated, the 4 draws with one distinct place left out. Shares: iBims-1 20.35, KITTI 28.72, FIORD 25.40. Highest: KITTI.",
+   "ambiguity": "Not stated: whether FIORD is enumerated (taken: yes, as for its interval); how draws with one distinct place count (taken: left out; counted in, FIORD 26.56); whether draws with a place part <= 0 count (taken: yes, by the inequality; if only draws with mean(a'b') > 0 count, FIORD gives 0.00, iBims-1 20.35, KITTI 28.72).",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "FIORD degenerate draws counted in",
+     "point": 28.72
+    },
+    {
+     "label": "only draws with positive place part count",
+     "point": 28.72
+    }
+   ]
+  },
+  {
+   "id": "L251.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "Count of the ten Table 4 sets whose c_place interval lies above 0: iBims-1, DDAD, HAMMER, ZEDD, NYUv2, KITTI. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "Same as L245.w1: FIORD, DIODE, ETH3D, RELLIS-3D.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "Count of the ten sets where the needed scatter exceeds the largest possible one, mean(a'b') > min(mean(a'^2), mean(b'^2)), point values: iBims-1, FIORD, KITTI.",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L251.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Result of the authors' literature search (number of published figures found for a place-to-place distance error). Not a computation from stored per-unit data; no internet in this audit, and the search record (context/online/ANSWERS.md) is not among the files this replicator may open.",
+   "note": ""
+  },
+  {
+   "id": "L251.w6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Authors' reading of the cited papers [58] to [60] (whether any tests the laser distances). Needs the papers themselves; no internet; no raw stored file holds it.",
+   "note": ""
+  },
+  {
+   "id": "L253.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Misfit that matters (pixels up/down that alone give the truth scatter), worked out on 24 left-out photos per set. The per-photo errors under moved depth are not stored: experiments/X14_old_truth/size.json holds only per-set aggregate curves without the grid of moves, the per-set result is in units.json (an aggregate, not used), and recomputing it needs the depth maps, predictions and the X14 code (code is off-limits).",
+   "note": ""
+  },
+  {
+   "id": "L253.4",
+   "status": "computed",
+   "point": 5,
+   "method": "[X14 counts per R_X14, see notes.] Unplanted photos called right by both: NYUv2 5 of 5, iBims-1 5 of 5, DIODE 5 of 5.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L253.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "[X14 counts per R_X14, see notes.] Cannot be judged: KITTI, DDAD, RELLIS-3D, ETH3D, HAMMER, ZEDD, FIORD; fits: NYUv2, iBims-1, DIODE; does not fit: none.",
+   "ambiguity": "Answers taken as stored (slips of S7 not recoded).",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L253.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "[X14 counts per R_X14, see notes.] Size-1 planted faults missed: KITTI reader A 1 of 2, KITTI reader B 1 of 2, DDAD reader A 1 of 2, DDAD reader B 1 of 2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L253.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "[X14 counts per R_X14, see notes.] RELLIS-3D planted faults found: reader A 1 of 4, reader B 1 of 4. Unplanted photos wrong by both: 3 of 13.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L253.w6",
+   "status": "computed",
+   "point": 4,
+   "method": "[X14 counts per R_X14, see notes.] Planted faults found by each reader (min of the two): NYUv2 4 of 4 (size 1: 4 of 4 readings, double: 4 of 4), iBims-1 4 of 4 (size 1: 4 of 4 readings, double: 4 of 4), DIODE 4 of 4 (size 1: 4 of 4 readings, double: 4 of 4).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.2",
+   "status": "computed",
+   "point": 0.895537,
+   "method": "c on RELLIS-3D (20 places, own runs, camera unknown, loader-cut photos) without moge2: the line that loses it is its remaining member alone. c = 2 mean(ab)/(mean(a^2)+mean(b^2)), uncentred. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "RELLIS-3D records: the motion-compensated file rellis.jsonl.gz (paper S7: laser points corrected for vehicle motion); rellis_nocomp.jsonl.gz differs.",
+   "cannot_reason": "",
+   "note": "",
+   "lo": 0.751003,
+   "hi": 0.980984,
+   "exact_interval": false,
+   "lo_sd": 0.0060196,
+   "hi_sd": 0.00129587,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L255.3",
+   "status": "computed",
+   "point": -0.780025,
+   "method": "c on RELLIS-3D (20 places, own runs, camera unknown, loader-cut photos) without metricanything_pointmap: the line that loses it is its remaining member alone. c = 2 mean(ab)/(mean(a^2)+mean(b^2)), uncentred. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "RELLIS-3D records: the motion-compensated file rellis.jsonl.gz (paper S7: laser points corrected for vehicle motion); rellis_nocomp.jsonl.gz differs.",
+   "cannot_reason": "",
+   "note": "",
+   "lo": -0.889305,
+   "hi": -0.648025,
+   "exact_interval": false,
+   "lo_sd": 0.00382512,
+   "hi_sd": 0.00618129,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L255.5",
+   "status": "computed",
+   "point": 0.345507,
+   "method": "c_place on RELLIS-3D without moge2 (centred on each line's mean over the 20 places). Its interval (not printed): [-0.173, 0.861], [Intervals per I_BOOT, see notes.].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.6",
+   "status": "computed",
+   "point": 0.335431,
+   "method": "c_place on RELLIS-3D without metricanything_pointmap (centred on each line's mean over the 20 places). Its interval (not printed): [-0.107, 0.773], [Intervals per I_BOOT, see notes.].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.7",
+   "status": "computed",
+   "point": 0.415252,
+   "method": "c_place on RELLIS-3D without unidepth_v2 (centred on each line's mean over the 20 places). Its interval (not printed): [-0.077, 0.838], [Intervals per I_BOOT, see notes.].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.8",
+   "status": "computed",
+   "point": 0.23453,
+   "method": "c_place on RELLIS-3D without unik3d (centred on each line's mean over the 20 places). Its interval (not printed): [-0.190, 0.712], [Intervals per I_BOOT, see notes.].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.11",
+   "status": "computed",
+   "point": 0.294618,
+   "method": "c_place on DDAD (50 places, published runs) without UniDepthV2-L: Uni line = UniK3D-L alone, MoGe line = mean of MoGe-2 and MetricAnything. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "",
+   "lo": -0.0639063,
+   "hi": 0.559113,
+   "exact_interval": false,
+   "lo_sd": 0.0194442,
+   "hi_sd": 0.00422624,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L255.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Count of the five RELLIS-3D c_place intervals that include 0: all four [-0.136, 0.828]; without moge2 [-0.173, 0.861]; without metricanything_pointmap [-0.107, 0.773]; without unidepth_v2 [-0.077, 0.838]; without unik3d [-0.190, 0.712]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "True camera: published withK runs (moge2_withK, metricanything_pointmap_withK, unidepth_v2_withK, unik3d_withK) for the seven benchmarks and arms <model>/K of the R2 records for ZEDD, RELLIS-3D, FIORD; same places. Count of the ten sets with c_place interval above 0: iBims-1, DDAD, HAMMER, ZEDD, NYUv2, RELLIS-3D, KITTI; below 0: DIODE. iBims-1 0.840 [0.642, 0.917]; DDAD 0.559 [0.336, 0.750]; HAMMER 0.807 [0.251, 0.966]; FIORD 0.546 [-0.976, 0.865]; ZEDD 0.614 [0.460, 0.788]; NYUv2 0.778 [0.686, 0.847]; DIODE -0.523 [-0.778, -0.148]; ETH3D 0.511 [-0.215, 0.904]; RELLIS-3D 0.624 [0.312, 0.840]; KITTI 0.658 [0.397, 0.814]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L255.w3",
+   "status": "computed",
+   "point": 4,
+   "method": "True camera (as L255.w2): count of the ten sets with c (uncentred) interval above 0: iBims-1, HAMMER, ZEDD, RELLIS-3D. iBims-1 0.828 [0.627, 0.913]; DDAD -0.104 [-0.309, 0.092]; HAMMER 0.925 [0.712, 0.986]; FIORD 0.730 [-0.475, 0.943]; ZEDD 0.669 [0.476, 0.836]; NYUv2 0.064 [-0.080, 0.191]; DIODE -0.257 [-0.554, 0.190]; ETH3D 0.316 [-0.400, 0.824]; RELLIS-3D 0.726 [0.685, 0.763]; KITTI -0.277 [-0.563, 0.009].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L257.1",
+   "status": "computed",
+   "point": 0.156704,
+   "method": "RMSE over places of the average of the two lines (a+b)/2, signed uncentred place errors, ten Table 4 sets, sets equal. [Setting S_U, see notes.]",
+   "ambiguity": "Aggregation over the ten sets not stated. Primary (chosen before comparing): root of the mean over sets (sets equal) of the per-set mean square over places (places equal). Alternative: mean over sets of the per-set RMSE.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "mean over sets of per-set RMSE",
+     "point": 0.131087
+    }
+   ]
+  },
+  {
+   "id": "L257.2",
+   "status": "computed",
+   "point": 0.183081,
+   "method": "RMSE over places of the MoGe line a, signed uncentred place errors, ten Table 4 sets, sets equal. [Setting S_U, see notes.]",
+   "ambiguity": "Aggregation over the ten sets not stated. Primary (chosen before comparing): root of the mean over sets (sets equal) of the per-set mean square over places (places equal). Alternative: mean over sets of the per-set RMSE.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "mean over sets of per-set RMSE",
+     "point": 0.145311
+    }
+   ]
+  },
+  {
+   "id": "L257.3",
+   "status": "computed",
+   "point": 0.183571,
+   "method": "RMSE over places of the Uni line b, signed uncentred place errors, ten Table 4 sets, sets equal. [Setting S_U, see notes.]",
+   "ambiguity": "Aggregation over the ten sets not stated. Primary (chosen before comparing): root of the mean over sets (sets equal) of the per-set mean square over places (places equal). Alternative: mean over sets of the per-set RMSE.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "mean over sets of per-set RMSE",
+     "point": 0.162569
+    }
+   ]
+  },
+  {
+   "id": "L257.4",
+   "status": "computed",
+   "point": 14.4073,
+   "method": "Lead of the average over the MoGe line = 100 (1 - RMSE(avg)/RMSE(a)), RMSEs aggregated as in L257.1 (primary). Interval: places redrawn within each of the ten sets, sets fixed (stratified), same draw for a, b and the average; 10 seeds x B=1000 random draws for all sets (no enumeration inside a pooled interval).",
+   "ambiguity": "Aggregation over the ten sets not stated. Primary (chosen before comparing): root of the mean over sets (sets equal) of the per-set mean square over places (places equal). Alternative: mean over sets of the per-set RMSE. Also not stated: ratio of aggregates vs mean of per-set leads.",
+   "cannot_reason": "",
+   "note": "",
+   "lo": 3.20303,
+   "hi": 23.8559,
+   "lo_sd": 0.340309,
+   "hi_sd": 0.291368,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean over sets of per-set RMSE, ratio",
+     "point": 9.78894,
+     "lo": 1.98401,
+     "hi": 19.2756
+    },
+    {
+     "label": "mean over sets of per-set leads",
+     "point": 0.737104,
+     "lo": -12.9759,
+     "hi": 13.0186
+    }
+   ]
+  },
+  {
+   "id": "L257.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "Count of the ten sets where the MoGe line alone has a lower RMSE over places than the average (a+b)/2: DDAD, HAMMER, FIORD, NYUv2, ETH3D, RELLIS-3D. Per set (a, b, avg): iBims-1 0.1907 0.1131 0.1443; DDAD 0.0499 0.0692 0.0542; HAMMER 0.1827 0.2813 0.2123; FIORD 0.0971 0.1769 0.1277; ZEDD 0.4463 0.3432 0.3501; NYUv2 0.0624 0.0957 0.0675; DIODE 0.1412 0.1628 0.1227; ETH3D 0.0749 0.1502 0.0875; RELLIS-3D 0.0634 0.1701 0.0793; KITTI 0.1446 0.0630 0.0651.",
+   "ambiguity": "\"the MoGe line alone was better\" read as better than the average; read as better than the Uni line: 7.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "MoGe line better than Uni line",
+     "point": 7
+    }
+   ]
+  },
+  {
+   "id": "L257.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of the nine sets other than DIODE where the average has a lower RMSE (point) than the better line: none. Cut against the better line, %: iBims-1 -27.58; DDAD -8.53; HAMMER -16.25; FIORD -31.54; ZEDD -2.01; NYUv2 -8.20; DIODE 13.06; ETH3D -16.85; RELLIS-3D -25.18; KITTI -3.31.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L352.1",
+   "status": "computed",
+   "point": 3.45832,
+   "method": "DDAD truth scatter recomputed (L251.2, 0.0340 ln) as a percent depth error, 100 (exp(s) - 1).",
+   "ambiguity": "Linear reading 100 s = 3.40.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "linear 100*s",
+     "point": 3.39986
+    }
+   ]
+  },
+  {
+   "id": "L352.2",
+   "status": "computed",
+   "point": 5.46969,
+   "method": "NYUv2 truth scatter recomputed (L251.3, 0.0533 ln) as a percent depth error, 100 (exp(s) - 1).",
+   "ambiguity": "Linear reading 100 s = 5.33.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "linear 100*s",
+     "point": 5.32534
+    }
+   ]
+  },
+  {
+   "id": "L352.3",
+   "status": "computed",
+   "point": 4.23296,
+   "method": "KITTI largest possible truth scatter recomputed (L251.6, 0.0415 ln) as a percent depth error, 100 (exp(s) - 1).",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity. Linear reading 100 s = 4.15.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "linear 100*s",
+     "point": 4.14582
+    }
+   ]
+  },
+  {
+   "id": "L368.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Seven benchmarks, Table 4 setting (cut photos): count with c_place interval above 0: NYUv2, KITTI, iBims-1, DDAD, HAMMER.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L368.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Seven benchmarks, Table 4 setting: count with c_place interval including 0: ETH3D, DIODE.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L374.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of the ten sets where the cut in RMSE of the average against the better line (100 (1 - RMSE(avg)/RMSE(better)), better line fixed from the full set) has a 95% interval wholly above 0: none. Intervals: iBims-1 -27.6 [-37.5, -15.3]; DDAD -8.5 [-26.7, 6.5]; HAMMER -16.2 [-52.5, 19.5]; FIORD -31.5 [-63.5, 48.3]; ZEDD -2.0 [-28.6, 17.7]; NYUv2 -8.2 [-18.6, 1.5]; DIODE 13.1 [-8.3, 29.2]; ETH3D -16.8 [-97.3, 19.2]; RELLIS-3D -25.2 [-104.4, 18.1]; KITTI -3.3 [-52.5, 45.7]. [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "Better line fixed from the full set (primary) or chosen again in each redraw (gives 0).",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "better line re-chosen in each redraw",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L568.6",
+   "status": "computed",
+   "point": 0.557908,
+   "method": "Same computation as L251.10 (iBims-1, s_max^2 / V').",
+   "ambiguity": "Largest possible scatter read as the place-to-place (centred) RMS of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))); the paper does not say centred, but the truth scatter is a place-to-place quantity.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L649.4",
+   "status": "computed",
+   "point": 0.459288,
+   "method": "c_place on DDAD, whole photos: results/x22/records.jsonl.gz, frame W, camera U, models moge2, metricanything_pointmap, unidepth_v2, unik3d; 1,000 photos, 50 places (record field place = blocks of 80 frame numbers, checked equal to the npz-derived blocks). [Intervals per I_BOOT, see notes.]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "",
+   "lo": 0.258651,
+   "hi": 0.612103,
+   "exact_interval": false,
+   "lo_sd": 0.00806974,
+   "hi_sd": 0.0064772,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L649.5",
+   "status": "computed",
+   "point": 0.77809,
+   "method": "c_place on HAMMER, whole photos (X22 frame W, camera U), 775 photos, 7 scenes; exact interval over all 7^7 draws (7 single-place draws left out). ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "",
+   "lo": 0.119379,
+   "hi": 0.937899,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": 0.119379,
+    "lower": 0.119379,
+    "higher": 0.119379,
+    "nearest": 0.119379,
+    "midpoint": 0.119379
+   },
+   "hi_alts": {
+    "linear": 0.937899,
+    "lower": 0.937899,
+    "higher": 0.937899,
+    "nearest": 0.937899,
+    "midpoint": 0.937899
+   },
+   "lo_sd": null,
+   "hi_sd": null,
+   "n_seeds": null,
+   "B": null
+  }
+ ],
+ "files_read": [
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.json (rows of G05 only, via script)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.md (lines 1-36: Kinds, Tolerances, Blindness)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/reports/PAPER_DRAFT.md (lines 1-130, 200-269, 340-384, 516-655)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/README.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/rellis.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/rellis_nocomp.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/PROTOCOL.md (grep and lines 15-50)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/records.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SPEC.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SHARED_RULES.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/SPEC.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/READER.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/CHANGES.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/answers/a1.csv .. a5.csv, b1.csv .. b5.csv",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/result/key.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/result/shift.json (\"common\" values used; head of photos list seen)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/size.json (structure only)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/shift_test.json (first 600 bytes, structure)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/along.json (first 600 bytes, structure)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X14_old_truth/units.json (first 600 bytes, structure; it holds per-set aggregates, not used)"
+ ],
+ "ambiguities": [
+  "Aggregation of RMSE over the ten sets (L257.1-4): primary root of the equal-weight mean square; alternative mean of per-set RMSEs.",
+  "Lead L257.4: ratio of the aggregated RMSEs (primary) vs mean of per-set leads.",
+  "Largest possible truth scatter: centred place-to-place RMS of the steadier line (primary) vs uncentred.",
+  "Share of redraws (L251.18/19): FIORD enumerated; single-place draws left out; draws with place part <= 0 counted when the inequality holds.",
+  "Truth scatter interval: set averages recomputed in each redraw; negative mean(a'b') draws would be dropped (none occurred).",
+  "Exact intervals: single-distinct-place draws (c_place = 0/0) left out.",
+  "RELLIS-3D: motion-compensated records (rellis.jsonl.gz) used; rellis_nocomp.jsonl.gz gives c -.227, c_place .377 [-.058, .831].",
+  "X14 key: direction field read in image coordinates (90 = down), the only convention under which readers find planted faults.",
+  "L16.w5 / L368.w2: \"not clearly\" read as the cut (Table 4) c_place interval including 0; other readings give the same count.",
+  "L257.w1: MoGe line better than the average (primary) vs better than the Uni line (7).",
+  "L374.w1: better line fixed from the full set (primary) vs re-chosen per redraw (same count)."
+ ],
+ "notes": "Place counts from the stored labels agree with Table 4 (iBims-1 100, DDAD 50, HAMMER 7, FIORD 4, ZEDD 46, NYUv2 157, DIODE 20, ETH3D 10, RELLIS-3D 20, KITTI 28) and the X22 whole-photo place labels equal them for the six rerun sets. Scripts: lib.py, compute.py, readers.py, build_result.py in this folder; raw outputs compute_out.json, readers_out.json. Exact percentile code checked against brute force over all 7^7 HAMMER draws (all five numpy methods equal). S_U = Table 4 setting: camera unknown; loader-cut photos; per-photo e from results/dimed_errors/errors_44runs.npz (runs moge2, metricanything_pointmap, unidepth_v2, unik3d) for the seven benchmarks and e_med of arms <model>/U in experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz for ZEDD, RELLIS-3D (motion-compensated file rellis.jsonl.gz) and FIORD. Places: NYUv2 blocks of 8 photo numbers (157), DDAD blocks of 80 frame numbers (50), iBims-1 photos (100), DIODE scans (20), ETH3D/HAMMER/ZEDD/RELLIS-3D/FIORD scenes (10/7/46/20/4), KITTI drives (28). Place error of a model = mean of e over the place photos; line error = mean of its two members; a = MoGe line, b = Uni line. I_BOOT = 95% interval: places redrawn with replacement within the set, same draw for both lines; percentile method; sets with more than ten places: 10 seeds x B=1000 random draws, lo/hi = mean over seeds, sd over seeds; sets with ten places or fewer: all n^n draws enumerated (as multisets with multinomial weights), draws with only one distinct place (c_place = 0/0) left out. R_X14 = From the raw answers experiments/X14_old_truth/answers/{a1..a5,b1..b5}.csv (reader A = a*, matched to key field r1; reader B = b*, key r2) and result/key.json. A planted fault is found if the reader says wrong and names a side within 45 degrees of the planted direction (direction field read in image coordinates, 90 = down; the other convention matches 0 of 84 readings, this one 63). Outcome rule of paper S7: proof = each reader at most 2 of the 8 exact made-up pictures wrong and at least 2 of the set's 4 planted faults found; fits = proof, no unplanted photo wrong by both, at least 60% right by both or right by one and cannot-say by the other, 5 of 8 readings found, 3 of 4 size-1 readings found, and the stored common up-down move (result/shift.json, \"common\") below half of size 1; does not fit = proof and at least 2 unplanted photos wrong by both to the same side; else cannot be judged. Shares and percent conversions carry no interval; sd over seeds of a share is in its method text."
+}

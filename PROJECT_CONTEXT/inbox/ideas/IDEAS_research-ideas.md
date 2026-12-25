@@ -1,0 +1,176 @@
+# Ideas from the research_ideas session (lens: methods and architectures for metric depth)
+
+## Cycle 1, 2026-12-25 00:06 EST
+- **Method.** One reader built a digest of what is done or killed: COLLECTIVE_KNOWLEDGE, depth_ideas_tested, PA1, OTHER_DIRECTIONS, DIRECTIONS, and the X17, X22 and X23 rules and results.
+- Four agents each took one sub-angle: scale, lens, objectives and efficiency. They proposed 10 ideas.
+- One adversarial filter kept 3 and killed 7, and checked the inbox for duplicates (none).
+- No internet. Nothing was run. Figures marked "filter recount" are the filter's own read-only counts on stored records and are **unreviewed**.
+- The order below is the filter's. Nothing here runs without the team lead's yes.
+
+### OBJECTIVES-3: Lens share of the view-to-view size error inside one place
+- **Question:** Inside one place (one drive, scene or room, with one camera), what share of the photo-to-photo spread of a model's signed size error e goes away when the true camera is given?
+  - Λ = 1 − V_w^K / V_w^U.
+  - V_w^m = the variance of e among the photos of one place in mode m (U or K), averaged with places equal within a set and sets equal.
+  - Λ near 1: the error inside a place is mostly the per-view lens guess. Λ near 0: it is mostly size.
+- **Why new:**
+  - R18 put 62–80% of the oracle log-scale variance between views of one scene but never split that part into lens and size (PROJECT_CONTEXT/knowledge/older_generations.md l.64).
+  - X12 H2 / R1.0c split lens from size over all photos, not inside places.
+  - K53 removed only each set's mean (reasonedIdeas/OTHER_DIRECTIONS_2026-12-24.md l.72).
+  - X18's ladder has a per-place oracle with K (R7) but none for U (X18_information_ladder/RESULT.md l.87–99).
+  - K44 asked only whether C1's corrections removed the lens part: b_lens .40 [−.16, .73]. X26 could not read it (CONTROLS FAIL).
+  - So X5.2's premise, that a target mixing two errors teaches the easier one, was never measured view by view. This is not a reopen of any PA1 unit.
+- **Decision it would change:**
+  1. X26's open options (X26_k44_retest/RESULT.md, "Options for the lead"):
+     - Λ ≤ .2 closes X26, X5.2 and the lens-free-target line for good.
+     - Λ ≥ .5 is the precondition for X26 option 2's power check, which still needs the owner under D92.
+  2. Paper, L5 ("learnable or ambiguous?"): the within-scene share gets restated as one lens number, which a focal source could fix, and one size number.
+  3. Future scale-branch targets (X5.2, D13, anything like C1) would be lens-free if Λ ≥ .5.
+- **Cheapest decisive test:** CPU only, on local stored files. Rules are frozen and committed before anyone reads Λ.
+  - **Primary bed:** x22/records.jsonl.gz, whole photos (frame W), U and K, five models.
+    - Groups are the stored `place` field (NYUv2 157, KITTI 28, ETH3D 10, DDAD 50, HAMMER 7). iBims-1 has one photo per place, so it drops out.
+    - Groups are also split by `fov_true`, so each group is one camera. DDAD scenes mix cameras (X20 step 0), so DDAD is reported both ways.
+  - **Secondary bed, description only:** results/dimed_errors/errors_44runs.npz, cut photos (DIODE 20, ETH3D 10, HAMMER 7 and KITTI 28 places with at least 2 photos). It is never pooled with whole photos, because cut feeding flatters K (X17, X22).
+  - **Uncertainty:** 2,000 place redraws stratified by set, plus leave-one-set-out lines.
+  - **Truth-free cross-check:** the within-place variance of v = ln(f_model/f_true), from `fov` and `fov_true`.
+  - **PASS:** MoGe-2's whole-photo Λ ≥ .5 with lower end > .3.
+  - **KILL:** MoGe-2's whole-photo Λ ≤ .2 with upper end < .35. Anything else is "not shown".
+  - **The other four models:** description only, counting how many share MoGe-2's word.
+  - **Positive controls:**
+    - (a) A planted Λ = .5 (within-place shuffled, rescaled U−K differences added to e^K) is recovered within ±.1 in at least 80% of 200 plants.
+    - (b) A planted Λ = 0 (e^U = e^K + one offset per place) gives an upper end < .35 in at least 80%, which shows the KILL can be reached.
+  - **Negative control:** swapping U and K in a random half of the places gives |Λ| ≤ .1 on average.
+  - **Printed beside the result:** truth noise in a single view is common to U and K and pulls Λ toward 0; harm specific to K (HAMMER, near range) can add within-place variance with K.
+- **Cost:** under 1 CPU h, 0 GPU h, 0 GB, about 4 agent h plus a blind recount. Both files are in the local checkout. Needs the lead's yes only.
+- **Odds:** PASS ~40%, KILL ~25%, not shown ~35%. Expected value: CPU minutes settle X26's pending option and give L5 a lens number and a size number.
+- **ONLINE:** Has any paper split the view-to-view metric-scale error of single-image depth models into a focal part and a size part, by comparing known- and unknown-intrinsics runs within scenes?
+- **Filter note:** Every decision it feeds is owner-gated in a closed method search (D92), so a PASS changes a priority, not a run. And with 7–28 places in four of the five sets, the interval may well land on "not shown".
+
+### EFFICIENCY-1: The frozen 4-model ensemble at its fewest tokens — does the only positive survive at about 1.2 times one model's cost?
+- **Question:** The equal-log ensemble is MetricAnything PointMap, FoundationGeo-1.1, UniDepthV2-L and UniK3D-L. If every member runs at X25's "few" level, does it keep its accuracy?
+  - R = |e|(ensemble, few) / |e|(ensemble, most), paired by photo, camera unknown (U).
+  - Cost from X25's A4000 timing table, derived, photo reading excluded:
+    - Few: .52 + .56 + .41 + .41 = 1.90 h.
+    - Most: 4.34 h.
+    - MetricAnything alone at most: 1.64 h.
+    - So the ensemble costs 1.16x its best member at few tokens and 2.65x at most.
+- **Why new:**
+  - The ensemble is the archive's one fresh positive, measured only at most tokens: DIMED cut .101, 12.3% [5.4, 18.1] (R2/A_RESULT.md l.10); Gate 1 16.5%.
+  - Gate 1's deployable form shows the gain lives in one scalar per photo: MetricAnything geometry times the ensemble's scalar, 20.0% [9.1, 30.8] (R2/GATE1_RESULT.md l.13).
+  - X25 runs all four members at few tokens but judges single-model verdicts only (X25_tokens/SPEC.md). X22 computes no ensemble. ML-1/X29b reads the ensemble's lead at most tokens only.
+  - Not a reopen: sweep.5 and VO-Depth's token fusion combine token levels; this replaces them.
+- **Decision it would change:**
+  - Paper: the cost line of the only positive, either "about 1.2 model-equivalents" or "needs full tokens, 2.65".
+  - Method: the setting at which the ensemble is deployed.
+  - VO-Depth: none.
+- **Cheapest decisive test:** CPU, after X25's RESULT.md is committed, under X29's read-once rule.
+  - **Data:**
+    - Few tokens: X25 records.
+    - Most tokens, whole photos: results/x22.
+    - Most tokens, cut photos: errors_44runs.npz.
+  - **Ensemble:** e is the mean of the four members' e (R2.A's convention; the stand-in for averaging maps was checked at .0858 against .0854, R3_explore/capacity/CHECK.md).
+  - **Bootstrap:** place bootstrap stratified by set, sets equal.
+  - **Primary:** no offset, since that form deploys without calibration.
+  - **Secondary:** a cross-fitted per-member offset c_k = mean(e_k at most − e_k at few), fitted on half the places and applied to the other half. It is labelled "approximately truth-free".
+  - **PASS:** upper end of R ≤ 1.03 on both frames (W and L), with no offset. And on cut photos the few-token ensemble beats MetricAnything at most tokens, with its interval above 0.
+  - **KILL:** lower end of R > 1.03 on either frame even with the offset, or the gain over MetricAnything at most tokens has an interval that includes 0 on cut photos.
+  - **Otherwise:** not shown. Unreadable if R's interval is wider than ±.03 ln.
+  - **Positive controls:**
+    - P1 gate: the most-token cut ensemble reproduces .101 (±.001) and 12.3% (±0.3 points).
+    - P2 power, replacing the filed version, which could not fail: plant into the most-token members a degradation that raises ensemble |e| by 5%, with per-photo noise whose sd equals the observed per-member few-vs-most spread. R's lower end must exceed 1.00 in at least 80% of 200 plants; otherwise the result is "unreadable at its bar".
+    - P3, description: MoGe-2 on cut KITTI, few against most, has the same sign as X17's −.028.
+  - **Negative control:** few := most gives R = 1 with zero width.
+  - **Description only:**
+    - the hybrid (MetricAnything at most, the other three at few);
+    - each member's token drift;
+    - each member's split of the token effect into a lens part (from fov/fov_true and U−K) and a K part. This absorbs SCALE-2's and LENS-2's attribution questions.
+- **Cost:** about .05 CPU h, 0 GPU h, 0 GB, about 3 agent h (spec, program, blind recount). Needs the lead's yes; nothing owner-only. X25 is RUNNING (PROJECT_CONTEXT/STATE.md l.16), and X29b's session could take this on with the same records.
+- **Odds:** pass 35%, kill 30%, not shown or unreadable 35%. Expected value: a CPU-only cost statement for the paper's one positive, usable in either direction.
+- **ONLINE:**
+  - Classification results on ensembles of cheaper members against one large model at equal compute (candidates: Kondratyuk et al. 2020; Wang et al., "Wisdom of Committees", ICLR 2022).
+  - Any depth or metric-depth ensemble whose members run at reduced resolution?
+- **Filter note:** R exists only on the seven exposed DIMED/X22 sets. Gate 1, where the ensemble's fresh 16.5% was measured, has no few-token runs. And with sets as units, ML-1's desk count already finds that the ensemble's lead does not hold (−.30 ± .42).
+
+### LENS-1: Is the near bias of very wide photos with the true camera made by the feed? Turned 2:1 tiles with their own cameras
+- **Terms:**
+  - W = the whole stored photo.
+  - L = the loader's turned-and-cut 2:1 photo.
+  - TL = 2–3 overlapping 2:1 tiles at yaw −θ, 0, +θ, made with the loader's own turn-and-cut code. Each tile gets its own exact camera; depths are mapped back to the original rays and merged by mean ln depth.
+  - Window = L's pixels. Side = all other truth pixels.
+- **Question:** With K, all five models read whole KITTI nearer than cut KITTI on the same pixels. Do in-range 2:1 tiles remove that near bias on all pixels? In other words, is the bias made by the 3.3:1 feed rather than by content, camera or truth?
+- **Why new:**
+  - **F1 (filter recount, 33 control photos, 28 drives):** L−W on the window with K, drive-equal: MoGe-2 +.085, MetricAnything +.060, FoundationGeo +.073, UniDepthV2 +.089, UniK3D +.067.
+  - **X17 (RESULT.md l.36):** the strip S36 has the cut's width and the whole photo's 3.3:1 shape. With K it stays at the whole level: −.078 against W36 −.086 and C36 −.031. That points to shape, but S36 also gets more tokens per pixel.
+  - **X18:** prices KITTI's whole-photo K offset (MoGe-2 −.086) as a per-camera calibration (five labels +31.2%, RESULT l.44, 65) without asking whether the feed makes it.
+  - **X23:** explains MoGe-2's U lens only. Its P2/P43 pads are description, and its result may not be cited for other models (research_autonomy/experiments/X23_crop_mechanism/RULES.md (frozen in 30e3843; section 2 table and section 6)).
+  - **X22's SPEC:** leaves the Uni models' padding of wide photos uncovered.
+  - Not a reopen.
+- **Decision it would change:**
+  - Paper: whether X22's whole-photo K changes ("almost all of the change is MoGe-2 on KITTI") and X18's KITTI per-camera sentence describe a feeding effect.
+  - VO-Depth (FOR_VO_DEPTH item 1): how to feed KITTI-like frames with K.
+  - Method: a K-mode feeding rule for frames wider than 2:1, stated only after a fresh wide set confirms it.
+- **Cheapest decisive test:**
+  - **Step 0, free:** when X23 reports, read its P2 rows with K (mirror-padded to 2:1, all content kept) for MoGe-2.
+    - If P2 brings W's window e within .015 of L's, step 1 adds a single-pass pad arm.
+    - If not, step 1 still runs (padding is unusual input, R4.A), with a lower forecast.
+  - **Step 1:**
+    - Data: X17's 40 KITTI photos (28 drives) [E], 5 models, K only.
+    - Arms: W, L (stored) and TL.
+    - Resolution control: L fed at W's pixels per token, which separates shape from X17's tokens-per-pixel confound.
+  - **PASS:** both of:
+    - |drive-equal mean(TL − L)| on the window ≤ .015 for at least 4 of 5 models;
+    - for MoGe-2 and UniDepthV2, the side shift (TL − W) lies within ±.03 of the window shift.
+  - **KILL:** either of:
+    - TL − L on the window > .04 for at least 3 models;
+    - the side shift < .5 x the window shift for both MoGe-2 and UniDepthV2.
+  - **Positive controls:**
+    - The yaw-0 tile gives back L (fov within .05°, e within .0005).
+    - Mapping back a planted synthetic scene is exact (under 1e-4 ln).
+    - A focal x1.10 moves the tiled depth by +.04 to +.11.
+  - **Description only:** |e|, because accuracy cannot be claimed on an exposed set. FoundationGeo is worse cut than whole (window |e| .049 → .063, filter recount).
+- **Cost:**
+  - Step 0: 0 GPU h, 0.5 agent h.
+  - Step 1: about 0.25 GPU h (about 1,000 passes), under 1 CPU h, 0 GB downloaded, under 1 GB scratch, 5–7 agent h including a review and a blind recount.
+  - Needs a GPU yes from the lead, or from the owner if the lead counts it as method search (D92).
+- **Odds:** step 0 points to shape 40%. Step 1 PASS ~35%, KILL ~30%, between ~35%. Expected value: either a feeding cause for the KITTI K offset that X22 and X18 now read as content or calibration, or a clean "not the feed".
+- **ONLINE:**
+  - Has splitting wide frames into in-range, axis-centred sub-views with their own intrinsics, then fusing them, been published for MoGe-, UniDepth- or Depth-Pro-type metric depth?
+  - What training aspect range and principal-point handling do MoGe-2, UniDepthV2 and UniK3D state?
+  - Which public metric-depth sets with good truth are wider than 2:1 and not on the exposed list (for example KITTI-360)?
+- **Filter note:** KITTI is the only very wide set the project holds, and F1 was found on these same photos. So even a PASS describes 40 exposed photos of one camera and cannot set a feeding rule until a fresh wide set confirms it.
+
+### Killed (one line each)
+- **SCALE-1 (head miss vs target gap):** its paper question is already answered without the truth, its K-mode split only routes work in a closed search, and it needs a GPU run plus an unanswered ONLINE question (does the pinned fork's scale target match upstream?).
+  - With the same m, e_U − e_K = ln(d_U/d_K) involves no truth. On whole photos MoGe-2's K-mode mean e is within ±.013 on 4 of 6 X22 sets, while U−K is −.017 to −.055 there (filter recount).
+  - So the U bias the constant fixes is already a truth-free camera-path property.
+- **SCALE-2 (token drift in head or geometry):** the head-drift outcome is pre-empted and the efficiency arm repeats known failures.
+  - ln m is shared by U and K, yet VO-Depth's E003 drift is U +7.57 [3.07, 12.38] against K +2.14 [−1.10, 5.14] (PROJECT_CONTEXT/knowledge/vo_depth.md l.80). So the drift lives in the U solve.
+  - The fixed per-T offset is sweep.5-like (a clean kill), and the lens agent's own check #3 shows that fixed per-feed offsets leave per-photo drift.
+  - Its attribution is merged into EFFICIENCY-1's description.
+- **SCALE-3 (metric shift vs 4x4 field oracle):** an oracle residual shape cannot answer CK §4#9's question, which is whether that structure is predictable from one image.
+  - Every new head lost to plain fine-tuning (CK §2.6).
+  - Its K arm is X17's cut-photo shift, which the whole photo largely removes (+2.09 m vs +.37 m).
+  - The author puts S_U ≥ .7 at .15, inside a closed method search.
+- **LENS-2 (degradation/token-invariance LoRA):** step 1 is a 3 GPU-h fine-tune in the closed method search, with the author's 25% odds, and by design it gains nothing on clean feeds.
+  - Its token arm is VO-Depth's T*/teacher-drift matter (E003; R17 ruling 8).
+  - F2 rests on another session's scratch copy that was never checked against the cluster.
+  - Its step 0a is merged into EFFICIENCY-1's description.
+- **OBJECTIVES-1 (loss-vs-deployment FoV audit):** Stage A audits only affine_invariant_global_loss.
+  - The pinned trainer also applies affine_invariant_local_loss, normal_loss and normal-map terms (moge/train/train_moge12.py l.305–335). Their weights live in configs that are absent from the pinned copy, so M cannot be computed for MoGe-2's real objective.
+  - A blind spot in the loss would not show the cause of the under-following anyway.
+  - The author puts Stage B at about 2% odds of a 5% gain.
+- **OBJECTIVES-2 (planted ruler, three heads):** head A sees only the CLS token while B and C see patch tokens, so the test confounds access to information with the form of the objective.
+  - It needs an owner yes for the STOPPED X1.4 line, plus about 6,000 forward passes on C1 family folders whose presence on iLab is unverified.
+  - A synthetic disc does not carry over to real cues (K2: 3–10% of the weight they deserve).
+- **EFFICIENCY-2 (capacity vs lens/size):** the cheap data are cut photos, where X22 showed that verdicts involving the camera move (constant with K −15.3 → −6.7; FoundationGeo's lead 11.3 → 4.2).
+  - The whole-photo version needs GPU time, about 1.5 GB of weights and the unaccepted Depth Pro 2 licence.
+  - Its "positive control" is an assumed outcome, not a plant.
+  - The project trains no trunks, so no capacity decision exists, and MoGe-2's direction is already implied by VO-Depth's exponents (U N^-0.12, K N^-0.194).
+  - The small-model-with-K exchange rate is VO-Depth's question.
+
+
+---
+**Team lead triage (2026-12-25 00:19 EST):**
+- **LENS-1: step 0 APPROVED now** (free; reads X23's committed P2 rows with K for MoGe-2). Name the G6 caveat: resampling alone moved the view by .39°, so a step-0 "shape" reading must exceed that floor. **Step 1 (.25 GPU h) is NOT approved yet.** Ask only if step 0 points to shape by more than the floor; I count it as a diagnostic, not method search.
+- **EFFICIENCY-1: APPROVED**, CPU only, to start after X25's RESULT.md is committed, under X29's read-once rule. It gives the cost line of the paper's only positive, for about .05 CPU h. Single reviewer; blind recount of the final ratio only.
+- **OBJECTIVES-3: DEFERRED** until LS2 (the truth-free camera channel, X30 session) reports. Both use the same per-photo records and split the same error by camera; rerank then. One of them may make the other redundant.
+- Kill list: accepted.

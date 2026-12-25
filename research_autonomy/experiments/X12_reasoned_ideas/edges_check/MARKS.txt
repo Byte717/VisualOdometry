@@ -1,0 +1,22 @@
+Written BEFORE any number of this test was seen (2026-12-23).
+Data: stored 384 px maps (K22) of 692 PanoInfinigen photos, exact renderer truth, one per place, camera not given.
+Test model: FoundationGeo (loss = L1 / true depth, by its paper). Control: UniK3D (L1 in log distance, by its paper).
+Report only: MetricAnything point map (started from MoGe-2, loss unclear), UniDepthV2 (log depth, plus an inverse-depth edge loss).
+Edge: neighbours on a row or column whose true depth differs by a factor of 1.35 or more, both sides flat (6 px each, within 5% per side end to end).
+Kept only if ALL four models show a jump of the same sign and at least half the true ln size between their own levels at 4 to 6 px on each side.
+Lean = far-side pixels drawn near minus near-side pixels drawn far, within 6 px; near = below the log midpoint of the model's own two levels. Truth only marks the place.
+Mean over edges in a photo, then over photos; 2,000 redraws of photos, 95%.
+KILL if, at R >= 2: FoundationGeo minus UniK3D has its upper end below +.10 map px, or FoundationGeo's own lean is not above 0 (lower end <= 0).
+SUPPORT only if both lower ends are above 0 AND FoundationGeo's lean grows from R 1.35-2 to R > 3.
+Anything else: undecided.
+
+FIRST TEST SEEN: supported (FoundationGeo +.264 [.219,.308], UniK3D -.065, difference +.329 [.289,.373] at R >= 2; grows .087, .201, .410).
+Follow-up checks, thought of AFTER that result, marks written before their numbers:
+(a) Blending artefact. A smear that is straight in 1/depth crosses the log midpoint too late and fakes a lean. Repeat with the 1/depth midpoint (hardest for the idea) and the plain-depth midpoint.
+    The idea survives only if FoundationGeo minus UniK3D stays above 0 (lower end) at R >= 2 with the 1/depth midpoint.
+(b) Uncertainty. Split photos in thirds by the CONTROL's own spread of edge place. The lean of FoundationGeo should grow from the surest to the least sure third.
+(c) Real photos: ARKitScenes panel, stored maps of MoGe-2 and UniK3D, same truth for both, so an error of the truth at edges cancels in the difference.
+    Fails on real photos if MoGe-2 minus UniK3D (R >= 1.35) has its upper end below +.05 map px or a negative mean. Supported only if the lower end is above 0.
+
+IDEA 3 (edge score as a sub-pixel ruler), marks before its numbers: score exact truth against ITSELF, sampled half a stored pixel away (same photo, 768 px truth read at even or odd pixels), with Depth Pro's edge F1 (as I remember its public code: 10 thresholds 1.05 to 1.25, weighted by threshold, four directions, no tolerance).
+Killed if the photo mean of truth against truth is above .80. Supported if below .65. Between: weak.

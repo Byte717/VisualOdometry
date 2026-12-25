@@ -1,0 +1,201 @@
+{
+ "part": "edges",
+ "attempt": 1,
+ "code": "487ba6d78afb20ad+11c09ee0c76a5412",
+ "code_of_earlier_parts": {
+  "target": "487ba6d78afb20ad+11c09ee0c76a5412",
+  "ordinary": "487ba6d78afb20ad+11c09ee0c76a5412",
+  "tune": "487ba6d78afb20ad+11c09ee0c76a5412"
+ },
+ "when": "2026-12-24T09:12:52-05:00",
+ "machines": [
+  "NVIDIA RTX A4500"
+ ],
+ "code_check": false,
+ "passed": false,
+ "words": [
+  "edge of the grid: R1 V1 H 128 rate 0.0003 is best, so R1 V1 H 128 rate 0.0001 was added on 4 seeds",
+  "edge of the grid: CP V1 H 32 rate 0.0003 is best, so CP V1 H 32 rate 0.0001 was added on 1 seed",
+  "edge of the grid: R1 V1 H 128 rate 0.0003 is best, so R1 V1 H 512 rate 0.0003 was added on 1 seed",
+  "edge of the grid: LS H 8 batch 128 rate 0.001 is best, so LS H 2 batch 128 rate 0.001 was added on 4 seeds",
+  "edge of the grid: LY V1 H 128 rate 0.0003 is best, so LY V1 H 128 rate 0.0001 was added on 1 seed",
+  "edge of the grid: LY V1 H 128 rate 0.0003 is best, so LY V1 H 512 rate 0.0003 was added on 4 seeds",
+  "step 5: 19 of 72 runs of the reserve used (12 more stay back for the race settings); the owner on its size: Yes",
+  "runs that broke down: none",
+  "development seeds, no mark: random / coupling in V1 1.000 (missed: CP 4, R1 4 of 4), at the rate and H of coupling 1.000 (4 seeds)",
+  "development seeds, no mark: random / coupling in V2 1.000 (missed: CP 4, R1 4 of 4), at the rate and H of coupling 1.000 (4 seeds)",
+  "development seeds, no mark: random / coupling in V3 1.000 (missed: CP 4, R1 4 of 4), at the rate and H of coupling 1.000 (4 seeds)",
+  "step 6: coupling groups MISS the target on two or more of four seeds in every version. There is no race. STOP. There is no lower target that both coupling and random groups reach on all four seeds within 70% of W: no final runs, no test images. Next: words"
+ ],
+ "gpu_hours_of_items": 0.152,
+ "rows_sha256": "354850c7c17b008d1a795bf652b19cfe3ebd2f400746f83cee7c1c649dd12627",
+ "plan": {
+  "target": {
+   "devA": 0.9082500000000001,
+   "devB": 0.9032,
+   "lower_by": 0.0,
+   "full_devA": 0.9082500000000001,
+   "full_devB": 0.9032
+  },
+  "version": "V1",
+  "settings": {
+   "CP": {
+    "arm": "CP",
+    "version": "V1",
+    "H": 32,
+    "rate": 0.0003,
+    "batch": 512,
+    "outer": false,
+    "factor": null,
+    "average": 0
+   },
+   "R1": {
+    "arm": "R1",
+    "version": "V1",
+    "H": 128,
+    "rate": 0.0003,
+    "batch": 512,
+    "outer": false,
+    "factor": null,
+    "average": 0
+   },
+   "LY": {
+    "arm": "LY",
+    "version": "V1",
+    "H": 128,
+    "rate": 0.0003,
+    "batch": 512,
+    "outer": false,
+    "factor": null,
+    "average": 1
+   },
+   "OR": {
+    "arm": "OR",
+    "version": null,
+    "H": null,
+    "rate": 0.00025,
+    "batch": 128,
+    "outer": false,
+    "factor": null,
+    "average": 2
+   },
+   "LS": {
+    "arm": "LS",
+    "version": null,
+    "H": 8,
+    "rate": 0.001,
+    "batch": 128,
+    "outer": false,
+    "factor": null,
+    "average": 1
+   }
+  },
+  "budget": 7122.666666666675,
+  "seeds": 40,
+  "versions": [
+   "V1",
+   "V2",
+   "V3"
+  ],
+  "proven": true,
+  "no_race": {
+   "halves_agreed": true,
+   "left_out": false,
+   "proven": true,
+   "broken": 0,
+   "runs": [
+    "CP V1 H 32 rate 0.0003 seed 1",
+    "CP V1 H 32 rate 0.0003 seed 2",
+    "CP V1 H 32 rate 0.0003 seed 3",
+    "CP V1 H 32 rate 0.0003 seed 4",
+    "CP V2 H 128 rate 0.0003 seed 1",
+    "CP V2 H 128 rate 0.0003 seed 2",
+    "CP V2 H 128 rate 0.0003 seed 3",
+    "CP V2 H 128 rate 0.0003 seed 4",
+    "CP V3 H 128 rate 0.0003 seed 1",
+    "CP V3 H 128 rate 0.0003 seed 2",
+    "CP V3 H 128 rate 0.0003 seed 3",
+    "CP V3 H 128 rate 0.0003 seed 4"
+   ]
+  },
+  "measuring": {
+   "V1": {
+    "times": 4,
+    "until": 5000,
+    "proven": true
+   },
+   "V2": {
+    "times": 4,
+    "until": 5000,
+    "proven": true
+   },
+   "V3": {
+    "times": 4,
+    "until": 5000,
+    "proven": true
+   }
+  },
+  "development": {
+   "V1": {
+    "random_over_coupling": 1.0,
+    "at_couplings_setting": 1.0,
+    "seeds_at_couplings_setting": 4,
+    "missed_CP": 4,
+    "missed_R1": 4
+   },
+   "V2": {
+    "random_over_coupling": 1.0,
+    "at_couplings_setting": 1.0,
+    "seeds_at_couplings_setting": 4,
+    "missed_CP": 4,
+    "missed_R1": 4
+   },
+   "V3": {
+    "random_over_coupling": 1.0,
+    "at_couplings_setting": 1.0,
+    "seeds_at_couplings_setting": 4,
+    "missed_CP": 4,
+    "missed_R1": 4
+   }
+  },
+  "untried": []
+ },
+ "spent": [
+  "OR batch 32 rate 0.00025 seed 1",
+  "OR batch 32 rate 0.00025 seed 2",
+  "OR batch 32 rate 0.00025 seed 3",
+  "OR batch 32 rate 0.00025 seed 4",
+  "R1 V1 H 128 rate 0.0001 seed 1",
+  "R1 V1 H 128 rate 0.0001 seed 2",
+  "R1 V1 H 128 rate 0.0001 seed 3",
+  "R1 V1 H 128 rate 0.0001 seed 4",
+  "CP V1 H 32 rate 0.0001 seed 1",
+  "R1 V1 H 512 rate 0.0003 seed 1",
+  "LS H 2 batch 128 rate 0.001 seed 1",
+  "LS H 2 batch 128 rate 0.001 seed 2",
+  "LS H 2 batch 128 rate 0.001 seed 3",
+  "LS H 2 batch 128 rate 0.001 seed 4",
+  "LY V1 H 128 rate 0.0001 seed 1",
+  "LY V1 H 512 rate 0.0003 seed 1",
+  "LY V1 H 512 rate 0.0003 seed 2",
+  "LY V1 H 512 rate 0.0003 seed 3",
+  "LY V1 H 512 rate 0.0003 seed 4"
+ ],
+ "reserve": {
+  "runs": 84,
+  "answer": "Yes",
+  "when": "2026-12-24 09:02 EST",
+  "question": "May the multilevel test go on with 84 spare runs?"
+ },
+ "offered": {
+  "rate": [
+   "V1"
+  ],
+  "H": [
+   "V1"
+  ]
+ },
+ "H_refused": false,
+ "not_added": [],
+ "marks_sha256": "e64bd319c1c47e05a0b65b5879a31f70d48438572ac267ae6804f3cb78b0177a"
+}

@@ -1,0 +1,122 @@
+{
+ "rows": [
+  {
+   "id": "M756.2",
+   "numbers_row": "N985",
+   "source_value": "32.5% (65 of 200 plants)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:30; registered/control_NYUv2.json:76",
+   "cause": "REDRAW_NOISE",
+   "explanation": "One registered set of 200 plants (plant seed 7) gives this share; its Monte Carlo sd is about 3 points. The paper copies it exactly. The replicator's 29.5 is a mean over 10 other plant sets, and it used its own calibration rule (least squares, .01 grid; shares .54/.46/0 against the source's .51/.473/.017). The list's point tolerance of .055 has no Monte Carlo allowance.",
+   "verification": "pu1_control_seeds.py ran pu_lib.control in memory. Seed 7 reproduces 32.5 and the shares exactly. 40 other seeds give 30.2 +/- 3.1 (24 to 37.5); seed 7 sits at the 80th percentile.",
+   "verified_value": 32.5,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pu1_control_seeds.py 40",
+   "correction": "",
+   "matters": "No: all 40 seeds stay far below 90%/85%; 'only 32.5% of 200 cases' is the registered count."
+  },
+  {
+   "id": "M756.5",
+   "numbers_row": "N985",
+   "source_value": "27.0% (54 of 200)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:31; registered/control_NYUv2.json:83",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The registered single set of 200 plants gives 27.0. The replicator's 28.35 is a 10-set mean. The gap is Monte Carlo noise, well inside one sd.",
+   "verification": "Seed 7 of the source code reproduces 27.0. 40 other seeds give 28.1 +/- 3.0 (22 to 33.5).",
+   "verified_value": 27,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pu1_control_seeds.py 40",
+   "correction": "",
+   "matters": "No: rooms still no better than blocks (28.1 vs 30.2 on average)."
+  },
+  {
+   "id": "M756.6",
+   "numbers_row": "N985",
+   "source_value": "69.5% (139 of 200)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:36; registered/control_DDAD.json:103",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The registered set of 200 plants gives 69.5. The replicator's 70.8 is a 10-set mean. The gap is noise (sd about 4).",
+   "verification": "Seed 7 reproduces 69.5. 40 other seeds give 69.6 +/- 4.3 (61 to 78.5).",
+   "verified_value": 69.5,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pu1_control_seeds.py 40",
+   "correction": "",
+   "matters": "No."
+  },
+  {
+   "id": "M756.7",
+   "numbers_row": "N985",
+   "source_value": "70.5% (141 of 200)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:37; registered/control_DDAD.json (drive groups)",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The registered set of 200 plants gives 70.5. The replicator's 73.9 is a 10-set mean that is a little high: the source-code long-run mean is 71.9. Both gaps are within Monte Carlo noise of one 200-plant set.",
+   "verification": "Seed 7 reproduces 70.5. 40 other seeds give 71.9 +/- 3.3 (64.5 to 78.5).",
+   "verified_value": 70.5,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pu1_control_seeds.py 40",
+   "correction": "",
+   "matters": "No."
+  },
+  {
+   "id": "M756.9",
+   "numbers_row": "N985",
+   "source_value": "84.0% (168 of 200)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/RESULT.md:34; registered/control_NYUv2.json:104",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The registered set of 200 plants gives 84.0, at the 90th percentile of its own seed spread. The replicator's 80.8 matches the long-run mean.",
+   "verification": "Seed 7 reproduces 84.0. 40 other seeds give 80.5 +/- 2.3 (76 to 86.5); 1 of 40 reaches 85%.",
+   "verified_value": 84,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I pu1_control_seeds.py 40",
+   "correction": "",
+   "matters": "No: 'came near (84%)' still fair at about 80.5 on average, and six places are too few in any case."
+  },
+  {
+   "id": "M756.14",
+   "numbers_row": "N990",
+   "source_value": ".004 (result.json p = 0.0035 = 7/2000)",
+   "source_where": "reasonedIdeas/other_directions_checks/place_units/pu2/RESULT.md:11; pu2/result.json:25",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The source uses PU1 pair_test: p is the share of 2,000 permuted eta2 at or above the observed value, without +1, from one default_rng(1) used in sequence. The replicator's 10 permutation seeds happened to fall high (mean k 10.3 against about 7.5 expected). Its (k+1)/2001 convention, which is not PU2's rule, adds .0005. The observed eta2 (.6269) agrees exactly.",
+   "verification": "pu2_seeds.py reproduces .0035 in the registered sequence; 200 fresh seeds give a mean of .0039. pu2_bigperm.py with 1,000,000 permutations gives p = .0037 (se .00006). pu2_replicator_seeds.py reproduces the replicator's k values exactly; 300 more seeds of its scheme give a mean of .0038.",
+   "verified_value": 0.0037,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B pu2_bigperm.py 1000000",
+   "correction": "",
+   "matters": "No: printed .004 is the long-run p rounded; far below .05."
+  },
+  {
+   "id": "M758.w4",
+   "numbers_row": "N989 (5.1), N986 (13.7)",
+   "source_value": "5.1 [-3.6, 12.5]; 13.7%",
+   "source_where": "research_autonomy/audits/A3_claims/followups/CV1/run.out.txt:18; experiments/X15_benchmark_check/RESULT.md:37",
+   "cause": "LIST_ERROR",
+   "explanation": "The paper states a bound ('less than half of the gap'). The frozen list stored 0.5 as a point and compared it with the ratio .372. The bound holds: 5.1 < 6.85, and also 5.09 < 6.85 as recomputed. 6.85 is CV1's registered margin (half of 13.7).",
+   "verification": "Checked the arithmetic 5.1/13.7 = .372 < .5. The registered seed of cv1.table reproduces 5.1 (cv1_owngain_seeds / run.out.txt:18).",
+   "verified_value": 0.3723,
+   "command": "~/.venvs/orin/bin/python -I -c \"print(5.1/13.7, 5.1 < 13.7/2)\"",
+   "correction": "",
+   "matters": "No."
+  },
+  {
+   "id": "M758.w7",
+   "numbers_row": "N988/N989 (A3-CV1 run.out.txt own-constant gains)",
+   "source_value": "4 (UniDepthV2-L -2.6 [-5.9, +0.0], upper end +0.005; UniK3D-L, MetricAnything, Depth Pro 2 L clearly not shown)",
+   "source_where": "research_autonomy/audits/A3_claims/followups/CV1/run.out.txt:28,81",
+   "cause": "REDRAW_NOISE",
+   "explanation": "UniDepthV2-L's own-constant upper end sits on 0: +0.005 at the registered seed, so 'nothing shown' and the count is 4. At the paper's 10,000 draws the seed-mean upper end is +.010 (sd .034), so 4 under the seed-mean rule too. The replicator's 3 comes from B = 1,000 with other seeds (mean -.043, sd .109). Harm is shown in 9 of 20 source seeds, so by D163 (fewer than 19 of 20) this count is on the edge.",
+   "verification": "cv1_owngain_seeds.py 20 ran the CV1 table gain at edge.py's seeds 20261223+k with 10,000 draws. The registered seed reproduces run.out.txt. UniDepthV2-L is shown in 9/20 seeds; every other model is the same in 20/20.",
+   "verified_value": 4,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B cv1_owngain_seeds.py 20",
+   "correction": "for the other four nothing is shown -> for the other four nothing is shown, for UniDepthV2-L only just (−2.6% [−5.9, .0]; harm shown in 9 of 20 sets of draws)",
+   "matters": "No claim changes (harm would strengthen 'no general cure'), but the count is on the edge under D163 and needs the mark."
+  },
+  {
+   "id": "M758.w8",
+   "numbers_row": "none (paper comment: CV1 run.out.txt, 'description class, largest runs')",
+   "source_value": "1 (MoGe-3 g 0.25 of 4 absorbed; the lead is FoundationGeo-1.1 over MoGe-3 g + c, 6.71 [-6.75, 18.36])",
+   "source_where": "research_autonomy/audits/A3_claims/followups/CV1/run.out.txt:65; CV1/RULES.md:21-22",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "'That low' / 'so low' leaves the threshold unstated. The paper and CV1 mean 'absorbed': not shown over b + c and at most 6.85 points left, which is 'less than half of the gap'. The replicator's primary reading (at most 5.09, Depth Pro 2 L's lead) gives 0 in every seed; its alternative gives 1. Under a 'not shown' reading the count would be 5 or 6.",
+   "verification": "cv1_largest_seeds.py 20 ran cv1.table on LARGEST at 20 seeds with 10,000 draws. Exactly 1 absorbed lead in 20/20 seeds (FoundationGeo-1.1 over MoGe-3 g, 6.71). Its raw lead is shown in 20/20 (lower end mean .36). No lead is at or below 5.09 in any seed.",
+   "verified_value": 1,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B cv1_largest_seeds.py 20",
+   "correction": "the one lead that falls so low is over MoGe-3 -> the one lead that falls below half that gap (6.85 points) is FoundationGeo-1.1's over MoGe-3 (6.7% [−6.8, 18.4]) (and earlier: none falls that low -> none falls below 6.85 points)",
+   "matters": "No verdict changes; the wording rules out readings that give 0, or 5 to 6."
+  }
+ ],
+ "notes": "I found a cause for all nine rows, each confirmed by rerunning the source's own code in memory (CPU only, no git, nothing written outside diagnose/N8/). In every case the source's registered seed reproduces the printed value exactly.\n\n- **Six rows are Monte Carlo noise (REDRAW_NOISE).**\n  - M756.2/.5/.6/.7/.9: each coverage share comes from one set of 200 plants, with an sd of about 3 points. Rule 1 of the frozen list has no Monte Carlo allowance.\n  - M756.14: the long-run p is .0037, so the printed .004 is right. The replicator's 10 permutation seeds happened to fall high, and its +1 convention added .0005.\n- **M758.w4 is a LIST_ERROR.** The paper states a bound, and it holds: 5.1 < 6.85.\n- **M758.w7 has no error, but the count is on the edge.** UniDepthV2-L's upper end is +.005, and its harm is shown in 9 of 20 seeds. Under D163 the count of 4 needs an edge mark; a suggested wording is in the row.\n- **M758.w8 is AMBIGUOUS_TEXT.** The count of 1 holds in 20 of 20 seeds once 'so low' means at most 6.85 points. A suggested wording that states the threshold is in the row.\n\nNo verdict or claim changes. The two suggested paper edits are for M758.w7 and M758.w8.\n\nFiles, all in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/diagnose/N8/:\n- DIAGNOSIS.md\n- pu1_control_seeds.py\n- pu2_seeds.py\n- pu2_bigperm.py\n- pu2_replicator_seeds.py\n- cv1_owngain_seeds.py\n- cv1_largest_seeds.py\n\nEach script has its .out.txt, and where present its _out.json."
+}

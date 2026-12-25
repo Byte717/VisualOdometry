@@ -1,0 +1,171 @@
+X23 self-test; OpenCV stand-in active: False; torch 2.11.0+cu128; device for the dry run: cpu
+
+--- frames
+ok  frames: every arm built: []
+ok  frames: shapes: {'T': (375, 1242, 3), 'L': (375, 750, 3), 'SW': (375, 1242, 3), 'MI': (375, 1242, 3), 'GR': (375, 1242, 3), 'ID': (375, 1242, 3), 'HC': (226, 1242, 3), 'P2': (621, 1242, 3), 'P43': (932, 1242, 3), 'RC': (375, 754, 3), 'RL': (375, 750, 3)}
+ok  frames: truth and pixel maps have each frame's size
+ok  frames: T is the photo sampled at T's pixel map: median 0.51, 99th percentile 2.46 grey levels
+ok  frames: L is the photo sampled at L's pixel map: median 0.52, 99th percentile 2.67
+ok  frames: T's optical centre is the ray through the photo centre (the loader's turn): centre of T maps to [621.  187.5], photo centre (621.0, 187.5)
+ok  frames: L's rays coincide with T's rays inside the window: largest difference 0.0001 photo pixels
+ok  frames: window = L's view in T, centred, whole pixels: window (244, 0, 754, 375), L spans 754.15 T pixels
+ok  frames: RL = T sampled bilinearly at L's rays (L's K, tokens, truth, pixel map; float32): largest difference to an independent bilinear sample 7.6e-06 grey levels
+ok  frames: RL against the loader's own L (two resamplings of one photo along the same rays): median 0.55, 99th percentile 2.76 grey levels
+ok  frames: RL's rows outside T (L spans about one T row more at top and bottom) take T's edge row: edge-filled rows [0, 1, 373, 374]; L spans 377.08 T rows
+ok  frames: ID equals T bit for bit (same dtype)
+ok  frames: SW = T in the window, the donor's T outside
+ok  frames: MI = T in the window, the window mirrored at its edges outside
+ok  frames: GR = T in the window, the input mean outside (zero after normalisation): largest normalised side value 6.2e-08
+ok  frames: content codes
+ok  frames: HC = T's middle rows, full width, area nearest to L's: 226 rows from row 74: area 280692 against L 281250 (shape 5.50:1)
+ok  frames: the two cuts move ln(shape) by about the same amount in opposite directions: -0.504 and +0.506
+ok  frames: P2 = T padded by mirroring at top and bottom to width/height 2.000: 621 rows, +123 / +123, shape 2.0000
+ok  frames: P43 = T padded by mirroring at top and bottom to width/height 1.333: 932 rows, +278 / +279, shape 1.3326
+ok  frames: RC = T cut to exactly L's window
+ok  frames: same tokens per pixel as T for L, HC, RC, RL (rounding of one token): {'T': 3600, 'L': 2174, 'HC': 2170, 'RC': 2186, 'RL': 2174, 'P2': 3600, 'P43': 3600, 'SW': 3600}
+ok  frames: the window of every frame holds the same T pixels
+ok  frames: a donor of another size is resampled to T's size and flagged
+ok  frames: SW donor rule (next in cohort order, same day, other drive; else another day, flagged)
+
+--- solve
+ok  solve: focal 650 px, shift +0.3, whole frame: focal and shift recovered: f 650.000, shift +0.30000 (K +0.30000), v -0.12426
+ok  solve: focal 650 px, shift +0.3, L window: focal and shift recovered: f 650.000, shift +0.30000 (K +0.30000), v -0.12426
+ok  solve: focal 650 px, shift +0.3, HC rows: focal and shift recovered: f 650.000, shift +0.30000 (K +0.30000), v -0.12426
+ok  solve: focal 650 px, shift +0.3, left part: focal and shift recovered: f 650.000, shift +0.30000 (K +0.30000), v -0.12426
+ok  solve: whole-frame window = MoGe's recover_focal_shift, focal 650: 0.00e+00 degrees, U shift 0.00e+00 m, K shift 1.19e-06 m
+ok  solve: focal 736 px, shift -0.2, whole frame: focal and shift recovered: f 736.000, shift -0.20000 (K -0.20000), v +0.00000
+ok  solve: focal 736 px, shift -0.2, L window: focal and shift recovered: f 736.000, shift -0.20000 (K -0.20000), v +0.00000
+ok  solve: focal 736 px, shift -0.2, HC rows: focal and shift recovered: f 736.000, shift -0.20000 (K -0.20000), v +0.00000
+ok  solve: focal 736 px, shift -0.2, left part: focal and shift recovered: f 736.000, shift -0.20000 (K -0.20000), v +0.00000
+ok  solve: whole-frame window = MoGe's recover_focal_shift, focal 736: 0.00e+00 degrees, U shift 0.00e+00 m, K shift 1.31e-06 m
+ok  solve: focal 820 px, shift +0.1, whole frame: focal and shift recovered: f 820.000, shift +0.12000 (K +0.12000), v +0.10807
+ok  solve: focal 820 px, shift +0.1, L window: focal and shift recovered: f 820.000, shift +0.12000 (K +0.12000), v +0.10807
+ok  solve: focal 820 px, shift +0.1, HC rows: focal and shift recovered: f 820.000, shift +0.12000 (K +0.12000), v +0.10807
+ok  solve: focal 820 px, shift +0.1, left part: focal and shift recovered: f 820.000, shift +0.12000 (K +0.12000), v +0.10807
+ok  solve: whole-frame window = MoGe's recover_focal_shift, focal 820: 0.00e+00 degrees, U shift 0.00e+00 m, K shift 0.00e+00 m
+ok  solve: noisy map, whole-frame window = MoGe's own: 0.00e+00 degrees, shift 0.00e+00 m
+ok  solve: optical centre at row 113.5 of 226 (not the frame centre): focal recovered: 690.000
+ok  solve: optical centre at row 150.0 of 226 (not the frame centre): focal recovered: 690.000
+ok  solve: window error = median ln(pred/truth) on the window's truth pixels: 0.100000, 94250 pixels
+
+--- identity
+ok  identity: U focal 599 px, true 721.5: predicted metres added by K: D_obs +2.461 m, full map +2.465 m (R 0.998), sparse stored-like pixels +2.006 m (R 1.227), (f_true/f_U - 1) +0.204
+ok  identity: U focal 649 px, true 721.5: predicted metres added by K: D_obs +1.228 m, full map +1.228 m (R 1.000), sparse stored-like pixels +1.028 m (R 1.195), (f_true/f_U - 1) +0.111
+ok  identity: U focal 758 px, true 721.5: predicted metres added by K: D_obs -0.458 m, full map -0.458 m (R 1.001), sparse stored-like pixels -0.399 m (R 1.148), (f_true/f_U - 1) -0.049
+ok  identity: step 0 program (description only), planted D_obs = 1.0 x the solve's shift, stored pixels over the whole frame, reads "identity holds": L36: D_obs +4.451 [+4.277, +4.619] m, D_pred +4.303 [+4.130, +4.469] m, R +1.034 [+1.032, +1.036] -> inside [.8, 1.2]; f_true/f_U 1.347, D_eff (solve-weighted depth) 12.37 m; points per photo, fewest 41865
+ok  identity: step 0 program (description only), planted D_obs = 1.5 x the solve's shift, stored pixels over the whole frame, reads "identity does not hold": L36: D_obs +6.531 [+6.210, +6.850] m, D_pred +4.202 [+3.996, +4.408] m, R +1.554 [+1.552, +1.556] -> outside [.8, 1.2]; f_true/f_U 1.341, D_eff (solve-weighted depth) 12.29 m; points per photo, fewest 41873
+    description: stored pixels only below the top third, identity exact on the full map: L36: D_obs +4.605 [+4.402, +4.815] m, D_pred +3.489 [+3.351, +3.631] m, R +1.320 [+1.314, +1.327] -> outside [.8, 1.2]; f_true/f_U 1.356, D_eff (solve-weighted depth) 9.79 m; points per photo, fewest 27900; step 0 verdict "identity does not hold"
+ok  identity: the [.8, 1.2] rule
+ok  identity: step 1 mark on the full map, planted exact: "identity holds": R T 1.001 [0.996, 1.007], L 1.005 [0.999, 1.012]
+ok  identity: step 1 mark on the full map, planted L off by 1.5: "identity does not hold": R T 1.001 [0.996, 1.007], L 1.508 [1.498, 1.518]
+ok  identity: step 1 mark on the full map, planted wide: "not decided": R T 1.037 [0.873, 1.208], L 1.164 [0.963, 1.365]
+
+--- analysis
+ok  analysis: marks at their boundaries
+ok  analysis: two-sided "low" (RC1): -.81 [-.84, -.78] middle, .1 [-.3, .3] low, .1 [-.4, .3] middle, and the lower boundary: [((-0.81, -0.84, -0.78), 'middle'), ((0.1, -0.3, 0.3), 'low'), ((0.1, -0.4, 0.3), 'middle'), ((-0.2, -0.34, 0.1), 'low'), ((-0.2, -0.35, 0.1), 'middle'), ((-0.21, -0.3, 0.1), 'middle'), ((-1.01, -1.04, -0.98), 'middle'), ((0.0, -0.36, 0.34), 'middle'), ((nan, nan, nan), 'middle')]
+ok  analysis: verdict 2 boundaries (review round 2, RC2: opposite direction / not opposite / no label)
+ok  analysis: verdict 2 gives only "opposite direction" or "not opposite" when D_W is away from 0 (never a cause name): ['not opposite', 'opposite direction']
+ok  analysis: planted shape, v linear in ln(aspect) (rho -1): verdict 1 "shape", verdict 2 "opposite direction", answer "shape", shares [0.0, 0.02, 0.4], rho -1.00; 2011_09_26 left out: "shape"
+ok  analysis: planted shape, content-blind size prior (rho +.06; review B1): verdict 1 "shape", verdict 2 "not opposite", answer "shape", shares [0.0, 0.02, 0.0], rho +0.06; 2011_09_26 left out: "shape"
+ok  analysis: planted content, camera level: verdict 1 "content, camera level", verdict 2 "not opposite", answer "content, camera level", shares [0.0, 1.02, 0.8], rho +0.05; 2011_09_26 left out: "content, camera level"
+ok  analysis: planted content, scene level: verdict 1 "content, scene level", verdict 2 "not opposite", answer "content, scene level", shares [0.95, 1.02, 1.0], rho -0.00; 2011_09_26 left out: "content, scene level"
+ok  analysis: planted not decided (MI in the middle): verdict 1 "not decided", verdict 2 "not opposite", answer "not decided", shares [0.0, 0.47, 0.5], rho -0.00; 2011_09_26 left out: "not decided"
+ok  analysis: planted not decided (GR low): verdict 1 "not decided", verdict 2 "not opposite", answer "not decided", shares [0.0, 1.02, 0.0], rho -0.00; 2011_09_26 left out: "not decided"
+ok  analysis: planted no cut: verdict 1 "no verdict: the interval of the cut effect holds 0", verdict 2 "no label: the width cut's interval holds 0", answer "no verdict: the interval of the cut effect holds 0", shares [-0.04, -3.55, -0.14], rho +1.14; 2011_09_26 left out: "no verdict: the interval of the cut effect holds 0"
+ok  analysis: planted rho in the middle: verdict 1 "content, camera level", verdict 2 "not opposite", answer "content, camera level", shares [0.0, 1.02, 1.0], rho -0.40; 2011_09_26 left out: "content, camera level"
+ok  analysis: planted content + opposite direction: no veto (RC2), the answer is verdict 1's: verdict 1 "content, camera level", verdict 2 "opposite direction", answer "content, camera level", shares [0.0, 1.02, 1.0], rho -1.00; 2011_09_26 left out: "content, camera level"
+ok  analysis: planted day-dependent (R8): whole set camera level, 2011_09_26 left out shape: verdict 1 "content, camera level", verdict 2 "not opposite", answer "day-dependent", shares [0.0, 0.77, 0.75], rho -0.00; 2011_09_26 left out: "shape"
+ok  analysis: planted R8: whole set not decided, a subset decided: stays not decided: verdict 1 "not decided", verdict 2 "not opposite", answer "not decided", shares [0.25, 1.02, 1.0], rho -0.00; 2011_09_26 left out: "content, scene level"
+ok  analysis: planted R8: whole set decided, a subset not decided: stands, the day is named: verdict 1 "content, camera level", verdict 2 "not opposite", answer "content, camera level", shares [0.0, 0.87, 1.0], rho -0.00; 2011_09_26 left out: "not decided"
+ok  analysis: verdict 2 is description only (RC2): no V2_VETO, no disagree(); answer() returns verdict 1 for every verdict 2: content, camera level
+ok  analysis: planted MI -.81, GR -.79, SW -.01 (RC1): "not decided": verdict 1 "not decided", answer "not decided"; SW -0.00 [-0.02, +0.01] low; MI -0.80 [-0.82, -0.79] middle; GR -0.80 [-0.82, -0.78] middle
+ok  analysis: planted MI -1.01, GR +.81, SW -.01 (RC1): "not decided": verdict 1 "not decided", answer "not decided"; SW -0.00 [-0.02, +0.01] low; MI -1.00 [-1.02, -0.99] middle; GR +0.80 [+0.78, +0.82] high
+ok  analysis: planted SW -1.01, MI +.99, GR +1.01 (RC1): "not decided": verdict 1 "not decided", answer "not decided"; SW -1.00 [-1.02, -0.99] middle; MI +1.00 [+0.98, +1.01] high; GR +1.00 [+0.98, +1.02] high
+ok  analysis: planted GR +1.01, MI and SW 0 (RC1): "not decided: grey sides move the guess as far as the cut does (MI and SW low, GR high)": verdict 1 "not decided: grey sides move the guess as far as the cut does (MI and SW low, GR high)", answer "not decided: grey sides move the guess as far as the cut does (MI and SW low, GR high)"; SW +0.01 [-0.01, +0.02] low; MI +0.01 [-0.01, +0.02] low; GR +1.00 [+0.98, +1.02] high
+ok  analysis: planted MI, SW and GR 0 (RC1): "shape": verdict 1 "shape", answer "shape"; SW +0.01 [-0.01, +0.02] low; MI +0.01 [-0.01, +0.02] low; GR -0.01 [-0.03, +0.01] low
+ok  analysis: a failed gate gives no verdict: no verdict: a gate fails
+ok  analysis: 2011_09_26 alone, every recording day left out, and the set without other-day SW donors are printed: 5 days left out
+ok  analysis: drive-equal mean and the same 10,000 draws, seed 20261225: estimate 19.5000 = 19.5000
+ok  analysis: predicted rho (v) and rho' (g) on the 2011_09_26 camera match the reviews' (RC2 labels and order): aspect law in MoGe's unit +1.87 | -1.00; v linear in ln(aspect) -1.00 | +0.69; content in the sides only +0.00 | +0.10; focal proportional to the frame width -0.00 | -0.40; constant focal in MoGe's unit +0.06 | +nan
+
+--- dryrun
+ok  run: 10 arms fed to the model (ID input only), 2 X17 reference settings, 12 passes per photo, 480 for 40 photos; default hard stop 240 s
+ok  in-job reference: X17's Model made without its __init__ on X23's loaded network (same module object, the original bound forward, no second load)
+ok  in-job reference: one forward pass per reference setting (2 for T36 and Lp, X17's kept output), one per arm: forward calls: 2 arms 2, 2 reference settings 2
+ok  in-job reference: afterwards X23's forward wrapper is back, its cached output and hook state are clear, and X23's T and L passes repeat exactly (records and maps): mask check after the reference: T 0.0e+00, L 0.0e+00
+ok  in-job reference: X17's own code on the same network gives exactly X23's T and L numbers (fov U; new U and K) on the same inputs (T36 = T, Lp = L, same tokens): T36 U fov 80.8432 vs T 80.8432; Lp K new +0.03818 vs L +0.03818
+ok  in-job reference: a reference call that raises (planted fake) still puts X23's forward wrapper back; X23's next pass is unchanged: raised: planted failure in the reference pass
+ok  dry run shape: every photo and arm recorded, exit 0, all gates hold: 110 records, exit 0, gates all hold, 50 s
+ok  dry run shape: the in-job X17 reference: 2 lines per camera per photo (T36 and Lp, U and K), G2 holds, determinism 0 on the fake, the cross-GPU description printed: 40 reference lines; infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 
+ok  dry run shape: 12 passes per photo in the run log (10 arms + 2 X17 reference), 120 for 10 photos: ce; hard stop 1e+09 s); 120 passes for 10 photos: 12 per photo (10 arms + 2 X17 reference)
+ok  dry run shape: no ID map is written; ID's line is input only (its input, no pass): 0 ID maps
+ok  dry run shape: planted answer: verdict 1 "shape", verdict 2 "opposite direction", answer "shape", rho -1.00, rho' +0.24
+ok  dry run shape: the step-0 mark on the full map (an exact pinhole fake): identity holds: {'T': 0.9999, 'L': 1.0}
+ok  dry run shape: 100 maps stored at half size (float16), read back with require_saved; L-window v at half size within .005: 100 stored maps read back through depth_guard.require_saved; L-window v at half size against full size: largest difference 0.0024 (within 0.005); 0 map files without a record; 0 records of arms fed to the model without a map; ID is input only (no map expected)
+ok  dry run shape: mask logits are the head's output; infer()'s depth equals (z + window shift) m: largest 0.0e+00; on T 9.8e-08
+ok  dry run shape: T's mask laid on every fill arm (sensitivity line) and the GPU logged
+ok  dry run: x23_analyze.py command line gives the same answer: shape
+ok  gates on the dry-run records: all hold before any fault is planted: []
+ok  gates: planted fault, infer()'s fov 5 degrees off on T (X17's reference moved too): G4 fails, the others hold: window solve on the whole of T against what MoGe's own infer() returned in the same pass: largest fov difference 5.0000 degrees (allowed .1); depth (z
+ok  gates: planted fault, infer()'s depth 20% off the window solve's on T (U): G4 fails, the others hold: window solve on the whole of T against what MoGe's own infer() returned in the same pass: largest fov difference 0.0000 degrees (allowed .1); depth (z
+ok  gates: planted fault, infer()'s K depth 0.2% off on one photo's T: G4 fails, the others hold: window solve on the whole of T against what MoGe's own infer() returned in the same pass: largest fov difference 0.0000 degrees (allowed .1); depth (z
+ok  gates: planted fault, RL's implied view .6 degree off on one photo: G6 fails, the others hold: T resampled onto L's pixel grid (RL, L's tokens) against L, implied view on L's window: largest 0.599 degrees (allowed .5), drive-equal mean +0.075 (a
+ok  gates: planted fault, RL's implied view .15 degree off on every photo: G6 fails, the others hold: T resampled onto L's pixel grid (RL, L's tokens) against L, implied view on L's window: largest 0.150 degrees (allowed .5), drive-equal mean +0.150 (a
+ok  gates: RC is description only (3 degrees off: G6 still holds): : T cut to L's window in T's pixels (RC) against L: largest 2.970, drive-equal mean +2.968
+ok  gates: G2 with X23's T 'new' U .001 off on one photo, GPU NVIDIA RTX A6000: fails (every photo, any GPU), the others hold: 000 (allowed 0.0005); 1 of 10 photos fail; 0 pairs missing or of another size / tokens; failing: ['2011_09_30_drive_0016/image_02/0000000004 T new U']
+ok  gates: G2 with X23's T 'new' U .001 off on one photo, GPU NVIDIA RTX 4500 Ada Generation: fails (every photo, any GPU), the others hold: 000 (allowed 0.0005); 1 of 10 photos fail; 0 pairs missing or of another size / tokens; failing: ['2011_09_30_drive_0016/image_02/0000000004 T new U']
+ok  gates: G2, X23's L fov U .1 degree off on one photo: fails: 000 (allowed 0.0005); 1 of 10 photos fail; 0 pairs missing or of another size / tokens; failing: ['2011_09_26_drive_0002/image_02/0000000002 L fov U']
+ok  gates: G2, X23's L 'new' K .0006 off on one photo: fails: 060 (allowed 0.0005); 1 of 10 photos fail; 0 pairs missing or of another size / tokens; failing: ['2011_09_29_drive_0071/image_02/0000000007 L new K']
+ok  gates: G2, X23's L 'new' K .0004 off on one photo (inside .0005): holds: 'new' score: largest T U 0.00000, K 0.00000, L U 0.00000, K 0.00040 (allowed 0.0005); 0 of 10 photos fail; 0 pairs missing or of another size / tokens
+ok  gates: G2, X23's T fov U .04 degree off on every photo (inside .05): holds: 'new' score: largest T U 0.00000, K 0.00000, L U 0.00000, K 0.00000 (allowed 0.0005); 0 of 10 photos fail; 0 pairs missing or of another size / tokens
+ok  gates: G2 with one in-job reference line missing (photo 5, Lp, K): fails: 005); 0 of 10 photos fail; 1 pairs missing or of another size / tokens
+ok  gates: G2 without the in-job reference lines: fails (not checked): not checked: the in-job X17 reference lines (kind x17ref) are missing
+ok  gates: G2 judges infer()'s fov in U only: every photo 0.1 degree off in U: G2 fails: 0000002 T fov U', '2011_09_26_drive_0002/image_02/0000000002 L fov U']
+ok  gates: G2 judges infer()'s fov in U only: every photo 1.0 degree off in K: G2 holds: 005); 0 of 10 photos fail; 0 pairs missing or of another size / tokens
+ok  gates: cross-GPU description with stored X17 records 0.0002 away: printed under its own heading after the gates, with GPU, torch and CUDA; every gate holds; 0 of 10 photos beyond .0005: infer() fov, U: middle 0.0002, largest 0.0002 degrees; photos beyond 0.05: 0 of 10 (T36 0, Lp 0) | X17's 'new' score, U: middle 0.00020, largest 0.00020; photos beyond 0.0005: 0 of 10 (T36 0, Lp 0) | X17's 'new' score, K: middle 0.00020, largest 0.00020; photos beyond 0.0005: 0 of 10 (T36 0, Lp 0)
+ok  gates: cross-GPU description with stored X17 records 0.001 away: printed under its own heading after the gates, with GPU, torch and CUDA; every gate holds; 10 of 10 photos beyond .0005: infer() fov, U: middle 0.0010, largest 0.0010 degrees; photos beyond 0.05: 0 of 10 (T36 0, Lp 0) | X17's 'new' score, U: middle 0.00100, largest 0.00100; photos beyond 0.0005: 10 of 10 (T36 10, Lp 10) | X17's 'new' score, K: middle 0.00100, largest 0.00100; photos beyond 0.0005: 10 of 10 (T36 10, Lp 10)
+ok  dry run camera: every photo and arm recorded, exit 0, all gates hold: 110 records, exit 0, gates all hold, 46 s
+ok  dry run camera: the in-job X17 reference: 2 lines per camera per photo (T36 and Lp, U and K), G2 holds, determinism 0 on the fake, the cross-GPU description printed: 40 reference lines; infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 
+ok  dry run camera: 12 passes per photo in the run log (10 arms + 2 X17 reference), 120 for 10 photos: ce; hard stop 1e+09 s); 120 passes for 10 photos: 12 per photo (10 arms + 2 X17 reference)
+ok  dry run camera: no ID map is written; ID's line is input only (its input, no pass): 0 ID maps
+ok  dry run camera: planted answer: verdict 1 "content, camera level", verdict 2 "not opposite", answer "content, camera level", rho -0.00, rho' +0.09
+ok  dry run camera: the step-0 mark on the full map (an exact pinhole fake): identity holds: {'T': 1.0, 'L': 1.0004}
+ok  dry run camera: 100 maps stored at half size (float16), read back with require_saved; L-window v at half size within .005: 100 stored maps read back through depth_guard.require_saved; L-window v at half size against full size: largest difference 0.0025 (within 0.005); 0 map files without a record; 0 records of arms fed to the model without a map; ID is input only (no map expected)
+ok  dry run camera: mask logits are the head's output; infer()'s depth equals (z + window shift) m: largest 0.0e+00; on T 9.8e-08
+ok  dry run camera: T's mask laid on every fill arm (sensitivity line) and the GPU logged
+ok  dry run scene: every photo and arm recorded, exit 0, all gates hold: 110 records, exit 0, gates all hold, 44 s
+ok  dry run scene: the in-job X17 reference: 2 lines per camera per photo (T36 and Lp, U and K), G2 holds, determinism 0 on the fake, the cross-GPU description printed: 40 reference lines; infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 
+ok  dry run scene: 12 passes per photo in the run log (10 arms + 2 X17 reference), 120 for 10 photos: ce; hard stop 1e+09 s); 120 passes for 10 photos: 12 per photo (10 arms + 2 X17 reference)
+ok  dry run scene: no ID map is written; ID's line is input only (its input, no pass): 0 ID maps
+ok  dry run scene: planted answer: verdict 1 "content, scene level", verdict 2 "not opposite", answer "content, scene level", rho -0.00, rho' +0.09
+ok  dry run scene: the step-0 mark on the full map (an exact pinhole fake): identity holds: {'T': 1.0, 'L': 1.0004}
+ok  dry run scene: 100 maps stored at half size (float16), read back with require_saved; L-window v at half size within .005: 100 stored maps read back through depth_guard.require_saved; L-window v at half size against full size: largest difference 0.0025 (within 0.005); 0 map files without a record; 0 records of arms fed to the model without a map; ID is input only (no map expected)
+ok  dry run scene: mask logits are the head's output; infer()'s depth equals (z + window shift) m: largest 0.0e+00; on T 9.8e-08
+ok  dry run scene: T's mask laid on every fill arm (sensitivity line) and the GPU logged
+ok  dry run diag: every photo and arm recorded, exit 0, all gates hold: 110 records, exit 0, gates all hold, 45 s
+ok  dry run diag: the in-job X17 reference: 2 lines per camera per photo (T36 and Lp, U and K), G2 holds, determinism 0 on the fake, the cross-GPU description printed: 40 reference lines; infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 
+ok  dry run diag: 12 passes per photo in the run log (10 arms + 2 X17 reference), 120 for 10 photos: ce; hard stop 1e+09 s); 120 passes for 10 photos: 12 per photo (10 arms + 2 X17 reference)
+ok  dry run diag: no ID map is written; ID's line is input only (its input, no pass): 0 ID maps
+ok  dry run diag: planted answer: verdict 1 "shape", verdict 2 "not opposite", answer "shape", rho +0.06, rho' -4012.17
+ok  dry run diag: the step-0 mark on the full map (an exact pinhole fake): identity holds: {'T': 1.0001, 'L': 0.9999}
+ok  dry run diag: 100 maps stored at half size (float16), read back with require_saved; L-window v at half size within .005: 100 stored maps read back through depth_guard.require_saved; L-window v at half size against full size: largest difference 0.0024 (within 0.005); 0 map files without a record; 0 records of arms fed to the model without a map; ID is input only (no map expected)
+ok  dry run diag: mask logits are the head's output; infer()'s depth equals (z + window shift) m: largest 0.0e+00; on T 1.0e-07
+ok  dry run diag: T's mask laid on every fill arm (sensitivity line) and the GPU logged
+ok  dry run aspect: every photo and arm recorded, exit 0, all gates hold: 110 records, exit 0, gates all hold, 45 s
+ok  dry run aspect: the in-job X17 reference: 2 lines per camera per photo (T36 and Lp, U and K), G2 holds, determinism 0 on the fake, the cross-GPU description printed: 40 reference lines; infer() fov, U: largest T 0.0000, L 0.0000 degrees (allowed 0.05); X17's frame-wide 'new' score: largest T U 0.00000, K 
+ok  dry run aspect: 12 passes per photo in the run log (10 arms + 2 X17 reference), 120 for 10 photos: ce; hard stop 1e+09 s); 120 passes for 10 photos: 12 per photo (10 arms + 2 X17 reference)
+ok  dry run aspect: no ID map is written; ID's line is input only (its input, no pass): 0 ID maps
+ok  dry run aspect: planted answer: verdict 1 "shape", verdict 2 "not opposite", answer "shape", rho +1.87, rho' -0.99
+ok  dry run aspect: the step-0 mark on the full map (an exact pinhole fake): identity holds: {'T': 1.0, 'L': 0.9999}
+ok  dry run aspect: 100 maps stored at half size (float16), read back with require_saved; L-window v at half size within .005: 100 stored maps read back through depth_guard.require_saved; L-window v at half size against full size: largest difference 0.0025 (within 0.005); 0 map files without a record; 0 records of arms fed to the model without a map; ID is input only (no map expected)
+ok  dry run aspect: mask logits are the head's output; infer()'s depth equals (z + window shift) m: largest 0.0e+00; on T 1.0e-07
+ok  dry run aspect: T's mask laid on every fill arm (sensitivity line) and the GPU logged
+ok  dry run: the X17 reference lines are byte-identical in a second dry run (the fake is deterministic): 40 and 40 lines, 0 differ
+ok  dry run bottom (review round 2, B2: camera-level content in both cuts): all gates hold; answer "content, camera level"; verdict 2 "opposite direction", description only, its note printed once: gates all hold; shares SW -0.00; MI +1.00; GR +1.00; D_W -0.120, D_H +0.120, rho -1.00 [-1.00, -1.00]; verdict 1 "content, camera level", verdict 2 "opposite direction", answer "content, camera level", 42 s
+ok  dry run: the hard stop ends the run (exit 3), writes STOPPED and no unfinished photo: HARD STOP: 0.6 s of network passes used (0.0 s of them the X17 reference; limit 0.5 s), 3 s by the clock; next pass arm RC; photo 0 (2011_09_26_drive_0001/image_02/0000000000) not written
+ok  dry run: after the hard stop every map has its record, no temporary file is left, and --verify runs (review round 1, note 1): 0 maps, 0 records; verify: ran
+ok  dry run: the X17 reference passes count in the hard stop (a reference pass planted at +100 s stops the run before the next pass, Lp of photo 0; nothing of photo 0 written): HARD STOP: 100.6 s of network passes used (100.0 s of them the X17 reference; limit 50 s), 4 s by the clock; next pass X17 reference Lp; photo 0 (2011_09_26_dri
+ok  nothing written outside this folder (no new bytecode of the read-only modules X23 imports): []
+ok  no output of x23_analyze or x23_run holds one of the three old verdict-2 names of review round 2 (RC2): 47 captured outputs and 7 files written by this run searched: 0 hits
+
+157 of 157 checks pass, 358 s

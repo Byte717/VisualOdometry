@@ -1,0 +1,50 @@
+S1 run. Photos 4325; whole-photo errors missing: U 0, K 0. DDAD: 50 scenes, 23 drive groups; DIODE scenes 6.
+
+REPRODUCTION GATE: per-set c_place on the paper places must equal X22 shared.out.txt to within .0051 (a missing whole-photo error gives NaN and fails it)
+  U cut: largest difference 0.0045
+  U whole: largest difference 0.0041
+  K cut: largest difference 0.0028
+  K whole: largest difference 0.0043
+REPRODUCTION GATE (tolerance .0051) holds
+
+PRIMARY CONDITIONS (camera unknown), paper places
+U, cut: per set NYUv2 +0.772, KITTI +0.686, ETH3D +0.198, iBims-1 +0.730, DDAD +0.495, DIODE +0.141, HAMMER +0.767
+  pooled mean +0.541, t(6) [+0.290, +0.792], sign-flip p 0.0156, between-set sd 0.271, prediction interval for one more set [-0.308, +0.930], Fisher z [+0.310, +0.770]
+  leave one set out: -NYUv2 +0.503 [+0.214, +0.792] p 0.0312; -KITTI +0.517 [+0.214, +0.820] p 0.0312; -ETH3D +0.598 [+0.340, +0.857] p 0.0312; -iBims-1 +0.510 [+0.213, +0.807] p 0.0312; -DDAD +0.549 [+0.238, +0.860] p 0.0312; -DIODE +0.608 [+0.371, +0.845] p 0.0312; -HAMMER +0.503 [+0.213, +0.794] p 0.0312
+  P1 (sign-flip p <= .05) met; P2 (lower end >= 0.15) met; P3 (every leave-one-out p <= .05 and lower end > 0) met
+U, whole: per set NYUv2 +0.760, KITTI +0.494, ETH3D +0.208, iBims-1 +0.646, DDAD +0.459, DIODE +0.141, HAMMER +0.778
+  pooled mean +0.498, t(6) [+0.265, +0.732], sign-flip p 0.0156, between-set sd 0.252, prediction interval for one more set [-0.317, +0.910], Fisher z [+0.265, +0.729]
+  leave one set out: -NYUv2 +0.454 [+0.196, +0.712] p 0.0312; -KITTI +0.499 [+0.209, +0.789] p 0.0312; -ETH3D +0.546 [+0.296, +0.797] p 0.0312; -iBims-1 +0.473 [+0.193, +0.754] p 0.0312; -DDAD +0.505 [+0.215, +0.794] p 0.0312; -DIODE +0.558 [+0.331, +0.784] p 0.0312; -HAMMER +0.451 [+0.198, +0.705] p 0.0312
+  P1 (sign-flip p <= .05) met; P2 (lower end >= 0.15) met; P3 (every leave-one-out p <= .05 and lower end > 0) met
+
+NULL CONTROL AND PLANTS (paper places, seed 20261225)
+  U cut: share of null c_place above 0 per set NYUv2 +0.492, KITTI +0.471, ETH3D +0.523, iBims-1 +0.473, DDAD +0.493, DIODE +0.500, HAMMER +0.500 -> N1 holds
+  U cut: false positives of the sign-flip test 0.045 (P1 to P3 all met: 0.000) -> N2 holds
+  U cut: plants at .40 found (sign-flip p <= .05 and lower end > 0) 0.877 -> PC holds; description: with the bar of .15 as well 0.656; plants at .25 found 0.615
+  U whole: share of null c_place above 0 per set NYUv2 +0.482, KITTI +0.512, ETH3D +0.509, iBims-1 +0.484, DDAD +0.508, DIODE +0.504, HAMMER +0.508 -> N1 holds
+  U whole: false positives of the sign-flip test 0.043 (P1 to P3 all met: 0.000) -> N2 holds
+  U whole: plants at .40 found (sign-flip p <= .05 and lower end > 0) 0.875 -> PC holds; description: with the bar of .15 as well 0.651; plants at .25 found 0.614
+
+REAL UNITS (camera unknown; NYUv2 stays at the paper places until PU1 reports its rooms)
+  U cut, DDAD drives, DIODE scenes: per set NYUv2 +0.772, KITTI +0.686, ETH3D +0.198, iBims-1 +0.730, DDAD +0.571, DIODE +0.146, HAMMER +0.767; pooled +0.553 [+0.304, +0.802], p 0.0156
+  U cut, DDAD scenes, DIODE scenes: per set NYUv2 +0.772, KITTI +0.686, ETH3D +0.198, iBims-1 +0.730, DDAD +0.525, DIODE +0.146, HAMMER +0.767; pooled +0.546 [+0.297, +0.795], p 0.0156
+  U whole, DDAD drives, DIODE scenes: per set NYUv2 +0.760, KITTI +0.494, ETH3D +0.208, iBims-1 +0.646, DDAD +0.547, DIODE +0.146, HAMMER +0.778; pooled +0.511 [+0.279, +0.744], p 0.0156
+  U whole, DDAD scenes, DIODE scenes: per set NYUv2 +0.760, KITTI +0.494, ETH3D +0.208, iBims-1 +0.646, DDAD +0.515, DIODE +0.146, HAMMER +0.778; pooled +0.507 [+0.275, +0.739], p 0.0156
+
+TRUE CAMERA (description), paper places
+K, cut: per set NYUv2 +0.778, KITTI +0.658, ETH3D +0.511, iBims-1 +0.840, DDAD +0.559, DIODE -0.523, HAMMER +0.807
+  pooled mean +0.518, t(6) [+0.078, +0.959], sign-flip p 0.0469, between-set sd 0.476, prediction interval for one more set [-0.722, +0.979], Fisher z [+0.119, +0.847]
+  leave one set out: -NYUv2 +0.475 [-0.056, +1.006] p 0.0938; -KITTI +0.495 [-0.047, +1.038] p 0.0938; -ETH3D +0.520 [-0.027, +1.067] p 0.0625; -iBims-1 +0.465 [-0.057, +0.987] p 0.0938; -DDAD +0.512 [-0.035, +1.059] p 0.0938; -DIODE +0.692 [+0.548, +0.836] p 0.0312; -HAMMER +0.470 [-0.057, +0.998] p 0.0938
+  P1 (sign-flip p <= .05) met; P2 (lower end >= 0.15) NOT met; P3 (every leave-one-out p <= .05 and lower end > 0) NOT met
+K, whole: per set NYUv2 +0.788, KITTI +0.644, ETH3D +0.500, iBims-1 +0.780, DDAD +0.578, DIODE -0.523, HAMMER +0.829
+  pooled mean +0.514, t(6) [+0.077, +0.951], sign-flip p 0.0469, between-set sd 0.473, prediction interval for one more set [-0.714, +0.977], Fisher z [+0.116, +0.841]
+  leave one set out: -NYUv2 +0.468 [-0.057, +0.994] p 0.0938; -KITTI +0.492 [-0.047, +1.032] p 0.0938; -ETH3D +0.516 [-0.027, +1.060] p 0.0625; -iBims-1 +0.470 [-0.057, +0.996] p 0.0938; -DDAD +0.503 [-0.039, +1.046] p 0.0938; -DIODE +0.687 [+0.548, +0.826] p 0.0312; -HAMMER +0.461 [-0.058, +0.981] p 0.0938
+  P1 (sign-flip p <= .05) met; P2 (lower end >= 0.15) NOT met; P3 (every leave-one-out p <= .05 and lower end > 0) NOT met
+
+TEN SETS (description; ZEDD, RELLIS-3D and FIORD are [P], cut, camera unknown, Table 4 point values N321 to N330)
+  pooled +0.526, t(9) [+0.354, +0.698], sign-flip p 0.0020
+
+VERDICT
+  U cut: PASS  (pass marks met; controls hold; K4, pooled lower end > 0 with DDAD drive groups and DIODE scenes: holds)
+  U whole: PASS  (pass marks met; controls hold; K4, pooled lower end > 0 with DDAD drive groups and DIODE scenes: holds)
+  S1 as a whole: PASS, provisional until PU1 reports the NYUv2 rooms

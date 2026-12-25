@@ -1,6 +1,6 @@
 """(1) set-level false holds: B marks at their border. (2) How near MoGe-2 must read for a 3 % gain, from the exposed sets themselves. (3) A made-up KITTI: opposite averages, shared places: what the marks say."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 Z=np.load('e.npz'); C=.0407
 G={}

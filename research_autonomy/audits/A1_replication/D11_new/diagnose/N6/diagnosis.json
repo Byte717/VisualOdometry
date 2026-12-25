@@ -1,0 +1,122 @@
+{
+ "rows": [
+  {
+   "id": "M697.w1",
+   "numbers_row": "N971",
+   "source_value": "without KITTI: 9 rows (L01, L03, L05, L13, L14, L16, L18, L23, L25); without HAMMER: 9 rows (L01, L03, L05, L07, L08, L11, L12, L19, L20)",
+   "source_where": "research_autonomy/experiments/X29_verdict_ledger/ledger.out.txt:516 and :521",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The printed 9/9 equals the source. The replicator's own engine gives 9/9 when its places are ordered as X29 orders them (np.unique on string labels). With its numeric ordering of NYUv2 and DDAD blocks it gets a different but equally valid realisation of the same seed, and two edge cells flip. Row 7 without KITTI: Depth Pro 2 (largest) lower end -.033 there, against +.217 in X29's order. Row 20 without HAMMER: upper end +.011 there, against -.027. That gives 10/8. Table S8 already marks both cells as edge. Counting the table's own 'Changes without' column also gives 9 and 9.",
+   "verification": "Ran verify_n6.py: the replicator's s9lib engine, seed 20261223, 10,000 draws, all 23 rows, leaving out KITTI and then HAMMER. Numeric order: 10 and 8 changes. X29 string order: 9 and 9, with row 20 without HAMMER at [-5.339, -.027] (source [-5.3, -0.0]).",
+   "verified_value": 9,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key x29_string.changes_without_KITTI / _HAMMER",
+   "correction": "",
+   "matters": "No; the count rests on two cells the table already marks as edge, and the source's draws give 9/9."
+  },
+  {
+   "id": "M704.5",
+   "numbers_row": "N970",
+   "source_value": "5.4390 [-4.7767, 14.6587]",
+   "source_where": "research_autonomy/experiments/X29b_sets_as_unit/sets.csv:74 (RESULT.md:17)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The source (X29b RULES R§4; N800) takes a t interval (6 df) of the mean per-set ln(A_s/B_s) and shows it as the gain 100(1-exp(.)), a geometric mean. The replicator's primary reading was the arithmetic mean of per-set % gains, which gives 4.94. The paper says only 't interval over their seven values', 'typical gain of a set' and 'their ratios count equally', and an arithmetic mean of gains also counts each ratio equally. The frozen list's description ('mean of the seven per-set percent gains') states the wrong reading too. The replicator's own alternative (log) reading matches the printed value.",
+   "verification": "Ran verify_n6.py at the data. Log reading: 5.439 [-4.777, 14.659]. Arithmetic: 4.941 [-4.753, 14.636]. The per-set ln ratios equal sets.csv d_per_set exactly.",
+   "verified_value": 5.439,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key oversets.1.log",
+   "correction": "Table S8 caption: '\"Over sets\": the seven sets as the sample; their ratios count equally, so the middle value differs.' -> '\"Over sets\": the seven sets as the sample, a t interval of the mean log ratio shown as a gain; their ratios count equally, so the middle value differs.'",
+   "matters": "No; the printed value is right, and under both readings it is not shown over sets."
+  },
+  {
+   "id": "M705.5",
+   "numbers_row": "N970",
+   "source_value": "-1.1179 [-25.5662, 18.5701]",
+   "source_where": "research_autonomy/experiments/X29b_sets_as_unit/sets.csv:76 (RESULT.md:18)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same cause as M704.5. The source uses the mean of per-set ln ratios with a t interval, shown as a gain. The replicator's primary reading (arithmetic mean of gains, as the list's description also says) gives -3.65 [-27.9, 20.6]. The log reading gives the printed value.",
+   "verification": "Ran verify_n6.py. Log: -1.118 [-25.566, 18.570]. Arithmetic: -3.651 [-27.935, 20.632]. The per-set ln ratios equal sets.csv.",
+   "verified_value": -1.118,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key oversets.2.log",
+   "correction": "Same caption fix as M704.5 (one edit covers all five over-sets rows).",
+   "matters": "No; not shown over sets under both readings."
+  },
+  {
+   "id": "M706.4",
+   "numbers_row": "N970",
+   "source_value": "-16.9845 [-28.6342, -6.3899]",
+   "source_where": "research_autonomy/experiments/X29b_sets_as_unit/sets.csv:75 (RESULT.md:19)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same cause as M704.5: geometric mean (mean ln ratio) in the source, arithmetic mean in the replicator's primary reading and in the list's description. The interval ends already agreed within tolerance; only the point (-17.5 against -17.0) failed.",
+   "verification": "Ran verify_n6.py. Log: -16.985 [-28.634, -6.390]. Arithmetic: -17.521 [-28.920, -6.123].",
+   "verified_value": -16.985,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key oversets.3.log",
+   "correction": "Same caption fix as M704.5.",
+   "matters": "No; row 3 is shown 'behind' over sets under both readings, and the 'firm' claim stands."
+  },
+  {
+   "id": "M707.6",
+   "numbers_row": "N970",
+   "source_value": "-3.2883 [-27.9489, 16.6193]",
+   "source_where": "research_autonomy/experiments/X29b_sets_as_unit/sets.csv:102 (RESULT.md:20)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same cause as M704.5. KITTI's per-set gain on whole photos is large (+38%), so the arithmetic and geometric means differ most here: -5.39 [-23.9, 13.1] against -3.29 [-27.9, 16.6].",
+   "verification": "Ran verify_n6.py. Log: -3.288 [-27.949, 16.619]. Arithmetic: -5.388 [-23.903, 13.126].",
+   "verified_value": -3.288,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key oversets.4.log",
+   "correction": "Same caption fix as M704.5.",
+   "matters": "No; not shown over sets under both readings."
+  },
+  {
+   "id": "M711.w2",
+   "numbers_row": "N901",
+   "source_value": "ahead={depthpro2_h, metricanything_pointmap}: depthpro2_h 10.7 [0.2, 19.7]; metricanything_pointmap 6.1 [0.1, 11.8]",
+   "source_where": "research_autonomy/experiments/X29_verdict_ledger/ledger.out.txt:200",
+   "cause": "REDRAW_NOISE",
+   "explanation": "An edge cell. The source's draws (X29 place order) keep both runs ahead without KITTI. The replicator's numerically ordered places give a different realisation of the same seed, in which the Depth Pro 2 (largest) lower end is -.033, so it got 1. The paper already marks the first run as 'on the edge'. Under X29's order over the further seeds 1000 to 1019, both stay ahead in 16 of 20 (DPH drops in 3, MA in 1). The replicator's estimate is 92 of 100.",
+   "verification": "Ran verify_n6.py with X29 string order and seed 20261223: DPH [0.217, 19.693], MA [0.119, 11.842], 2 ahead. Numeric order: DPH [-0.033, 19.623], 1 ahead. row7_kitti_seeds.py: 16 of 20 further seeds keep both.",
+   "verified_value": 2,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key x29_string.row7_noKITTI",
+   "correction": "",
+   "matters": "No; the edge is already flagged. Side note: MA's lower end (.1) is as close to 0 as DPH's (.2)."
+  },
+  {
+   "id": "M713.4",
+   "numbers_row": "N965",
+   "source_value": "L12: 14 of 20 seeds differ from base -> 6 give 'not shown'",
+   "source_where": "research_autonomy/experiments/X29_verdict_ledger/ledger.out.txt:490",
+   "cause": "REDRAW_NOISE",
+   "explanation": "A count over 20 seeds for a cell on the edge (UniK3D-L with own constants, lower end about -.1). The paper takes 20 minus LEDGER's Seeds column, 14, which equals the source. The replicator's 5 comes from its own realisation of the same seeds, which differs only in the order of NYUv2 and DDAD places. Its 100-seed share (19/100, an expected 3.8 of 20) shows 5 against 6 is binomial noise.",
+   "verification": "Ran verify_n6.py: over seeds 1000-1019 with 10,000 draws, X29 string order gives 6 of 20 with the same word and numeric order gives 5 of 20.",
+   "verified_value": 6,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key x29_string.draws_row9_same_word_of_20",
+   "correction": "",
+   "matters": "No; the row is 'on the edge' (below 19) under either count."
+  },
+  {
+   "id": "M717.2",
+   "numbers_row": "N964",
+   "source_value": "L08: 16 of 20 seeds differ from base -> 4 give the same word",
+   "source_where": "research_autonomy/experiments/X29_verdict_ledger/ledger.out.txt:488",
+   "cause": "REDRAW_NOISE",
+   "explanation": "A count over 20 seeds that turns on UniK3D-L over MoGe-2 on whole photos (lower end about -.0). The source gives 20-16=4. The replicator's realisation, with places in numeric order, gives 6; its 100-seed share (26/100, an expected 5.2 of 20) puts both counts within binomial noise.",
+   "verification": "Ran verify_n6.py: over seeds 1000-1019 with 10,000 draws, X29 string order gives 4 of 20 with the same word and numeric order gives 6 of 20.",
+   "verified_value": 4,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key x29_string.draws_row12_same_word_of_20",
+   "correction": "",
+   "matters": "No; the row is on the edge under either count."
+  },
+  {
+   "id": "M718.5",
+   "numbers_row": "N970",
+   "source_value": "13.5182 [-12.0321, 33.2414]",
+   "source_where": "research_autonomy/experiments/X29b_sets_as_unit/sets.csv:85 (RESULT.md:21, row L08/L15)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same cause as M704.5. The source shows the geometric mean (mean per-set ln ratio). The replicator's primary arithmetic mean of gains, which the list's description also states, gives 10.68. The interval ends agreed within tolerance; only the point failed.",
+   "verification": "Ran verify_n6.py. Log: 13.518 [-12.032, 33.241]. Arithmetic: 10.679 [-11.282, 32.639]. The per-set ln ratios equal sets.csv d_per_set.",
+   "verified_value": 13.518,
+   "command": "cd research_autonomy/audits/A1_replication/D11_new/diagnose/N6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B verify_n6.py   # key oversets.13.log",
+   "correction": "Same caption fix as M704.5.",
+   "matters": "No; not shown over sets under both readings."
+  }
+ ],
+ "notes": "All 9 DIFFERS rows are explained, and in every case the paper's printed value is correct.\n\n1. The five 'Over sets' rows (M704.5, M705.5, M706.4, M707.6, M718.5) are AMBIGUOUS_TEXT.\n   - The source (X29b R§4, N800) uses the mean of the per-set ln ratios with a t interval (6 df), shown as a gain.\n   - The replicator's primary reading, which the frozen list's description also states, was the arithmetic mean of the per-set gains.\n   - The paper text admits both readings.\n   - The log reading reproduces every printed value to .1 and sets.csv to four decimals.\n   - The suggested fix is optional: one edit to the Table S8 caption, and also line 83. The list's description of these five rows should be corrected as well.\n   - No class changes: only row 3 is shown over sets under both readings.\n\n2. The four count rows (M697.w1, M711.w2, M713.4, M717.2) are REDRAW_NOISE.\n   - The replicator's draws differ from X29's only in the order of NYUv2 and DDAD places (numeric against string sort).\n   - With X29's order, the replicator's own engine reproduces the source exactly: KITTI and HAMMER 9 and 9, row 7 without KITTI 2, row 9 Draws 6, row 12 Draws 4.\n   - No correction is needed; the table already marks the edge cells.\n\nSide observation, not verified against its source: N901 says Depth Pro 2 (largest) is above 0 'in 18 of 20 repeats'. Under X29's order over seeds 1000-1019 it is 17 of 20, and both runs stay ahead in 16 of 20.\n\nFiles in research_autonomy/audits/A1_replication/D11_new/diagnose/N6/:\n- DIAGNOSIS.md\n- verify_n6.py, verify_n6.json, verify_n6.log\n- row7_kitti_seeds.py, row7_kitti_seeds.json, row7_kitti_seeds.log\n\nAll runs were CPU only and used python -I -B, so nothing was written to the replicator's folder; no git commands were used."
+}

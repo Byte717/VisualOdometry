@@ -1,6 +1,10 @@
 # Notes for `code/x6_truth.py` (sections 4 and 5)
 2026-12-23. Built and tested on made-up scenes only. **No real photo, laser file or scene list was opened, the cluster was not used, and no τ exists yet.**
 
+**Later the same day the script was changed after the rulings D66, D69, D84 and D85.** Sections 3 and 4 below are up to date. Section 0, points 6, 7, 11 and 12 of section 1, and the rows on section 5 rules and τ in section 5 describe the old command `ruler`. It is gone: `code/x6_tau.py` alone computes τ. The see-through rule, the data faults, the command `dry` and the photo sizes are described in the script itself.
+
+**After the last two reviews:** the range is asked of the distance as it is stored (float32), so a point at 79.999998 m has no truth and is not stored as 80. `truth` takes an old `truth.jsonl` away before it starts. No limit changed. The bullet "Fewer than 20 far cells are left out" in section 0 no longer holds if the photo has a 20 to 40 m value (`NOTES_tau.md`, section 3, point 1).
+
 Section 5 follows the text adopted at 13:31 (D59). It came out while this was being built, so the first version was changed: places are the unit, two bounds, cut and stop rules, (c) up to 40 m, no `pick`.
 
 ## 0. Changes after the review (13:55 EST)
@@ -67,22 +71,21 @@ Loud = the code stops if it is wrong. Silent = it does not; use the check.
 | W6 | World is Y-up and photos are upright | [card](https://huggingface.co/datasets/ai4ce/wanderland) | silent; `lean` must be near 0, not 90 |
 | W7 | Straightened photos: `<scene>/images/<side>_<time>.png`, 800 x 800, focal length 400, centre 400 | download page | loud for another shape |
 
-**One-step check on the cluster:** run `cut`, `truth` and `ruler` on one never-scored scene per set and read `lean`, `cover`, `mm` and `fit`. A `fit` near its limits (150 mm, .6 degrees, 30 ms) points to a wrong silent assumption. This shows a first look at (b) for that scene, and section 5 allows one measurement only. So the lead should say first which scene may be used.
+**One-step check on the cluster** (replaced by the command `dry` on the four dry-run scenes): run `cut`, `truth` and `ruler` on one never-scored scene per set and read `lean`, `cover`, `mm` and `fit`. A `fit` near its limits (150 mm, .6 degrees, 30 ms) points to a wrong silent assumption. This shows a first look at (b) for that scene, and section 5 allows one measurement only. So the lead should say first which scene may be used.
 
 ## 3. How to run
 ```
 F=/freespace/local/$USER/fresh_test
 python x6_truth.py cut trucks $F/truckscenes/raw names_t.txt work_t $F/truckscenes/meta
-python x6_truth.py truth $F/truckscenes/raw work_t masks_t
-python x6_truth.py ruler $F/truckscenes/raw work_t masks_t places_t.txt tau_t.json
+python x6_masks.py make work_t masks_t                    (GPU)
+python x6_truth.py truth $F/truckscenes/raw work_t masks_t places.csv jobs=8
 python x6_truth.py cut wanderland $F/wanderland/scenes names_w.txt work_w
-python x6_truth.py cut straight $F/wanderland/scenes names_w.txt work_ws
 ```
-- `places.txt`: one line per scene, `scene place area`. Area `motorway` is measured but in no bound. **OPEN_POINTS names `groups/ruler_places.csv` as the list. I may not open scene lists, so I do not know its columns; it must be turned into this form.** A scene missing from the list stops the run.
-- `names.txt`: `scene`, for trucks also `scene sample_token`. Without a token the scene must have exactly one key frame whose two front photos are on disk, or the code stops.
-- Masks: `<photo id>.png` or `<camera channel>.png`, size of the cut, 0 = leave out. A missing mask stops the run. `none` runs without; the output says so.
-- After the bands are cut, run `truth` again for the scored scenes with `cut=40-80` or the like.
-- Needs numpy, scipy, opencv. Memory and time on real files: not measured.
+- Kinds of cut: `trucks`, `wanderland`; `straight` (makers' straightened photos), `wide_trucks`, `wide_wanderland` (photos not cut). One work folder and one mask folder per kind.
+- `names.txt`: `scene`, for trucks also `scene sample_token`. `groups/truck_dropped.txt` has the area as its second word: use its first column only.
+- `places.csv` serves the counts only. A scene that is not in the list stops the run.
+- Masks come from `code/x6_masks.py`: `<id>.png` for the truth, `<id>.fit.png` for the fit of (b), `masks.jsonl` with the SHA-256 of each mask and cut, `detector.json`. If one is missing or changed, the run stops.
+- Dry run: `cut`, `make`, then `x6_truth.py dry <root> <work> <masks> <drawings>`.
 
 ## 4. Choices the plan leaves open
 **Cut.** Centred on the camera axis, not on the photo's middle. Width = the multiple of 4 nearest to 65 degrees (640 px focal length gives 816 x 612). A photo without lens terms is copied pixel by pixel. Saved as PNG.
@@ -92,12 +95,12 @@ python x6_truth.py cut straight $F/wanderland/scenes names_w.txt work_ws
 - The nearest point is taken first and tested after. If it is out of range, on the truck or masked, the cell has no truth. The point behind it is not used.
 - The prediction is read at round(u), round(v) of the cut; pixel centres are whole numbers.
 - Truck: each point goes through the pose at its own time (100 Hz poses, straight line and even turn between them) to the pose at the photo's time. Movement of the cabin against the chassis is ignored.
-- Truck body: the box around all sensor positions plus .5 m. It removes laser points. It does not mask photo pixels that show the truck; a mask per camera can do that, and none is made yet.
+- Truck body: the box around all sensor positions plus .5 m. A cell whose nearest point lies in it has no truth. In the photo, `code/x6_masks.py` masks a pixel if its line of sight stays over .5 m inside the truck: this box, prolonged 20 m backwards for the trailer, from the ground to 4 m. By the public calibration table the two front cameras stand 4 cm behind the front of the box and look ahead, so this mask is empty in all their photos. The detector does not mask the cabin, and nobody looked at a truck photo to check this.
 - Point spacing: from the circle that holds the 12 nearest points; median per photo, then per scene.
 
 **Ruler.**
 - (a) A point goes if points 10% nearer lie left, right, above and below it within 1.5 cells. A window that grows with nearness was tried first; it emptied 13% of the cells in streets where almost nothing was wrong (this filter: 3%).
-- (b) Outlines of near things in the laser are laid on photo edges of the same direction, from coarse to fine. Soft limits: 15 cm, .6 degrees, 30 ms. A very small pull to zero settles ties. Outlines on or beside masked things are left out, since they may have moved. Under 50 outline points: no (b). One fit per photo. So real runs of `ruler` need the masks.
+- (b) Outlines of near things in the laser are laid on photo edges of the same direction, from coarse to fine. Soft limits: 15 cm, .6 degrees, 30 ms. A very small pull to zero settles ties. Outlines on or beside masked things are left out, since they may have moved. Under 50 outline points: no (b). One fit per photo. So `parts` needs the masks.
 - (c) The three roof lasers together against the side laser.
 - Bands (m): foot .5, 1, 2, 4, 8, 16, 30; trucks 2, 5, 10, 20, 40, 80. A photo needs 20 cells in a band; for (a) these are truth cells, counted before the strict filter. Seed 0.
 - A place that lacks a part is left out of that part's average only.

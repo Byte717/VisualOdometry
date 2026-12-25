@@ -1,0 +1,258 @@
+== inputs
+x22 sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d sample.json lists ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d
+npz sha256 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e sample.json lists 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e
+x22 SHA256.txt check [('foundationgeo_1.jsonl', True), ('foundationgeo_2.jsonl', True), ('metricanything_pointmap_1.jsonl', True), ('metricanything_pointmap_2.jsonl', True), ('moge2_1.jsonl', True), ('moge2_2.jsonl', True), ('moge2_normal_1.jsonl', True), ('unidepth_v2_1.jsonl', True), ('unidepth_v2_2.jsonl', True), ('unik3d_1.jsonl', True), ('unik3d_2.jsonl', True), ('records.jsonl.gz', True)]
+records moge2 4592d71f54d11d0aa169ef8512e99ee7125c1914edfddb3436352a5a38610c44
+records metricanything_pointmap a4e4f11dc1b9e2562732f180041984a85ef40ad480055acd35c759feed5c9614
+records foundationgeo 7397e644adbdc26b02341af5e9f0a5307990f4e7328db2fd99c39d72a376f152
+records unik3d cec35330a18f4a89bd2aae37cbe62d42d2af58dd9efcb86fe2e321347b5af413
+records unidepth_v2 9dbec50111c74333dea88e1338e8c3935aa027e070ee771aad4a4194a82f751e
+my map lines 1960 duplicates 0 ; x22 lines 40916 duplicates 0
+photos 156 gate 40 prep_summary photos 156 gate 40 read 194 G0 True G2 True
+distinct main 156 distinct gate 40 overlap 2 union 194
+main per set {'HAMMER': 70, 'KITTI': 56, 'NYUv2': 8, 'ETH3D': 6, 'iBims-1': 8, 'DDAD': 8}
+gate per set {'HAMMER': 14, 'KITTI': 14, 'NYUv2': 3, 'ETH3D': 3, 'iBims-1': 3, 'DDAD': 3}
+places per set (main) {'HAMMER': 7, 'KITTI': 28, 'NYUv2': 8, 'ETH3D': 6, 'iBims-1': 8, 'DDAD': 8}
+
+== code identity
+moge2 start lines 1 end lines 1 end [(392, 145.6, False)] index ok [True] gpu ['NVIDIA RTX 4500 Ada Generation'] tokens [3600]
+metricanything_pointmap start lines 1 end lines 1 end [(392, 144.8, False)] index ok [True] gpu ['NVIDIA RTX 4500 Ada Generation'] tokens [3600]
+foundationgeo start lines 1 end lines 1 end [(392, 128.4, False)] index ok [True] gpu ['NVIDIA RTX 4500 Ada Generation'] tokens [2500]
+unik3d start lines 1 end lines 1 end [(392, 64.1, False)] index ok [True] gpu ['NVIDIA RTX 4500 Ada Generation'] tokens [None]
+unidepth_v2 start lines 1 end lines 1 end [(392, 61.0, False)] index ok [True] gpu ['NVIDIA RTX 4500 Ada Generation'] tokens [None]
+distinct code-hash sets across models 1
+   {"depth_guard.py": "11f2a0dbbe6a3287f87aab9564cdec2e99f4ce3a3eab835577754d41795d1ee4", "models.py": "f6d974eabf832134efe29d24b31a19c2e798cce27b9c91916188262cf8a79e8d", "run.py": "00d5c7f0688fca5ded8a54982b8cb5f66769925755f56d1020183c27100a05fe", "x24_io.py": "1ce55f6db6b834f717703e4a9dae1a9df2d914d7a0f4f2d8e92b2872182333a8"}
+  local run.py 00d5c7f0688fca5ded8a54982b8cb5f66769925755f56d1020183c27100a05fe
+  local x24_io.py 1ce55f6db6b834f717703e4a9dae1a9df2d914d7a0f4f2d8e92b2872182333a8
+
+my maps lost/no-e: 0
+my maps per model/frame {('moge2', 'L'): 80, ('moge2', 'W'): 312, ('metricanything_pointmap', 'L'): 80, ('metricanything_pointmap', 'W'): 312, ('foundationgeo', 'L'): 80, ('foundationgeo', 'W'): 312, ('unik3d', 'L'): 80, ('unik3d', 'W'): 312, ('unidepth_v2', 'L'): 80, ('unidepth_v2', 'W'): 312}
+
+== G1: X24-L vs DIMED, 40 gate photos
+moge2                    U n 40 miss 0 middle|d| 0.00049 max|d| 0.00937  per set: HAMMER 0.00064 KITTI 0.00049 NYUv2 0.00016 ETH3D 0.00005 iBims-1 0.00162 DDAD 0.00049
+moge2                    K n 40 miss 0 middle|d| 0.00033 max|d| 0.00785  per set: HAMMER 0.00032 KITTI 0.00030 NYUv2 0.00030 ETH3D 0.00043 iBims-1 0.00101 DDAD 0.00031
+metricanything_pointmap  U n 40 miss 0 middle|d| 0.00055 max|d| 0.00597  per set: HAMMER 0.00049 KITTI 0.00052 NYUv2 0.00119 ETH3D 0.00070 iBims-1 0.00125 DDAD 0.00032
+metricanything_pointmap  K n 40 miss 0 middle|d| 0.00034 max|d| 0.00446  per set: HAMMER 0.00033 KITTI 0.00026 NYUv2 0.00057 ETH3D 0.00042 iBims-1 0.00019 DDAD 0.00018
+foundationgeo            U n 40 miss 0 middle|d| 0.00055 max|d| 0.00345  per set: HAMMER 0.00070 KITTI 0.00054 NYUv2 0.00015 ETH3D 0.00051 iBims-1 0.00215 DDAD 0.00041
+foundationgeo            K n 40 miss 0 middle|d| 0.00038 max|d| 0.00169  per set: HAMMER 0.00035 KITTI 0.00036 NYUv2 0.00035 ETH3D 0.00039 iBims-1 0.00078 DDAD 0.00076
+unik3d                   U n 40 miss 0 middle|d| 0.00043 max|d| 0.02651  per set: HAMMER 0.00024 KITTI 0.00046 NYUv2 0.00008 ETH3D 0.00057 iBims-1 0.00038 DDAD 0.00056
+unik3d                   K n 40 miss 0 middle|d| 0.00052 max|d| 0.00248  per set: HAMMER 0.00043 KITTI 0.00056 NYUv2 0.00030 ETH3D 0.00058 iBims-1 0.00045 DDAD 0.00090
+unidepth_v2              U n 40 miss 0 middle|d| 0.00035 max|d| 0.00218  per set: HAMMER 0.00028 KITTI 0.00037 NYUv2 0.00043 ETH3D 0.00076 iBims-1 0.00032 DDAD 0.00113
+unidepth_v2              K n 40 miss 0 middle|d| 0.00054 max|d| 0.00227  per set: HAMMER 0.00108 KITTI 0.00034 NYUv2 0.00019 ETH3D 0.00031 iBims-1 0.00044 DDAD 0.00187
+G1 global PASS ; middle range 0.00033 .. 0.00055 ; sets over .005: [] ; largest set middle 0.00215 ('iBims-1', 'foundationgeo', 'U')
+
+== G4: nothing missing (W main sample, both runs); also L gate
+HAMMER missing mine 0 missing x22 0 PASS
+KITTI missing mine 0 missing x22 0 PASS
+other4 missing mine 0 missing x22 0 PASS
+gate L missing mine 0 x22 0
+
+== W cells: d = e_mine - e_X22
+set      model                    cam n    mid|d|   mean d    max|d|   (photo)                                   >.02 >.002share ntr n fed tok status
+HAMMER   moge2                    U  70  0.00006  -0.00003  0.00025  scene2_traj2_naked_2/000030                  0  0.000  1 1 1 1  same
+HAMMER   moge2                    K  70  0.00008  +0.00008  0.00013  scene2_traj1_naked_1/000040                  0  0.000  1 1 1 1  same
+HAMMER   metricanything_pointmap  U  70  0.00018  +0.00019  0.00046  scene2_traj1_1/000020                        0  0.000  1 1 1 1  same
+HAMMER   metricanything_pointmap  K  70  0.00005  +0.00005  0.00010  scene9_traj2_naked_1/000180                  0  0.000  1 1 1 1  same
+HAMMER   foundationgeo            U  70  0.00001  -0.00001  0.00003  scene10_traj1_naked_1/000300                 0  0.000  1 1 1 1  same
+HAMMER   foundationgeo            K  70  0.00001  -0.00001  0.00002  scene10_traj1_1/000110                       0  0.000  1 1 1 1  same
+HAMMER   unik3d                   U  70  0.00020  +0.00028  0.01507  scene5_traj1_naked_1/000240                  0  0.014  1 1 1 1  same
+HAMMER   unik3d                   K  70  0.00019  +0.00018  0.02134  scene5_traj1_naked_1/000240                  1  0.029  1 1 1 1  close
+HAMMER   unidepth_v2              U  70  0.00016  -0.00002  0.00073  scene10_traj1_naked_1/000300                 0  0.000  1 1 1 1  same
+HAMMER   unidepth_v2              K  70  0.00043  -0.00036  0.00091  scene10_traj1_naked_1/000300                 0  0.000  1 1 1 1  same
+KITTI    moge2                    U  56  0.00003  +0.00002  0.00009  2011_09_26_drive_0002/image_02/0000000021    0  0.000  1 1 1 1  same
+KITTI    moge2                    K  56  0.00007  +0.00007  0.00013  2011_10_03_drive_0047/image_02/0000000320    0  0.000  1 1 1 1  same
+KITTI    metricanything_pointmap  U  56  0.00008  +0.00007  0.00022  2011_09_26_drive_0027/image_02/0000000182    0  0.000  1 1 1 1  same
+KITTI    metricanything_pointmap  K  56  0.00005  +0.00005  0.00018  2011_09_26_drive_0029/image_02/0000000352    0  0.000  1 1 1 1  same
+KITTI    foundationgeo            U  56  0.00001  -0.00003  0.00056  2011_09_30_drive_0018/image_02/0000002419    0  0.000  1 1 1 1  same
+KITTI    foundationgeo            K  56  0.00001  -0.00002  0.00016  2011_09_30_drive_0018/image_02/0000002419    0  0.000  1 1 1 1  same
+KITTI    unik3d                   U  56  0.00016  -0.00006  0.00117  2011_09_26_drive_0027/image_02/0000000119    0  0.000  1 1 1 1  same
+KITTI    unik3d                   K  56  0.00200  -0.00148  0.00306  2011_09_26_drive_0052/image_02/0000000012    0  0.500  1 1 1 1  close
+KITTI    unidepth_v2              U  56  0.00011  +0.00007  0.00125  2011_09_26_drive_0023/image_02/0000000306    0  0.000  1 1 1 1  same
+KITTI    unidepth_v2              K  56  0.00079  -0.00068  0.00147  2011_09_26_drive_0059/image_02/0000000084    0  0.000  1 1 1 1  same
+NYUv2    moge2                    U   8  0.00004  -0.00005  0.00017  00127                                        0  0.000  1 1 1 1  same
+NYUv2    moge2                    K   8  0.00003  +0.00003  0.00004  00387                                        0  0.000  1 1 1 1  same
+NYUv2    metricanything_pointmap  U   8  0.00019  +0.00019  0.00046  00127                                        0  0.000  1 1 1 1  same
+NYUv2    metricanything_pointmap  K   8  0.00003  +0.00003  0.00008  00172                                        0  0.000  1 1 1 1  same
+NYUv2    foundationgeo            U   8  0.00002  -0.00002  0.00002  00958                                        0  0.000  1 1 1 1  same
+NYUv2    foundationgeo            K   8  0.00001  -0.00001  0.00002  00127                                        0  0.000  1 1 1 1  same
+NYUv2    unik3d                   U   8  0.00013  +0.00002  0.00055  00172                                        0  0.000  1 1 1 1  same
+NYUv2    unik3d                   K   8  0.00038  -0.00012  0.00069  00127                                        0  0.000  1 1 1 1  same
+NYUv2    unidepth_v2              U   8  0.00014  -0.00001  0.00038  00127                                        0  0.000  1 1 1 1  same
+NYUv2    unidepth_v2              K   8  0.00017  +0.00025  0.00083  01393                                        0  0.000  1 1 1 1  same
+ETH3D    moge2                    U   6  0.00003  -0.00003  0.00037  terrains/DSC_0628                            0  0.000  1 1 1 1  same
+ETH3D    moge2                    K   6  0.00009  +0.00008  0.00013  relief/DSC_0449                              0  0.000  1 1 1 1  same
+ETH3D    metricanything_pointmap  U   6  0.00010  +0.00029  0.00140  terrains/DSC_0628                            0  0.000  1 1 1 1  same
+ETH3D    metricanything_pointmap  K   6  0.00005  +0.00006  0.00011  relief/DSC_0449                              0  0.000  1 1 1 1  same
+ETH3D    foundationgeo            U   6  0.00001  -0.00001  0.00002  terrains/DSC_0628                            0  0.000  1 1 1 1  same
+ETH3D    foundationgeo            K   6  0.00001  -0.00001  0.00001  terrains/DSC_0628                            0  0.000  1 1 1 1  same
+ETH3D    unik3d                   U   6  0.00037  +0.00077  0.00388  relief/DSC_0449                              0  0.167  1 1 1 1  same
+ETH3D    unik3d                   K   6  0.00024  +0.00035  0.00197  relief/DSC_0449                              0  0.000  1 1 1 1  same
+ETH3D    unidepth_v2              U   6  0.00015  +0.00018  0.00122  facade/DSC_0352                              0  0.000  1 1 1 1  same
+ETH3D    unidepth_v2              K   6  0.00031  -0.00023  0.00176  relief/DSC_0449                              0  0.000  1 1 1 1  same
+iBims-1  moge2                    U   8  0.00010  -0.00005  0.00018  kitchen_02                                   0  0.000  1 1 1 1  same
+iBims-1  moge2                    K   8  0.00003  +0.00002  0.00005  kitchen_05                                   0  0.000  1 1 1 1  same
+iBims-1  metricanything_pointmap  U   8  0.00009  +0.00016  0.00048  kitchen_05                                   0  0.000  1 1 1 1  same
+iBims-1  metricanything_pointmap  K   8  0.00001  +0.00001  0.00004  kitchen_05                                   0  0.000  1 1 1 1  same
+iBims-1  foundationgeo            U   8  0.00001  -0.00001  0.00002  kitchen_05                                   0  0.000  1 1 1 1  same
+iBims-1  foundationgeo            K   8  0.00001  -0.00001  0.00002  corridor_01                                  0  0.000  1 1 1 1  same
+iBims-1  unik3d                   U   8  0.00012  -0.00012  0.00031  corridor_04                                  0  0.000  1 1 1 1  same
+iBims-1  unik3d                   K   8  0.00018  -0.00025  0.00064  kitchen_05                                   0  0.000  1 1 1 1  same
+iBims-1  unidepth_v2              U   8  0.00015  +0.00023  0.00206  lab_03                                       0  0.125  1 1 1 1  same
+iBims-1  unidepth_v2              K   8  0.00027  +0.00027  0.00184  lab_03                                       0  0.000  1 1 1 1  same
+DDAD     moge2                    U   8  0.00003  -0.00000  0.00006  val/003777/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     moge2                    K   8  0.00004  +0.00004  0.00007  val/001865/CAMERA_01                         0  0.000  1 1 1 1  same
+DDAD     metricanything_pointmap  U   8  0.00009  +0.00002  0.00018  val/003777/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     metricanything_pointmap  K   8  0.00006  +0.00002  0.00016  val/003777/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     foundationgeo            U   8  0.00008  -0.00007  0.00019  val/000598/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     foundationgeo            K   8  0.00007  -0.00006  0.00015  val/003777/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     unik3d                   U   8  0.00015  -0.00007  0.00073  val/003777/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     unik3d                   K   8  0.00024  +0.00032  0.00126  val/002771/CAMERA_09                         0  0.000  1 1 1 1  same
+DDAD     unidepth_v2              U   8  0.00053  -0.00037  0.00192  val/001473/CAMERA_06                         0  0.000  1 1 1 1  same
+DDAD     unidepth_v2              K   8  0.00079  +0.00050  0.00185  val/003085/CAMERA_05                         0  0.000  1 1 1 1  same
+
+== group marks
+HAMMER  cells 10 same 9 close 1 differs 0 -> CLOSE, NOT EXACT  (gates for mark: True)  not-same: [('unik3d', 'K', 'close', 0.00019, 0.02134)]
+KITTI   cells 10 same 9 close 1 differs 0 -> CLOSE, NOT EXACT  (gates for mark: True)  not-same: [('unik3d', 'K', 'close', 0.002, 0.00306)]
+other4  cells 40 same 40 close 0 differs 0 -> REPRODUCED  (gates for mark: True)  not-same: []
+
+same cells 58 max middle|d| over same cells 0.00079
+max of max|d| over same cells 0.01507 [(('HAMMER', 'unik3d', 'U'), 'scene5_traj1_naked_1/000240')]
+largest |d| over all W maps:
+   0.02134 ('HAMMER', 'unik3d', 'K') scene5_traj1_naked_1/000240
+   0.01507 ('HAMMER', 'unik3d', 'U') scene5_traj1_naked_1/000240
+   0.00388 ('ETH3D', 'unik3d', 'U') relief/DSC_0449
+   0.00306 ('KITTI', 'unik3d', 'K') 2011_09_26_drive_0052/image_02/0000000012
+   0.00280 ('KITTI', 'unik3d', 'K') 2011_09_26_drive_0052/image_02/0000000030
+   0.00271 ('KITTI', 'unik3d', 'K') 2011_09_26_drive_0036/image_02/0000000384
+all 60 cells ntr equal True n equal True fed equal True tokens equal (MoGe-like) True
+my token values per model {'moge2': ['3600'], 'metricanything_pointmap': ['3600'], 'foundationgeo': ['2500'], 'unik3d': ['None'], 'unidepth_v2': ['None']}
+MoGe-like K cells: max middle|d| 0.00009
+HAMMER+KITTI cells same: 18 of 20 ; all MoGe-like same True ; all U same True
+KITTI unik3d K: middle 0.002003 (lower middle 0.001997 upper middle 0.002009) mean d -0.001482 max 0.003055 over.02 0
+HAMMER unik3d K: middle 0.000191 mean d +0.000182 max 0.021338 at scene5_traj1_naked_1/000240 over.02 1
+
+== per place, all models and cameras
+   HAMMER   scene10                  n 100 middle|d| 0.00009 largest 0.00105
+   HAMMER   scene2                   n 100 middle|d| 0.00009 largest 0.00101
+   HAMMER   scene3                   n 100 middle|d| 0.00008 largest 0.00201
+   HAMMER   scene4                   n 100 middle|d| 0.00007 largest 0.00073
+   HAMMER   scene5                   n 100 middle|d| 0.00008 largest 0.02134
+   HAMMER   scene8                   n 100 middle|d| 0.00009 largest 0.00069
+   HAMMER   scene9                   n 100 middle|d| 0.00008 largest 0.00064
+HAMMER places 7 max per-place middle 0.00009 worst place by max scene5 0.02134
+   KITTI    2011_09_26_drive_0002    n  20 middle|d| 0.00011 largest 0.00198
+   KITTI    2011_09_26_drive_0009    n  20 middle|d| 0.00008 largest 0.00268
+   KITTI    2011_09_26_drive_0013    n  20 middle|d| 0.00006 largest 0.00211
+   KITTI    2011_09_26_drive_0020    n  20 middle|d| 0.00005 largest 0.00210
+   KITTI    2011_09_26_drive_0023    n  20 middle|d| 0.00005 largest 0.00201
+   KITTI    2011_09_26_drive_0027    n  20 middle|d| 0.00006 largest 0.00225
+   KITTI    2011_09_26_drive_0029    n  20 middle|d| 0.00006 largest 0.00257
+   KITTI    2011_09_26_drive_0036    n  20 middle|d| 0.00007 largest 0.00271
+   KITTI    2011_09_26_drive_0046    n  20 middle|d| 0.00009 largest 0.00241
+   KITTI    2011_09_26_drive_0048    n  20 middle|d| 0.00005 largest 0.00246
+   KITTI    2011_09_26_drive_0052    n  20 middle|d| 0.00005 largest 0.00306
+   KITTI    2011_09_26_drive_0056    n  20 middle|d| 0.00009 largest 0.00238
+   KITTI    2011_09_26_drive_0059    n  20 middle|d| 0.00012 largest 0.00226
+   KITTI    2011_09_26_drive_0064    n  20 middle|d| 0.00005 largest 0.00211
+   KITTI    2011_09_26_drive_0084    n  20 middle|d| 0.00008 largest 0.00194
+   KITTI    2011_09_26_drive_0086    n  20 middle|d| 0.00009 largest 0.00262
+   KITTI    2011_09_26_drive_0093    n  20 middle|d| 0.00005 largest 0.00198
+   KITTI    2011_09_26_drive_0096    n  20 middle|d| 0.00008 largest 0.00238
+   KITTI    2011_09_26_drive_0101    n  20 middle|d| 0.00010 largest 0.00245
+   KITTI    2011_09_26_drive_0106    n  20 middle|d| 0.00006 largest 0.00237
+   KITTI    2011_09_26_drive_0117    n  20 middle|d| 0.00003 largest 0.00182
+   KITTI    2011_09_28_drive_0002    n  20 middle|d| 0.00008 largest 0.00124
+   KITTI    2011_09_29_drive_0071    n  20 middle|d| 0.00008 largest 0.00063
+   KITTI    2011_09_30_drive_0016    n  20 middle|d| 0.00015 largest 0.00095
+   KITTI    2011_09_30_drive_0018    n  20 middle|d| 0.00010 largest 0.00078
+   KITTI    2011_09_30_drive_0027    n  20 middle|d| 0.00004 largest 0.00067
+   KITTI    2011_10_03_drive_0027    n  20 middle|d| 0.00005 largest 0.00120
+   KITTI    2011_10_03_drive_0047    n  20 middle|d| 0.00011 largest 0.00107
+KITTI places 28 max per-place middle 0.00015 worst place by max 2011_09_26_drive_0052 0.00306
+
+== place labels, fov_true
+X22 place != sample place on W maps: 160 in sets ['DDAD', 'NYUv2'] (X22 groups NYUv2 by id//8 and DDAD by scene//80; ok if those are the only sets): True ; fov_true max |diff| 1.76e-06 over 1560 maps
+
+== noise floor: X24-L vs X22-L, 40 gate photos
+moge2                    U n 40 miss 0 middle|d| 0.00003 max|d| 0.00024 over.02 0
+moge2                    K n 40 miss 0 middle|d| 0.00001 max|d| 0.00008 over.02 0
+metricanything_pointmap  U n 40 miss 0 middle|d| 0.00007 max|d| 0.00147 over.02 0
+metricanything_pointmap  K n 40 miss 0 middle|d| 0.00004 max|d| 0.00009 over.02 0
+foundationgeo            U n 40 miss 0 middle|d| 0.00001 max|d| 0.00003 over.02 0
+foundationgeo            K n 40 miss 0 middle|d| 0.00001 max|d| 0.00002 over.02 0
+unik3d                   U n 40 miss 0 middle|d| 0.00020 max|d| 0.00137 over.02 0
+unik3d                   K n 40 miss 0 middle|d| 0.00037 max|d| 0.00184 over.02 0
+unidepth_v2              U n 40 miss 0 middle|d| 0.00016 max|d| 0.00144 over.02 0
+unidepth_v2              K n 40 miss 0 middle|d| 0.00052 max|d| 0.00197 over.02 0
+noise middle range 0.00001 .. 0.00052, largest 0.00197, over .02 total 0
+
+== camera effect e_K - e_U (W), mean and median over photos, mine vs X22
+HAMMER  moge2                    mean mine +0.1520 x22 +0.1519 diff +0.00011 | median mine +0.1316 x22 +0.1315 diff +0.00010
+HAMMER  metricanything_pointmap  mean mine +0.0780 x22 +0.0782 diff -0.00014 | median mine +0.0670 x22 +0.0672 diff -0.00024
+HAMMER  foundationgeo            mean mine +0.1560 x22 +0.1560 diff +0.00000 | median mine +0.1320 x22 +0.1320 diff -0.00000
+HAMMER  unik3d                   mean mine +0.0235 x22 +0.0236 diff -0.00010 | median mine +0.0309 x22 +0.0308 diff +0.00012
+HAMMER  unidepth_v2              mean mine -0.0345 x22 -0.0342 diff -0.00033 | median mine -0.0413 x22 -0.0409 diff -0.00045
+KITTI   moge2                    mean mine +0.0572 x22 +0.0571 diff +0.00005 | median mine +0.0437 x22 +0.0436 diff +0.00006
+KITTI   metricanything_pointmap  mean mine -0.0376 x22 -0.0376 diff -0.00003 | median mine -0.0468 x22 -0.0467 diff -0.00005
+KITTI   foundationgeo            mean mine -0.0686 x22 -0.0686 diff +0.00001 | median mine -0.0728 x22 -0.0728 diff -0.00000
+KITTI   unik3d                   mean mine -0.0804 x22 -0.0789 diff -0.00143 | median mine -0.0861 x22 -0.0864 diff +0.00037
+KITTI   unidepth_v2              mean mine -0.0986 x22 -0.0978 diff -0.00075 | median mine -0.0962 x22 -0.0950 diff -0.00114
+other4  moge2                    mean mine +0.0299 x22 +0.0298 diff +0.00007 | median mine +0.0049 x22 +0.0049 diff +0.00005
+other4  metricanything_pointmap  mean mine -0.0173 x22 -0.0171 diff -0.00013 | median mine -0.0267 x22 -0.0265 diff -0.00018
+other4  foundationgeo            mean mine -0.0132 x22 -0.0132 diff +0.00000 | median mine -0.0059 x22 -0.0059 diff +0.00001
+other4  unik3d                   mean mine -0.0688 x22 -0.0687 diff -0.00005 | median mine -0.0388 x22 -0.0384 diff -0.00042
+other4  unidepth_v2              mean mine -0.0591 x22 -0.0594 diff +0.00023 | median mine -0.0326 x22 -0.0327 diff +0.00016
+largest |mean diff| 0.00143 at ('KITTI', 'unik3d')
+unrounded: G1 iBims-1 foundationgeo U set middle and other edge values follow
+   worst G1 set middle 0.002148
+   noise largest 0.001972
+   DDAD unidepth_v2 K mean d 0.000499
+   max |mean d| of Uni models with K on HAMMER, DDAD, iBims-1: 0.000499
+   max middle over same cells 0.000794
+   largest |d| other than the HAMMER photo: 0.003881
+   other four models on scene5_traj1_naked_1/000240: max |d| 0.000673
+
+== after_result: mean d and middle |d| by set and camera
+   unik3d       KITTI   U: mean d -0.00006  middle |d| 0.00016  n 56
+   unik3d       KITTI   K: mean d -0.00148  middle |d| 0.00200  n 56
+   unik3d       HAMMER  U: mean d +0.00028  middle |d| 0.00020  n 70
+   unik3d       HAMMER  K: mean d +0.00018  middle |d| 0.00019  n 70
+   unik3d       DDAD    U: mean d -0.00007  middle |d| 0.00015  n 8
+   unik3d       DDAD    K: mean d +0.00032  middle |d| 0.00024  n 8
+   unik3d       iBims-1 U: mean d -0.00012  middle |d| 0.00012  n 8
+   unik3d       iBims-1 K: mean d -0.00025  middle |d| 0.00018  n 8
+   unidepth_v2  KITTI   U: mean d +0.00007  middle |d| 0.00011  n 56
+   unidepth_v2  KITTI   K: mean d -0.00068  middle |d| 0.00079  n 56
+   unidepth_v2  HAMMER  U: mean d -0.00002  middle |d| 0.00016  n 70
+   unidepth_v2  HAMMER  K: mean d -0.00036  middle |d| 0.00043  n 70
+   unidepth_v2  DDAD    U: mean d -0.00037  middle |d| 0.00053  n 8
+   unidepth_v2  DDAD    K: mean d +0.00050  middle |d| 0.00079  n 8
+   unidepth_v2  iBims-1 U: mean d +0.00023  middle |d| 0.00015  n 8
+   unidepth_v2  iBims-1 K: mean d +0.00027  middle |d| 0.00027  n 8
+   moge2        KITTI   U: mean d +0.00002  middle |d| 0.00003  n 56
+   moge2        KITTI   K: mean d +0.00007  middle |d| 0.00007  n 56
+   moge2        HAMMER  U: mean d -0.00003  middle |d| 0.00006  n 70
+   moge2        HAMMER  K: mean d +0.00008  middle |d| 0.00008  n 70
+   moge2        DDAD    U: mean d -0.00000  middle |d| 0.00003  n 8
+   moge2        DDAD    K: mean d +0.00004  middle |d| 0.00004  n 8
+   moge2        iBims-1 U: mean d -0.00005  middle |d| 0.00010  n 8
+   moge2        iBims-1 K: mean d +0.00002  middle |d| 0.00003  n 8
+
+== KITTI mean |e| with K
+   unik3d       mean|e| mine 0.0416 X22 0.0404 diff +0.0012 (+2.9% of X22) mean e mine -0.0379 X22 -0.0364  (unrounded 0.041607 0.040415)
+   unidepth_v2  mean|e| mine 0.0694 X22 0.0687 diff +0.0007 (+1.0% of X22) mean e mine -0.0686 X22 -0.0679  (unrounded 0.069382 0.068711)
+
+== HAMMER photo scene5_traj1_naked_1/000240
+    moge2 U -0.00011 K +0.00004
+    metricanything_pointmap U +0.00026 K +0.00004
+    foundationgeo U -0.00000 K -0.00001
+    unik3d U +0.01507 K +0.02134
+    unidepth_v2 U -0.00067 K -0.00045
+
+== misc
+miss-prob 95% bound: HAMMER 70 -> 0.0419, KITTI 56 -> 0.0521
+2.9/7 = 0.414
+frost 163 s = 0.0453 h ; slurm 566 s = 0.1572 h ; total 0.2025 h
+time per map (mean s) {'moge2': 0.347, 'metricanything_pointmap': 0.348, 'foundationgeo': 0.263, 'unik3d': 0.125, 'unidepth_v2': 0.12}
+time per map over all 1960 maps: middle 0.252 s, total 0.1310 h
+fov_true over all frames: 1960 maps, max |diff| 1.76e-06 deg

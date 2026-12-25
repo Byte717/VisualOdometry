@@ -1,0 +1,973 @@
+{
+ "group": "G10_x17",
+ "task": "G10_x17",
+ "items": [
+  {
+   "id": "L609.2",
+   "status": "computed",
+   "point": 0.00057626,
+   "lo": null,
+   "hi": null,
+   "method": "X17 A0 (whole photo enlarged to shorter side 384, 1,800 tokens) field old (own mask, truth .1-80 m, ln ratio of medians; recomputed from point files) vs stored old run DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_main/per_image.csv (model A.vitl sha256 280741fd = X17 model file, kitti, 1,800 tokens, fed 384 px, log_ratio_median_of_medians), 40/40 photos matched. Median over photos of |diff|; larger of the two cameras (U .000576, K .000464).",
+   "ambiguity": "Stored old source not named in the paper; D001_main is the only stored 1,800-token/384-px run of this model file on these 40 photos (old run on Apple MPS, X17 on cluster GPU). 'Middle photo' read as median of per-photo |diff|; max over cameras taken.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "U only, median |diff|",
+     "point": 0.00057626
+    },
+    {
+     "label": "K only, median |diff|",
+     "point": 0.000464349
+    },
+    {
+     "label": "U, |median(A0)-median(stored)|",
+     "point": 0.000843825
+    },
+    {
+     "label": "K, |median(A0)-median(stored)|",
+     "point": 0.000773176
+    },
+    {
+     "label": "U, max over photos",
+     "point": 0.00613481
+    },
+    {
+     "label": "K, max over photos",
+     "point": 0.00349822
+    },
+    {
+     "label": "U, mean |diff|",
+     "point": 0.000962474
+    },
+    {
+     "label": "K, mean |diff|",
+     "point": 0.000640499
+    }
+   ]
+  },
+  {
+   "id": "L609.3",
+   "status": "computed",
+   "point": 0.00049955,
+   "lo": null,
+   "hi": null,
+   "method": "X17 L36 (loader turn+cut, 3,600 tokens) new score vs published per-photo errors results/dimed_errors/errors_44runs.npz runs moge2_vitl_normal (U) and moge2_vitl_normal_withK (K), 40 photos by file name. Median over photos of |diff|; larger camera (U .000500, K .000304).",
+   "ambiguity": "'Middle photo' read as median of per-photo |diff|; both cameras required.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "U only",
+     "point": 0.00049955
+    },
+    {
+     "label": "K only",
+     "point": 0.000303751
+    },
+    {
+     "label": "U, |median(L36)-median(published)|",
+     "point": 8.37037e-05
+    },
+    {
+     "label": "K, |median(L36)-median(published)|",
+     "point": 0.000326467
+    },
+    {
+     "label": "U, max over photos",
+     "point": 0.00767644
+    },
+    {
+     "label": "K, max over photos",
+     "point": 0.000906614
+    }
+   ]
+  },
+  {
+   "id": "L609.w1",
+   "status": "computed",
+   "point": 2,
+   "lo": null,
+   "hi": null,
+   "method": "Count from pre-run record experiments/X17_feeding_steps/SPEC.md 'Before the run': 'Two fresh agents reviewed rules and programs'.",
+   "ambiguity": "Taken from the project record; not otherwise verifiable.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.1",
+   "status": "computed",
+   "point": -0.070747,
+   "lo": -0.0824192,
+   "hi": -0.0595478,
+   "lo_sd": 0.000433893,
+   "hi_sd": 0.000523751,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "records.jsonl field new (median over all measured points of ln(pred/truth), no mask; reproduced exactly from per-point files). Per photo mean of C18-W18, C36-W36, L18-T18, L36-T36, unknown camera; photos equal within drive, 28 drives equal. Bootstrap: drives redrawn, same draws, numpy linear percentiles, 10 seeds x B=1000.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos counted equally",
+     "point": -0.0707453
+    }
+   ]
+  },
+  {
+   "id": "L611.2",
+   "status": "computed",
+   "point": 0.0832564,
+   "lo": 0.0744497,
+   "hi": 0.0930758,
+   "lo_sd": 0.000382717,
+   "hi_sd": 0.000475878,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L611.1, true camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos counted equally",
+     "point": 0.0815503
+    }
+   ]
+  },
+  {
+   "id": "L611.5",
+   "status": "computed",
+   "point": 0.86547,
+   "lo": 0.753917,
+   "hi": 1.02889,
+   "lo_sd": 0.00365407,
+   "hi_sd": 0.00563848,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Cut effect (L611.1) / whole difference (L611.6), drives equal; ratio recomputed in each draw with the same drives.",
+   "ambiguity": "Whole difference read as X17 L36 new minus X17 A0 old (SPEC 'Gap').",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "denominator = stored published (DIMED) minus stored old (D001_main)",
+     "point": 0.868358,
+     "lo": 0.7584,
+     "hi": 1.03131
+    }
+   ]
+  },
+  {
+   "id": "L611.6",
+   "status": "computed",
+   "point": -0.0817441,
+   "lo": null,
+   "hi": null,
+   "method": "Per photo e(L36, new score) - e(A0, old score), unknown camera; drives equal.",
+   "ambiguity": "Endpoint configurations not spelled out in the paper; read as the X17 configurations reproducing the published run (L36, section 3.1 score) and our old run (A0, old score) = SPEC 'Gap'; includes the score change.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "stored published minus stored old, drives equal",
+     "point": -0.0814721,
+     "lo": -0.0977525,
+     "hi": -0.0650673
+    },
+    {
+     "label": "X17 gap, photos equal",
+     "point": -0.0855588
+    },
+    {
+     "label": "X17 gap with interval (not printed)",
+     "point": -0.0817441,
+     "lo": -0.0978215,
+     "hi": -0.0655605
+    }
+   ]
+  },
+  {
+   "id": "L611.7",
+   "status": "computed",
+   "point": 1.00168,
+   "lo": 0.899733,
+   "hi": 1.10987,
+   "lo_sd": 0.00447015,
+   "hi_sd": 0.00360675,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L611.5, true camera.",
+   "ambiguity": "As L611.5.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "denominator = stored published minus stored old",
+     "point": 1.00091,
+     "lo": 0.898603,
+     "hi": 1.10963
+    }
+   ]
+  },
+  {
+   "id": "L611.8",
+   "status": "computed",
+   "point": 0.083117,
+   "lo": null,
+   "hi": null,
+   "method": "As L611.6, true camera.",
+   "ambiguity": "As L611.6.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "stored published (withK) minus stored old, drives equal",
+     "point": 0.0831807,
+     "lo": 0.0719626,
+     "hi": 0.093929
+    },
+    {
+     "label": "X17 gap, photos equal",
+     "point": 0.0790148
+    },
+    {
+     "label": "X17 gap with interval (not printed)",
+     "point": 0.083117,
+     "lo": 0.0719599,
+     "hi": 0.093762
+    }
+   ]
+  },
+  {
+   "id": "L611.11",
+   "status": "computed",
+   "point": -0.0197653,
+   "lo": null,
+   "hi": null,
+   "method": "Per photo mean of W36-W18, T36-T18, C36-C18, L36-L18 (new score), unknown camera; drives equal.",
+   "ambiguity": "Paper defines averaging only for the cut; primary = mean of the four factorial comparisons of this step (fixed before computing). SPEC chain defines tokens as W18->W36 only.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "SPEC chain: W36 - W18 only",
+     "point": -0.028217
+    }
+   ]
+  },
+  {
+   "id": "L611.12",
+   "status": "computed",
+   "point": -0.00414572,
+   "lo": null,
+   "hi": null,
+   "method": "As L611.11, true camera.",
+   "ambiguity": "As L611.11.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "SPEC chain: W36 - W18 only",
+     "point": -0.0124051
+    }
+   ]
+  },
+  {
+   "id": "L611.13",
+   "status": "computed",
+   "point": 0.0117841,
+   "lo": null,
+   "hi": null,
+   "method": "Per photo mean of T18-W18, T36-W36, L18-C18, L36-C36, unknown camera; drives equal.",
+   "ambiguity": "As L611.11; SPEC chain defines the turn as C36->L36.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "SPEC chain: L36 - C36 only",
+     "point": 0.016127
+    },
+    {
+     "label": "cut photos only: mean L18-C18, L36-C36",
+     "point": 0.017476
+    },
+    {
+     "label": "whole photos only: mean T18-W18, T36-W36",
+     "point": 0.00609221
+    }
+   ]
+  },
+  {
+   "id": "L611.14",
+   "status": "computed",
+   "point": 0.000623202,
+   "lo": null,
+   "hi": null,
+   "method": "As L611.13, true camera.",
+   "ambiguity": "As L611.13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "SPEC chain: L36 - C36 only",
+     "point": -0.00151013
+    },
+    {
+     "label": "cut photos only",
+     "point": 0.000252386
+    },
+    {
+     "label": "whole photos only",
+     "point": 0.000994019
+    }
+   ]
+  },
+  {
+   "id": "L611.15",
+   "status": "computed",
+   "point": 40,
+   "lo": null,
+   "hi": null,
+   "method": "Per photo cut effect (mean of the four comparisons); count photos with effect < 0 (U) and > 0 (K).",
+   "ambiguity": "'These directions' read as the cut effect's directions, per photo on the 4-comparison mean, both cameras jointly.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "U only",
+     "point": 40
+    },
+    {
+     "label": "K only",
+     "point": 40
+    },
+    {
+     "label": "each of the four comparisons separately, both cameras",
+     "point": 37
+    },
+    {
+     "label": "X17 gap < 0 (U) and > 0 (K)",
+     "point": 37
+    },
+    {
+     "label": "cut, tokens and turn (4-means) all in printed directions, both cameras",
+     "point": 11
+    }
+   ]
+  },
+  {
+   "id": "L611.16",
+   "status": "computed",
+   "point": -0.0793836,
+   "lo": -0.0916307,
+   "hi": -0.0676795,
+   "lo_sd": 0.000669514,
+   "hi_sd": 0.000700535,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Per photo mean over 1,800 and 3,600 tokens of e(C) - e(W on the pixels C shows) (records field window; same pixels and truth as C, checked), unknown camera; drives equal.",
+   "ambiguity": "'Same measured points' = C's measured points inside W (SPEC 'window').",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.17",
+   "status": "computed",
+   "point": 0.0813173,
+   "lo": 0.0713526,
+   "hi": 0.0916928,
+   "lo_sd": 0.000452862,
+   "hi_sd": 0.000316324,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L611.16, true camera.",
+   "ambiguity": "As L611.16.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.18",
+   "status": "computed",
+   "point": 0.00294469,
+   "lo": null,
+   "hi": null,
+   "method": "Per photo mean over 1,800/3,600 of e(W on C pixels) - e(W all points), unknown camera; drives equal. L611.16+L611.18 = no-turn cut effect -0.076439.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.19",
+   "status": "computed",
+   "point": 0.00230993,
+   "lo": null,
+   "hi": null,
+   "method": "As L611.18, true camera; no-turn total 0.083627.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.20",
+   "status": "computed",
+   "point": 1.656,
+   "lo": null,
+   "hi": null,
+   "method": "Arithmetic 1242/750 (equal tokens, tokens per pixel scale with 1/area at equal height). Stored shapes of the 40 photos: area ratio median 1.6560 (1.6503-1.6568).",
+   "ambiguity": "1242 is not printed in the paper body (comment and SPEC only).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L611.21",
+   "status": "computed",
+   "point": -0.0528991,
+   "lo": -0.0656724,
+   "hi": -0.0405066,
+   "lo_sd": 0.000514204,
+   "hi_sd": 0.000241555,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Per photo e(Lp) - e(T36) (Lp = loader cut at ~2,174 tokens, same tokens per pixel as T/W at 3,600), unknown camera; drives equal.",
+   "ambiguity": "Pairing and token counts not stated in the paper; SPEC: 'T to L with 2,174'; single comparison.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "Lp - W36",
+     "point": -0.041224,
+     "lo": -0.0536709,
+     "hi": -0.0293208
+    }
+   ]
+  },
+  {
+   "id": "L611.22",
+   "status": "computed",
+   "point": 0.0912854,
+   "lo": 0.0812409,
+   "hi": 0.101504,
+   "lo_sd": 0.000546595,
+   "hi_sd": 0.000316462,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L611.21, true camera.",
+   "ambiguity": "As L611.21.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "Lp - W36",
+     "point": 0.0928123,
+     "lo": 0.0832556,
+     "hi": 0.102708
+    }
+   ]
+  },
+  {
+   "id": "L613.2",
+   "status": "computed",
+   "point": 38.4417,
+   "lo": 30.9134,
+   "hi": 45.17,
+   "lo_sd": 0.281338,
+   "hi_sd": 0.194998,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "W36_K (true camera, 3,600 tokens, no turn, new score). e_c = e + .0407 exactly. Gain = 100(1 - M_c/M), M = mean|e| photos equal within drive, drives equal; same draws.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos counted equally",
+     "point": 39.4221
+    }
+   ]
+  },
+  {
+   "id": "L613.3",
+   "status": "computed",
+   "point": 0.0892811,
+   "lo": null,
+   "hi": null,
+   "method": "M of W36_K, drives equal.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L613.4",
+   "status": "computed",
+   "point": 0.0549599,
+   "lo": null,
+   "hi": null,
+   "method": "M of W36_K + .0407, drives equal.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L613.5",
+   "status": "computed",
+   "point": -50.1742,
+   "lo": -88.885,
+   "hi": -20.4145,
+   "lo_sd": 1.84186,
+   "hi_sd": 0.804154,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L613.2 on C36_K (cut 2:1, no turn).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos counted equally",
+     "point": -49.4273
+    }
+   ]
+  },
+  {
+   "id": "L613.6",
+   "status": "computed",
+   "point": 0.0363492,
+   "lo": null,
+   "hi": null,
+   "method": "M of C36_K, drives equal.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L613.7",
+   "status": "computed",
+   "point": 0.0545871,
+   "lo": null,
+   "hi": null,
+   "method": "M of C36_K + .0407, drives equal.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L613.8",
+   "status": "computed",
+   "point": 66.5019,
+   "lo": null,
+   "hi": null,
+   "method": "Median over 40 photos of records field fov (model's horizontal FOV), C36, unknown camera.",
+   "ambiguity": "Token/turn setting not stated; 3,600 tokens, no turn assumed.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "C18",
+     "point": 65.2881
+    },
+    {
+     "label": "L36",
+     "point": 64.5514
+    },
+    {
+     "label": "drives-equal mean C36",
+     "point": 66.0653
+    }
+   ]
+  },
+  {
+   "id": "L613.9",
+   "status": "computed",
+   "point": 54.9239,
+   "lo": null,
+   "hi": null,
+   "method": "Median of records fov_true (2 atan(W/2f), KITTI camera) for C.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "L (turned+cut) true FOV",
+     "point": 54.2851
+    }
+   ]
+  },
+  {
+   "id": "L613.10",
+   "status": "computed",
+   "point": 84.368,
+   "lo": null,
+   "hi": null,
+   "method": "As L613.8 for W36.",
+   "ambiguity": "As L613.8.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "W18",
+     "point": 82.3437
+    },
+    {
+     "label": "T36",
+     "point": 82.9507
+    },
+    {
+     "label": "drives-equal mean W36",
+     "point": 83.8503
+    }
+   ]
+  },
+  {
+   "id": "L613.11",
+   "status": "computed",
+   "point": 81.4346,
+   "lo": null,
+   "hi": null,
+   "method": "Median fov_true for W.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "T true FOV",
+     "point": 80.3622
+    }
+   ]
+  },
+  {
+   "id": "L613.12",
+   "status": "computed",
+   "point": 2.08935,
+   "lo": null,
+   "hi": null,
+   "method": "Per-point d_K - d_U (metres) on C36 from iLab point files; per photo mean (within-photo SD <= 1.3e-6 m: constant per photo as stated); drives equal.",
+   "ambiguity": "Weighting and token/turn setting not stated; drives equal, 3,600 tokens, no turn.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 2.07665
+    },
+    {
+     "label": "C18 drives equal",
+     "point": 1.88617
+    },
+    {
+     "label": "L36",
+     "point": 1.91437
+    }
+   ]
+  },
+  {
+   "id": "L613.13",
+   "status": "computed",
+   "point": 0.367487,
+   "lo": null,
+   "hi": null,
+   "method": "As L613.12 on W36 (within-photo SD <= 1.6e-6 m).",
+   "ambiguity": "As L613.12.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 0.354429
+    },
+    {
+     "label": "W18",
+     "point": 0.229137
+    },
+    {
+     "label": "T36",
+     "point": 0.273461
+    }
+   ]
+  },
+  {
+   "id": "L613.14",
+   "status": "computed",
+   "point": 0.178606,
+   "lo": 0.161709,
+   "hi": 0.194624,
+   "lo_sd": 0.000856413,
+   "hi_sd": 0.000468314,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, 3,600, no turn. Same points = C's measured points (inside W). Per photo median ln(d_hat/d) over points with true depth < 8 m on C36_K minus same on W36_K; drives equal.",
+   "ambiguity": "Within-photo aggregation and point set not stated; primary uses section 3.1 median on the same points.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per photo median of per-point change",
+     "point": 0.179524,
+     "lo": 0.162446,
+     "hi": 0.195782
+    },
+    {
+     "label": "per photo mean of per-point change",
+     "point": 0.180595
+    },
+    {
+     "label": "W band over all W points",
+     "point": 0.176885,
+     "lo": 0.160112,
+     "hi": 0.193029
+    },
+    {
+     "label": "pooled, difference of medians",
+     "point": 0.171195
+    },
+    {
+     "label": "pooled, median of change",
+     "point": 0.176323
+    }
+   ]
+  },
+  {
+   "id": "L613.16",
+   "status": "computed",
+   "point": -0.00890162,
+   "lo": -0.0217432,
+   "hi": 0.00403193,
+   "lo_sd": 0.000544104,
+   "hi_sd": 0.000707568,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L613.14 for true depth > 30 m.",
+   "ambiguity": "As L613.14.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per photo median of per-point change",
+     "point": -0.0109411,
+     "lo": -0.0232266,
+     "hi": 0.00173024
+    },
+    {
+     "label": "per photo mean of change",
+     "point": -0.0115846
+    },
+    {
+     "label": "W band over all W points",
+     "point": -0.000128754,
+     "lo": -0.0110853,
+     "hi": 0.0112141
+    },
+    {
+     "label": "pooled, difference of medians",
+     "point": -0.01267
+    },
+    {
+     "label": "pooled, median of change",
+     "point": -0.0151507
+    }
+   ]
+  },
+  {
+   "id": "L613.19",
+   "status": "computed",
+   "point": 0.105559,
+   "lo": null,
+   "hi": null,
+   "method": "C36_K: per photo median ln(d_hat/d) over points < 8 m; drives equal.",
+   "ambiguity": "Aggregation not stated.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per photo mean, drives equal",
+     "point": 0.109282
+    },
+    {
+     "label": "pooled median",
+     "point": 0.0894643
+    },
+    {
+     "label": "pooled mean",
+     "point": 0.102526
+    }
+   ]
+  },
+  {
+   "id": "L613.21",
+   "status": "computed",
+   "point": -0.117952,
+   "lo": null,
+   "hi": null,
+   "method": "C36_K: per photo median ln(d_hat/d) over points > 30 m; drives equal.",
+   "ambiguity": "As L613.19.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per photo mean, drives equal",
+     "point": -0.128495
+    },
+    {
+     "label": "pooled median",
+     "point": -0.13494
+    },
+    {
+     "label": "pooled mean",
+     "point": -0.143373
+    }
+   ]
+  },
+  {
+   "id": "L613.22",
+   "status": "computed",
+   "point": 14,
+   "lo": null,
+   "hi": null,
+   "method": "C36_K, 1-m bins of true depth; per photo bin median e; harm = |e+.0407|-|e|, drives equal; lower edge of first bin (from near) with harm <= 0. Harm 8..16 m: .0361 .0330 .0268 .0162 .0104 .0032 -.0051 -.0071.",
+   "ambiguity": "Procedure not stated (post hoc); primary fixed before computing.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "pooled per-point mean harm, 1-m bins",
+     "point": 14
+    },
+    {
+     "label": "pooled share of points harmed <= .5",
+     "point": 14
+    },
+    {
+     "label": "2-m bins, per-photo mean harm",
+     "point": 14
+    },
+    {
+     "label": "circular check with text-derived bands: 8-12 m harm .0321, 12-18 m harm -.0010",
+     "point": 12
+    }
+   ]
+  },
+  {
+   "id": "L613.23",
+   "status": "computed",
+   "point": 8,
+   "lo": null,
+   "hi": null,
+   "method": "C36_K; for D=1,2,.. m per photo band of points beyond D, median e; helped if |e+.0407|<|e|; smallest D with > 20 of 40 photos helped. Helped counts D=1..20: 12,12,12,12,12,13,16,22,27,29,30,31,32,32,32,33,33,33,36,36.",
+   "ambiguity": "Binning and criterion not stated (post hoc); primary fixed before computing. 'Helps on most photos beyond 18 m' is true under it (36/40) but the smallest such D is 8.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per 1-m bin majority from there on",
+     "point": 14
+    },
+    {
+     "label": "per 1-m bin, first with > 20/40 helped",
+     "point": 14
+    },
+    {
+     "label": "cumulative, per-photo mean per-point harm",
+     "point": 8
+    },
+    {
+     "label": "circular check with text bands: helped 12-18 m 20/40, 18-30 m 31/40, >30 m 36/40",
+     "point": 18
+    }
+   ]
+  },
+  {
+   "id": "L613.w1",
+   "status": "computed",
+   "point": 0.501114,
+   "lo": null,
+   "hi": null,
+   "method": "Pooled share of measured points of the 40 cut photos (C) with true depth < 12 m.",
+   "ambiguity": "Pooled vs per photo not stated.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per-photo shares, drives equal",
+     "point": 0.508179
+    },
+    {
+     "label": "per-photo shares, photos equal",
+     "point": 0.509146
+    }
+   ]
+  },
+  {
+   "id": "L615.2",
+   "status": "computed",
+   "point": -0.131536,
+   "lo": -0.151777,
+   "hi": -0.110117,
+   "lo_sd": 0.000539756,
+   "hi_sd": 0.0012158,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Per photo e(S36) - e(W36 on the strip's measured points; S->C->W mapping checked on truth maps), unknown camera; drives equal.",
+   "ambiguity": "Token/turn for strip comparison not stated; S exists only at 3,600; compared with W36.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "S36 - W36 all points",
+     "point": -0.120502,
+     "lo": -0.141176,
+     "hi": -0.0989296
+    },
+    {
+     "label": "S36 - C36 on strip points",
+     "point": -0.0567385,
+     "lo": -0.0703144,
+     "hi": -0.0426801
+    }
+   ]
+  },
+  {
+   "id": "L615.3",
+   "status": "computed",
+   "point": 0.00840448,
+   "lo": -0.005082,
+   "hi": 0.0229241,
+   "lo_sd": 0.000447562,
+   "hi_sd": 0.000638852,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L615.2, true camera.",
+   "ambiguity": "As L615.2.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "S36 - W36 all points",
+     "point": 0.00886777,
+     "lo": -0.00376881,
+     "hi": 0.0218037
+    },
+    {
+     "label": "S36 - C36 on strip points",
+     "point": -0.0466761,
+     "lo": -0.0596598,
+     "hi": -0.03218
+    }
+   ]
+  },
+  {
+   "id": "L615.5",
+   "status": "computed",
+   "point": 31,
+   "lo": null,
+   "hi": null,
+   "method": "Most frequent recording date (first 10 chars of photo id): 2011_09_26 31, 09_28 2, 09_29 2, 09_30 3, 10_03 2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/LIST.json",
+  "research_autonomy/audits/A1_replication/LIST.md (header, Tolerances, Blindness, G10_x17 rows)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 60-127, 229-243, 259-268, 505-530, 576-625)",
+  "research_autonomy/experiments/X17_feeding_steps/SPEC.md",
+  "research_autonomy/results/x17/records.jsonl",
+  "iLab read-only (ilab get): /common/users/$USER/vo/results/x17/points/00.npz..39.npz (sha256 checked against cluster), sha256 of /common/users/$USER/vo/results/x17/records.jsonl (identical to checkout)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json (structure)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_main/per_image.csv",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_main/records.jsonl",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_main/models.json",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/D001_pilot/records.jsonl (domain counts only)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/*/per_image.csv (headers/family counts only; not used)",
+  "~/.claude memory ilab-access.md (ilab usage)"
+ ],
+ "ambiguities": [
+  "L609.2: stored old errors taken from D001_main (only stored 1,800-token, 384-px run of the X17 model file on these 40 photos); 'middle photo' = median of per-photo |diff|, larger camera reported.",
+  "L611.6/L611.8 (and shares L611.5/L611.7): whole difference = X17 L36 new minus X17 A0 old (SPEC 'Gap'); stored published minus stored old as alternative.",
+  "L611.11-L611.14: token and turn steps read as mean of their four factorial comparisons (parallel to the cut); SPEC chain (W36-W18; L36-C36) as alternative.",
+  "L611.15: directions = per-photo cut effect (4-comparison mean), both cameras jointly.",
+  "L611.21/L611.22: equal tokens per pixel = Lp minus T36 (SPEC); Lp minus W36 as alternative.",
+  "L613.8-L613.13: FOV and metre-shift settings taken as 3,600 tokens, no turn; drives-equal mean for metre shift.",
+  "L613.14/16/19/21: band error = per-photo median of ln(d_hat/d) over band points; same (C) points for cut-minus-whole; drives equal.",
+  "L613.22/L613.23: post hoc thresholds by unstated procedure; primary procedures fixed before computing give 14 m and 8 m; text-derived bands only as a circular check.",
+  "L613.w1: pooled share of points.",
+  "L615.2/L615.3: W at 3,600 tokens on the strip's points."
+ ],
+ "notes": "All 43 rows computed; none 'cannot'. Records new/window/old reproduced exactly from per-point files fetched read-only from iLab (252 MB, kept in session scratchpad only). 40 photos in 28 drives, matching KITTI (28) in Table 4. Bootstrap: 10 seeds x B=1000, drives redrawn, numpy linear percentiles. Outputs in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G10_x17/: recomputed.json (full methods), NOTES.md, compute.py, compute_alt.py, make_output.py, per_photo.csv, stage1.json, alt_thresholds.json. iLab login lapsed after the fetch; no further remote access needed."
+}

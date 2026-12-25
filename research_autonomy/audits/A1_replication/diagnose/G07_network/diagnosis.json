@@ -1,0 +1,90 @@
+{
+ "group": "G07_network",
+ "rows": [
+  {
+   "id": "L263.1",
+   "source_value": "2295",
+   "source_where": "reports/c1_training_data.csv:9 ('Total,41068,2538,2295,165,275,274'); reports/NUMBERS.md:240 (N111), read from the log of cluster job c1_a0",
+   "source_method": "code/train_c1.py load() (lines 72-84) drops views with al>=.25 or |e|>=1. roles() (lines 35-39) then makes sites keyed by (family group, scene), where fam()/GROUP (line 26) merges MetricScenes-photo and -video into one family. Sites are ordered by sha256: 10% gate, 6% stop, rest train. The training log prints the site counts per role.",
+   "cause": "REPLICATOR_ERROR",
+   "explanation": "The replicator keyed places as (part, scene) (counts.py: sc[(r['family'], r['scene'])]). Twelve MetricScenes landmarks occur in both the photo and the video part (e.g. Colosseum, Red Square, Piazza San Marco). 11 of them are train places and are counted twice, so MetricScenes has 662 instead of 651 and the total is 2,306 instead of 2,295. The paper (line 77) defines a place as a room, drive or scene, and MetricScenes is one family. The training code gives each such scene one role.",
+   "verification": "check_places.py re-implements load/fam/roles on the replicator's iLab index copy. It reproduces the CSV exactly: 41,068 views, 2,538 dropped, train sites 381/332/6/175/651/704/46 = 2,295, stop 165, gate 275. Its roles match gate.jsonl on all 440 check/stop sites (0 mismatches). Keyed by (part, scene) instead, the train count is exactly 2,306.",
+   "verified_value": 2295,
+   "correction": "",
+   "matters": "no; the printed count is right"
+  },
+  {
+   "id": "L316.1",
+   "source_value": "2295",
+   "source_where": "reports/c1_training_data.csv:9; reports/NUMBERS.md:240 (N111)",
+   "source_method": "As L263.1: code/train_c1.py roles() counts train sites keyed by (family group, scene) after the drop rule.",
+   "cause": "REPLICATOR_ERROR",
+   "explanation": "Same as L263.1. The replicator's (part, scene) key counts 11 MetricScenes landmarks twice because they occur in both the photo and the video part.",
+   "verification": "Same run as L263.1 (check_places.py): the source method gives 2,295, the replicator's key gives 2,306.",
+   "verified_value": 2295,
+   "correction": "",
+   "matters": "no; the printed count is right"
+  },
+  {
+   "id": "L265.6",
+   "source_value": "8.36124625917033",
+   "source_where": "results/r4_C1/verdict.json:241 (over_shift.gain[2]); reports/NUMBERS.md:248 (N225)",
+   "source_method": "code/c1_score.py compare(): per-site |e| averaged over the three starts. Places are redrawn within each benchmark set with the same draws for both models: 10,000 draws, default_rng(0), percentile 2.5/97.5. The reference is MoGe-2 plus shift() = .040744, fitted on the stop sites.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "Only the interval end differs, and by redraw alone. The source's single draw (seed 0, N=10,000) is 8.361. Other seeds at N=10,000 give 8.18 to 8.38 (mean 8.27, sd .057), and 200,000 draws give 8.256. The replicator's mean of 8.197 at B=1,000 matches my 8.199 at B=1,000. The compare program used the point tolerance (.055) because the interval end is printed as its own row. Under the interval-end rule, max(.055, 4 x .223) = .89, it agrees.",
+   "verification": "check_interval.py imports c1_score and reproduces [3.770, -1.313, 8.361] exactly. It then measured the spread of the upper end over 20 seeds at N=10,000 and 40 seeds at N=1,000, and ran one draw of 200,000.",
+   "verified_value": 8.256,
+   "correction": "",
+   "matters": "no; the interval includes 0 at any draw (long-run [-1.1, 8.3]) and condition 3 fails either way"
+  },
+  {
+   "id": "L478.4",
+   "source_value": "7 (from '7 to 11% in three families')",
+   "source_where": "experiments/R4_final/PROTOCOL.md:109 (Amendment 5, item 5); reports/NUMBERS.md:308 (N284); also C1/RESULT.md:35, FINAL_REPORT.md:416",
+   "source_method": "Hand-written by the independent review of the scoring code. No script or output is stored. The only reading that reproduces both ends with exactly three families is the share of each family's full views dropped by the Amendment 2 rule over all places, training included: MetricScenes 7.30% (567/7,767), TartanAir V2 9.50%, PanoInfinigen 10.61%.",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "The paper and the protocol attribute the share to the held-out places. The figure matches family-wide shares, which are mostly training places. At the check places (full views, the views scored) the shares are PanoInfinigen 7.89, MetricScenes 7.81, TartanAir V2 3.67 and CARLA 0.40 (1 of 250). With all views they are 8.5/8.3/4.6/0.8. Check and stop places together give 7.5/8.8/2.8. No held-out reading reaches 7 to 11% in three families. The replicator's .4 comes from counting CARLA, but even with CARLA set aside the literal lower end is 3.7, not 7.",
+   "verification": "check_shares_family.py: family-wide full views give 7.30/9.50/10.61 and all views give 8.01/10.91/10.76 (the CSV ratios). check_shares_roles.py and check_places.py: check-place shares as above. The drop rule reproduces the views missing from gate.jsonl with 0 mismatches.",
+   "verified_value": 3.67,
+   "correction": "Line 478: 'In three families the held-out places leave out the views on which MoGe-2 is worst (7 to 11% of the views); the benchmarks leave out none.' -> 'In three families the views on which MoGe-2 is worst were dropped from training and held-out places alike (7 to 11% of each family's full views; 4 to 8% of the views at the check places); the benchmarks leave out none.'",
+   "matters": "no; it is a stated limit of a failed test, and the qualitative limit holds. Only the size at the check places is overstated (4 to 8%, not 7 to 11%)."
+  },
+  {
+   "id": "L478.5",
+   "source_value": "11 (from '7 to 11% in three families')",
+   "source_where": "experiments/R4_final/PROTOCOL.md:109; reports/NUMBERS.md:308 (N284)",
+   "source_method": "As L478.4: hand-written with no stored computation. It is reproduced only by the family-wide full-view drop share, where PanoInfinigen is 10.61% (all views: TartanAir V2 10.91%).",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "The upper end 11 is a family-wide share. At the check places the largest share is 7.89% (PanoInfinigen, full views), or 8.5% with all views. So under the paper's held-out wording the upper end is 8.",
+   "verification": "check_shares_family.py gives PanoInfinigen 10.61% for full views family-wide. check_shares_roles.py gives a largest check-place share of 7.89% (full views) and 8.52% (all views).",
+   "verified_value": 7.89,
+   "correction": "Same as L478.4 (replace '(7 to 11% of the views)' with '(7 to 11% of each family's full views; 4 to 8% of the views at the check places)', and reword the subject as given there).",
+   "matters": "no; the limit is qualitatively true and the size is overstated only at the check places"
+  },
+  {
+   "id": "L478.w2",
+   "source_value": "3 (from '7 to 11% in three families')",
+   "source_where": "experiments/R4_final/PROTOCOL.md:109; reports/NUMBERS.md:308 (N284)",
+   "source_method": "Hand-written. It counts the three families with a large drop share (MetricScenes, PanoInfinigen, TartanAir V2 at 7 to 11% family-wide). All other families are at 1.3% or less.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "'Three' holds under the source's family-wide reading. It also holds at the check places if CARLA is set aside, as S3 does for the check condition ('has one check place and was not counted'): MetricScenes, PanoInfinigen and TartanAir V2. The replicator's 4 counts CARLA, which loses 1 of 250 full views at its single check place, and that is also a literal reading. Neither is wrong. The root cause of the attached percentages is the same as L478.4.",
+   "verification": "check_places.py and check_shares_roles.py: at the check places 4 families lose full views (CARLA 0.4, TartanAir V2 3.7, MetricScenes 7.8, PanoInfinigen 7.9), so 3 without CARLA. Family-wide, the families with at least 7% are 3.",
+   "verified_value": 3,
+   "correction": "",
+   "matters": "no"
+  },
+  {
+   "id": "L499.3",
+   "source_value": "0.4834278786749052",
+   "source_where": "results/r4_C1/audit.json:110 (gate.within_family.slope); results/r4_C1/audit.txt:8; reports/NUMBERS.md:298 (N275)",
+   "source_method": "code/c1_audit.py: full views at the check (gate) places of all 7 families. Applied a = mean over starts of e_new - e_old, needed n = -e_old. Weights 1/(places in family)/(views in place), so families count equally. Each family is centred at its weighted means, then a pooled weighted least-squares slope sum(w x y)/sum(w x^2) is taken.",
+   "cause": "REPLICATOR_ERROR",
+   "explanation": "The replicator's reading of the unstated method (WLS, paper weights, within-family centring, 7 families, full views) matches the source. The only difference is the place key. The replicator keyed MetricScenes places as (part, scene), so the check scene 'Building_of_the_General_Staff', which is in both the photo and the video part, became 2 places (79 instead of 78). That shifts the weights and gives .4862, which rounds to .49.",
+   "verification": "check_slope.py runs the source's c1_audit.audit on the stored gate.jsonl and gets .483428, identical to audit.json. The same run with sites re-keyed as (part, scene) gives .486228, which equals the replicator's .4862.",
+   "verified_value": 0.4834,
+   "correction": "",
+   "matters": "no; .48 is right. Optionally the method could be stated: weighted least squares, places equal within a family, families equal, full views."
+  }
+ ],
+ "notes": "The written diagnosis is /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/diagnose/G07_network/DIAGNOSIS.md. The check scripts and their outputs (check_places.py, check_slope.py, check_interval.py, check_shares_family.py, check_shares_roles.py, check_ms_shared_scenes.py, out_*) are in the same folder. All checks ran on CPU in seconds. Project code (c1_score.py, c1_audit.py) was imported read-only; its existing bytecode was reused and nothing new was written outside the diagnose folder.\n\nThree of the seven rows share one replicator error, the place key (L263.1, L316.1, L499.3). The replicator keyed places as (part, scene), so MetricScenes landmarks that appear in both the photo and the video part were counted twice. It counts 79 MetricScenes check places where the source has 78. Other G07 rows that use MetricScenes check places, which are outside these seven, may carry the same small error.\n\nL265.6 is redraw noise: the printed 8.36 is the source's own seed-0 draw of 10,000, and the long-run value is about 8.26. The row agrees under the interval-end tolerance; the compare program applied the point tolerance because the end is printed as its own row.\n\nThe one real defect in the paper is at line 478. The '7 to 11% of the views' left out at held-out places matches each family's full-view drop shares over all places, mostly training places (7.30/9.50/10.61%). At the check places the shares are 3.7 to 7.9%, or 0.4% for CARLA. The suggested corrected text is in the L478.4 row. The same wording is in PROTOCOL.md:109, NUMBERS.md N284, C1/RESULT.md:35 and FINAL_REPORT.md:416; those are frozen records and were not edited. No row changes any verdict of the paper."
+}

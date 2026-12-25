@@ -1,0 +1,35 @@
+(a) original logic
+  UniK3D-L FIORD (4 places) exact -82.9 [-140.3, -15.5]
+  UniDepthV2-L FIORD (4 places) exact -54.1 [-95.0, -0.8]
+  stored paper_numbers_2.out.txt l.11-12: UniK3D-L ... exact -82.9 [-140.3, -15.5]; UniDepthV2-L ... exact -54.1 [-95.0, -0.8]
+  places 4 photos per place [24, 23, 21, 24]
+  exact distribution of the gain (35 compositions, value | chance | cumulative), top 6:
+     -21.984 |   4/256 |   240/256
+      -5.217 |   1/256 |   241/256
+      -3.189 |   4/256 |   245/256
+      -0.829 |   6/256 |   251/256
+       1.951 |   4/256 |   255/256
+       5.276 |   1/256 |   256/256
+  chance of a gain above 0: 5/256 = 1.95% (cut for the upper end: 2.5%)
+(b) other quantile rules for the upper end of UniDepthV2-L
+  np.quantile(256 ordered draws, [.025, .975], method='inverted_cdf'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='averaged_inverted_cdf'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='closest_observation'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='interpolated_inverted_cdf'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='hazen'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='weibull'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='linear'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='median_unbiased'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='normal_unbiased'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='lower'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='higher'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='midpoint'): [-95.02, -0.83]
+  np.quantile(256 ordered draws, [.025, .975], method='nearest'): [-95.02, -0.83]
+  finder's mid-p over distinct atoms (not a standard bootstrap rule): upper end 0.06, lower -98.58
+  10,000 random draws, seed 20261223 as in A8 (np.percentile, linear): -54.1 [-95.0, -0.8]
+  10,000 random draws, seed 0: -54.1 [-95.0, -0.8]
+  10,000 random draws, seed 1: -54.1 [-95.0, -0.8]
+  10,000 random draws, seed 2: -54.1 [-95.0, -0.8]
+  10,000 random draws, seed 3: -54.1 [-95.0, -0.8]
+  10,000 random draws, seed 4: -54.1 [-95.0, -0.8]
+verdict: the upper end stays below 0 under every numpy quantile rule and under random draws; only the non-standard mid-p over distinct atoms crosses 0

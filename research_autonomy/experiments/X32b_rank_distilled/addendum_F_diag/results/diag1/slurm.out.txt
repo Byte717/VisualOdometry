@@ -1,0 +1,28 @@
+HOST ilab3.cs.rutgers.edu JOB 2110932 2026-12-25T16:28:28-05:00
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+diag.py: OK
+x32b.py: OK
+x32.py: OK
+x35.py: OK
+sample.json: OK
+X32b F-diagnosis start dev=cuda hard stop 168s from job start (5s elapsed); sample 47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18 x32b 06a956787c88ac807dc1c417a9629f256ff4b764a3aae491c6ed818f545f27e7 x32 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28 x35 7552274f13c29a9547723de5cc8a7d3c57225490cf93c9f22dbecbadf0fab439 diag 7d50700364a182b85eb95f659dc75964e0bbf7b404d43e35713f9b263d5b0fce
+gpu NVIDIA RTX 4500 Ada Generation 22.0 GiB
+photos: 48 pool photos for 50 order items; probe 20; held-out 0; 34s
+teacher targets: 20 probe photos, 50 order items; 23s
+G1b dense student with zero residual vs full: max rel diff of K and U depth 0.0e+00 (limit 1e-5)
+variant (i) {'new': True, 'old': False, 'lr_new': 0.0003, 'lr_old': 3e-05, 'eps': 1e-08, 'amp': True}: F probe after 50 steps 0.025455 -> FAILS (limit 0.001); residual 2.7436; old tensors moved 0.0000% (relative); frozen groups unchanged True; step 1 {'loss': 2.3439064534613863e-05, 'rms_B': 8.901574801711831e-06, 'rms_old': 0.0, 'total_norm': 0.023309048265218735}; nonzero grads at step 1 {'B': 96, 'A': 0, 'old': 0, 'n_res': 96, 'n_old': 240}; skipped 0, non-finite 0; 24s; peak 10.06 GiB
+variant (ii) {'new': False, 'old': True, 'lr_new': 0.0003, 'lr_old': 3e-05, 'eps': 1e-08, 'amp': True}: F probe after 50 steps 0.000021 -> PASSES (limit 0.001); residual 0.0000; old tensors moved 0.0069% (relative); frozen groups unchanged True; step 1 {'loss': 2.3439064534613863e-05, 'rms_B': 0.0, 'rms_old': 2.582271736173425e-05, 'total_norm': 0.01567845419049263}; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; skipped 0, non-finite 0; 23s; peak 9.31 GiB
+variant (iii) {'new': True, 'old': True, 'lr_new': 3e-05, 'lr_old': 3e-05, 'eps': 1e-08, 'amp': True}: F probe after 50 steps 0.000770 -> PASSES (limit 0.001); residual 0.2805; old tensors moved 0.0070% (relative); frozen groups unchanged True; step 1 {'loss': 2.3439064534613863e-05, 'rms_B': 8.903577509045135e-06, 'rms_old': 2.5836878194240853e-05, 'total_norm': 0.028100529685616493}; nonzero grads at step 1 {'B': 96, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; skipped 0, non-finite 0; 24s; peak 10.40 GiB
+variant (iv) {'new': True, 'old': True, 'lr_new': 0.0003, 'lr_old': 3e-05, 'eps': 0.0001, 'amp': True}: F probe after 50 steps 0.015577 -> FAILS (limit 0.001); residual 0.7021; old tensors moved 0.0025% (relative); frozen groups unchanged True; step 1 {'loss': 2.3439064534613863e-05, 'rms_B': 8.90463161340449e-06, 'rms_old': 2.5830933736870065e-05, 'total_norm': 0.02810080535709858}; nonzero grads at step 1 {'B': 96, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; skipped 0, non-finite 0; 22s; peak 10.40 GiB
+variant (v): fp32 (autocast off, TF32 off) of (ii), the lowest step-50 probe of (i)-(iv)
+variant (v1): not run (time)
+variant (v): not run (elapsed 160s + 1.2 x estimate 57s > hard stop 168s)
+DECISION (lead's rule, (v) may not be v4): v4 = variant (ii): F probe after 50 steps 0.000021 <= 0.001
+X32b F-diagnosis end 160s
+EXIT 0 2026-12-25T16:31:10-05:00
+--- sacct
+2110932       COMPLETED   00:02:44           ilab3 
+--- sha256 on the cluster
+5eac5ba2f1d8366e0feb149d2230f3183d3dabcaa7765f32e0735e565e77e646  run.out.txt
+5d2f41f1b0841b504af174590f84f9512772c3295fc461d3a03c826e0a0279bd  diag.jsonl
+837edb79c5d94e37090276c5f80c32cad184b01f05b65311b5e3f518ebfbbaec  diag.json

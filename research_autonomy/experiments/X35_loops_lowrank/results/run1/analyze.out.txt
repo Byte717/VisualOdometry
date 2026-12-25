@@ -1,0 +1,31 @@
+protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32 evaluation; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown
+arm|stage     AbsRel K  AbsRel U   |e| K   |e| U   bad K d to full
+full|ref        0.0898    0.1868  0.0330  0.2086  0.0000       nan
+L-F|before      0.8810    0.8061  2.2245  1.7767  0.0000    2.3207
+L-F|after       0.3113    0.3481  0.1480  0.1568  0.0000    0.2643
+S-F|before      0.8825    0.8167  2.2267  1.8376  0.0000    2.3226
+S-F|after       0.2257    0.6240  0.0847  0.4177  0.0000    0.1926
+L-U|before      0.7159    0.6343  1.2841  1.0417  0.0000    1.3915
+L-U|after       0.1082    0.1098  0.0492  0.0747  0.0000    0.0729
+L-R0|before     0.8238    0.8347  1.7181  1.7864  0.0000    1.8072
+L-R0|after      0.1031    0.1044  0.0458  0.0504  0.0000    0.0668
+L-R1|before     0.2796    0.2513  0.1362  0.1303  0.0000    0.2281
+L-R1|after      0.1139    0.1130  0.0517  0.0791  0.0000    0.0759
+L-R2|before     0.8576    0.7126  2.0290  1.2715  0.0000    2.1253
+L-R2|after      0.1702    1.7269  0.0736  0.9587  0.0000    0.1516
+L-C|before      0.7198    0.7559  1.3197  1.4640  0.0000    1.4196
+L-C|after       0.1200    0.1184  0.0602  0.0815  0.0000    0.0832
+S-U|before      0.7360    0.6278  1.3669  1.0382  0.0000    1.4728
+S-U|after       0.1177    0.1924  0.0582  0.1158  0.0000    0.0851
+
+control (63 photos, planted teacher): distance to teacher before 0.4881 after 0.1072 (after/before 0.220, gain interval [0.3119, 0.4539]); recovery of M' error 0.935 [0.847, 1.013], after/M' interval [0.979, 1.002]; M' bad K 0.0000; passes=True; AbsRel K teacher/before/after {'teacher': 0.8071265120606723, 'before': 0.6915527194507294, 'after': 0.7996427574678553}
+
+[K_absrel] (PRIMARY, marks; protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32 evaluation; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown)
+  L-F - S-F +0.0856 [0.0622, 0.1141] K1=True; L-F - mean(L-R) +0.1822 [0.1358, 0.2486] seeds [0.1031, 0.1139, 0.1702] K2=True; 1 - L-F/L-U -1.878 [-2.3813, -1.4294] P1=False; wrecked after {'L-F': True, 'S-F': False, 'L-U': False, 'L-R0': False, 'L-R1': False, 'L-R2': False}
+  mark on K_absrel: KILL; extra {"L-U_minus_S-U": [-0.009538216791729198, [-0.020406453401012603, -0.001874738543197878]], "L-C_minus_L-F": [-0.19133073162597014, [-0.26557562408307506, -0.1415673395604337]], "L-F_below_every_L-R_seed": false, "L-F_minus_S-F_before": [-0.001539950638190124, [-0.0063300789259655545, 0.0028479091288827005]]}
+
+[U_absrel] (secondary, description only; protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32 evaluation; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown)
+  L-F - S-F -0.2759 [-0.309, -0.2404] K1=False; L-F - mean(L-R) -0.3000 [-0.3266, -0.2678] seeds [0.1044, 0.113, 1.7269] K2=False; 1 - L-F/L-U -2.171 [-2.9613, -1.5293] P1=False; wrecked after {'L-F': False, 'S-F': True, 'L-U': False, 'L-R0': False, 'L-R1': False, 'L-R2': True}
+  mark on U_absrel: NEITHER; extra {"L-U_minus_S-U": [-0.08257758086204586, [-0.11885093303907313, -0.05269759931932718]], "L-C_minus_L-F": [-0.22968605118358787, [-0.32477918851957877, -0.16223075290418834]], "L-F_below_every_L-R_seed": false, "L-F_minus_S-F_before": [-0.010586745506400042, [-0.03470571597637019, 0.012159378372054682]]}
+
+MARK (primary, K_absrel): KILL

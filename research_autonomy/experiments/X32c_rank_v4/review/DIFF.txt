@@ -1,0 +1,73 @@
+1,2c1,4
+< """X32b: X32's rank family (A, C, D, E x3) at >= 25.0 % of MoGe-2 ViT-L's encoder module, each distilled from the full model with recipe v3
+< (../DISTILL_RECIPE_v3.md); X32's marks are read after distillation. ../RULES.md is the specification.
+---
+> """X32c: X32's rank family (A, C, D, E x3) at >= 25.0 % of MoGe-2 ViT-L's encoder module, each distilled from the full model with recipe v4
+> (../RULES.md section 4: v3 with no residual, so only norms, biases and LayerScales train at 3e-5); X32's marks are read after distillation.
+> This file is X32b's frozen x32b.py (sha256 06a956787c88…f27e7) with Q = 0 and X32c labels, nothing else (../review/DIFF.txt). With Q = 0 the
+> residual factors are empty tensors: the residual adds exact zeros and the "new" group trains nothing, so distil_v3 runs recipe v4.
+6,7c8,9
+< usage (cluster): python x32b.py <sample.json> <out dir> --x32-fisher <fisher.json> [--hard-stop-min 62]
+<                  python x32b.py <sample.json> <out dir> --x32-fisher <fisher.json> --smoke   (gates and timings only: no held-out photo is
+---
+> usage (cluster): python x32c.py <sample.json> <out dir> --x32-fisher <fisher.json> [--hard-stop-min 62]
+>                  python x32c.py <sample.json> <out dir> --x32-fisher <fisher.json> --smoke   (gates and timings only: no held-out photo is
+32c34
+< Q = 31                          # residual rank on each of the 96 matrices: 24*31*16384 = 12,189,696, the closest to X35's 12,042,240 new parameters
+---
+> Q = 0                           # X32c: no residual (recipe v4 does not train one; at B = 0 it would be inert); X32b had 31
+38a41,42
+> AIII, Q_AIII, LR_AIII = 'A_iii', 31, 3e-5   # post-hoc description arm (lead, after the F-diagnosis; RULES 4b): X32b's arm A with its q = 31 residual
+>                                             # inside the same budget P*, trained with the diagnosis's variant (iii); never in the mark
+221c225
+< def distil_v3(m, net, student, photos, cache, order, dev, log, tag, out_jsonl, probe_set, tau=None, stop_after=None, quiet=False):
+---
+> def distil_v3(m, net, student, photos, cache, order, dev, log, tag, out_jsonl, probe_set, tau=None, stop_after=None, quiet=False, lr_new=LR_NEW):
+228,229c232,233
+<     opt = torch.optim.AdamW([dict(params=new, lr=LR_NEW), dict(params=old, lr=LR_OLD)], betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0)
+<     base, steps = [LR_NEW, LR_OLD], len(order)
+---
+>     opt = torch.optim.AdamW([dict(params=new, lr=lr_new), dict(params=old, lr=LR_OLD)], betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0)
+>     base, steps = [lr_new, LR_OLD], len(order)
+270c274
+<                        grad_norm=float(gn), lr_new=LR_NEW*f, below_eps_frac=float(np.mean(low[-100:])) if low else None,
+---
+>                        grad_norm=float(gn), lr_new=lr_new*f, below_eps_frac=float(np.mean(low[-100:])) if low else None,
+311c315
+<     X.say(log, f'X32b start dev={dev} smoke={smoke} sample {X.sha(sample)} x32b.py {X.sha(os.path.abspath(__file__))} '
+---
+>     X.say(log, f'X32c start dev={dev} smoke={smoke} sample {X.sha(sample)} x32c.py {X.sha(os.path.abspath(__file__))} '
+342a347,351
+>     _, _, res3, lb3 = budget(P_bb, P_enc, shapes, q=Q_AIII)     # X32b's budget: the q = 31 residual inside P*
+>     fr = arm_fracs(scores, shapes, lb3)['A']; r, cost = X.ranks_from_fracs(fr, shapes, lb3); P = arm_params(nonmat, cost, res3)
+>     plan[AIII] = dict(fracs=[float(x) for x in fr], ranks=r, params=P, cut_encoder_module=(P_bb-P)/P_enc, cut_backbone=(P_bb-P)/P_bb,
+>                       cut_whole_model=(P_bb-P)/P_all, dense_blocks=[b for b in range(N_BLOCKS) if fr[b] >= 1], q=Q_AIII, lr_new=LR_AIII,
+>                       post_hoc='description only (RULES 4b)')
+387,388c396,397
+<     for name in ARMS+('F',):
+<         st = build_student(orig, plan[name]['ranks'], svd, dev); P = count_student(bb, st); groups(st); del st
+---
+>     for name in ARMS+('F', AIII):
+>         st = build_student(orig, plan[name]['ranks'], svd, dev, q=plan[name].get('q', Q)); P = count_student(bb, st); groups(st); del st
+513a523,539
+> 
+>     # post-hoc description arm A_iii (RULES 4b): last, only if no gate has failed and it fits the hard stop; its after-evaluation only if its
+>     # own do-no-harm gate passes. Never part of the mark or of the gate reading.
+>     if not harmed:
+>         if (time.time()-t0+1.2*last)/60 > hard:
+>             X.say(log, f'HARD STOP before the post-hoc arm {AIII} (elapsed {(time.time()-t0)/60:.1f} min, longest arm {last/60:.1f} min)')
+>         else:
+>             ta = time.time()
+>             st = build_student(orig, plan[AIII]['ranks'], svd, dev, q=Q_AIII); bb.blocks = st
+>             tr = distil_v3(m, net, st, train, cache, order, dev, log, AIII, tj, probe_set, lr_new=LR_AIII)
+>             if tr['gate']:
+>                 evaluate(AIII, 'after')
+>             state = {k: v.detach().cpu() for k, v in st.state_dict().items() if not (k.endswith('.P') or k.endswith('.Q') or k.endswith('.W'))}
+>             pth = os.path.join(outdir, f'trained_{AIII}.pt'); torch.save(state, pth)
+>             info[AIII] = dict(plan[AIII], train=tr, trained_sha256=X.sha(pth))
+>             del st; check_orig(); done.append(AIII)
+>             X.say(log, f'post-hoc arm {AIII} (description only): done in {time.time()-ta:.0f}s (gate {"passes" if tr["gate"] else "FAILS, after not evaluated"})')
+515c541
+<     X.say(log, f'X32b end {time.time()-t0:.0f}s')
+---
+>     X.say(log, f'X32c end {time.time()-t0:.0f}s')

@@ -1,0 +1,1084 @@
+{
+ "group": "G02_sec55_cut",
+ "task": "G02_sec55_cut",
+ "items": [
+  {
+   "id": "L16.1",
+   "status": "computed",
+   "point": 5,
+   "method": "[BASE] Unknown camera, published moge2 vs each of 18 runs, seven sets. lo>0: Depth Pro 2 largest, MetricAnything, UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L. Per-seed counts all 5.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup of L291.w1, recomputed"
+  },
+  {
+   "id": "L16.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "[BASE] Over published moge2 with e+.0407 on every photo. lo>0: Depth Pro 2 largest, MetricAnything. Per-seed counts all 2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L16.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "[BASE] True camera (_withK runs vs moge2_withK): none with lo>0 on seven sets, none on six without DIODE; per-seed counts all 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L38.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "As L291.w1.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup of L291.w1"
+  },
+  {
+   "id": "L38.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "As L291.w2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L38.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "As L292.w1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L38.w5",
+   "status": "computed",
+   "point": 5,
+   "method": "As L291.w1.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup of L291.w1"
+  },
+  {
+   "id": "L77.4",
+   "status": "computed",
+   "point": 6,
+   "method": "I counted the distinct scene ids among the 20 DIODE scan labels in errors_44runs.npz. The label pl is '<indoors|outdoor>/scene_000xx/scan_00yyy'; the scene is the label with the scan part dropped. Scenes (scans): indoors/scene_00019 (1), _00020 (4), _00021 (5); outdoor/scene_00022 (5), _00023 (3), _00024 (2). The file names agree with the labels.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L291.3",
+   "status": "computed",
+   "point": 6,
+   "method": "As L77.4.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L291.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "[BASE] Unknown camera, published moge2 vs each of 18 runs, seven sets. lo>0: Depth Pro 2 largest 23.7 [17.3, 29.5], MetricAnything 20.6 [14.7, 26.5], UniK3D-L 11.9 [2.1, 20.5], FoundationGeo-1.1 11.3 [1.1, 20.2], Depth Pro 2 L 9.1 [2.2, 15.4]. Per-seed counts all 5.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L291.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "[BASE] Over published moge2 +.0407. lo>0: Depth Pro 2 largest 17.1 [8.8, 24.4] and MetricAnything 13.8 [8.6, 19.1]. Both are among the five leads; per-seed counts all 2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L291.w3",
+   "status": "computed",
+   "point": 4,
+   "method": "[BASE] Six sets without DIODE, unknown camera. lo>0: Depth Pro 2 largest, MetricAnything, UniK3D-L, FoundationGeo-1.1. Per-seed counts [4,4,3,4,4,5,3,4,4,3]. UniK3D-L 11.55 [0.14, 21.54] (lo sd 0.69; lo>0 in 5 of 10 seeds). Depth Pro 2 L 7.95 [-0.24, 15.34].",
+   "ambiguity": "The count is decided by the lower end averaged over seeds. UniK3D-L's lower end (0.14, sd 0.69) is within seed noise of 0, so the mechanical count is 4; it is 3 if this border case is not counted.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "border case (lower end within 1 seed-sd of 0) not counted",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "L291.w4",
+   "status": "computed",
+   "point": 4,
+   "method": "[BASE] DIODE places are its 6 scenes (scan part of the stored label dropped), photos equal within a scene. lo>0: Depth Pro 2 largest, MetricAnything, UniK3D-L, Depth Pro 2 L. Per-seed counts all 4. FoundationGeo-1.1 11.24 [-1.21, 21.72] drops out.",
+   "ambiguity": "The paper does not say whether photos or scans count equally inside a DIODE scene. Primary: photos equal.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "L291.w5",
+   "status": "computed",
+   "point": 2,
+   "method": "[BASE] Over MoGe-2 +.0407. Without DIODE: Depth Pro 2 largest 20.2 [10.96, 28.00], MetricAnything 16.4 [10.14, 22.88]. With DIODE scenes as places: 17.2 [6.90, 26.09] and 12.8 [7.24, 18.41]. Both runs stay above 0 in both variants.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L291.w6",
+   "status": "computed",
+   "point": 3,
+   "method": "[BASE] Each model and MoGe-2 gets its own constant k, fitted on the other six benchmarks: the weighted median of -e, which minimises the weighted mean |e+k| with places equal within a set and sets equal. k is refitted in every draw. Gain of (model+k_model) over (moge2+k_moge2). lo>0: Depth Pro 2 largest 19.6 [10.79, 27.07], MetricAnything 17.5 [10.98, 24.03], UniK3D-L 10.23 [0.01, 18.77] (lo sd 0.53; lo>0 in 3 of 10 seeds).",
+   "ambiguity": "The paper states neither the fit criterion nor whether the constant is refitted in each draw. Primary: weighted median (R4 PROTOCOL fits offsets 'by mean |e|'), refitted in every draw (X4/K42/AMENDMENT_1.md). UniK3D-L's lower end is at 0 within seed noise; the mechanical count includes it, but the text's 'clearly' may exclude it.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "border case not counted",
+     "point": 2
+    },
+    {
+     "label": "constant = weighted mean of -e, refit per draw",
+     "point": 2
+    },
+    {
+     "label": "weighted median fitted once, no refit",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "L292.3",
+   "status": "computed",
+   "point": -0.8196,
+   "lo": -12.6413,
+   "hi": 9.4654,
+   "lo_sd": 0.5598,
+   "hi_sd": 0.3287,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] UniK3D-L vs moge2, unknown camera, six sets without KITTI (DIODE in).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "also without DIODE",
+     "point": -5.107,
+     "lo": -20.0956,
+     "hi": 7.7789
+    }
+   ]
+  },
+  {
+   "id": "L292.4",
+   "status": "computed",
+   "point": -4.3009,
+   "lo": -18.0473,
+   "hi": 7.3146,
+   "lo_sd": 0.5157,
+   "hi_sd": 0.5844,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] FoundationGeo-1.1 vs moge2, unknown camera, without KITTI.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "also without DIODE",
+     "point": -2.7947,
+     "lo": -19.6446,
+     "hi": 10.77
+    }
+   ]
+  },
+  {
+   "id": "L292.5",
+   "status": "computed",
+   "point": -1.4133,
+   "lo": -10.272,
+   "hi": 6.0277,
+   "lo_sd": 0.3901,
+   "hi_sd": 0.2689,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] Depth Pro 2 L vs moge2, unknown camera, without KITTI.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "also without DIODE",
+     "point": -6.0792,
+     "lo": -17.5119,
+     "hi": 2.9727
+    }
+   ]
+  },
+  {
+   "id": "L292.7",
+   "status": "computed",
+   "point": 16.4408,
+   "lo": 2.236,
+   "hi": 28.2476,
+   "lo_sd": 0.5154,
+   "hi_sd": 0.4335,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] depthpro2_h_withK vs moge2_withK, without KITTI.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.8",
+   "status": "computed",
+   "point": -5.8876,
+   "lo": -15.1529,
+   "hi": 2.5349,
+   "lo_sd": 0.571,
+   "hi_sd": 0.4363,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] depthpro2_h_withK vs moge2_withK, without HAMMER.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.9",
+   "status": "computed",
+   "point": 18.6984,
+   "lo": 1.1514,
+   "hi": 32.1612,
+   "lo_sd": 0.3764,
+   "hi_sd": 0.5922,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] depthpro2_h_withK vs moge2_withK, without KITTI and DIODE.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.10",
+   "status": "computed",
+   "point": -12.0907,
+   "lo": -22.2017,
+   "hi": -2.8093,
+   "lo_sd": 0.3606,
+   "hi_sd": 0.2652,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] depthpro2_h_withK vs moge2_withK, without HAMMER and DIODE.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "[BASE] True camera: no run has lo>0 on seven sets or on six without DIODE. Per-seed counts all 0 in both.",
+   "ambiguity": "The row covers both the seven-set and the six-set count; both are 0.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "[BASE] True-camera point gains of the five leads: Depth Pro 2 largest 8.8, MetricAnything -12.0, UniK3D-L -2.4, FoundationGeo-1.1 -15.0, Depth Pro 2 L -4.3. Four are negative.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L292.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "[BASE] Unknown-camera gains without KITTI for the four runs with a true-camera loss: MetricAnything 10.7 [3.85, 17.43] stays ahead; UniK3D-L -0.8 [-12.64, 9.47], FoundationGeo-1.1 -4.3 [-18.05, 7.31] and Depth Pro 2 L -1.4 [-10.27, 6.03] lose their lead.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.2",
+   "status": "computed",
+   "point": -8.225,
+   "lo": -15.3309,
+   "hi": -1.4089,
+   "lo_sd": 0.2177,
+   "hi_sd": 0.2816,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] NYUv2 alone, published moge2 +.0407 vs moge2, unknown camera, 157 places of 8 photo numbers.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.3",
+   "status": "computed",
+   "point": 11.3732,
+   "lo": 5.1203,
+   "hi": 17.4702,
+   "lo_sd": 0.1641,
+   "hi_sd": 0.2779,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Whole photos from results/x22/records.jsonl.gz: model moge2, frame W, cam U, field e. NYUv2 alone, 654 photos, 157 blocks of 8 photo numbers; these agree with the records' place field. e+.0407 vs e; places redrawn, 10 seeds x B=1000.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.4",
+   "status": "computed",
+   "point": -10.8217,
+   "lo": -14.0028,
+   "hi": -7.5769,
+   "lo_sd": 0.1834,
+   "hi_sd": 0.1313,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Whole photos (x22, moge2, W, U). DDAD alone, 1000 photos, 50 blocks of 80 frame numbers. e+.0407 vs e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.5",
+   "status": "computed",
+   "point": -0.6692,
+   "method": "[BASE] DDAD alone, published moge2 on cut photos, unknown camera, 50 places. Point only; the interval would be [-4.32, 2.85].",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.6",
+   "status": "computed",
+   "point": -6.6856,
+   "lo": -22.2039,
+   "hi": 8.7601,
+   "lo_sd": 0.612,
+   "hi_sd": 0.4387,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] ETH3D alone (10 scenes), published moge2 on cut photos, unknown camera, e+.0407 vs e. Interval by redrawing places.",
+   "ambiguity": "Cut (published run) or whole photos (x22)? Primary: cut and published, because the next sentence pairs ETH3D with our own cut-photo run (-8.6). Redraws or exact enumeration? Primary: redraws, because the paper does not call this interval exact.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "exact enumeration of all 10^10 redraws, cut, published (linear)",
+     "point": -6.6856,
+     "lo": -22.3374,
+     "hi": 8.8215
+    },
+    {
+     "label": "whole photos (x22), redraws",
+     "point": -7.1309,
+     "lo": -23.1965,
+     "hi": 8.179
+    },
+    {
+     "label": "whole photos (x22), exact",
+     "point": -7.1309,
+     "lo": -22.7049,
+     "hi": 8.4399
+    }
+   ]
+  },
+  {
+   "id": "L294.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "True camera. Per set, gain of MoGe-2 +.0407 over MoGe-2, places equal, redraws 10 seeds x B=1000. Seven benchmarks: published moge2_withK. ZEDD (46), RELLIS-3D (20) and FIORD (4): our runs, R2/gate1_records arm moge2/K, field e_med. Gains: NYUv2 -15.0 [-23.74, -6.63]; KITTI -38.8 [-59.09, -20.43]; ETH3D -11.3 [-22.96, 2.97]; iBims-1 -2.6 [-12.30, 6.72]; DDAD -27.5 [-36.06, -19.23]; DIODE -8.0 [-14.52, -2.11]; HAMMER -19.4 [-42.50, -12.08]; ZEDD -8.0 [-13.00, -3.91]; RELLIS-3D -8.3 [-8.92, -7.86]; FIORD -6.1 [-54.49, 23.50]. Exact enumeration on ETH3D, HAMMER and FIORD gives the same verdicts.",
+   "ambiguity": "The paper does not name the MoGe-2 run on the three later sets. I used our gate1 runs: rellis.jsonl.gz, whose unknown-camera constant gain of 17.2 equals Table S3. rellis_nocomp gives the same verdict.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "As L294.w1. The interval lies below 0 on NYUv2, KITTI, DDAD, DIODE, HAMMER, ZEDD and RELLIS-3D.",
+   "ambiguity": "As L294.w1.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.w3",
+   "status": "computed",
+   "point": 9,
+   "method": "As L294.w1, without DIODE: all 9 point gains are negative.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L294.w4",
+   "status": "computed",
+   "point": 6,
+   "method": "As L294.w2, without DIODE: NYUv2, KITTI, DDAD, HAMMER, ZEDD, RELLIS-3D.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L296.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "As L291.w1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L296.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "As L291.w2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L296.w5",
+   "status": "computed",
+   "point": 0,
+   "method": "As L292.w1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L351.7",
+   "status": "computed",
+   "point": 3.5683,
+   "method": "Ray-to-axis depth ratio sqrt(1+((u-512)/fx)^2+((v-384)/fy)^2), averaged over all 1024x768 pixel centres. At fx,fy = 1321,1321: mean ratio-1 3.81%, mean ln ratio 3.71%, 1-mean(1/ratio) 3.62%. At 1336,1321: 3.76%, 3.66%, 3.57%. All lie in 3 to 4%. With the camera file (886.81, 927.06) the value would be 7.97%.",
+   "ambiguity": "The paper does not say which measure or focal length spans '3 to 4%'. Lower end = the smallest variant, upper end = the largest.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L351.8",
+   "status": "computed",
+   "point": 3.8092,
+   "method": "As L351.7 (largest variant: mean ratio-1 at 1321x1321).",
+   "ambiguity": "As L351.7.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L351.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "[LAMBDA] [BASE] 19 verdicts with the true camera on seven sets: the 18 runs vs MoGe-2, and MoGe-2 +.0407 vs MoGe-2. A verdict is above 0, below 0 or open. No verdict changes at any lambda in the grid. Also 0 changes with delta = ln(1.012) and with independent shares.",
+   "ambiguity": "The paper does not say how a share maps to e, nor whether the share is per model. Primary: one common lambda, with the full shortfall at lambda = 1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "independent shares (0, .5, 1)",
+     "point": 0
+    },
+    {
+     "label": "opposite sign",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L351.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "[BASE] True camera, six sets without DIODE: no run has lo>0; per-seed counts all 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L374.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "As L291.w1.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup"
+  },
+  {
+   "id": "L374.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "As L291.w2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L374.w4",
+   "status": "computed",
+   "point": 0,
+   "method": "As L292.w1 (seven sets).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L374.w8",
+   "status": "computed",
+   "point": 4,
+   "method": "As L291.w3.",
+   "ambiguity": "UniK3D-L's lower end (0.14, sd 0.69) is at 0 within seed noise: 4 by the mechanical rule, 3 if the border case is excluded.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "border case not counted",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "L374.w9",
+   "status": "computed",
+   "point": 3,
+   "method": "As L291.w6.",
+   "ambiguity": "As L291.w6.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "border case not counted",
+     "point": 2
+    },
+    {
+     "label": "weighted mean fit",
+     "point": 2
+    },
+    {
+     "label": "median fit, no refit",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "L520.2",
+   "status": "computed",
+   "point": 6,
+   "method": "As L77.4.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L520.3",
+   "status": "computed",
+   "point": 11.2398,
+   "lo": -1.2094,
+   "hi": 21.72,
+   "lo_sd": 0.6029,
+   "hi_sd": 0.3493,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] FoundationGeo-1.1 vs moge2, unknown camera, DIODE places = 6 scenes, photos equal within a scene.",
+   "ambiguity": "The paper does not say whether photos or scans count equally within a scene. Primary: photos.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": 11.3097,
+     "lo": -1.3418,
+     "hi": 21.9161
+    }
+   ]
+  },
+  {
+   "id": "L520.4",
+   "status": "computed",
+   "point": -11.3076,
+   "lo": -28.2487,
+   "hi": 3.9082,
+   "lo_sd": 0.8457,
+   "hi_sd": 0.5671,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] UniDepthV2-L vs moge2, unknown camera, DIODE scenes as places.",
+   "ambiguity": "As L520.3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": -11.2657,
+     "lo": -28.0243,
+     "hi": 3.2154
+    }
+   ]
+  },
+  {
+   "id": "L520.5",
+   "status": "computed",
+   "point": -10.2528,
+   "lo": -21.0935,
+   "hi": 0.0176,
+   "lo_sd": 0.3504,
+   "hi_sd": 0.5507,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] moge2_vitb vs moge2, unknown camera, DIODE scenes as places.",
+   "ambiguity": "As L520.3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": -10.4504,
+     "lo": -21.6397,
+     "hi": -0.2912
+    }
+   ]
+  },
+  {
+   "id": "L520.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "As L291.w1.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup"
+  },
+  {
+   "id": "L520.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "As L291.w4.",
+   "ambiguity": "Photos or scans equal within a scene; both give 4.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "L520.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "[BASE] DIODE scenes as places, over MoGe-2 +.0407: Depth Pro 2 largest and MetricAnything. Per-seed counts all 2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L520.w4",
+   "status": "computed",
+   "point": 0,
+   "method": "[BASE] DIODE scenes as places, true camera: no run has lo>0. Per-seed counts [0,0,0,0,0,0,0,0,1,0].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "scans equal within a DIODE scene",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L522.2",
+   "status": "computed",
+   "point": 4.9037,
+   "lo": 1.7578,
+   "hi": 8.2212,
+   "lo_sd": 0.1549,
+   "hi_sd": 0.152,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] Constant .0407 over published moge2, unknown camera, one set left out at a time. The minimum is without KITTI, and the interval is that case's. All cases: no NYUv2 8.9, no KITTI 4.9, no ETH3D 9.4, no iBims-1 7.2, no DDAD 9.1, no DIODE 7.1, no HAMMER 8.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.3",
+   "status": "computed",
+   "point": 23.2771,
+   "lo": 15.7761,
+   "hi": 30.0446,
+   "lo_sd": 0.4475,
+   "hi_sd": 0.452,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[AVG5] Gain over MoGe-2, unknown camera. The minimum over the leave-one-out cases is without KITTI. Other cases: no NYUv2 35.2, no ETH3D 37.8, no iBims-1 32.4, no DDAD 34.7, no DIODE 34.4, no HAMMER 34.0.",
+   "ambiguity": "The average is built from per-photo e; photo weighting taken from 5.1 and S2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.4",
+   "status": "computed",
+   "point": 10.7255,
+   "lo": 3.7015,
+   "hi": 16.438,
+   "lo_sd": 0.4067,
+   "hi_sd": 0.2101,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[AVG5] Gain over MetricAnything, unknown camera. The minimum is without iBims-1. Other cases: no NYUv2 15.3, no KITTI 13.4, no ETH3D 18.7, no DDAD 20.5, no DIODE 14.7, no HAMMER 15.4.",
+   "ambiguity": "As L522.3.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.5",
+   "status": "computed",
+   "point": 5.0115,
+   "lo": 0.5908,
+   "hi": 9.1732,
+   "lo_sd": 0.1895,
+   "hi_sd": 0.1802,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "[BASE] moge2_vitl_normal_withK vs moge2_withK, true camera, without HAMMER.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Smallest lower end over the seven leave-one-out cases: constant .0407 1.76; average of five over MoGe-2 15.78; average of five over MetricAnything 3.70. All three stay above 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "On all seven sets: the constant fitted on the other benchmarks 4.2 [0.67, 8.56] (weighted median, refit per draw), the average of five over the largest Depth Pro 2 12.8 [2.14, 22.24], and the average of five over MoGe-2 with the true camera 10.0 [0.70, 17.33]. Cases that lose lo>0: the constant without KITTI, iBims-1, DDAD, DIODE or HAMMER; over Depth Pro 2 without KITTI, iBims-1 or DIODE; true camera without ETH3D, iBims-1, DDAD or DIODE.",
+   "ambiguity": "The set of checked gains is defined only by the text, and the fit method of the constant is not stated (see L291.w6).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "[BASE] Leads among the five with lo>0, one set left out at a time: no NYUv2 5, no KITTI 2, no ETH3D 5, no iBims-1 3, no DDAD 5, no DIODE 4, no HAMMER 4. Minimum 2. MetricAnything and Depth Pro 2 largest always stay, also over MoGe-2 +.0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w4",
+   "status": "computed",
+   "point": 5,
+   "method": "As L522.w3 (maximum).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w5",
+   "status": "computed",
+   "point": 1,
+   "method": "[BASE] True camera without KITTI: only the largest Depth Pro 2 has lo>0, 16.4 [2.24, 28.25]. Per-seed counts all 1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L522.w6",
+   "status": "computed",
+   "point": 1,
+   "method": "[BASE] True camera without HAMMER: only MoGe-2 with normals has lo>0, 5.0 [0.59, 9.17]. Per-seed counts all 1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L536.2",
+   "status": "computed",
+   "point": 1.1482,
+   "method": "Usable sideways pairs (390; with 217 tilt pairs, 607 in all) from experiments/X15_benchmark_check/lens_result.json, per-pair rows. Width focal by two ways: median free-fit f = 1336.34 px; median best scale s of the stored lens x 1321.38 = 1336.74 px. Shortfall = 100*(1 - 1321/fx): 1.148% and 1.178%. The second program gives 1336.31 and 1336.76. Arithmetic on the printed values: 1-1321/1336 = 1.123%.",
+   "ambiguity": "The paper does not name the two ways. I read them from X15 RULES.md A4 as the free fit and the scale of the stored lens. The base of the percentage is not stated either.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "arithmetic 1-1321/1336",
+     "point": 1.1228
+    },
+    {
+     "label": "way 1 as f/1321-1",
+     "point": 1.1616
+    },
+    {
+     "label": "way 1 vs stored 1321.38",
+     "point": 1.1198
+    }
+   ]
+  },
+  {
+   "id": "L536.3",
+   "status": "computed",
+   "point": 1.1777,
+   "method": "As L536.2 (upper end, the scale way).",
+   "ambiguity": "As L536.2.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "way 2 as s-1",
+     "point": 1.1626
+    },
+    {
+     "label": "way 2 as 1-1/s",
+     "point": 1.1493
+    },
+    {
+     "label": "arithmetic 1336/1321-1",
+     "point": 1.1355
+    }
+   ]
+  },
+  {
+   "id": "L536.7",
+   "status": "computed",
+   "point": 9.6941,
+   "method": "[LAMBDA] Average of five, built from the members' corrected e, vs moge2_withK. True camera, seven sets, photos equal within a set, S5 redraw units. Gain is 10.01 at lambda 0 and 9.69 at lambda 1; minimum over lambda.",
+   "ambiguity": "Not stated in the paper: how a share maps to e, whether the share is common or per model, its sign, and B per run.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": 9.6291
+    },
+    {
+     "label": "opposite sign",
+     "point": 10.0054
+    }
+   ]
+  },
+  {
+   "id": "L536.8",
+   "status": "computed",
+   "point": 10.0054,
+   "method": "As L536.7 (maximum over lambda, at lambda 0).",
+   "ambiguity": "As L536.7.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": 10.1008
+    },
+    {
+     "label": "opposite sign",
+     "point": 10.2802
+    }
+   ]
+  },
+  {
+   "id": "L536.9",
+   "status": "computed",
+   "point": 0.314,
+   "method": "As L536.7. Lower end from the 10 runs x 1000 draws pooled: minimum over lambda (at lambda 1).",
+   "ambiguity": "As L536.7.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": 0.1543
+    },
+    {
+     "label": "opposite sign",
+     "point": 0.6125
+    }
+   ]
+  },
+  {
+   "id": "L536.10",
+   "status": "computed",
+   "point": 0.6125,
+   "method": "As L536.9: maximum of the pooled lower end (at lambda 0).",
+   "ambiguity": "As L536.7.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": 0.7974
+    },
+    {
+     "label": "opposite sign",
+     "point": 0.9051
+    }
+   ]
+  },
+  {
+   "id": "L536.11",
+   "status": "computed",
+   "point": -0.5693,
+   "method": "As L536.7. Lower end of single runs (each B=1000): minimum over 10 runs and lambda.",
+   "ambiguity": "As L536.7. The range over single runs grows with the number of runs and shrinks as B grows.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": -0.6326
+    },
+    {
+     "label": "opposite sign",
+     "point": -0.2202
+    }
+   ]
+  },
+  {
+   "id": "L536.12",
+   "status": "computed",
+   "point": 1.3819,
+   "method": "As L536.11: maximum.",
+   "ambiguity": "As L536.11.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one share per model",
+     "point": 1.5573
+    },
+    {
+     "label": "opposite sign",
+     "point": 1.6084
+    }
+   ]
+  },
+  {
+   "id": "L536.13",
+   "status": "computed",
+   "point": -0.7549,
+   "method": "[LAMBDA] Superseded first count: moge2_withK held at lambda 0 while the whole average is shifted by lambda*delta. Single runs (B=1000); minimum over 10 runs and lambda in [0, 1].",
+   "ambiguity": "The paper does not say whether the first count scanned the share or used only the full share. Primary: a scan from 0 to 1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "average at full share only",
+     "point": -0.7549
+    },
+    {
+     "label": "opposite sign",
+     "point": -0.2202
+    }
+   ]
+  },
+  {
+   "id": "L536.14",
+   "status": "computed",
+   "point": 1.3819,
+   "method": "As L536.13: maximum.",
+   "ambiguity": "As L536.13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "average at full share only",
+     "point": 0.9301
+    },
+    {
+     "label": "opposite sign",
+     "point": 1.8072
+    }
+   ]
+  },
+  {
+   "id": "L536.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "The per-pair records of the DIODE check (X15 RULES A4) hold two estimates of the lens: the free fit f and the best scale s of the stored lens. Both give the width shortfall. The two programs give the same medians.",
+   "ambiguity": "The paper does not name the two ways; reading them as the two programs also gives 2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L536.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "As L351.w1: no change in the 19 verdicts (18 runs and the constant, true camera, seven sets) over lambda 0..1.",
+   "ambiguity": "As L351.w1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "independent shares",
+     "point": 0
+    },
+    {
+     "label": "opposite sign",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L645.7",
+   "status": "computed",
+   "point": 8.225,
+   "method": "As L294.2, printed as a loss: loss = -gain. The loss interval is [1.41, 15.33].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "dup of L294.2"
+  },
+  {
+   "id": "L645.8",
+   "status": "computed",
+   "point": 11.3732,
+   "lo": 5.1203,
+   "hi": 17.4702,
+   "lo_sd": 0.1641,
+   "hi_sd": 0.2779,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L294.3.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.9",
+   "status": "computed",
+   "point": -0.6692,
+   "method": "As L294.5.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.10",
+   "status": "computed",
+   "point": 10.8217,
+   "lo": 7.5769,
+   "hi": 14.0028,
+   "lo_sd": 0.1313,
+   "hi_sd": 0.1834,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L294.4, as a loss: sign flipped and interval ends swapped.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json (key G02_sec55_cut)",
+  "research_autonomy/audits/A1_replication/LIST.json (rows of G02_sec55_cut)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-60: how made, kinds, Tolerances, Blindness, Positive control, Counts)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 1-130, 140-169, 208-304, 340-379, 440-499, 505-549, 576-649)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/moge2_1.jsonl (first 600 bytes only, format check)",
+  "research_autonomy/results/x22/.gitignore",
+  "research_autonomy/experiments/X22_table5_uncut/SPEC.md (written before the run; feeding and score definitions)",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz, rellis.jsonl.gz, rellis_nocomp.jsonl.gz, fiord.jsonl.gz (per photo)",
+  "research_autonomy/experiments/R2/PROTOCOL.md (grep for nocomp/compens only, no hit)",
+  "research_autonomy/experiments/R4_final/PROTOCOL.md (grep lines on constant/fit only)",
+  "research_autonomy/experiments/X4/K42/AMENDMENT_1.md (first 1500 bytes and lines with constant/fit; rule written before the score)",
+  "research_autonomy/context/driver/X4_ideas.md (lines 236-250 and grep for K42)",
+  "research_autonomy/experiments/X15_benchmark_check/RULES.md (head and grep on width/free/median/usable/side; rules fixed before the check)",
+  "research_autonomy/experiments/X15_benchmark_check/lens_result.json (per-pair rows used; its aggregate 'judge' block: only key names and types printed, no values)",
+  "research_autonomy/experiments/X15_benchmark_check/recount_lens.json (per-pair rows used; its aggregate 'V' block: only key names and types printed, no values)"
+ ],
+ "ambiguities": [
+  "L291.w3/L374.w8: UniK3D-L's lower end without DIODE is 0.14 (sd 0.69 over seeds), at 0 within noise. The mechanical count is 4; it is 3 if this border case is excluded.",
+  "L291.w6/L374.w9: The paper states neither how a constant is fitted nor whether it is refitted per draw. Primary: weighted median (min weighted mean |e+k|), refitted in every draw (K42 amendment). UniK3D-L's lower end is 0.01 (sd 0.53): the mechanical count is 3, or 2 if the border case is excluded or a least-squares constant is used.",
+  "L294.6: cut/published (primary) vs whole/x22; redraws (primary) vs exact enumeration.",
+  "Width correction (L351.w1, L536.*): not stated in the paper are the mapping of a share to e, a common vs per-model share, the sign, and draws per run. Primary: e + lambda*ln(1336/1321) on DIODE, one common lambda in {0,...,1}, B=1000, 10 runs. Alternatives: per-model shares, opposite sign.",
+  "DIODE scenes (L520.*, L291.w4): photos equal within a scene (primary) vs scans equal (alternative).",
+  "Average of five (L522.3/4, L522.w*, L536.*): mean of the members' per-photo signed e (only per-photo errors are published), photos equal within a set, S5 redraw units.",
+  "Three later sets (L294.w*): MoGe-2 true-camera errors from our runs in R2/gate1_records (rellis.jsonl.gz, not rellis_nocomp; same verdict).",
+  "L351.7/8: the measure and focal length behind '3 to 4%' are not stated. Lower/upper = min/max over mean(ratio)-1, mean ln ratio and 1-mean(1/ratio) at 1321x1321 and 1336x1321; all variants lie in 3.57-3.81%.",
+  "L536.2/3/w1: the two ways of measuring the width are not named. Read from X15 RULES.md A4 as the free fit (1336.34 px) and the scale of the stored lens (1336.74 px)."
+ ],
+ "notes": "[BASE]: e per photo comes from results/dimed_errors/errors_44runs.npz (published runs of [1], cut photos). Gain = 100*(1 - M_a/M_ref), where M = mean over sets of (mean over places of (mean over the photos of a place of |e|)).\n\nPlaces: NYUv2 blocks of 8 photo numbers (157), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DDAD blocks of 80 frame numbers (50), DIODE scans (20), HAMMER scenes (7). These equal Table 4.\n\nIntervals: places redrawn with replacement within each set, the same draws for all models and all subsets of sets, percentile 2.5/97.5. 10 seeds x B=1000; lo/hi are means over seeds and lo_sd/hi_sd their sd. A count uses the mean-over-seeds lo > 0.\n\nThe 18 runs: all runs with both an unknown- and a true-camera file, MoGe-2 excluded. That is the six of Table 5, four large ones (moge2_vitl_normal, moge3, moge3_vitg, depth_pro) and eight smaller sizes. metric3d_v2 and metricanything_depthmap have no _withK twin and are not among them.\n\n[AVG5]: mean of the five members' per-photo signed e. Photos equal within a set, sets equal. Redraw units: every photo of NYUv2, DDAD and iBims-1 is its own place; otherwise KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes.\n\n[LAMBDA]: on DIODE only, e -> e + lambda*ln(1336/1321), with one common lambda in {0, .1, ..., 1}.\n\nChecks: the place counts equal Table 4, also ZEDD 46, RELLIS-3D 20, FIORD 4. DIODE's 20 scans come from 6 scenes, by the scene part of the stored label.\n\nMain border cases:\n- Without DIODE, UniK3D-L's lower end is 0.14 (sd .69): the count is 4 by the rule, 3 if the border case is excluded.\n- With own constants, UniK3D-L's lower end is 0.01 (sd .53): the count is 3 by the rule, 2 if excluded.\n\nOutputs: recomputed.json, NOTES.md, raw_results*.json, x15_width.json, and the scripts engine.py, compute*.py, x15_width.py, assemble.py, finalize.py, all in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G02_sec55_cut/."
+}

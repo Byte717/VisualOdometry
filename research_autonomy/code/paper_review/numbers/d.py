@@ -1,5 +1,5 @@
 import gzip,json,numpy as np,collections
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 rng=np.random.default_rng(1)
 T={}
 for z in('zedd','rellis','fiord'):

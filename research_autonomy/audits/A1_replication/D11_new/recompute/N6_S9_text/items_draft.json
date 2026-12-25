@@ -1,0 +1,791 @@
+{
+ "group": "N6_S9_text",
+ "task": "N6_S9_text",
+ "items": [
+  {
+   "id": "M693.2",
+   "status": "computed",
+   "point": 23,
+   "method": "Count of the numbered statements of Table S8 (rows 1 to 23 of the table at lines 704-731); each was rebuilt and computed in this recomputation (partA.json rows 1-23).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M695.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "For each of the 23 rows: firm = word unchanged when any single set is left out (base draws) AND same word on the other feeding where both exist AND >= 19 of 20 further sets of draws give the word AND every shown result of the row is also shown over sets (t interval, 6 df, seven per-set gains; change rows not counted over sets, as the paper). Firm rows: [3]. Rows without any leave-one-out change: [1, 3, 13, 18, 22]. Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "Over-sets estimand read as the arithmetic mean of per-set % gains; the log-ratio reading gives the same firm rows ([3]).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "over sets as mean ln ratio (X29b R4)",
+     "point": 1
+    }
+   ]
+  },
+  {
+   "id": "M695.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 3 (.0407 over MoGe-2, true camera, cut, 7 sets): number of single sets whose omission changes the word (behind) at the base draws: []. Over the 20 further seeds: {'NYUv2': 0, 'KITTI': 0, 'ETH3D': 0, 'iBims-1': 0, 'DDAD': 0, 'DIODE': 0, 'HAMMER': 0}. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.1",
+   "status": "computed",
+   "point": 18,
+   "method": "Rows of the 23 whose word changes when some single set (of 7) is left out, base draws: [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 23]; unchanged: [1, 3, 13, 18, 22]. Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "Word = the statement of Table S8 (class, or set of runs ahead, or row 18 class triple). All seven sets are left out also for whole and change rows (DIODE then leaves its published errors out).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "majority of 20 further seeds per (row, set)",
+     "point": 18
+    }
+   ]
+  },
+  {
+   "id": "M697.2",
+   "status": "computed",
+   "point": 3,
+   "method": "Of the rows countable on both feedings, those whose word differs on the other feeding (base draws): [12, 15, 16]. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.3",
+   "status": "computed",
+   "point": 13,
+   "method": "Rows whose every comparison involves only MoGe-2, the constant and the four re-run models (MetricAnything, UniK3D-L, FoundationGeo-1.1, UniDepthV2-L), which exist in both feedings, and that are not themselves whole-minus-cut changes: [1, 2, 3, 4, 9, 12, 13, 14, 15, 16, 17, 18, 23].",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.4",
+   "status": "computed",
+   "point": 3,
+   "method": "Rows whose statement word is given by fewer than 19 of the 20 further sets of draws: [9, 12, 15] (counts per row: {1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 20, 7: 20, 8: 20, 9: 5, 10: 20, 11: 20, 12: 6, 13: 20, 14: 20, 15: 6, 16: 20, 17: 20, 18: 20, 19: 20, 20: 20, 21: 20, 22: 20, 23: 20}). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "The count is random; rows 9, 12, 15 are given by about 5-6 of 20 seeds, all others by 20 of 20.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.5",
+   "status": "computed",
+   "point": 23,
+   "method": "Same count as M693.2 (rows of Table S8).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M697.6",
+   "status": "computed",
+   "point": 36,
+   "method": "Cells not shown among 103 cells (93 comparisons + 10 named cells), base draws. Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "The paper does not say which results were checked. The list is taken from the pre-run rules of X29d (R2): every comparison of the 23 rows (members of claim rows, each comparison once: 18 runs x 4 columns, the 4 constant comparisons, the 4 re-run models over MoGe-2 (whole, U), over MoGe-2+.0407 (whole, U), over MoGe-2 (whole, K), and 5 changes: 93) plus ten named leave-one-out cells; \"not shown\" from the 95% interval of the base draws; equivalence = 90% interval (5th-95th percentile) inside (-5, +5). Four cells sit at the edge (UniK3D ViT-B over MoGe-2; UniK3D-L whole U; UniK3D-L own constants; MetricAnything over +c whole without KITTI), so the count moves with the draws: over 20 further seeds {32: 1, 33: 5, 34: 9, 35: 4, 36: 1} not shown, {28: 1, 29: 5, 30: 9, 31: 4, 32: 1} open.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean over 20 further seeds",
+     "point": 33.95
+    },
+    {
+     "label": "mode over 20 further seeds",
+     "point": 34
+    }
+   ]
+  },
+  {
+   "id": "M697.7",
+   "status": "computed",
+   "point": 32,
+   "method": "Of the not-shown cells, those whose 90% interval is not wholly inside (-5, +5): 32; within 5: ['L01 moge2_vitl_normal', 'L20', 'L07 w/o HAMMER', 'L23 w/o KITTI']. All not-shown cells of rows 10, 11 and 23 are open: True.",
+   "ambiguity": "The paper does not say which results were checked. The list is taken from the pre-run rules of X29d (R2): every comparison of the 23 rows (members of claim rows, each comparison once: 18 runs x 4 columns, the 4 constant comparisons, the 4 re-run models over MoGe-2 (whole, U), over MoGe-2+.0407 (whole, U), over MoGe-2 (whole, K), and 5 changes: 93) plus ten named leave-one-out cells; \"not shown\" from the 95% interval of the base draws; equivalence = 90% interval (5th-95th percentile) inside (-5, +5). Four cells sit at the edge (UniK3D ViT-B over MoGe-2; UniK3D-L whole U; UniK3D-L own constants; MetricAnything over +c whole without KITTI), so the count moves with the draws: over 20 further seeds {32: 1, 33: 5, 34: 9, 35: 4, 36: 1} not shown, {28: 1, 29: 5, 30: 9, 31: 4, 32: 1} open.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean over 20 further seeds",
+     "point": 29.95
+    },
+    {
+     "label": "mode over 20 further seeds",
+     "point": 30
+    }
+   ]
+  },
+  {
+   "id": "M697.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "Rows whose word changes when KITTI is left out (base draws): [2, 5, 6, 7, 8, 10, 11, 14, 19, 21]; when HAMMER is left out: [2, 4, 6, 9, 10, 12, 15, 23]. Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "The row states one number for two counts (KITTI and HAMMER). Point = the KITTI count; HAMMER in alternatives. Both counts hang on edge cells: at my base draws row 7 changes without KITTI (Depth Pro 2 largest over MoGe-2+.0407: lower end -.03) and row 20 does not change without HAMMER (upper end +.01); over the 20 further seeds these change in 1 and 12 of 20 (row 14 without KITTI in 17 of 20).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "HAMMER count, base draws",
+     "point": 8
+    },
+    {
+     "label": "KITTI count, majority of 20 further seeds per row",
+     "point": 9
+    },
+    {
+     "label": "HAMMER count, majority of 20 further seeds per row",
+     "point": 9
+    }
+   ]
+  },
+  {
+   "id": "M699.1",
+   "status": "computed",
+   "point": 23,
+   "method": "Same count as M693.2 (rows of Table S8).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M699.9",
+   "status": "computed",
+   "point": -1.859,
+   "method": "Point at the data; 90% (5th-95th percentile) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Row 4 with HAMMER left out: 90% interval.",
+   "ambiguity": "The text says \"row 4\" without naming HAMMER; read as the HAMMER-left-out cell, the only \"within 5%\" entry of row 4.",
+   "cannot_reason": "",
+   "lo": -4.838,
+   "hi": 1.156,
+   "lo_sd": 0.103,
+   "hi_sd": 0.12,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M699.11",
+   "status": "computed",
+   "point": -2.346,
+   "method": "Point at the data; 90% (5th-95th percentile) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Row 20: change (whole minus cut) of UniK3D-L's gain over MoGe-2, camera unknown, points.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -4.463,
+   "hi": -0.229,
+   "lo_sd": 0.105,
+   "hi_sd": 0.111,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M704.2",
+   "status": "computed",
+   "point": 7.884,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Row 1: .0407 over MoGe-2, camera unknown, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 5.275,
+   "hi": 10.741,
+   "lo_sd": 0.129,
+   "hi_sd": 0.139,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M704.3",
+   "status": "computed",
+   "point": 7.762,
+   "method": "Point at the data: .0407 over MoGe-2, camera unknown, whole photos, 7 sets; word on whole: ahead. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M704.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 1: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (ahead). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M704.5",
+   "status": "computed",
+   "point": 4.941,
+   "method": "Over sets, row 1: per-set scores at the data (places equal in a set), per-set gains {'NYUv2': -8.225, 'KITTI': 19.727, 'ETH3D': -6.686, 'iBims-1': 12.48, 'DDAD': -0.669, 'DIODE': 11.342, 'HAMMER': 6.619}; t interval with 6 df (no redraw). Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+   "cannot_reason": "",
+   "lo": -4.753,
+   "hi": 14.636,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": 5.439,
+     "lo": -4.777,
+     "hi": 14.659
+    }
+   ]
+  },
+  {
+   "id": "M704.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 1 (.0407 over MoGe-2, unknown camera, cut): sets whose omission changes the word \"ahead\": [] (base draws; also 0 changes in all 20 further seeds). Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.2",
+   "status": "computed",
+   "point": 4.21,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Row 2: MoGe-2 + constant from the other six sets over plain MoGe-2, camera unknown.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.682,
+   "hi": 8.595,
+   "lo_sd": 0.095,
+   "hi_sd": 0.248,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M705.3",
+   "status": "computed",
+   "point": 5.277,
+   "method": "Point: MoGe-2 + constant fitted on the whole photos of the other six sets (DIODE published) over plain MoGe-2, camera unknown, whole; word: ahead. Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "Constants fitted on whole-photo errors of the other sets (not stated; the natural reading of \"the same on whole photos\").",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 2: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (ahead). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M705.5",
+   "status": "computed",
+   "point": -3.651,
+   "method": "Over sets, row 2: per-set scores at the data (places equal in a set), per-set gains {'NYUv2': -53.06, 'KITTI': 19.686, 'ETH3D': -22.321, 'iBims-1': 14.289, 'DDAD': -6.918, 'DIODE': 14.345, 'HAMMER': 8.418}; t interval with 6 df (no redraw). Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+   "cannot_reason": "",
+   "lo": -27.935,
+   "hi": 20.632,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -1.118,
+     "lo": -25.566,
+     "hi": 18.57
+    }
+   ]
+  },
+  {
+   "id": "M706.2",
+   "status": "computed",
+   "point": -15.25,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Row 3: .0407 over MoGe-2, true camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -19.62,
+   "hi": -11.61,
+   "lo_sd": 0.168,
+   "hi_sd": 0.179,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M706.3",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 3: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (behind). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M706.4",
+   "status": "computed",
+   "point": -17.521,
+   "method": "Over sets, row 3: per-set scores at the data (places equal in a set), per-set gains {'NYUv2': -14.979, 'KITTI': -38.793, 'ETH3D': -11.327, 'iBims-1': -2.648, 'DDAD': -27.481, 'DIODE': -8.025, 'HAMMER': -19.395}; t interval with 6 df (no redraw). Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+   "cannot_reason": "",
+   "lo": -28.92,
+   "hi": -6.123,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -16.985,
+     "lo": -28.634,
+     "hi": -6.39
+    }
+   ]
+  },
+  {
+   "id": "M706.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Same as M695.w2 (row 3 leave-one-out).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M707.2",
+   "status": "computed",
+   "point": -6.713,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Row 4: .0407 over MoGe-2, true camera, whole.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.701,
+   "hi": -3.945,
+   "lo_sd": 0.11,
+   "hi_sd": 0.098,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M707.4",
+   "status": "computed",
+   "point": -1.859,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Row 4 with HAMMER left out (six sets).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -5.377,
+   "hi": 1.76,
+   "lo_sd": 0.086,
+   "hi_sd": 0.178,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "Word: 90% interval [-4.84, 1.16] inside +-5 (M699.9) -> within 5%."
+  },
+  {
+   "id": "M707.5",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 4: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (behind). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M707.6",
+   "status": "computed",
+   "point": -5.388,
+   "method": "Over sets, row 4: per-set scores at the data (places equal in a set), per-set gains {'NYUv2': -10.769, 'KITTI': 38.131, 'ETH3D': -11.137, 'iBims-1': -5.423, 'DDAD': -20.013, 'DIODE': -8.025, 'HAMMER': -20.48}; t interval with 6 df (no redraw). Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+   "cannot_reason": "",
+   "lo": -23.903,
+   "hi": 13.126,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": -3.288,
+     "lo": -27.949,
+     "hi": 16.619
+    }
+   ]
+  },
+  {
+   "id": "M708.4",
+   "status": "computed",
+   "point": 8.537,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Row 5: gain of .0407 (true camera) on whole minus on cut, points, same draws for both.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 6.71,
+   "hi": 10.832,
+   "lo_sd": 0.056,
+   "hi_sd": 0.152,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M708.5",
+   "status": "computed",
+   "point": 0.519,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Row 5 with KITTI left out (six sets).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -0.278,
+   "hi": 1.39,
+   "lo_sd": 0.038,
+   "hi_sd": 0.061,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M708.6",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 5: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (ahead). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M709.1",
+   "status": "computed",
+   "point": 18,
+   "method": "Runs in errors_44runs.npz that exist both without and with the true camera (name and name_withK), other than MoGe-2: depth_pro, depthpro2, depthpro2_b, depthpro2_h, depthpro2_s, foundationgeo, metricanything_pointmap, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vits, unik3d, unik3d_vitb, unik3d_vits.",
+   "ambiguity": "The paper does not say how the 18 are chosen; the rule \"both U and K runs, MoGe-2 excluded\" is mine; it leaves out metric3d_v2 and metricanything_depthmap (U only) and four runs that exist only with K.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M710.2",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 6: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (['depthpro2', 'depthpro2_h', 'foundationgeo', 'metricanything_pointmap', 'unik3d']). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M710.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "Row 6: runs of the 18 with 95% interval above 0 over MoGe-2, camera unknown, cut, 7 sets (base draws): ['depthpro2', 'depthpro2_h', 'foundationgeo', 'metricanything_pointmap', 'unik3d']. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Same five in all 20 further seeds (row 6 given by 20 of 20)."
+  },
+  {
+   "id": "M710.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 6 with KITTI left out: runs still ahead: ['depthpro2_h', 'metricanything_pointmap']. Other cells: iBims-1 ['depthpro2', 'depthpro2_h', 'metricanything_pointmap'], HAMMER ['depthpro2', 'depthpro2_h', 'metricanything_pointmap', 'unik3d'], DIODE ['depthpro2_h', 'foundationgeo', 'metricanything_pointmap'].",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "KITTI-left-out word the same in all 20 further seeds: True."
+  },
+  {
+   "id": "M710.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 6: of its leads at base ['depthpro2', 'depthpro2_h', 'foundationgeo', 'metricanything_pointmap', 'unik3d'], the number whose over-sets t interval (6 df) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M711.2",
+   "status": "computed",
+   "point": 11.785,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). FoundationGeo-1.1 over MoGe-2+.0407, camera unknown, ETH3D left out.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 1.172,
+   "hi": 20.686,
+   "lo_sd": 0.678,
+   "hi_sd": 0.299,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M711.3",
+   "status": "computed",
+   "point": 10.68,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Depth Pro 2 largest (depthpro2_h) over MoGe-2+.0407, camera unknown, KITTI left out.",
+   "ambiguity": "\"Depth Pro 2 (largest)\" read as run depthpro2_h, \"Depth Pro 2 L\" as depthpro2 (suffix-free name = L, as for moge2, unik3d, unidepth_v2).",
+   "cannot_reason": "",
+   "lo": 0.353,
+   "hi": 19.494,
+   "lo_sd": 0.162,
+   "hi_sd": 0.477,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "At my rules-scheme base seed (10,000 draws) the lower end is -.03; over the 20 further seeds it is above 0 in 19 of 20."
+  },
+  {
+   "id": "M711.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 7: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (['depthpro2_h', 'metricanything_pointmap']). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M711.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 7: runs ahead of MoGe-2+.0407, camera unknown, cut: ['depthpro2_h', 'metricanything_pointmap']. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M711.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "Row 7 with KITTI left out: runs ahead of MoGe-2+.0407: ['metricanything_pointmap'] (base draws). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "Edge cell: at my base draws Depth Pro 2 largest without KITTI has lower end -.03 (not ahead), so the count is 1; it is ahead in 19 of the 20 further seeds and in 92 of 100 independent seeds (10,000 draws each), and the 10-seed x 1,000 mean lower end is 0.35 (M711.3).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "majority of 20 further seeds",
+     "point": 2
+    },
+    {
+     "label": "class from 10-seed mean ends",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "M711.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 7: of its leads at base ['depthpro2_h', 'metricanything_pointmap'], the number whose over-sets t interval (6 df) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M712.3",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 8: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (['depthpro2_h', 'metricanything_pointmap']). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M712.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Row 8: runs (UniK3D-L excluded, row 9) ahead of MoGe-2 when each has its own constant fitted on the other six sets, again in every draw: ['depthpro2_h', 'metricanything_pointmap']. Without KITTI ['depthpro2_h'], ETH3D ['depthpro2', 'depthpro2_h', 'foundationgeo', 'metricanything_pointmap'], iBims-1 ['depthpro2', 'depthpro2_h', 'metricanything_pointmap']. Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M712.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 8: of its leads at base ['depthpro2_h', 'metricanything_pointmap'], the number whose over-sets t interval (6 df) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M713.2",
+   "status": "computed",
+   "point": 10.226,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). UniK3D-L with own constant over MoGe-2 with own constant, camera unknown.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.421,
+   "hi": 19.082,
+   "lo_sd": 0.309,
+   "hi_sd": 0.364,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "Rules-scheme seed 20261223 at 10,000 draws: [-0.10, 19.04]."
+  },
+  {
+   "id": "M713.3",
+   "status": "computed",
+   "point": 5.885,
+   "method": "Point: UniK3D-L with own constant over MoGe-2 with own constant, both fitted on whole photos of the other six sets, camera unknown; word: not shown. Constant from the other sets: per set, the k minimising the weighted mean |e + k| over the other sets of the count (same weights), i.e. a weighted lower median of -e, fitted again in every draw. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "Constants fitted on whole-photo errors (not stated).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M713.4",
+   "status": "computed",
+   "point": 5,
+   "method": "Row 9 (UniK3D-L, own constants, cut, camera unknown): of the 20 further sets of draws, the number giving \"not shown\" (constants refitted in every draw). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "Random count at the edge; with 100 independent seeds of 10,000 draws the share giving \"not shown\" is 19/100.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "expected count 20 x share over 100 independent seeds",
+     "point": 3.8
+    }
+   ]
+  },
+  {
+   "id": "M714.2",
+   "status": "computed",
+   "point": 16.441,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Depth Pro 2 largest over MoGe-2, true camera, KITTI left out.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 2.327,
+   "hi": 28.314,
+   "lo_sd": 0.491,
+   "hi_sd": 0.404,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M714.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 10: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word ([]). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M714.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 10: runs of the 18 ahead of MoGe-2 with the true camera, cut, 7 sets: []. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M715.2",
+   "status": "computed",
+   "point": 8.811,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK). Depth Pro 2 largest over MoGe-2, true camera, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -5.943,
+   "hi": 21.248,
+   "lo_sd": 0.666,
+   "hi_sd": 0.398,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M715.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 11: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (not shown). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.2",
+   "status": "computed",
+   "point": 6,
+   "method": "Row 12: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (['metricanything_pointmap']). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "Random count at the edge (UniK3D-L whole, camera unknown); with 100 independent seeds of 10,000 draws the share giving {MetricAnything} alone is 26/100.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "expected count 20 x share over 100 independent seeds",
+     "point": 5.2
+    }
+   ]
+  },
+  {
+   "id": "M717.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Leads of row 6 (cut, camera unknown) among the four models run again on whole photos: ['foundationgeo', 'metricanything_pointmap', 'unik3d']. On whole photos ahead: ['metricanything_pointmap'] (row 12).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "Row 12 on cut photos: of the three, ahead of MoGe-2: ['foundationgeo', 'metricanything_pointmap', 'unik3d']. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M717.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 12: of its leads at base ['metricanything_pointmap'], the number whose over-sets t interval (6 df) lies above 0.",
+   "ambiguity": "Over-sets estimand: arithmetic mean of per-set gains (primary); log-ratio reading in alternatives.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean ln ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M718.2",
+   "status": "computed",
+   "point": 14.908,
+   "method": "Point at the data; 95% (or 90%) percentile interval (numpy linear) over redraws of whole places within each set (stratified), same draws for both sides; lo/hi = mean over 10 independent seeds of B = 1000 draws (scheme default_rng([seed, j, 31337]), seeds 9001..9010), lo_sd/hi_sd = sd over seeds. Places: NYUv2 photo number // 8 (157), DDAD clip number // 80 (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7): matches Table 4. Score: mean |e| with photos equal in a place, places equal in a set, sets equal; gain = 100(1 - M_A/M_B); \"+ constant\" = e + .0407. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors. MetricAnything over MoGe-2, camera unknown, whole.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 9.687,
+   "hi": 20.462,
+   "lo_sd": 0.219,
+   "hi_sd": 0.251,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M718.3",
+   "status": "computed",
+   "point": 20.557,
+   "method": "Point: MetricAnything over MoGe-2, camera unknown, cut photos (published), 7 sets; word: ahead. Cut photos: results/dimed_errors/errors_44runs.npz (published runs; true camera = *_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M718.4",
+   "status": "computed",
+   "point": 20,
+   "method": "Row 13: of the 20 further sets of draws (seeds 1000..1019), the number whose word equals the statement's word (ahead). Base word: rules-file draw scheme (X29 RULES R3/R5: default_rng([seed, j]).multinomial(P_j, 1/P_j, 10000), sets in the order NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), seed 20261223, 10,000 draws; 20 further sets of draws = seeds 1000..1019 of the same scheme. My draws are not byte-identical to X22's (checked: several ends differ by .05-.1), so the 20 further sets are an independent realisation.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M718.5",
+   "status": "computed",
+   "point": 10.679,
+   "method": "Over sets, row 13: per-set scores at the data (places equal in a set), per-set gains {'NYUv2': -25.635, 'KITTI': 45.032, 'ETH3D': -4.592, 'iBims-1': -0.655, 'DDAD': 33.077, 'DIODE': 12.792, 'HAMMER': 14.732}; t interval with 6 df (no redraw). Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+   "cannot_reason": "",
+   "lo": -11.282,
+   "hi": 32.639,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "mean ln ratio, as 100(1-exp)",
+     "point": 13.518,
+     "lo": -12.032,
+     "hi": 33.241
+    }
+   ]
+  },
+  {
+   "id": "M718.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Row 13 (MetricAnything over MoGe-2, unknown camera, whole): sets whose omission changes \"ahead\": []. Whole photos: results/x22/records.jsonl.gz, frame W, camera U or K; DIODE keeps its published (cut) errors.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  }
+ ],
+ "files_read": [],
+ "ambiguities": [
+  "M697.w1: The row states one number for two counts (KITTI and HAMMER). Point = the KITTI count; HAMMER in alternatives. Both counts hang on edge cells: at my base draws row 7 changes without KITTI (Depth Pro 2 largest over MoGe-2+.0407: lower end -.03) and row 20 does not change without HAMMER (upper end +.01); over the 20 further seeds these change in 1 and 12 of 20 (row 14 without KITTI in 17 of 20).",
+  "M697.6/M697.7: The paper does not say which results were checked. The list is taken from the pre-run rules of X29d (R2): every comparison of the 23 rows (members of claim rows, each comparison once: 18 runs x 4 columns, the 4 constant comparisons, the 4 re-run models over MoGe-2 (whole, U), over MoGe-2+.0407 (whole, U), over MoGe-2 (whole, K), and 5 changes: 93) plus ten named leave-one-out cells; \"not shown\" from the 95% interval of the base draws; equivalence = 90% interval (5th-95th percentile) inside (-5, +5). Four cells sit at the edge (UniK3D ViT-B over MoGe-2; UniK3D-L whole U; UniK3D-L own constants; MetricAnything over +c whole without KITTI), so the count moves with the draws: over 20 further seeds {32: 1, 33: 5, 34: 9, 35: 4, 36: 1} not shown, {28: 1, 29: 5, 30: 9, 31: 4, 32: 1} open.",
+  "Over-sets values (M704.5, M705.5, M706.4, M707.6, M718.5): Primary (decided before comparing): arithmetic mean of the seven per-set % gains 100(1 - A_s/B_s), t interval mean +- t(.975, 6) sd/sqrt 7. Alternative: d_s = ln(A_s/B_s), t interval of the mean, reported as 100(1 - exp(.)) - the paper's \"their ratios count equally\" / \"typical gain\"; this reading is the one written in the pre-run rules of X29b (R4), which I read only after my first comparison with the printed values.",
+  "M711.w2: Edge cell: at my base draws Depth Pro 2 largest without KITTI has lower end -.03 (not ahead), so the count is 1; it is ahead in 19 of the 20 further seeds and in 92 of 100 independent seeds (10,000 draws each), and the 10-seed x 1,000 mean lower end is 0.35 (M711.3)."
+ ],
+ "notes": ""
+}

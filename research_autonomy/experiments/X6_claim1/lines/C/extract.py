@@ -3,7 +3,7 @@ import gzip, hashlib, json, re, sys
 from pathlib import Path
 import numpy as np
 ROOT = Path('/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main')
-REC = Path('/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records')
+REC = Path('/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records')
 OUT = Path(__file__).parent
 SETS = ['NYUv2', 'KITTI', 'ETH3D', 'iBims-1', 'DDAD', 'DIODE', 'HAMMER']
 RUNS = sorted(p.name for p in ROOT.iterdir() if p.is_dir())

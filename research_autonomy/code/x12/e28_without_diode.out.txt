@@ -1,0 +1,69 @@
+4325 photos with a value in all 44 runs, 0 left out; places: NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, DIODE 20, HAMMER 7
+All numbers: raw size error or gain in %, exposed photos. "draft" = printed in reports/PAPER_DRAFT.md. Columns: what | draft | seven sets, computed here | six sets without DIODE
+
+1. HANGS ON THE FOCAL: TRUE CAMERA FOR BOTH (Table 5 last column, sections 5.5, 7, S4, S3). Counting P
+MoGe-2 plus the constant over MoGe-2, true camera | -15.3 [-19.7, -11.7] | -15.3 [-19.6, -11.7] | -17.2 [-23.0, -12.8]
+depthpro2_h over MoGe-2, true camera | 8.8 [-6.0, 21.0] | 8.8 [-5.9, 21.2] | 8.9 [-9.7, 23.4]
+metricanything_pointmap over MoGe-2, true camera | -12.0 [-19.7, -6.0] | -12.0 [-19.7, -5.7] | -15.6 [-26.0, -7.4]
+unik3d over MoGe-2, true camera | -2.4 [-18.6, 11.0] | -2.4 [-19.2, 11.0] | -5.3 [-27.2, 11.3]
+foundationgeo over MoGe-2, true camera | -15.0 [-31.8, -1.7] | -15.0 [-31.3, -2.4] | -18.3 [-39.4, -2.9]
+depthpro2 over MoGe-2, true camera | -4.3 [-16.8, 5.2] | -4.3 [-16.8, 5.2] | -6.6 [-22.2, 4.5]
+unidepth_v2 over MoGe-2, true camera | -33.9 [-54.0, -17.6] | -33.9 [-54.1, -17.8] | -24.6 [-45.1, -9.5]
+largest Depth Pro 2 over MoGe-2, true camera, without KITTI | 16.4 [2.2, 28.1] | 16.4 [2.3, 28.3] | 18.7 [1.3, 32.4]
+   seven sets: runs of the 18 above MoGe-2 with an interval above 0, true camera: 0 []; highest point value depthpro2_h 8.8 [-5.9, 21.2]; point value above 0: 3
+   without DIODE: runs of the 18 above MoGe-2 with an interval above 0, true camera: 0 []; highest point value depthpro2_h 8.9 [-9.7, 23.4]; point value above 0: 3
+size error of MoGe-2, camera unknown | .141 | 0.141 [0.127, 0.157] | 0.134 [0.118, 0.152]
+size error of MoGe-2, true camera | .092 | 0.092 [0.076, 0.111] | 0.085 [0.066, 0.107]
+   DIODE alone, MoGe-2: camera unknown 0.183 [0.160, 0.207], true camera 0.135 [0.115, 0.155]
+average of five models over MoGe-2, true camera (counting F) | 10.0 [.8, 17.4] | 10.0 [0.6, 17.4] | 5.9 [-5.8, 14.7]
+   the constant alone over MoGe-2, true camera, set by set (below 0 = it hurts): NYUv2 -15.0 [-23.9, -6.4]; KITTI -38.9 [-59.6, -20.2]; ETH3D -11.3 [-22.9, 2.7]; iBims-1 -2.7 [-12.3, 6.8]; DDAD -27.5 [-36.3, -19.2]; DIODE -8.0 [-14.4, -2.0]; HAMMER -19.4 [-42.5, -12.1]; ZEDD -8.0 [-12.8, -4.0]; RELLIS-3D -8.3 [-8.9, -7.9]; FIORD -6.1 [-53.8, 22.4]
+sets on which the constant raises the error, true camera; with an interval that excludes 0 | all ten; seven | 10 of 10; 7 | 9 of 9; 6
+gain of the seventh line, true camera (counting T) | 1.5 [1.1, 2.0] | 1.5 [1.1, 2.0] | 1.1 [0.7, 1.7]
+the same without HAMMER | 2.5 [1.9, 3.2] | 2.5 [1.9, 3.3] | 2.3 [1.5, 3.2]
+
+2. DOES NOT HANG ON THE FOCAL, BUT CONTAINS DIODE: CAMERA UNKNOWN (these hang on axis or ray, and on DIODE being a fair set)
+MoGe-2 plus the constant over MoGe-2 | 7.9 [5.4, 10.7] | 7.9 [5.2, 10.7] | 7.1 [4.0, 10.4]
+depthpro2_h over MoGe-2 | 23.7 [17.2, 29.4] | 23.7 [17.2, 29.5] | 25.8 [18.5, 32.1]
+metricanything_pointmap over MoGe-2 | 20.6 [14.6, 26.8] | 20.6 [14.6, 26.4] | 22.3 [14.9, 29.4]
+unik3d over MoGe-2 | 11.9 [2.4, 21.1] | 11.9 [1.9, 20.8] | 11.5 [-0.3, 22.0]
+foundationgeo over MoGe-2 | 11.3 [1.1, 20.2] | 11.3 [1.2, 20.1] | 16.0 [4.6, 25.8]
+depthpro2 over MoGe-2 | 9.1 [1.9, 15.5] | 9.1 [1.9, 15.5] | 8.0 [-0.4, 15.3]
+unidepth_v2 over MoGe-2 | -11.9 [-23.9, -.4] | -11.9 [-24.2, -0.9] | -1.9 [-14.2, 9.0]
+depthpro2_h over MoGe-2 plus the constant | 17.1 [8.8, 24.4] | 17.1 [8.7, 24.5] | 20.1 [10.7, 28.2]
+metricanything_pointmap over MoGe-2 plus the constant | 13.8 [8.3, 19.2] | 13.8 [8.4, 19.0] | 16.4 [10.0, 22.8]
+unik3d over MoGe-2 plus the constant | 4.3 [-5.8, 13.6] | 4.3 [-6.2, 13.6] | 4.8 [-7.7, 15.5]
+foundationgeo over MoGe-2 plus the constant | 3.7 [-8.5, 13.7] | 3.7 [-8.0, 13.5] | 9.6 [-3.4, 20.2]
+depthpro2 over MoGe-2 plus the constant | 1.3 [-7.1, 8.4] | 1.3 [-7.1, 8.5] | 0.9 [-8.7, 9.1]
+unidepth_v2 over MoGe-2 plus the constant | -21.5 [-34.6, -9.5] | -21.5 [-34.8, -10.0] | -9.7 [-22.7, 1.3]
+   seven sets: runs of the 18 with an interval above 0 over MoGe-2: ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'foundationgeo', 'depthpro2']; over MoGe-2 plus the constant: ['depthpro2_h', 'metricanything_pointmap']
+   without DIODE: runs of the 18 with an interval above 0 over MoGe-2: ['depthpro2_h', 'metricanything_pointmap', 'foundationgeo']; over MoGe-2 plus the constant: ['depthpro2_h', 'metricanything_pointmap']
+section 5.1, counting F: size error of MoGe-2 | .146 | 0.146 [0.132, 0.161] | 0.139 [0.124, 0.155]
+model chosen on the other sets | .126 | 0.126 [0.110, 0.143] | 0.128 [0.108, 0.150]
+average of five | .097 | 0.097 [0.085, 0.111] | 0.091 [0.077, 0.107]
+average of five over the chosen model | 22.7 [17.6, 27.1] | 22.7 [18.0, 27.1] | 28.5 [22.8, 35.2]
+   chosen without DIODE: {'NYUv2': 'metricanything_pointmap', 'KITTI': 'metricanything_pointmap', 'ETH3D': 'foundationgeo', 'iBims-1': 'metricanything_pointmap', 'DDAD': 'foundationgeo', 'HAMMER': 'metricanything_pointmap'}
+average of five over MetricAnything | 15.6 [9.6, 20.3] | 15.6 [9.9, 20.5] | 14.7 [8.9, 19.6]
+average of five over the largest Depth Pro 2 | 12.8 [2.9, 22.7] | 12.8 [2.4, 22.2] | 11.2 [-1.2, 22.4]
+average of five over MoGe-2 (S4) | 33.3 [27.2, 38.9] | 33.3 [27.2, 39.0] | 34.4 [27.5, 41.2]
+Table 3, 1 line(s): size error; gain of the added line (counting T) | .141 [.128, .155] | 0.141 [0.128, 0.155] | 0.131 [0.117, 0.147]
+Table 3, 2 line(s): size error; gain of the added line (counting T) | .118 [.105, .131]; 16.8 [14.6, 19.1] | 0.118 [0.105, 0.131]; 16.8 [14.7, 19.1] | 0.109 [0.095, 0.125]; 16.9 [14.3, 19.7]
+Table 3, 3 line(s): size error; gain of the added line (counting T) | .107 [.095, .120]; 9.0 [7.5, 10.8] | 0.107 [0.095, 0.121]; 9.0 [7.5, 10.7] | 0.099 [0.085, 0.115]; 9.3 [7.5, 11.4]
+Table 3, 4 line(s): size error; gain of the added line (counting T) | .101 [.089, .114]; 5.5 [4.4, 6.8] | 0.101 [0.089, 0.115]; 5.5 [4.4, 6.8] | 0.093 [0.079, 0.109]; 5.8 [4.6, 7.5]
+two models of one line over the mean of the pair | 5.8 [4.9, 7.0] | 5.8 [4.9, 7.0] | 5.8 [4.7, 7.2]
+two models of different lines | 16.1 [14.2, 18.2] | 16.1 [14.2, 18.1] | 16.3 [14.0, 18.8]
+an arbitrary pair of the 19 runs against its better member (point value, better member picked per set) | -9.5 | -9.5 | -9.9
+Table 4: root mean square error over the ten sets, MoGe line, Uni line, average | .145, .163, .131; 1 of 10 | 0.145, 0.163, 0.131; average ahead of the better line on 1 of 10 | 0.146, 0.163, 0.132; average ahead of the better line on 0 of 9
+correlation of errors, different lines: same encoder family and other (section 3.2) | .44 and .47 | 0.44 and 0.47 | 0.49 and 0.51
+Table 1 photos: average of four over MetricAnything plus its own best constant (0.0265 from seven sets, 0.0217 from six) | 15.6 [3.7, 26.5] | 15.6 [3.5, 26.6] | 15.7 [3.8, 26.7]
+trained network over MoGe-2 (our own run, 5.4) | 11.1 [7.3, 14.9] | 11.1 [7.3, 14.9] | 10.1 [5.8, 14.4]
+the constant alone over MoGe-2 (our own run) | 7.6 [5.0, 10.4] | 7.6 [5.0, 10.4] | 6.8 [3.6, 10.1]
+trained network over MoGe-2 plus the constant | 3.8 [-1.3, 8.4] | 3.8 [-1.3, 8.2] | 3.6 [-2.3, 8.7]
+small size network over MoGe-2 (S1; point value, places as in the old count) | -40.1 | -40.1 | -20.2
+
+3. TRUE CAMERA, POINT VALUES FROM COMMITTED RESULT FILES (narrow-lens check: only its verdict is in the draft, S1; K40: not in the draft)
+narrow-lens check, moge2: crop effect in ln units (bar .10) | stored 0.075 | 0.077 | 0.076
+narrow-lens check, metricanything_pointmap: crop effect in ln units (bar .10) | stored 0.059 | 0.061 | 0.059
+narrow-lens check, foundationgeo: crop effect in ln units (bar .10) | stored 0.074 | 0.078 | 0.070
+narrow-lens check, unidepth_v2: crop effect in ln units (bar .10) | stored 0.019 | 0.022 | 0.026
+narrow-lens check, unik3d: crop effect in ln units (bar .10) | stored 0.043 | 0.047 | 0.028
+K40, half step to the true focal, average of four | stored 14.7 | 14.7 | 11.3

@@ -1,0 +1,180 @@
+X24 compare  git HEAD ca35d15c25d6b33eb4e0385917f0527c84f8c892
+  sha256 2197ef21f448cfb7fb24453eb654dd49405e308e0ae0aab6a6ddac0f7c82e39c  sample.json
+  sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d  ../../results/x22/records.jsonl.gz
+  sha256 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e  ../../results/dimed_errors/errors_44runs.npz
+  sha256 f3b9fcb18f33dcd189819c6d4cda59aaea0584ed8bfbf3b57242114363632202  prep_summary.json
+  sha256 8f3f1e78b913d0b336362cccc392afd4c79ab70f8be656533209e0521dfb4263  /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X24_x22_audit/code/compare.py
+  sha256 7397e644adbdc26b02341af5e9f0a5307990f4e7328db2fd99c39d72a376f152  records/x24_foundationgeo.jsonl
+  sha256 a4e4f11dc1b9e2562732f180041984a85ef40ad480055acd35c759feed5c9614  records/x24_metricanything_pointmap.jsonl
+  sha256 4592d71f54d11d0aa169ef8512e99ee7125c1914edfddb3436352a5a38610c44  records/x24_moge2.jsonl
+  sha256 9dbec50111c74333dea88e1338e8c3935aa027e070ee771aad4a4194a82f751e  records/x24_unidepth_v2.jsonl
+  sha256 cec35330a18f4a89bd2aae37cbe62d42d2af58dd9efcb86fe2e321347b5af413  records/x24_unik3d.jsonl
+  X22 records against ../../results/x22/SHA256.txt: match
+  prep summary: photos 156 gate 40 ok
+  run {"run": "start", "model": "foundationgeo", "time": "2026-12-24T23:49:57-0500", "host": "ilab3.cs.rutgers.edu", "gpu": "NVIDIA RTX 4500 Ada Generation", "torch": "2.11.0+cu128", "cuda": "12.8", "load_s": 5.0, "tokens": 2500, "index_sha256": "5caf62f2e38c6cc081e94450d3cca3476214997ce021219dab3e3d32065a3160", "done_before": 0, "deadline": 1798174414.0}
+  run {"run": "end", "model": "foundationgeo", "maps": 392, "seconds": 128.4, "cut_by_deadline": false}
+  run {"run": "start", "model": "metricanything_pointmap", "time": "2026-12-24T23:47:31-0500", "host": "ilab3.cs.rutgers.edu", "gpu": "NVIDIA RTX 4500 Ada Generation", "torch": "2.11.0+cu128", "cuda": "12.8", "load_s": 7.0, "tokens": 3600, "index_sha256": "5caf62f2e38c6cc081e94450d3cca3476214997ce021219dab3e3d32065a3160", "done_before": 0, "deadline": 1798174240.0}
+  run {"run": "end", "model": "metricanything_pointmap", "maps": 392, "seconds": 144.8, "cut_by_deadline": false}
+  run {"run": "start", "model": "moge2", "time": "2026-12-24T23:45:01-0500", "host": "ilab3.cs.rutgers.edu", "gpu": "NVIDIA RTX 4500 Ada Generation", "torch": "2.11.0+cu128", "cuda": "12.8", "load_s": 7.0, "tokens": 3600, "index_sha256": "5caf62f2e38c6cc081e94450d3cca3476214997ce021219dab3e3d32065a3160", "done_before": 0, "deadline": 1798174066.0}
+  run {"run": "end", "model": "moge2", "maps": 392, "seconds": 145.6, "cut_by_deadline": false}
+  run {"run": "start", "model": "unidepth_v2", "time": "2026-12-24T23:53:27-0500", "host": "ilab3.cs.rutgers.edu", "gpu": "NVIDIA RTX 4500 Ada Generation", "torch": "2.11.0+cu128", "cuda": "12.8", "load_s": 12.9, "tokens": null, "index_sha256": "5caf62f2e38c6cc081e94450d3cca3476214997ce021219dab3e3d32065a3160", "done_before": 0, "deadline": 1798174762.0}
+  run {"run": "end", "model": "unidepth_v2", "maps": 392, "seconds": 61.0, "cut_by_deadline": false}
+  run {"run": "start", "model": "unik3d", "time": "2026-12-24T23:52:19-0500", "host": "ilab3.cs.rutgers.edu", "gpu": "NVIDIA RTX 4500 Ada Generation", "torch": "2.11.0+cu128", "cuda": "12.8", "load_s": 13.4, "tokens": null, "index_sha256": "5caf62f2e38c6cc081e94450d3cca3476214997ce021219dab3e3d32065a3160", "done_before": 0, "deadline": 1798174588.0}
+  run {"run": "end", "model": "unik3d", "maps": 392, "seconds": 64.1, "cut_by_deadline": false}
+
+G0 reading: PASS
+G1 cut photos against DIMED: 40-photo limit PASS; sets over their own limit: none
+   moge2                    U  n 40 missing 0  middle |d| 0.00049  sets HAMMER 0.0006 KITTI 0.0005 NYUv2 0.0002 ETH3D 0.0000 iBims-1 0.0016 DDAD 0.0005
+   moge2                    K  n 40 missing 0  middle |d| 0.00033  sets HAMMER 0.0003 KITTI 0.0003 NYUv2 0.0003 ETH3D 0.0004 iBims-1 0.0010 DDAD 0.0003
+   metricanything_pointmap  U  n 40 missing 0  middle |d| 0.00055  sets HAMMER 0.0005 KITTI 0.0005 NYUv2 0.0012 ETH3D 0.0007 iBims-1 0.0012 DDAD 0.0003
+   metricanything_pointmap  K  n 40 missing 0  middle |d| 0.00034  sets HAMMER 0.0003 KITTI 0.0003 NYUv2 0.0006 ETH3D 0.0004 iBims-1 0.0002 DDAD 0.0002
+   foundationgeo            U  n 40 missing 0  middle |d| 0.00055  sets HAMMER 0.0007 KITTI 0.0005 NYUv2 0.0002 ETH3D 0.0005 iBims-1 0.0021 DDAD 0.0004
+   foundationgeo            K  n 40 missing 0  middle |d| 0.00038  sets HAMMER 0.0004 KITTI 0.0004 NYUv2 0.0004 ETH3D 0.0004 iBims-1 0.0008 DDAD 0.0008
+   unik3d                   U  n 40 missing 0  middle |d| 0.00043  sets HAMMER 0.0002 KITTI 0.0005 NYUv2 0.0001 ETH3D 0.0006 iBims-1 0.0004 DDAD 0.0006
+   unik3d                   K  n 40 missing 0  middle |d| 0.00052  sets HAMMER 0.0004 KITTI 0.0006 NYUv2 0.0003 ETH3D 0.0006 iBims-1 0.0004 DDAD 0.0009
+   unidepth_v2              U  n 40 missing 0  middle |d| 0.00035  sets HAMMER 0.0003 KITTI 0.0004 NYUv2 0.0004 ETH3D 0.0008 iBims-1 0.0003 DDAD 0.0011
+   unidepth_v2              K  n 40 missing 0  middle |d| 0.00054  sets HAMMER 0.0011 KITTI 0.0003 NYUv2 0.0002 ETH3D 0.0003 iBims-1 0.0004 DDAD 0.0019
+G2 weights: PASS
+G3 comparing program: PASS {'no plant': True, '+.05 HAMMER moge2 K': True, '+.005 KITTI unik3d U': True, '+.05 DDAD unidepth_v2 K': True, '+.005 DDAD unidepth_v2 K (cells per set, not pooled)': True, '+.05 one HAMMER place (scene10), every model': True, 'KITTI photos joined to the wrong photo': True, 'U and K swapped for the Uni models': True}
+G4 HAMMER: PASS
+G4 KITTI: PASS
+G4 OTHER: PASS
+Code identity: PASS
+Inputs: PASS
+
+Cells, frame W: d = e_mine - e_X22
+  HAMMER  moge2                    U  n 70  middle |d| 0.00006  mean d -0.00003  largest |d| 0.00025 (HAMMER/scene2_traj2_naked_2/000030)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  moge2                    K  n 70  middle |d| 0.00008  mean d +0.00008  largest |d| 0.00013 (HAMMER/scene2_traj1_naked_1/000040)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  metricanything_pointmap  U  n 70  middle |d| 0.00018  mean d +0.00019  largest |d| 0.00046 (HAMMER/scene2_traj1_1/000020)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  metricanything_pointmap  K  n 70  middle |d| 0.00005  mean d +0.00005  largest |d| 0.00010 (HAMMER/scene9_traj2_naked_1/000180)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  foundationgeo            U  n 70  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00003 (HAMMER/scene10_traj1_naked_1/000300)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  foundationgeo            K  n 70  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00002 (HAMMER/scene10_traj1_1/000110)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  unik3d                   U  n 70  middle |d| 0.00020  mean d +0.00028  largest |d| 0.01507 (HAMMER/scene5_traj1_naked_1/000240)  photos |d|>.02 0  share |d|>.002 0.01  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  unik3d                   K  n 70  middle |d| 0.00019  mean d +0.00018  largest |d| 0.02134 (HAMMER/scene5_traj1_naked_1/000240)  photos |d|>.02 1  share |d|>.002 0.03  n_truth =  n =  fed =  tokens =  -> close
+  HAMMER  unidepth_v2              U  n 70  middle |d| 0.00016  mean d -0.00002  largest |d| 0.00073 (HAMMER/scene10_traj1_naked_1/000300)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  HAMMER  unidepth_v2              K  n 70  middle |d| 0.00043  mean d -0.00036  largest |d| 0.00091 (HAMMER/scene10_traj1_naked_1/000300)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   moge2                    U  n 56  middle |d| 0.00003  mean d +0.00002  largest |d| 0.00009 (KITTI/2011_09_26_drive_0002/image_02/0000000021)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   moge2                    K  n 56  middle |d| 0.00007  mean d +0.00007  largest |d| 0.00013 (KITTI/2011_10_03_drive_0047/image_02/0000000320)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   metricanything_pointmap  U  n 56  middle |d| 0.00008  mean d +0.00007  largest |d| 0.00022 (KITTI/2011_09_26_drive_0027/image_02/0000000182)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   metricanything_pointmap  K  n 56  middle |d| 0.00005  mean d +0.00005  largest |d| 0.00018 (KITTI/2011_09_26_drive_0029/image_02/0000000352)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   foundationgeo            U  n 56  middle |d| 0.00001  mean d -0.00003  largest |d| 0.00056 (KITTI/2011_09_30_drive_0018/image_02/0000002419)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   foundationgeo            K  n 56  middle |d| 0.00001  mean d -0.00002  largest |d| 0.00016 (KITTI/2011_09_30_drive_0018/image_02/0000002419)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   unik3d                   U  n 56  middle |d| 0.00016  mean d -0.00006  largest |d| 0.00117 (KITTI/2011_09_26_drive_0027/image_02/0000000119)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   unik3d                   K  n 56  middle |d| 0.00200  mean d -0.00148  largest |d| 0.00306 (KITTI/2011_09_26_drive_0052/image_02/0000000012)  photos |d|>.02 0  share |d|>.002 0.50  n_truth =  n =  fed =  tokens =  -> close
+  KITTI   unidepth_v2              U  n 56  middle |d| 0.00011  mean d +0.00007  largest |d| 0.00125 (KITTI/2011_09_26_drive_0023/image_02/0000000306)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  KITTI   unidepth_v2              K  n 56  middle |d| 0.00079  mean d -0.00068  largest |d| 0.00147 (KITTI/2011_09_26_drive_0059/image_02/0000000084)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   moge2                    U  n  8  middle |d| 0.00004  mean d -0.00005  largest |d| 0.00017 (NYUv2/00127)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   moge2                    K  n  8  middle |d| 0.00003  mean d +0.00003  largest |d| 0.00004 (NYUv2/00387)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   metricanything_pointmap  U  n  8  middle |d| 0.00019  mean d +0.00019  largest |d| 0.00046 (NYUv2/00127)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   metricanything_pointmap  K  n  8  middle |d| 0.00003  mean d +0.00003  largest |d| 0.00008 (NYUv2/00172)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   foundationgeo            U  n  8  middle |d| 0.00002  mean d -0.00002  largest |d| 0.00002 (NYUv2/00958)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   foundationgeo            K  n  8  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00002 (NYUv2/00127)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   unik3d                   U  n  8  middle |d| 0.00013  mean d +0.00002  largest |d| 0.00055 (NYUv2/00172)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   unik3d                   K  n  8  middle |d| 0.00038  mean d -0.00012  largest |d| 0.00069 (NYUv2/00127)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   unidepth_v2              U  n  8  middle |d| 0.00014  mean d -0.00001  largest |d| 0.00038 (NYUv2/00127)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  NYUv2   unidepth_v2              K  n  8  middle |d| 0.00017  mean d +0.00025  largest |d| 0.00083 (NYUv2/01393)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   moge2                    U  n  6  middle |d| 0.00003  mean d -0.00003  largest |d| 0.00037 (ETH3D/terrains/DSC_0628)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   moge2                    K  n  6  middle |d| 0.00009  mean d +0.00008  largest |d| 0.00013 (ETH3D/relief/DSC_0449)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   metricanything_pointmap  U  n  6  middle |d| 0.00010  mean d +0.00029  largest |d| 0.00140 (ETH3D/terrains/DSC_0628)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   metricanything_pointmap  K  n  6  middle |d| 0.00005  mean d +0.00006  largest |d| 0.00011 (ETH3D/relief/DSC_0449)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   foundationgeo            U  n  6  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00002 (ETH3D/terrains/DSC_0628)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   foundationgeo            K  n  6  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00001 (ETH3D/terrains/DSC_0628)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   unik3d                   U  n  6  middle |d| 0.00037  mean d +0.00077  largest |d| 0.00388 (ETH3D/relief/DSC_0449)  photos |d|>.02 0  share |d|>.002 0.17  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   unik3d                   K  n  6  middle |d| 0.00024  mean d +0.00035  largest |d| 0.00197 (ETH3D/relief/DSC_0449)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   unidepth_v2              U  n  6  middle |d| 0.00015  mean d +0.00018  largest |d| 0.00122 (ETH3D/facade/DSC_0352)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  ETH3D   unidepth_v2              K  n  6  middle |d| 0.00031  mean d -0.00023  largest |d| 0.00176 (ETH3D/relief/DSC_0449)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 moge2                    U  n  8  middle |d| 0.00010  mean d -0.00005  largest |d| 0.00018 (iBims-1/kitchen_02)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 moge2                    K  n  8  middle |d| 0.00003  mean d +0.00002  largest |d| 0.00005 (iBims-1/kitchen_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 metricanything_pointmap  U  n  8  middle |d| 0.00009  mean d +0.00016  largest |d| 0.00048 (iBims-1/kitchen_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 metricanything_pointmap  K  n  8  middle |d| 0.00001  mean d +0.00001  largest |d| 0.00004 (iBims-1/kitchen_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 foundationgeo            U  n  8  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00002 (iBims-1/kitchen_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 foundationgeo            K  n  8  middle |d| 0.00001  mean d -0.00001  largest |d| 0.00002 (iBims-1/corridor_01)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 unik3d                   U  n  8  middle |d| 0.00012  mean d -0.00012  largest |d| 0.00031 (iBims-1/corridor_04)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 unik3d                   K  n  8  middle |d| 0.00018  mean d -0.00025  largest |d| 0.00064 (iBims-1/kitchen_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 unidepth_v2              U  n  8  middle |d| 0.00015  mean d +0.00023  largest |d| 0.00206 (iBims-1/lab_03)  photos |d|>.02 0  share |d|>.002 0.12  n_truth =  n =  fed =  tokens =  -> same
+  iBims-1 unidepth_v2              K  n  8  middle |d| 0.00027  mean d +0.00027  largest |d| 0.00184 (iBims-1/lab_03)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    moge2                    U  n  8  middle |d| 0.00003  mean d -0.00000  largest |d| 0.00006 (DDAD/val/003777/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    moge2                    K  n  8  middle |d| 0.00004  mean d +0.00004  largest |d| 0.00007 (DDAD/val/001865/CAMERA_01)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    metricanything_pointmap  U  n  8  middle |d| 0.00009  mean d +0.00002  largest |d| 0.00018 (DDAD/val/003777/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    metricanything_pointmap  K  n  8  middle |d| 0.00006  mean d +0.00002  largest |d| 0.00016 (DDAD/val/003777/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    foundationgeo            U  n  8  middle |d| 0.00008  mean d -0.00007  largest |d| 0.00019 (DDAD/val/000598/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    foundationgeo            K  n  8  middle |d| 0.00007  mean d -0.00006  largest |d| 0.00015 (DDAD/val/003777/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    unik3d                   U  n  8  middle |d| 0.00015  mean d -0.00007  largest |d| 0.00073 (DDAD/val/003777/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    unik3d                   K  n  8  middle |d| 0.00024  mean d +0.00032  largest |d| 0.00126 (DDAD/val/002771/CAMERA_09)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    unidepth_v2              U  n  8  middle |d| 0.00053  mean d -0.00037  largest |d| 0.00192 (DDAD/val/001473/CAMERA_06)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+  DDAD    unidepth_v2              K  n  8  middle |d| 0.00079  mean d +0.00050  largest |d| 0.00185 (DDAD/val/003085/CAMERA_05)  photos |d|>.02 0  share |d|>.002 0.00  n_truth =  n =  fed =  tokens =  -> same
+
+Marks
+  HAMMER: CLOSE, NOT EXACT: HAMMER/unik3d/K
+  KITTI: CLOSE, NOT EXACT: KITTI/unik3d/K
+  OTHER: REPRODUCED
+
+Description
+  Noise floor on identical inputs (both runs feed MoGe's cut photo L): X24-L against X22-L, per model and camera
+   moge2                    U  n 40  middle |d| 0.00003  largest |d| 0.00024  photos |d|>.02 0
+   moge2                    K  n 40  middle |d| 0.00001  largest |d| 0.00008  photos |d|>.02 0
+   metricanything_pointmap  U  n 40  middle |d| 0.00007  largest |d| 0.00147  photos |d|>.02 0
+   metricanything_pointmap  K  n 40  middle |d| 0.00004  largest |d| 0.00009  photos |d|>.02 0
+   foundationgeo            U  n 40  middle |d| 0.00001  largest |d| 0.00003  photos |d|>.02 0
+   foundationgeo            K  n 40  middle |d| 0.00001  largest |d| 0.00002  photos |d|>.02 0
+   unik3d                   U  n 40  middle |d| 0.00020  largest |d| 0.00137  photos |d|>.02 0
+   unik3d                   K  n 40  middle |d| 0.00037  largest |d| 0.00184  photos |d|>.02 0
+   unidepth_v2              U  n 40  middle |d| 0.00016  largest |d| 0.00144  photos |d|>.02 0
+   unidepth_v2              K  n 40  middle |d| 0.00052  largest |d| 0.00197  photos |d|>.02 0
+  per place, HAMMER: middle |d| over every model and camera
+   scene10                      n 100  middle |d| 0.00009  largest 0.00105
+   scene2                       n 100  middle |d| 0.00009  largest 0.00101
+   scene3                       n 100  middle |d| 0.00008  largest 0.00201
+   scene4                       n 100  middle |d| 0.00007  largest 0.00073
+   scene5                       n 100  middle |d| 0.00008  largest 0.02134
+   scene8                       n 100  middle |d| 0.00009  largest 0.00069
+   scene9                       n 100  middle |d| 0.00008  largest 0.00064
+  per place, KITTI: middle |d| over every model and camera
+   2011_09_26_drive_0002        n  20  middle |d| 0.00011  largest 0.00198
+   2011_09_26_drive_0009        n  20  middle |d| 0.00008  largest 0.00268
+   2011_09_26_drive_0013        n  20  middle |d| 0.00006  largest 0.00211
+   2011_09_26_drive_0020        n  20  middle |d| 0.00005  largest 0.00210
+   2011_09_26_drive_0023        n  20  middle |d| 0.00005  largest 0.00201
+   2011_09_26_drive_0027        n  20  middle |d| 0.00006  largest 0.00225
+   2011_09_26_drive_0029        n  20  middle |d| 0.00006  largest 0.00257
+   2011_09_26_drive_0036        n  20  middle |d| 0.00007  largest 0.00271
+   2011_09_26_drive_0046        n  20  middle |d| 0.00009  largest 0.00241
+   2011_09_26_drive_0048        n  20  middle |d| 0.00005  largest 0.00246
+   2011_09_26_drive_0052        n  20  middle |d| 0.00005  largest 0.00306
+   2011_09_26_drive_0056        n  20  middle |d| 0.00009  largest 0.00238
+   2011_09_26_drive_0059        n  20  middle |d| 0.00012  largest 0.00226
+   2011_09_26_drive_0064        n  20  middle |d| 0.00005  largest 0.00211
+   2011_09_26_drive_0084        n  20  middle |d| 0.00008  largest 0.00194
+   2011_09_26_drive_0086        n  20  middle |d| 0.00009  largest 0.00262
+   2011_09_26_drive_0093        n  20  middle |d| 0.00005  largest 0.00198
+   2011_09_26_drive_0096        n  20  middle |d| 0.00008  largest 0.00238
+   2011_09_26_drive_0101        n  20  middle |d| 0.00010  largest 0.00245
+   2011_09_26_drive_0106        n  20  middle |d| 0.00006  largest 0.00237
+   2011_09_26_drive_0117        n  20  middle |d| 0.00003  largest 0.00182
+   2011_09_28_drive_0002        n  20  middle |d| 0.00008  largest 0.00124
+   2011_09_29_drive_0071        n  20  middle |d| 0.00008  largest 0.00063
+   2011_09_30_drive_0016        n  20  middle |d| 0.00015  largest 0.00095
+   2011_09_30_drive_0018        n  20  middle |d| 0.00010  largest 0.00078
+   2011_09_30_drive_0027        n  20  middle |d| 0.00004  largest 0.00067
+   2011_10_03_drive_0027        n  20  middle |d| 0.00005  largest 0.00120
+   2011_10_03_drive_0047        n  20  middle |d| 0.00011  largest 0.00107
+  camera effect e_K - e_U, HAMMER moge2                    mine +0.1520  X22 +0.1519  n 70
+  camera effect e_K - e_U, HAMMER metricanything_pointmap  mine +0.0780  X22 +0.0782  n 70
+  camera effect e_K - e_U, HAMMER foundationgeo            mine +0.1560  X22 +0.1560  n 70
+  camera effect e_K - e_U, HAMMER unik3d                   mine +0.0235  X22 +0.0236  n 70
+  camera effect e_K - e_U, HAMMER unidepth_v2              mine -0.0345  X22 -0.0342  n 70
+  camera effect e_K - e_U, KITTI  moge2                    mine +0.0572  X22 +0.0571  n 56
+  camera effect e_K - e_U, KITTI  metricanything_pointmap  mine -0.0376  X22 -0.0376  n 56
+  camera effect e_K - e_U, KITTI  foundationgeo            mine -0.0686  X22 -0.0686  n 56
+  camera effect e_K - e_U, KITTI  unik3d                   mine -0.0804  X22 -0.0789  n 56
+  camera effect e_K - e_U, KITTI  unidepth_v2              mine -0.0986  X22 -0.0978  n 56
+  camera effect e_K - e_U, OTHER  moge2                    mine +0.0299  X22 +0.0298  n 30
+  camera effect e_K - e_U, OTHER  metricanything_pointmap  mine -0.0173  X22 -0.0171  n 30
+  camera effect e_K - e_U, OTHER  foundationgeo            mine -0.0132  X22 -0.0132  n 30
+  camera effect e_K - e_U, OTHER  unik3d                   mine -0.0688  X22 -0.0687  n 30
+  camera effect e_K - e_U, OTHER  unidepth_v2              mine -0.0591  X22 -0.0594  n 30
+  X22 place against the sample (HAMMER, KITTI, ETH3D, iBims-1): equal
+  fov_true: largest |mine - X22| 0.0000 degrees over 1960 maps
+  time per map: middle 0.252 s, total 0.131 h of maps
+  lost maps (mine): 0 []
+  The far cut per photo is in prep.out.txt.

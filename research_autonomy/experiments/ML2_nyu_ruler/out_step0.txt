@@ -1,0 +1,38 @@
+ML-2 step 0, started 2026-12-25 00:18:09 EST; host ilab3.cs.rutgers.edu; program sha256 a540bfec80658f4d8ac315dbf72df92529bdb5eac3fd28828e1a3e33e68037e9
+file sha256 2d724b0c0ab358aa1ce5df855e5bd14a2279ab7202efe22f32a30d612dcb86aa: as logged
+class ids against names: all match
+test photos 654; scenes among them 215, shared with the other 795 photos 0; all scenes 464
+Gate A: largest relative difference between the benchmark depth and the official depths (crop) over 654 photos 6.80e-05: holds
+raw label classes whose name holds table/counter/desk/island/door, instances in the 654 test photos: table 321, door 239, counter 192, desk 175, coffee table 30, door knob 27, kitchen island 7, pool table 4, door way 3, table runner 3, garage door 2, desk mat 1, desk drawer 1, door  window  reflection 1, door lock 1, door facing trimreflection 1, doorreflection 1, ping pong table 1, vegetable peeler 1, vegetables 1, vegetable 1, foosball table 1
+photos with a usable floor 503 of 654; usable objects 339
+usable rooms N = 125 of 215; test photos in usable rooms 418; blocks of 8 touched 116 of 157
+  counter: objects 95, photos 79, rooms 40
+  kitchen island: objects 2, photos 2, rooms 2
+  desk: objects 83, photos 44, rooms 28
+  door: objects 13, photos 11, rooms 11
+  table: objects 146, photos 128, rooms 78
+  truth scaled by exp(-0.100) in every photo: usable objects 340 (lost 4, gained 5), rooms 124
+  truth scaled by exp(-0.053) in every photo: usable objects 340 (lost 3, gained 4), rooms 126
+  truth scaled by exp(+0.053) in every photo: usable objects 339 (lost 2, gained 2), rooms 126
+  truth scaled by exp(+0.100) in every photo: usable objects 338 (lost 5, gained 4), rooms 125
+  share of filled (not measured) truth pixels per usable room: median 0.22, IQR 0.19-0.25
+step-1 room values (one object per room): by class counter 40, kitchen island 0, desk 27, door 9, table 49; groups 11 (class, room type) with >= 3 rooms + 4 classes for the rest: G 15, df 110
+  usable rooms by room type: bedroom 22, living_room 22, kitchen 21, dining_room 16, bathroom 12, classroom 10, home_office 6, office 6, playroom 3, study 2, bookstore 1, computer_lab 1, office_kitchen 1, reception_room 1, study_room 1
+noise (i) two objects, one photo (one pair per room and class): pairs 34 in 33 rooms; sigma 0.1145 [0.0629, 0.1603]; robust 0.0291; kurtosis 7.1
+noise (ii) two photos, one room (one pair per room): pairs 67 in 67 rooms; sigma 0.1115 [0.0483, 0.1596]; robust 0.0283; kurtosis 17.3
+simulation: df 110, sigma_m 0.1115 (from 67 rooms), MLS bound, 20,000 sets each; P(PASS | sigma_T 0) by sigma_a (rows) and bar (columns)
+  sigma_a 0.00: bar .030 0.051 | .0375 0.076 | .045 0.117
+  sigma_a 0.01: bar .030 0.047 | .0375 0.071 | .045 0.109
+  sigma_a 0.02: bar .030 0.039 | .0375 0.055 | .045 0.087
+  sigma_a 0.03: bar .030 0.025 | .0375 0.038 | .045 0.060
+  GO-deciding cell (sigma_a 0.02, bar .0375): P(PASS) 0.055; GO flips to NO-GO at sigma_a ~ 0.0
+  description, sigma_T 0.0375 (sigma_a 0.02): P(PASS) 0.018, P(lower end above the bar) 0.032
+  description, sigma_T 0.053 (sigma_a 0.02): P(PASS) 0.005, P(lower end above the bar) 0.078
+  description, sigma_m known: P(PASS | 0, sigma_a 0.02) 0.076; heavy tails (kurtosis 17.3 of the pairs): 0.151
+literal reading of the spec (nothing subtracted, R4): P(PASS | sigma_T 0, sigma_a 0.02) 0.000
+coverage check at the boundary (df 60, M 30, sigma_m .03): P(PASS) 0.0279 (estimated sigma_m), 0.0238 (known); nominal .025
+the spec's anchors, P(PASS | sigma_T 0, sigma_a 0), MLS, M = N, df = N - 5 (description; the go/no-go uses R§4)
+  N 60, sigma 0.05: noise estimated 0.483, known 0.589
+  N 35, sigma 0.03: noise estimated 0.912, known 0.939
+VERDICT: NO-GO (P(PASS | sigma_T 0, sigma_a 0.02) = 0.055, needs >= .80; sigma_m = sigma_photo from 67 rooms)
+runtime 80 s; EXIT 0

@@ -1,0 +1,14 @@
+X34b start smoke=True; sample_b b4acc0c22ea1c3f5614e5f0cf685fb71bcdeeb708469ff6fb3cc9316e2b766f9; mask c26a1c894a810753a8a7e7a1f521ad0ead3872c343364b065d3744aaecdc1db3; x34b.py 1b5c86d5921da061496fb88f965f000a50c709a7ce7435e08f131a992a8f83bc; x34_copy 812e486758cd483bf894d30d89c88e52843490c940d313018cfdc7760aa74591; x32_copy 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28
+gpu NVIDIA RTX A4000
+W-F rebuilt: zeroed entries 75589656 (X34: 75589656), heads kept 288, units kept 73704
+G2 W-F against X34's own records on 4 KITTI held-out photos: max |d AbsRel| 4.8e-07 (limit 1e-04)
+G3 full model against X22 on whole photos: 20 values, max |d e| 8.9e-05 (limit 1e-3)
+pass 1 (full, W-F, ViT-B): 8/18 photos, 13s
+pass 1 done: 18/18 photos; 51s
+CORP-code pruning took 65s; success True; error None; final cosine None
+CORP-code (commit c3f2a57, schedule global, 1369 tokens per image): sparsity 0.37527; backbone 304368640 -> 228785128 (removed 75583512, X32 cut 75589620, -0.0020% of backbone); hidden per block [2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559]; lambda used [0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.002081843944635608, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001]; condition [8373.814309516989, 3541.83236555902, 1961.5654398007969, 3492.9909670670622, 7585.172596271195, 2494.9752205188843, 4057.4783411954113, 1073.70378490839, 2758.2857150088266, 2738.798859062759, 2637.4548706549504, 3976.1220088692285, 6001.049169351809, 5035.319856858333, 7142.778074002361, 7795.3557529259315, 8649.690866059336, 9765.470096305165, 7715.117307989196, 7209.751927084692, 8956.253998638145, 7599.108657249695, 9954.992159670715, 12091.62271804027]; 118s
+fisher: out of GPU memory; restarting from photo 1 with checkpointed blocks (same values)
+fisher (checkpointed) photo 1/4 loss 0.0156 valid 69617
+W-F-mix: dev pool 4 photos ['KITTI', 'NYUv2', 'DDAD', 'DIODE']...; block ranking [22, 20, 21, 19, 18, 17, 23, 16, 15, 14, 13, 12, 9, 11, 10, 8, 6, 4, 1, 7, 3, 0, 5, 2]; heads per block [3, 5, 1, 3, 5, 2, 9, 4, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; zeroed 75589656; 130s
+pass 2 (CORP-code, W-F-mix): 8/18 photos, 10s
+X34b end 153s; pass 1 18/18, pass 2 18/18 (['CORP-code', 'W-F-mix'])

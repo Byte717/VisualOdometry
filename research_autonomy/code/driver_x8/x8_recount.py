@@ -2,7 +2,7 @@
 Part 1: averages from the published per-photo results. Part 2: trained network and constant from the stored per-photo errors."""
 import hashlib, json, re, sys
 import numpy as np
-D='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main/'; B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
+D='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main/'; B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
 SETS=['NYUv2','KITTI','ETH3D','iBims-1','DDAD','DIODE','HAMMER']
 locked=lambda s:int(hashlib.sha256(f'v6split1:eth3d:{s}'.encode()).hexdigest(),16)%100>=80
 def place(f,n):

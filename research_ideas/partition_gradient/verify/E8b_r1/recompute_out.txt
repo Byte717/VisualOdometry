@@ -1,0 +1,208 @@
+# E8b review round 1: recompute from the records
+
+## 1. Records
+- e8b_tune: 837 rows, kinds {'full': 9, 'check_refit_mono': 9, 'check_refit_lstsq': 9, 'check_dp_noquant': 270, 'arm': 540}, codes ['5b7e8aaa383e5e27'], error rows 0
+- e8b_final: 2808 rows, kinds {'pick': 18, 'full': 30, 'check_refit_mono': 30, 'check_refit_lstsq': 30, 'check_dp_noquant': 900, 'arm': 1800}, codes ['5b7e8aaa383e5e27'], error rows 0
+- e8b_tables_tune: 9 rows, kinds {'tables': 9}, codes ['5b7e8aaa383e5e27'], error rows 0
+- e8b_tables_final: 30 rows, kinds {'tables': 30}, codes ['5b7e8aaa383e5e27'], error rows 0
+- e8b_diag_refit: 33 rows, kinds {'net': 9, 'violation': 24}, codes ['82c82d3d5bc774fa'], error rows 0
+- arm rows: final 1800, tune 540; total 2340 (RESULT: 2340)
+- duplicate arm keys: 0
+- tune arm rows with a test value: 0 (must be 0)
+- pick rows in e8b_final: 18, positions 0-17; first non-pick row at 18; pick time 2026-12-24T15:46:21, first final arm row time 2026-12-24T15:46:25; last tune row time 2026-12-24T15:44:54
+
+## 2. Built-in checks re-done from the records
+- check 1: final dense test == E7b 30/30, == E6c 30/30; tune dense val == E7b 9/9
+- check 2 final beta 1/32 q4: ranks, bytes, val and test equal E7b row 30/30
+- check 2 final beta 1/32 q8: ranks, bytes, val and test equal E7b row 30/30
+- check 2 final beta 0.05 q4: ranks, bytes, val and test equal E7b row 30/30
+- check 2 final beta 0.05 q8: ranks, bytes, val and test equal E7b row 30/30
+- check 2 final beta 0.1 q4: ranks, bytes, val and test equal E7b row 30/30
+- check 2 final beta 0.1 q8: ranks, bytes, val and test equal E7b row 30/30
+- check 2 tune beta 1/32 q4: ranks, bytes, val equal E7b row 9/9
+- check 2 tune beta 1/32 q8: ranks, bytes, val equal E7b row 9/9
+- check 2 tune beta 0.05 q4: ranks, bytes, val equal E7b row 9/9
+- check 2 tune beta 0.05 q8: ranks, bytes, val equal E7b row 9/9
+- check 2 tune beta 0.1 q4: ranks, bytes, val equal E7b row 9/9
+- check 2 tune beta 0.1 q8: ranks, bytes, val equal E7b row 9/9
+- check 3 (own byte function, seed 8 bytes + factors + biases in all mode): rows whose bytes/budget differ from the record 0; rows over budget 0 of 2340
+- budgets: digits10 1/32 2640; digits10 0.05 4224; digits10 0.1 8448; planted 1/32 2216; planted 0.05 3545; planted 0.1 7091; global 1/32 2216; global 0.05 3545; global 0.1 7091; bias bytes digits10 1320, planted 1284
+- one 64x64 component at b = 2/3/4/8: 40/56/72/136; one 10x64: 27/36/45/82; one 1x64: 25/33/41/73
+- check 4 (records): 1170/1170 DP <= greedy; strictly lower 241; max gain 40.8%; per cost fp32 77/234, b8 71/234, b4 32/234, b3 35/234, b2 26/234; measured vs tail max rel 8.0e-15
+  largest: tune planted seed 101 weights 0.05 fp32 greedy [3, 1, 1, 1, 1, 1] DP [5, 2, 1, 0, 0, 1] gain 40.8%
+- refit vs lstsq (records): 39 nets, V max rel 4.50e-08, objective 1.14e-14, layers [1]
+- refit mono (records): violations 104 of 45968; (task, violations) -> nets: {('digits10', 0): 13, ('planted', 4): 13, ('global', 4): 13}
+- diag rows kinds {'net': 9, 'violation': 24}
+  diag cells: 24; layers Counter({5: 24}); r Counter({1: 24}); b Counter({2: 6, 3: 6, 4: 6, 8: 6})
+
+## 3. Picks re-made from the tune rows (own code)
+- val sizes: {'digits10': 359, 'planted': 3000, 'global': 3000}
+  count-tie: digits10 weights 0.05 best_fixed_refit: recorded q4-refit (count 1028, mean 0.9545032580693563); count rule -> q3-refit (count 1028, mean 0.9545032382011414); tied ['q3-refit', 'q4-refit']
+  count-tie: digits10 weights 0.05 he8_best: recorded q4-refit (count 1028, mean 0.9545032580693563); count rule -> q3-refit (count 1028, mean 0.9545032382011414); tied ['q3-refit', 'q4-refit', 'qmix-refit']
+- float-mean picks that differ from the recorded picks: 0 (18 cells x 3 picks)
+- cells where the count rule (earliest arm among equal correct counts) differs: 2
+
+## 4. HE6
+| digits10 | q4-refit | 0.957 | 0.957 | +0.0 [-0.2, +0.2] 3/10 | FAILS | no |
+| planted | q8-refit | 0.884 | 0.885 | -0.1 [-0.3, +0.1] 3/10 | FAILS | no |
+| global | q8-refit | 0.891 | 0.894 | -0.3 [-0.4, -0.1] 1/10 | FAILS | no |
+  HE6 digits10 with count-rule pick q3-refit: +0.3 [+0.0, +0.7] 5/10 UNCLEAR (prediction UNCLEAR met: True)
+  HE6 digits10 qmix-refit - q3-refit: +0.3 [+0.0, +0.7] 5/10 UNCLEAR
+  HE6 digits10 qmix-refit - q4-refit: +0.0 [-0.2, +0.2] 3/10 FAILS
+
+## 5. HE7
+| q3-refit - q3 | digits10 | 0.953 | 0.950 | +0.3 [+0.0, +0.6] 6/10 | UNCLEAR | no |
+| q3-refit - q3 | planted | 0.805 | 0.790 | +1.5 [-1.1, +5.2] 6/10 | UNCLEAR | no |
+| q3-refit - q3 | global | 0.851 | 0.846 | +0.5 [+0.1, +1.0] 8/10 | WORKS | yes |
+| q2-refit - q2 | digits10 | 0.738 | 0.664 | +7.3 [+2.1, +12.3] 8/10 | WORKS | yes |
+| q2-refit - q2 | planted | 0.591 | 0.562 | +2.9 [-0.7, +6.6] 6/10 | UNCLEAR | no |
+| q2-refit - q2 | global | 0.670 | 0.598 | +7.1 [+4.1, +10.0] 9/10 | WORKS | yes |
+- q(b)-refit ranks differ from q(b) ranks in 0 final rows (must be 0)
+
+## 6. HE8
+- rival rows: every (task, beta, arm) has 10 final rows of one config equal to E7b pick row: checked 24 groups (problems printed above if any)
+| 0.05 | digits10 | q4-refit | 0.957 | 9, 0.03, 8000 | 0.932 | +2.5 [+1.8, +3.1] 10/10 | WORKS | yes |
+| 0.05 | planted | q8-refit | 0.885 | 12, 0.03, 8000 | 0.902 | -1.7 [-3.0, -0.5] 2/10 | FAILS, HURTS | no |
+| 0.05 | global | q8-refit | 0.894 | 12, 0.03, 8000 | 0.921 | -2.7 [-3.1, -2.4] 0/10 | FAILS, HURTS | yes |
+| 1/32 | digits10 | q3-refit | 0.941 | 6, 0.01, 8000 | 0.857 | +8.4 [+6.8, +10.5] 10/10 | WORKS | yes |
+| 1/32 | planted | qmix | 0.881 | 9, 0.01, 4000 | 0.896 | -1.5 [-3.2, -0.3] 2/10 | FAILS, HURTS | no |
+| 1/32 | global | q8-refit | 0.895 | 9, 0.03, 4000 | 0.919 | -2.5 [-3.1, -1.9] 0/10 | FAILS, HURTS | yes |
+  HE8 digits10 0.05 with q3-refit: +2.1 [+1.4, +2.9] 10/10 WORKS
+  HE8 digits10 0.05 with qmix-refit: +2.5 [+1.8, +3.2] 10/10 WORKS
+
+## 4.1 secondary rivals
+- extended rival configs: {'planted': {(12, 0.01, 32000, 0.05)}, 'global': {(12, 0.03, 16000, 0.05)}}
+| 0.05 | digits10 | small-dense-q8 (22, 0.03, 2000) | 0.955 | +0.2 [-0.6, +0.9] 5/10 | UNCLEAR |
+| 0.05 | planted | small-dense-q8 (25, 0.01, 4000) | 0.896 | -1.2 [-1.9, -0.5] 1/10 | FAILS, HURTS |
+| 0.05 | global | small-dense-q8 (25, 0.1, 4000) | 0.867 | +2.7 [-1.5, +10.4] 2/10 | UNCLEAR |
+| 1/32 | digits10 | small-dense-q8 (16, 0.03, 2000) | 0.947 | -0.6 [-1.4, +0.4] 3/10 | FAILS |
+| 1/32 | planted | small-dense-q8 (18, 0.01, 4000) | 0.901 | -2.0 [-3.2, -1.0] 0/10 | FAILS, HURTS |
+| 1/32 | global | small-dense-q8 (18, 0.01, 8000) | 0.912 | -1.7 [-2.1, -1.3] 0/10 | FAILS, HURTS |
+| 0.05 | planted | longer small-dense (12, 0.01, 32000) | 0.922 | -3.7 [-5.0, -2.4] 0/10 | FAILS, HURTS |
+| 0.05 | global | longer small-dense (12, 0.03, 16000) | 0.922 | -2.8 [-3.2, -2.4] 0/10 | FAILS, HURTS |
+- small-dense-q8 global 0.05 per seed: [0.896, 0.898, 0.904, 0.908, 0.903, 0.907, 0.911, 0.902, 0.534, 0.908]
+
+## 4.2 all-bytes
+| 0.05 | digits10 | q3 | 4195 / 4224 | 0.942 | 4180 | 0.932 | +1.0 [+0.2, +1.9] 7/10 | WORKS |
+  vs small-dense-q8: total 4524 (budget 4224) -1.3 [-2.2, -0.4] 1/10 FAILS, HURTS
+| 0.05 | planted | qmix-refit | 3538 / 3545 | 0.883 | 3556 | 0.902 | -1.9 [-3.1, -0.7] 2/10 | FAILS, HURTS |
+  vs small-dense-q8: total 4033 (budget 3545) -1.3 [-2.1, -0.6] 1/10 FAILS, HURTS
+| 0.05 | global | q8-refit | 3457 / 3545 | 0.895 | 3556 | 0.921 | -2.6 [-3.1, -2.2] 0/10 | FAILS, HURTS |
+  vs small-dense-q8: total 4033 (budget 3545) +2.8 [-1.5, +10.6] 2/10 UNCLEAR
+| 1/32 | digits10 | qmix-refit | 2630 / 2640 | 0.769 | 2512 | 0.857 | -8.8 [-13.4, -3.7] 1/10 | FAILS, HURTS |
+  vs small-dense-q8: total 2928 (budget 2640) -17.8 [-21.9, -14.1] 0/10 FAILS, HURTS
+| 1/32 | planted | q3 | 2186 / 2216 | 0.760 | 2236 | 0.896 | -13.6 [-16.8, -10.6] 0/10 | FAILS, HURTS |
+  vs small-dense-q8: total 2402 (budget 2216) -14.0 [-17.0, -11.1] 0/10 FAILS, HURTS
+| 1/32 | global | qmix-refit | 2211 / 2216 | 0.875 | 2236 | 0.919 | -4.5 [-5.4, -3.6] 0/10 | FAILS, HURTS |
+  vs small-dense-q8: total 2402 (budget 2216) -3.7 [-4.5, -2.9] 0/10 FAILS, HURTS
+
+## 4.3 every arm, mean test
+- dense means: digits10 0.963, planted 0.882, global 0.887
+(mode weights)
+| q2 | 0.666 | 0.664 | 0.664 | 0.574 | 0.562 | 0.562 | 0.610 | 0.598 | 0.598 |
+| q3 | 0.938 | 0.950 | 0.955 | 0.793 | 0.790 | 0.788 | 0.849 | 0.846 | 0.845 |
+| q4 | 0.922 | 0.958 | 0.961 | 0.857 | 0.856 | 0.854 | 0.884 | 0.880 | 0.879 |
+| q8 | 0.717 | 0.895 | 0.961 | 0.848 | 0.885 | 0.884 | 0.895 | 0.894 | 0.888 |
+| q2-refit | 0.702 | 0.738 | 0.737 | 0.578 | 0.591 | 0.598 | 0.670 | 0.670 | 0.630 |
+| q3-refit | 0.941 | 0.953 | 0.956 | 0.801 | 0.805 | 0.807 | 0.854 | 0.851 | 0.850 |
+| q4-refit | 0.920 | 0.957 | 0.963 | 0.862 | 0.860 | 0.860 | 0.886 | 0.883 | 0.882 |
+| q8-refit | 0.717 | 0.895 | 0.960 | 0.848 | 0.885 | 0.884 | 0.895 | 0.894 | 0.888 |
+| qmix | 0.922 | 0.956 | 0.961 | 0.881 | 0.885 | 0.883 | 0.890 | 0.890 | 0.888 |
+| qmix-refit | 0.928 | 0.957 | 0.963 | 0.883 | 0.884 | 0.883 | 0.888 | 0.891 | 0.889 |
+| best-fixed (pick) | 0.938 | 0.958 | 0.961 | 0.857 | 0.885 | 0.884 | 0.895 | 0.894 | 0.888 |
+| best-fixed-refit (pick) | 0.941 | 0.957 | 0.956 | 0.862 | 0.885 | 0.884 | 0.895 | 0.894 | 0.888 |
+| small-dense (E7b) | 0.857 | 0.932 | 0.949 | 0.896 | 0.902 | 0.900 | 0.919 | 0.921 | 0.912 |
+| small-dense-q8 (E7b) | 0.947 | 0.955 | 0.958 | 0.901 | 0.896 | 0.887 | 0.912 | 0.867 | 0.900 |
+(mode all)
+| q2 | 0.574 | 0.665 | 0.663 | 0.583 | 0.572 | 0.562 | 0.625 | 0.609 | 0.596 |
+| q3 | 0.771 | 0.942 | 0.954 | 0.760 | 0.793 | 0.787 | 0.854 | 0.849 | 0.845 |
+| q4 | 0.683 | 0.944 | 0.962 | 0.788 | 0.856 | 0.855 | 0.864 | 0.883 | 0.879 |
+| q8 | 0.456 | 0.765 | 0.955 | 0.612 | 0.853 | 0.885 | 0.678 | 0.895 | 0.890 |
+| q2-refit | 0.631 | 0.684 | 0.706 | 0.600 | 0.577 | 0.574 | 0.633 | 0.674 | 0.650 |
+| q3-refit | 0.770 | 0.947 | 0.956 | 0.767 | 0.800 | 0.807 | 0.853 | 0.853 | 0.850 |
+| q4-refit | 0.681 | 0.941 | 0.962 | 0.793 | 0.861 | 0.860 | 0.865 | 0.886 | 0.882 |
+| q8-refit | 0.456 | 0.764 | 0.954 | 0.612 | 0.853 | 0.884 | 0.678 | 0.895 | 0.890 |
+| qmix | 0.772 | 0.943 | 0.959 | 0.799 | 0.880 | 0.883 | 0.872 | 0.890 | 0.889 |
+| qmix-refit | 0.769 | 0.941 | 0.960 | 0.798 | 0.883 | 0.882 | 0.875 | 0.888 | 0.889 |
+| best-fixed (pick) | 0.771 | 0.942 | 0.962 | 0.760 | 0.856 | 0.885 | 0.864 | 0.895 | 0.890 |
+| best-fixed-refit (pick) | 0.770 | 0.947 | 0.956 | 0.793 | 0.861 | 0.884 | 0.865 | 0.895 | 0.890 |
+
+## 4.4 HE6 / HE7 at other betas (weights)
+| qmix-refit - best-fixed-refit | 1/32 | -1.3 [-2.4, -0.3] FAILS, HURTS | +2.2 [+1.0, +3.5] WORKS | -0.7 [-1.0, -0.2] FAILS, HURTS |
+| qmix-refit - best-fixed-refit | 0.1 | +0.7 [+0.3, +1.2] WORKS | -0.1 [-0.2, -0.0] FAILS | +0.0 [-0.0, +0.1] FAILS |
+| q3-refit - q3 | 1/32 | +0.4 [-0.3, +1.2] UNCLEAR | +0.7 [-2.3, +4.1] UNCLEAR | +0.5 [+0.1, +0.9] WORKS |
+| q3-refit - q3 | 0.1 | +0.1 [-0.3, +0.4] FAILS | +2.0 [-0.9, +5.7] UNCLEAR | +0.5 [+0.1, +1.0] UNCLEAR |
+| q2-refit - q2 | 1/32 | +3.6 [-4.8, +10.9] UNCLEAR | +0.5 [-3.3, +4.2] UNCLEAR | +6.1 [+2.9, +9.5] WORKS |
+| q2-refit - q2 | 0.1 | +7.3 [+2.4, +12.4] WORKS | +3.6 [-0.6, +7.6] UNCLEAR | +3.2 [-0.7, +7.2] UNCLEAR |
+- qmix-refit - best-fixed-refit over 9 weights cells: {'FAILS, HURTS': 2, 'WORKS': 2, 'FAILS': 5}
+- q8-refit - q8: max |mean| 0.08 points; marks Counter({'FAILS': 18})
+
+## 4.5 chosen (r_l, b_l), qmix-refit weights
+| digits10 | 1/32 | 8.3 (4b x10) | 6.9 (4b x10) | 6.3 (3b x3, 4b x7) | 6.0 (3b x5, 4b x5) | 6.0 (3b x3, 4b x7) | 7.3 (3b x1, 4b x9) |
+    nets with more than one precision: 8/10
+| digits10 | 0.05 | 15.1 (4b x10) | 10.1 (4b x10) | 8.8 (4b x10) | 8.3 (4b x10) | 8.6 (4b x10) | 8.9 (4b x6, 8b x4) |
+    nets with more than one precision: 4/10
+| digits10 | 0.1 | 18.0 (8b x10) | 13.6 (4b x3, 8b x7) | 10.2 (4b x1, 8b x9) | 9.2 (8b x10) | 9.7 (4b x3, 8b x7) | 9.3 (8b x10) |
+    nets with more than one precision: 7/10
+| planted | 1/32 | 8.3 (8b x10) | 8.1 (4b x10) | 5.9 (4b x10) | 3.5 (3b x2, 4b x8) | 2.1 (3b x7, 4b x3) | 1.0 (4b x6, 8b x4) |
+    nets with more than one precision: 10/10
+| planted | 0.05 | 12.2 (8b x10) | 12.5 (4b x7, 8b x3) | 9.4 (4b x10) | 5.5 (4b x10) | 2.7 (4b x10) | 1.0 (4b x5, 8b x5) |
+    nets with more than one precision: 10/10
+| planted | 0.1 | 19.6 (8b x10) | 18.9 (8b x10) | 15.7 (4b x6, 8b x4) | 9.6 (4b x8, 8b x2) | 5.1 (4b x9, 8b x1) | 1.0 (8b x10) |
+    nets with more than one precision: 10/10
+| global | 1/32 | 15.9 (4b x9, 8b x1) | 7.7 (4b x10) | 5.8 (4b x10) | 3.2 (4b x10) | 2.0 (3b x5, 4b x5) | 1.0 (3b x4, 4b x6) |
+    nets with more than one precision: 9/10
+| global | 0.05 | 17.8 (8b x10) | 11.3 (4b x10) | 8.0 (4b x10) | 4.5 (4b x10) | 2.0 (3b x4, 4b x6) | 1.0 (4b x8, 8b x2) |
+    nets with more than one precision: 10/10
+| global | 0.1 | 20.0 (8b x10) | 19.4 (8b x10) | 13.7 (4b x5, 8b x5) | 7.2 (4b x2, 8b x8) | 2.3 (4b x1, 8b x9) | 1.0 (4b x2, 8b x8) |
+    nets with more than one precision: 7/10
+
+## 4.6 headroom
+| digits10 | +10.6 [+9.0, +12.7] 10/10 | +3.1 [+2.5, +3.7] 10/10 | +1.3 [+0.3, +2.3] 8/10 | +0.9 [+0.2, +1.7] 7/10 |
+| planted | -1.4 [-2.3, -0.5] 1/10 | -2.0 [-3.3, -0.8] 3/10 | -1.8 [-2.6, -1.1] 1/10 | -1.3 [-1.8, -0.8] 1/10 |
+| global | -3.2 [-3.7, -2.7] 0/10 | -3.4 [-3.7, -3.0] 0/10 | -2.4 [-2.8, -2.0] 0/10 | -1.5 [-1.7, -1.2] 0/10 |
+- best E8b arm (q3-refit) - dense, digits10 1/32: -2.1 [-2.6, -1.6] 0/10 FAILS, HURTS
+- best E8b arm (q4-refit) - dense, digits10 0.05: -0.6 [-1.0, -0.2] 1/10 FAILS, HURTS
+- best E8b arm (q3-refit) - dense, digits10 0.1: -0.7 [-1.2, -0.2] 2/10 FAILS, HURTS
+- best E8b arm (qmix) - dense, planted 1/32: -0.1 [-1.0, +0.6] 5/10 UNCLEAR
+- best E8b arm (q8-refit) - dense, planted 0.05: +0.3 [-0.2, +0.7] 8/10 UNCLEAR
+- best E8b arm (qmix-refit) - dense, planted 0.1: +0.1 [-0.0, +0.2] 5/10 FAILS
+- best E8b arm (q8-refit) - dense, global 1/32: +0.8 [+0.4, +1.0] 9/10 WORKS
+- best E8b arm (q8-refit) - dense, global 0.05: +0.7 [+0.5, +0.8] 10/10 WORKS
+- best E8b arm (qmix) - dense, global 0.1: +0.1 [+0.0, +0.2] 7/10 FAILS
+
+## 4.7 / 5 exploratory and costs
+- digits10 1/32: Spearman median -0.63; qmix-refit pred E below best-fixed-refit by 32.1%
+- digits10 0.05: Spearman median -0.78; qmix-refit pred E below best-fixed-refit by 4.0%
+- digits10 0.1: Spearman median -0.64; qmix-refit pred E below best-fixed-refit by 94.8%
+- planted 1/32: Spearman median -0.96; qmix-refit pred E below best-fixed-refit by 50.7%
+- planted 0.05: Spearman median -0.91; qmix-refit pred E below best-fixed-refit by 41.2%
+- planted 0.1: Spearman median -0.89; qmix-refit pred E below best-fixed-refit by 18.4%
+- global 1/32: Spearman median -0.67; qmix-refit pred E below best-fixed-refit by 56.2%
+- global 0.05: Spearman median -0.79; qmix-refit pred E below best-fixed-refit by 41.0%
+- global 0.1: Spearman median -0.96; qmix-refit pred E below best-fixed-refit by 5.2%
+- digits10 1/32: q2 bytes 2638 left 2.0 values 8292 E/E0 0.4908; q3 bytes 2625 left 15.2 values 5910 E/E0 0.0700; q4 bytes 2622 left 18.4 values 4603 E/E0 0.0351; q8 bytes 2591 left 48.8 values 2416 E/E0 0.1498; q2-refit bytes 2638 left 2.0 values 8292 E/E0 0.3714; q3-refit bytes 2625 left 15.2 values 5910 E/E0 0.0438; q4-refit bytes 2622 left 18.4 values 4603 E/E0 0.0305; q8-refit bytes 2591 left 48.8 values 2416 E/E0 0.1498; qmix bytes 2628 left 12.0 values 4654 E/E0 0.0349; qmix-refit bytes 2629 left 11.4 values 4828 E/E0 0.0295
+- digits10 0.05: q2 bytes 4211 left 13.0 values 13338 E/E0 0.4973; q3 bytes 4196 left 28.0 values 9498 E/E0 0.0645; q4 bytes 4202 left 22.0 values 7396 E/E0 0.0144; q8 bytes 4180 left 43.6 values 3906 E/E0 0.0438; q2-refit bytes 4211 left 13.0 values 13338 E/E0 0.3464; q3-refit bytes 4196 left 28.0 values 9498 E/E0 0.0338; q4-refit bytes 4202 left 22.0 values 7396 E/E0 0.0086; q8-refit bytes 4180 left 43.6 values 3906 E/E0 0.0438; qmix bytes 4195 left 29.0 values 6848 E/E0 0.0128; qmix-refit bytes 4195 left 28.6 values 7174 E/E0 0.0083
+- digits10 0.1: q2 bytes 8438 left 10.0 values 26852 E/E0 0.4981; q3 bytes 8432 left 16.0 values 19172 E/E0 0.0643; q4 bytes 8405 left 43.0 values 14874 E/E0 0.0122; q8 bytes 8444 left 4.0 values 7908 E/E0 0.0017; q2-refit bytes 8438 left 10.0 values 26852 E/E0 0.3641; q3-refit bytes 8432 left 16.0 values 19172 E/E0 0.0306; q4-refit bytes 8405 left 43.0 values 14874 E/E0 0.0057; q8-refit bytes 8444 left 4.0 values 7908 E/E0 0.0017; qmix bytes 8428 left 20.4 values 7893 E/E0 0.0017; qmix-refit bytes 8424 left 23.8 values 8458 E/E0 0.0016
+- planted 1/32: q2 bytes 2204 left 12.0 values 6845 E/E0 0.7224; q3 bytes 2202 left 14.2 values 4897 E/E0 0.0842; q4 bytes 2199 left 17.4 values 3830 E/E0 0.0225; q8 bytes 2139 left 77.4 values 1985 E/E0 0.0247; q2-refit bytes 2204 left 12.0 values 6845 E/E0 0.6102; q3-refit bytes 2202 left 14.2 values 4897 E/E0 0.0785; q4-refit bytes 2199 left 17.4 values 3830 E/E0 0.0185; q8-refit bytes 2139 left 77.4 values 1985 E/E0 0.0247; qmix bytes 2198 left 17.8 values 3267 E/E0 0.0096; qmix-refit bytes 2200 left 16.2 values 3271 E/E0 0.0090
+- planted 0.05: q2 bytes 3533 left 12.0 values 11089 E/E0 0.7243; q3 bytes 3529 left 16.0 values 7889 E/E0 0.0827; q4 bytes 3536 left 9.0 values 6177 E/E0 0.0191; q8 bytes 3516 left 28.8 values 3274 E/E0 0.0071; q2-refit bytes 3533 left 12.0 values 11089 E/E0 0.5657; q3-refit bytes 3529 left 16.0 values 7889 E/E0 0.0743; q4-refit bytes 3536 left 9.0 values 6177 E/E0 0.0145; q8-refit bytes 3516 left 28.8 values 3274 E/E0 0.0070; qmix bytes 3536 left 8.8 values 4576 E/E0 0.0045; qmix-refit bytes 3527 left 17.6 values 4943 E/E0 0.0040
+- planted 0.1: q2 bytes 7053 left 38.0 values 22353 E/E0 0.7253; q3 bytes 7057 left 34.0 values 15953 E/E0 0.0824; q4 bytes 7025 left 66.0 values 12369 E/E0 0.0179; q8 bytes 7060 left 30.8 values 6585 E/E0 0.0012; q2-refit bytes 7053 left 38.0 values 22353 E/E0 0.5982; q3-refit bytes 7057 left 34.0 values 15953 E/E0 0.0723; q4-refit bytes 7025 left 66.0 values 12369 E/E0 0.0128; q8-refit bytes 7060 left 30.8 values 6585 E/E0 0.0012; qmix bytes 7086 left 5.2 values 7523 E/E0 0.0011; qmix-refit bytes 7079 left 12.4 values 8022 E/E0 0.0009
+- global 1/32: q2 bytes 2213 left 3.0 values 6865 E/E0 0.4271; q3 bytes 2193 left 23.0 values 4839 E/E0 0.0516; q4 bytes 2189 left 26.6 values 3789 E/E0 0.0157; q8 bytes 2173 left 43.0 values 2021 E/E0 0.0301; q2-refit bytes 2213 left 3.0 values 6865 E/E0 0.3296; q3-refit bytes 2193 left 23.0 values 4839 E/E0 0.0395; q4-refit bytes 2189 left 26.6 values 3789 E/E0 0.0134; q8-refit bytes 2173 left 43.0 values 2021 E/E0 0.0301; qmix bytes 2207 left 9.2 values 3355 E/E0 0.0149; qmix-refit bytes 2209 left 7.0 values 3794 E/E0 0.0131
+- global 0.05: q2 bytes 3533 left 12.0 values 11089 E/E0 0.4290; q3 bytes 3529 left 16.0 values 7889 E/E0 0.0496; q4 bytes 3497 left 48.0 values 6097 E/E0 0.0105; q8 bytes 3527 left 18.4 values 3272 E/E0 0.0099; q2-refit bytes 3533 left 12.0 values 11089 E/E0 0.3249; q3-refit bytes 3529 left 16.0 values 7889 E/E0 0.0353; q4-refit bytes 3497 left 48.0 values 6097 E/E0 0.0079; q8-refit bytes 3527 left 18.4 values 3272 E/E0 0.0099; qmix bytes 3538 left 7.2 values 4561 E/E0 0.0067; qmix-refit bytes 3538 left 7.2 values 4863 E/E0 0.0058
+- global 0.1: q2 bytes 7053 left 38.0 values 22353 E/E0 0.4293; q3 bytes 7057 left 34.0 values 15953 E/E0 0.0494; q4 bytes 7025 left 66.0 values 12369 E/E0 0.0092; q8 bytes 7089 left 2.0 values 6609 E/E0 0.0011; q2-refit bytes 7053 left 38.0 values 22353 E/E0 0.3485; q3-refit bytes 7057 left 34.0 values 15953 E/E0 0.0334; q4-refit bytes 7025 left 66.0 values 12369 E/E0 0.0060; q8-refit bytes 7089 left 2.0 values 6609 E/E0 0.0011; qmix bytes 7083 left 7.6 values 6724 E/E0 0.0011; qmix-refit bytes 7081 left 10.0 values 7198 E/E0 0.0011
+- leftover at 0.05 (weights) per row: min 0, max 56; arm-mean bytes range per task: digits10 4180-4211; planted 3516-3536; global 3497-3538
+- arm secs median 0.003; table secs median 0.68
+- small-dense digits10 1/32: width 6 lr 0.01 steps 8000 bytes 2352
+- small-dense digits10 0.05: width 9 lr 0.03 steps 8000 bytes 3960
+- small-dense planted 1/32: width 9 lr 0.01 steps 4000 bytes 2052
+- small-dense planted 0.05: width 12 lr 0.03 steps 8000 bytes 3312
+- small-dense global 1/32: width 9 lr 0.03 steps 4000 bytes 2052
+- small-dense global 0.05: width 12 lr 0.03 steps 8000 bytes 3312
+
+## 7. Generated rows vs RESULT_E8b.md rows
+- generated rows: 53; equal cell by cell to a RESULT row: 53; not found: 0
+
+## 8. Part B: every arm row re-derived from the recorded error tables (own greedy, own DP, own bytes)
+- rows re-derived: 2340; allocation differs with a different predicted E: 0; differs at equal predicted E (tie): 0; max relative gap of predicted E 0.0e+00
+
+EXIT 0

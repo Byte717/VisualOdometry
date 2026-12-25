@@ -1,0 +1,917 @@
+{
+ "task": "G09_s8_cuts__b",
+ "group": "G09_s8_cuts",
+ "items": [
+  {
+   "id": "L594.1",
+   "status": "computed",
+   "point": 191,
+   "lo": null,
+   "hi": null,
+   "method": "Count of photos in the older-run records (research_reset/experiments/E020_camera_consistency/records_*.jsonl, the same 191 sample ids for all four models). Each photo is matched by source file (cohort_v1.json) to a photo in errors_44runs.npz; all 191 matched.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.2",
+   "status": "computed",
+   "point": 40,
+   "lo": null,
+   "hi": null,
+   "method": "Same matching as L594.1: NYUv2 photos among the 191.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.4",
+   "status": "computed",
+   "point": 31,
+   "lo": null,
+   "hi": null,
+   "method": "Same matching as L594.1: ETH3D photos (40 drawn; the 9 in locked scenes are absent from both sources).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.5",
+   "status": "computed",
+   "point": 80,
+   "lo": null,
+   "hi": null,
+   "method": "Same matching as L594.1: DIODE photos (40 indoor + 40 outdoor).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.7",
+   "status": "computed",
+   "point": 80,
+   "lo": null,
+   "hi": null,
+   "method": "DIODE photos among the 191 (repeats L594.5). That the loader changes nothing on them cannot be checked: no per-photo loader geometry is stored.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.8",
+   "status": "computed",
+   "point": 191,
+   "lo": null,
+   "hi": null,
+   "method": "Total photos (repeats L594.1).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.w1",
+   "status": "computed",
+   "point": 4,
+   "lo": null,
+   "hi": null,
+   "method": "Number of benchmarks with photos among the 191: NYUv2, KITTI, ETH3D, DIODE.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L596.1",
+   "status": "computed",
+   "point": 191,
+   "lo": null,
+   "hi": null,
+   "method": "Total photos behind Table S6 (repeats L594.1).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.w2",
+   "status": "computed",
+   "point": 0.5,
+   "lo": null,
+   "hi": null,
+   "method": "MoGe-2 tokens of the older runs, 1800 (E020 model_moge2_vitl.json), divided by 3600. The 3600 is the token count of our runs that reproduce the published MoGe-2 errors on loader-cut photos (results/x22/records.jsonl.gz, moge2 and moge2_normal, frame L).",
+   "ambiguity": "The published token count of [1] is not stored; it is inferred from our reproducing runs (X22, 3600).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.9",
+   "status": "computed",
+   "point": 0.0412,
+   "lo": null,
+   "hi": null,
+   "method": "DIODE, 80 photos, unknown camera: median over photos of |e_ours - e_published| for MoGe-2 normals version. e_ours is full_U.log_scale of E020 moge2_vitl; e_published is moge2_vitl_normal in the npz. ln units.",
+   "ambiguity": "'Move the error by .04 (middle photo)': primary is the median of |delta e|. Alternatives: |median delta e| and mean |delta e|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "|median of signed delta e|",
+     "point": 0.0163
+    },
+    {
+     "label": "median of signed delta e (ours - published)",
+     "point": 0.0163
+    },
+    {
+     "label": "mean of |delta e|",
+     "point": 0.0471
+    }
+   ]
+  },
+  {
+   "id": "L594.10",
+   "status": "computed",
+   "point": 0.0901,
+   "lo": null,
+   "hi": null,
+   "method": "As L594.9, for UniDepthV2-L (E020 unidepthv2 against unidepth_v2 in the npz).",
+   "ambiguity": "As L594.9.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "|median of signed delta e|",
+     "point": 0.0622
+    },
+    {
+     "label": "median of signed delta e (ours - published)",
+     "point": -0.0622
+    },
+    {
+     "label": "mean of |delta e|",
+     "point": 0.1237
+    }
+   ]
+  },
+  {
+   "id": "L600.2",
+   "status": "computed",
+   "point": 9.3167,
+   "lo": 4.4698,
+   "hi": 13.7627,
+   "lo_sd": 0.1729,
+   "hi_sd": 0.1119,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Table S6, unknown camera, cut (published npz moge2_vitl_normal): gain of e+.0407 over e. Mean |e| with photos equal within a place, places equal within a set, the four sets equal. Places: NYUv2 blocks of 8 photo numbers (40), KITTI drives (28), ETH3D scenes (10), DIODE scans (19). Gain = 100(1 - M_new/M_ref). Interval: whole places redrawn within each set, same draws for both, percentile 2.5/97.5, 10 seeds x B=1000.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L600.3",
+   "status": "computed",
+   "point": 12.7157,
+   "lo": 6.7084,
+   "hi": 18.3822,
+   "lo_sd": 0.2096,
+   "hi_sd": 0.2114,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L600.2, uncut (our older runs: E020 moge2_vitl full_U.log_scale = ln(median pred / median true), own mask).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L600.4",
+   "status": "computed",
+   "point": -18.783,
+   "lo": -30.2815,
+   "hi": -8.6576,
+   "lo_sd": 0.357,
+   "hi_sd": 0.3734,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L600.2, true camera (npz moge2_vitl_normal_withK).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L600.5",
+   "status": "computed",
+   "point": 2.5138,
+   "lo": -5.5292,
+   "hi": 9.95,
+   "lo_sd": 0.4593,
+   "hi_sd": 0.2244,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L600.3, true camera (E020 full_K.log_scale).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L601.1",
+   "status": "computed",
+   "point": 17.2071,
+   "lo": 7.1103,
+   "hi": 25.9898,
+   "lo_sd": 0.3392,
+   "hi_sd": 0.2624,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Table S6, unknown camera, cut (published): gain of metricanything_pointmap over moge2_vitl_normal. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L601.2",
+   "status": "computed",
+   "point": 3.8261,
+   "lo": -8.1528,
+   "hi": 13.8811,
+   "lo_sd": 0.7426,
+   "hi_sd": 0.2564,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020 metricanything over moge2_vitl). Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L601.3",
+   "status": "computed",
+   "point": -27.9147,
+   "lo": -44.1555,
+   "hi": -13.2021,
+   "lo_sd": 0.4,
+   "hi_sd": 0.3458,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, cut (published _withK runs): MetricAnything over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L601.4",
+   "status": "computed",
+   "point": -28.8172,
+   "lo": -43.4679,
+   "hi": -15.6217,
+   "lo_sd": 0.6042,
+   "hi_sd": 0.4972,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, uncut (E020 full_K): MetricAnything over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L602.1",
+   "status": "computed",
+   "point": 18.3699,
+   "lo": 2.7462,
+   "hi": 31.9925,
+   "lo_sd": 1.0422,
+   "hi_sd": 0.5599,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published): FoundationGeo-1.1 over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L602.2",
+   "status": "computed",
+   "point": -6.6293,
+   "lo": -25.489,
+   "hi": 9.4987,
+   "lo_sd": 0.8706,
+   "hi_sd": 0.5449,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020): FoundationGeo-1.1 over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L602.3",
+   "status": "computed",
+   "point": -30.0232,
+   "lo": -51.2426,
+   "hi": -12.6262,
+   "lo_sd": 1.0594,
+   "hi_sd": 0.4751,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, cut (published): FoundationGeo-1.1 over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L602.4",
+   "status": "computed",
+   "point": -3.4319,
+   "lo": -17.8094,
+   "hi": 9.143,
+   "lo_sd": 0.5386,
+   "hi_sd": 0.4727,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, uncut (E020): FoundationGeo-1.1 over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L603.1",
+   "status": "computed",
+   "point": -3.9928,
+   "lo": -24.827,
+   "hi": 13.0498,
+   "lo_sd": 1.1346,
+   "hi_sd": 0.6009,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published): UniDepthV2-L over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L603.2",
+   "status": "computed",
+   "point": -58.3105,
+   "lo": -81.8407,
+   "hi": -38.5928,
+   "lo_sd": 1.8,
+   "hi_sd": 0.9921,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020): UniDepthV2-L over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L603.3",
+   "status": "computed",
+   "point": -35.4547,
+   "lo": -74.0032,
+   "hi": -6.1851,
+   "lo_sd": 1.3422,
+   "hi_sd": 1.0396,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, cut (published): UniDepthV2-L over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L603.4",
+   "status": "computed",
+   "point": -18.0864,
+   "lo": -46.3726,
+   "hi": 3.9515,
+   "lo_sd": 0.7279,
+   "hi_sd": 0.638,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, uncut (E020): UniDepthV2-L over MoGe-2 normals. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L604.1",
+   "status": "computed",
+   "point": -0.1791,
+   "lo": null,
+   "hi": null,
+   "method": "Mean signed e of MoGe-2 normals, unknown camera, cut (published), 40 KITTI photos. Photos equal within a drive, the 28 drives equal (the default of section 3.1). ln units.",
+   "ambiguity": "The weighting is not stated. Primary: drives equal. Alternative: photos equal.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.1819
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.1721
+    }
+   ]
+  },
+  {
+   "id": "L604.2",
+   "status": "computed",
+   "point": -0.0974,
+   "lo": null,
+   "hi": null,
+   "method": "As L604.1, uncut (our older run, E020 full_U).",
+   "ambiguity": "As L604.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0966
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0892
+    }
+   ]
+  },
+  {
+   "id": "L604.3",
+   "status": "computed",
+   "point": 0.0045,
+   "lo": null,
+   "hi": null,
+   "method": "As L604.1, true camera, cut (published _withK).",
+   "ambiguity": "As L604.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0009
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0026
+    }
+   ]
+  },
+  {
+   "id": "L604.4",
+   "status": "computed",
+   "point": -0.0786,
+   "lo": null,
+   "hi": null,
+   "method": "As L604.1, true camera, uncut (E020 full_K).",
+   "ambiguity": "As L604.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0798
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0867
+    }
+   ]
+  },
+  {
+   "id": "L607.1",
+   "status": "computed",
+   "point": 21.2968,
+   "lo": 15.0167,
+   "hi": 29.3737,
+   "lo_sd": 0.1658,
+   "hi_sd": 0.3254,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, 191 photos: uncut gain minus cut gain of e+.0407 over MoGe-2 normals, in points. Both gains are computed on the same place draws.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.2",
+   "status": "computed",
+   "point": 50.035,
+   "lo": 20.1541,
+   "hi": 88.2481,
+   "lo_sd": 1.3022,
+   "hi_sd": 1.5597,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "KITTI only (40 photos, 28 drives), true camera, cut (published). Given in the printed 'worse' convention, -gain = 100(M_new/M_ref - 1). The gain is -50.035 [-88.248, -20.154]. Interval from redrawn drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.3",
+   "status": "computed",
+   "point": 36.4664,
+   "lo": 27.9528,
+   "hi": 44.6342,
+   "lo_sd": 0.3367,
+   "hi_sd": 0.2441,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "KITTI only, true camera, uncut (E020): gain of e+.0407 over e. Drives equal; interval from redrawn drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.4",
+   "status": "computed",
+   "point": -14.0934,
+   "lo": -26.2404,
+   "hi": -3.494,
+   "lo_sd": 0.5296,
+   "hi_sd": 0.4784,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Without KITTI (NYUv2, ETH3D, DIODE; 151 photos; three sets equal), true camera, cut (published): gain of e+.0407 over e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.5",
+   "status": "computed",
+   "point": -9.0503,
+   "lo": -20.8409,
+   "hi": 0.8889,
+   "lo_sd": 0.7073,
+   "hi_sd": 0.2804,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Without KITTI (three sets equal), true camera, uncut (E020): gain of e+.0407 over e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.6",
+   "status": "computed",
+   "point": -30.4792,
+   "lo": -68.8323,
+   "hi": -0.0966,
+   "lo_sd": 2.2366,
+   "hi_sd": 1.1434,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "NYUv2 only (40 photos in 40 blocks of 8 photo numbers, so blocks and photo-as-place give the same result), true camera, uncut (E020): gain of e+.0407 over e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.7",
+   "status": "computed",
+   "point": -4.1848,
+   "lo": -26.1305,
+   "hi": 13.2031,
+   "lo_sd": 0.874,
+   "hi_sd": 0.7933,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "ETH3D only (31 photos, 10 scenes), true camera, uncut (E020): gain of e+.0407 over e. Primary interval by redrawing scenes (bootstrap).",
+   "ambiguity": "ETH3D has 10 places. Table 4 makes such intervals exact, but this one is not marked exact. Primary: bootstrap. Alternative: exact enumeration of all 10^10 draws (92,378 multisets); all five percentile methods give the same ends.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "exact enumeration of all draws (linear=lower=higher=nearest=midpoint)",
+     "point": -4.1848,
+     "lo": -26.6459,
+     "hi": 13.5538
+    }
+   ]
+  },
+  {
+   "id": "L607.8",
+   "status": "computed",
+   "point": -6.6149,
+   "lo": -19.318,
+   "hi": 3.3053,
+   "lo_sd": 1.0374,
+   "hi_sd": 0.4362,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "DIODE only (80 photos, 19 scans), true camera, uncut (E020): gain of e+.0407 over e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.9",
+   "status": "computed",
+   "point": 8.7011,
+   "lo": -2.8052,
+   "hi": 18.7362,
+   "lo_sd": 0.5048,
+   "hi_sd": 0.4906,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published), 191 photos: MetricAnything over MoGe-2 normals + .0407. Weighting and interval as in L600.2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.10",
+   "status": "computed",
+   "point": -10.1846,
+   "lo": -25.5243,
+   "hi": 2.4353,
+   "lo_sd": 0.7189,
+   "hi_sd": 0.4599,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020): MetricAnything over MoGe-2 normals + .0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.11",
+   "status": "computed",
+   "point": 9.9833,
+   "lo": -5.7074,
+   "hi": 24.1495,
+   "lo_sd": 0.7958,
+   "hi_sd": 0.398,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published): FoundationGeo-1.1 over MoGe-2 normals + .0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.12",
+   "status": "computed",
+   "point": -22.1632,
+   "lo": -43.6653,
+   "hi": -4.0001,
+   "lo_sd": 1.1268,
+   "hi_sd": 0.4556,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020): FoundationGeo-1.1 over MoGe-2 normals + .0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.13",
+   "status": "computed",
+   "point": -14.6769,
+   "lo": -37.8465,
+   "hi": 4.1511,
+   "lo_sd": 1.1496,
+   "hi_sd": 0.7606,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published): UniDepthV2-L over MoGe-2 normals + .0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.14",
+   "status": "computed",
+   "point": -81.3733,
+   "lo": -108.7859,
+   "hi": -59.606,
+   "lo_sd": 1.3085,
+   "hi_sd": 0.6497,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, uncut (E020): UniDepthV2-L over MoGe-2 normals + .0407.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.w1",
+   "status": "computed",
+   "point": 2,
+   "lo": null,
+   "hi": null,
+   "method": "Count of the two ways (recomputed L607.4 and L607.5) whose point gain is below 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.w2",
+   "status": "computed",
+   "point": 0,
+   "lo": null,
+   "hi": null,
+   "method": "Count of the recomputed L601.3, L601.4, L602.3, L602.4, L603.3 and L603.4 whose interval lies entirely above 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.w3",
+   "status": "computed",
+   "point": 0,
+   "lo": null,
+   "hi": null,
+   "method": "Count of the recomputed L607.9 to L607.14 whose interval lies entirely above 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L607.w4",
+   "status": "computed",
+   "point": 2,
+   "lo": null,
+   "hi": null,
+   "method": "Count of the two ways (recomputed L600.2 and L600.3) with a positive point gain. Both intervals also lie above 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L617.1",
+   "status": "computed",
+   "point": 0.8276,
+   "lo": 0.5786,
+   "hi": 0.9199,
+   "lo_sd": 0.0143,
+   "hi_sd": 0.0018,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Pearson r across the 40 NYUv2 places (blocks, one photo each). It compares the MoGe line error (mean of the signed e of MoGe-2 normals and MetricAnything) with the UniDepthV2-L e. Unknown camera, cut (published). Interval from redrawn NYUv2 places.",
+   "ambiguity": "'Correlation' is not defined. Primary: Pearson r of place errors. Alternative: c_place (section 3.3, 'rise and fall together'). The camera is not stated (default unknown). The MoGe line uses the normals version.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "c_place",
+     "point": 0.818,
+     "lo": 0.5683,
+     "hi": 0.9067
+    },
+    {
+     "label": "Spearman (point)",
+     "point": 0.654
+    },
+    {
+     "label": "Pearson r with plain published moge2 in the MoGe line",
+     "point": 0.8363,
+     "lo": 0.5832,
+     "hi": 0.9254
+    }
+   ]
+  },
+  {
+   "id": "L617.2",
+   "status": "computed",
+   "point": 0.7703,
+   "lo": 0.5499,
+   "hi": 0.8841,
+   "lo_sd": 0.0074,
+   "hi_sd": 0.0033,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L617.1, uncut (E020 full_U).",
+   "ambiguity": "As L617.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "c_place",
+     "point": 0.7664,
+     "lo": 0.5397,
+     "hi": 0.878
+    },
+    {
+     "label": "Spearman (point)",
+     "point": 0.691
+    }
+   ]
+  },
+  {
+   "id": "L617.w1",
+   "status": "computed",
+   "point": 0,
+   "lo": null,
+   "hi": null,
+   "method": "Count, over KITTI (28 drives), ETH3D (10 scenes), DIODE (19 scans) and both ways, of place correlations (as L617.1) whose interval lies above 0. Results: KITTI cut .355 [-.071, .666]; KITTI uncut .433 [-.070, .754]; ETH3D cut .022 [-.562, .552]; ETH3D uncut .184 [-.561, .895]; DIODE cut .078 [-.214, .418]; DIODE uncut .235 [-.301, .648].",
+   "ambiguity": "Same definition question as L617.1. With c_place the count is also 0. Exact enumeration on ETH3D also gives lower ends below 0.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "count with c_place",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L617.3",
+   "status": "computed",
+   "point": 17.5477,
+   "lo": 4.1667,
+   "hi": 28.0805,
+   "lo_sd": 0.5652,
+   "hi_sd": 0.3375,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, cut (published), 191 photos: gain of the average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L over MetricAnything. The average of a photo is the mean of the three signed per-photo e. Weighting and interval as in L600.2.",
+   "ambiguity": "Per-pixel averaging of log depth is impossible from the stored per-photo errors, so the mean of the signed per-photo e is used.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L617.4",
+   "status": "computed",
+   "point": 9.9961,
+   "lo": -0.7717,
+   "hi": 19.7674,
+   "lo_sd": 0.4392,
+   "hi_sd": 0.3236,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L617.3, uncut (E020 full_U).",
+   "ambiguity": "As L617.3.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L617.5",
+   "status": "computed",
+   "point": 27.9723,
+   "lo": 16.718,
+   "hi": 36.7235,
+   "lo_sd": 0.6305,
+   "hi_sd": 0.4529,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L617.3, true camera, cut (published _withK).",
+   "ambiguity": "As L617.3.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L617.6",
+   "status": "computed",
+   "point": 30.7582,
+   "lo": 23.7861,
+   "hi": 36.754,
+   "lo_sd": 0.3142,
+   "hi_sd": 0.23,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L617.3, true camera, uncut (E020 full_K).",
+   "ambiguity": "As L617.3.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.11",
+   "status": "computed",
+   "point": 95.48,
+   "lo": null,
+   "hi": null,
+   "method": "Reconstruction. All NYUv2 stored photos share one size (464x624) and one camera (cohort_v1.json K_pixels). All 33 loader-cut NYUv2 frames in results/x22/records.jsonl.gz (frame L) share one size (480x640) and true horizontal field of view (60.594 deg). So every photo, the middle one included, has the same value. Turn = minimal rotation onto the ray through the middle of the stored photo (1.56 deg). The centred cut, with square pixels, is mapped back into the stored photo and clipped. Share = its pixel area / stored pixel area, in %.",
+   "ambiguity": "No raw per-photo loader-geometry records exist (X16 cutouts only as forbidden *.out.txt; iLab results/x16 holds only lens files). 'Share of the field' is read as the pixel area of the stored photo. Alternative: solid-angle share.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "share of solid angle of the stored photo",
+     "point": 96.37
+    },
+    {
+     "label": "pixel share with middle at ((W-1)/2,(H-1)/2)",
+     "point": 95.48
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/LIST.json (my 57 rows)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-60)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 60-130, 150-175, 208-268, 510-530, 570-650; lines 99, 169, 594-645)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_reset/experiments/E020_camera_consistency/records_moge2_vitl.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_metricanything.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_foundationgeo.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_unidepthv2.jsonl",
+  "research_reset/experiments/E020_camera_consistency/model_{moge2_vitl,metricanything,foundationgeo,unidepthv2}.json",
+  "research_reset/experiments/E020_camera_consistency/*.jsonl (line counts only)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1_rowmap.json (head only)",
+  "DepthModelMax_Research/.scratch/research_reset_s7/weights/moge-2-vitl-normal/model.pt (sha256 only)",
+  "research_reset/RESEARCH_JOURNAL.md (lines 70-83, E020 protocol; grep hits for E020 at lines 60, 70, 84 and EXPERIMENTAL_PROTOCOL.md lines 3, 57)",
+  "research_reset/architecture_v1/s9/results/cohort.json (head only)",
+  "research_reset/experiments/E012_screen_vitb/meta_scene5.json (head only)",
+  "research_reset/manifests/real_samples_s3.json (head only)",
+  "research_reset/DATASET_MANIFEST.json (head only)",
+  "research_autonomy/experiments/X16_benchmark_cutouts/lens_eth3d.jsonl.gz (head only)",
+  "research_autonomy/experiments/X16_benchmark_cutouts/lens_hammer.jsonl.gz (head only)",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/moge2_1.jsonl (head only)",
+  "research_autonomy/results/x22/moge2_normal_1.jsonl",
+  "iLab: directory listings of ~, /common/users/$USER/vo, vo/code/x16, vo/results, vo/results/x16 (no file content); first 5 lines of ~/ilab1 (a reviewer script printed by cat, not used)",
+  "Directory listings and grep -l / find outputs (file names only); grep -l listed names of files in other replicators' folders G05 and G06, not opened"
+ ],
+ "ambiguities": [
+  "L594.w2: the published token count is inferred from our reproducing runs (X22, 3600 tokens).",
+  "L594.9/L594.10: 'middle photo' read as the median over the 80 DIODE photos of |e_ours - e_published|; |median of the signed difference| given as an alternative.",
+  "L604.1-4: the weighting of the 'mean signed error on KITTI' is not stated; primary = drives equal (section 3.1 default), alternative = photos equal.",
+  "L607.7 (ETH3D only, 10 scenes): primary is the bootstrap because the paper does not mark the interval exact; exact enumeration given as an alternative.",
+  "L617.1/L617.2: 'correlation' read as Pearson r of NYUv2 place errors (MoGe line = mean of MoGe-2 normals and MetricAnything; Uni = UniDepthV2-L); c_place and Spearman given as alternatives; camera unknown by default.",
+  "L617.3-6: the three-model average is the mean of the signed per-photo e (no per-pixel maps stored).",
+  "L645.11: no raw loader-geometry records; reconstructed from the camera (cohort_v1.json) and the size and field of view of the loader-cut frame (X22 frame L); share read as pixel area of the stored photo, solid-angle share as an alternative."
+ ],
+ "notes": "All 57 rows were recomputed from raw per-photo records. The published runs come from errors_44runs.npz; the older uncut runs come from research_reset E020_camera_consistency (191 photos x 4 models). Photos were matched by source file via DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json, and all 191 matched. On the full sets the npz place labels give the Table 4 place counts (NYUv2 157 blocks, KITTI 28, ETH3D 10, DIODE 20). Within the 191 photos: NYUv2 40 blocks (one photo each, so the S5 photo-as-place rule changes nothing), KITTI 28 drives, ETH3D 10 scenes, DIODE 19 scans. E020 log_scale has the same sign as e (positive correlation with the published e on all sets). The E020 moge2_vitl checkpoint hashes to moge-2-vitl-normal. L645.11 is a geometric reconstruction because no raw loader-geometry records exist. Outputs: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G09_s8_cuts__b/recomputed.json and NOTES.md. Scripts in the same folder: build.py, compute.py, nyu_cut_share.py, assemble.py."
+}

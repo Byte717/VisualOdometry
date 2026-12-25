@@ -1,0 +1,319 @@
+== L16.1 line=16 kind=R point=5 lo=None hi=None unit= dup_of=L291.w1 about=False bound=
+ desc: Count of the 18 published runs of [1] (all models other than the published MoGe-2 run; seven benchmarks NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER; unknown camera; photos cut by the MoGe loader) whose gain over the published MoGe-2 run has a 95% interval with lower end above 0. Gain = 100*(1 - avg|e|_model / avg|e|_MoGe-2), with photos equal within a place, places equal within a set and the seven sets equal (positive = less error). Interval from redrawing whole places within each set (sets fixed; NYUv2 8-photo blocks, DDAD 80-frame blocks, DIODE scans, iBims-1 single photos). The five are the largest Depth Pro 2, MetricAnything, UniK3D-L, FoundationGeo-1.1 and Depth Pro 2 L (Table 5, first column).
+ note: The canonical occurrence is the number word 'five' on line 291 ('five beat plain MoGe-2'); its id L291.w1 is assumed and may differ in that chunk.
+
+== L16.w1 line=16 kind=R point=2 lo=None hi=None unit= dup_of=L291.w2 about=False bound=
+ desc: Count of the same 18 published runs (seven benchmarks, unknown camera, cut photos, same weighting and place-redrawn 95% intervals) whose gain over the published MoGe-2 run plus the constant .0407 has lower end above 0. MoGe-2 plus the constant means e + .0407 on every photo, i.e. depth times exp(.0407). The two are MetricAnything 13.8 [8.3, 19.2] and the largest Depth Pro 2 17.1 [8.8, 24.4] (Table 5, second column).
+ note: The canonical occurrence is the word 'two' on line 291 ('two of them ... still beat MoGe-2 plus the constant'); its id L291.w2 is assumed.
+
+== L16.w2 line=16 kind=R point=0 lo=None hi=None unit= dup_of=L292.w1 about=False bound=
+ desc: Count of the 18 published runs whose gain over the published MoGe-2 run has a 95% interval above 0 when both get the true camera (true focal length given; photos cut by the MoGe loader; DIODE focal length 1,321 px; seven benchmarks; same weighting and place-redrawn intervals). None: the largest Depth Pro 2 has 8.8 [-6.0, 21.0] and all others are negative (Table 5, fourth column).
+ note: The canonical occurrence is the word 'none' on line 292 ('none of the 18 beats MoGe-2'); its id L292.w1 is assumed.
+
+== L38.w1 line=38 kind=R point=5 lo=None hi=None unit= dup_of=L291.w1 about=False bound=
+ desc: Same as L16.1: count of the 18 published runs whose gain over the published MoGe-2 run (unknown camera, cut photos, seven benchmarks, standard weighting) has a 95% place-redrawn interval above 0.
+ note: Presumed id of 'five' on line 291.
+
+== L38.w2 line=38 kind=R point=2 lo=None hi=None unit= dup_of=L291.w2 about=False bound=
+ desc: Same as L16.w1: count of the 18 runs whose gain over published MoGe-2 plus the constant .0407 has an interval above 0 (MetricAnything, largest Depth Pro 2).
+ note: Presumed id of 'two' on line 291.
+
+== L38.w3 line=38 kind=R point=0 lo=None hi=None unit= dup_of=L292.w1 about=False bound=
+ desc: Same as L16.w2: count of the 18 runs that beat the published MoGe-2 with an interval above 0 when both get the true camera (cut photos).
+ note: Presumed id of 'none' on line 292.
+
+== L38.w5 line=38 kind=R point=5 lo=None hi=None unit= dup_of=L291.w1 about=False bound=
+ desc: The five leading runs (restated as 'of the five'); same quantity as L16.1.
+ note: Presumed id of 'five' on line 291.
+
+== L77.4 line=77 kind=C point=6 lo=None hi=None unit= dup_of=L291.3 about=False bound=
+ desc: Number of distinct scenes from which DIODE's 20 scans (places) come.
+ note: Also in S5 (L520.2) and S6 (L534.5). The text does not say how a scan is assigned to a scene.
+
+== L291.3 line=291 kind=C point=6 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of distinct scenes behind DIODE's 20 scans (the 20 scans are DIODE's places), counted from DIODE's scene labels: 6.
+ note: The same fact appears earlier in section 3.1 (L77.4) and later in S5 (L520.2). L291.3 is the first occurrence in the results sections.
+
+== L291.w1 line=291 kind=R point=5 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs (cut photos, unknown camera) whose gain over plain published MoGe-2 (seven benchmarks, places equal within set, sets equal) has a 95% place-redraw interval entirely above 0: 5 (largest Depth Pro 2, MetricAnything, UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L).
+ note: The abstract (L16.1) and the contributions list (L38) repeat this count.
+
+== L291.w2 line=291 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of those five runs, the number whose unknown-camera gain over MoGe-2 plus .0407 (cut photos, seven benchmarks) has an interval entirely above 0: 2 (MetricAnything, largest Depth Pro 2).
+ note: 
+
+== L291.w3 line=291 kind=R point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: The count in L291.w1 recomputed without DIODE (six benchmarks: NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; places then sets equal): 3.
+ note: The text names only UniK3D-L as 'right on the border' (11.5 [−.3, 22.0]), but the Table 5 note gives Depth Pro 2 L without DIODE as 8.0 [−.4, 15.3], about equally close to 0.
+
+== L291.w4 line=291 kind=R point=4 lo=None hi=None unit= dup_of= about=False bound=
+ desc: The count in L291.w1 recomputed with DIODE's places taken as its 6 scenes instead of its 20 scans (seven benchmarks, unknown camera, cut photos): 4. FoundationGeo-1.1 drops out.
+ note: S5 (L520) restates this.
+
+== L291.w5 line=291 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the two runs (MetricAnything, largest Depth Pro 2) that still beat MoGe-2 plus .0407 with an interval above 0 in both variants, without DIODE and with DIODE scenes as places: 2.
+ note: The paper prints no numbers for these two variants over the constant (only the verdict).
+
+== L291.w6 line=291 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: With an own constant for every model (Table 5 column 3; leave-one-benchmark-out constants, unknown camera, cut photos, seven benchmarks), the number of runs that lead MoGe-2 clearly (interval above 0): 2 (largest Depth Pro 2 19.6 [10.5, 27.3], MetricAnything 17.5 [10.9, 24.1]).
+ note: Ambiguous: UniK3D-L's interval [.1, 19.0] also lies above 0 but is called 'on the edge', so a strict interval count would give 3.
+
+== L292.3 line=292 kind=R point=−.8 lo=−12.9 hi=9.6 unit=% dup_of= about=False bound=
+ desc: Gain (%) of UniK3D-L over plain MoGe-2 with unknown camera. Both are published runs of [1] on photos cut by the MoGe loader. Six benchmarks with KITTI left out: NYUv2, ETH3D, iBims-1, DDAD, DIODE, HAMMER. Photos equal within place, places within set, sets equal; positive = less mean |e|. The 95% interval redraws whole places within each set.
+ note: I read 'even without the camera' as the unknown-camera setting. DIODE is included (an HTML comment gives the values without DIODE as well).
+
+== L292.4 line=292 kind=R point=−4.3 lo=−18.0 hi=7.1 unit=% dup_of= about=False bound=
+ desc: As L292.3 but for FoundationGeo-1.1: unknown camera, published runs, cut photos, six benchmarks without KITTI, gain over MoGe-2 in %.
+ note: Same printed value −4.3 as the Table 5 cell L282.4 (Depth Pro 2 L, true camera), which is a different quantity.
+
+== L292.5 line=292 kind=R point=−1.4 lo=−10.5 hi=6.3 unit=% dup_of= about=False bound=
+ desc: As L292.3 but for Depth Pro 2 L: unknown camera, published runs, cut photos, six benchmarks without KITTI, gain over MoGe-2 in %.
+ note: 
+
+== L292.7 line=292 kind=R point=16.4 lo=1.8 hi=28.5 unit=% dup_of= about=False bound=
+ desc: As L292.6 (largest Depth Pro 2 over MoGe-2, both true camera, published, cut) with KITTI left out. Six sets: NYUv2, ETH3D, iBims-1, DDAD, DIODE, HAMMER.
+ note: 
+
+== L292.8 line=292 kind=R point=−5.9 lo=−15.2 hi=2.8 unit=% dup_of= about=False bound=
+ desc: As L292.6 with HAMMER left out. Six sets: NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE.
+ note: 
+
+== L292.9 line=292 kind=R point=18.7 lo=1.3 hi=32.4 unit=% dup_of= about=False bound=
+ desc: As L292.6 with both KITTI and DIODE left out. Five sets: NYUv2, ETH3D, iBims-1, DDAD, HAMMER.
+ note: 
+
+== L292.10 line=292 kind=R point=−12.1 lo=−22.3 hi=−2.7 unit=% dup_of= about=False bound=
+ desc: As L292.6 with both HAMMER and DIODE left out. Five sets: NYUv2, KITTI, ETH3D, iBims-1, DDAD. Negative = the largest Depth Pro 2 has more error.
+ note: 
+
+== L292.w1 line=292 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs whose gain over MoGe-2, with both given the true focal length (published runs, cut photos, places then sets equal), has a 95% place-redraw interval entirely above 0, over the seven benchmarks and also over the six without DIODE: 0.
+ note: Restated in the abstract (L16) and the conclusion (L374).
+
+== L292.w2 line=292 kind=R point=4 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of the five runs that lead with unknown camera (L291.w1), the number whose true-camera gain over MoGe-2 (both true camera, published, cut, seven benchmarks) has a point value below 0: 4 (MetricAnything −12.0, UniK3D-L −2.4, FoundationGeo-1.1 −15.0, Depth Pro 2 L −4.3; only the largest Depth Pro 2, 8.8, stays positive).
+ note: 
+
+== L292.w3 line=292 kind=R point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of these four, the number whose unknown-camera gain over MoGe-2 (published, cut photos) no longer has an interval above 0 when KITTI is left out (six benchmarks): 3 (UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L; MetricAnything stays ahead).
+ note: 
+
+== L294.2 line=294 kind=R point=−8.2 lo=−15.4 hi=−1.1 unit=% dup_of= about=False bound=
+ desc: Gain (%) of MoGe-2 plus .0407 over plain MoGe-2 on NYUv2 alone. Published MoGe-2 run of [1], photos cut by the MoGe loader, unknown camera. Photos equal within place (blocks of 8 photo numbers, 157 places), places equal. Negative = the constant adds error. The interval redraws NYUv2 places.
+ note: Restated in S8 as 'a loss of 8.2%' (L645.7), sign flipped. Our own cut run gives −8.1 (L294.7, L485.1). Coincides in value with Table 4's NYUv2 −8.2 (L238.7), a different quantity.
+
+== L294.3 line=294 kind=R point=11.4 lo=5.0 hi=17.2 unit=% dup_of= about=False bound=
+ desc: As L294.2 (MoGe-2+.0407 over MoGe-2, NYUv2 alone, unknown camera, places = blocks of 8 photo numbers) but on whole photos as the MoGe benchmark stores them (624×464), using our own MoGe-2 run (S8 'Five models on whole photos').
+ note: Restated in S8 (L645.8). Same printed value 11.4 as the Table S2 DIODE cell (L485.6), which is a different quantity.
+
+== L294.4 line=294 kind=R point=−10.8 lo=−13.9 hi=−7.7 unit=% dup_of= about=False bound=
+ desc: Gain (%) of MoGe-2+.0407 over MoGe-2 on DDAD alone (50 places of 80 frame numbers), whole photos as stored, our own MoGe-2 run, unknown camera. Negative = the constant adds error. The interval redraws places.
+ note: Restated in S8 as 'a loss of 10.8% [7.7, 13.9]' (L645.10), sign flipped.
+
+== L294.5 line=294 kind=R point=−.7 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Gain (%) of MoGe-2+.0407 over MoGe-2 on DDAD alone, photos cut by the loader, published MoGe-2 run, unknown camera, places = blocks of 80 frame numbers. No interval is printed.
+ note: Restated in S8 (L645.9). Our own cut run gives −.4 on DDAD (Table S2, L485.5). That is a different run, not a contradiction.
+
+== L294.6 line=294 kind=R point=−6.7 lo=−22.0 hi=10.0 unit=% dup_of= about=False bound=
+ desc: Gain (%) of MoGe-2+.0407 over MoGe-2 on ETH3D alone (10 scenes as places), unknown camera. Most likely cut photos with the published MoGe-2 run: it is the published counterpart of the own-run −8.6 named in the next sentence. The interval redraws places.
+ note: Ambiguous feeding: the sentence follows one about whole photos, but the next sentence ('values for cut photos are from the published run; our own run gives ... −8.6% on ETH3D') pairs it with cut photos. Recompute it both ways.
+
+== L294.w1 line=294 kind=R point=10 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the ten exposed sets on which adding .0407 to MoGe-2's ln depth raises its per-set mean |e| (gain point value < 0, places equal within set), with the true camera given and photos cut by the loader: 10. The ten sets are NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER, ZEDD, RELLIS-3D and FIORD.
+ note: Not stated: which MoGe-2 run is used. Presumably the published run of [1] on the seven benchmarks and our own run on ZEDD, RELLIS-3D and FIORD, which [1] did not publish.
+
+== L294.w2 line=294 kind=R point=7 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of those ten sets, the number on which the 95% place-redraw interval of that per-set gain (MoGe-2+.0407 over MoGe-2, true camera, cut) lies entirely below 0: 7.
+ note: 
+
+== L294.w3 line=294 kind=R point=9 lo=None hi=None unit= dup_of= about=False bound=
+ desc: L294.w1 counted over the nine sets without DIODE: 9 of 9.
+ note: Implied by L294.w1.
+
+== L294.w4 line=294 kind=R point=6 lo=None hi=None unit= dup_of= about=False bound=
+ desc: L294.w2 counted over the nine sets without DIODE: 6.
+ note: Per-set intervals do not depend on other sets, so 7 → 6 means DIODE is one of the seven sets with an interval below 0.
+
+== L296.w3 line=296 kind=R point=5 lo=None hi=None unit= dup_of=L291.w1 about=False bound=
+ desc: Back-reference to the count of five runs beating plain MoGe-2 (cut photos).
+ note: Stated here as holding for cut photos only.
+
+== L296.w4 line=296 kind=R point=2 lo=None hi=None unit= dup_of=L291.w2 about=False bound=
+ desc: Back-reference to the count of two runs still beating MoGe-2 plus the constant (cut photos).
+ note: 
+
+== L296.w5 line=296 kind=R point=0 lo=None hi=None unit= dup_of=L292.w1 about=False bound=
+ desc: Back-reference to the count of none of the 18 beating MoGe-2 with the true camera (cut photos).
+ note: 
+
+== L351.7 line=351 kind=A point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Lower end (3%) of the average relative difference on DIODE photos between depth along each pixel's ray and depth along the camera axis. It is the mean over pixels of sqrt(1 + ((u-cx)/fx)^2 + ((v-cy)/fy)^2) - 1, for 1,024 x 768 photos (L532.3, L532.4) with fx, fy about 1,321 to 1,336 px.
+ note: The paper does not say whether the average is over all pixels or only over measured pixels (then it would be R-type), nor what the 3-to-4% range spans (focal values, ratio vs ln, or photos).
+
+== L351.8 line=351 kind=A point=4 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Upper end (4%) of the average ray-vs-axis depth difference on DIODE photos (see L351.7).
+ note: Same ambiguity as L351.7.
+
+== L351.w1 line=351 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of verdicts that change when every model's DIODE predictions follow the 1.1 to 1.2% width-focal correction by a common share from 0 to 1 (calculated, not rerun) = no verdict (0). The verdicts are whether the gain over published MoGe-2 has a 95% interval above 0, for the 18 published runs and for the constant .0407, seven benchmarks, cut photos.
+ note: The same claim appears in S6 line 536 (word claim, other chunk); an HTML comment says 0 of 19 change. Which Table 5 columns (unknown/true camera) are covered is not fully specified.
+
+== L351.w2 line=351 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Without DIODE (six benchmarks; places equal within set, sets equal), with the true camera for both and photos cut by the MoGe loader: the number of the 18 published runs of [1] whose gain over published MoGe-2 (cut in average |e|, %) has a 95% interval (redrawing whole places) wholly above 0 = none (0).
+ note: 'It stays' refers to the numbers without DIODE. Line 292 says 'none of the 18 ... with or without DIODE' (word claim, other chunk). The with-DIODE count is L374.w4. The Table 5 last column shows six of the 18; the other 12 are described in the table note.
+
+== L374.w2 line=374 kind=R point=5 lo=None hi=None unit= dup_of=L16.1 about=False bound=
+ desc: Of the 18 published runs of [1] on the seven benchmarks (unknown camera, photos cut by the MoGe loader), the number whose gain over published MoGe-2 (cut in average |e|; places equal within set, sets equal) has a 95% interval (redrawing places) wholly above 0 = five: largest Depth Pro 2, MetricAnything, UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L (Table 5 first column).
+ note: Results line 291 and intro line 38 say 'five' in words (other chunks).
+
+== L374.w3 line=374 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of the 18 published runs (unknown camera, cut photos, seven benchmarks), the number whose gain over MoGe-2 plus the constant .0407 has a 95% interval wholly above 0 = two (MetricAnything 13.8 [8.3, 19.2], largest Depth Pro 2 17.1 [8.8, 24.4]).
+ note: The abstract ('Two still do') and line 291 say the same in words (other chunks).
+
+== L374.w4 line=374 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Of the 18 published runs, with the true camera for both and cut photos, on all seven benchmarks: the number whose gain over published MoGe-2 has a 95% interval wholly above 0 = none (0).
+ note: The abstract and line 292 say the same in words (other chunks). The without-DIODE version is L351.w2.
+
+== L374.w8 line=374 kind=R point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Without DIODE (six benchmarks, sets equal), unknown camera, cut photos: the number of the 18 published runs whose gain over published MoGe-2 has a 95% interval wholly above 0 = three. UniK3D-L 11.5 [-.3, 22.0] is right on the border and Depth Pro 2 L 8.0 [-.4, 15.3] drops out.
+ note: Line 291 states 'the five become three' (word, other chunk). 'The two other counts stay' implies 2 (over MoGe-2 plus constant) and 0 (true camera) without DIODE; the latter is L351.w2.
+
+== L374.w9 line=374 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Each model with its own constant fitted on the other six benchmarks (unknown camera, cut photos, seven benchmarks): the number of runs whose gain over MoGe-2 with its own constant is clearly above 0 = two (MetricAnything 17.5 [10.9, 24.1], largest Depth Pro 2 19.6 [10.5, 27.3]).
+ note: Possible inconsistency: UniK3D-L has 10.2 [.1, 19.0] (L280.3), so its printed interval is also above 0. The paper calls it 'on the edge' (the Table 5 note says the lower end lies at 0 within the noise of the draws). If 'clearly ahead' means 'interval above 0', the count would be 3.
+
+== L520.2 line=520 kind=C point=6 lo=None hi=None unit= dup_of=L291.3 about=False bound=
+ desc: Number of distinct DIODE scenes from which the 20 scans come. Count.
+ note: Also stated in section 3.1 (L77.4) and S6 (L534.5).
+
+== L520.3 line=520 kind=R point=11.2 lo=−1.7 hi=22.1 unit=% dup_of= about=False bound=
+ desc: Gain (%) in mean |e| of FoundationGeo-1.1 over MoGe-2, both published runs of [1]. Camera unknown, photos cut by the MoGe benchmark loader, seven benchmarks (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER). Photos count equally within a place, places within a set, sets equally. DIODE's places are its 6 scenes instead of its 20 scans. Other places: NYUv2 blocks of 8 photo numbers, DDAD blocks of 80 frame numbers, iBims-1 each photo, KITTI drives, ETH3D and HAMMER scenes. Gain = 100·(1 − mean|e|_FG / mean|e|_MoGe-2); positive means less error. Interval: 95%, from redrawing whole places within each set (DIODE scenes as units), sets fixed.
+ note: The paper does not say whether photos or scans count equally within a DIODE scene; the general rule implies photos equal within the place. With scans as places, Table 5 gives 11.3 [1.1, 20.2].
+
+== L520.4 line=520 kind=R point=−11.3 lo=−28.7 hi=3.6 unit=% dup_of= about=False bound=
+ desc: Gain (%) in mean |e| of UniDepthV2-L over MoGe-2, both published runs of [1]. Camera unknown, cut photos, seven benchmarks. Photos equal within a place, places within a set, sets equal. DIODE's places are its 6 scenes instead of 20 scans; the other sets use the usual places (NYUv2 8-photo blocks, DDAD 80-frame blocks, iBims-1 each photo). Negative means more error than MoGe-2. Interval: 95%, from redrawing whole places with DIODE scenes as units.
+ note: With scans as places, Table 5 gives −11.9 [−23.9, −.4].
+
+== L520.5 line=520 kind=R point=−10.3 lo=−21.3 hi=.1 unit=% dup_of= about=False bound=
+ desc: Gain (%) in mean |e| of the smaller MoGe-2 ViT-B (a published run of [1]) over the main published MoGe-2 run. Camera unknown, cut photos, seven benchmarks. Photos equal within a place, places within a set, sets equal. DIODE's places are its 6 scenes instead of 20 scans. Negative means more error. Interval: 95%, from redrawing whole places with DIODE scenes as units.
+ note: The upper end .1 is just above 0. MoGe-2 ViT-B is not in Table 5; the Table 5 note only says the 'eight smaller sizes' are all worse than MoGe-2 without the camera. An HTML comment gives the true-camera value −11.86 [−25.70, .02], which is not printed in the text.
+
+== L520.w1 line=520 kind=R point=5 lo=None hi=None unit= dup_of=L291.w1 about=False bound=
+ desc: Number of the 18 published runs of [1] whose gain in mean |e| over MoGe-2 (published run) has a 95% interval above 0. Camera unknown, cut photos, seven benchmarks, usual places (DIODE scans; NYUv2 8-photo blocks; DDAD 80-frame blocks; iBims-1 each photo). Photos equal within a place, places within a set, sets equal.
+ note: First stated in words in section 5.5, line 291 ('five beat plain MoGe-2'). The id L291.w1 is assumed from word order on that line. In numerals: abstract L16.1.
+
+== L520.w2 line=520 kind=R point=4 lo=None hi=None unit= dup_of= about=False bound=
+ desc: The same count of runs with a 95% interval above 0 over MoGe-2 (camera unknown, cut photos, published runs) when DIODE's places are its 6 scenes instead of its 20 scans.
+ note: Also stated in words on line 291 ('they become four (S5)'); that word's id is unknown. Consistent with 5 − 1: FoundationGeo-1.1 drops out (L520.3).
+
+== L520.w3 line=520 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs whose gain over MoGe-2 plus the constant .0407 has a 95% interval above 0 (MetricAnything and the largest Depth Pro 2). Camera unknown, cut photos, DIODE's 6 scenes as places.
+ note: Line 291 ('The two stay in both cases') makes the same claim; that word's id is unknown.
+
+== L520.w4 line=520 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs whose gain over MoGe-2, with the true camera for both, has a 95% interval above 0, with DIODE's 6 scenes as places (cut photos).
+ note: New with scenes as places. With scans as places the count is also none (line 292).
+
+== L522.2 line=522 kind=R point=4.9 lo=1.7 hi=8.3 unit=% dup_of= about=False bound=
+ desc: Smallest gain (%) in mean |e| over the seven leave-one-benchmark-out cases, comparing MoGe-2 plus the constant .0407 (that is, e + .0407 per photo) with plain MoGe-2 (published run of [1]). Camera unknown, cut photos. In each case the six remaining benchmarks count equally, places equally within a set and photos equally within a place (NYUv2 8-photo blocks, DDAD 80-frame blocks, iBims-1 each photo). Positive means less error. Interval: 95% from redrawing whole places, presumably for the case with the smallest gain.
+ note: The paper does not name the left-out set behind the minimum. It also does not say explicitly that the interval belongs to that case, or that the published MoGe-2 run is used here. Table S2 (own run) gives 4.6% without KITTI, so the published run is likely. The full-set value is 7.9% (L16.4 / Table 5).
+
+== L522.3 line=522 kind=R point=23.3 lo=15.8 hi=30.0 unit=% dup_of= about=False bound=
+ desc: Smallest gain (%) in mean |e| over the seven leave-one-benchmark-out cases, comparing the plain average of five models with MoGe-2. The five are MoGe-2, FoundationGeo-1.1, Depth Pro 2 L, UniDepthV2-L and UniK3D-L, all published runs of [1]; MoGe-2 is the published run. Camera unknown, cut photos, six remaining benchmarks count equally, photos equally within a set (as in 5.1 and S2). Intervals redraw places, with every photo of NYUv2, DDAD and iBims-1 as its own place (S5 'Intervals'). Positive means less error. The interval is that of the minimizing case.
+ note: The paper does not say whether the average combines ln-depth maps or per-photo signed errors e; [1] publishes per-photo results. Photo weighting is inferred from 5.1 and S2. The full-set value is 33.3% (L463.1). The left-out set behind the minimum is not named.
+
+== L522.4 line=522 kind=R point=10.7 lo=3.6 hi=16.5 unit=% dup_of= about=False bound=
+ desc: Smallest gain (%) in mean |e| over the seven leave-one-benchmark-out cases, comparing the plain average of five models (MoGe-2, FoundationGeo-1.1, Depth Pro 2 L, UniDepthV2-L, UniK3D-L; published runs of [1]) with MetricAnything (published run). Camera unknown, cut photos, six remaining benchmarks count equally, photos equally within a set. Intervals redraw places, with every photo of NYUv2, DDAD and iBims-1 as its own place. Positive means less error. The interval is that of the minimizing case.
+ note: Same ambiguities as L522.3. The full-set value is 15.6% [9.6, 20.3] (L152.6).
+
+== L522.5 line=522 kind=R point=5.0 lo=.6 hi=9.1 unit=% dup_of= about=False bound=
+ desc: Gain (%) in mean |e| of the published run of the MoGe-2 version that also predicts surface normals over the published MoGe-2 run (version without normals). True camera given to both (DIODE at 1,321 px), cut photos, six benchmarks with HAMMER left out (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE). Sets count equally, places within a set and photos within a place (NYUv2 8-photo blocks, DDAD 80-frame blocks, iBims-1 each photo). Positive means less error. Interval: 95% from redrawing whole places.
+ note: This run is one of the 'four large ones' left out of Table 5 ('another MoGe-2').
+
+== L522.w1 line=522 kind=R point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the gains checked with one benchmark left out at a time (camera unknown, cut photos, published runs) that keep a 95% interval above 0 whichever of the seven benchmarks is left out: the constant .0407 over MoGe-2, the average of five over MoGe-2, and the average of five over MetricAnything.
+ note: The set of gains checked is defined only by these sentences (three stay, three hang). Section 5.1 (L152) says the average's gain over 'the chosen models' also stays, at least without DIODE. Whether that gain was part of this check is not stated.
+
+== L522.w2 line=522 kind=R point=3 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the other checked gains that lose a 95% interval above 0 when some single benchmark is left out: the constant fitted on the other benchmarks (4.2%), the average of five over the largest Depth Pro 2 (12.8%), and the average of five over MoGe-2 with the true camera (10.0%).
+ note: The third gain uses the true camera, although the paragraph opens with 'With the camera unknown'.
+
+== L522.w3 line=522 kind=R point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Smallest count, over the seven leave-one-benchmark-out cases, of the five runs ahead of MoGe-2 (MetricAnything, largest Depth Pro 2, UniK3D-L, FoundationGeo-1.1, Depth Pro 2 L) whose gain over MoGe-2 keeps a 95% interval above 0. Published runs, camera unknown, cut photos, six remaining sets equal, usual places.
+ note: The left-out set behind the minimum is not named.
+
+== L522.w4 line=522 kind=R point=5 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Largest count, over the seven leave-one-benchmark-out cases, of those five runs whose gain over MoGe-2 keeps a 95% interval above 0 (published runs, camera unknown, cut photos).
+ note: Upper end of 'two to five'.
+
+== L522.w5 line=522 kind=R point=1 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs whose gain over MoGe-2, with the true camera for both and cut photos, has a 95% interval above 0 when KITTI is left out (six benchmarks). That run is the largest Depth Pro 2, at 16.4% [1.8, 28.5].
+ note: Consistent with section 5.5 (L292.7).
+
+== L522.w6 line=522 kind=R point=1 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Number of the 18 published runs whose gain over MoGe-2, with the true camera for both and cut photos, has a 95% interval above 0 when HAMMER is left out. That run is the MoGe-2 that also predicts surface normals, at 5.0% [.6, 9.1].
+ note: 
+
+== L536.2 line=536 kind=C point=1.1 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Relative shortfall, in %, of the focal length used for the width direction (1,321 px) against the width focal length measured from DIODE's photos (about 1,336 px). Two measuring methods were used; their results span 1.1 to 1.2%. Example: 1 − 1,321/1,336 = 1.12%.
+ note: The two methods are not named, so only one end can be checked by arithmetic: 1 − 1321/1336 = 1.12% and 1336/1321 − 1 = 1.14%, both 1.1. L351.5 ('the missing 1%') and L75.4 ('to about 1%') are rounded restatements.
+
+== L536.3 line=536 kind=C point=1.2 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: The upper end of the same range: the shortfall in % of the 1,321 px width focal length against the photo-measured width focal length, by the second of the two measuring methods.
+ note: The printed 1,336 and 1,321 do not reproduce 1.2%. This end must come from the second, unnamed method (or from unrounded values).
+
+== L536.7 line=536 kind=R point=9.6 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Smallest point value, over the follow shares examined, of the gain in % (positive = less mean |e|). Compared: the plain average of five models (MoGe-2, FoundationGeo-1.1, Depth Pro 2 L, UniDepthV2-L, UniK3D-L; published runs of [1]) against the published MoGe-2 run. Setting: true camera for both (DIODE given 1,321 px in both directions), seven benchmarks (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), photos cut by the MoGe loader, photos equal within a set and sets equal (as in 5.1 and S2). On DIODE only, each model's per-photo errors are corrected by a calculated share λ in [0,1] of the effect of the 1.1–1.2% too-short width focal length. The average is built from its members' corrected errors, so MoGe-2 inside the average moves like MoGe-2 alone. Without the correction the gain is 10.0% (S2, L463.2).
+ note: Recomputation is blocked on three points: how a share of the width shortfall maps to a change of e (full ln(1336/1321), half of it because only one axis changes, or something else); whether λ is chosen per model and over what grid; and whether 1.1% or 1.2% is used. The method of averaging the five models per photo is not restated here (5.1 says 'plain average'). The range 9.6–10.1 contains the uncorrected 10.0, which is consistent.
+
+== L536.8 line=536 kind=R point=10.1 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Largest point value, over the follow shares examined, of the same gain (%, positive = less error): the average of five models against published MoGe-2, true camera, seven benchmarks, cut photos, photos equal within a set and sets equal, with the calculated DIODE width correction at share λ in [0,1].
+ note: The same ambiguities as L536.7 apply.
+
+== L536.9 line=536 kind=R point=.13 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Smallest value, over the follow shares examined, of the lower end (in %) of the 95% interval of the L536.7/L536.8 gain. The interval comes from redrawing whole places: every photo of NYUv2, DDAD and iBims-1 is its own place (S5), DIODE places are its 20 scans, and the other sets use their places. The ten runs of draws are pooled into one distribution.
+ note: The S2 value without correction has lower end .6 (L463.2), which lies inside .13–.73. This value depends on the λ mapping, which is not defined (see L536.7).
+
+== L536.10 line=536 kind=R point=.73 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Largest value, over the follow shares examined, of the lower end (in %) of the same 95% interval, with the ten runs of draws pooled.
+ note: See L536.9.
+
+== L536.11 line=536 kind=R point=−.05 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Smallest lower end (in %) of the same 95% interval when each of the ten runs of draws is taken alone, over runs and follow shares.
+ note: The range over single runs (−.05 to .96) contains the pooled range (.13 to .73), which is consistent. The seeds and draws per run are not given.
+
+== L536.12 line=536 kind=R point=.96 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Largest lower end (in %) of the same 95% interval when each of the ten runs of draws is taken alone, over runs and follow shares.
+ note: See L536.11.
+
+== L536.13 line=536 kind=R point=−.02 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Superseded first count, made under a rule fixed before it. It is the smallest lower end (in %) of the 95% interval of the true-camera gain of the average of five over MoGe-2 (S2 setting), in single runs of draws. In that count published MoGe-2 was held uncorrected (share 0) while the average of five, which contains MoGe-2, was corrected by the full share.
+ note: The paper calls this count inconsistent ('which cannot be') and replaced it with L536.11/L536.12. It does not say whether shares other than 'fully' were scanned, or over which runs the range is taken.
+
+== L536.14 line=536 kind=R point=1.17 lo=None hi=None unit=% dup_of= about=False bound=
+ desc: Largest lower end (in %) of the same 95% interval in single runs of draws, in the superseded first count (MoGe-2 held still, the average of five corrected fully).
+ note: See L536.13.
+
+== L536.w1 line=536 kind=C point=2 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Count of measuring methods behind the 1.1–1.2% width shortfall = 2.
+ note: Neither method is named in the paper.
+
+== L536.w2 line=536 kind=R point=0 lo=None hi=None unit= dup_of= about=False bound=
+ desc: Count of verdicts that change when, on DIODE only, every model's size errors are corrected by a calculated share λ in [0,1] of the effect of the too-short width focal length. A verdict is whether the 95% interval lies above 0, below 0, or contains 0. Covered: each of the 18 published runs against the published MoGe-2 run with the true camera for both (seven benchmarks, cut photos, places equal within a set, sets equal, intervals from redrawing whole places), and the constant .0407 on MoGe-2 with the true camera (Table 5: −15.3 [−19.7, −11.7]). Result = 0 ('no verdict ... changes').
+ note: The paper does not say which verdicts are covered; presumably only the true-camera ones, because unknown-camera results do not use the focal length. Nor does it define how λ turns the width shortfall into a change of e, or whether λ is set per model. An HTML comment says the 18 runs and the constant were counted at the two ends of λ, the steps between were counted by a reviewer, and 0 of 19 change. L351 restates this claim and should point here.
+
+== L645.7 line=645 kind=R point=8.2 lo=None hi=None unit=% dup_of=L294.2 about=False bound=
+ desc: Per-set gain on NYUv2 of MoGe-2 plus .0407 over the published MoGe-2, unknown camera, cut photos (published errors). Printed as 'a loss of 8.2%', so the gain is -8.2.
+ note: Sign: printed as a positive loss. The canonical item prints -8.2 [-15.4, -1.1].
+
+== L645.8 line=645 kind=R point=11.4 lo=5.0 hi=17.2 unit=% dup_of=L294.3 about=False bound=
+ desc: Per-set gain, in %, on NYUv2 of MoGe-2 plus .0407 over MoGe-2, unknown camera, whole photos (X22 run). Places are blocks of 8 photo numbers. Interval: 95%, from redrawing places.
+ note: 
+
+== L645.9 line=645 kind=R point=−.7 lo=None hi=None unit=% dup_of=L294.5 about=False bound=
+ desc: Per-set gain, in %, on DDAD of MoGe-2 plus .0407 over the published MoGe-2, unknown camera, cut photos (published errors). Gain convention: -.7 means .7% more error.
+ note: 
+
+== L645.10 line=645 kind=R point=10.8 lo=7.7 hi=13.9 unit=% dup_of=L294.4 about=False bound=
+ desc: Per-set gain on DDAD of MoGe-2 plus .0407 over MoGe-2, unknown camera, whole photos (X22 run). Places are blocks of 80 frame numbers. Printed as 'a loss of 10.8% [7.7, 13.9]', so the gain is -10.8 [-13.9, -7.7].
+ note: Sign: printed as a positive loss with the interval in loss form. The canonical item prints -10.8 [-13.9, -7.7].

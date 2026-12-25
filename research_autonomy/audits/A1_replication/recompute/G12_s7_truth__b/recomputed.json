@@ -1,0 +1,756 @@
+{
+ "group": "G12_s7_truth",
+ "task": "G12_s7_truth__b",
+ "items": [
+  {
+   "id": "L253.2",
+   "status": "computed",
+   "point": 3,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); count unplanted RELLIS-3D photos with verdict wrong from both readers, answers as stored (Table S4 as answered)",
+   "ambiguity": "As answered. With the two slip answers set to cannot say (S7 Slips) it is 2 (see L574.1).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.5",
+   "status": "computed",
+   "point": 3,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); count unplanted RELLIS-3D photos with verdict wrong from both readers, answers as stored (Table S4 as answered)",
+   "ambiguity": "As answered. With the two slip answers set to cannot say (S7 Slips) it is 2 (see L574.1).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.1",
+   "status": "computed",
+   "point": 3,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); count unplanted RELLIS-3D photos with verdict wrong from both readers, answers as stored (Table S4 as answered)",
+   "ambiguity": "As answered. With the two slip answers set to cannot say (S7 Slips) it is 2 (see L574.1).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L574.2",
+   "status": "computed",
+   "point": 3,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); count unplanted RELLIS-3D photos with verdict wrong from both readers, answers as stored (Table S4 as answered)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L253.3",
+   "status": "computed",
+   "point": 13,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted RELLIS-3D photos in the key (role real); distinct place labels = photos (one per place)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.6",
+   "status": "computed",
+   "point": 13,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted RELLIS-3D photos in the key (role real); distinct place labels = photos (one per place)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.2",
+   "status": "computed",
+   "point": 13,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted RELLIS-3D photos in the key (role real); distinct place labels = photos (one per place)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L253.5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Also: Table S4 prints over 96 for iBims-1 and DIODE, so smallest = NYUv2 only if over 96 > 55.",
+   "cannot_reason": "The misfit that matters is worked out on 24 other photos per set (paper Table S4 caption). No per-photo raw data of those 24 photos is stored in the checkout: size.json holds only per-set curves (scatter of the photo error against 8 shift sizes) and does not store the shift sizes (grid in px) of those curves; units.json holds the per-set aggregate answer itself (not usable). The 24 photos are not identified anywhere, and the method (shift of the depth map, masks, the model with 10% scatter inside a photo, SPEC.md section 1) is not given by the paper. iLab (where the depth maps may live) was not logged in."
+  },
+  {
+   "id": "L566.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The misfit that matters is worked out on 24 other photos per set (paper Table S4 caption). No per-photo raw data of those 24 photos is stored in the checkout: size.json holds only per-set curves (scatter of the photo error against 8 shift sizes) and does not store the shift sizes (grid in px) of those curves; units.json holds the per-set aggregate answer itself (not usable). The 24 photos are not identified anywhere, and the method (shift of the depth map, masks, the model with 10% scatter inside a photo, SPEC.md section 1) is not given by the paper. iLab (where the depth maps may live) was not logged in."
+  },
+  {
+   "id": "L544.8",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Share of c_place vs absolute amount; conversion of a sideways px shift into a size-error scatter not stated.",
+   "cannot_reason": "The misfit that matters is worked out on 24 other photos per set (paper Table S4 caption). No per-photo raw data of those 24 photos is stored in the checkout: size.json holds only per-set curves (scatter of the photo error against 8 shift sizes) and does not store the shift sizes (grid in px) of those curves; units.json holds the per-set aggregate answer itself (not usable). The 24 photos are not identified anywhere, and the method (shift of the depth map, masks, the model with 10% scatter inside a photo, SPEC.md section 1) is not given by the paper. iLab (where the depth maps may live) was not logged in. The left-right share at size 1 needs the left_right curve of size.json read at the size-1 px, which needs that grid; the paper also does not say how the share is formed (share of c_place = (s/S)^2?)."
+  },
+  {
+   "id": "L566.8",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "How noted offsets become a scatter of e over places and then a share is not stated in the paper.",
+   "cannot_reason": "Needs, for the two remaining RELLIS-3D photos called wrong by both (6.26 and 7.40 px, mostly left/up-left), the conversion of an up-down and left-right offset into a share of the place part (SPEC.md section 5: from size.json up_down and left_right curves). size.json does not store the px grid of its curves, and the paper does not state the conversion (which components count, zeros for photos called right, RMS vs mean over photos). Per-photo raw data of the 24 photos are not stored."
+  },
+  {
+   "id": "L352.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); outcome per set by the rule of paper line 548: proof = each reader finds >= 2 of the 4 faults and calls <= 2 of 8 exact made-up wrong; fits = proof + size-1 found in >= 3 of 4 readings + >= 5 of 8 found + no photo wrong by both + >= 60% of photos right by both or right/cannot say + program does not object (common up-down move < half of size 1; SPEC.md section 6; common move = median of per-photo vertical moves in result/shift.json photos); does not fit = proof + >= 2 photos wrong by both with the same side (within 45 degrees); else cannot be judged. Count of sets with cannot be judged.",
+   "ambiguity": "Program rule (fits taken away) is from SPEC.md; it does not change any outcome here (NYUv2 common move 4 px < 4.8). Outcomes: {\"NYUv2\": \"fits\", \"iBims-1\": \"fits\", \"DIODE\": \"fits\", \"KITTI\": \"cannot be judged\", \"DDAD\": \"cannot be judged\", \"RELLIS-3D\": \"cannot be judged\", \"ETH3D\": \"cannot be judged\", \"HAMMER\": \"cannot be judged\", \"ZEDD\": \"cannot be judged\", \"FIORD\": \"cannot be judged\"}",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L368.w3",
+   "status": "computed",
+   "point": 7,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); outcome per set by the rule of paper line 548: proof = each reader finds >= 2 of the 4 faults and calls <= 2 of 8 exact made-up wrong; fits = proof + size-1 found in >= 3 of 4 readings + >= 5 of 8 found + no photo wrong by both + >= 60% of photos right by both or right/cannot say + program does not object (common up-down move < half of size 1; SPEC.md section 6; common move = median of per-photo vertical moves in result/shift.json photos); does not fit = proof + >= 2 photos wrong by both with the same side (within 45 degrees); else cannot be judged. Count of sets with cannot be judged.",
+   "ambiguity": "Program rule (fits taken away) is from SPEC.md; it does not change any outcome here (NYUv2 common move 4 px < 4.8). Outcomes: {\"NYUv2\": \"fits\", \"iBims-1\": \"fits\", \"DIODE\": \"fits\", \"KITTI\": \"cannot be judged\", \"DDAD\": \"cannot be judged\", \"RELLIS-3D\": \"cannot be judged\", \"ETH3D\": \"cannot be judged\", \"HAMMER\": \"cannot be judged\", \"ZEDD\": \"cannot be judged\", \"FIORD\": \"cannot be judged\"}",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); outcome per set by the rule of paper line 548: proof = each reader finds >= 2 of the 4 faults and calls <= 2 of 8 exact made-up wrong; fits = proof + size-1 found in >= 3 of 4 readings + >= 5 of 8 found + no photo wrong by both + >= 60% of photos right by both or right/cannot say + program does not object (common up-down move < half of size 1; SPEC.md section 6; common move = median of per-photo vertical moves in result/shift.json photos); does not fit = proof + >= 2 photos wrong by both with the same side (within 45 degrees); else cannot be judged. Count of sets with cannot be judged.",
+   "ambiguity": "Program rule (fits taken away) is from SPEC.md; it does not change any outcome here (NYUv2 common move 4 px < 4.8). Outcomes: {\"NYUv2\": \"fits\", \"iBims-1\": \"fits\", \"DIODE\": \"fits\", \"KITTI\": \"cannot be judged\", \"DDAD\": \"cannot be judged\", \"RELLIS-3D\": \"cannot be judged\", \"ETH3D\": \"cannot be judged\", \"HAMMER\": \"cannot be judged\", \"ZEDD\": \"cannot be judged\", \"FIORD\": \"cannot be judged\"}",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L538.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted DIODE photos called right by both readers",
+   "ambiguity": "Paper says photos here and places at line 568; DIODE S7 sample has one photo per place (5 distinct places).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.1",
+   "status": "computed",
+   "point": 80,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); number of key entries with role real over the ten sets (made-up excluded); each set has one photo per distinct place label",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.3",
+   "status": "computed",
+   "point": 80,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); same count as L544.1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.2",
+   "status": "computed",
+   "point": 40,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); number of key entries with role plant over the ten sets (made-up excluded); planted places overlap the 80 only on ETH3D, HAMMER, FIORD",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.11",
+   "status": "computed",
+   "point": 26,
+   "method": "answers per agent file (a1..a5, b1..b5): {\"a1\": 26, \"a2\": 26, \"a3\": 26, \"a4\": 26, \"a5\": 26, \"b1\": 26, \"b2\": 26, \"b3\": 26, \"b4\": 26, \"b5\": 26}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted photos per set (equal on all ten sets)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted photos per set",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L570.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted photos per set",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "answer files come in two series, a (a1..a5) and b (b1..b5), each covering drawings 001-130 once",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "two answer series a and b (see L544.w2)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "files per answer series: a1..a5 and b1..b5",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w4",
+   "status": "computed",
+   "point": 10,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); key entries of set made-up",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w5",
+   "status": "computed",
+   "point": 2,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); made-up entries with role plant",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w7",
+   "status": "computed",
+   "point": 8,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); made-up entries with role real (exact)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w6",
+   "status": "computed",
+   "point": 10,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); per reader: exact made-up called right, planted made-up found (found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)); a=10, b=10",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L544.w7",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "A claim about who looked at the drawings; no stored raw record (answers, key, pilot) can show that no person looked. Session logs are not among the allowed raw files."
+  },
+  {
+   "id": "L546.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Whether 9 counts faults or readings (faults x readers) is not stated in the paper.",
+   "cannot_reason": "pilot.json (raw trial answers) holds only the readings of the maker of the programs: 3 DDAD size-1 faults, 0 found. The paper/SPEC count of 9 includes three blind readers whose answers are recorded only in CHANGES.md (forbidden) or on the cluster (iLab not logged in)."
+  },
+  {
+   "id": "L546.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As L546.1: the three DDAD trial readers' answers are not in an allowed raw file; pilot.json has 3 size-1 DDAD readings of one reader."
+  },
+  {
+   "id": "L546.4",
+   "status": "computed",
+   "point": 3,
+   "method": "pilot.json answers (maker's blind trial readings): RELLIS-3D drawings with a planted fault",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L546.5",
+   "status": "computed",
+   "point": 3,
+   "method": "pilot.json: RELLIS-3D drawings without a planted fault answered wrong",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L546.6",
+   "status": "computed",
+   "point": 5,
+   "method": "pilot.json: RELLIS-3D drawings without a planted fault",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L546.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "pilot.json: RELLIS-3D planted faults with result found (answer wrong, planted side)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L546.7",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Converted from the stored per-set median (not raw) with box = 640/9 px: see alternatives.",
+   "cannot_reason": "Per-pair or per-photo measurements of how far the outlines lie inside the things are not stored; inside.json holds only a per-set median in drawn px (of a 392 px box) over 24 left-out NYUv2 photos, and the box size in photo px is not stated.",
+   "alternatives": [
+    {
+     "label": "inside.json NYUv2 median inside_drawn_px / 392 * (640/9) (aggregate, not raw)",
+     "point": 2.5
+    }
+   ]
+  },
+  {
+   "id": "L548.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults with times = 1 per set: {\"NYUv2\": 2, \"iBims-1\": 2, \"DIODE\": 2, \"KITTI\": 2, \"DDAD\": 2, \"RELLIS-3D\": 2, \"ETH3D\": 2, \"HAMMER\": 2, \"ZEDD\": 2, \"FIORD\": 2}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults with times = 2 per set: {\"NYUv2\": 2, \"iBims-1\": 2, \"DIODE\": 2, \"KITTI\": 2, \"DDAD\": 2, \"RELLIS-3D\": 2, \"ETH3D\": 2, \"HAMMER\": 2, \"ZEDD\": 2, \"FIORD\": 2}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w5",
+   "status": "computed",
+   "point": 8,
+   "method": "arithmetic from the paper: 2 readers x 4 planted faults per set",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L548.w6",
+   "status": "computed",
+   "point": 4,
+   "method": "arithmetic from the paper: 2 readers x 2 planted faults of one size",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.3",
+   "status": "computed",
+   "point": 6.26,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photo called wrong by both, left/up-left side, smaller of the two; px = mean of the two notes. Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "Which of the two photos is first is taken from the order 6, 7 in the text. Notes: [[\"up-left\", \"6\", \"left\", \"5\"], [\"up-left\", \"7\", \"up-left\", \"6\"]]",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "box from units.json limit.px/0.03 (113.3 px)",
+     "point": 6.24
+    }
+   ]
+  },
+  {
+   "id": "L566.4",
+   "status": "computed",
+   "point": 7.4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); the other RELLIS-3D photo called wrong by both to the left/up-left; px = mean of the two notes. Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "As L566.3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "box from units.json limit.px/0.03 (113.3 px)",
+     "point": 7.37
+    }
+   ]
+  },
+  {
+   "id": "L566.5",
+   "status": "computed",
+   "point": 18.77,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photo called wrong by both, side down (both); px = mean of the two notes (13% and 20%). Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "The two notes differ (13% vs 20% of the box); a single reader would give 14.8 or 22.8 px.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "reader a note only",
+     "point": 14.79
+    },
+    {
+     "label": "reader b note only",
+     "point": 22.76
+    }
+   ]
+  },
+  {
+   "id": "L566.7",
+   "status": "computed",
+   "point": 18.77,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photo called wrong by both, side down (both); px = mean of the two notes (13% and 20%). Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "The two notes differ (13% vs 20% of the box); a single reader would give 14.8 or 22.8 px.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "reader a note only",
+     "point": 14.79
+    },
+    {
+     "label": "reader b note only",
+     "point": 22.76
+    }
+   ]
+  },
+  {
+   "id": "L566.10",
+   "status": "computed",
+   "point": 4.84,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); the FIORD photo called wrong by both (both: left), px = mean of the notes (4.5%, 4%). Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.11",
+   "status": "computed",
+   "point": 10.24,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); FIORD planted photo (turn, direction 270 = up) where both readers answered wrong, left (9%, 9%); px = mean. Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "ambiguity": "The key records this photo (Building_In_01) as planted up; the paper says same building as the L566.10 photo: both are Building_In.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photos called wrong by both with both sides in {left, up-left}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photos called wrong by both with side down",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D planted faults found per reader (a=1, b=1). found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w5",
+   "status": "computed",
+   "point": 1,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted FIORD photos called wrong by both",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L566.w6",
+   "status": "computed",
+   "point": 4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted FIORD photos",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L568.1",
+   "status": "computed",
+   "point": 5,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted photos called right by both, on each of NYUv2, iBims-1, DIODE: {\"NYUv2\": 5, \"iBims-1\": 5, \"DIODE\": 5}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L568.2",
+   "status": "computed",
+   "point": 5,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); unplanted photos (= distinct places) on each of NYUv2, iBims-1, DIODE: {\"NYUv2\": 5, \"iBims-1\": 5, \"DIODE\": 5}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L568.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults found per reader on each of NYUv2, iBims-1, DIODE: {\"NYUv2\": {\"a\": 4, \"b\": 4}, \"iBims-1\": {\"a\": 4, \"b\": 4}, \"DIODE\": {\"a\": 4, \"b\": 4}}. found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L568.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Target scatter: Table 4 truth scatter (paper text); for iBims-1 .129 vs the largest possible .113 is ambiguous.",
+   "cannot_reason": "Needs the true depths of the photos on which the camera offset was sized and the conversion of an offset along the view into a size error; the paper states neither (which photos; median over pixels of ln(d/(d-dz))?; RMS over places or typical size). along.json is not per-unit raw data: it holds only a per-set curve (12 offsets in metres -> scatter over 24 unidentified photos) and its own answer. iLab (depth maps) was not logged in.",
+   "alternatives": [
+    {
+     "label": "linear interpolation of the stored along.json per-set curve at the Table 4 truth scatter (not raw)",
+     "point": 0.1579
+    }
+   ]
+  },
+  {
+   "id": "L568.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Target scatter: Table 4 truth scatter (paper text); for iBims-1 .129 vs the largest possible .113 is ambiguous.",
+   "cannot_reason": "Needs the true depths of the photos on which the camera offset was sized and the conversion of an offset along the view into a size error; the paper states neither (which photos; median over pixels of ln(d/(d-dz))?; RMS over places or typical size). along.json is not per-unit raw data: it holds only a per-set curve (12 offsets in metres -> scatter over 24 unidentified photos) and its own answer. iLab (depth maps) was not logged in.",
+   "alternatives": [
+    {
+     "label": "linear interpolation of the stored along.json per-set curve at the Table 4 truth scatter (not raw)",
+     "point": 0.1727
+    }
+   ]
+  },
+  {
+   "id": "L568.5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Target scatter: Table 4 truth scatter (paper text); for iBims-1 .129 vs the largest possible .113 is ambiguous.",
+   "cannot_reason": "Needs the true depths of the photos on which the camera offset was sized and the conversion of an offset along the view into a size error; the paper states neither (which photos; median over pixels of ln(d/(d-dz))?; RMS over places or typical size). along.json is not per-unit raw data: it holds only a per-set curve (12 offsets in metres -> scatter over 24 unidentified photos) and its own answer. iLab (depth maps) was not logged in.",
+   "alternatives": [
+    {
+     "label": "linear interpolation of the stored along.json per-set curve at the Table 4 truth scatter (not raw)",
+     "point": 0.3296
+    },
+    {
+     "label": "same, at the largest possible scatter .113 (section 5.3)",
+     "point": 0.2892
+    }
+   ]
+  },
+  {
+   "id": "L570.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Result of a simulation of made-up answers of careful readers run before the photos were drawn. The paper does not specify the reader model (rates of finding double-size faults, of cannot say, of false wrong; how misfit places are generated) or the number of runs; no per-run records are stored; try.txt is forbidden."
+  },
+  {
+   "id": "L570.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Result of a simulation of made-up answers of careful readers run before the photos were drawn. The paper does not specify the reader model (rates of finding double-size faults, of cannot say, of false wrong; how misfit places are generated) or the number of runs; no per-run records are stored; try.txt is forbidden."
+  },
+  {
+   "id": "L570.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "With 5 photos, a quarter of its places off: probability .25 per place or a fixed number - not stated.",
+   "cannot_reason": "Result of a simulation of made-up answers of careful readers run before the photos were drawn. The paper does not specify the reader model (rates of finding double-size faults, of cannot say, of false wrong; how misfit places are generated) or the number of runs; no per-run records are stored; try.txt is forbidden."
+  },
+  {
+   "id": "L572.1",
+   "status": "computed",
+   "point": 123,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); drawings (of 130) on which both readers gave the same verdict category (right / wrong / cannot say)",
+   "ambiguity": "Same verdict could also require the same side; with side within 45 degrees the count is 123.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "same category and, for wrong, side within 45 degrees",
+     "point": 123
+    }
+   ]
+  },
+  {
+   "id": "L572.2",
+   "status": "computed",
+   "point": 130,
+   "method": "answers per reader series (a: 130, b: 130)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.3",
+   "status": "computed",
+   "point": 40,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults in the ten sets (made-up excluded)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.4",
+   "status": "computed",
+   "point": 8,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults of the ten sets not found by either reader. found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.5",
+   "status": "computed",
+   "point": 5,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults found by exactly one reader. found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.6",
+   "status": "computed",
+   "point": 20,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); planted faults of kind turn (all of the depth moved alike) in the ten sets",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.7",
+   "status": "computed",
+   "point": 14,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); turn faults found, reader with fewer (a). found = reader calls the photo wrong and names a side within 45 degrees of the planted direction (paper line 548); key direction is in image coordinates, 90 = down, 270 = up (63 of 63 side-naming answers on planted photos agree with this convention, 0 with the opposite)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.8",
+   "status": "computed",
+   "point": 15,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); turn faults found, the other reader (b)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L572.9",
+   "status": "computed",
+   "point": 0.9768,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); reader a: median over found turn faults of (noted % x width/900) / (size-1 px x times)",
+   "ambiguity": "Pairing read as respectively: .98 with the reader of 14, 1.00 with the reader of 15. Median over the turn faults that reader found (all found ones carry a size). Planted px = Table S4 size 1 x times. Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "box from units.json limit.px/0.03",
+     "point": 0.9758
+    },
+    {
+     "label": "other reader (pairing reversed)",
+     "point": 0.9974
+    }
+   ]
+  },
+  {
+   "id": "L572.10",
+   "status": "computed",
+   "point": 0.9974,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); reader b: median over found turn faults of noted/planted size",
+   "ambiguity": "Pairing read as respectively: .98 with the reader of 14, 1.00 with the reader of 15. Median over the turn faults that reader found (all found ones carry a size). Planted px = Table S4 size 1 x times. Reader sizes are in % of the width of an enlarged box (READER.txt); converted to photo px with box = photo width / 9 (1% = width/900 px), inferred from units.json limit.px (3% of a box) = .03*width/9 on all ten sets within rounding; the paper does not state the box size. Size of a photo = mean of the two notes (SPEC.md section 5; the paper does not say how notes are combined).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "box from units.json limit.px/0.03",
+     "point": 0.9935
+    },
+    {
+     "label": "other reader (pairing reversed)",
+     "point": 0.9768
+    }
+   ]
+  },
+  {
+   "id": "L572.11",
+   "status": "computed",
+   "point": 4,
+   "method": "result/shift.json photos (per-photo output of the edge program): median over the 5 unplanted NYUv2 S7 photos of the vertical move (image y, negative = up); reported as px up",
+   "ambiguity": "The paper does not say how the program forms the common move of a set (joint fit over photos vs median/mean of per-photo moves). The stored per-set common field was not used. Mean of per-photo moves gives 1.2 up.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-photo vertical moves",
+     "point": 1.2
+    }
+   ]
+  },
+  {
+   "id": "L572.13",
+   "status": "computed",
+   "point": 2.5,
+   "method": "result/shift.json photos: per set, median vertical move over the unplanted S7 photos with a move; largest absolute value over the eight sets other than NYUv2 and RELLIS-3D (RELLIS-3D cannot be read, SPEC.md section 6): {\"iBims-1\": 0, \"DIODE\": -2, \"KITTI\": 2.5, \"DDAD\": 1, \"ETH3D\": -0.5, \"HAMMER\": 1.0, \"ZEDD\": -2, \"FIORD\": 0.5}",
+   "ambiguity": "Sets it can read = all but RELLIS-3D (SPEC.md section 6; the paper does not name them). Aggregation of per-photo moves not stated; with means instead of medians the largest would be 12.7 px (ZEDD, driven by one photo).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-photo vertical moves, largest abs over the 8 sets",
+     "point": 12.67
+    }
+   ]
+  },
+  {
+   "id": "L574.1",
+   "status": "computed",
+   "point": 2,
+   "method": "raw key result/key.json joined to raw answers answers/{a,b}1-5.csv (reader a = drawing number r1, reader b = r2); RELLIS-3D photos wrong by both after setting the memory-slip answer to cannot say. The slip photo is identified by the paper (line 566: the ~19 px photo is the one with the slip) = rellis_00000_001095 (answers a ['069', 'a3'], b ['047', 'b2']); either of its two answers gives the same count.",
+   "ambiguity": "The second slip (an agent guessed where a photo came from) is not identifiable in the stored answers; over all choices of it the count is [1, 2] (1 only if it were one of the four answers on the other two RELLIS-3D photos wrong by both).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L574.w2",
+   "status": "computed",
+   "point": 10,
+   "method": "Outcome rule as L352.w1, recomputed with the memory-slip answer (either answer of rellis_00000_001095) and any one other answer (or none) set to cannot say: 522 combinations; sets with unchanged outcome min 10, max 10",
+   "ambiguity": "The second slip answer is not identified in the stored data; the count is the same for every choice.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L574.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Agent memory loss is recorded only in session logs/notes, not in the stored answers or key; not an allowed raw file."
+  },
+  {
+   "id": "L574.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Which drawings agents brightened is not in the stored answers, key or pilot; session logs are not among the allowed raw files."
+  },
+  {
+   "id": "L574.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Verifying that no answer was changed needs the agents' original outputs or session logs; only the final answers are stored."
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/LIST.json (my 78 rows; first a full dump of my rows)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-60: how made, kinds, Tolerances, Blindness, counts)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 67-125, 226-264, 345-372, 515-578)",
+  "research_autonomy/experiments/X14_old_truth/SPEC.md (rules written before the run)",
+  "research_autonomy/experiments/X14_old_truth/READER.txt (reader instructions written before)",
+  "research_autonomy/experiments/X14_old_truth/answers/a1.csv .. a5.csv, b1.csv .. b5.csv (raw answers)",
+  "research_autonomy/experiments/X14_old_truth/result/key.json (raw key)",
+  "research_autonomy/experiments/X14_old_truth/result/shift.json (per-photo edge-program moves; the per-set common field was seen only as a key list during a structure check, values not used)",
+  "research_autonomy/experiments/X14_old_truth/pilot.json (raw trial answers)",
+  "research_autonomy/experiments/X14_old_truth/units.json (structure check showed the whole RELLIS-3D entry; used only width, unit and limit.px as method constants)",
+  "research_autonomy/experiments/X14_old_truth/size.json (structure only; per-set curves without px grid; not used)",
+  "research_autonomy/experiments/X14_old_truth/along.json (per-set curves; alternatives only; the structure check displayed the NYUv2 entry including its stored answer fields)",
+  "research_autonomy/experiments/X14_old_truth/inside.json (per-set aggregates; alternative only)",
+  "research_autonomy/experiments/X14_old_truth/shift_test.json (structure only; not used)"
+ ],
+ "ambiguities": [
+  "Key direction convention: 90 = down, 270 = up (image y down); fixed from the data (63 of 63 side-naming answers on planted photos agree, 0 with the opposite).",
+  "Reader sizes (% of a 392 px enlarged box) to photo px: box = width/9 photo px, inferred from units.json limit.px (3% of a box) on all ten sets; the paper does not state it. Size of a photo = mean of the two notes (SPEC.md 5).",
+  "L572.9/.10: pairing of .98/1.00 with the readers of 14/15 read as respectively; median over found turn faults only.",
+  "L572.11/.13: aggregation of per-photo edge-program moves into a set common move not stated; primary = median of per-photo vertical moves over the unplanted S7 photos; sets it can read = all but RELLIS-3D (SPEC.md 6).",
+  "L572.1: same verdict read as same category (right/wrong/cannot say); with side within 45 degrees also 123.",
+  "L574.1/L574.w2: the memory-slip photo is identified by paper line 566 (the ~19 px RELLIS-3D photo); the second slip (origin guess) is not identifiable in stored answers; outcomes unchanged for all 522 choices; RELLIS-3D wrong-by-both is 2 unless the second slip is on one of the other two wrong-by-both photos (then 1).",
+  "Outcome rule: program rule (common up-down move >= half of size 1 takes fits away) from SPEC.md 6; it changes no outcome here.",
+  "L568.3-5: target scatter for iBims-1 .129 (Table 4) vs .113 (largest possible) ambiguous; rows are cannot, interpolation given only as alternatives."
+ ],
+ "notes": "All counts from the raw key joined to the raw answers (reader a = drawing r1, reader b = r2). Every set has one unplanted photo per distinct place label; ETH3D, HAMMER and FIORD S7 samples hold all places, and their place counts (10, 7, 4) agree with Table 4; on the other seven sets S7 drew 13 or 5 places, so their Table 4 place counts (28, 50, 20, 157, 100, 20, 46) cannot be checked from the S7 key; NYUv2 place labels equal photo number // 8 and DDAD labels frame number // 80 on all checked entries, as section 3.1 says. Rows needing the sizing of misfits/camera offsets on 24 other photos per set are cannot: no per-photo raw data or photo identities stored, size.json lacks its px grid, iLab not logged in. Disclosure: during structure checks the stored per-set answers of units.json (RELLIS-3D entry), along.json (NYUv2 entry) and the per-set common moves of result/shift.json (KITTI, DDAD) were displayed; none of them was used as a result."
+}

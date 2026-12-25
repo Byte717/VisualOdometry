@@ -1,0 +1,22 @@
+
+trucks: my scenes {'city': 30, 'rural': 31, 'depot': 30}
+  all exactly right                              STOP 0.96 (share 0.96, places 0.42, nowhere 0.00; mean share of no 0.19) | limit 15%: 0.81 | scored photos 0.88
+  all 2 cm and .1 degrees off, random            STOP 0.99 (share 0.99, places 0.55, nowhere 0.00; mean share of no 0.24) | limit 15%: 0.94 | scored photos 0.94
+  all 4 cm and .2 degrees off, random            STOP 0.99 (share 0.99, places 0.49, nowhere 0.00; mean share of no 0.24) | limit 15%: 0.94 | scored photos 0.94
+  known fault, every scene: 4.4 cm low           STOP 1.00 (share 1.00, places 0.52, nowhere 0.00; mean share of no 0.25) | limit 15%: 0.98 | scored photos 0.94
+  late photos only, half of the scenes by 28 cm  STOP 1.00 (share 1.00, places 1.00, nowhere 0.05; mean share of no 0.58) | limit 15%: 1.00 | scored photos 1.00
+  both known faults, half of the scenes late     STOP 1.00 (share 1.00, places 1.00, nowhere 0.00; mean share of no 0.62) | limit 15%: 1.00 | scored photos 1.00
+  late by 14 cm in half                          STOP 1.00 (share 1.00, places 1.00, nowhere 0.00; mean share of no 0.51) | limit 15%: 1.00 | scored photos 1.00
+  1 place 25 cm down                             STOP 1.00 (share 1.00, places 0.71, nowhere 0.01; mean share of no 0.22) | limit 15%: 0.93 | scored photos 0.96
+  2 places 25 cm down                            STOP 1.00 (share 1.00, places 0.97, nowhere 0.01; mean share of no 0.25) | limit 15%: 0.99 | scored photos 0.98
+  2 places 25 cm ahead                           STOP 1.00 (share 1.00, places 0.95, nowhere 0.03; mean share of no 0.26) | limit 15%: 0.99 | scored photos 0.98
+  1 place, another laser                         STOP 1.00 (share 1.00, places 0.75, nowhere 0.47; mean share of no 0.23) | limit 15%: 0.96 | scored photos 0.96
+  one camera of the scene 25 cm down             STOP 1.00 (share 1.00, places 0.89, nowhere 0.00; mean share of no 0.59) | limit 15%: 1.00 | scored photos 1.00
+  every place 10 cm down                         STOP 1.00 (share 1.00, places 1.00, nowhere 0.00; mean share of no 0.72) | limit 15%: 1.00 | scored photos 1.00
+  every place 15 cm down                         STOP 1.00 (share 1.00, places 1.00, nowhere 0.00; mean share of no 0.90) | limit 15%: 1.00 | scored photos 1.00
+  every place 10 cm ahead                        STOP 1.00 (share 1.00, places 0.99, nowhere 0.00; mean share of no 0.50) | limit 15%: 1.00 | scored photos 1.00
+  every place 15 cm ahead                        STOP 1.00 (share 1.00, places 1.00, nowhere 0.00; mean share of no 0.96) | limit 15%: 1.00 | scored photos 1.00
+  only city     right STOP 0.54 (share 0.54, places 0.02, nowhere 0.00; mean share of no 0.11) | 2 cm off 0.63
+  only rural    right STOP 1.00 (share 1.00, places 0.03, nowhere 0.00; mean share of no 0.22) | 2 cm off 0.99
+  only depot    right STOP 1.00 (share 1.00, places 0.92, nowhere 0.00; mean share of no 0.26) | 2 cm off 1.00
+timeout 110 python -W ignore setsim.py trucks 400  18.47s user 0.13s system 99% cpu 18.780 total

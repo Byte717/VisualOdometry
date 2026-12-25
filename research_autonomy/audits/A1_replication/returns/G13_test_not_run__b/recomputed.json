@@ -1,0 +1,580 @@
+{
+ "group": "G13_test_not_run",
+ "task": "G13_test_not_run__b",
+ "items": [
+  {
+   "id": "L16.16",
+   "status": "computed",
+   "point": 3,
+   "method": "experiments/X6_claim1/fault_hunt/readers.json: 9 drawings, two readers. Scenes by file-name prefix: 1 Wanderland walk (1-9ZBp...) and truck scenes 0044384a, 23160c4b, 30b0fa9f. Both readers call the same 7 drawings wrong: all 3 walk photos and both photos of 0044384a and of 30b0fa9f. They call both photos of 23160c4b right. Scenes with a drawing called wrong by both readers: 3.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "This is the readers' call, not a measured state."
+  },
+  {
+   "id": "L16.17",
+   "status": "computed",
+   "point": 4,
+   "method": "fault_hunt/readers.json: the 9 drawn photos come from 4 distinct scenes (1 Wanderland walk + 3 TruckScenes scenes). The same scenes are listed in groups/truck_dropped.txt (3) and groups/wanderland_seen.txt (1).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L20.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "As L16.17: 4 distinct scenes in fault_hunt/readers.json, the same as in truck_dropped.txt (3) and wanderland_seen.txt (1).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L42.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "As L16.17: 4 distinct scenes in fault_hunt/readers.json.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L133.1",
+   "status": "computed",
+   "point": 104,
+   "method": "Rebuilt the 60-minute groups from raw photo times in experiments/X6_claim1/groups/wanderland_times335.json (335 scenes). Scenes are sorted by first photo time, and a gap of more than 3600 s after the latest last photo starts a new group. The 166 planned scenes of groups/wanderland_scored166.json fall into 104 distinct groups. The stored group60 labels give the same 104 and match the rebuilt partition exactly.",
+   "ambiguity": "The plan list is the 166-scene file: 169 scenes minus the g008 scene and two pose_scale scenes (PROTOCOL section 3). Over the 169 scenes the count would be 106.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L133.2",
+   "status": "computed",
+   "point": 75,
+   "method": "groups/truck_scored.json has 327 picked places, 75 of them not on motorways (rural 50, residential 13, city 10, other_area 1, parking 1). These are 75 distinct scenes, at least 1000.5 m apart (the rule is over 1 km), in 55 5-km UTM cells (PROTOCOL also says 55).",
+   "ambiguity": "The paper does not define a TruckScenes place. I took the PROTOCOL section 3 definition: one picked non-motorway scene more than 1 km from the others.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L133.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The stored texts of the five model papers [10] to [14] are not in the checkout. I searched research_autonomy/ (including literature/, context/ and scratch folders) and DepthModelMax_Research/. They are also not in iLab home or /common/users/$USER. Without the texts the text search cannot be repeated, and internet is not allowed.",
+   "note": ""
+  },
+  {
+   "id": "L137.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "No stored run record holds a depth prediction for any Wanderland or TruckScenes photo. I searched file names in research_autonomy/results, research_autonomy/experiments and DepthModelMax_Research (local), and /common/users/$USER to depth 6 on iLab. The hits were only scene lists, fetch plans, the X6 laser-check files and, on iLab, folders named rehearse/reh_* under vo/code/x6_build.",
+   "ambiguity": "The zero rests on the absence of run records, not on a positive record.",
+   "cannot_reason": "",
+   "note": "The rehearsal folders under iLab vo/code/x6_build hold code and were not opened."
+  },
+  {
+   "id": "L182.1",
+   "status": "computed",
+   "point": 3,
+   "method": "As L16.16 (readers.json): both readers call drawings wrong in 3 scenes, the walk, 0044384a and 30b0fa9f.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Readers' call."
+  },
+  {
+   "id": "L182.2",
+   "status": "computed",
+   "point": 4,
+   "method": "As L16.17: 4 distinct scenes in readers.json, the same as truck_dropped.txt plus wanderland_seen.txt.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L182.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "As L137.w1: no stored prediction record for either set, locally or on iLab.",
+   "ambiguity": "The zero rests on the absence of run records.",
+   "cannot_reason": "",
+   "note": "The iLab rehearsal folders under vo/code/x6_build were not opened."
+  },
+  {
+   "id": "L505.1",
+   "status": "computed",
+   "point": 454,
+   "method": "Counted the photo entries of the MoGe benchmark's ETH3D index on iLab (/common/users/$USER/vo/data/moge_eval/ETH3D/.index.txt): 454 non-empty lines in 13 scene folders. I counted lines only; no names were listed and no photo was opened. Cross-check: results/dimed_errors/errors_44runs.npz has 373 ETH3D rows with the locked scenes removed, and 454 - 373 = 81.",
+   "ambiguity": "The published per-photo files are not on this Mac. This is the count of the benchmark photos they cover.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L505.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "I could not identify, from any raw run record I may open, which baseline check averaged published results over 454 ETH3D photos or which models it used. The decision log and the disclosure note are out of bounds. The stored per-photo file has the locked rows removed.",
+   "note": ""
+  },
+  {
+   "id": "L505.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The older work that scored photos of the locked scenes is not identified in any raw record I may open. Counting its rows would need the locked scene names and would touch locked material.",
+   "note": ""
+  },
+  {
+   "id": "L505.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "How often averages were seen is a process fact, kept in the decision log and the disclosure note. No raw per-unit record holds it.",
+   "note": ""
+  },
+  {
+   "id": "L505.w4",
+   "status": "computed",
+   "point": 3,
+   "method": "Arithmetic from the counts in the same paragraph of the paper: one check averaged over 454 photos, plus averages seen twice, gives 3.",
+   "ambiguity": "This only checks the paper's internal consistency. Neither component can be checked against raw files.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L506.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "This needs the start times of the three runs and the time the winning setting was chosen. The second time is only in the decision log or final report (out of bounds), and I found no raw run log with both.",
+   "note": ""
+  },
+  {
+   "id": "L508.w1",
+   "status": "computed",
+   "point": 9,
+   "method": "readers.json has 9 drawings per reader: 3 walk photos plus 2 front photos for each of 3 truck scenes.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L508.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "As L16.17.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L508.w4",
+   "status": "computed",
+   "point": 7,
+   "method": "readers.json: 7 drawings called wrong by both readers. Each reader alone also calls 7 wrong, and they agree on all 9.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Readers' calls."
+  },
+  {
+   "id": "L508.w5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The number of faults found in our own program is a qualitative finding of the fault hunt. Its records (fault_hunt/*.md) are write-ups with results and are out of bounds. No raw per-unit record holds it.",
+   "note": ""
+  },
+  {
+   "id": "L508.w6",
+   "status": "computed",
+   "point": 3,
+   "method": "groups/truck_dropped.txt lists 3 truck scenes (0044384a, 30b0fa9f, 23160c4b). None of them is in truck_scored.json, whose 75 non-motorway places are the plan's 75 (78 - 3).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L508.w7",
+   "status": "computed",
+   "point": 3,
+   "method": "wanderland_times335.json marks 169 scenes as planned (168 'scored' + 1 'not scored (D49)'). wanderland_scored166.json keeps 166. The 3 that left are 1YBzB_4d (g008, D49) and two scenes still marked 'scored' in times335 but missing from the 166 (1JA9RtEv in g022, 1a3lCGhJ in g081).",
+   "ambiguity": "The pose_scale tags are not in the raw files I read. The two scenes are identified only by the set difference.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L508.w8",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "A withdrawn choice of laser-check scenes is a decision-log fact. The groups folder holds superseded lists (ruler_places_before_D85.csv, wanderland_ruler40.json), but no raw record I may open says whether either was a withdrawn choice or whether there were others.",
+   "note": ""
+  },
+  {
+   "id": "L509.1",
+   "status": "computed",
+   "point": 0,
+   "method": "Numerator with the printed denominator 8 held fixed: 8 * P(hold on both, bound .020) under primary reading R1. The simulation is described under L509.6.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 0
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 0
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 2.9067
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 0.9492
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.2",
+   "status": "computed",
+   "point": null,
+   "method": "Denominator N of '1 in N' = 1 / P(hold on both, .020) under R1. The simulation is described under L509.6.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "Under the primary reading P(hold) = 0 in all 3,000 trials, so N = 1/P has no bound (N > 3000). The point is null for that reason; the value was computed.",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": null
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": null
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 2.7523
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 8.4277
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.3",
+   "status": "computed",
+   "point": 2.973,
+   "method": "Numerator with the printed denominator 3 held fixed: 3 * P(refuted on at least one, .020) under R1. The simulation is described under L509.6.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 2.1086
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 2.099
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 0.002
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 1.3826
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.4",
+   "status": "computed",
+   "point": 2.0182,
+   "method": "Denominator with the printed numerator 2 held fixed: 2 / P(refuted on at least one, .020) under R1. The simulation is described under L509.6.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 2.8455
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 2.8584
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 3000
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 4.3395
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.6",
+   "status": "computed",
+   "point": 0,
+   "method": "Simulation on experiments/X6_claim1/odds_exposed_errors.json.gz: per-photo e of 5 models on 10 exposed sets, with stored place labels. The place counts equal those of Table 4 on all ten sets. A model's value at a place is the mean e of its photos; a line is the mean of its two models (MoGe: moge2 and metricanything_pointmap; Uni: unidepth_v2 and unik3d). PRIMARY reading R1: on-foot sets (NYUv2, ETH3D, iBims-1, DIODE, HAMMER, ZEDD, FIORD; FIORD because the comment says 'FIORD on foot') stand in for Wanderland, and vehicle sets (KITTI, DDAD, RELLIS-3D) for TruckScenes. Each trial draws 104 places from the pooled on-foot places and 75 from the pooled vehicle places ('no place lost'). The plan's rule (PROTOCOL sections 6-7, paper 4.1) is then applied with 2000 redraws of places per mock set and 95% percentile bounds. Pass: lower bounds of M1 (sqrt(c_place) - tau/sigma_p)^2 (0 if negative), M2 (Spearman rank correlation), and M3 (c - tau^2/sigma^2, c(a+tau,b+tau), c(a-tau,b-tau)) are all >= .15. Refuted: the upper bound of c_place or of c, uncorrected, is < .25; refuted beats pass. tau_total = tau_place = the bound (.020). 10 seeds x 300 trials. Value: P(pass in both sets and refuted in neither).",
+   "ambiguity": "The paper does not say which old sets stand in for which new set, how many places are drawn, how many trials are run, how the bound enters, or how the trucks' map cells are mimicked. I fixed R1 and alternatives R2-R4 before running; R5 was added afterwards. The Wanderland photo-size levelling has no counterpart in old sets and is not applied. Under R1 the pooled vehicle places have c = -.09, so the TruckScenes stand-in is refuted in almost every trial.",
+   "cannot_reason": "",
+   "note": "P(hold on both) at bound .020; sd over seeds .0000; 300 trials per seed.",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 0
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 0
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 0.3633
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 0.1187
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.7",
+   "status": "computed",
+   "point": 0.991,
+   "method": "Same simulation as L509.6 (primary R1). Value: P(refuted on at least one set), bound .020.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "sd over seeds .0052; 300 trials per seed.",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 0.7029
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 0.6997
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 0.0007
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 0.4609
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.9",
+   "status": "computed",
+   "point": 0,
+   "method": "Same simulation as L509.6 (primary R1), on the same mock sets, with tau = .025. Value: P(hold on both).",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "sd over seeds .0000.",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 0
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 0
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 0.3073
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 0.0876
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L509.10",
+   "status": "computed",
+   "point": 0.991,
+   "method": "Same simulation as L509.6 (primary R1) with tau = .025. Value: P(refuted on at least one). Refutation uses no correction, so the value equals the one at .020.",
+   "ambiguity": "As L509.6.",
+   "cannot_reason": "",
+   "note": "sd over seeds .0052.",
+   "alternatives": [
+    {
+     "label": "R2: each old set alone, kind-matched, 104/75 places",
+     "point": 0.7029
+    },
+    {
+     "label": "R3: each old set alone, kind-matched, own number of places",
+     "point": 0.6997
+    },
+    {
+     "label": "R4: pooled, no kind split",
+     "point": 0.0007
+    },
+    {
+     "label": "R5: each old set alone, no kind split (added after R1-R4 were computed)",
+     "point": 0.4609
+    }
+   ],
+   "n_seeds": 10,
+   "B": 2000
+  },
+  {
+   "id": "L510.w1",
+   "status": "computed",
+   "point": 9,
+   "method": "reports/PAPER_ENDINGS.md, written before the run: section 2, slot WHY of ending E, has a closed list of 9 causes. They are: ruler bound above .025; bound not readable; ruler checked at fewer than 20 units; good at no distance; trucks good only beyond 40 m; distances left hold less than half the depths; too many ruler scenes missing; too few units after the depth checks; files missing for scored units. Section 9 of the same file also says 'the nine causes above'.",
+   "ambiguity": "PROTOCOL.md section 8 lists the same reasons in 7 phrases, two of them joined by 'or'.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L510.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The number of reviews that advised the text written after the halt is a process fact. No raw per-unit record holds it.",
+   "note": ""
+  },
+  {
+   "id": "L511.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The number of fresh agents who checked the findings on cutting is recorded only in the decision log (D144), which is out of bounds. I found no raw record.",
+   "note": ""
+  },
+  {
+   "id": "L512.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "results/dimed_errors/errors_44runs.npz, true-camera runs moge2_withK, foundationgeo_withK, depthpro2_withK (Depth Pro 2 L), unidepth_v2_withK and unik3d_withK. Plain average = mean of the five per-photo e. Error = mean |e| over photos within a set, sets equal; gain = 100(1 - M_avg/M_MoGe-2). 95% percentile intervals redraw places within each set: NYUv2, DDAD and iBims-1 photos count as their own places; KITTI has 28 drives, ETH3D 10 scenes, DIODE 20 scans, HAMMER 7 scenes. The same draws are used for both models; 10 seeds x B=1000. All seven sets: 10.01 [.64, 17.29]. Lower ends with one set left out (mean over seeds): NYUv2 .21 (sd .51), KITTI 1.50 (.52), ETH3D -.98 (.61), iBims-1 -3.47 (.56), DDAD -1.81 (.50), DIODE -5.72 (.43), HAMMER 12.21 (.25). Benchmarks other than DIODE whose omission puts the lower end at or below 0: ETH3D, iBims-1 and DDAD.",
+   "ambiguity": "'Lose its interval above 0' is read as lower end <= 0. Counted seed by seed, the result is [4,3,4,2,3,4,3,3,3,4], because leaving out NYUv2 is borderline (.21, sd .51).",
+   "cannot_reason": "",
+   "note": "",
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "L512.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "How often the count for DIODE's missing 1% of width was corrected is a process fact. No raw per-unit record holds it.",
+   "note": ""
+  },
+  {
+   "id": "L512.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "Recounted from the raw answers experiments/X14_old_truth/answers/a1-a5.csv (reader 1) and b1-b5.csv (reader 2), the key result/key.json and the common move in result/shift.json, using the rule of paper S7 and X14 SPEC sections 5-6. Proof: each reader calls at most 2 of the 8 exact made-up pictures wrong (both called 0) and finds at least 2 of the set's 4 planted faults (called wrong, side within 45 degrees). Fits: proof; no unplanted photo called wrong by both; at least 60% called right by one and right or 'cannot say' by the other; at least 5 of 8 planted readings found and 3 of 4 at size 1; common up-down move below half of size 1. Fits: NYUv2, iBims-1, DIODE.",
+   "ambiguity": "The key's direction code is read with image axes (90 = down on screen). Under these axes the readers' sides match 63 of 84 planted readings; under the other axes they match 0. Slipped answers are counted as stored; the paper says this changes no outcome. Size-1 pixels for the shift check come from the parameter column of Table S4.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L513.1",
+   "status": "computed",
+   "point": 13,
+   "method": "Git history of experiments/R2/PROTOCOL.md (the Table 1 test). Commit 1955010 at 2026-12-22 23:45:56 adds 'Reading an ambiguous case: ...'. Commit ee973a9 at 23:46:09 replaces it with the directive's decision rule ('restore the directive's Gate 1 decision rule'). Author and committer times agree. Difference: 13 s.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L513.2",
+   "status": "computed",
+   "point": 30,
+   "method": "iLab /common/users/$USER/vo/results/g2/ark_sparse_unusable/sfm/info.json, the raw structure-from-motion output on the first ARKitScenes photos: 20 visits, sum of 'frames' = 391, sum of 'registered' = 30.",
+   "ambiguity": "'Placed' is read as registered by SfM. 24 of the 30 have stored points.",
+   "cannot_reason": "",
+   "note": ""
+  },
+  {
+   "id": "L513.3",
+   "status": "computed",
+   "point": 391,
+   "method": "Same file as L513.2: sum of 'frames' over the 20 visits = 391.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": ""
+  }
+ ],
+ "files_read": [
+  "audits/A1_replication/recompute/TASKS.json (my key)",
+  "audits/A1_replication/LIST.json (my 41 rows)",
+  "audits/A1_replication/LIST.md (Tolerances, Blindness)",
+  "reports/PAPER_DRAFT.md (lines 1-175, 175-258, 269-290, reference list, 459-466, 495-530, 542-575)",
+  "experiments/X6_claim1/PROTOCOL.md (header, sections 1-9)",
+  "experiments/X6_claim1/fault_hunt/readers.json",
+  "experiments/X6_claim1/odds_exposed_errors.json.gz",
+  "experiments/X6_claim1/groups/truck_dropped.txt",
+  "experiments/X6_claim1/groups/wanderland_seen.txt",
+  "experiments/X6_claim1/groups/wanderland_times335.json",
+  "experiments/X6_claim1/groups/wanderland_scored166.json",
+  "experiments/X6_claim1/groups/wanderland_groups60.json",
+  "experiments/X6_claim1/groups/wanderland_sizes335.csv",
+  "experiments/X6_claim1/groups/truck_scored.json",
+  "experiments/X6_claim1/groups/{wanderland_photo_sizes.csv, ruler_places.csv, ruler_places_before_D85.csv, truck_ruler_places_check.csv, xperience2_groups.csv, wanderland_ruler50.json, wanderland_ruler40.json, truck_ruler_scenes.json} (first lines only)",
+  "experiments/R2/PROTOCOL.md (lines 1-40)",
+  "results/dimed_errors/README.md",
+  "results/dimed_errors/errors_44runs.npz",
+  "reports/PAPER_ENDINGS.md (lines 1-10, section 2 slot WHY, section 9)",
+  "experiments/X14_old_truth/SPEC.md (headings, sections 2-7)",
+  "experiments/X14_old_truth/READER.txt (first 60 lines)",
+  "experiments/X14_old_truth/answers/a1-a5.csv, b1-b5.csv",
+  "experiments/X14_old_truth/result/key.json",
+  "experiments/X14_old_truth/result/shift.json",
+  "experiments/X14_old_truth/size.json (first 1500 characters)",
+  "git log / git show of commits 1955010, ee973a9, c570674 (experiments/R2/PROTOCOL.md hunks and stats)",
+  "iLab /common/users/$USER/vo/data/moge_eval/ETH3D/.index.txt (line counts only) and scene-folder count",
+  "iLab /common/users/$USER/vo/results/g2/ark_sparse_unusable/sfm/info.json and member counts of its npz files",
+  "iLab listings: home, /common/users/$USER, vo/slurm names, vo/results/g2, name searches for wander/truck/eth3d",
+  "context/dataset_batch1.json, context/DATASET_SESSION_BRIEF.md (grep for ZEDD, no hits)",
+  "/Users/<owner>/.claude/projects/-Users-<owner>-Programming-collaborations-VisualOdometry-VisualOdometry/memory/ilab-access.md (how to use ilab)"
+ ],
+ "ambiguities": [
+  "Odds of S4 (L509.*): the paper does not say which old sets stand in for which new set, how many places are drawn, how many trials are run, how the ruler bound enters, or how the trucks' map cells are mimicked. Primary reading R1, fixed before running: on-foot sets (FIORD included, per the comment) pooled for Wanderland with 104 places; vehicle sets (KITTI, DDAD, RELLIS-3D) pooled for TruckScenes with 75 places; tau_total = tau_place = bound; the plan's rule with 2000 redraws. R1 gives P(hold on both) = 0 and P(refuted on at least one) = .991 at both bounds. Alternatives: R2 0 and .703; R3 0 and .700; R4 .363/.307 and .001; R5 (added afterwards) .119/.088 and .461. None of these readings reproduces both .13 and .68.",
+  "L509.1-.4: each part of an odds expression is computed with the other printed part held fixed (8P, 1/P, 3Q, 2/Q). Under R1, 1/P has no bound, so L509.2 has a null point.",
+  "L512.w1: on seed-mean lower ends the count is 3 (ETH3D, iBims-1, DDAD). Single seeds give 2 to 4, because leaving out NYUv2 gives a lower end of .21 (sd .51).",
+  "L512.w3: the key's direction code is read with image axes; the other axes match 0 of 84 planted readings.",
+  "L133.1: 104 is counted over the 166-scene plan list; over the 169 scenes before the removals it would be 106.",
+  "L137.w1/L182.w1: the zero rests on the absence of stored prediction records. The iLab code rehearsal folders were not opened.",
+  "L505.w4: only the paper's internal sum 1 + 2 = 3."
+ ],
+ "notes": "31 rows computed, 10 cannot. The 10 cannot rows are L133.w1 (no stored paper texts) and nine process counts that exist only in the decision log or in write-ups: L505.w1, L505.w2, L505.w3, L506.w1, L508.w5, L508.w8, L510.w2, L511.w1, L512.w2. Under the primary reading the odds rows do not reproduce the printed odds: 0 and .991 against .13 and .68 at .020, and 0 and .991 against .07 and .68 at .025. The place labels of the odds file give the place counts of Table 4. Outputs are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G13_test_not_run__b/: recomputed.json, NOTES.md, and the scripts odds_sim.py, odds_sim_r5.py, odds_aggregate.py, loo_avg5_truecam.py, s7_fits.py, wander_groups.py, truck_places.py, with their JSON and log outputs."
+}

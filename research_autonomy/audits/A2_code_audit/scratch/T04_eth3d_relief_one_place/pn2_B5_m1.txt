@@ -1,0 +1,24 @@
+B5. EVERY MODEL WITH ITS OWN CONSTANT, fitted on the other six benchmarks and again in every draw (4,000). Seven benchmarks [E], unknown camera. Gain over MoGe-2 with its own constant | over plain MoGe-2
+moge2_vitl_normal: 2.5 [-1.7, 6.3] | 0.1 [-4.2, 4.1] | own constants +0.050 to +0.094
+moge3: -3.8 [-10.7, 2.1] | -5.1 [-12.3, 1.1] | own constants +0.056 to +0.109
+moge3_vitg: 2.1 [-6.2, 8.9] | -0.9 [-7.7, 5.5] | own constants +0.046 to +0.082
+MetricAnything: 17.5 [11.2, 23.8] | 20.6 [15.0, 26.5] | own constants +0.017 to +0.036
+FoundationGeo-1.1: 6.1 [-5.7, 15.9] | 11.3 [1.1, 20.3] | own constants +0.006 to +0.029
+UniDepthV2-L: -19.4 [-33.6, -7.4] | -11.6 [-24.1, -0.5] | own constants -0.054 to -0.017
+UniK3D-L: 10.5 [0.3, 19.3] | 12.1 [2.0, 20.7] | own constants -0.051 to -0.030
+depth_pro: -121.0 [-163.5, -85.6] | -101.8 [-135.8, -71.4] | own constants +0.044 to +0.131
+Depth Pro 2 L: 4.9 [-3.9, 12.2] | 9.4 [2.3, 15.7] | own constants +0.005 to +0.021
+Depth Pro 2 largest: 19.8 [10.7, 27.4] | 23.7 [17.1, 29.5] | own constants +0.004 to +0.020
+moge2_vitb: -13.6 [-27.2, -2.1] | -11.2 [-21.8, -1.4] | own constants +0.045 to +0.105
+moge2_vits: -26.1 [-38.8, -16.1] | -28.3 [-40.1, -18.3] | own constants +0.062 to +0.110
+unidepth_v2_vitb: -47.7 [-68.4, -28.1] | -36.4 [-56.2, -17.6] | own constants -0.073 to -0.026
+unidepth_v2_vits: -75.7 [-101.2, -53.5] | -69.9 [-92.4, -48.0] | own constants -0.101 to -0.045
+unik3d_vitb: -23.4 [-38.8, -9.0] | -12.0 [-26.0, 0.9] | own constants -0.043 to +0.002
+unik3d_vits: -53.3 [-74.8, -34.8] | -43.8 [-61.7, -26.2] | own constants -0.061 to -0.018
+depthpro2_b: -19.9 [-33.3, -8.0] | -12.3 [-22.8, -1.7] | own constants -0.012 to +0.019
+depthpro2_s: -30.0 [-49.6, -14.4] | -23.9 [-41.0, -10.1] | own constants -0.032 to -0.009
+interval above 0: MetricAnything, UniK3D-L, Depth Pro 2 largest (3 of 18)
+check: three do; UniK3D-L 10.2 [.4, 19.3] (record of K42, 2,000 draws). Its lower end lies at 0 within the noise of the draws, see B5b
+
+B5b. THE EDGE CASE OF B5, many draws. UniK3D-L over MoGe-2, both with their own constant, seven benchmarks [E], unknown camera: 10.49 [0.17, 19.30] from 40,000 draws; 2.33% of the draws lie below 0 (the limit is 2.5). With 2,000 draws, as in the record, the lower end runs from -0.8 to 0.7 and is below 0 in 3 of 20 repeats
+

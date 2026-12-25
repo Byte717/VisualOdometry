@@ -1,0 +1,18 @@
+(a) ORIGINAL LOGIC (photo = scene for NYUv2 and DDAD), judge half
+  fractions fitted leaving one set out: {'DDAD': 0.725, 'DIODE': 0.895, 'ETH3D': 0.725, 'HAMMER': 0.955, 'KITTI': 0.805, 'NYUv2': 0.825, 'iBims-1': 0.81} | RESULT.md: DDAD 0.73, DIODE 0.90, ETH3D 0.73, HAMMER 0.96, KITTI 0.80, NYUv2 0.82, iBims-1 0.81
+  partial vs frozen: 11.83 [7.56, 16.66] (908 units; NYUv2 327, DDAD 500)
+  full vs frozen: 13.03 [8.16, 18.37] (908 units; NYUv2 327, DDAD 500)
+  partial vs full: -1.38 [-2.48, -0.42] (908 units; NYUv2 327, DDAD 500)
+  judge_log / RESULT.md: partial vs frozen 11.83 [7.56, 16.66]; full vs frozen 13.03 [8.16, 18.37]; partial vs full -1.38 [-2.48, -0.42]
+
+(b1) SAME HALVES, NYUv2 and DDAD scored in blocks (8 photo numbers, 80 frame numbers), seed 0 and 2,000 draws as lib.compare
+  partial vs frozen: 12.00 [7.32, 16.77] (272 units; NYUv2 141, DDAD 50)
+  full vs frozen: 13.24 [7.84, 18.75] (272 units; NYUv2 141, DDAD 50)
+  partial vs full: -1.43 [-2.52, -0.36] (272 units; NYUv2 141, DDAD 50); upper end over seeds 1-20: -0.43 to -0.34, above 0 in 0 of 20
+  (photo units, for comparison) partial vs full upper end over seeds 1-20: -0.44 to -0.28
+
+(b2) HALVES SPLIT BY THESE BLOCKS (lib.halves on block names), fit on dev and scored on judge, blocks as units
+  fractions: {'DDAD': 0.775, 'DIODE': 0.93, 'ETH3D': 0.76, 'HAMMER': 1.0, 'KITTI': 0.825, 'NYUv2': 0.83, 'iBims-1': 0.83}
+  partial vs frozen: 11.51 [7.04, 16.52] (184 units; NYUv2 78, DDAD 25)
+  full vs frozen: 12.90 [8.01, 18.50] (184 units; NYUv2 78, DDAD 25)
+  partial vs full: -1.60 [-2.72, -0.66] (184 units; NYUv2 78, DDAD 25)

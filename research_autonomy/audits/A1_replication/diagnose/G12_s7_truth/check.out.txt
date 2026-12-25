@@ -1,0 +1,26 @@
+set | row | printed | units.json needed.turn | source rule (recomputed) | linear | loglog | pchip-loglog | bracket | y ratio over bracket | source/linear
+NYUv2 | L554.9 | 55 | 55.3 | 55.319 | 57.271 | 57.294 | 57.828 | 32-64 | 2.019 (px ratio 2.00) | 0.966
+KITTI | L557.9 | 5.9 | 5.9 | 5.913 | 6.256 | 6.259 | 6.260 | 4-8 | 2.014 (px ratio 2.00) | 0.945
+DDAD | L558.9 | 5.5 | 5.5 | 5.474 | 5.810 | 5.827 | 5.846 | 4-8 | 2.070 (px ratio 2.00) | 0.942
+RELLIS-3D | L559.9 | 8.5 | 8.5 | 8.480 | 8.672 | 8.669 | 8.675 | 8-16 | 1.981 (px ratio 2.00) | 0.978
+ETH3D | L560.9 | 36 | 36.3 | 36.265 | 37.776 | 37.262 | 36.810 | 32-64 | 1.615 (px ratio 2.00) | 0.960
+FIORD | L563.9 | 50 | 49.7 | 49.727 | 52.351 | 52.452 | 52.556 | 32-64 | 2.058 (px ratio 2.00) | 0.950
+
+leave-one-out on grid points 2..64 px, all ten sets, relative error of predicted y (median |err|, max |err|):
+  semilog  median |err| 0.251  max |err| 0.478  mean +0.245  n=60
+  linear   median |err| 0.012  max |err| 0.129  mean +0.010  n=60
+  loglog   median |err| 0.012  max |err| 0.070  mean +0.006  n=60
+
+ratio y(2p)/y(p), turn push up_down, p = 1..32:
+  NYUv2      1.931 1.991 2.058 2.007 2.012 2.019
+  KITTI      2.004 2.002 2.014 2.014 2.061 2.139
+  DDAD       2.034 2.041 2.070 2.152 2.312 2.523
+  RELLIS-3D  2.134 2.085 1.950 1.981 1.962 1.984
+  ETH3D      1.990 2.039 2.009 1.923 1.796 1.615
+  FIORD      2.020 2.016 1.994 1.964 1.989 2.058
+
+RELLIS-3D share, rule semilog: first count 1.862, second count (without the ~19 px photo) 0.306; [('rellis_00004_000053', 6.3, 0.19), ('rellis_00000_001095', 18.8, 4.975), ('rellis_00002_001169', 7.4, 0.422)]
+
+RELLIS-3D share, rule linear: first count 1.689, second count (without the ~19 px photo) 0.275; [('rellis_00004_000053', 6.3, 0.172), ('rellis_00000_001095', 18.8, 4.516), ('rellis_00002_001169', 7.4, 0.379)]
+
+RELLIS-3D share, rule loglog: first count 1.693, second count (without the ~19 px photo) 0.276; [('rellis_00004_000053', 6.3, 0.173), ('rellis_00000_001095', 18.8, 4.527), ('rellis_00002_001169', 7.4, 0.38)]

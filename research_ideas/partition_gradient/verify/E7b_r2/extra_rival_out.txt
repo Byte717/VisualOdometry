@@ -1,0 +1,12 @@
+# Exploratory: HB6 against a small-dense rival with an extended steps grid (picked on val, tuning seeds)
+
+- digits10: extended-grid pick lr 0.03, steps 8000, mean val 0.9359 (builder grid pick: 0.03 / 8000, 0.9359)
+  same as the recorded pick: no new run needed
+  +ft (R 1000, test 0.958) - small-dense (8000 steps) (test 0.932): +2.6 [+1.8, +3.4] 9/10 WORKS
+  +ft (R 1000, test 0.958) - small-dense (8000 + 1000 steps) (test 0.918): +4.0 [+1.8, +7.2] 9/10 WORKS
+- planted: extended-grid pick lr 0.01, steps 32000, mean val 0.9142 (builder grid pick: 0.03 / 8000, 0.9067)
+  +ft (R 1000, test 0.907) - small-dense (32000 steps) (test 0.922): -1.5 [-2.4, -0.7] 2/10 FAILS
+  +ft (R 1000, test 0.907) - small-dense (32000 + 1000 steps) (test 0.923): -1.6 [-2.5, -0.8] 2/10 FAILS
+- global: extended-grid pick lr 0.03, steps 16000, mean val 0.9232 (builder grid pick: 0.03 / 8000, 0.9231)
+  +ft (R 1000, test 0.913) - small-dense (16000 steps) (test 0.922): -1.0 [-1.1, -0.8] 0/10 FAILS
+  +ft (R 1000, test 0.913) - small-dense (16000 + 1000 steps) (test 0.921): -0.9 [-1.1, -0.6] 1/10 FAILS

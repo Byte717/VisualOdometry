@@ -1,6 +1,6 @@
 """Chance of a pass with the corrected M3 by ruler bound, redraws of exposed sets."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 from pow2lib import fresh
 Q={}

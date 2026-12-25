@@ -1,0 +1,17 @@
+same_photos.main rerun equals the stored output (part without own cut-out runs): True
+
+(a) ORIGINAL LOGIC (same_photos.py:27, photos equal)
+   camera unknown: 40 photos in 28 places; cut (published) -0.182 | uncut (ours) -0.097
+   true camera: 40 photos in 28 places; cut (published) -0.001 | uncut (ours) -0.080
+   paper Table S6: -.182 | -.097 | -.001 | -.080 ; reproduced: -0.182 | -0.097 | -0.001 | -0.080 ; equal: True
+
+(b) FIXED (places = KITTI drives equal, as section 3.1 and the rest of Table S6)
+   photos 40, places 28; drives with >1 photo: photo counts per drive [2, 2, 2, 2, 2, 2] ...
+   photos equal (as printed): -0.182 | -0.097 | -0.001 | -0.080
+   places equal (fixed):      -0.179 | -0.097 | +0.005 | -0.079
+   implied cut minus uncut gap, photos equal: U -0.085, K +0.079; places equal: U -0.082, K +0.083
+   X17 judge.out.txt (drives equal, same 40 photos, printed in S8 "What does it"): camera unknown: old (uncut) -0.097, published (cut) -0.179, gap -0.082
+   X17 judge.out.txt (drives equal, same 40 photos, printed in S8 "What does it"): true camera: old (uncut) -0.079, published (cut) +0.005, gap +0.083
+
+PRINTED -> CORRECTED: Table S6 last row -.182 | -.097 | -.001 | -.080  ->  -0.179 | -0.097 | +0.005 | -0.079  (the true-camera cut value changes sign)
+No gain of Table S6 changes (they already count places equally).

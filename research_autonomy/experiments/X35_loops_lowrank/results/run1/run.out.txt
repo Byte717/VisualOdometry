@@ -1,0 +1,38 @@
+X35 main start dev=cuda sample sha256 47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18 x35 sha256 7552274f13c29a9547723de5cc8a7d3c57225490cf93c9f22dbecbadf0fab439 x32 sha256 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28 steps 1300
+G0c X32 Fisher file sha256 b8caf9fd16f52bbc7a21b85ca7836b826ed121736d44b2521f92089c88ff1404 (expected b8caf9fd16f52bbc7a21b85ca7836b826ed121736d44b2521f92089c88ff1404); lowest 7 without block 0: (1, 2, 3, 4, 5, 6, 7)
+gpu NVIDIA RTX 4500 Ada Generation 22.0 GiB
+G2 L-F: loop removed [1, 2, 3, 4, 5, 6, 7] taps removed [5] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0} eff [0, 0, 0, 0, 0, 0, 0, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+G2 S-F: skip removed [1, 2, 3, 4, 5, 6, 7] taps removed [5] params 228222976 (formula 228222976) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'1': 0, '2': 8, '3': 9, '4': 10, '5': 11, '6': 12, '7': 13} eff [0, 0, 0, 0, 0, 0, 0, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+G2 L-U: loop removed [2, 6, 9, 12, 15, 19, 22] taps removed [] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'2': 1, '6': 5, '9': 8, '12': 11, '15': 14, '19': 18, '22': 21} eff [0, 1, 1, 3, 4, 5, 5, 7, 8, 8, 10, 11, 11, 13, 14, 14, 16, 17, 18, 18, 20, 21, 21, 23]
+G2 S-U: skip removed [2, 6, 9, 12, 15, 19, 22] taps removed [] params 228222976 (formula 228222976) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'2': 1, '6': 5, '9': 8, '12': 11, '15': 14, '19': 18, '22': 21} eff [0, 1, 1, 3, 4, 5, 5, 7, 8, 8, 10, 11, 11, 13, 14, 14, 16, 17, 18, 18, 20, 21, 21, 23]
+G2 CTRL: loop removed [2, 6, 9, 12, 15, 19, 22] taps removed [] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'2': 1, '6': 5, '9': 8, '12': 11, '15': 14, '19': 18, '22': 21} eff [0, 1, 1, 3, 4, 5, 5, 7, 8, 8, 10, 11, 11, 13, 14, 14, 16, 17, 18, 18, 20, 21, 21, 23]
+G2 L-R0: loop removed [2, 4, 5, 10, 11, 19, 23] taps removed [5, 11, 23] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'2': 1, '4': 1, '5': 3, '10': 8, '11': 9, '19': 18, '23': 22} eff [0, 1, 1, 3, 1, 3, 6, 7, 8, 9, 8, 9, 12, 13, 14, 15, 16, 17, 18, 18, 20, 21, 22, 22]
+G2 L-R1: loop removed [5, 6, 10, 11, 18, 20, 22] taps removed [5, 11] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'5': 3, '6': 4, '10': 8, '11': 9, '18': 17, '20': 19, '22': 21} eff [0, 1, 2, 3, 4, 3, 4, 7, 8, 9, 8, 9, 12, 13, 14, 15, 16, 17, 17, 19, 19, 21, 21, 23]
+G2 L-R2: loop removed [1, 4, 8, 9, 13, 14, 19] taps removed [] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'1': 0, '4': 3, '8': 6, '9': 7, '13': 11, '14': 12, '19': 18} eff [0, 0, 2, 3, 3, 5, 6, 7, 6, 7, 10, 11, 12, 11, 12, 15, 16, 17, 18, 18, 20, 21, 22, 23]
+photos: training (calibration drives, unlabeled) 165 from 7 drives; held-out 200; 74s
+G1b wrapper identity (zero delta at 3, scalars 1 at 5): max rel diff of K depth 0.0e+00 (limit 1e-6)
+G3 planted model vs loop + exact delta: max rel diff of K depth 0.0e+00 (limit 1e-5)
+full: 200 photos in 65s
+teacher cache (full model, 330 items) in 104s
+calibration stream (64, 3571, 1024); 301s
+G4 replayed prefix vs recomputed (photo 1, block 12 skipped): |d AbsRel_K| 0.0e+00 (limit 1e-6); removal costs in 307s; L-C removes (2, 5, 10, 11, 13, 14, 15)
+G2 L-C: loop removed [2, 5, 10, 11, 13, 14, 15] taps removed [5, 11] params 228222990 (formula 228222990) cut backbone 25.018% encoder module 24.677% whole model 23.343% delta on {'2': 1, '5': 4, '10': 8, '11': 9, '13': 8, '14': 9, '15': 12} eff [0, 1, 1, 3, 4, 4, 6, 7, 8, 9, 8, 9, 12, 8, 9, 12, 16, 17, 18, 19, 20, 21, 22, 23]
+distil CTRL: 1300 steps in 297s; skipped 0, non-finite 0
+arm CTRL: done in 503s (calib rel dist before training 1.0243741434206304)
+distil L-F: 1300 steps in 302s; skipped 0, non-finite 0
+arm L-F: done in 474s (calib rel dist before training 0.9555148921186952)
+distil S-F: 1300 steps in 258s; skipped 0, non-finite 0
+arm S-F: done in 366s (calib rel dist before training None)
+distil L-U: 1300 steps in 299s; skipped 0, non-finite 0
+arm L-U: done in 473s (calib rel dist before training 0.9461041081890301)
+distil L-R0: 1300 steps in 299s; skipped 0, non-finite 0
+arm L-R0: done in 472s (calib rel dist before training 0.9075726634974196)
+distil L-R1: 1300 steps in 286s; skipped 0, non-finite 0
+arm L-R1: done in 458s (calib rel dist before training 0.7915270500799401)
+distil L-R2: 1300 steps in 303s; skipped 0, non-finite 0
+arm L-R2: done in 474s (calib rel dist before training 0.9639373596323345)
+distil L-C: 1300 steps in 299s; skipped 0, non-finite 0
+arm L-C: done in 469s (calib rel dist before training 0.870216145673553)
+distil S-U: 1300 steps in 251s; skipped 0, non-finite 0
+arm S-U: done in 359s (calib rel dist before training None)
+X35 end 4655s

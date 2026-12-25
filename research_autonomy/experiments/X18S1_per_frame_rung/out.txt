@@ -1,0 +1,87 @@
+X18-S1, started 2026-12-25 00:55:07 EST; git HEAD 0ca383dbed95d5b20f2b35579aa876555b4c417e; program sha256 b9fd62c5e040400e8683b7be79d4b5415590aad05318982f61fc5066c6c88059 committed True; RULES.md sha256 bfe7692a5f0c5858843a69496f82007e9881a7a0d262d9e0d7ee2589dc8d1290 committed True
+imported X18 program sha256 ec2e7eab24b91fa2985572aaffe2ed21e5364c323058f9bd95aa13f33aa0d98a committed True
+devpack manifest sha256 20ba471658cffe6d6f5d131282343c8131cbb624863af4ff490c04f56e65d9b2: as recorded
+ARKit: frames 800, places 20, valid truth samples per frame median 4000; e against R3 records (K, U): median |diff| 1.6e-03, largest 6.0e-02
+AV2: frames 799, places 20, valid truth samples per frame median 4000; e against R3 records (K, U): median |diff| 1.7e-02, largest 5.0e-02
+ETH3D: frames 373, places 10, valid truth samples per frame median 4000; e against R3 records (K, U): median |diff| 4.1e-03, largest 4.0e-02
+
+no returns (frames falling back to the rung), per family ARKit / AV2 / ETH3D: K+Z1 2/0/12; K+B1 7/39/26; K+Z64 0/0/0; K+G576 0/0/0; U+Z1 2/0/12; U+B1 7/39/26; U+Z64 0/0/0; U+G576 0/0/0
+
+== RUNGS AND THE PRIMARY ARMS (MoGe-2, Arm P, pooled over 3 families; mean |e| [95%]) ==
+  R2: 0.0781 [0.0680, 0.0904]; per family ARKit 0.0723, AV2 0.0537, ETH3D 0.1084
+  R4: 0.0715 [0.0635, 0.0806]; per family ARKit 0.0653, AV2 0.0554, ETH3D 0.0939
+  R5s: 0.0620 [0.0552, 0.0694]; per family ARKit 0.0613, AV2 0.0342, ETH3D 0.0904
+  R7: 0.0496 [0.0435, 0.0564]; per family ARKit 0.0551, AV2 0.0257, ETH3D 0.0681
+  K+Z1@0.02: 0.0767 [0.0587, 0.0975]; per family ARKit 0.0387, AV2 0.1449, ETH3D 0.0465
+  U+Z1@0.02: 0.0776 [0.0592, 0.0991]; per family ARKit 0.0385, AV2 0.1500, ETH3D 0.0443
+  K+B1@0.02: 0.1683 [0.1338, 0.2080]; per family ARKit 0.0446, AV2 0.3928, ETH3D 0.0675
+  U+B1@0.02: 0.1715 [0.1370, 0.2116]; per family ARKit 0.0449, AV2 0.3995, ETH3D 0.0700
+
+(i) K+Z1 against R5*: D +0.0147 [-0.0039, +0.0352] ln; family gains +36.9, -323.5, +48.6; holds False
+(ii) U+Z1 against R4: D +0.0061 [-0.0133, +0.0277] ln; holds False
+KILL quantities: K+Z1 over R4 -7.2 [-37.7, +19.1]; K+B1 over R4 -135.2 [-192.8, -86.6]
+
+C1 oracle: holds; C2 junk (Z1, sigma .50) kills in every family: [True, True, True] -> holds (at sigma .30: [True, True, True])
+C3 (description) planted per-frame offsets, 50 plants: share where (i) fires per family ARKit / AV2 / ETH3D: sd 0.04 1.00/0.00/1.00; sd 0.06 1.00/0.00/1.00; sd 0.08 1.00/0.00/1.00; sd 0.1 1.00/0.00/1.00
+KILL with each family left out (pooled over the other two, K+Z1 and K+B1 upper ends < 5): [False, False, True]
+per-frame control: K+Z1 (sigma 0) against the other-frame placebo: D -0.0495 [-0.0586, -0.0418] ln; per frame shown: True
+K+B1 on frames with a return only: over R4 -137.7 [-195.6, -89.3]
+without ARKit: (i) D +0.0334 [+0.0066, +0.0634]; (ii) D +0.0225 [-0.0053, +0.0547]; K+Z1 over R4 -28.1 [-72.0, +8.9]; K+B1 over R4 -208.3 [-297.8, -139.0]
+without AV2: (i) D -0.0333 [-0.0437, -0.0242]; (ii) D -0.0382 [-0.0499, -0.0277]; K+Z1 over R4 +46.5 [+36.5, +55.4]; K+B1 over R4 +29.6 [+12.0, +45.6]
+without ETH3D: (i) D +0.0440 [+0.0181, +0.0739]; (ii) D +0.0339 [+0.0070, +0.0657]; K+Z1 over R4 -52.1 [-104.4, -7.5]; K+B1 over R4 -262.4 [-370.7, -174.3]
+C4 equivariance (60 frames per family): largest change 8.9e-16: holds
+VERDICT S1 (Arm P, MoGe-2, Z1 at sigma 0.02): inconclusive (family gains of K+Z1 over R5*: ARKit +36.9, AV2 -323.5, ETH3D +48.6)
+
+== DESCRIPTION ==
+K+Z1 over R5s by sigma: 0.0 -15.7, 0.02 -23.7, 0.05 -47.2, 0.1 -96.4, 0.2 -208.3, 0.3 -325.7; sigma* none
+K+Z1 over R4 by sigma: 0.0 -0.2, 0.02 -7.2, 0.05 -27.5, 0.1 -70.1, 0.2 -167.1, 0.3 -268.9; sigma* none
+U+Z1 over R4 by sigma: 0.0 -1.4, 0.02 -8.5, 0.05 -29.2, 0.1 -71.8, 0.2 -168.4, 0.3 -270.9; sigma* none
+U+Z1 over R2 by sigma: 0.0 +7.1, 0.02 +0.6, 0.05 -18.3, 0.1 -57.3, 0.2 -145.8, 0.3 -239.7; sigma* 0.02
+K+Z1echo: over R4 +24.6 [-3.8, +43.4], over R5* +13.0 [-21.7, +35.5]
+K+Z64: over R4 +80.0 [+76.7, +82.8], over R5* +76.9 [+73.0, +80.4]
+K+G576: over R4 +87.1 [+83.8, +89.6], over R5* +85.1 [+81.1, +88.2]
+K+G576stereo: over R4 +64.6 [+55.8, +71.8], over R5* +59.1 [+48.7, +67.1]
+K+B1jitter: over R4 -129.5 [-185.7, -83.0], over R5* -164.9 [-227.0, -109.2]
+K+Z1step0.05: over R4 -4.9 [-35.7, +21.3], over R5* -21.1 [-54.8, +9.0]
+K+Z1step0.1: over R4 -14.3 [-44.8, +11.8], over R5* -31.9 [-64.9, -2.1]
+K+Z1step0.2: over R4 -36.3 [-68.0, -9.1], over R5* -57.4 [-90.5, -27.0]
+U+Z64: over R4 +85.7 [+83.8, +87.6], over R5* +83.5 [+81.3, +85.7]
+U+G576: over R4 +91.6 [+88.5, +93.5], over R5* +90.3 [+86.6, +92.6]
+Arm P random k (K, sigma 0): k1 0.0706, k3 0.0366, k5 0.0268, k9 0.0192, k17 0.0136, k33 0.0096, k65 0.0067, k577 0.0021
+    k* against R4: 3
+    k* against R5s: 3
+    k* against R7: 3
+Arm P random k (U, sigma 0): k1 0.0684, k3 0.0342, k5 0.0246, k9 0.0173, k17 0.0121, k33 0.0084, k65 0.0059, k577 0.0018
+    k* against R4: 3
+    k* against R5s: 3
+    k* against R7: 3
+ARKit: K+Z1 over R4 +40.7 [+29.7, +49.3], over R5* +36.9 [+26.2, +46.3]; U+Z1 over R4 +41.0 [+30.3, +49.5]; K+B1 over R4 +31.7 [+15.9, +45.2]
+AV2: K+Z1 over R4 -161.5 [-280.2, -65.7], over R5* -323.5 [-496.7, -179.7]; U+Z1 over R4 -170.9 [-290.2, -73.0]; K+B1 over R4 -609.2 [-884.1, -413.4]
+ETH3D: K+Z1 over R4 +50.5 [+35.5, +63.1], over R5* +48.6 [+34.8, +61.1]; U+Z1 over R4 +52.8 [+38.6, +64.1]; K+B1 over R4 +28.2 [+2.9, +55.2]
+  ETH3D-indoor: K+Z1 over R4 +45.4 [+20.6, +64.2]
+  ETH3D-outdoor: K+Z1 over R4 +54.4 [+32.3, +70.7]
+other-frame placebo (Z1 of another frame of the same place, K): 0.1212; K+Z1 sigma 0 0.0717; placebo over R4 -69.4 [-102.6, -41.7]
+fusion R8f: w fitted on the dev half 0.35; judge half: R8f 0.0580, K+Z1 0.0799, R4 0.0754; R8f over R4 +23.0 [+4.9, +37.0], over K+Z1 +27.3 [+6.9, +39.1]
+
+== ARM W (X22 whole photos, MoGe-2) ==
+C5 k 9: Arm W method on Arm P frames 0.0212, Arm P draws 0.0192: holds
+C5 k 17: Arm W method on Arm P frames 0.0153, Arm P draws 0.0136: holds
+C5 k 33: Arm W method on Arm P frames 0.0111, Arm P draws 0.0096: fails
+C5 k 65: Arm W method on Arm P frames 0.0080, Arm P draws 0.0067: fails
+C5 k 577: Arm W method on Arm P frames 0.0027, Arm P draws 0.0021: fails
+X22 records sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d: as committed
+input /private/tmp/claude-501/s/457653932754/scratchpad/x22_records/records.jsonl.gz sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d; in a hash list of the folder: matches
+W records of the five models that match no photo of the npz: 0
+C6 X18 rungs on whole photos, seven sets: R2 0.1218 (X18 0.1218), R4 0.0980 (X18 0.098), R4c 0.1029 (X18 0.1029), R5s 0.0851 (X18 0.0851), R7 0.0610 (X18 0.061): holds
+Arm W, camera K, six sets: rungs R4 0.0919, R5s 0.0771, R7 0.0516, R2 0.1151
+  k: k1 lower bound 0.0391, fitted 0.0477; k3 lower bound 0.0284, fitted 0.0296; k5 lower bound 0.0229, fitted 0.0231; k9 0.0173; k17 0.0127; -; -; -
+  k* against R4 (k >= 9 passing C5 only): 9
+  k* against R5s (k >= 9 passing C5 only): 9
+  k* against R7 (k >= 9 passing C5 only): 9
+Arm W, camera U, six sets: rungs R4 0.0919, R5s 0.0771, R7 0.0516, R2 0.1151
+  k: k1 lower bound 0.0354, fitted 0.0433; k3 lower bound 0.0255, fitted 0.0266; k5 lower bound 0.0205, fitted 0.0207; k9 0.0154; k17 0.0113; -; -; -
+  k* against R4 (k >= 9 passing C5 only): 9
+  k* against R5s (k >= 9 passing C5 only): 9
+  k* against R7 (k >= 9 passing C5 only): 9
+
+runtime 538 s; EXIT 0

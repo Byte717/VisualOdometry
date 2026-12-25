@@ -1,0 +1,467 @@
+{
+ "group": "G14b_misc",
+ "task": "A1 blind replication, group G14b_misc",
+ "items": [
+  {
+   "id": "L75.2",
+   "status": "computed",
+   "point": 9.5163,
+   "method": "Arithmetic: e = -.10 gives predicted/true = exp(-.10) = .9048, i.e. the scene is 100*(1-exp(-.10)) = 9.52% too near (sign as printed: a positive share of \"too near\").",
+   "ambiguity": "The paper says \"about\". First-order reading |e|*100 = 10.0% given as alternative.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "first order, 100*|e|",
+     "point": 10
+    },
+    {
+     "label": "100*(exp(-.10)-1), signed",
+     "point": -9.5163
+    }
+   ]
+  },
+  {
+   "id": "L97.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The set of photo sizes and the condition under which the public UniDepthV2 code returns a one-pixel-wide map are not stated in the paper or in any pre-run spec I may open (X6_claim1/PROTOCOL.md only says \"a padding fault ... is repaired (D79)\"). The condition lives in code and in DECISIONS.md (D79), both closed to me; no per-size raw record of the fault was found locally or on iLab (searched file names under results/ and experiments/)."
+  },
+  {
+   "id": "L97.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the fault condition (which input sizes trigger the one-pixel-wide map) to test the sizes of our UniDepthV2 inputs; that condition is not stated in the paper or an allowed spec, and our stored records (gate1 records, results/x22) hold outputs of the repaired code, which cannot show the fault."
+  },
+  {
+   "id": "L111.1",
+   "status": "computed",
+   "point": 0,
+   "method": "Input of the worked example as stated in the text (c = 0); nothing to compute.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L111.2",
+   "status": "computed",
+   "point": 29.2893,
+   "method": "cut = 1 - sqrt((1+c)/2) at c = 0, in %.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L111.3",
+   "status": "computed",
+   "point": 0.15,
+   "method": "Input of the worked example as stated in the text (c = .15); nothing to compute.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L111.4",
+   "status": "computed",
+   "point": 24.1712,
+   "method": "cut = 1 - sqrt((1+c)/2) at c = .15, in %.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L111.5",
+   "status": "computed",
+   "point": 0.5,
+   "method": "Input of the worked example as stated in the text (c = .50); nothing to compute.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L111.6",
+   "status": "computed",
+   "point": 13.3975,
+   "method": "cut = 1 - sqrt((1+c)/2) at c = .50, in %.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.7",
+   "status": "computed",
+   "point": 0.0123333,
+   "method": "mean(a*b), a = (.10, -.05, .20), b = (.08, .02, .15): (.008 - .001 + .030)/3.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.8",
+   "status": "computed",
+   "point": 0.0175,
+   "method": "mean(a^2) = (.01 + .0025 + .04)/3.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.9",
+   "status": "computed",
+   "point": 0.0097667,
+   "method": "mean(b^2) = (.0064 + .0004 + .0225)/3.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.10",
+   "status": "computed",
+   "point": 0.90465,
+   "method": "c = 2*mean(ab)/(mean(a^2)+mean(b^2)) with unrounded means.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.11",
+   "status": "computed",
+   "point": 2.413,
+   "method": "cut = 1 - sqrt((1+c)/2) with unrounded c, in %; identical to 1 - RMS((a+b)/2)/R.",
+   "ambiguity": "With the rounded c = .90 the cut is 2.53%; given as alternative.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "from rounded c = .90",
+     "point": 2.5321
+    }
+   ]
+  },
+  {
+   "id": "L113.12",
+   "status": "computed",
+   "point": 0.11676,
+   "method": "R = sqrt((mean(a^2)+mean(b^2))/2).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.13",
+   "status": "computed",
+   "point": 0.11394,
+   "method": "RMS over the three places of (a+b)/2 = (.09, -.015, .175).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.14",
+   "status": "computed",
+   "point": 0.09883,
+   "method": "RMS of line b = sqrt(mean(b^2)).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L113.15",
+   "status": "computed",
+   "point": 15.298,
+   "method": "100*(RMS((a+b)/2)/RMS(b) - 1), unrounded intermediates.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L141.1",
+   "status": "computed",
+   "point": 4325,
+   "method": "Row count of results/dimed_errors/errors_44runs.npz (per-photo errors of the 44 published runs of [1] on the seven benchmarks): NYUv2 654, KITTI 652, ETH3D 373, iBims-1 100, DDAD 1000, DIODE 771, HAMMER 775. Place check against Table 4: stored labels give KITTI 28, ETH3D 10, iBims-1 100, DIODE 20, HAMMER 7 as in Table 4; for NYUv2 and DDAD the stored labels are per photo (654, 1000), and blocks of 8 photo numbers / 80 frame numbers (section 3.1) give 157 and 50 as in Table 4.",
+   "ambiguity": "The stored file leaves out the three locked ETH3D scenes (its README; 81 photos by S4, which counts 454 ETH3D photos). If \"photos with published per-photo results\" includes them the count would be 4,406 (from the paper's S4 count, not from a raw file). Primary: the stored file.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "including the 81 locked ETH3D photos (count from S4 text)",
+     "point": 4406
+    }
+   ]
+  },
+  {
+   "id": "L354.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The per-photo results of the settings comparison (makers' defaults vs our settings at widths 380/816/1516 on Argoverse 2 photos) were not kept; the paper's own comment at line 354 says so, and no raw file was found by name locally (results/, experiments/) or on iLab (/common/users/$USER/vo/results). The remaining sources are a ruling (LEAD_RULING_settings.md) and decision records, which are closed to me. The 32 photos are therefore not listed in any raw file I could open."
+  },
+  {
+   "id": "L354.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The per-photo results of the settings comparison (makers' defaults vs our settings at widths 380/816/1516 on Argoverse 2 photos) were not kept; the paper's own comment at line 354 says so, and no raw file was found by name locally (results/, experiments/) or on iLab (/common/users/$USER/vo/results). The remaining sources are a ruling (LEAD_RULING_settings.md) and decision records, which are closed to me."
+  },
+  {
+   "id": "L354.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The per-photo results of the settings comparison (makers' defaults vs our settings at widths 380/816/1516 on Argoverse 2 photos) were not kept; the paper's own comment at line 354 says so, and no raw file was found by name locally (results/, experiments/) or on iLab (/common/users/$USER/vo/results). The remaining sources are a ruling (LEAD_RULING_settings.md) and decision records, which are closed to me."
+  },
+  {
+   "id": "L354.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The per-photo results of the settings comparison (makers' defaults vs our settings at widths 380/816/1516 on Argoverse 2 photos) were not kept; the paper's own comment at line 354 says so, and no raw file was found by name locally (results/, experiments/) or on iLab (/common/users/$USER/vo/results). The remaining sources are a ruling (LEAD_RULING_settings.md) and decision records, which are closed to me."
+  },
+  {
+   "id": "L354.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The per-photo results of the settings comparison (makers' defaults vs our settings at widths 380/816/1516 on Argoverse 2 photos) were not kept; the paper's own comment at line 354 says so, and no raw file was found by name locally (results/, experiments/) or on iLab (/common/users/$USER/vo/results). The remaining sources are a ruling (LEAD_RULING_settings.md) and decision records, which are closed to me."
+  },
+  {
+   "id": "L354.w2",
+   "status": "computed",
+   "point": 6,
+   "method": "results/x22/records.jsonl.gz: photos run on the loader's cut frame (frame \"L\"): 179 photos from 6 sets (DDAD 50, HAMMER 39, NYUv2 33, KITTI 33, ETH3D 19, iBims-1 5); DIODE absent.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L357.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No stored record of a second run of the trained network (C1) on 120 photos was found outside folders closed to me: results/r4_C1/runs/b0..b2 hold one panel and panel_orig per run (4,663 photos each, both first runs), iLab /common/users/$USER/vo/results/r4/c1/b0..b2 hold the same; the only remaining candidates are under results/r4_C1/recount and results/r4/c1/recount (name contains \"recount\", closed) and FINAL_REPORT.md / DECISIONS.md (closed)."
+  },
+  {
+   "id": "L357.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Same as L357.1: which runs were repeated is recorded only in closed files (recount folders, FINAL_REPORT.md section 10, D65); no raw per-photo record of the repeat was found."
+  },
+  {
+   "id": "L457.1",
+   "status": "computed",
+   "point": 0.6263,
+   "method": "Share = b/a from the weighted least-squares fit p = c_set + a*t + b*E inside sets (set means removed, i.e. set intercepts), per K50's pre-run rule (experiments/X8/K50/AMENDMENT_1.md, NOTES.md). p = ln depth of network siglip2_B (SigLIP 2, trained on MetricScenes and PanoInfinigen), mean of its 5 seeds (results/x8/K50/siglip2_B_pred.npz); t = ln_depth_true and E = e_ens (error of the fixed average of four) per photo from K3's per_image.jsonl on iLab (/common/users/$USER/vo/results/x1/K3/full/per_image.jsonl; ids identical in order to the pred file). 330 photos, 198 places (K3 \"scene\"), 10 sets. Weights as section 3.1: photos equal within a place, places equal within a set, sets equal. Interval: places redrawn with replacement within each set (multinomial counts), the share refitted, 2.5/97.5 percentiles; 10 seeds x B = 1000.",
+   "ambiguity": "The paper does not define the statistic; the K50 pre-run rule gives b/a from p = c + a*t + b*E within sets and \"K3's weights\" without stating them. Primary weights follow section 3.1; alternatives: every photo equal (OLS), and places equal over all sets. e_ens of K3 is not identical to the mean of the four published errors (median |diff| .002 on 257 benchmark photos): it is K3's own ensemble error, which K50 says it uses.",
+   "cannot_reason": "",
+   "lo": 0.236,
+   "hi": 0.9767,
+   "lo_sd": 0.017,
+   "hi_sd": 0.0133,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "every photo equal (OLS with set intercepts)",
+     "point": 0.6413,
+     "lo": 0.2722,
+     "hi": 0.9921
+    },
+    {
+     "label": "photos equal within place, every place equal over all sets",
+     "point": 0.7644,
+     "lo": 0.3826,
+     "hi": 1.0939
+    }
+   ],
+   "note": "Slopes of the primary fit: a = 0.8858, b = 0.5548."
+  },
+  {
+   "id": "L457.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The coverage comes from a simulation (\"made-up worlds\") whose world generator is not described in the paper or in a pre-run spec; it exists only in code (code/x8_floor.py and a reviewer's generator), which is closed to me. The pre-run note experiments/X8/K50/NOTES.md states coverage figures from that simulation but not its design, so they cannot be recomputed, only read."
+  },
+  {
+   "id": "L457.5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The coverage comes from a simulation (\"made-up worlds\") whose world generator is not described in the paper or in a pre-run spec; it exists only in code (code/x8_floor.py and a reviewer's generator), which is closed to me. The pre-run note experiments/X8/K50/NOTES.md states coverage figures from that simulation but not its design, so they cannot be recomputed, only read."
+  },
+  {
+   "id": "L457.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "Count of networks with predictions in results/x8/K50: dinov2_A, dinov2_B, siglip2_A, siglip2_B (4); AMENDMENT_1 names the same four heads.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L457.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "siglip2_B_fit.json lists its training sources: MetricScenes and PanoInfinigen (2). That both passed a MoGe-2 filter is from the pre-run documents (AMENDMENT_1: MetricScenes filtered with MoGe-2; NOTES.md, lead's addition before fitting: PanoInfinigen went through C1's MoGe-2 filter too), not from a raw record.",
+   "ambiguity": "Filter membership is documented, not recomputed from raw data; only the number of sources (2) comes from a raw file.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L465.1",
+   "status": "computed",
+   "point": 654,
+   "method": "Number of NYUv2 rows in errors_44runs.npz.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L465.2",
+   "status": "computed",
+   "point": 0.06745,
+   "method": "errors_44runs.npz, NYUv2, 654 photos, unknown camera: a_i = mean(e moge2, e metricanything_pointmap), b_i = mean(e unidepth_v2, e unik3d) (lines of section 3.2); each centred on its NYUv2 mean over photos; mean over photos of the product (divide by n); square root.",
+   "ambiguity": "Photos equal (\"counted per photo\"). Alternatives: NYUv2 places as blocks of 8 photo numbers with places equal; and the uncentred mean product.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "places = blocks of 8, places equal, centred",
+     "point": 0.05325
+    },
+    {
+     "label": "uncentred mean product, photos equal",
+     "point": 0.06479
+    }
+   ]
+  },
+  {
+   "id": "L465.3",
+   "status": "computed",
+   "point": 0.05579,
+   "method": "errors_44runs.npz, NYUv2, 654 photos, true camera (_withK runs): a_i = mean(e moge2, e metricanything_pointmap), b_i = mean(e unidepth_v2, e unik3d) (lines of section 3.2); each centred on its NYUv2 mean over photos; mean over photos of the product (divide by n); square root.",
+   "ambiguity": "Photos equal (\"counted per photo\"). Alternatives: NYUv2 places as blocks of 8 photo numbers with places equal; and the uncentred mean product.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "places = blocks of 8, places equal, centred",
+     "point": 0.04426
+    },
+    {
+     "label": "uncentred mean product, photos equal",
+     "point": 0.03787
+    }
+   ]
+  },
+  {
+   "id": "L465.4",
+   "status": "computed",
+   "point": 6.93,
+   "method": "100*(exp(.067) - 1), from the printed .067.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L465.5",
+   "status": "computed",
+   "point": 5.76,
+   "method": "100*(exp(.056) - 1), from the printed .056.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L524.3",
+   "status": "computed",
+   "point": 70.64,
+   "method": "n = 7.849 * (0.15/0.05)^2 places (paired z-test, two-sided 5%, power 80%), assumed paired spread 0.15 of the mean.",
+   "ambiguity": "The paper does not state the assumed spread, the test, its level or sidedness. The assumed paired spreads 0.15 / 0.25 / 0.40 (as a share of the reference model's mean |e|) were read from the KEY NAMES of experiments/R4_final/power.json (structure inspected, values not read, because the file holds aggregates, not per-unit inputs). Reading: \"moderately\" = the range 0.15 to 0.40. Formula: n = (z_.975 + z_.80)^2 * (sd/.05)^2, two-sided 5% level, 80% power, normal approximation; unrounded value reported (ceil would give 71 and 503).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one-sided 5%",
+     "point": 55.64
+    }
+   ]
+  },
+  {
+   "id": "L524.4",
+   "status": "computed",
+   "point": 502.33,
+   "method": "n = 7.849 * (0.40/0.05)^2 places, assumed paired spread 0.40 of the mean.",
+   "ambiguity": "The paper does not state the assumed spread, the test, its level or sidedness. The assumed paired spreads 0.15 / 0.25 / 0.40 (as a share of the reference model's mean |e|) were read from the KEY NAMES of experiments/R4_final/power.json (structure inspected, values not read, because the file holds aggregates, not per-unit inputs). Reading: \"moderately\" = the range 0.15 to 0.40. Formula: n = (z_.975 + z_.80)^2 * (sd/.05)^2, two-sided 5% level, 80% power, normal approximation; unrounded value reported (ceil would give 71 and 503).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "one-sided 5%",
+     "point": 395.68
+    }
+   ]
+  },
+  {
+   "id": "L524.5",
+   "status": "computed",
+   "point": 247.9,
+   "method": "Smallest n over the six set x comparison spreads from experiments/R2/gate1_records (ensemble/U vs metricanything_pointmap/U and vs unik3d/U, e_med). Per spread: ZEDD vs metricanything_pointmap/U: 46 places, sd/mean 0.6144, n 1185.3; RELLIS-3D vs metricanything_pointmap/U: 20 places, sd/mean 0.2810, n 247.9; FIORD vs metricanything_pointmap/U: 4 places, sd/mean 0.4272, n 573.0; ZEDD vs unik3d/U: 46 places, sd/mean 0.8473, n 2254.0; RELLIS-3D vs unik3d/U: 20 places, sd/mean 0.3813, n 456.6; FIORD vs unik3d/U: 4 places, sd/mean 0.2822, n 250.0",
+   "ambiguity": "The paper does not state the spread statistic, the grouping, the test or the level. Primary: one spread per set and per comparison (6 values; the grouping is taken from the key structure of power.json, values not read), range = min to max. Spread = SD (ddof 1) over places of the per-place difference of mean |e| (reference minus average of four, photos equal within a place), divided by the reference model's mean |e| over places; same formula as L524.3. RELLIS-3D from rellis.jsonl.gz (motion-corrected, as in Table 1). Alternatives: pooled over the 70 places (one value per comparison), denominator = mean of both arms, one-sided test.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "pooled 70 places, lower of the two comparisons",
+     "point": 1109.6
+    },
+    {
+     "label": "denominator mean of both arms, per set, min",
+     "point": 307.7
+    },
+    {
+     "label": "one-sided 5%, per set, min",
+     "point": 195.2
+    }
+   ]
+  },
+  {
+   "id": "L524.6",
+   "status": "computed",
+   "point": 2254,
+   "method": "Largest n over the same six spreads (see L524.5).",
+   "ambiguity": "The paper does not state the spread statistic, the grouping, the test or the level. Primary: one spread per set and per comparison (6 values; the grouping is taken from the key structure of power.json, values not read), range = min to max. Spread = SD (ddof 1) over places of the per-place difference of mean |e| (reference minus average of four, photos equal within a place), divided by the reference model's mean |e| over places; same formula as L524.3. RELLIS-3D from rellis.jsonl.gz (motion-corrected, as in Table 1). Alternatives: pooled over the 70 places (one value per comparison), denominator = mean of both arms, one-sided test.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "pooled 70 places, higher of the two comparisons",
+     "point": 2420.8
+    },
+    {
+     "label": "denominator mean of both arms, per set, max",
+     "point": 2581.6
+    },
+    {
+     "label": "one-sided 5%, per set, max",
+     "point": 1775.5
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 1-369, 440-665)",
+  "research_autonomy/audits/A1_replication/LIST.json (my 41 rows)",
+  "research_autonomy/audits/A1_replication/LIST.md (Tolerances, Blindness, G14b_misc table; heading list)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json (key list, my key)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz, rellis.jsonl.gz, fiord.jsonl.gz (values); rellis_nocomp.jsonl.gz (arms/counts only)",
+  "research_autonomy/results/x22/records.jsonl.gz; head of results/x22/moge2_1.jsonl; line counts of results/x22/*_1.jsonl, *_2.jsonl",
+  "research_autonomy/results/x8/K50/siglip2_B_pred.npz, siglip2_A_pred.npz (structure), siglip2_A_fit.json, siglip2_B_fit.json, dinov2_A_fit.json, dinov2_B_fit.json (curves not printed)",
+  "research_autonomy/experiments/X8/K50/AMENDMENT_1.md, NOTES.md (pre-run rule and build notes, for the K50 statistic and the networks' sources)",
+  "research_autonomy/experiments/R4_final/power.json (key structure only; values not read: aggregates)",
+  "research_autonomy/experiments/X6_claim1/PROTOCOL.md (grep for setting/default/padding only; the grep printed its line 222, which states the settings averages that the paper prints; not used as a result)",
+  "research_autonomy/experiments/X6_claim1/REVIEW_code.md, RUNBOOK.md, BLOCKERS.md (grep for \"pad\"/\"one pixel\" only)",
+  "research_autonomy/results/r4_C1/runs/b0/panel/NYUv2.jsonl and panel_orig/NYUv2.jsonl (first lines), line counts of runs/b*/panel*/; file names in results/r4_C1/recount (listing only, nothing opened)",
+  "directory/name listings: research_autonomy/experiments, results, experiments/X1, experiments/X6_claim1 subfolders, results/r4_C1",
+  "iLab (read-only): /freespace/local/$USER/x1/K3/full/dev.jsonl (copied to raw/K3_dev.jsonl), /common/users/$USER/vo/results/x1/K3/full/per_image.jsonl (copied to raw/K3_per_image.jsonl); listings of /freespace/local/$USER/x1/K3/full, /common/users/$USER/vo/results/{x1/K3,x1/K3/full,x8/K50,r4,r4/c1/b0..b2} and name searches under /common/users/$USER/vo/results"
+ ],
+ "ambiguities": [
+  "L75.2: \"about 10%\" - exact 9.52% vs first-order 10%.",
+  "L141.1: the stored per-photo file excludes 81 locked ETH3D photos; 4,325 is the stored count, 4,406 would include them.",
+  "L457.1: statistic and weights not in the paper; taken from the K50 pre-run rule (b/a from p = c + a t + b E inside sets); weights read as section 3.1 (alternatives given).",
+  "L457.w2: filter membership from pre-run documents, only the source count from a raw file.",
+  "L465.2/.3: photos equal and centred per line on NYUv2 (as the text says); alternatives with places as blocks and uncentred.",
+  "L524.3/.4: assumed spreads (0.15, 0.40) taken from key names of power.json; test (two-sided 5%, 80%, z) is my reading; unrounded n reported.",
+  "L524.5/.6: grouping per set x comparison (from power.json key structure), spread = SD of per-place paired differences of |e| over the reference mean; alternatives pooled / other denominator / one-sided.",
+  "Place labels: stored labels in errors_44runs.npz are per photo for NYUv2 and DDAD; blocks of 8 / 80 numbers give Table 4's 157 and 50; other sets match Table 4."
+ ],
+ "notes": "I recomputed 30 of the 41 rows. The other 11 could not be recomputed from raw stored files I am allowed to open. Outputs are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G14b_misc/: recomputed.json, NOTES.md, recompute_g14b.py, build_return.py, values.json, and raw/ (two per-photo files from K3, copied read-only from iLab). The script runs on the CPU in about 20 s.\n\nSources:\n- Arithmetic rows use the paper's own numbers with unrounded intermediates.\n- The S2 bound and the counts of 4.2 come from errors_44runs.npz.\n- The S1 share comes from the siglip2_B predictions (results/x8/K50) plus K3's per-photo true ln depth and error of the average (per_image.jsonl on iLab).\n- The S5 power rows come from the Table 1 records with a normal-approximation paired power formula.\n\nThe 11 rows I could not recompute:\n- L97.1 and L97.w1 (UniDepthV2 one-pixel fault): the condition that triggers the fault is recorded only in code and in decision records.\n- L354.2, L354.3, L354.4, L354.6 and L354.w1 (settings comparison): the per-photo results were not kept.\n- L357.1 and L357.w1 (repeat of the trained network): records exist only in recount folders and reports, which I may not open.\n- L457.4 and L457.5 (coverage in made-up worlds): the world generator exists only in code.\n\nBlindness disclosures:\n- A grep of experiments/X6_claim1/PROTOCOL.md printed its line 222, which states the settings averages; those rows are marked cannot.\n- The S5 assumed spreads (0.15 and 0.40) and the per-set grouping come from the key names of power.json. I read only its keys, not its values, because the file holds aggregates.\n\nPlace check: the stored labels in errors_44runs.npz match Table 4 except for NYUv2 and DDAD, which are stored per photo. Blocks of 8 photo numbers and of 80 frame numbers give Table 4's 157 and 50."
+}

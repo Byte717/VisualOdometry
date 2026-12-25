@@ -1,0 +1,19 @@
+{
+ "n_samples": 2240,
+ "buckets": {
+  "train": 244,
+  "dev": 81,
+  "confirm": 42
+ },
+ "group_overlap_between_partitions": {
+  "dev&train": 0,
+  "confirm&train": 0,
+  "confirm&dev": 0
+ },
+ "selection.check_disjoint": true,
+ "exact_duplicate_rgb_groups": 0,
+ "exact_duplicates_across_partitions": 0,
+ "frame_adjacency": "AV2: 3 lidar sweeps per log at 20/50/80 % of a ~15 s log (>= 3 s apart) and always inside one partition; SUN RGB-D: single captures, group = sensor/subset/date-hour proxy (b3do: each image its own group, scene identity UNKNOWN); adjacent captures of one room can share a proxy group or, for b3do, be split across partitions (unknown).",
+ "exposed_benchmarks_overlap": "NYU Depth v2 (kv1/NYUdata) excluded by construction. No KITTI/DIODE/ETH3D/DDAD/etc. in this cohort. AV2 and SUN RGB-D are NEW TO THIS PROJECT; pretraining exposure of MoGe-2 / FoundationGeo / Depth Pro 2 to them is UNKNOWN (SUN RGB-D is a common training/eval set in the literature; FoundationGeo-type models may have seen it).",
+ "locked_final": "bucket rule assigns ~10 % of groups to `final`; none were fetched, cached, or evaluated."
+}

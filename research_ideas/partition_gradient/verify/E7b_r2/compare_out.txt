@@ -1,0 +1,45 @@
+- sparse arms: bytes non-decreasing in K in 48/48 selections (my full scan; the builder bisects)
+- q4ft float fields (my value vs recorded; max relative difference): 0.00e+00 over 30 values
+- small-dense digits10 beta 0.05 pick from my tuning rows: lr 0.03, steps 8000, mean val 0.9359
+
+| part | rows equal / rows | fields equal / fields |
+|---|---|---|
+| final: base nets (val, test) | 6 / 6 | 12 / 12 |
+| final: post-hoc, other (arm, beta) | 264 / 264 | 1296 / 1296 |
+| final: post-hoc, primary arms at beta 0.05 | 42 / 42 | 210 / 210 |
+| final: +ft other (beta, R) | 42 / 42 | 252 / 252 |
+| final: +ft HB6 cell (beta 0.05, R 1000) | 6 / 6 | 36 / 36 |
+| tune: post-hoc at beta 0.05 (val) | 117 / 117 | 342 / 342 |
+| tune: +ft grid rows of the primary picked arm (val0, val R 250 / 1000) | 27 / 27 | 108 / 108 |
+| repair: e7b_r1_checks lr_edge rows (val0, val R 250 / 1000) | 24 / 24 | 96 / 96 |
+| repair: e7b_r1_checks int4_codes rows | 9 / 9 | 27 / 27 |
+| repair: e7b_r1_checks q4ft rows (vals, code counts exact) | 6 / 6 | 36 / 36 |
+| tune: small-dense grid, digits10 beta 0.05 (val) | 27 / 27 | 54 / 54 |
+| small: small-dense final (other beta) | 18 / 18 | 126 / 126 |
+| small: rival other (beta, R) | 42 / 42 | 126 / 126 |
+| small: small-dense-q8 final (other beta) | 18 / 18 | 126 / 126 |
+| small: small-dense final (beta 0.05) | 6 / 6 | 42 / 42 |
+| small: HB6 rival (beta 0.05, R 1000) | 6 / 6 | 18 / 18 |
+| small: small-dense-q8 final (beta 0.05) | 6 / 6 | 42 / 42 |
+| small: lora-scratch final (beta 0.05) | 6 / 6 | 42 / 42 |
+| small: lora-scratch final (other beta) | 12 / 12 | 84 / 84 |
+| total | 684 / 684 | 3075 / 3075 |
+
+- differing fields: 0
+
+## Exploratory: small-dense at beta 0.05 beyond the steps grid (tuning seeds, val only)
+
+| task | lr | mean val 8000 (recorded grid) | 16000 | 32000 | 8000 equals recorded tune mean? | non-finite runs |
+|---|---|---|---|---|---|---|
+| digits10 | 0.01 | 0.9071 | 0.9016 | 0.9016 | True | 0 |
+| digits10 | 0.03 | 0.9359 | 0.9331 | 0.9331 | True | 0 |
+| digits10 | 0.1 | 0.0817 | 0.0808 | 0.0808 | True | 0 |
+| digits10 | recorded small-dense pick | 0.03 / 8000: 0.9359 | +ft pick (seed+kfac-dW-q4, lr 0.01): 0.9536 | | | |
+| planted | 0.01 | 0.8983 | 0.9082 | 0.9142 | True | 0 |
+| planted | 0.03 | 0.9067 | 0.9057 | 0.9138 | True | 0 |
+| planted | 0.1 | 0.6847 | 0.6680 | 0.6270 | True | 0 |
+| planted | recorded small-dense pick | 0.03 / 8000: 0.9067 | +ft pick (seed+kfac-dW-q8, lr 0.001): 0.9077 | | | |
+| global | 0.01 | 0.9198 | 0.9183 | 0.9148 | True | 0 |
+| global | 0.03 | 0.9231 | 0.9232 | 0.9221 | True | 0 |
+| global | 0.1 | 0.4982 | 0.4982 | 0.4962 | True | 0 |
+| global | recorded small-dense pick | 0.03 / 8000: 0.9231 | +ft pick (seed+kfac-dW-q8, lr 0.001): 0.9087 | | | |

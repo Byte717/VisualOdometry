@@ -1,7 +1,7 @@
 # editor's own recount from stored per-photo errors; locked ETH3D rows skipped by name before parsing
 import gzip,hashlib,json,re,numpy as np
 D='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main/'
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 S7=['NYUv2','KITTI','ETH3D','iBims-1','DDAD','DIODE','HAMMER']
 lock=lambda s:int(hashlib.sha256(f'v6split1:eth3d:{s}'.encode()).hexdigest(),16)%100>=80
 def pl(f,n):

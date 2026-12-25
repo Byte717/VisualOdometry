@@ -1,0 +1,14 @@
+npz: 4325 photos, 0 with a non-finite value in some run
+places per set: {'NYUv2': 157, 'KITTI': 28, 'ETH3D': 10, 'iBims-1': 100, 'DDAD': 50, 'DIODE': 20, 'HAMMER': 7}
+whole-photo records: 35540; photos lost by any model/camera (left out for all): 0
+record place labels that differ from the derived ones: 0
+point gains over MoGe-2, whole photos, unknown camera, seven sets: {'metricanything_pointmap': np.float64(14.9078), 'unik3d': np.float64(9.5435), 'foundationgeo': np.float64(4.1716)}
+(a) frozen draw (seed 20261223, B 10000): metricanything_pointmap 14.9078 [+9.5203, 20.2285]; unik3d 9.5435 [-0.0068, 18.0581]; foundationgeo 4.1716 [-6.7919, 13.6778]
+    leads with lower end > 0: 1 of 3
+(b) after.py scheme, seeds 1000-1019: above 0 in 18 of 20; lows -0.005 +0.093 +0.033 +0.164 +0.211 +0.273 -0.075 +0.020 +0.091 +0.018 +0.025 +0.263 +0.085 +0.174 +0.253 +0.037 +0.180 +0.210 +0.219 +0.088
+(c) own seeds, 600 repeats of B 10000: UniK3D-L lower end mean +0.0997, sd 0.1291, above 0 in 466 of 600 = 0.777 (se 0.017)
+    count of the three leads with lower end > 0 over repeats: 0: 0, 1: 134, 2: 466, 3: 0
+    MetricAnything lower end min over repeats +9.335; FoundationGeo-1.1 lower end max -6.453
+(d) B = 2,000,000: UniK3D-L 2.5% end +0.1156, 97.5% end 17.9835; share of draws with gain <= 0: 2.370%
+(e) with p = 0.777: expected count of 20 = 15.5; P(count >= 18) = 0.143; P(count = 18) = 0.100; P(count <= 15) = 0.473
+    Clopper-Pearson 95% interval for the rate from 18 of 20: [0.683, 0.988]

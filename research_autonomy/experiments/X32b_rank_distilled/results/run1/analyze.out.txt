@@ -1,0 +1,16 @@
+protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32 evaluation; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown
+full-model control F (50 recipe steps from a perfect start): gate FAILS (recipe harms); probe {'0': 0.0, '50': 0.019106766465120016} (limit 0.001)
+NOT READ: the do-no-harm gate failed for ['F']; no mark for the family, and failed arms' distilled numbers are not read (RULES 5)
+
+arm|stage     AbsRel K  AbsRel U   |e| K   |e| U   bad K d to full  cut enc   gate
+full|ref        0.0898    0.1868  0.0330  0.2086  0.0000       nan        -   None
+reference (description, AbsRel K): X34 W-F (width pruning, Fisher allocation, no training; -24.8 % of the backbone): 0.0881
+reference (description, AbsRel K): MoGe-2 ViT-B as released (104.7 M parameters): 0.1425
+probe C: {'0': 1.9576441287994384, '50': 0.6273840203881264}; steps run 50; skipped 0, non-finite 0, one head 0
+probe A: {'0': 3.4601348400115968, '50': 0.16580449510365725}; steps run 50; skipped 0, non-finite 0, one head 0
+probe D: {'0': 2.9168787598609924, '50': 0.21592419035732746}; steps run 50; skipped 0, non-finite 0, one head 0
+probe E0: {'0': 1.9273273646831512, '50': 0.053917763754725456}; steps run 50; skipped 0, non-finite 0, one head 0
+probe E1: {'0': 2.282899969816208, '50': 0.07259542513638735}; steps run 50; skipped 0, non-finite 0, one head 0
+probe E2: {'0': 2.14551295042038, '50': 0.06610559364780784}; steps run 50; skipped 0, non-finite 0, one head 0
+
+MARK (primary, K_absrel, after distillation): NOT READ: RECIPE HARMS

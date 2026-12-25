@@ -1,0 +1,231 @@
+X27 blind recount of ../rows.jsonl (186 rows)
+
+Self-checks: {'R P = I': 0.0, 'adjoint': 7.64658400814467e-12, 'copy logits': 7.389496659016004e-07, 'tau on a copy': 4.915343652101001e-07, 'big step = ordinary (bits)': 0.0, 'restore (bits)': 0.0, 'passed': True, 'failed': []}
+C values in arm rows: [151]  common values: [200]
+Start row: when 2026-12-24T21:57:38-0500  gpu NVIDIA GeForce RTX 4060  dry False
+End row: 2026-12-24T22:20:26-0500
+Completeness: COMPLETE (9 void, 12 save, 12 reference, 36 groups, 114 arms, end row, self-checks passed)
+
+C = 151, common = 200, 32C = 4832, common+4C = 804
+Readability positions: real (e=.26) n >= 2060.32 ; planted (e=.5) n >= 3220.00
+Null-arm e if n* = 0: -0.1664
+
+=== References: n_cut per seed (steps), lowest smoothed loss, fitted loss at n_cut ===
+  real    point 0.2 seed   1: dev n_cut    80 (fit 0.3146, start 0.3625, raw min 0.3078 at 496)  probe n_cut  5968 (fit 0.0483, start 0.2763)  len 376, last n 6000
+  real    point 0.2 seed   2: dev n_cut   512 (fit 0.3076, start 0.3288, raw min 0.3032 at 736)  probe n_cut  5744 (fit 0.0449, start 0.2394)  len 376, last n 6000
+  real    point 0.2 seed   3: dev n_cut   272 (fit 0.3145, start 0.3313, raw min 0.3056 at 448)  probe n_cut  5952 (fit 0.0410, start 0.2418)  len 376, last n 6000
+  real    point 0.5 seed   1: dev n_cut   112 (fit 0.3365, start 0.3587, raw min 0.3195 at 144)  probe n_cut  5792 (fit 0.0277, start 0.1576)  len 376, last n 6000
+  real    point 0.5 seed   2: dev n_cut    64 (fit 0.3407, start 0.3553, raw min 0.3270 at 256)  probe n_cut  5824 (fit 0.0351, start 0.1349)  len 376, last n 6000
+  real    point 0.5 seed   3: dev n_cut   560 (fit 0.3444, start 0.3596, raw min 0.3314 at 288)  probe n_cut  5968 (fit 0.0330, start 0.1409)  len 376, last n 6000
+  planted point 0.2 seed 201: dev n_cut   144 (fit 0.3244, start 0.3595, raw min 0.3124 at 832)  probe n_cut  5952 (fit 0.0735, start 0.2741)  len 376, last n 6000
+  planted point 0.2 seed 202: dev n_cut   624 (fit 0.3217, start 0.3499, raw min 0.3087 at 592)  probe n_cut  5296 (fit 0.0726, start 0.2733)  len 376, last n 6000
+  planted point 0.2 seed 203: dev n_cut  1392 (fit 0.3151, start 0.3496, raw min 0.3082 at 1360)  probe n_cut  5616 (fit 0.0626, start 0.2621)  len 376, last n 6000
+  planted point 0.5 seed 201: dev n_cut   288 (fit 0.3351, start 0.3700, raw min 0.3325 at 160)  probe n_cut  5472 (fit 0.0526, start 0.1745)  len 376, last n 6000
+  planted point 0.5 seed 202: dev n_cut   112 (fit 0.3376, start 0.3935, raw min 0.3290 at 1056)  probe n_cut  5008 (fit 0.0409, start 0.1860)  len 376, last n 6000
+  planted point 0.5 seed 203: dev n_cut   256 (fit 0.3354, start 0.3521, raw min 0.3247 at 48)  probe n_cut  5904 (fit 0.0466, start 0.1604)  len 376, last n 6000
+
+=== Readability (n_cut >= position on all 3 seeds) and the marked yardstick ===
+  real    point 0.2: dev readable False (cuts [80, 512, 272])  probe readable True  (cuts [5968, 5744, 5952])  -> marked: probe loss
+  real    point 0.5: dev readable False (cuts [112, 64, 560])  probe readable True  (cuts [5792, 5824, 5968])  -> marked: probe loss
+  planted point 0.2: dev readable False (cuts [144, 624, 1392])  probe readable True  (cuts [5952, 5296, 5616])  -> marked: probe loss
+  planted point 0.5: dev readable False (cuts [288, 112, 256])  probe readable True  (cuts [5472, 5008, 5904])  -> marked: probe loss
+
+=== All cells: per-seed e and median, marked yardstick (dev-A loss e beside) ===
+-- real bed, point 0.2, marked yardstick: probe loss
+   coupling rate 0.00025 e* +0.0125    per seed [-0.0070, +0.0448, +0.0125]  | dev-A e* >=-0.1101  (dev not readable) [-0.1642, -0.0882, >=-0.1101]  | alpha=1 [2, 0, 20]  dev acc [0.883, 0.8902, 0.8888] <- best
+   coupling rate 0.001   e* -0.0293    per seed [-0.0293, +0.0448, -0.0449]  | dev-A e* -0.1211    (dev not readable) [-0.1647, -0.0882, -0.1211]  | alpha=1 [0, 0, 2]  dev acc [0.8796, 0.8902, 0.8882]
+   coupling rate 0.004   e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834]
+   random   rate 0.00025 e* -0.0098    per seed [-0.0284, +0.0448, -0.0098]  | dev-A e* -0.1205    (dev not readable) [-0.1645, -0.0882, -0.1205]  | alpha=1 [1, 0, 1]  dev acc [0.8828, 0.8902, 0.8864] <- best
+   random   rate 0.001   e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834]
+   random   rate 0.004   e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834]
+   random   rate 0       e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834] <- NULL arm
+   similar  rate 0.00025 e* -0.0072    per seed [-0.0072, +0.0448, -0.0739]  | dev-A e* -0.1646    (dev not readable) [-0.1646, -0.0882, -0.1664]  | alpha=1 [1, 0, 0]  dev acc [0.878, 0.8902, 0.8834] <- best
+   similar  rate 0.001   e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834]
+   similar  rate 0.004   e* -0.0293    per seed [-0.0293, +0.0448, -0.0739]  | dev-A e* -0.1647    (dev not readable) [-0.1647, -0.0882, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8796, 0.8902, 0.8834]
+
+-- real bed, point 0.5, marked yardstick: probe loss
+   coupling rate 0.00025 e* +0.1018    per seed [+0.1018, +0.1096, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [2, 2, 0]  dev acc [0.887, 0.8926, 0.8882] <- best
+   coupling rate 0.001   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+   coupling rate 0.004   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+   random   rate 0.00025 e* -0.0314    per seed [+0.1026, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [1, 0, 0]  dev acc [0.8926, 0.8828, 0.8882] <- best
+   random   rate 0.001   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+   random   rate 0.004   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+   random   rate 0       e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882] <- NULL arm
+   similar  rate 0.00025 e* +0.1027    per seed [+0.1027, +0.1128, +0.0633]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [1, 1, 1]  dev acc [0.8904, 0.8906, 0.886] <- best
+   similar  rate 0.001   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+   similar  rate 0.004   e* -0.0314    per seed [+0.1030, -0.1046, -0.0314]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8928, 0.8828, 0.8882]
+
+-- planted bed, point 0.2, marked yardstick: probe loss
+   coupling rate 0.00025 e* +0.2196    per seed [+0.2196, +0.3322, +0.1667]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [121, 116, 118]  dev acc [0.8788, 0.882, 0.8784]
+   coupling rate 0.001   e* +0.4060    per seed [+0.6420, +0.4060, +0.3966]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [67, 73, 63]  dev acc [0.8916, 0.8868, 0.8844] <- best
+   coupling rate 0.004   e* -0.0489    per seed [+0.0056, -0.0531, -0.0489]  | dev-A e* >=-0.0373  (dev not readable) [-0.1434, >=-0.0373, +0.1140]  | alpha=1 [1, 8, 10]  dev acc [0.8848, 0.8912, 0.8858]
+   random   rate 0.00025 e* +0.0066    per seed [-0.0081, +0.0094, +0.0066]  | dev-A e* -0.1098    (dev not readable) [-0.1459, -0.1098, -0.0084]  | alpha=1 [0, 0, 1]  dev acc [0.88, 0.8794, 0.8812]
+   random   rate 0.001   e* +0.0091    per seed [-0.0081, +0.0094, +0.0091]  | dev-A e* -0.1098    (dev not readable) [-0.1459, -0.1098, +0.1124]  | alpha=1 [0, 0, 0]  dev acc [0.88, 0.8794, 0.8862] <- best
+   random   rate 0.004   e* +0.0091    per seed [-0.0081, +0.0094, +0.0091]  | dev-A e* -0.1098    (dev not readable) [-0.1459, -0.1098, +0.1124]  | alpha=1 [0, 0, 0]  dev acc [0.88, 0.8794, 0.8862]
+   similar  rate 0.00025 e* +0.2162    per seed [+0.3471, +0.0830, +0.2162]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [118, 120, 118]  dev acc [0.8772, 0.8668, 0.8756]
+   similar  rate 0.001   e* +0.4042    per seed [+0.6382, +0.4042, +0.3972]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [72, 64, 63]  dev acc [0.8902, 0.8838, 0.88] <- best
+   similar  rate 0.004   e* +0.0073    per seed [-0.0081, +0.0094, +0.0073]  | dev-A e* -0.1310    (dev not readable) [-0.1459, -0.1310, +0.1086]  | alpha=1 [0, 1, 1]  dev acc [0.88, 0.8798, 0.886]
+
+-- planted bed, point 0.5, marked yardstick: probe loss
+   coupling rate 0.00025 e* +0.0513    per seed [+0.1996, +0.0513, -0.0859]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [121, 112, 121]  dev acc [0.8848, 0.8778, 0.8802]
+   coupling rate 0.001   e* +0.5058    per seed [+0.6771, +0.2159, +0.5058]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [71, 61, 64]  dev acc [0.893, 0.8802, 0.8942] <- best
+   coupling rate 0.004   e* +0.0431    per seed [+0.0043, +0.0506, +0.0431]  | dev-A e* -0.1643    (dev not readable) [-0.1348, -0.1643, -0.1664]  | alpha=1 [1, 1, 1]  dev acc [0.8828, 0.8864, 0.8928]
+   random   rate 0.00025 e* +0.0507    per seed [+0.0352, +0.0507, +0.1453]  | dev-A e* -0.1352    (dev not readable) [-0.1352, -0.1635, -0.1276]  | alpha=1 [0, 1, 1]  dev acc [0.8894, 0.8898, 0.8938] <- best
+   random   rate 0.001   e* -0.0390    per seed [+0.0352, -0.0390, -0.1386]  | dev-A e* -0.1664    (dev not readable) [-0.1352, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8894, 0.8786, 0.88]
+   random   rate 0.004   e* -0.0390    per seed [+0.0352, -0.0390, -0.1386]  | dev-A e* -0.1664    (dev not readable) [-0.1352, -0.1664, -0.1664]  | alpha=1 [0, 0, 0]  dev acc [0.8894, 0.8786, 0.88]
+   similar  rate 0.00025 e* +0.1460    per seed [+0.0349, +0.1745, +0.1460]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [121, 120, 120]  dev acc [0.8816, 0.8772, 0.8866]
+   similar  rate 0.001   e* +0.4866    per seed [+0.3820, +0.4866, +0.5048]  | dev-A e* -0.1664    (dev not readable) [-0.1664, -0.1664, -0.1664]  | alpha=1 [73, 64, 74]  dev acc [0.8878, 0.8914, 0.8942] <- best
+   similar  rate 0.004   e* -0.0390    per seed [+0.1981, -0.0390, -0.0891]  | dev-A e* -0.1651    (dev not readable) [-0.1348, -0.1651, -0.1664]  | alpha=1 [1, 1, 1]  dev acc [0.8904, 0.8808, 0.8862]
+
+Arm-seeds at or above the reference start (n* = 0), by (bed, point, grouping, rate, yard): 67
+    ('planted', 0.2, 'coupling', 0.00025, 'dev') seed 201
+    ('planted', 0.2, 'coupling', 0.00025, 'dev') seed 202
+    ('planted', 0.2, 'coupling', 0.00025, 'dev') seed 203
+    ('planted', 0.2, 'coupling', 0.001, 'dev') seed 201
+    ('planted', 0.2, 'coupling', 0.001, 'dev') seed 202
+    ('planted', 0.2, 'coupling', 0.001, 'dev') seed 203
+    ('planted', 0.2, 'similar', 0.00025, 'dev') seed 201
+    ('planted', 0.2, 'similar', 0.00025, 'dev') seed 202
+    ('planted', 0.2, 'similar', 0.00025, 'dev') seed 203
+    ('planted', 0.2, 'similar', 0.001, 'dev') seed 201
+    ('planted', 0.2, 'similar', 0.001, 'dev') seed 202
+    ('planted', 0.2, 'similar', 0.001, 'dev') seed 203
+    ('planted', 0.5, 'coupling', 0.00025, 'dev') seed 201
+    ('planted', 0.5, 'coupling', 0.00025, 'dev') seed 202
+    ('planted', 0.5, 'coupling', 0.00025, 'dev') seed 203
+    ('planted', 0.5, 'coupling', 0.001, 'dev') seed 201
+    ('planted', 0.5, 'coupling', 0.001, 'dev') seed 202
+    ('planted', 0.5, 'coupling', 0.001, 'dev') seed 203
+    ('planted', 0.5, 'coupling', 0.004, 'dev') seed 203
+    ('planted', 0.5, 'random', 0.001, 'dev') seed 202
+    ('planted', 0.5, 'random', 0.001, 'dev') seed 203
+    ('planted', 0.5, 'random', 0.004, 'dev') seed 202
+    ('planted', 0.5, 'random', 0.004, 'dev') seed 203
+    ('planted', 0.5, 'similar', 0.00025, 'dev') seed 201
+    ('planted', 0.5, 'similar', 0.00025, 'dev') seed 202
+    ('planted', 0.5, 'similar', 0.00025, 'dev') seed 203
+    ('planted', 0.5, 'similar', 0.001, 'dev') seed 201
+    ('planted', 0.5, 'similar', 0.001, 'dev') seed 202
+    ('planted', 0.5, 'similar', 0.001, 'dev') seed 203
+    ('planted', 0.5, 'similar', 0.004, 'dev') seed 203
+    ('real', 0.2, 'coupling', 0.004, 'dev') seed 3
+    ('real', 0.2, 'random', 0.0, 'dev') seed 3
+    ('real', 0.2, 'random', 0.001, 'dev') seed 3
+    ('real', 0.2, 'random', 0.004, 'dev') seed 3
+    ('real', 0.2, 'similar', 0.00025, 'dev') seed 3
+    ('real', 0.2, 'similar', 0.001, 'dev') seed 3
+    ('real', 0.2, 'similar', 0.004, 'dev') seed 3
+    ('real', 0.5, 'coupling', 0.00025, 'dev') seed 1
+    ('real', 0.5, 'coupling', 0.00025, 'dev') seed 2
+    ('real', 0.5, 'coupling', 0.00025, 'dev') seed 3
+    ('real', 0.5, 'coupling', 0.001, 'dev') seed 1
+    ('real', 0.5, 'coupling', 0.001, 'dev') seed 2
+    ('real', 0.5, 'coupling', 0.001, 'dev') seed 3
+    ('real', 0.5, 'coupling', 0.004, 'dev') seed 1
+    ('real', 0.5, 'coupling', 0.004, 'dev') seed 2
+    ('real', 0.5, 'coupling', 0.004, 'dev') seed 3
+    ('real', 0.5, 'random', 0.0, 'dev') seed 1
+    ('real', 0.5, 'random', 0.0, 'dev') seed 2
+    ('real', 0.5, 'random', 0.0, 'dev') seed 3
+    ('real', 0.5, 'random', 0.00025, 'dev') seed 1
+    ('real', 0.5, 'random', 0.00025, 'dev') seed 2
+    ('real', 0.5, 'random', 0.00025, 'dev') seed 3
+    ('real', 0.5, 'random', 0.001, 'dev') seed 1
+    ('real', 0.5, 'random', 0.001, 'dev') seed 2
+    ('real', 0.5, 'random', 0.001, 'dev') seed 3
+    ('real', 0.5, 'random', 0.004, 'dev') seed 1
+    ('real', 0.5, 'random', 0.004, 'dev') seed 2
+    ('real', 0.5, 'random', 0.004, 'dev') seed 3
+    ('real', 0.5, 'similar', 0.00025, 'dev') seed 1
+    ('real', 0.5, 'similar', 0.00025, 'dev') seed 2
+    ('real', 0.5, 'similar', 0.00025, 'dev') seed 3
+    ('real', 0.5, 'similar', 0.001, 'dev') seed 1
+    ('real', 0.5, 'similar', 0.001, 'dev') seed 2
+    ('real', 0.5, 'similar', 0.001, 'dev') seed 3
+    ('real', 0.5, 'similar', 0.004, 'dev') seed 1
+    ('real', 0.5, 'similar', 0.004, 'dev') seed 2
+    ('real', 0.5, 'similar', 0.004, 'dev') seed 3
+
+=== Best rate per grouping on the marked yardstick: e* (median of 3 seeds) ===
+  real    0.2 coupling yard probe best rate 0.00025 (at the edge of the grid) e* +0.0125 (exact)  per seed [-0.0070, +0.0448, +0.0125]  n* [770.2, 1020.4, 864.3]  e*>=.26: false | dev-A best rate 0.00025 e* >=-0.1101 (dev not readable)
+  real    0.2 random   yard probe best rate 0.00025 (at the edge of the grid) e* -0.0098 (exact)  per seed [-0.0284, +0.0448, -0.0098]  n* [666.6, 1020.4, 756.6]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1205 (dev not readable)
+  real    0.2 similar  yard probe best rate 0.00025 (at the edge of the grid) e* -0.0072 (exact)  per seed [-0.0072, +0.0448, -0.0739]  n* [769.4, 1020.4, 447.0]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1646 (dev not readable)
+  real    0.5 coupling yard probe best rate 0.00025 (at the edge of the grid) e* +0.1018 (exact)  per seed [+0.1018, +0.1096, -0.0314]  n* [1296.1, 1333.8, 652.0]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1664 (dev not readable)
+  real    0.5 random   yard probe best rate 0.00025 (at the edge of the grid) e* -0.0314 (exact)  per seed [+0.1026, -0.1046, -0.0314]  n* [1299.9, 298.8, 652.0]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1664 (dev not readable)
+  real    0.5 similar  yard probe best rate 0.00025 (at the edge of the grid) e* +0.1027 (exact)  per seed [+0.1027, +0.1128, +0.0633]  n* [1300.4, 1348.9, 1110.0]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1664 (dev not readable)
+  planted 0.2 coupling yard probe best rate 0.001   e* +0.4060 (exact)  per seed [+0.6420, +0.4060, +0.3966]  n* [3906.0, 2765.8, 2720.4]  e*>=.26: true | dev-A best rate 0.004 e* >=-0.0373 (dev not readable)
+  planted 0.2 random   yard probe best rate 0.001   e* +0.0091 (exact)  per seed [-0.0081, +0.0094, +0.0091]  n* [764.7, 849.4, 847.8]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1098 (dev not readable)
+  planted 0.2 similar  yard probe best rate 0.001   e* +0.4042 (exact)  per seed [+0.6382, +0.4042, +0.3972]  n* [3888.0, 2756.9, 2723.4]  e*>=.26: true | dev-A best rate 0.004 e* -0.1310 (dev not readable)
+  planted 0.5 coupling yard probe best rate 0.001   e* +0.5058 (exact)  per seed [+0.6771, +0.2159, +0.5058]  n* [4075.6, 1847.1, 3247.9]  e*>=.26: true | dev-A best rate 0.004 e* -0.1643 (dev not readable)
+  planted 0.5 random   yard probe best rate 0.00025 (at the edge of the grid) e* +0.0507 (exact)  per seed [+0.0352, +0.0507, +0.1453]  n* [974.2, 1048.9, 1506.0]  e*>=.26: false | dev-A best rate 0.00025 e* -0.1352 (dev not readable)
+  planted 0.5 similar  yard probe best rate 0.001   e* +0.4866 (exact)  per seed [+0.3820, +0.4866, +0.5048]  n* [2649.9, 3155.3, 3243.3]  e*>=.26: true | dev-A best rate 0.004 e* -0.1651 (dev not readable)
+
+=== Grouping work (u) and share of found groups equal to true groups (planted) ===
+  real    0.2 coupling work_u [66.149, 66.149, 66.149]  recovered [None, None, None]
+  real    0.2 random   work_u [0.0, 0.0, 0.0]  recovered [None, None, None]
+  real    0.2 similar  work_u [2.226, 2.226, 2.226]  recovered [None, None, None]
+  real    0.5 coupling work_u [66.149, 66.149, 66.149]  recovered [None, None, None]
+  real    0.5 random   work_u [0.0, 0.0, 0.0]  recovered [None, None, None]
+  real    0.5 similar  work_u [2.226, 2.226, 2.226]  recovered [None, None, None]
+  planted 0.2 coupling work_u [66.149, 66.149, 66.149]  recovered [0.9292091836734694, 0.9158163265306123, 0.9209183673469388]
+  planted 0.2 random   work_u [0.0, 0.0, 0.0]  recovered [0.0, 0.0, 0.0]
+  planted 0.2 similar  work_u [2.226, 2.226, 2.226]  recovered [1.0, 1.0, 1.0]
+  planted 0.5 coupling work_u [66.149, 66.149, 66.149]  recovered [0.9145408163265306, 0.9228316326530612, 0.9266581632653061]
+  planted 0.5 random   work_u [0.0, 0.0, 0.0]  recovered [0.0, 0.0, 0.0]
+  planted 0.5 similar  work_u [2.226, 2.226, 2.226]  recovered [1.0, 1.0, 1.0]
+
+=== Null control (real bed, random, rate 0), |median e| <= .05 at each readable point ===
+  point 0.2 (probe): median e -0.0293, per seed [-0.0293, +0.0448, -0.0739], spread (max-min) 0.1187 -> true
+  point 0.5 (probe): median e -0.0314, per seed [+0.1030, -0.1046, -0.0314], spread (max-min) 0.2076 -> true
+  NULL CONTROL: passes
+
+=== Planted bed controls ===
+  point 0.2: coupling +0.4060, similar +0.4042, random +0.0091 ; PC1 (max(coupling, similar) >= .5): false ; PC2 (coupling >= 1.1 max(random, 0)): true
+  point 0.5: coupling +0.5058, similar +0.4866, random +0.0507 ; PC1 (max(coupling, similar) >= .5): true ; PC2 (coupling >= 1.1 max(random, 0)): true
+  PC1: does not pass | literal alternative (untold not failed): fails
+  PC2: passes | literal alternative (untold not failed): not failed
+
+=== Void check: 392-wide net alone, hits (two scorings in a row >= T_A = 0.90825, u <= W_OR = 1424.53) ===
+  rate 0.00025 tau  30: hits 0/3  first-hit u ['-', '-', '-']  best level held 2-in-a-row per seed ['0.9064', '0.9076', '0.9064'] (median 0.9064)
+  rate 0.00025 tau 100: hits 1/3  first-hit u ['-', '-', '242.0']  best level held 2-in-a-row per seed ['0.9064', '0.9080', '0.9086'] (median 0.9080)
+  rate 0.00025 tau 300: hits 1/3  first-hit u ['-', '477.0', '-']  best level held 2-in-a-row per seed ['0.9050', '0.9086', '0.9080'] (median 0.9080)
+  rate 0.0005  tau  30: hits 2/3  first-hit u ['-', '427.1', '334.6']  best level held 2-in-a-row per seed ['0.9058', '0.9088', '0.9092'] (median 0.9088)
+  rate 0.0005  tau 100: hits 2/3  first-hit u ['-', '434.3', '377.3']  best level held 2-in-a-row per seed ['0.9058', '0.9102', '0.9100'] (median 0.9100)
+  rate 0.0005  tau 300: hits 1/3  first-hit u ['-', '-', '526.8']  best level held 2-in-a-row per seed ['0.9078', '0.9082', '0.9104'] (median 0.9082)
+  rate 0.001   tau  30: hits 0/3  first-hit u ['-', '-', '-']  best level held 2-in-a-row per seed ['0.9076', '0.9056', '0.9066'] (median 0.9066)
+  rate 0.001   tau 100: hits 0/3  first-hit u ['-', '-', '-']  best level held 2-in-a-row per seed ['0.9076', '0.9056', '0.9066'] (median 0.9066)
+  rate 0.001   tau 300: hits 0/3  first-hit u ['-', '-', '-']  best level held 2-in-a-row per seed ['0.9066', '0.9070', '0.9054'] (median 0.9066)
+  tau  30: best rate by median held level 0.0005
+  tau 100: best rate by median held level 0.0005
+  tau 300: best rate by median held level 0.0005
+  void rows: steps 58830, last u 1424.5284, scorings 201
+  VOID: YES
+
+=== Marks ===
+  real point 0.2 (probe): best of three e* +0.0125 -> ">= .11": false ; coupling >= 1.1 max(random,0): true ; coupling >= .11: false
+  real point 0.5 (probe): best of three e* +0.1027 -> ">= .11": false ; coupling >= 1.1 max(random,0): true ; coupling >= .11: false
+  MARK 1: UNCLEAR
+  MARK 2: UNCLEAR
+  (literal alternative reading of the planted controls gives the same marks)
+
+=== Best cell per real point (the design's e*) ===
+  point 0.2 (probe): coupling rate 0.00025 e* +0.0125 per seed [-0.0070, +0.0448, +0.0125] n* [770.2, 1020.4, 864.3]
+    arm dev-A acc [0.883, 0.8902, 0.8888] vs reference dev-A acc at n* ['0.8772', '0.8871', '0.8798']
+    seeds exactly below .11: [1, 2, 3] ; margin above .11 -0.0975 vs null spread 0.1187 -> at the noise level: True ; saves no work (.11 <= e* < .123): False ; e* >= .26: false
+  point 0.5 (probe): similar rate 0.00025 e* +0.1027 per seed [+0.1027, +0.1128, +0.0633] n* [1300.4, 1348.9, 1110.0]
+    arm dev-A acc [0.8904, 0.8906, 0.886] vs reference dev-A acc at n* ['0.8863', '0.8920', '0.8865']
+    seeds exactly below .11: [1, 3] ; margin above .11 -0.0073 vs null spread 0.2076 -> at the noise level: True ; saves no work (.11 <= e* < .123): False ; e* >= .26: false
+
+=== Null correction (e minus the same seed's null e), real bed, chosen cells ===
+  point 0.2 coupling rate 0.00025 corrected e* +0.0223 per seed [+0.0223, +0.0000, +0.0864]
+  point 0.2 random   rate 0.00025 corrected e* +0.0009 per seed [+0.0009, +0.0000, +0.0641]
+  point 0.2 similar  rate 0.00025 corrected e* +0.0000 per seed [+0.0222, +0.0000, +0.0000]
+  point 0.5 coupling rate 0.00025 corrected e* +0.0000 per seed [-0.0012, +0.2142, +0.0000]
+  point 0.5 random   rate 0.00025 corrected e* +0.0000 per seed [-0.0004, +0.0000, +0.0000]
+  point 0.5 similar  rate 0.00025 corrected e* +0.0948 per seed [-0.0003, +0.2173, +0.0948]
+  marks under the correction: Mark 1 UNCLEAR, Mark 2 UNCLEAR -> no flip
+
+=== VERDICT ===
+  VOID: the narrow net alone reaches the target; Design A cannot be judged on this bed. Mark 1 UNCLEAR, Mark 2 UNCLEAR
+
+SUMMARY: complete=yes; marked yardsticks {'real 0.2': 'probe', 'real 0.5': 'probe', 'planted 0.2': 'probe', 'planted 0.5': 'probe'}; null passes; PC1 does not pass; PC2 passes; void YES; Mark 1 UNCLEAR; Mark 2 UNCLEAR

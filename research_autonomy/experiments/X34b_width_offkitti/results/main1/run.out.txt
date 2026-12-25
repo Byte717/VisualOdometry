@@ -1,0 +1,26 @@
+X34b start smoke=False; sample_b b4acc0c22ea1c3f5614e5f0cf685fb71bcdeeb708469ff6fb3cc9316e2b766f9; mask c26a1c894a810753a8a7e7a1f521ad0ead3872c343364b065d3744aaecdc1db3; x34b.py efd01d477fbabfa00edeb08b813b1a6e69ef386782f2794640a43e643d72ae81; x34_copy 812e486758cd483bf894d30d89c88e52843490c940d313018cfdc7760aa74591; x32_copy 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28
+gpu NVIDIA RTX A4000
+W-F rebuilt: zeroed entries 75589656 (X34: 75589656), heads kept 288, units kept 73704
+G2 W-F against X34's own records on 4 KITTI held-out photos: max |d AbsRel| 4.8e-07 (limit 1e-04)
+G3 full model against X22 on whole photos: 20 values, max |d e| 8.9e-05 (limit 1e-3)
+pass 1 (full, W-F, ViT-B): 8/1100 photos, 13s
+pass 1 (full, W-F, ViT-B): 208/1100 photos, 357s
+pass 1 (full, W-F, ViT-B): 408/1100 photos, 704s
+pass 1 (full, W-F, ViT-B): 608/1100 photos, 1051s
+pass 1 (full, W-F, ViT-B): 808/1100 photos, 1399s
+pass 1 (full, W-F, ViT-B): 1008/1100 photos, 1746s
+pass 1 done: 1100/1100 photos; 1927s
+CORP-code pruning took 410s; success True; error None; final cosine None
+CORP-code (commit c3f2a57, schedule global, 1369 tokens per image): sparsity 0.37527; backbone 304368640 -> 228785128 (removed 75583512, X32 cut 75589620, -0.0020% of backbone); hidden per block [2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559, 2559]; lambda used [0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001]; condition [8467.086862797792, 3738.860654999037, 1798.1232440997003, 3031.9744845932933, 5729.569480690052, 2277.3996860511397, 2965.795979566781, 1652.6452644614444, 1514.1089164448076, 1555.6551294010815, 989.1639248124434, 1058.849920055562, 3117.1178527098627, 2769.875084321987, 2463.5368607035966, 2764.977308217884, 3651.435341998693, 4855.640943473792, 5012.161600962726, 4679.053089361891, 5874.920227970238, 4762.807037266248, 7257.068087982071, 9232.817104892009]; 2387s
+fisher: out of GPU memory; restarting from photo 1 with checkpointed blocks (same values)
+fisher (checkpointed) photo 1/64 loss 0.0156 valid 69617
+fisher (checkpointed) photo 17/64 loss 0.0104 valid 231605
+fisher (checkpointed) photo 33/64 loss 0.0617 valid 25529
+fisher (checkpointed) photo 49/64 loss 0.0845 valid 745282
+W-F-mix: dev pool 64 photos ['KITTI', 'KITTI', 'KITTI', 'KITTI', 'KITTI', 'KITTI', 'KITTI', 'KITTI']...; block ranking [22, 20, 21, 19, 18, 23, 17, 16, 15, 14, 9, 13, 12, 8, 10, 11, 6, 4, 7, 1, 3, 5, 0, 2]; heads per block [2, 5, 1, 4, 6, 3, 10, 5, 16, 16, 15, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; zeroed 75589656; 2561s
+pass 2 (CORP-code, W-F-mix): 8/1100 photos, 11s
+pass 2 (CORP-code, W-F-mix): 208/1100 photos, 275s
+pass 2 (CORP-code, W-F-mix): 408/1100 photos, 540s
+pass 2 (CORP-code, W-F-mix): 608/1100 photos, 805s
+HARD STOP in pass 2 (CORP-code, W-F-mix) after 792 photos
+X34b end 3611s; pass 1 1100/1100, pass 2 792/1100 (['CORP-code', 'W-F-mix'])

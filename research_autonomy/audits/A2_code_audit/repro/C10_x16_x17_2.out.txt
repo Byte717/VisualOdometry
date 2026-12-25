@@ -1,0 +1,30 @@
+191 photos (stored output: "191 photos in both")
+
+(a) original logic, same_photos.py:27 (photos equal):
+   camera unknown: NYUv2 (40 photos, 40 places) +0.013 | -0.032 | -0.040; KITTI (40 photos, 28 places) -0.182 | -0.097 | +0.087; ETH3D (31 photos, 10 places) -0.046 | -0.034 | +0.004; DIODE (80 photos, 19 places) -0.151 | -0.143 | +0.016
+   identical to the stored line: True
+   true camera: NYUv2 (40 photos, 40 places) +0.012 | -0.004 | -0.014; KITTI (40 photos, 28 places) -0.001 | -0.080 | -0.080; ETH3D (31 photos, 10 places) -0.010 | -0.010 | -0.001; DIODE (80 photos, 19 places) +0.008 | -0.013 | -0.016
+   identical to the stored line: True
+
+(b) KITTI, photos equal within a drive, drives equal (the paper's stated counting):
+   40 photos, 28 drives; photos per drive: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+   camera unknown, cut (published): photos equal -0.1819 -> -0.182 | drives equal -0.1791 -> -0.179
+   camera unknown, uncut (ours): photos equal -0.0966 -> -0.097 | drives equal -0.0974 -> -0.097
+   true camera, cut (published): photos equal -0.0009 -> -0.001 | drives equal +0.0045 -> +0.005
+   true camera, uncut (ours): photos equal -0.0798 -> -0.080 | drives equal -0.0786 -> -0.079
+
+   Table S6 last row as printed : −.182 | −.097 | −.001 | −.080
+   with drives equal            : −.179 | −.097 | +.005 | −.079
+   gap cut minus uncut, photos equal: U -0.085, K +0.079;  drives equal: U -0.082, K +0.083  (S8 text, X17: -.082 and +.083, drives equal)
+
+Cross-check, X17 rerun with drives equal (judge.out.txt):
+   camera unknown: mean signed error, old feeding -0.097, published feeding -0.179; gap -0.082 [-0.098, -0.065]
+   true camera: mean signed error, old feeding -0.079, published feeding +0.005; gap +0.083 [+0.072, +0.094]
+
+Other sets of the same print (not in the paper), photos equal -> places equal, cut | uncut:
+   U NYUv2: +0.013 -> +0.013 | -0.032 -> -0.032
+   U ETH3D: -0.046 -> -0.040 | -0.034 -> -0.028
+   U DIODE: -0.151 -> -0.141 | -0.143 -> -0.137
+   K NYUv2: +0.012 -> +0.012 | -0.004 -> -0.004
+   K ETH3D: -0.010 -> -0.008 | -0.010 -> -0.008
+   K DIODE: +0.008 -> +0.016 | -0.013 -> -0.008

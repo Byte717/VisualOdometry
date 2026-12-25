@@ -1,0 +1,273 @@
+input /private/tmp/claude-501/s/090657724405/scratchpad/x22rec/records.jsonl.gz sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d; results/x22/SHA256.txt: matches
+P_whole: 3554 photos of six sets joined for 5 models x 2 cameras, none missing; DIODE 771 photos keep the published errors
+input /private/tmp/claude-501/s/090657724405/scratchpad/x25rec/records.jsonl.gz sha256 78971d7f3d0463b3c822427b6459b8921c803e604d7a1c55ce05d4e4a57064e1; results/x25/SHA256.txt: matches
+X29b, 2026-12-25 01:26:25 EST; git HEAD 9f6e0468a93d17c51bf955d375e833ebd3fc4e84
+input research_autonomy/experiments/X29b_sets_as_unit/RULES.md sha256 3dc8715562a354ef32829241bcb41037614ff25f8c66fce682f2ffc0c75ac0e4
+input research_autonomy/experiments/X29b_sets_as_unit/code/x29b_sets.py sha256 514a3485e7938b5a242914bb916eb155fe252620bff3904a2ee908549fbe6863
+input research_autonomy/experiments/X29_verdict_ledger/code/x29_ledger.py sha256 7494ebd4e99f95c6b2822febd328cb345adc96cab325cd0831322fda4d553cea
+input research_autonomy/code/x12/e28_without_diode.py sha256 850286a30f9c6fa23a1a50f902b986675c0f486fe15c5696edf14601be4b60ba
+input research_autonomy/code/x12/e28_without_diode_2.py sha256 2dc83cf8607ddca59deaaec5c27c3ddcb0b6ebc7727ed837bf259eca25044168
+input research_autonomy/experiments/X29_verdict_ledger/ledger.csv sha256 c56d1b241cdb96a9101cd1d5d9d435e9d1575b7bdf871024e582057b927d652b
+input research_autonomy/results/x25/SHA256.txt sha256 51499f7633c4a9db387c731fb0558ed2aef4a8394a7fc8cf3f3ae06c485f9746
+GATE S (R§7): usual interval against X29 ledger.csv (base), 88 comparisons, to 1e-4
+  cut/const/U = X29 L04: 7.8845 [5.2454, 10.6631] | 7.8845 [5.2454, 10.6631] | holds
+  cut/ownconst/U = X29 L05: 4.2104 [0.6076, 8.5270] | 4.2104 [0.6076, 8.5270] | holds
+  cut/const/K = X29 L06: -15.2501 [-19.5749, -11.6505] | -15.2501 [-19.5749, -11.6505] | holds
+  whole/const/K = X29 L07: -6.7134 [-9.7089, -3.9703] | -6.7134 [-9.7089, -3.9703] | holds
+  all 88: hold
+ averages printed with X22's draws, point and ends to .1; section 5.1's photos-equal points to .1
+  cut/avg4/U: (29.7, 22.7, 36.4) | 29.70 [22.66, 36.42] | holds
+  whole/avg4/U: (24.4, 16.8, 31.5) | 24.43 [16.82, 31.54] | holds
+  cut/avg4-MA/U: (11.5, 4.7, 17.5) | 11.51 [4.74, 17.45] | holds
+  whole/avg4-MA/U: (11.2, 3.9, 17.5) | 11.19 [3.89, 17.52] | holds
+  cut/avg4/K: (7.3, -3.1, 15.8) | 7.34 [-3.07, 15.76] | holds
+  whole/avg4/K: (11.4, 2.4, 18.9) | 11.41 [2.41, 18.86] | holds
+  cut/avg5run-MA/U: (12.4, 7.4, 16.9) | 12.39 [7.35, 16.94] | holds
+  whole/avg5run-MA/U: (13.4, 8.2, 18.2) | 13.44 [8.16, 18.19] | holds
+  cut/avg5/U: 33.3 | 33.25 | holds
+  cut/avg5/K: 10.0 | 10.01 | holds
+  cut/avg5-MA/U: 15.6 | 15.61 | holds
+  cut/avg5-DPH/U: 12.8 | 12.82 | holds
+  own constants per set (best_const on the other six) = Ctx.refit's constants and row 0, 19 runs: hold
+GATE S HOLDS
+
+COMPARISONS (R§3, R§4): gain %, usual interval [E, P_cut or P_whole] | over sets (t, 6 df) | new set | Wilcoxon p | sets where A is better | six sets without DIODE | qualifier
+  cut/depthpro2_h/U: 23.7 [17.2, 29.5] ahead | 19.6 [-17.9, 45.1] not shown | [-137.0, 72.7] not shown | p 0.3750 | 5/7 | [-27.8, 50.5] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_h/U+c: 17.1 [8.7, 24.5] ahead | 14.9 [-16.5, 37.9] not shown | [-107.1, 65.1] not shown | p 0.4688 | 4/7 | [-22.4, 43.4] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_h/own: 19.6 [10.8, 27.2] ahead | 19.9 [-7.5, 40.3] not shown | [-84.2, 65.2] not shown | p 0.1562 | 5/7 | [-12.8, 45.5] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_h/K: 8.8 [-5.9, 21.2] not shown | -1.9 [-49.2, 30.5] not shown | [-199.9, 65.4] not shown | p 0.8125 | 5/7 | [-66.2, 35.3] not shown
+  cut/metricanything_pointmap/U: 20.6 [14.6, 26.4] ahead | 19.1 [-16.5, 43.7] not shown | [-126.5, 71.1] not shown | p 0.3750 | 4/7 | [-25.4, 49.1] not shown | ON THESE SEVEN SETS
+  cut/metricanything_pointmap/U+c: 13.8 [8.4, 19.0] ahead | 14.4 [-17.1, 37.4] not shown | [-107.7, 64.7] not shown | p 0.4688 | 5/7 | [-22.7, 43.0] not shown | ON THESE SEVEN SETS
+  cut/metricanything_pointmap/own: 17.5 [10.8, 24.0] ahead | 20.1 [-7.6, 40.6] not shown | [-85.4, 65.5] not shown | p 0.1094 | 6/7 | [-13.3, 45.9] not shown | ON THESE SEVEN SETS
+  cut/metricanything_pointmap/K: -12.0 [-19.7, -5.7] behind | -17.0 [-51.1, 9.5] not shown | [-141.5, 43.4] not shown | p 0.2969 | 3/7 | [-63.5, 11.4] not shown | ON THESE SEVEN SETS
+  cut/unik3d/U: 11.9 [1.9, 20.8] ahead | 10.7 [-41.3, 43.6] not shown | [-227.0, 75.6] not shown | p 0.6875 | 4/7 | [-58.7, 49.3] not shown | ON THESE SEVEN SETS
+  cut/unik3d/U+c: 4.3 [-6.2, 13.6] not shown | 5.6 [-35.7, 34.3] not shown | [-163.3, 66.1] not shown | p 1.0000 | 3/7 | [-47.3, 40.2] not shown
+  cut/unik3d/own: 10.2 [-0.1, 19.1] not shown | 16.4 [-24.2, 43.8] not shown | [-156.5, 72.8] not shown | p 0.4688 | 4/7 | [-32.7, 53.5] not shown
+  cut/unik3d/K: -2.4 [-19.2, 11.0] not shown | -1.7 [-18.8, 13.0] not shown | [-58.1, 34.6] not shown | p 0.5781 | 3/7 | [-24.7, 14.2] not shown
+  cut/foundationgeo/U: 11.3 [1.2, 20.1] ahead | 12.5 [-51.7, 49.6] not shown | [-315.1, 81.6] not shown | p 0.8125 | 3/7 | [-65.5, 57.1] not shown | ON THESE SEVEN SETS
+  cut/foundationgeo/U+c: 3.7 [-8.0, 13.5] not shown | 7.5 [-48.0, 42.2] not shown | [-249.3, 75.5] not shown | p 1.0000 | 3/7 | [-55.2, 49.9] not shown
+  cut/foundationgeo/own: 5.8 [-6.5, 15.4] not shown | 11.4 [-40.1, 44.0] not shown | [-224.2, 75.8] not shown | p 0.9375 | 4/7 | [-48.4, 51.7] not shown
+  cut/foundationgeo/K: -15.0 [-31.3, -2.4] behind | -16.6 [-54.8, 12.1] not shown | [-159.7, 47.6] not shown | p 0.1562 | 1/7 | [-68.3, 15.7] not shown | ON THESE SEVEN SETS
+  cut/depthpro2/U: 9.1 [1.9, 15.5] ahead | 4.4 [-35.3, 32.5] not shown | [-155.5, 64.3] not shown | p 0.6875 | 5/7 | [-49.4, 36.7] not shown | ON THESE SEVEN SETS
+  cut/depthpro2/U+c: 1.3 [-7.1, 8.6] not shown | -1.1 [-31.1, 22.1] not shown | [-111.0, 51.6] not shown | p 0.9375 | 4/7 | [-40.5, 26.3] not shown
+  cut/depthpro2/own: 4.4 [-4.5, 11.7] not shown | 4.8 [-20.3, 24.6] not shown | [-84.6, 50.9] not shown | p 0.6875 | 5/7 | [-30.9, 29.5] not shown
+  cut/depthpro2/K: -4.3 [-16.8, 5.2] not shown | -13.7 [-41.6, 8.7] not shown | [-111.6, 38.9] not shown | p 0.3750 | 3/7 | [-51.5, 9.6] not shown
+  cut/unidepth_v2/U: -11.9 [-24.2, -0.9] behind | -4.9 [-90.2, 42.2] not shown | [-464.8, 80.5] not shown | p 0.6875 | 2/7 | [-100.0, 51.8] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2/U+c: -21.5 [-34.8, -10.0] behind | -10.9 [-86.0, 33.9] not shown | [-379.0, 74.3] not shown | p 0.5781 | 2/7 | [-86.9, 43.6] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2/own: -19.9 [-33.4, -8.5] behind | -4.8 [-81.7, 39.5] not shown | [-396.5, 77.9] not shown | p 0.5781 | 2/7 | [-76.7, 50.1] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2/K: -33.9 [-54.1, -17.8] behind | -22.5 [-58.7, 5.4] not shown | [-154.9, 41.1] not shown | p 0.1094 | 2/7 | [-53.3, 12.0] not shown | ON THESE SEVEN SETS
+  cut/moge2_vitl_normal/U: 0.2 [-4.2, 4.2] not shown | 0.5 [-4.4, 5.2] not shown | [-14.0, 13.2] not shown | p 0.8125 | 4/7 | [-6.0, 5.6] not shown
+  cut/moge2_vitl_normal/U+c: -8.4 [-15.6, -2.0] behind | -5.2 [-18.8, 6.8] not shown | [-48.2, 25.3] not shown | p 0.3750 | 3/7 | [-21.5, 9.9] not shown | ON THESE SEVEN SETS
+  cut/moge2_vitl_normal/own: 2.4 [-1.7, 6.2] not shown | 1.6 [-3.7, 6.6] not shown | [-14.0, 15.0] not shown | p 0.4688 | 4/7 | [-6.7, 5.7] not shown
+  cut/moge2_vitl_normal/K: 5.0 [-1.1, 10.8] not shown | 4.7 [-1.0, 10.1] not shown | [-12.4, 19.2] not shown | p 0.1094 | 6/7 | [-2.9, 10.4] not shown
+  cut/moge3/U: -5.4 [-12.6, 0.8] not shown | -4.3 [-11.8, 2.7] not shown | [-27.0, 14.4] not shown | p 0.2188 | 2/7 | [-14.2, 2.6] not shown
+  cut/moge3/U+c: -14.4 [-24.5, -5.6] behind | -10.3 [-28.5, 5.3] not shown | [-69.9, 28.4] not shown | p 0.2188 | 2/7 | [-33.4, 8.7] not shown | ON THESE SEVEN SETS
+  cut/moge3/own: -4.5 [-11.8, 1.4] not shown | -5.7 [-14.1, 2.0] not shown | [-31.1, 14.8] not shown | p 0.1562 | 2/7 | [-17.7, -2.4] behind
+  cut/moge3/K: 4.2 [-1.9, 9.8] not shown | 3.4 [-2.8, 9.1] not shown | [-15.0, 18.8] not shown | p 0.2188 | 5/7 | [-4.4, 8.1] not shown
+  cut/moge3_vitg/U: -1.8 [-8.5, 4.5] not shown | -2.3 [-18.3, 11.6] not shown | [-54.3, 32.2] not shown | p 0.6875 | 5/7 | [-23.7, 12.6] not shown
+  cut/moge3_vitg/U+c: -10.5 [-19.5, -2.4] behind | -8.1 [-23.5, 5.3] not shown | [-57.5, 25.8] not shown | p 0.2969 | 2/7 | [-28.2, 7.7] not shown | ON THESE SEVEN SETS
+  cut/moge3_vitg/own: 0.7 [-7.4, 7.7] not shown | 1.5 [-9.6, 11.4] not shown | [-33.2, 27.1] not shown | p 0.6875 | 5/7 | [-16.3, 12.3] not shown
+  cut/moge3_vitg/K: -7.7 [-21.2, 3.4] not shown | -2.6 [-14.1, 7.7] not shown | [-38.4, 23.9] not shown | p 0.6875 | 3/7 | [-17.4, 9.6] not shown
+  cut/depth_pro/U: -99.4 [-131.8, -69.9] behind | -87.4 [-226.6, -7.5] behind | [-801.7, 61.0] not shown | p 0.0156 | 0/7 | [-269.4, 7.0] not shown
+  cut/depth_pro/U+c: -116.5 [-153.7, -83.8] behind | -98.2 [-228.0, -19.8] behind | [-723.8, 52.3] not shown | p 0.0156 | 0/7 | [-261.5, -4.1] behind
+  cut/depth_pro/own: -118.8 [-160.1, -84.8] behind | -113.5 [-198.0, -53.0] behind | [-448.2, 16.8] not shown | p 0.0156 | 0/7 | [-238.0, -36.4] behind
+  cut/depth_pro/K: -154.3 [-214.6, -104.6] behind | -133.4 [-352.6, -20.4] behind | [-1418.3, 64.1] not shown | p 0.0312 | 1/7 | [-428.4, -1.9] behind
+  cut/moge2_vitb/U: -12.0 [-22.6, -1.9] behind | -14.0 [-26.2, -3.0] behind | [-52.0, 14.5] not shown | p 0.0156 | 0/7 | [-29.8, -4.4] behind
+  cut/moge2_vitb/U+c: -21.6 [-35.5, -8.7] behind | -20.5 [-35.3, -7.4] behind | [-67.2, 13.1] not shown | p 0.0156 | 0/7 | [-40.2, -5.9] behind
+  cut/moge2_vitb/own: -14.6 [-28.1, -2.9] behind | -16.2 [-34.5, -0.4] behind | [-75.7, 23.2] not shown | p 0.0469 | 1/7 | [-48.8, 1.5] not shown
+  cut/moge2_vitb/K: -14.8 [-28.2, -3.1] behind | -22.5 [-54.0, 2.5] not shown | [-133.9, 35.9] not shown | p 0.1094 | 1/7 | [-62.7, 7.9] not shown | ON THESE SEVEN SETS
+  cut/moge2_vits/U: -29.0 [-40.9, -18.9] behind | -33.6 [-59.0, -12.2] behind | [-118.8, 18.4] not shown | p 0.0312 | 1/7 | [-65.3, -7.2] behind
+  cut/moge2_vits/U+c: -40.0 [-54.4, -28.2] behind | -41.3 [-66.6, -19.8] behind | [-125.1, 11.3] not shown | p 0.0156 | 0/7 | [-70.2, -14.0] behind
+  cut/moge2_vits/own: -26.8 [-39.7, -16.8] behind | -25.5 [-39.1, -13.3] behind | [-67.8, 6.1] not shown | p 0.0156 | 0/7 | [-40.7, -11.3] behind
+  cut/moge2_vits/K: -41.6 [-60.0, -27.2] behind | -42.9 [-55.4, -31.4] behind | [-81.3, -12.6] behind | p 0.0156 | 0/7 | [-59.5, -30.4] behind
+  cut/unidepth_v2_vitb/U: -36.6 [-56.6, -18.3] behind | -26.6 [-128.8, 29.9] not shown | [-574.9, 76.3] not shown | p 0.4688 | 2/7 | [-138.7, 41.6] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vitb/U+c: -48.3 [-69.4, -28.6] behind | -33.9 [-124.6, 20.2] not shown | [-478.7, 69.0] not shown | p 0.2188 | 2/7 | [-123.9, 31.9] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vitb/own: -48.1 [-68.7, -29.1] behind | -27.3 [-129.4, 29.4] not shown | [-573.7, 75.9] not shown | p 0.3750 | 2/7 | [-134.6, 47.8] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vitb/K: -67.3 [-97.9, -39.4] behind | -43.4 [-101.9, -1.8] behind | [-277.4, 45.5] not shown | p 0.0781 | 2/7 | [-89.8, 7.0] not shown
+  cut/unidepth_v2_vits/U: -71.0 [-93.5, -49.4] behind | -52.1 [-192.7, 20.9] not shown | [-868.4, 76.1] not shown | p 0.2188 | 2/7 | [-212.6, 35.3] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vits/U+c: -85.6 [-110.7, -62.7] behind | -60.9 [-188.9, 10.4] not shown | [-742.2, 69.3] not shown | p 0.0781 | 1/7 | [-196.0, 25.2] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vits/own: -77.0 [-102.2, -55.3] behind | -49.0 [-167.3, 17.0] not shown | [-678.3, 71.5] not shown | p 0.1562 | 2/7 | [-160.1, 27.2] not shown | ON THESE SEVEN SETS
+  cut/unidepth_v2_vits/K: -116.5 [-155.1, -85.4] behind | -73.0 [-161.6, -14.5] behind | [-457.1, 46.2] not shown | p 0.0156 | 0/7 | [-149.1, -1.8] behind
+  cut/unik3d_vitb/U: -12.6 [-26.6, 0.2] not shown | -6.3 [-96.0, 42.3] not shown | [-499.8, 81.2] not shown | p 0.5781 | 2/7 | [-122.6, 51.1] not shown
+  cut/unik3d_vitb/U+c: -22.3 [-36.4, -9.1] behind | -12.4 [-90.3, 33.6] not shown | [-398.4, 74.6] not shown | p 0.4688 | 2/7 | [-108.6, 42.9] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vitb/own: -24.1 [-39.0, -10.0] behind | -12.0 [-82.8, 31.4] not shown | [-347.6, 72.0] not shown | p 0.3750 | 2/7 | [-97.0, 38.8] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vitb/K: -40.2 [-58.8, -22.1] behind | -21.4 [-62.4, 9.3] not shown | [-176.5, 46.7] not shown | p 0.1562 | 2/7 | [-71.2, 16.5] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vits/U: -45.2 [-63.1, -27.9] behind | -36.9 [-144.7, 23.5] not shown | [-608.1, 73.6] not shown | p 0.2969 | 2/7 | [-166.8, 35.6] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vits/U+c: -57.7 [-77.2, -39.2] behind | -44.7 [-138.9, 12.3] not shown | [-497.6, 65.0] not shown | p 0.1094 | 1/7 | [-150.3, 24.8] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vits/own: -55.2 [-75.8, -36.6] behind | -39.1 [-125.9, 14.4] not shown | [-448.3, 64.7] not shown | p 0.1562 | 1/7 | [-132.8, 26.0] not shown | ON THESE SEVEN SETS
+  cut/unik3d_vits/K: -85.5 [-113.4, -62.2] behind | -54.3 [-124.7, -6.0] behind | [-346.5, 46.7] not shown | p 0.0781 | 2/7 | [-124.1, 5.5] not shown
+  cut/depthpro2_b/U: -12.4 [-23.1, -1.6] behind | -16.6 [-67.7, 19.0] not shown | [-225.9, 58.3] not shown | p 0.2969 | 1/7 | [-86.4, 23.7] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_b/U+c: -22.0 [-33.9, -10.8] behind | -23.3 [-62.4, 6.5] not shown | [-169.1, 43.5] not shown | p 0.1562 | 1/7 | [-75.5, 11.3] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_b/own: -20.3 [-33.2, -8.3] behind | -18.8 [-50.3, 6.1] not shown | [-131.1, 38.9] not shown | p 0.2188 | 1/7 | [-67.1, 12.1] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_b/K: -48.2 [-66.7, -33.8] behind | -55.6 [-90.7, -27.0] behind | [-176.4, 12.4] not shown | p 0.0156 | 0/7 | [-102.7, -27.9] behind
+  cut/depthpro2_s/U: -24.1 [-41.2, -10.3] behind | -26.3 [-92.0, 16.9] not shown | [-313.1, 61.4] not shown | p 0.2188 | 2/7 | [-114.9, 24.0] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_s/U+c: -34.7 [-54.1, -19.3] behind | -33.5 [-88.4, 5.3] not shown | [-253.4, 49.5] not shown | p 0.1094 | 2/7 | [-105.1, 12.8] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_s/own: -30.4 [-49.9, -14.9] behind | -26.2 [-68.8, 5.6] not shown | [-187.1, 44.5] not shown | p 0.1094 | 1/7 | [-85.3, 13.3] not shown | ON THESE SEVEN SETS
+  cut/depthpro2_s/K: -80.5 [-113.3, -56.1] behind | -87.4 [-134.8, -49.6] behind | [-254.8, 1.0] not shown | p 0.0156 | 0/7 | [-151.3, -51.1] behind
+  cut/const/U: 7.9 [5.2, 10.7] ahead | 5.4 [-4.8, 14.7] not shown | [-26.4, 29.3] not shown | p 0.2969 | 4/7 | [-8.1, 15.5] not shown | ON THESE SEVEN SETS
+  cut/const/K: -15.3 [-19.6, -11.7] behind | -17.0 [-28.6, -6.4] behind | [-53.0, 10.6] not shown | p 0.0156 | 0/7 | [-32.4, -6.1] behind
+  cut/ownconst/U: 4.2 [0.6, 8.5] ahead | -1.1 [-25.6, 18.6] not shown | [-86.6, 45.2] not shown | p 0.9375 | 4/7 | [-26.2, 16.9] not shown | ON THESE SEVEN SETS
+  cut/avg4/U: 29.7 [22.7, 36.4] ahead | 29.6 [-16.4, 57.4] not shown | [-191.9, 83.0] not shown | p 0.0781 | 5/7 | [-28.0, 63.1] not shown | ON THESE SEVEN SETS
+  cut/avg4/K: 7.3 [-3.1, 15.8] not shown | 12.3 [1.6, 21.9] ahead | [-21.6, 36.8] not shown | p 0.0469 | 6/7 | [-1.6, 23.7] not shown
+  cut/avg4-MA/U: 11.5 [4.7, 17.5] ahead | 13.1 [-14.5, 34.0] not shown | [-89.6, 60.1] not shown | p 0.3750 | 5/7 | [-21.0, 38.8] not shown | ON THESE SEVEN SETS
+  cut/avg5/U: 33.3 [27.2, 38.9] ahead | 32.3 [-5.1, 56.4] not shown | [-135.3, 80.5] not shown | p 0.0469 | 6/7 | [-15.7, 61.2] not shown | ON THESE SEVEN SETS
+  cut/avg5/K: 10.0 [0.6, 17.4] ahead | 12.2 [-3.3, 25.3] not shown | [-38.9, 44.5] not shown | p 0.1562 | 5/7 | [-8.5, 25.1] not shown | ON THESE SEVEN SETS
+  cut/avg5-MA/U: 15.6 [9.9, 20.6] ahead | 15.7 [-10.0, 35.4] not shown | [-78.8, 60.2] not shown | p 0.2188 | 5/7 | [-18.1, 38.9] not shown | ON THESE SEVEN SETS
+  cut/avg5-DPH/U: 12.8 [2.4, 22.2] ahead | 16.1 [-8.3, 34.9] not shown | [-72.5, 59.2] not shown | p 0.2188 | 5/7 | [-15.7, 38.5] not shown | ON THESE SEVEN SETS
+  cut/avg5run-MA/U: 12.4 [7.4, 16.9] ahead | 12.7 [-9.3, 30.3] not shown | [-65.0, 53.8] not shown | p 0.2188 | 5/7 | [-14.3, 34.5] not shown | ON THESE SEVEN SETS
+  whole/metricanything_pointmap/U: 14.9 [9.5, 20.2] ahead | 13.5 [-12.0, 33.2] not shown | [-79.8, 58.4] not shown | p 0.3750 | 4/7 | [-19.1, 37.4] not shown | ON THESE SEVEN SETS
+  whole/metricanything_pointmap/U+c: 7.7 [2.9, 12.4] ahead | 6.3 [-21.3, 27.7] not shown | [-94.6, 54.9] not shown | p 0.5781 | 5/7 | [-28.0, 32.6] not shown | ON THESE SEVEN SETS
+  whole/metricanything_pointmap/own: 10.4 [4.1, 16.7] ahead | 10.2 [-11.2, 27.5] not shown | [-64.5, 51.0] not shown | p 0.3750 | 5/7 | [-20.0, 32.7] not shown | ON THESE SEVEN SETS
+  whole/metricanything_pointmap/K: -12.1 [-18.6, -6.7] behind | -14.8 [-50.3, 12.3] not shown | [-146.0, 46.4] not shown | p 0.2969 | 3/7 | [-63.1, 15.0] not shown | ON THESE SEVEN SETS
+  whole/unik3d/U: 9.5 [-0.0, 18.1] not shown | 13.1 [-31.0, 42.3] not shown | [-177.4, 72.8] not shown | p 0.5781 | 4/7 | [-44.8, 47.8] not shown
+  whole/unik3d/U+c: 1.9 [-8.6, 10.8] not shown | 5.9 [-28.7, 31.2] not shown | [-128.2, 61.2] not shown | p 0.8125 | 4/7 | [-38.0, 36.6] not shown
+  whole/unik3d/own: 5.9 [-4.8, 14.7] not shown | 12.6 [-22.4, 37.6] not shown | [-126.4, 66.2] not shown | p 0.8125 | 3/7 | [-33.8, 47.1] not shown
+  whole/unik3d/K: 8.2 [-5.2, 19.3] not shown | 17.4 [-14.4, 40.4] not shown | [-107.7, 67.2] not shown | p 0.2969 | 5/7 | [-21.2, 45.7] not shown
+  whole/foundationgeo/U: 4.2 [-6.8, 13.7] not shown | 5.6 [-33.5, 33.2] not shown | [-151.3, 64.5] not shown | p 0.6875 | 4/7 | [-40.8, 39.7] not shown
+  whole/foundationgeo/U+c: -3.9 [-16.6, 6.8] not shown | -2.2 [-31.8, 20.7] not shown | [-109.5, 50.1] not shown | p 0.9375 | 3/7 | [-33.9, 26.6] not shown
+  whole/foundationgeo/own: -5.9 [-19.6, 5.5] not shown | -4.2 [-25.6, 13.5] not shown | [-76.6, 38.5] not shown | p 0.9375 | 4/7 | [-32.9, 22.3] not shown
+  whole/foundationgeo/K: -4.3 [-18.0, 6.9] not shown | 3.0 [-35.3, 30.4] not shown | [-148.4, 62.1] not shown | p 0.8125 | 2/7 | [-45.1, 36.4] not shown
+  whole/unidepth_v2/U: -19.6 [-32.6, -8.1] behind | -2.1 [-90.3, 45.2] not shown | [-493.5, 82.4] not shown | p 0.6875 | 2/7 | [-100.0, 54.7] not shown | ON THESE SEVEN SETS
+  whole/unidepth_v2/U+c: -29.6 [-44.2, -17.4] behind | -10.6 [-90.0, 35.6] not shown | [-411.1, 76.1] not shown | p 0.6875 | 3/7 | [-92.2, 45.5] not shown | ON THESE SEVEN SETS
+  whole/unidepth_v2/own: -25.4 [-39.7, -13.6] behind | -2.8 [-86.0, 43.2] not shown | [-449.7, 80.8] not shown | p 0.6875 | 3/7 | [-73.4, 45.2] not shown | ON THESE SEVEN SETS
+  whole/unidepth_v2/K: -28.1 [-45.7, -13.9] behind | -14.6 [-57.7, 16.8] not shown | [-183.0, 53.6] not shown | p 0.2969 | 2/7 | [-51.6, 24.0] not shown | ON THESE SEVEN SETS
+  whole/const/U: 7.8 [4.9, 10.8] ahead | 7.7 [-4.3, 18.2] not shown | [-30.2, 34.5] not shown | p 0.1094 | 5/7 | [-8.0, 20.0] not shown | ON THESE SEVEN SETS
+  whole/const/K: -6.7 [-9.7, -4.0] behind | -3.3 [-27.9, 16.6] not shown | [-89.3, 43.6] not shown | p 0.2969 | 1/7 | [-33.6, 21.4] not shown | ON THESE SEVEN SETS
+  whole/ownconst/U: 5.3 [1.2, 9.6] ahead | 4.3 [-12.8, 18.8] not shown | [-52.3, 39.9] not shown | p 0.6875 | 5/7 | [-13.5, 17.6] not shown | ON THESE SEVEN SETS
+  whole/avg4/U: 24.4 [16.8, 31.5] ahead | 27.5 [-10.1, 52.3] not shown | [-136.4, 77.8] not shown | p 0.0781 | 6/7 | [-19.3, 57.5] not shown | ON THESE SEVEN SETS
+  whole/avg4/K: 11.4 [2.4, 18.9] ahead | 18.0 [-0.3, 32.9] not shown | [-44.9, 53.6] not shown | p 0.0781 | 6/7 | [-4.5, 36.5] not shown | ON THESE SEVEN SETS
+  whole/avg4-MA/U: 11.2 [3.9, 17.5] ahead | 16.2 [-14.1, 38.5] not shown | [-100.8, 65.0] not shown | p 0.2969 | 5/7 | [-20.6, 43.7] not shown | ON THESE SEVEN SETS
+  whole/avg5run-MA/U: 13.4 [8.2, 18.2] ahead | 18.0 [-10.5, 39.2] not shown | [-90.7, 64.8] not shown | p 0.1562 | 5/7 | [-16.0, 44.3] not shown | ON THESE SEVEN SETS
+
+VERDICTS THAT GET "on these seven sets" (R§4 rule): cut/depthpro2_h/U (L01/depthpro2_h), cut/depthpro2_h/U+c (L02/depthpro2_h), cut/depthpro2_h/own (L13/depthpro2_h), cut/metricanything_pointmap/U (L01/metricanything_pointmap), cut/metricanything_pointmap/U+c (L02/metricanything_pointmap), cut/metricanything_pointmap/own (L13/metricanything_pointmap), cut/metricanything_pointmap/K (L03/metricanything_pointmap), cut/unik3d/U (L01/unik3d), cut/foundationgeo/U (L01/foundationgeo), cut/foundationgeo/K (L03/foundationgeo), cut/depthpro2/U (L01/depthpro2), cut/unidepth_v2/U (L01/unidepth_v2), cut/unidepth_v2/U+c (L02/unidepth_v2), cut/unidepth_v2/own (L13/unidepth_v2), cut/unidepth_v2/K (L03/unidepth_v2), cut/moge2_vitl_normal/U+c (L02/moge2_vitl_normal), cut/moge3/U+c (L02/moge3), cut/moge3_vitg/U+c (L02/moge3_vitg), cut/moge2_vitb/K (L03/moge2_vitb), cut/unidepth_v2_vitb/U (L01/unidepth_v2_vitb), cut/unidepth_v2_vitb/U+c (L02/unidepth_v2_vitb), cut/unidepth_v2_vitb/own (L13/unidepth_v2_vitb), cut/unidepth_v2_vits/U (L01/unidepth_v2_vits), cut/unidepth_v2_vits/U+c (L02/unidepth_v2_vits), cut/unidepth_v2_vits/own (L13/unidepth_v2_vits), cut/unik3d_vitb/U+c (L02/unik3d_vitb), cut/unik3d_vitb/own (L13/unik3d_vitb), cut/unik3d_vitb/K (L03/unik3d_vitb), cut/unik3d_vits/U (L01/unik3d_vits), cut/unik3d_vits/U+c (L02/unik3d_vits), cut/unik3d_vits/own (L13/unik3d_vits), cut/depthpro2_b/U (L01/depthpro2_b), cut/depthpro2_b/U+c (L02/depthpro2_b), cut/depthpro2_b/own (L13/depthpro2_b), cut/depthpro2_s/U (L01/depthpro2_s), cut/depthpro2_s/U+c (L02/depthpro2_s), cut/depthpro2_s/own (L13/depthpro2_s), cut/const/U (L04), cut/ownconst/U (L05), cut/avg4/U (L01/avg4), cut/avg4-MA/U (paper S8), cut/avg5/U (paper 5.1, S2), cut/avg5/K (paper S2), cut/avg5-MA/U (paper 5.1), cut/avg5-DPH/U (paper 5.1), cut/avg5run-MA/U (paper S8), whole/metricanything_pointmap/U (L08/metricanything_pointmap), whole/metricanything_pointmap/U+c (L16), whole/metricanything_pointmap/own (), whole/metricanything_pointmap/K (L11/metricanything_pointmap), whole/unidepth_v2/U (L21), whole/unidepth_v2/U+c (L22/unidepth_v2), whole/unidepth_v2/own (), whole/unidepth_v2/K (L11/unidepth_v2), whole/const/U (), whole/const/K (L07), whole/ownconst/U (), whole/avg4/U (), whole/avg4/K (L11/avg4), whole/avg4-MA/U (paper S8), whole/avg5run-MA/U (paper S8)
+CONTRADICTIONS (usual and over sets decided in opposite directions; the two estimands differ): none
+ COUNT cut U: of 18 runs ahead of MoGe-2 (or +c / own): usual 5 ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'foundationgeo', 'depthpro2']; over sets 0 []; new set 0
+ COUNT cut U+c: of 18 runs ahead of MoGe-2 (or +c / own): usual 2 ['depthpro2_h', 'metricanything_pointmap']; over sets 0 []; new set 0
+ COUNT cut own: of 18 runs ahead of MoGe-2 (or +c / own): usual 2 ['depthpro2_h', 'metricanything_pointmap']; over sets 0 []; new set 0
+ COUNT cut K: of 18 runs ahead of MoGe-2 (or +c / own): usual 0 []; over sets 0 []; new set 0
+ COUNT whole U: of 4 runs ahead of MoGe-2 (or +c / own): usual 1 ['metricanything_pointmap']; over sets 0 []; new set 0
+ COUNT whole U+c: of 4 runs ahead of MoGe-2 (or +c / own): usual 1 ['metricanything_pointmap']; over sets 0 []; new set 0
+ COUNT whole own: of 4 runs ahead of MoGe-2 (or +c / own): usual 1 ['metricanything_pointmap']; over sets 0 []; new set 0
+ COUNT whole K: of 4 runs ahead of MoGe-2 (or +c / own): usual 0 []; over sets 0 []; new set 0
+
+POSITIVE CONTROL (R§5): larger over smaller size of one model, cut
+  U: decided over sets 10 of 13; usual 12; new set 2; against the larger: none -> the over-sets column can see real gaps
+    moge2/moge2_vitb 12.3 [2.9, 20.8] ahead; moge2/moge2_vits 25.1 [10.9, 37.1] ahead; moge2_vitb/moge2_vits 14.7 [3.3, 24.7] ahead; unidepth_v2/unidepth_v2_vitb 17.2 [12.9, 21.2] ahead; unidepth_v2/unidepth_v2_vits 31.1 [19.6, 40.9] ahead; unidepth_v2_vitb/unidepth_v2_vits 16.8 [5.4, 26.8] ahead; unik3d/unik3d_vitb 16.0 [-3.8, 32.1] not shown; unik3d/unik3d_vits 34.8 [19.0, 47.5] ahead; unik3d_vitb/unik3d_vits 22.3 [15.9, 28.2] ahead; depthpro2/depthpro2_b 18.0 [10.2, 25.1] ahead; depthpro2/depthpro2_s 24.3 [11.1, 35.6] ahead; depthpro2_b/depthpro2_s 7.7 [-2.8, 17.1] not shown; moge3_vitg/moge3 2.0 [-15.3, 16.6] not shown
+    description: 28 pairs of the eight large models decided over sets: 7; largest Depth Pro 2 over the smaller Depth Pro 2 sizes: depthpro2 ahead; depthpro2_b ahead; depthpro2_s ahead
+  K: decided over sets 7 of 13; usual 12; new set 2; against the larger: none
+    moge2/moge2_vitb 18.4 [-2.6, 35.1] not shown; moge2/moge2_vits 30.0 [23.9, 35.7] ahead; moge2_vitb/moge2_vits 14.3 [-4.4, 29.6] not shown; unidepth_v2/unidepth_v2_vitb 14.5 [-0.7, 27.5] not shown; unidepth_v2/unidepth_v2_vits 29.2 [10.2, 44.2] ahead; unidepth_v2_vitb/unidepth_v2_vits 17.1 [-1.2, 32.2] not shown; unik3d/unik3d_vitb 16.2 [-9.0, 35.6] not shown; unik3d/unik3d_vits 34.1 [6.7, 53.5] ahead; unik3d_vitb/unik3d_vits 21.4 [9.8, 31.4] ahead; depthpro2/depthpro2_b 27.0 [15.4, 36.9] ahead; depthpro2/depthpro2_s 39.3 [29.9, 47.5] ahead; depthpro2_b/depthpro2_s 17.0 [4.5, 27.8] ahead; moge3_vitg/moge3 -6.2 [-22.4, 7.9] not shown
+    description: 28 pairs of the eight large models decided over sets: 6; largest Depth Pro 2 over the smaller Depth Pro 2 sizes: depthpro2 not shown; depthpro2_b ahead; depthpro2_s ahead
+
+LEADER ON SIX WINS THE SEVENTH (R§6, description, cut)
+  U, eight large (with the older Depth Pro): 123 of 196 = 63%
+  U, seven large (without it): 77 of 147 = 52%
+  U, the 13 size pairs: 81 of 91 = 89%
+  K, eight large (with the older Depth Pro): 139 of 196 = 71%
+  K, seven large (without it): 97 of 147 = 66%
+  K, the 13 size pairs: 79 of 91 = 87%
+
+SPREAD AROUND THE SET'S OWN OFFSET (R§6, diagnostic: uses the truth; cut [E, P_cut]): gain of each run over MoGe-2 in spread
+  depthpro2_h U: usual 10.6 [1.7, 18.3] ahead | over sets 5.5 [-29.6, 31.0] not shown
+  metricanything_pointmap U: usual 6.4 [2.8, 9.9] ahead | over sets 6.6 [-18.8, 26.5] not shown
+  unik3d U: usual 4.6 [-9.0, 14.8] not shown | over sets 6.3 [-20.1, 26.9] not shown
+  foundationgeo U: usual 3.4 [-8.8, 13.7] not shown | over sets 4.5 [-29.2, 29.4] not shown
+  depthpro2 U: usual -10.7 [-22.3, -1.8] behind | over sets -15.0 [-39.9, 5.6] not shown
+  unidepth_v2 U: usual -12.4 [-31.0, 1.6] not shown | over sets -1.4 [-51.6, 32.2] not shown
+  moge2_vitl_normal U: usual 1.5 [-2.9, 5.6] not shown | over sets 1.8 [-2.2, 5.5] not shown
+  moge3 U: usual 2.2 [-4.6, 8.1] not shown | over sets 3.0 [-4.8, 10.2] not shown
+  moge3_vitg U: usual -6.9 [-16.1, 1.5] not shown | over sets -5.5 [-22.0, 8.8] not shown
+  depth_pro U: usual -96.6 [-128.3, -69.3] behind | over sets -80.7 [-186.2, -14.1] behind
+  moge2_vitb U: usual -4.5 [-13.8, 4.2] not shown | over sets -6.8 [-25.3, 9.1] not shown
+  moge2_vits U: usual -26.3 [-42.4, -13.9] behind | over sets -29.1 [-47.5, -13.0] behind
+  unidepth_v2_vitb U: usual -34.8 [-59.5, -14.9] behind | over sets -11.7 [-81.6, 31.3] not shown
+  unidepth_v2_vits U: usual -80.0 [-105.4, -60.8] behind | over sets -55.1 [-145.8, 2.2] not shown
+  unik3d_vitb U: usual -13.2 [-31.6, 0.4] not shown | over sets -5.4 [-46.0, 24.0] not shown
+  unik3d_vits U: usual -61.0 [-80.7, -45.6] behind | over sets -46.9 [-107.1, -4.2] behind
+  depthpro2_b U: usual -34.1 [-48.7, -21.6] behind | over sets -33.5 [-64.1, -8.6] behind
+  depthpro2_s U: usual -50.0 [-71.5, -33.3] behind | over sets -50.0 [-91.4, -17.7] behind
+  depthpro2_h K: usual 26.1 [19.0, 33.0] ahead | over sets 20.7 [-7.1, 41.3] not shown
+  metricanything_pointmap K: usual 0.5 [-3.7, 4.5] not shown | over sets 0.3 [-8.4, 8.3] not shown
+  unik3d K: usual 12.0 [-0.5, 22.6] not shown | over sets 16.3 [3.5, 27.4] ahead
+  foundationgeo K: usual -4.2 [-20.4, 10.0] not shown | over sets -4.4 [-28.6, 15.3] not shown
+  depthpro2 K: usual -0.9 [-9.4, 6.6] not shown | over sets -6.6 [-21.8, 6.7] not shown
+  unidepth_v2 K: usual -11.8 [-27.8, 2.0] not shown | over sets 3.7 [-34.3, 31.0] not shown
+  moge2_vitl_normal K: usual 4.3 [-1.6, 9.8] not shown | over sets 4.6 [-0.0, 9.0] not shown
+  moge3 K: usual 6.5 [0.0, 12.4] ahead | over sets 5.3 [-0.3, 10.6] not shown
+  moge3_vitg K: usual -2.8 [-11.2, 4.4] not shown | over sets 0.2 [-10.0, 9.5] not shown
+  depth_pro K: usual -127.5 [-164.0, -94.3] behind | over sets -117.7 [-301.7, -17.9] behind
+  moge2_vitb K: usual -6.3 [-15.3, 3.2] not shown | over sets -13.0 [-32.6, 3.7] not shown
+  moge2_vits K: usual -26.0 [-43.3, -13.5] behind | over sets -32.8 [-48.9, -18.5] behind
+  unidepth_v2_vitb K: usual -47.7 [-72.3, -25.9] behind | over sets -19.2 [-75.1, 18.9] not shown
+  unidepth_v2_vits K: usual -81.9 [-105.5, -62.8] behind | over sets -42.6 [-121.4, 8.2] not shown
+  unik3d_vitb K: usual -18.0 [-36.6, -4.2] behind | over sets -2.7 [-29.5, 18.5] not shown
+  unik3d_vits K: usual -61.2 [-78.6, -46.2] behind | over sets -37.7 [-93.4, 2.0] not shown
+  depthpro2_b K: usual -36.7 [-48.9, -25.8] behind | over sets -39.0 [-55.6, -24.1] behind
+  depthpro2_s K: usual -60.1 [-83.1, -41.9] behind | over sets -65.4 [-81.8, -50.4] behind
+  per set, U: signed offset (places-equal mean of e) and spread, for MoGe-2 and the 18 runs
+    moge2: NYUv2 -0.004 / 0.058; KITTI -0.198 / 0.077; ETH3D +0.000 / 0.096; iBims-1 -0.058 / 0.110; DDAD -0.054 / 0.125; DIODE -0.145 / 0.142; HAMMER +0.006 / 0.228
+    depthpro2_h: NYUv2 +0.011 / 0.070; KITTI +0.004 / 0.084; ETH3D +0.015 / 0.127; iBims-1 +0.090 / 0.113; DDAD -0.036 / 0.087; DIODE -0.067 / 0.151; HAMMER +0.004 / 0.116
+    metricanything_pointmap: NYUv2 -0.002 / 0.072; KITTI -0.058 / 0.067; ETH3D -0.009 / 0.101; iBims-1 -0.058 / 0.112; DDAD +0.007 / 0.069; DIODE -0.081 / 0.149; HAMMER +0.097 / 0.214
+    unik3d: NYUv2 +0.069 / 0.064; KITTI +0.058 / 0.050; ETH3D +0.076 / 0.130; iBims-1 +0.023 / 0.074; DDAD -0.030 / 0.137; DIODE -0.075 / 0.140; HAMMER +0.195 / 0.201
+    foundationgeo: NYUv2 +0.027 / 0.062; KITTI -0.018 / 0.053; ETH3D +0.011 / 0.165; iBims-1 -0.072 / 0.078; DDAD +0.058 / 0.124; DIODE -0.157 / 0.157; HAMMER -0.011 / 0.169
+    depthpro2: NYUv2 +0.014 / 0.081; KITTI -0.028 / 0.094; ETH3D +0.048 / 0.151; iBims-1 +0.081 / 0.123; DDAD -0.038 / 0.107; DIODE -0.033 / 0.157; HAMMER +0.054 / 0.212
+    unidepth_v2: NYUv2 +0.082 / 0.055; KITTI +0.037 / 0.052; ETH3D +0.135 / 0.160; iBims-1 -0.036 / 0.071; DDAD -0.061 / 0.112; DIODE -0.007 / 0.289; HAMMER +0.260 / 0.202
+    moge2_vitl_normal: NYUv2 -0.006 / 0.053; KITTI -0.193 / 0.076; ETH3D -0.023 / 0.101; iBims-1 -0.071 / 0.112; DDAD -0.060 / 0.120; DIODE -0.137 / 0.137; HAMMER -0.020 / 0.223
+    moge3: NYUv2 -0.008 / 0.053; KITTI -0.218 / 0.065; ETH3D -0.014 / 0.100; iBims-1 -0.093 / 0.115; DDAD -0.049 / 0.133; DIODE -0.140 / 0.137; HAMMER -0.053 / 0.216
+    moge3_vitg: NYUv2 -0.005 / 0.055; KITTI -0.196 / 0.087; ETH3D -0.020 / 0.136; iBims-1 -0.081 / 0.099; DDAD -0.068 / 0.112; DIODE -0.101 / 0.150; HAMMER +0.031 / 0.255
+    depth_pro: NYUv2 +0.054 / 0.072; KITTI -0.266 / 0.113; ETH3D -0.385 / 0.453; iBims-1 +0.033 / 0.134; DDAD -0.387 / 0.264; DIODE -0.279 / 0.330; HAMMER +0.197 / 0.278
+    moge2_vitb: NYUv2 +0.002 / 0.069; KITTI -0.238 / 0.068; ETH3D +0.033 / 0.129; iBims-1 -0.095 / 0.118; DDAD -0.077 / 0.133; DIODE -0.088 / 0.169; HAMMER -0.092 / 0.188
+    moge2_vits: NYUv2 -0.053 / 0.078; KITTI -0.245 / 0.092; ETH3D -0.056 / 0.153; iBims-1 -0.115 / 0.145; DDAD -0.056 / 0.147; DIODE -0.179 / 0.206; HAMMER +0.096 / 0.235
+    unidepth_v2_vitb: NYUv2 +0.099 / 0.059; KITTI +0.067 / 0.047; ETH3D +0.195 / 0.162; iBims-1 -0.043 / 0.089; DDAD -0.113 / 0.093; DIODE +0.078 / 0.396; HAMMER +0.338 / 0.281
+    unidepth_v2_vits: NYUv2 +0.103 / 0.071; KITTI +0.058 / 0.079; ETH3D +0.291 / 0.281; iBims-1 -0.043 / 0.112; DDAD +0.039 / 0.141; DIODE +0.138 / 0.475; HAMMER +0.446 / 0.346
+    unik3d_vitb: NYUv2 +0.081 / 0.068; KITTI +0.013 / 0.060; ETH3D +0.169 / 0.162; iBims-1 -0.024 / 0.085; DDAD -0.113 / 0.084; DIODE -0.041 / 0.209; HAMMER +0.300 / 0.279
+    unik3d_vits: NYUv2 +0.089 / 0.081; KITTI +0.037 / 0.079; ETH3D +0.224 / 0.224; iBims-1 -0.051 / 0.101; DDAD -0.021 / 0.156; DIODE +0.019 / 0.337; HAMMER +0.345 / 0.367
+    depthpro2_b: NYUv2 +0.067 / 0.093; KITTI -0.054 / 0.099; ETH3D +0.027 / 0.169; iBims-1 +0.111 / 0.137; DDAD -0.102 / 0.110; DIODE +0.001 / 0.189; HAMMER +0.155 / 0.323
+    depthpro2_s: NYUv2 +0.060 / 0.115; KITTI -0.003 / 0.108; ETH3D -0.012 / 0.184; iBims-1 +0.104 / 0.167; DDAD -0.060 / 0.111; DIODE +0.015 / 0.220; HAMMER +0.263 / 0.349
+  per set, K: signed offset (places-equal mean of e) and spread, for MoGe-2 and the 18 runs
+    moge2: NYUv2 -0.003 / 0.049; KITTI -0.000 / 0.036; ETH3D +0.023 / 0.094; iBims-1 +0.004 / 0.081; DDAD +0.015 / 0.056; DIODE +0.022 / 0.135; HAMMER +0.192 / 0.206
+    depthpro2_h: NYUv2 +0.051 / 0.047; KITTI +0.078 / 0.033; ETH3D -0.023 / 0.090; iBims-1 +0.055 / 0.059; DDAD +0.016 / 0.050; DIODE -0.036 / 0.126; HAMMER +0.104 / 0.081
+    metricanything_pointmap: NYUv2 -0.084 / 0.058; KITTI -0.044 / 0.034; ETH3D -0.030 / 0.094; iBims-1 -0.031 / 0.083; DDAD +0.008 / 0.050; DIODE +0.022 / 0.135; HAMMER +0.202 / 0.200
+    unik3d: NYUv2 +0.028 / 0.045; KITTI +0.035 / 0.025; ETH3D +0.056 / 0.096; iBims-1 +0.013 / 0.059; DDAD -0.060 / 0.040; DIODE +0.040 / 0.124; HAMMER +0.210 / 0.189
+    foundationgeo: NYUv2 -0.007 / 0.050; KITTI +0.062 / 0.041; ETH3D -0.001 / 0.146; iBims-1 -0.000 / 0.060; DDAD +0.027 / 0.060; DIODE +0.020 / 0.138; HAMMER +0.187 / 0.189
+    depthpro2: NYUv2 +0.054 / 0.059; KITTI +0.046 / 0.047; ETH3D +0.009 / 0.103; iBims-1 +0.046 / 0.073; DDAD +0.014 / 0.066; DIODE -0.002 / 0.131; HAMMER +0.154 / 0.185
+    unidepth_v2: NYUv2 +0.050 / 0.047; KITTI +0.026 / 0.025; ETH3D +0.087 / 0.115; iBims-1 -0.003 / 0.059; DDAD -0.073 / 0.042; DIODE +0.129 / 0.255; HAMMER +0.263 / 0.192
+    moge2_vitl_normal: NYUv2 -0.004 / 0.043; KITTI -0.003 / 0.036; ETH3D +0.010 / 0.087; iBims-1 -0.008 / 0.083; DDAD +0.009 / 0.055; DIODE +0.019 / 0.124; HAMMER +0.181 / 0.201
+    moge3: NYUv2 -0.002 / 0.046; KITTI -0.005 / 0.034; ETH3D +0.024 / 0.086; iBims-1 -0.009 / 0.085; DDAD +0.021 / 0.056; DIODE +0.037 / 0.118; HAMMER +0.179 / 0.190
+    moge3_vitg: NYUv2 +0.002 / 0.046; KITTI +0.015 / 0.036; ETH3D +0.033 / 0.109; iBims-1 -0.016 / 0.069; DDAD +0.004 / 0.057; DIODE +0.051 / 0.129; HAMMER +0.242 / 0.230
+    depth_pro: NYUv2 +0.009 / 0.073; KITTI -0.019 / 0.090; ETH3D -0.446 / 0.433; iBims-1 +0.033 / 0.101; DDAD -0.369 / 0.292; DIODE -0.226 / 0.328; HAMMER +0.171 / 0.180
+    moge2_vitb: NYUv2 -0.002 / 0.057; KITTI +0.052 / 0.051; ETH3D +0.063 / 0.118; iBims-1 +0.015 / 0.088; DDAD +0.032 / 0.064; DIODE +0.093 / 0.156; HAMMER +0.147 / 0.164
+    moge2_vits: NYUv2 -0.017 / 0.067; KITTI +0.032 / 0.059; ETH3D +0.024 / 0.126; iBims-1 -0.009 / 0.108; DDAD +0.030 / 0.076; DIODE +0.066 / 0.173; HAMMER +0.281 / 0.220
+    unidepth_v2_vitb: NYUv2 +0.065 / 0.053; KITTI +0.006 / 0.028; ETH3D +0.112 / 0.131; iBims-1 -0.008 / 0.076; DDAD -0.080 / 0.051; DIODE +0.190 / 0.361; HAMMER +0.339 / 0.272
+    unidepth_v2_vits: NYUv2 +0.064 / 0.061; KITTI +0.024 / 0.030; ETH3D +0.239 / 0.195; iBims-1 -0.001 / 0.084; DDAD -0.056 / 0.059; DIODE +0.234 / 0.442; HAMMER +0.455 / 0.325
+    unik3d_vitb: NYUv2 +0.043 / 0.048; KITTI +0.009 / 0.026; ETH3D +0.112 / 0.115; iBims-1 +0.012 / 0.069; DDAD -0.072 / 0.049; DIODE +0.104 / 0.176; HAMMER +0.336 / 0.291
+    unik3d_vits: NYUv2 +0.041 / 0.058; KITTI +0.009 / 0.030; ETH3D +0.193 / 0.145; iBims-1 -0.001 / 0.077; DDAD -0.004 / 0.098; DIODE +0.181 / 0.312; HAMMER +0.388 / 0.340
+    depthpro2_b: NYUv2 +0.108 / 0.072; KITTI +0.020 / 0.059; ETH3D -0.012 / 0.131; iBims-1 +0.076 / 0.090; DDAD -0.050 / 0.084; DIODE +0.032 / 0.172; HAMMER +0.255 / 0.290
+    depthpro2_s: NYUv2 +0.100 / 0.094; KITTI +0.071 / 0.068; ETH3D -0.051 / 0.158; iBims-1 +0.069 / 0.122; DDAD -0.007 / 0.089; DIODE +0.046 / 0.202; HAMMER +0.364 / 0.318
+  the paper's candidate sentence, largest Depth Pro 2 with K, desk 20.2 [6.7, 31.6]: 26.1 [19.0, 33.0] (differs from the desk)
+  cells ahead: usual 4 of 36; over sets 1 of 36; largest Depth Pro 2 with K: 26.1 [19.0, 33.0] ahead, over sets 20.7 [-7.1, 41.3] not shown
+
+TOKEN PART (R§6, the blind part; [E, P_cut] and [E, P_whole]): low tokens minus top tokens, seven-set mean |e| and spread; D per set = mean over sets of |change of |e|_s| - |change of spread_s|
+  photos missing at the low level (left out): 0 in all
+  cut moge2 U: |e| -0.0069 [-0.0104, -0.0034]; spread 0.0007 [-0.0022, 0.0036]; D per set 0.0084 [0.0048, 0.0108] -> spread moves less; D after averaging over sets 0.0062 [0.0005, 0.0093]
+  cut moge2 K: |e| 0.0013 [-0.0008, 0.0034]; spread -0.0002 [-0.0021, 0.0017]; D per set 0.0005 [-0.0013, 0.0019] -> spread moves not shown; D after averaging over sets 0.0012 [-0.0016, 0.0026]
+  cut metricanything_pointmap U: |e| 0.0020 [-0.0017, 0.0055]; spread 0.0007 [-0.0022, 0.0035]; D per set 0.0022 [-0.0009, 0.0057] -> spread moves not shown; D after averaging over sets 0.0013 [-0.0018, 0.0040]
+  cut metricanything_pointmap K: |e| 0.0007 [-0.0014, 0.0027]; spread -0.0006 [-0.0023, 0.0010]; D per set 0.0039 [0.0017, 0.0055] -> spread moves less; D after averaging over sets 0.0000 [-0.0017, 0.0022]
+  cut unik3d U: |e| -0.0004 [-0.0050, 0.0046]; spread 0.0008 [-0.0037, 0.0054]; D per set 0.0049 [-0.0003, 0.0099] -> spread moves not shown; D after averaging over sets -0.0004 [-0.0038, 0.0040]
+  cut unik3d K: |e| 0.0007 [-0.0017, 0.0036]; spread 0.0016 [-0.0013, 0.0048]; D per set 0.0034 [0.0014, 0.0047] -> spread moves less; D after averaging over sets -0.0009 [-0.0030, 0.0018]
+  cut foundationgeo U: |e| 0.0002 [-0.0026, 0.0027]; spread 0.0003 [-0.0024, 0.0028]; D per set 0.0013 [-0.0004, 0.0027] -> spread moves not shown; D after averaging over sets -0.0001 [-0.0013, 0.0013]
+  cut foundationgeo K: |e| -0.0044 [-0.0068, -0.0022]; spread -0.0006 [-0.0029, 0.0015]; D per set 0.0030 [0.0001, 0.0042] -> spread moves less; D after averaging over sets 0.0038 [0.0009, 0.0051]
+  cut unidepth_v2 U: |e| -0.0069 [-0.0109, -0.0028]; spread -0.0026 [-0.0061, 0.0010]; D per set 0.0053 [0.0007, 0.0088] -> spread moves less; D after averaging over sets 0.0043 [0.0002, 0.0081]
+  cut unidepth_v2 K: |e| -0.0007 [-0.0037, 0.0022]; spread -0.0039 [-0.0064, -0.0015]; D per set 0.0010 [-0.0019, 0.0033] -> spread moves not shown; D after averaging over sets -0.0032 [-0.0054, 0.0005]
+  whole moge2 U: |e| -0.0065 [-0.0101, -0.0031]; spread 0.0010 [-0.0020, 0.0040]; D per set 0.0100 [0.0062, 0.0124] -> spread moves less; D after averaging over sets 0.0055 [-0.0004, 0.0091]
+  whole moge2 K: |e| 0.0015 [-0.0007, 0.0037]; spread 0.0000 [-0.0020, 0.0019]; D per set 0.0007 [-0.0012, 0.0025] -> spread moves not shown; D after averaging over sets 0.0015 [-0.0015, 0.0028]
+  whole metricanything_pointmap U: |e| 0.0038 [-0.0002, 0.0077]; spread 0.0010 [-0.0021, 0.0040]; D per set 0.0036 [0.0004, 0.0077] -> spread moves less; D after averaging over sets 0.0028 [-0.0014, 0.0059]
+  whole metricanything_pointmap K: |e| 0.0021 [-0.0002, 0.0042]; spread 0.0011 [-0.0007, 0.0030]; D per set 0.0021 [-0.0000, 0.0043] -> spread moves not shown; D after averaging over sets 0.0009 [-0.0010, 0.0027]
+  whole unik3d U: |e| -0.0052 [-0.0102, 0.0001]; spread -0.0010 [-0.0058, 0.0041]; D per set 0.0096 [0.0035, 0.0139] -> spread moves less; D after averaging over sets 0.0042 [-0.0027, 0.0083]
+  whole unik3d K: |e| 0.0040 [0.0013, 0.0072]; spread 0.0015 [-0.0013, 0.0048]; D per set 0.0036 [0.0020, 0.0056] -> spread moves less; D after averaging over sets 0.0025 [0.0001, 0.0048]
+  whole foundationgeo U: |e| 0.0007 [-0.0023, 0.0034]; spread 0.0012 [-0.0010, 0.0034]; D per set -0.0001 [-0.0016, 0.0022] -> spread moves not shown; D after averaging over sets -0.0006 [-0.0020, 0.0017]
+  whole foundationgeo K: |e| -0.0025 [-0.0048, -0.0003]; spread -0.0006 [-0.0028, 0.0013]; D per set 0.0034 [0.0014, 0.0047] -> spread moves less; D after averaging over sets 0.0019 [-0.0006, 0.0032]
+  whole unidepth_v2 U: |e| -0.0020 [-0.0057, 0.0016]; spread -0.0029 [-0.0063, 0.0005]; D per set 0.0045 [0.0013, 0.0082] -> spread moves less; D after averaging over sets -0.0009 [-0.0041, 0.0027]
+  whole unidepth_v2 K: |e| -0.0061 [-0.0093, -0.0031]; spread -0.0059 [-0.0085, -0.0034]; D per set 0.0025 [0.0003, 0.0060] -> spread moves less; D after averaging over sets 0.0002 [-0.0032, 0.0033]
+  cells where the spread moves less: 12 of 20; more: 0; not shown: 8
+
+CPU 0.9 min; done

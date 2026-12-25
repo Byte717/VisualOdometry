@@ -1,0 +1,35 @@
+X28 step2_run 2b ; commit given: e5ebacb
+sha256 1a66aefc923d30884613047ba0ec77c52631f5ce3bf61a55be4a13b46ead6512 /common/users/$USER/x28/code/step2_run.py
+sha256 8446a924355ff159e8ac7b149d306c573f90a326bb3ecb85a8a779f608b4cbfe /common/users/$USER/x28/code/step2_readers.py
+sha256 ef6b4d20816d1daf28fdbab28ee09ca63aeaf95695f7ff9ba623e42888df4f20 /common/users/$USER/x28/code/step2_pnp.py
+sha256 eeb3ded05e68869765141021220b3a26e7038e3e3d7ca16400aa0d98edf0bd32 /common/users/$USER/vo/code/x22/list.json
+extrinsic direction scene2_traj1_1/000000: as given 0.00042, inverted 0.11836
+sensor unit gate scene2_traj1_1/000000: median ln(depth-view truth / D-ToF) -0.008 (must be within +-ln 2)
+Traceback (most recent call last):
+  File "/common/users/$USER/x28/code/step2_run.py", line 206, in <module>
+    exit(main(len(argv), *argv))
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/x28/code/step2_run.py", line 174, in main
+    d, K = copy_truth(i); a, r0, r1 = SR.extrinsic_direction(rel, i, K, d.shape); inv.append((a, min(r0, r1))); print(f'extrinsic direction {i}: as given {r0:.5f}, inverted {r1:.5f}', flush=True)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/x28/code/step2_readers.py", line 103, in extrinsic_direction
+    m = tof_in_rgb(rel, i, K_rgb, hw, inv, gd); k = (m > 0) & (gr > 0); res.append(float(np.median(np.abs(np.log(m[k]/gr[k])))) if k.sum() > 1000 else np.inf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/x28/code/step2_readers.py", line 91, in tof_in_rgb
+    rec, f = i.split('/'); Kd = K_of(f'{rel}/{rec}/l515_depth/intrinsics.txt'); T = mat(f'{rel}/{rec}/extrinsics/l515_depth_to_rgb.txt'); T = np.linalg.inv(T) if invert else T
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/x28/code/step2_readers.py", line 22, in K_of
+    return np.loadtxt(p).reshape(3, 3)
+           ^^^^^^^^^^^^^
+  File "/common/users/$USER/vo/env/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 1381, in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/vo/env/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 1011, in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/vo/env/lib/python3.12/site-packages/numpy/lib/_datasource.py", line 192, in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/common/users/$USER/vo/env/lib/python3.12/site-packages/numpy/lib/_datasource.py", line 529, in open
+    raise FileNotFoundError(f"{path} not found.")
+FileNotFoundError: /common/users/$USER/x28/downloads/release/scene5_traj1_1/l515_depth/intrinsics.txt not found.

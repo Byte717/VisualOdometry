@@ -1,0 +1,713 @@
+{
+ "group": "G03_lines",
+ "task": "A1 blind replication, Table 3, pairs, S1 lines and common origin, 3.2 encoder families",
+ "items": [
+  {
+   "id": "L93.1",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 8 models, unknown camera, 12 same-family different-line pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.2",
+   "status": "cannot",
+   "point": null,
+   "method": "Count of different-line pairs among the 8 published models with same encoder family.",
+   "ambiguity": "Encoder families not given.",
+   "cannot_reason": "ENC. Only the totals are computable from the paper's line tables: 28 - 5 = 23 different-line pairs among 8 models (Table 3 lines); 66 - 8 = 58 among 12 (S1 seven lines).",
+   "note": "Totals 23 and 58 recomputed; the split cannot be."
+  },
+  {
+   "id": "L93.3",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 8 models, unknown camera, 11 different-family pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.4",
+   "status": "cannot",
+   "point": null,
+   "method": "Count of different-line pairs among the 8 published models with different encoder families.",
+   "ambiguity": "Encoder families not given.",
+   "cannot_reason": "ENC. Only the totals are computable from the paper's line tables: 28 - 5 = 23 different-line pairs among 8 models (Table 3 lines); 66 - 8 = 58 among 12 (S1 seven lines).",
+   "note": "Totals 23 and 58 recomputed; the split cannot be."
+  },
+  {
+   "id": "L93.5",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 8 models, true camera, same-family pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.6",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 8 models, true camera, different-family pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.7",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 12 models, true camera, 27 same-family pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.8",
+   "status": "cannot",
+   "point": null,
+   "method": "Count of different-line same-family pairs among the 12 true-camera models.",
+   "ambiguity": "Encoder families not given.",
+   "cannot_reason": "ENC. Only the totals are computable from the paper's line tables: 28 - 5 = 23 different-line pairs among 8 models (Table 3 lines); 66 - 8 = 58 among 12 (S1 seven lines).",
+   "note": "Totals 23 and 58 recomputed; the split cannot be."
+  },
+  {
+   "id": "L93.9",
+   "status": "cannot",
+   "point": null,
+   "method": "Mean pair correlation of signed e: 12 models, true camera, 31 different-family pairs.",
+   "ambiguity": "Correlation measure and encoder-family assignment undefined in the paper.",
+   "cannot_reason": "ENC. CORR."
+  },
+  {
+   "id": "L93.10",
+   "status": "cannot",
+   "point": null,
+   "method": "Count of different-line different-family pairs among the 12 true-camera models.",
+   "ambiguity": "Encoder families not given.",
+   "cannot_reason": "ENC. Only the totals are computable from the paper's line tables: 28 - 5 = 23 different-line pairs among 8 models (Table 3 lines); 66 - 8 = 58 among 12 (S1 seven lines).",
+   "note": "Totals 23 and 58 recomputed; the split cannot be."
+  },
+  {
+   "id": "L93.w1",
+   "status": "computed",
+   "point": 8,
+   "method": "Count of the published models with unknown-camera runs named under Table 3 (MoGe-2, MoGe-3, MetricAnything, UniDepthV2, UniK3D, FoundationGeo, Depth Pro, Depth Pro 2); all 8 present in errors_44runs.npz with and without camera.",
+   "ambiguity": "Identification of the \"eight published models\" with the Table 3 list is inferred (5.1: \"fixed list of eight\").",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L93.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "Count of models present only with the true camera, per S1: Metric3D v2 (metric3d_v2), Depth Anything 3 (da3_metric_withK), DepthVLM (depthvlm_withK), MetricAnything depth-map (metricanything_depthmap); all present in the npz; da3 and depthvlm have only _withK runs.",
+   "ambiguity": "Line 93 does not name them; taken from S1. That metric3d_v2 and metricanything_depthmap are true-camera runs rests on the paper (S1, Table 5 caption: 18 unknown-camera runs), not on the run names.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L216.2",
+   "status": "computed",
+   "point": 0.1413,
+   "lo": 0.1281,
+   "hi": 0.1547,
+   "lo_sd": 0.0004,
+   "hi_sd": 0.0006,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. ln units.",
+   "ambiguity": "AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places for point (NYUv2 157, DDAD 50)",
+     "point": 0.1415
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 0.1405
+    }
+   ]
+  },
+  {
+   "id": "L217.2",
+   "status": "computed",
+   "point": 0.1176,
+   "lo": 0.105,
+   "hi": 0.131,
+   "lo_sd": 0.0005,
+   "hi_sd": 0.0005,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. ln units.",
+   "ambiguity": "AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places for point (NYUv2 157, DDAD 50)",
+     "point": 0.1177
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 0.117
+    }
+   ]
+  },
+  {
+   "id": "L217.3",
+   "status": "computed",
+   "point": 16.78,
+   "lo": 14.663,
+   "hi": 19.073,
+   "lo_sd": 0.11,
+   "hi_sd": 0.082,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. Gain = 100(1 - row2/row1) in each draw; % positive = less error.",
+   "ambiguity": "AG. AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 15.47,
+     "lo": 12.85,
+     "hi": 17.96
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 16.83
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 16.72
+    }
+   ]
+  },
+  {
+   "id": "L218.2",
+   "status": "computed",
+   "point": 0.107,
+   "lo": 0.0946,
+   "hi": 0.1204,
+   "lo_sd": 0.0004,
+   "hi_sd": 0.0004,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. ln units.",
+   "ambiguity": "AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places for point (NYUv2 157, DDAD 50)",
+     "point": 0.107
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 0.1066
+    }
+   ]
+  },
+  {
+   "id": "L218.3",
+   "status": "computed",
+   "point": 9,
+   "lo": 7.52,
+   "hi": 10.755,
+   "lo_sd": 0.051,
+   "hi_sd": 0.073,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. Gain = 100(1 - row3/row2) in each draw; % positive = less error.",
+   "ambiguity": "AG. AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 8.47,
+     "lo": 6.75,
+     "hi": 10.25
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 9.05
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 8.91
+    }
+   ]
+  },
+  {
+   "id": "L219.2",
+   "status": "computed",
+   "point": 0.1012,
+   "lo": 0.0889,
+   "hi": 0.1147,
+   "lo_sd": 0.0004,
+   "hi_sd": 0.0004,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. ln units.",
+   "ambiguity": "AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places for point (NYUv2 157, DDAD 50)",
+     "point": 0.1011
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 0.1008
+    }
+   ]
+  },
+  {
+   "id": "L219.3",
+   "status": "computed",
+   "point": 5.5,
+   "lo": 4.446,
+   "hi": 6.77,
+   "lo_sd": 0.04,
+   "hi_sd": 0.071,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera; Table 3 lines MoGe {moge2, moge3, metricanything_pointmap}, Uni {unidepth_v2, unik3d}, FG {foundationgeo}, DP {depth_pro, depthpro2}; LE; row k = mean over C(4,k) choices of M(average). W. P. Bt. Gain = 100(1 - row4/row3) in each draw; % positive = less error.",
+   "ambiguity": "AG. AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 5.21,
+     "lo": 4.02,
+     "hi": 6.49
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 5.54
+    },
+    {
+     "label": "MoGe-3 = moge3_vitg",
+     "point": 5.43
+    }
+   ]
+  },
+  {
+   "id": "L221.1",
+   "status": "computed",
+   "point": 0.1122,
+   "method": "M of metricanything_pointmap alone (unknown camera), counted as Table 3. W. P. ln units.",
+   "ambiguity": "AP.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places",
+     "point": 0.1122
+    }
+   ]
+  },
+  {
+   "id": "L221.2",
+   "status": "computed",
+   "point": 0.1082,
+   "method": "M of depthpro2_h (largest Depth Pro 2, \"H+\") alone, unknown camera, counted as Table 3. W. P. ln units.",
+   "ambiguity": "AP.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "3.1 block places",
+     "point": 0.1078
+    }
+   ]
+  },
+  {
+   "id": "L221.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Kind A, from printed numbers: number of averaged lines whose Table 3 row is nearest to .108: |.108-.141|=.033, |.108-.118|=.010, |.108-.107|=.001, |.108-.101|=.007 -> 3 lines. Recomputed values agree: .1082 vs row3 .1070.",
+   "ambiguity": "\"about as much as three averaged lines\" read as the k whose row is nearest.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L225.1",
+   "status": "computed",
+   "point": 6.43,
+   "lo": 5.412,
+   "hi": 7.63,
+   "lo_sd": 0.043,
+   "hi_sd": 0.05,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "8 models (moge2, moge3, metricanything_pointmap, unidepth_v2, unik3d, foundationgeo, depth_pro, depthpro2), unknown camera; pair average = mean of the two members' per-photo e. 5 same-line pairs by Table 3 lines. Primary: 100(1 - mean over pairs of M(pair avg) / mean over pairs of (M1+M2)/2). W. P. Bt.",
+   "ambiguity": "How pairs are combined is not stated; alternative = mean of per-pair gains. Camera assumed unknown (Table 3 context). AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-pair gains",
+     "point": 5.84,
+     "lo": 4.91,
+     "hi": 6.98
+    }
+   ]
+  },
+  {
+   "id": "L225.2",
+   "status": "computed",
+   "point": 16.09,
+   "lo": 14.156,
+   "hi": 18.122,
+   "lo_sd": 0.048,
+   "hi_sd": 0.079,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "8 models (moge2, moge3, metricanything_pointmap, unidepth_v2, unik3d, foundationgeo, depth_pro, depthpro2), unknown camera; pair average = mean of the two members' per-photo e. 23 different-line pairs by Table 3 lines. Primary: 100(1 - mean over pairs of M(pair avg) / mean over pairs of (M1+M2)/2). W. P. Bt.",
+   "ambiguity": "How pairs are combined is not stated; alternative = mean of per-pair gains. Camera assumed unknown (Table 3 context). AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-pair gains",
+     "point": 16.13,
+     "lo": 14.22,
+     "hi": 18.13
+    }
+   ]
+  },
+  {
+   "id": "L225.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "Largest k whose added-line gain in Table 3 is positive with interval above 0: gains for k=2,3,4 all have lower end > 0 (k=4: 5.50 [4.45, 6.77]), so the fourth line still helps -> 4. Reuses the L219.3 computation.",
+   "ambiguity": "Printed \"4\" is the ordinal \"fourth\"; read as the line whose gain is still positive with interval above 0.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L453.1",
+   "status": "computed",
+   "point": 17.55,
+   "lo": 14.782,
+   "hi": 20.611,
+   "lo_sd": 0.109,
+   "hi_sd": 0.127,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "First count, unknown camera: MoGe {moge2, moge3, metricanything_pointmap, foundationgeo}, Uni {unidepth_v2, unik3d}, DP {depth_pro, depthpro2}; rows = mean over choices of k lines of M(average). Gain = 100(1 - row2/row1). W. P. Bt.",
+   "ambiguity": "AG. AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 15.57,
+     "lo": 12.26,
+     "hi": 18.84
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 17.6
+    }
+   ]
+  },
+  {
+   "id": "L453.2",
+   "status": "computed",
+   "point": 9.48,
+   "lo": 7.245,
+   "hi": 12.112,
+   "lo_sd": 0.101,
+   "hi_sd": 0.128,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "First count, unknown camera: MoGe {moge2, moge3, metricanything_pointmap, foundationgeo}, Uni {unidepth_v2, unik3d}, DP {depth_pro, depthpro2}; rows = mean over choices of k lines of M(average). Gain = 100(1 - row3/row2). W. P. Bt.",
+   "ambiguity": "AG. AP. AM.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 8.41,
+     "lo": 5.84,
+     "hi": 11.09
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 9.53
+    }
+   ]
+  },
+  {
+   "id": "L453.3",
+   "status": "computed",
+   "point": 1.48,
+   "lo": 1.06,
+   "hi": 2.019,
+   "lo_sd": 0.014,
+   "hi_sd": 0.016,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, seven lines: MoGe {moge2_withK, moge3_withK, metricanything_pointmap_withK, metricanything_depthmap}, Uni {unidepth_v2_withK, unik3d_withK}, FG {foundationgeo_withK}, DP {depth_pro_withK, depthpro2_withK}, Metric3D {metric3d_v2}, DA3 {da3_metric_withK}, DepthVLM {depthvlm_withK}. Gain = 100(1 - M(all 7) / mean over the 7 choices of 6 lines). Seven benchmarks. W. P. Bt.",
+   "ambiguity": "AG. AP. Metric3D v2 size not stated (primary metric3d_v2; alt vitg).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 1.21,
+     "lo": 0.75,
+     "hi": 1.76
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 1.48
+    },
+    {
+     "label": "Metric3D v2 = metric3d_v2_vitg_withK",
+     "point": 1.48
+    }
+   ]
+  },
+  {
+   "id": "L453.4",
+   "status": "computed",
+   "point": 2.51,
+   "lo": 1.858,
+   "hi": 3.269,
+   "lo_sd": 0.024,
+   "hi_sd": 0.032,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, seven lines: MoGe {moge2_withK, moge3_withK, metricanything_pointmap_withK, metricanything_depthmap}, Uni {unidepth_v2_withK, unik3d_withK}, FG {foundationgeo_withK}, DP {depth_pro_withK, depthpro2_withK}, Metric3D {metric3d_v2}, DA3 {da3_metric_withK}, DepthVLM {depthvlm_withK}. Gain = 100(1 - M(all 7) / mean over the 7 choices of 6 lines). Six benchmarks without HAMMER, sets equal. W. P. Bt.",
+   "ambiguity": "AG. AP. Metric3D v2 size not stated (primary metric3d_v2; alt vitg).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 2.36,
+     "lo": 1.65,
+     "hi": 3.12
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 2.52
+    },
+    {
+     "label": "Metric3D v2 = metric3d_v2_vitg_withK",
+     "point": 2.5
+    }
+   ]
+  },
+  {
+   "id": "L453.5",
+   "status": "computed",
+   "point": 1.14,
+   "lo": 0.737,
+   "hi": 1.682,
+   "lo_sd": 0.021,
+   "hi_sd": 0.022,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, seven lines: MoGe {moge2_withK, moge3_withK, metricanything_pointmap_withK, metricanything_depthmap}, Uni {unidepth_v2_withK, unik3d_withK}, FG {foundationgeo_withK}, DP {depth_pro_withK, depthpro2_withK}, Metric3D {metric3d_v2}, DA3 {da3_metric_withK}, DepthVLM {depthvlm_withK}. Gain = 100(1 - M(all 7) / mean over the 7 choices of 6 lines). Six benchmarks without DIODE, sets equal. W. P. Bt.",
+   "ambiguity": "AG. AP. Metric3D v2 size not stated (primary metric3d_v2; alt vitg).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 0.8,
+     "lo": 0.35,
+     "hi": 1.36
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 1.14
+    },
+    {
+     "label": "Metric3D v2 = metric3d_v2_vitg_withK",
+     "point": 1.17
+    }
+   ]
+  },
+  {
+   "id": "L453.6",
+   "status": "computed",
+   "point": 2.3,
+   "lo": 1.535,
+   "hi": 3.207,
+   "lo_sd": 0.039,
+   "hi_sd": 0.04,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, seven lines: MoGe {moge2_withK, moge3_withK, metricanything_pointmap_withK, metricanything_depthmap}, Uni {unidepth_v2_withK, unik3d_withK}, FG {foundationgeo_withK}, DP {depth_pro_withK, depthpro2_withK}, Metric3D {metric3d_v2}, DA3 {da3_metric_withK}, DepthVLM {depthvlm_withK}. Gain = 100(1 - M(all 7) / mean over the 7 choices of 6 lines). Five benchmarks without DIODE and HAMMER, sets equal. W. P. Bt.",
+   "ambiguity": "AG. AP. Metric3D v2 size not stated (primary metric3d_v2; alt vitg).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of per-choice gains",
+     "point": 1.85,
+     "lo": 0.89,
+     "hi": 2.81
+    },
+    {
+     "label": "3.1 block places for point",
+     "point": 2.3
+    },
+    {
+     "label": "Metric3D v2 = metric3d_v2_vitg_withK",
+     "point": 2.34
+    }
+   ]
+  },
+  {
+   "id": "L453.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Number of distinct lines among the 8 unknown-camera models when FoundationGeo is in the MoGe line: MoGe, Uni, Depth Pro.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L453.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "Number of lines with the true camera, FoundationGeo its own line: MoGe (with MA depth-map), Uni, FoundationGeo, Depth Pro, Metric3D v2, Depth Anything 3, DepthVLM; all have stored _withK/true-camera runs.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L455.1",
+   "status": "computed",
+   "point": 0.19,
+   "lo": -2.72,
+   "hi": 5.48,
+   "lo_sd": 0.078,
+   "hi_sd": 0.279,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "OR. Families: MoGe {MoGe-2 x4, MoGe-3 x2, MetricAnything}, UniDepthV2 x3, UniK3D x3, FoundationGeo, Depth Pro {Depth Pro, Depth Pro 2 x4}. 37 of 171 pairs labelled same family. Sign: negative = same-family pairs gain less.",
+   "ambiguity": "AOR.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "gain ~ corr + label only",
+     "point": -4.9,
+     "lo": -13.84,
+     "hi": 2.59
+    },
+    {
+     "label": "stored photo places, full form",
+     "point": 0.13,
+     "lo": -2.79,
+     "hi": 5.32
+    },
+    {
+     "label": "photos equal within set (R2 header), full form",
+     "point": -0.07,
+     "lo": -2.98,
+     "hi": 4.87
+    }
+   ]
+  },
+  {
+   "id": "L455.2",
+   "status": "computed",
+   "point": -2.94,
+   "lo": -6.66,
+   "hi": 0.54,
+   "lo_sd": 0.193,
+   "hi_sd": 0.151,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "OR. Families as L455.1 but FoundationGeo in MoGe. 44 of 171 pairs labelled same family. Sign: negative = same-family pairs gain less.",
+   "ambiguity": "AOR.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "gain ~ corr + label only",
+     "point": -6.82,
+     "lo": -14.98,
+     "hi": -0.86
+    },
+    {
+     "label": "stored photo places, full form",
+     "point": -2.97,
+     "lo": -6.61,
+     "hi": 0.47
+    },
+    {
+     "label": "photos equal within set (R2 header), full form",
+     "point": -2.96,
+     "lo": -6.29,
+     "hi": 0.4
+    }
+   ]
+  },
+  {
+   "id": "L455.3",
+   "status": "computed",
+   "point": -2.54,
+   "lo": -6.88,
+   "hi": 2.12,
+   "lo_sd": 0.181,
+   "hi_sd": 0.249,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "OR. Families = first line table (LINES_SPEC.md at 5037f68): MoGe incl. FoundationGeo, Uni = UniDepthV2 + UniK3D, Depth Pro. 53 of 171 pairs labelled same family. Sign: negative = same-family pairs gain less.",
+   "ambiguity": "AOR. \"Line table we had fixed first\" read as LINES_SPEC.md (first count).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "gain ~ corr + label only",
+     "point": -8.98,
+     "lo": -16.16,
+     "hi": -1.11
+    },
+    {
+     "label": "stored photo places, full form",
+     "point": -2.58,
+     "lo": -6.86,
+     "hi": 1.99
+    },
+    {
+     "label": "photos equal within set (R2 header), full form",
+     "point": -2.45,
+     "lo": -6.5,
+     "hi": 1.92
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 1-130, 150-153, 195-245, 268-290, 440-530; grep for model names)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-36: header, Kinds, Tolerances, Blindness)",
+  "research_autonomy/audits/A1_replication/LIST.json (the 36 G03_lines rows)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json (key G03_lines)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/experiments/X6_claim1/LINES_SPEC.md (version at commit 5037f68 \"before any number\", and the spec-only diff of 8f11d1b: clock time only)",
+  "research_autonomy/experiments/R2/PROTOCOL.md (lines 1-14: Block A, frozen before running)",
+  "research_autonomy/experiments/X6_claim1/PROTOCOL.md (grep hits only: lines 22, 25, 28, 110, 164)",
+  "research_autonomy/experiments/R1/PROTOCOL.md (grep hits only: lines 12, 27, 29)",
+  "research_autonomy/MASTER_RESEARCH_PLAN.md and research_autonomy/RULES.md (grep hits for regress/famil/origin only)",
+  "research_autonomy/experiments/X13_small_model/allowed_and_known.md (first 5 lines and grep hits for DINO/encoder; looked for encoder families, none per model)",
+  "directory/file-name listings only (not opened): experiments/X6_claim1/, experiments/X6_claim1/lines/*, file-name grep lists for PROTOCOL/SPEC/RULES/PLAN and for \"DINOv3\"/\"common origin\""
+ ],
+ "ambiguities": [
+  "Stored place labels: NYUv2 654 and DDAD 1000 places (photo = place), not Table 4's 157 and 50; section 3.1 blocks (NYUv2 photo number // 8, DDAD frame number // 80) give 157 and 50 exactly. KITTI 28, ETH3D 10, iBims-1 100, DIODE 20, HAMMER 7 match Table 4.",
+  "S5 \"every photo of NYUv2/DDAD its own place\": primary applies it to point and redraw; alternative block places for the point (differences <= .0004 ln, <= .06 points of gain).",
+  "Gain of the added line: primary 1 - row_k/row_{k-1}; alternative mean of per-choice gains (lower by .3 to 3 points).",
+  "Pairs under Table 3: primary pooled ratio over pairs; alternative mean of per-pair gains (same-line 6.43 vs 5.84).",
+  "Model sizes per line not stated: primary unsuffixed default runs; alternatives moge3_vitg, metric3d_v2_vitg_withK.",
+  "L455: models, covariates, correlation, weighting and the remaining families are not in the paper; filled from experiments/R2/PROTOCOL.md A3; Depth Pro + Depth Pro 2 assumed one family; \"line table fixed first\" read as LINES_SPEC.md (5037f68). Result depends strongly on covariates (corr-only form gives -4.9 / -6.8 / -9.0).",
+  "L93: encoder families and the correlation measure are not given anywhere available; rows not recomputable."
+ ],
+ "notes": "Codes used in item fields. W: M = mean |e|, photos equal within place, places equal within set, sets equal. P: places = stored labels (NYUv2 654, KITTI 28, ETH3D 10, iBims-1 100, DDAD 1000, DIODE 20, HAMMER 7; every NYUv2/DDAD/iBims-1 photo its own place, per S5) for point and redraw. Bt: 95% percentile interval, places redrawn with replacement within each set, the same draw for every model/combination, 10 seeds x B=1000, lo/hi = mean of ends over seeds, lo_sd/hi_sd = SD over seeds. LE: a line's per-photo e = mean of its members' signed e; an average of k lines = mean of the line e (lines equal). AP: S5 does not say whether \"every photo its own place\" changes the point weighting or only the redraw; alternative uses section 3.1 blocks (NYUv2 photo number //8 -> 157, DDAD frame //80 -> 50) for the point. AM: model sizes not stated; primary = unsuffixed default runs (MoGe-3 = moge3, Depth Pro 2 = depthpro2 \"L\", Metric3D v2 = metric3d_v2). AG: gain formula not stated; primary 100(1 - row_k/row_{k-1}); alternative = mean over (k-1 choice, added line) of per-step gains. ENC: needs each model's image-encoder family; the paper gives it only for FoundationGeo-1.1 (DINOv3) and says the four models of 3.2 start from DINO encoders; not given for MoGe-3, Depth Pro, Depth Pro 2, Metric3D v2, Depth Anything 3, DepthVLM, MetricAnything depth-map; errors_44runs.npz has no model attributes; no pre-run SPEC/PROTOCOL/PLAN found listing encoder families (checked X6_claim1/LINES_SPEC.md, X6_claim1/PROTOCOL.md, R1 and R2 PROTOCOL.md). CORR: the correlation is not defined (Pearson or rank; photos or places; per set then averaged, or pooled). OR: 19 unknown-camera checkpoints (18 published runs + MoGe-2, all sizes; metric3d_v2 and metricanything_depthmap excluded as true-camera-only), 171 pairs. Per pair: per-set gain 100(1 - M_s(pair avg)/min(M_s(a), M_s(b))) averaged over 7 sets (better member picked per set), M_s with section 3.1 places (NYUv2 //8, DDAD //80; S5 does not list this paragraph). OLS over pairs: gain ~ 1 + ratio(worse/better overall M) + M_better + M_worse + corr + label; corr = within-set Pearson of photo e, mean over sets (form from experiments/R2/PROTOCOL.md A3, frozen before running). Value = label coefficient x SD of the label over pairs (points per SD). Interval: the 19 models redrawn with replacement, pairs of distinct models weighted by count products (WLS), 10 seeds x B=1000. AOR: paper does not state models, covariates, correlation measure, weighting or families beyond the three named; filled from R2 PROTOCOL A3; Depth Pro + Depth Pro 2 one family; sizes go with their model. Scripts: recompute_g03.py -> raw_values.json; build_output.py -> recomputed.json; CPU, ~7 s. Files in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G03_lines/ (recomputed.json, NOTES.md, raw_values.json, recompute_g03.py, build_output.py)."
+}

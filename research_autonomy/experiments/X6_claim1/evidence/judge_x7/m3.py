@@ -1,6 +1,6 @@
 """M3 three ways. A = as written. B = A and also c (no tau^2 taken off) with the truth moved by tau both ways. C = tau^2 taken off at every shift. False pass = whole verdict passes although the true c is .10 or .15. Then the cost on redraws of exposed sets."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 from pow2lib import fresh
 def three(a,b,W,tau,tp):

@@ -1,6 +1,6 @@
 # reads stored per-photo errors only (public results file; locked ETH3D rows skipped by name before parsing, as the driver's loader does)
 import sys,gzip,json,re,numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
 sys.dont_write_bytecode=True
 import x8_recount as Q
 MO=['moge2','metricanything_pointmap']; UN=['unidepth_v2','unik3d']; FG=['foundationgeo']
@@ -14,7 +14,7 @@ def pl(f,n):
 P={f:{} for f in Q.SETS}
 for x in k: P[x[0]].setdefault(pl(*x),[]).append([R[m][x] for m in MO+UN+FG])
 P={f:[np.array(v) for v in g.values()] for f,g in P.items()}
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 for z,nm in(('zedd','ZEDD'),('rellis','RELLIS-3D'),('fiord','FIORD')):
     T={}
     for l in gzip.open(B+z+'.jsonl.gz','rt'):

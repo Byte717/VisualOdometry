@@ -1,0 +1,80 @@
+CONTROLS 
+C1 U our cut photos against the published errors, 179 of 179, middle difference 0.0017, largest 0.0342, by set NYUv2 0.0011, KITTI 0.0029, ETH3D 0.0020, iBims-1 0.0056, DDAD 0.0012, HAMMER 0.0023: FAILS
+   signed (ours minus published), middle by set: NYUv2 +0.0005, KITTI +0.0014, ETH3D -0.0011, iBims-1 -0.0008, DDAD +0.0003, HAMMER -0.0010
+C1 K our cut photos against the published errors, 179 of 179, middle difference 0.0007, largest 0.0222, by set NYUv2 0.0006, KITTI 0.0006, ETH3D 0.0011, iBims-1 0.0005, DDAD 0.0008, HAMMER 0.0009: holds
+   signed (ours minus published), middle by set: NYUv2 +0.0002, KITTI -0.0002, ETH3D +0.0001, iBims-1 +0.0001, DDAD +0.0001, HAMMER +0.0001
+C2 focal length times 1.10 moves the depth by +0.0953 (ln 1.1 = +0.0953), 179 photos: holds
+C3 all photos run 0 lines missing of 7108: holds
+C3 photos lost 0, largest share in a set 0.0000: holds
+C4 photos whose number of measured points differs from X22: 0: holds
+C4 photos whose fed size or true angle of view differs from X22: 0: holds
+
+Gain in %, seven sets, [E] | cut photos (published) | whole photos | change in points | 20 other seeds with the same class on whole photos
+over MoGe-2, true camera
+  Depth Pro 2 H+ (largest): 8.8 [-5.9, 21.2] | 19.5 [7.6, 29.9] ahead | 10.7 [7.8, 14.7] | 20 of 20
+  MetricAnything: -12.0 [-19.7, -5.7] | -12.1 [-18.6, -6.7] behind | -0.1 [-2.4, 2.6] | 20 of 20
+  UniK3D-L: -2.4 [-19.2, 11.0] | 8.2 [-5.2, 19.3] not shown | 10.7 [6.5, 15.4] | 20 of 20
+  FoundationGeo-1.1: -15.0 [-31.3, -2.4] | -4.3 [-18.0, 6.9] not shown | 10.8 [7.3, 15.2] | 20 of 20
+  UniDepthV2-L: -33.9 [-54.1, -17.8] | -28.1 [-45.7, -13.9] behind | 5.8 [2.2, 10.3] | 20 of 20
+over MoGe-2, no camera
+  Depth Pro 2 H+ (largest) [DESCRIPTION ONLY, no class: control C1 failed without the camera]: 23.7 [17.2, 29.5] | 14.3 [6.6, 21.1] ahead | -9.4 [-12.3, -6.7] | 20 of 20
+  MetricAnything: 20.6 [14.6, 26.4] | 14.9 [9.5, 20.2] ahead | -5.6 [-6.9, -4.4] | 20 of 20
+  UniK3D-L: 11.9 [1.9, 20.8] | 9.5 [-0.0, 18.1] not shown, ON THE EDGE | -2.3 [-5.0, 0.2] | 4 of 20
+  FoundationGeo-1.1: 11.3 [1.2, 20.1] | 4.2 [-6.8, 13.7] not shown | -7.1 [-9.6, -4.8] | 20 of 20
+  UniDepthV2-L: -11.9 [-24.2, -0.9] | -19.6 [-32.6, -8.1] behind | -7.7 [-10.5, -4.9] | 20 of 20
+over MoGe-2 plus the constant, no camera
+  Depth Pro 2 H+ (largest) [DESCRIPTION ONLY, no class: control C1 failed without the camera]: 17.1 [8.7, 24.5] | 7.1 [-3.0, 15.9] not shown | -10.0 [-13.5, -6.9] | 20 of 20
+  MetricAnything: 13.8 [8.4, 19.0] | 7.7 [2.9, 12.4] ahead | -6.0 [-7.6, -4.5] | 20 of 20
+  UniK3D-L: 4.3 [-6.2, 13.6] | 1.9 [-8.6, 10.8] not shown | -2.4 [-5.6, 0.5] | 20 of 20
+  FoundationGeo-1.1: 3.7 [-8.0, 13.5] | -3.9 [-16.6, 6.8] not shown | -7.6 [-10.4, -5.0] | 20 of 20
+  UniDepthV2-L: -21.5 [-34.8, -10.0] | -29.6 [-44.2, -17.4] behind | -8.2 [-11.4, -5.0] | 20 of 20
+the constant over MoGe-2, whole: true camera -6.7 [-9.7, -4.0], no camera 7.8 [4.9, 10.8]
+
+THE GIANT, one set left out (whole | cut), and single sets (whole)
+over MoGe-2, true camera
+  without NYUv2: 26.5 [14.7, 36.6] ahead | 11.9 [-3.6, 24.6]
+  without KITTI: 13.1 [-1.7, 25.8] not shown | 16.4 [2.3, 28.3]
+  without ETH3D: 21.1 [7.8, 32.6] ahead | 9.2 [-8.1, 22.9]
+  without iBims-1: 20.5 [7.4, 31.8] ahead | 8.6 [-8.1, 22.2]
+  without DDAD: 20.6 [7.6, 31.9] ahead | 8.8 [-7.7, 22.3]
+  without DIODE: 22.2 [8.4, 33.9] ahead | 8.9 [-9.7, 23.4]
+  without HAMMER: 11.1 [3.1, 18.2] ahead | -5.9 [-15.1, 2.8]
+  hangs on: KITTI
+  single sets: NYUv2 -68.7 [-87.5, -52.3]; KITTI 62.8 [52.2, 71.4]; ETH3D 9.4 [-11.1, 26.9]; iBims-1 12.2 [-9.2, 30.2]; DDAD 8.3 [-0.2, 16.1]; DIODE 8.5 [-11.5, 26.2]; HAMMER 43.5 [1.1, 63.1]
+over MoGe-2, no camera [DESCRIPTION ONLY, no class: control C1 failed without the camera]
+  without NYUv2: 18.5 [10.5, 25.4] ahead | 26.3 [19.5, 32.3]
+  without KITTI: 10.2 [1.2, 18.1] ahead | 15.1 [6.7, 22.3]
+  without ETH3D: 19.5 [11.7, 26.3] ahead | 29.4 [22.9, 35.1]
+  without iBims-1: 16.4 [8.4, 23.4] ahead | 26.5 [19.9, 32.4]
+  without DDAD: 13.8 [4.8, 21.6] ahead | 23.6 [16.1, 30.2]
+  without DIODE: 14.3 [5.3, 22.0] ahead | 25.8 [18.5, 32.1]
+  without HAMMER: 6.0 [-1.2, 12.8] not shown | 17.4 [10.7, 23.6]
+  hangs on: HAMMER
+  single sets: NYUv2 -41.0 [-58.8, -25.3]; KITTI 36.6 [22.9, 47.8]; ETH3D -32.8 [-63.2, -9.3]; iBims-1 -0.3 [-25.0, 19.8]; DDAD 17.3 [9.5, 25.2]; DIODE 14.2 [-2.4, 28.0]; HAMMER 44.2 [26.8, 58.4]
+over MoGe-2 plus the constant, no camera [DESCRIPTION ONLY, no class: control C1 failed without the camera]
+  without NYUv2: 11.9 [1.4, 20.8] ahead | 19.1 [10.2, 26.7]
+  without KITTI: 5.9 [-5.4, 15.8] not shown | 10.7 [0.2, 19.7]
+  without ETH3D: 11.1 [1.0, 20.1] ahead | 22.1 [13.9, 29.2]
+  without iBims-1: 9.9 [-0.7, 19.2] not shown | 20.8 [12.2, 28.5]
+  without DDAD: 3.5 [-9.3, 14.2] not shown | 16.0 [6.0, 24.5]
+  without DIODE: 8.0 [-4.1, 18.1] not shown | 20.2 [10.7, 28.2]
+  without HAMMER: -2.1 [-11.0, 6.0] not shown | 10.0 [2.0, 17.4]
+  hangs on: NYUv2, ETH3D
+  single sets: NYUv2 -59.1 [-77.9, -42.4]; KITTI 15.6 [-7.1, 33.1]; ETH3D -24.0 [-69.6, 6.6]; iBims-1 -13.9 [-42.4, 8.2]; DDAD 25.4 [18.8, 32.0]; DIODE 3.2 [-16.1, 19.2]; HAMMER 39.8 [11.7, 57.7]
+
+size error (mean |e|) cut | whole, seven sets: moge2 U 0.141 | 0.132; depthpro2_h U 0.108 | 0.113; metricanything_pointmap U 0.112 | 0.112; unik3d U 0.124 | 0.119; foundationgeo U 0.125 | 0.127; unidepth_v2 U 0.158 | 0.158; moge2 K 0.092 | 0.098; depthpro2_h K 0.084 | 0.079; metricanything_pointmap K 0.103 | 0.110; unik3d K 0.094 | 0.090; foundationgeo K 0.106 | 0.102; unidepth_v2 K 0.123 | 0.126
+
+signed move of the giant and of MoGe-2, whole minus cut, by set
+  U: NYUv2 +0.067 | -0.028; KITTI -0.060 | +0.057; ETH3D -0.002 | +0.002; iBims-1 +0.010 | +0.013; DDAD +0.050 | +0.047; HAMMER -0.004 | +0.009
+  K: NYUv2 +0.028 | -0.003; KITTI -0.060 | -0.086; ETH3D +0.001 | +0.002; iBims-1 +0.002 | +0.006; DDAD +0.017 | -0.006; HAMMER -0.015 | -0.018
+
+X29 D3, set before this run: the giant's cut errors over whole MoGe-2 ("no move") | measured
+  over MoGe-2, true camera: 14.4 [2.0, 25.2] ahead | 19.5 [7.6, 29.9] ahead
+  over MoGe-2, no camera: 18.4 [11.1, 24.8] ahead | 14.3 [6.6, 21.1] ahead
+  over MoGe-2 plus the constant, no camera: 11.5 [1.9, 19.9] ahead | 7.1 [-3.0, 15.9] not shown
+
+VERDICT (R4): on whole photos with the true camera, does "none shown ahead of MoGe-2" become "one"?
+  YES, one: the largest Depth Pro 2 is shown ahead
+  shown ahead among the five re-run models, over MoGe-2, true camera: Depth Pro 2 H+ (largest); on the edge without being shown ahead: none
+  shown ahead among the five re-run models, over MoGe-2, no camera: MetricAnything; on the edge without being shown ahead: UniK3D-L; no verdict on the largest Depth Pro 2 (Amendment 1)
+  shown ahead among the five re-run models, over MoGe-2 plus the constant, no camera: MetricAnything; on the edge without being shown ahead: none; no verdict on the largest Depth Pro 2 (Amendment 1)

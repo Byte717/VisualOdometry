@@ -1,0 +1,23 @@
+read_public: 44 runs, 4325 photos, 0 dropped as not finite; HAMMER 775 photos, 7 places
+
+(a) ORIGINAL logic, the source line of same_photos.py executed as is:
+   [h = {r: E[r][ds == 'HAMMER'] for r in E if r.endswith('_withK')}; h = {r: np.nanmean([np.n ...]
+   HAMMER, published runs with the true camera: 23, too far on average 23; mean signed error, places equal, smallest +0.104, middle +0.242
+   equals stored same_photos.out.txt line (N558): True
+   beside_constant.py (e): (e) published runs with the true camera: 23; of these without a run for unknown camera: ['da3_metric_withK', 'depthvlm_withK', 'metric3d_v2_vitg_withK', 'metric3d_v2_vits_withK']; MoGe-2 itself among them: True
+   equals stored beside_constant.out.txt part (e) (N566): True
+
+(b) FIXED: true-camera runs = suffix _withK plus the project's HAD_CAMERA list
+   HAD_CAMERA imported from code/x4_constant.py: ['metric3d_v2', 'metricanything_depthmap']
+   HAMMER, published runs with the true camera: 25, too far on average 24; mean signed error, places equal, smallest -0.144 (metricanything_depthmap), middle +0.242
+   too near: metricanything_depthmap -0.144
+   the two runs without suffix: metric3d_v2 +0.270, metricanything_depthmap -0.144
+   all true-camera runs, ascending: metricanything_depthmap -0.144, depthpro2_h_withK +0.104, moge2_vitb_withK +0.147, depthpro2_withK +0.154, depth_pro_withK +0.171, moge3_withK +0.179, moge2_vitl_normal_withK +0.181, foundationgeo_withK +0.187, moge2_withK +0.192, metricanything_pointmap_withK +0.202, da3_metric_withK +0.207, unik3d_withK +0.210, moge3_vitg_withK +0.242, depthpro2_b_withK +0.255, unidepth_v2_withK +0.263, metric3d_v2_vitg_withK +0.269, metric3d_v2 +0.270, moge2_vits_withK +0.281, unik3d_vitb_withK +0.336, unidepth_v2_vitb_withK +0.339, depthpro2_s_withK +0.364, metric3d_v2_vits_withK +0.380, unik3d_vits_withK +0.388, unidepth_v2_vits_withK +0.455, depthvlm_withK +0.631
+
+(c) metricanything_depthmap, mean signed error per set, places equal (pl as in read_public, NYUv2/DDAD blocks)
+   NYUv2 -0.041; KITTI -0.021; ETH3D -0.044; iBims-1 -0.050; DDAD -0.093; DIODE +0.084; HAMMER -0.144
+   same with own (the dataset place labels): NYUv2 -0.045; KITTI -0.021; ETH3D -0.044; iBims-1 -0.050; DDAD -0.093; DIODE +0.084; HAMMER -0.144
+
+(d) which runs the paper counts as true-camera elsewhere
+   paper_numbers.py treats both as always-K (line 80): True
+   e28_without_diode.py LK (line 107) has metricanything_depthmap in the MoGe line and metric3d_v2 as line X: True

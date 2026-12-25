@@ -1,0 +1,35 @@
+input /private/tmp/claude-501/s/090657724405/scratchpad/x22rec/records.jsonl.gz sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d; results/x22/SHA256.txt: matches
+P_whole: 3554 photos of six sets joined for 5 models x 2 cameras, none missing; DIODE 771 photos keep the published errors
+X29e, 2026-12-25 02:16:32 EST; git HEAD 5d21144775bb5fcbcd8442517f31de632ee8180d; post hoc. PU1 caveat: calibrated intervals are lower bounds on width.
+input research_autonomy/experiments/X29e_calibration/RULES.md sha256 e627761bbcaa97405ff27bf372095f644e00f005f733a0e8a88a1abe2801f940
+input research_autonomy/experiments/X29e_calibration/code/x29e_calib.py sha256 37a89d5060d260af3cfca2ceec553860f2dde43f56470e0dfc960915c6e265f2
+input research_autonomy/experiments/X29_verdict_ledger/code/x29_ledger.py sha256 7494ebd4e99f95c6b2822febd328cb345adc96cab325cd0831322fda4d553cea
+input research_autonomy/experiments/X29_verdict_ledger/ledger.csv sha256 c56d1b241cdb96a9101cd1d5d9d435e9d1575b7bdf871024e582057b927d652b
+input research_autonomy/experiments/X29c_joint_band/code/x29c_joint.py sha256 8eae60fa1b2b56cbea57c80aaaf83ae53534ded9c5937dec229f5a2b5376e92e
+input research_autonomy/experiments/X29d_equivalence/code/x29d_equiv.py sha256 e17aaad2052b31dd844835078a455380c339232598ff25b4bf39e5cdae1ba71b
+input research_autonomy/experiments/X29d_equivalence/equiv_fixed.csv sha256 734da78a76fa65b5d1b7bd97aaa926bc70c5e1984159426161e0eed34ec2e319
+input research_autonomy/code/x12/e28_without_diode.py sha256 850286a30f9c6fa23a1a50f902b986675c0f486fe15c5696edf14601be4b60ba
+input research_autonomy/code/x12/e28_without_diode_2.py sha256 2dc83cf8607ddca59deaaec5c27c3ddcb0b6ebc7727ed837bf259eca25044168
+stage 1 factors f_s: NYUv2 (P 157) 1.011, KITTI (P 28) 1.066, ETH3D (P 10) 1.217, iBims-1 (P 100) 1.017, DDAD (P 50) 1.036, DIODE (P 20) 1.096, HAMMER (P 7) 1.348
+CHECK (R§4): usual intervals of 110 cells against X29 ledger.csv: largest difference 5.0e-05; missing []; 90% ends and classes against X29d (103 cells): largest difference 5.0e-05, classes differing []: HOLDS
+
+STAGE 2 (R§2): single-interval error in 400 swap families of F1 (U): usual 7.72%; kappa 0.70 7.72%, kappa 0.75 7.65%, kappa 0.80 6.78%, kappa 0.85 6.01%, kappa 0.90 4.99%, kappa 0.95 4.10%, kappa 1.00 3.21%, kappa 1.05 2.56%, kappa 1.10 2.04%, kappa 1.15 1.67%, kappa 1.20 1.29%, kappa 1.25 1.01%, kappa 1.30 0.69%, kappa 1.35 0.51%, kappa 1.40 0.47%, kappa 1.45 0.29%, kappa 1.50 0.18%, kappa 1.55 0.12%, kappa 1.60 0.10%, kappa 1.65 0.10%, kappa 1.70 0.10%, kappa 1.75 0.07%, kappa 1.80 0.04%, kappa 1.85 0.04%, kappa 1.90 0.03%, kappa 1.95 0.03%, kappa 2.00 0.03%, kappa 2.05 0.01%, kappa 2.10 0.00%, kappa 2.15 0.00%, kappa 2.20 0.00%, kappa 2.25 0.00%, kappa 2.30 0.00%, kappa 2.35 0.00%, kappa 2.40 0.00%, kappa 2.45 0.00%, kappa 2.50 0.00%, kappa 2.55 0.00%, kappa 2.60 0.00%, kappa 2.65 0.00%, kappa 2.70 0.00%, kappa 2.75 0.00%, kappa 2.80 0.00%, kappa 2.85 0.00%, kappa 2.90 0.00%, kappa 2.95 0.00%, kappa 3.00 0.00%
+  kappa = 0.90 (error 4.99%); calibrated factors (clamped at 1): NYUv2 1.000, KITTI 1.000, ETH3D 1.095, iBims-1 1.000, DDAD 1.000, DIODE 1.000, HAMMER 1.214
+  per comparison at kappa (18 runs, F1; SE about 1.1 points): depthpro2_h 6.8%, metricanything_pointmap 4.2%, unik3d 5.5%, foundationgeo 5.0%, depthpro2 4.5%, unidepth_v2 4.8%, moge2_vitl_normal 7.0%, moge3 6.0%, moge3_vitg 5.2%, depth_pro 4.8%, moge2_vitb 3.8%, moge2_vits 3.0%, unidepth_v2_vitb 5.5%, unidepth_v2_vits 5.8%, unik3d_vitb 5.0%, unik3d_vits 5.5%, depthpro2_b 4.0%, depthpro2_s 3.5%; above 7%: none
+  90% intervals at kappa: null error 9.43% (target 10%); usual 13.64%
+  near-replicates on fresh families (i = 400 to 799; description): F3 (K) single error usual 9.58%, calibrated 5.71%; F1 joint band familywise error calibrated 9.2% (target 5 +- 2)
+  synthetic parameters (mu, sigma, tau; * = tau capped at 0.47): NYUv2 0.058 0.66 0.47*, KITTI 0.199 0.39 0.39, ETH3D 0.092 0.41 0.24, iBims-1 0.127 1.13 0.47*, DDAD 0.121 0.27 0.30, DIODE 0.183 0.31 0.16, HAMMER 0.210 0.86 0.47*
+
+CONTROL (R§3): planted known coverage, 400 synthetic data sets, true gain 10%: usual 95% intervals cover 90.2%, calibrated 92.8% (pass 93-97%): FAILS
+
+CELLS (R§4): 110; largest inward move of an end 0.000 points (none); ends that moved inward by more than 0.05 points or classes that strengthened (expected none): none; widened per-set draws at or below 0: 24
+CELLS (R§4): 110; calibrated classes differ from usual in 3 (CALIBRATION NOT VALIDATED: no verdict word is said to change)
+  [AL] L01/foundationgeo: usual 11.3 [1.2, 20.1] ahead -> calibrated 11.3 [-0.2, 21.1] not shown; equivalence ahead -> unsettled
+  [AL] L01/unidepth_v2: usual -11.9 [-24.2, -0.9] behind -> calibrated -11.9 [-25.6, 0.2] not shown; equivalence behind -> unsettled
+  [AL] L01/depthpro2_b: usual -12.4 [-23.1, -1.6] behind -> calibrated -12.4 [-24.5, 0.0] not shown; equivalence behind -> unsettled
+
+COUNTS calibrated (usual in brackets): L01 4 (5) ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'depthpro2']; L02 2 (2) ['depthpro2_h', 'metricanything_pointmap']; L03 0 (0) []; L13 2 (2) ['depthpro2_h', 'metricanything_pointmap']; L08 1 (1) ['metricanything_pointmap']; L11 0 (0) []
+
+READING (R§5): calibration NOT validated; the table is description only. Which intervals the paper prints is the main lead's choice.
+
+CPU 4.3 min; done

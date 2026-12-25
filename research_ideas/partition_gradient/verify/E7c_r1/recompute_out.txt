@@ -1,0 +1,407 @@
+## files
+ok  rows e7c_check.jsonl: got 4 | RESULT 4
+ok  code e7c_check.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_final_expl_s0.jsonl: got 60 | RESULT 60
+ok  code e7c_final_expl_s0.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_final_expl_s1.jsonl: got 60 | RESULT 60
+ok  code e7c_final_expl_s1.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_final_primary_s0.jsonl: got 210 | RESULT 210
+ok  code e7c_final_primary_s0.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_final_primary_s1.jsonl: got 210 | RESULT 210
+ok  code e7c_final_primary_s1.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_fresh.jsonl: got 20 | RESULT 20
+ok  code e7c_fresh.jsonl: got b2b70cb377b13098 | RESULT b2b70cb377b13098
+ok  rows e7c_ref.jsonl: got 150 | RESULT 150
+ok  code e7c_ref.jsonl: got 825d17d5a7b9bbed | RESULT 825d17d5a7b9bbed
+ok  rows e7c_ref_rerun.jsonl: got 150 | RESULT 150
+ok  code e7c_ref_rerun.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_sdext_s0.jsonl: got 348 | RESULT 348
+ok  code e7c_sdext_s0.jsonl: got 0a4e0147f50ed84b | RESULT 0a4e0147f50ed84b
+ok  rows e7c_sdext_s1.jsonl: got 348 | RESULT 348
+ok  code e7c_sdext_s1.jsonl: got 0a4e0147f50ed84b | RESULT 0a4e0147f50ed84b
+ok  rows e7c_tune_expl_s0.jsonl: got 144 | RESULT 144
+ok  code e7c_tune_expl_s0.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_tune_expl_s1.jsonl: got 144 | RESULT 144
+ok  code e7c_tune_expl_s1.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_tune_primary_s0.jsonl: got 513 | RESULT 513
+ok  code e7c_tune_primary_s0.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+ok  rows e7c_tune_primary_s1.jsonl: got 513 | RESULT 513
+ok  code e7c_tune_primary_s1.jsonl: got 85572ac237c840ea | RESULT 85572ac237c840ea
+tune rows with a test field: 0
+tune rows kinds: Counter({'tune': 1890})
+final rows kinds: Counter({'final': 660})
+final rows with error: 0
+ok  rows with error field (tune+final): got 16 | RESULT 16
+ok  error rows by arm: got {'warm-proj-bal': 8, 'warm-proj': 8} | RESULT {'warm-proj': 8, 'warm-proj-bal': 8}
+error rows detail: [('digits10', 0.1, 102, 4000), ('digits10', 0.1, 102, 8000), ('planted', 0.1, 102, 4000), ('planted', 0.1, 102, 8000)]
+duplicate tune keys: 0
+duplicate final keys: 0
+
+## picks (own)
+digits10 b0.05 small-dense: pick lr 0.03 steps 8000 val 0.9359 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-u: pick lr 0.03 steps 4000 val 0.9136 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-u-beta: pick lr 0.01 steps 4000 val 0.8821 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-galloc: pick lr 0.03 steps 4000 val 0.9155 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-ginit: pick lr 0.03 steps 4000 val 0.9266 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-gboth: pick lr 0.01 steps 4000 val 0.9257 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 warm-proj: pick lr 0.003 steps 4000 val 0.1049 ties 6 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 warm-proj-bal: pick lr 0.003 steps 8000 val 0.9350 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 lora-gboth-nat: pick lr 0.03 steps 4000 val 0.9155 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 small-dense-ext: pick lr 0.03 steps 8000 val 0.9359 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.05 small-dense-tot: pick lr 0.03 steps 8000 val 0.9369 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 small-dense: pick lr 0.03 steps 2000 val 0.9424 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-u: pick lr 0.03 steps 4000 val 0.9350 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-u-beta: pick lr 0.01 steps 4000 val 0.9006 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-galloc: pick lr 0.03 steps 4000 val 0.9452 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-ginit: pick lr 0.03 steps 4000 val 0.9369 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-gboth: pick lr 0.03 steps 4000 val 0.9396 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 warm-proj: pick lr 0.003 steps 4000 val 0.1049 ties 6 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 warm-proj-bal: pick lr 0.01 steps 8000 val 0.9378 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 lora-gboth-nat: pick lr 0.03 steps 4000 val 0.9350 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 small-dense-ext: pick lr 0.03 steps 2000 val 0.9424 ties 1 finals agree True tune_val agree True nfinal 10
+digits10 b0.1 small-dense-tot: pick lr 0.03 steps 4000 val 0.9471 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 small-dense: pick lr 0.03 steps 8000 val 0.9067 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-u: pick lr 0.01 steps 8000 val 0.8717 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-u-beta: pick lr 0.01 steps 4000 val 0.8674 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-galloc: pick lr 0.01 steps 8000 val 0.8838 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-ginit: pick lr 0.003 steps 8000 val 0.8646 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-gboth: pick lr 0.003 steps 8000 val 0.8754 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 warm-proj: pick lr 0.003 steps 8000 val 0.8759 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 warm-proj-bal: pick lr 0.01 steps 8000 val 0.8829 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 lora-gboth-nat: pick lr 0.03 steps 8000 val 0.8773 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 small-dense-ext: pick lr 0.003 steps 16000 val 0.9150 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.05 small-dense-tot: pick lr 0.003 steps 16000 val 0.9077 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 small-dense: pick lr 0.01 steps 4000 val 0.9018 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-u: pick lr 0.03 steps 8000 val 0.8727 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-u-beta: pick lr 0.03 steps 8000 val 0.8786 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-galloc: pick lr 0.01 steps 4000 val 0.8879 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-ginit: pick lr 0.03 steps 8000 val 0.8920 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-gboth: pick lr 0.003 steps 8000 val 0.8888 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 warm-proj: pick lr 0.003 steps 8000 val 0.8821 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 warm-proj-bal: pick lr 0.003 steps 8000 val 0.8940 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 lora-gboth-nat: pick lr 0.01 steps 8000 val 0.8912 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 small-dense-ext: pick lr 0.003 steps 16000 val 0.9079 ties 1 finals agree True tune_val agree True nfinal 10
+planted b0.1 small-dense-tot: pick lr 0.01 steps 16000 val 0.9093 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 small-dense: pick lr 0.03 steps 8000 val 0.9231 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-u: pick lr 0.03 steps 8000 val 0.7991 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-u-beta: pick lr 0.01 steps 8000 val 0.8254 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-galloc: pick lr 0.03 steps 8000 val 0.8134 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-ginit: pick lr 0.03 steps 8000 val 0.7977 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-gboth: pick lr 0.03 steps 8000 val 0.8217 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 warm-proj: pick lr 0.01 steps 8000 val 0.8299 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 warm-proj-bal: pick lr 0.03 steps 8000 val 0.8431 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 lora-gboth-nat: pick lr 0.01 steps 8000 val 0.8357 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 small-dense-ext: pick lr 0.03 steps 16000 val 0.9232 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.05 small-dense-tot: pick lr 0.03 steps 4000 val 0.9222 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 small-dense: pick lr 0.01 steps 8000 val 0.9151 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-u: pick lr 0.03 steps 4000 val 0.8277 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-u-beta: pick lr 0.01 steps 4000 val 0.8551 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-galloc: pick lr 0.03 steps 4000 val 0.8602 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-ginit: pick lr 0.03 steps 8000 val 0.8476 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-gboth: pick lr 0.01 steps 4000 val 0.8573 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 warm-proj: pick lr 0.03 steps 4000 val 0.9126 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 warm-proj-bal: pick lr 0.03 steps 8000 val 0.9052 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 lora-gboth-nat: pick lr 0.03 steps 4000 val 0.8763 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 small-dense-ext: pick lr 0.01 steps 8000 val 0.9151 ties 1 finals agree True tune_val agree True nfinal 10
+global b0.1 small-dense-tot: pick lr 0.1 steps 2000 val 0.9123 ties 1 finals agree True tune_val agree True nfinal 10
+
+## HC1 (beta 0.1)
+ok  HC1 digits10: got ('0.936', '0.949', '+1.2 [+0.4, +2.1] 8/10', 'WORKS') | RESULT ('0.936', '0.949', '+1.2 [+0.4, +2.1] 8/10', 'WORKS')
+ok  HC1 planted: got ('0.877', '0.889', '+1.1 [+0.1, +2.1] 7/10', 'WORKS') | RESULT ('0.877', '0.889', '+1.1 [+0.1, +2.1] 7/10', 'WORKS')
+ok  HC1 global: got ('0.822', '0.847', '+2.5 [+1.5, +3.6] 10/10', 'WORKS') | RESULT ('0.822', '0.847', '+2.5 [+1.5, +3.6] 10/10', 'WORKS')
+
+## HC2 (beta 0.1)
+ok  HC2 val picks digits10: got lora-galloc 0.9452 lora-gboth 0.9396 lora-ginit 0.9369 warm-proj 0.1049 | RESULT lora-galloc 0.9452 lora-gboth 0.9396 lora-ginit 0.9369 warm-proj 0.1049
+ok  HC2 val picks planted: got lora-ginit 0.8920 lora-gboth 0.8888 lora-galloc 0.8879 warm-proj 0.8821 | RESULT lora-ginit 0.8920 lora-gboth 0.8888 lora-galloc 0.8879 warm-proj 0.8821
+ok  HC2 val picks global: got warm-proj 0.9126 lora-galloc 0.8602 lora-gboth 0.8573 lora-ginit 0.8476 | RESULT warm-proj 0.9126 lora-galloc 0.8602 lora-gboth 0.8573 lora-ginit 0.8476
+ok  HC2 digits10: got ('lora-galloc', '0.939', '0.949', '-1.1 [-2.0, -0.1] 3/10', 'FAILS') | RESULT ('lora-galloc', '0.939', '0.949', '-1.1 [-2.0, -0.1] 3/10', 'FAILS')
+ok  HC2 planted: got ('lora-ginit', '0.868', '0.900', '-3.3 [-4.7, -1.7] 1/10', 'FAILS') | RESULT ('lora-ginit', '0.868', '0.900', '-3.3 [-4.7, -1.7] 1/10', 'FAILS')
+ok  HC2 global: got ('warm-proj', '0.919', '0.912', '+0.7 [+0.3, +1.1] 8/10', 'WORKS') | RESULT ('warm-proj', '0.919', '0.912', '+0.7 [+0.3, +1.1] 8/10', 'WORKS')
+
+## HC3 (beta 0.1)
+ok  HC3 digits10: got ('0.936', '0.180', '-75.6 [-84.9, -58.0] 1/10', 'FAILS') | RESULT ('0.936', '0.180', '-75.6 [-84.9, -58.0] 1/10', 'FAILS')
+ok  HC3 planted: got ('0.877', '0.886', '+0.9 [-0.0, +1.7] 8/10', 'UNCLEAR') | RESULT ('0.877', '0.886', '+0.9 [-0.0, +1.7] 8/10', 'UNCLEAR')
+ok  HC3 global: got ('0.822', '0.919', '+9.7 [+8.9, +10.3] 10/10', 'WORKS') | RESULT ('0.822', '0.919', '+9.7 [+8.9, +10.3] 10/10', 'WORKS')
+ok  HC3 digits10 diverged finals: got 9 | RESULT 9
+ok  HC3 digits10 non-diverged seed and test: got [(9, 0.944)] | RESULT [(9, 0.944)]
+
+## Section 4: mean test table
+ok  mean small-dense: got 0.932 0.902 0.921 0.949 0.900 0.912 | RESULT 0.932 0.902 0.921 0.949 0.900 0.912
+ok  mean lora-u: got 0.827 0.876 0.800 0.936 0.877 0.822 | RESULT 0.827 0.876 0.800 0.936 0.877 0.822
+ok  mean lora-u-beta: got 0.814 0.791 0.816 0.822 0.834 0.838 | RESULT 0.814 0.791 0.816 0.822 0.834 0.838
+ok  mean lora-galloc: got 0.922 0.881 0.810 0.939 0.885 0.859 | RESULT 0.922 0.881 0.810 0.939 0.885 0.859
+ok  mean lora-ginit: got 0.830 0.865 0.800 0.946 0.868 0.831 | RESULT 0.830 0.865 0.800 0.946 0.868 0.831
+ok  mean lora-gboth: got 0.925 0.870 0.818 0.949 0.889 0.847 | RESULT 0.925 0.870 0.818 0.949 0.889 0.847
+ok  mean warm-proj: got 0.245 0.873 0.828 0.180 0.886 0.919 | RESULT 0.245 0.873 0.828 0.180 0.886 0.919
+ok  mean ref-seed+kfac-dW: got 0.408 0.591 0.660 0.640 0.817 0.878 | RESULT 0.408 0.591 0.660 0.640 0.817 0.878
+ok  full 5x64: got 0.963 0.882 0.887 | RESULT 0.963 0.882 0.887
+
+## HC1-HC3 at beta 0.05
+ok  HC2 picks beta 0.05: got ['lora-ginit', 'lora-galloc', 'warm-proj'] | RESULT ['lora-ginit', 'lora-galloc', 'warm-proj']
+ok  b0.05 lora-gboth-lora-u digits10: got +9.8 [+0.9, +26.7] 9/10 WORKS | RESULT +9.8 [+0.9, +26.7] 9/10 WORKS
+ok  b0.05 lora-gboth-lora-u planted: got -0.7 [-1.8, +0.6] 4/10 UNCLEAR | RESULT -0.7 [-1.8, +0.6] 4/10 UNCLEAR
+ok  b0.05 lora-gboth-lora-u global: got +1.8 [+0.4, +3.4] 8/10 WORKS | RESULT +1.8 [+0.4, +3.4] 8/10 WORKS
+ok  b0.05 best-small-dense digits10: got -10.2 [-27.0, -1.5] 0/10 FAILS | RESULT -10.2 [-27.0, -1.5] 0/10 FAILS
+ok  b0.05 best-small-dense planted: got -2.1 [-3.2, -0.9] 1/10 FAILS | RESULT -2.1 [-3.2, -0.9] 1/10 FAILS
+ok  b0.05 best-small-dense global: got -9.3 [-10.2, -8.5] 0/10 FAILS | RESULT -9.3 [-10.2, -8.5] 0/10 FAILS
+ok  b0.05 warm-proj-lora-u digits10: got -58.2 [-80.9, -34.6] 0/10 FAILS | RESULT -58.2 [-80.9, -34.6] 0/10 FAILS
+ok  b0.05 warm-proj-lora-u planted: got -0.4 [-1.1, +0.3] 4/10 FAILS | RESULT -0.4 [-1.1, +0.3] 4/10 FAILS
+ok  b0.05 warm-proj-lora-u global: got +2.8 [+1.2, +4.3] 9/10 WORKS | RESULT +2.8 [+1.2, +4.3] 9/10 WORKS
+  digits10 b0.05 lora-u seed 6: diverged True lr 0.03 test 0.075
+  digits10 b0.05 lora-ginit seed 5: diverged True lr 0.03 test 0.100
+
+## secondary differences
+ok  lora-u-beta-lora-u b0.05 digits10: got -1.3 [-25.2, +23.3] 1/10 UNCLEAR | RESULT -1.3 [-25.2, +23.3] 1/10 UNCLEAR
+ok  lora-u-beta-lora-u b0.05 planted: got -8.5 [-19.4, -0.7] 2/10 FAILS | RESULT -8.5 [-19.4, -0.7] 2/10 FAILS
+ok  lora-u-beta-lora-u b0.05 global: got +1.6 [+0.9, +2.1] 9/10 WORKS | RESULT +1.6 [+0.9, +2.1] 9/10 WORKS
+ok  lora-u-beta-lora-u b0.1 digits10: got -11.4 [-27.7, -2.9] 0/10 FAILS | RESULT -11.4 [-27.7, -2.9] 0/10 FAILS
+ok  lora-u-beta-lora-u b0.1 planted: got -4.4 [-12.5, +0.2] 3/10 FAILS | RESULT -4.4 [-12.5, +0.2] 3/10 FAILS
+ok  lora-u-beta-lora-u b0.1 global: got +1.6 [+0.7, +2.4] 9/10 WORKS | RESULT +1.6 [+0.7, +2.4] 9/10 WORKS
+ok  lora-galloc-lora-u b0.05 digits10: got +9.5 [+0.8, +26.4] 9/10 WORKS | RESULT +9.5 [+0.8, +26.4] 9/10 WORKS
+ok  lora-galloc-lora-u b0.05 planted: got +0.5 [-0.6, +1.8] 4/10 UNCLEAR | RESULT +0.5 [-0.6, +1.8] 4/10 UNCLEAR
+ok  lora-galloc-lora-u b0.05 global: got +1.0 [-0.4, +2.3] 7/10 UNCLEAR | RESULT +1.0 [-0.4, +2.3] 7/10 UNCLEAR
+ok  lora-galloc-lora-u b0.1 digits10: got +0.2 [-0.3, +1.1] 4/10 UNCLEAR | RESULT +0.2 [-0.3, +1.1] 4/10 UNCLEAR
+ok  lora-galloc-lora-u b0.1 planted: got +0.8 [+0.4, +1.3] 7/10 WORKS | RESULT +0.8 [+0.4, +1.3] 7/10 WORKS
+ok  lora-galloc-lora-u b0.1 global: got +3.7 [+3.0, +4.4] 10/10 WORKS | RESULT +3.7 [+3.0, +4.4] 10/10 WORKS
+ok  lora-ginit-lora-u b0.05 digits10: got +0.3 [-24.2, +25.2] 5/10 UNCLEAR | RESULT +0.3 [-24.2, +25.2] 5/10 UNCLEAR
+ok  lora-ginit-lora-u b0.05 planted: got -1.2 [-2.4, +0.2] 2/10 FAILS | RESULT -1.2 [-2.4, +0.2] 2/10 FAILS
+ok  lora-ginit-lora-u b0.05 global: got +0.0 [-1.0, +1.0] 4/10 UNCLEAR | RESULT +0.0 [-1.0, +1.0] 4/10 UNCLEAR
+ok  lora-ginit-lora-u b0.1 digits10: got +0.9 [+0.4, +1.6] 7/10 WORKS | RESULT +0.9 [+0.4, +1.6] 7/10 WORKS
+ok  lora-ginit-lora-u b0.1 planted: got -1.0 [-2.3, +0.4] 3/10 FAILS | RESULT -1.0 [-2.3, +0.4] 3/10 FAILS
+ok  lora-ginit-lora-u b0.1 global: got +0.9 [-0.3, +2.0] 7/10 UNCLEAR | RESULT +0.9 [-0.3, +2.0] 7/10 UNCLEAR
+ok  lora-u - small-dense means: got ['-10.5', '-2.6', '-12.1', '-1.3', '-2.3', '-8.9'] | RESULT ['-10.5', '-2.6', '-12.1', '-1.3', '-2.3', '-8.9']
+ok  lora-u - small-dense marks: got ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS'] | RESULT ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS']
+  ref - small-dense: ['-52.4 [-58.2, -46.1] 0/10 FAILS', '-31.1 [-34.3, -27.6] 0/10 FAILS', '-26.2 [-30.0, -22.4] 0/10 FAILS', '-30.9 [-34.6, -27.4] 0/10 FAILS', '-8.4 [-10.8, -6.3] 0/10 FAILS', '-3.4 [-4.2, -2.6] 0/10 FAILS']
+ok  ref - small-dense b0.1 means: got ['-30.9', '-8.4', '-3.4'] | RESULT ['-30.9', '-8.4', '-3.4']
+ok  ref - small-dense marks: got ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS'] | RESULT ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS']
+  ref - lora-u: ['-41.9 [-55.0, -23.0] 1/10 FAILS', '-28.5 [-32.3, -24.5] 0/10 FAILS', '-14.0 [-18.2, -10.3] 0/10 FAILS', '-29.6 [-33.6, -25.9] 0/10 FAILS', '-6.1 [-8.6, -3.9] 0/10 FAILS', '+5.6 [+4.7, +6.5] 10/10 WORKS']
+ok  ref - lora-u global b0.1: got +5.6 [+4.7, +6.5] 10/10 | RESULT +5.6 [+4.7, +6.5] 10/10
+ok  ref - lora-u: cells with negative mean: got 5 | RESULT 5
+  each gradient arm - small-dense:
+    lora-galloc b0.05 digits10: -1.0 [-1.5, -0.4] 1/10 FAILS
+    lora-galloc b0.05 planted: -2.1 [-3.2, -0.9] 1/10 FAILS
+    lora-galloc b0.05 global: -11.1 [-12.7, -10.0] 0/10 FAILS
+    lora-galloc b0.1 digits10: -1.1 [-2.0, -0.1] 3/10 FAILS
+    lora-galloc b0.1 planted: -1.5 [-2.2, -0.7] 1/10 FAILS
+    lora-galloc b0.1 global: -5.2 [-5.7, -4.8] 0/10 FAILS
+    lora-ginit b0.05 digits10: -10.2 [-27.0, -1.5] 0/10 FAILS
+    lora-ginit b0.05 planted: -3.8 [-5.0, -2.4] 1/10 FAILS
+    lora-ginit b0.05 global: -12.1 [-12.8, -11.4] 0/10 FAILS
+    lora-ginit b0.1 digits10: -0.4 [-1.1, +0.4] 4/10 FAILS
+    lora-ginit b0.1 planted: -3.3 [-4.7, -1.7] 1/10 FAILS
+    lora-ginit b0.1 global: -8.0 [-8.9, -7.3] 0/10 FAILS
+    lora-gboth b0.05 digits10: -0.7 [-1.4, -0.0] 2/10 FAILS
+    lora-gboth b0.05 planted: -3.2 [-4.1, -2.1] 1/10 FAILS
+    lora-gboth b0.05 global: -10.3 [-11.2, -9.4] 0/10 FAILS
+    lora-gboth b0.1 digits10: -0.1 [-0.9, +0.7] 4/10 UNCLEAR
+    lora-gboth b0.1 planted: -1.2 [-2.3, +0.1] 2/10 FAILS
+    lora-gboth b0.1 global: -6.4 [-7.2, -5.7] 0/10 FAILS
+    warm-proj b0.05 digits10: -68.7 [-84.5, -45.9] 0/10 FAILS
+    warm-proj b0.05 planted: -2.9 [-3.9, -1.9] 1/10 FAILS
+    warm-proj b0.05 global: -9.3 [-10.2, -8.5] 0/10 FAILS
+    warm-proj b0.1 digits10: -76.9 [-85.9, -59.7] 0/10 FAILS
+    warm-proj b0.1 planted: -1.4 [-2.6, -0.3] 2/10 FAILS
+    warm-proj b0.1 global: +0.7 [+0.3, +1.1] 8/10 WORKS
+ok  gradient arms vs small-dense: non-FAILS cells: got [('lora-gboth', 0.1, 'digits10', '-0.1 [-0.9, +0.7] 4/10', 'UNCLEAR'), ('warm-proj', 0.1, 'global', '+0.7 [+0.3, +1.1] 8/10', 'WORKS')] | RESULT [('lora-gboth', 0.1, 'digits10', '-0.1 [-0.9, +0.7] 4/10', 'UNCLEAR'), ('warm-proj', 0.1, 'global', '+0.7 [+0.3, +1.1] 8/10', 'WORKS')]
+
+## ranks (mean over final seeds)
+  digits10 b0.1: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks digits10 b0.1: got ('[3, 3, 3, 3, 3, 1]', '[3.1, 3.0, 2.5, 2.2, 2.5, 3.4]', '[2.9, 2.7, 2.2, 2.4, 2.8, 4.0]', '[3.3, 2.8, 2.5, 2.2, 2.2, 4.0]') | RESULT ('[3, 3, 3, 3, 3, 1]', '[3.1, 3.0, 2.5, 2.2, 2.5, 3.4]', '[2.9, 2.7, 2.2, 2.4, 2.8, 4.0]', '[3.3, 2.8, 2.5, 2.2, 2.2, 4.0]')
+   digits10 output-layer rank vs uniform 1: {'lora-gboth': np.float64(3.4), 'warm-proj': np.float64(4.0), 'ref-seed+kfac-dW': np.float64(4.0)}
+  planted b0.1: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks planted b0.1: got ('[1, 2, 2, 2, 2, 1]', '[2.8, 3.4, 2.9, 2.1, 1.8, 1.0]', '[4.8, 4.0, 2.6, 1.5, 1.0, 1.0]', '[5.7, 4.1, 1.8, 1.5, 1.0, 1.0]') | RESULT ('[1, 2, 2, 2, 2, 1]', '[2.8, 3.4, 2.9, 2.1, 1.8, 1.0]', '[4.8, 4.0, 2.6, 1.5, 1.0, 1.0]', '[5.7, 4.1, 1.8, 1.5, 1.0, 1.0]')
+  global b0.1: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks global b0.1: got ('[1, 2, 2, 2, 2, 1]', '[2.0, 3.6, 2.8, 2.6, 2.0, 1.0]', '[5.0, 4.9, 2.0, 1.1, 1.0, 1.0]', '[5.0, 4.6, 1.1, 2.0, 1.3, 1.0]') | RESULT ('[1, 2, 2, 2, 2, 1]', '[2.0, 3.6, 2.8, 2.6, 2.0, 1.0]', '[5.0, 4.9, 2.0, 1.1, 1.0, 1.0]', '[5.0, 4.6, 1.1, 2.0, 1.3, 1.0]')
+  digits10 b0.05: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks digits10 b0.05: got ('[1, 1, 1, 1, 1, 1]', '[1.5, 1.4, 1.4, 1.1, 1.1, 2.0]', '[1.5, 1.1, 1.1, 1.1, 1.2, 3.0]', '[1.9, 1.2, 1.0, 1.0, 1.0, 2.8]') | RESULT ('[1, 1, 1, 1, 1, 1]', '[1.5, 1.4, 1.4, 1.1, 1.1, 2.0]', '[1.5, 1.1, 1.1, 1.1, 1.2, 3.0]', '[1.9, 1.2, 1.0, 1.0, 1.0, 2.8]')
+   digits10 output-layer rank vs uniform 1: {'lora-gboth': np.float64(2.0), 'warm-proj': np.float64(3.0), 'ref-seed+kfac-dW': np.float64(2.8)}
+  planted b0.05: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks planted b0.05: got ('[1, 1, 1, 1, 1, 1]', '[1.0, 1.9, 1.0, 1.1, 1.0, 1.0]', '[1.9, 1.1, 1.0, 1.0, 1.0, 1.0]', '[2.0, 1.0, 1.0, 1.0, 1.0, 1.0]') | RESULT ('[1, 1, 1, 1, 1, 1]', '[1.0, 1.9, 1.0, 1.1, 1.0, 1.0]', '[1.9, 1.1, 1.0, 1.0, 1.0, 1.0]', '[2.0, 1.0, 1.0, 1.0, 1.0, 1.0]')
+  global b0.05: galloc ranks == gboth ranks per seed: True; ginit == u ranks: True; u-beta == u: True
+ok  ranks global b0.05: got ('[1, 1, 1, 1, 1, 1]', '[1.0, 1.3, 1.4, 1.3, 1.0, 1.0]', '[1.9, 1.1, 1.0, 1.0, 1.0, 1.0]', '[2.0, 1.0, 1.0, 1.0, 1.0, 1.0]') | RESULT ('[1, 1, 1, 1, 1, 1]', '[1.0, 1.3, 1.4, 1.3, 1.0, 1.0]', '[1.9, 1.1, 1.0, 1.0, 1.0, 1.0]', '[2.0, 1.0, 1.0, 1.0, 1.0, 1.0]')
+
+## costs
+  digits10 b0.05: small-dense width {9} stored {990} bias {55} | LoRA arms stored 714-990 (excl. u-beta 714-990) bias {330} budget {990} over budget 0
+     lora-u: stored 714-714  (= budget in 0 seeds)
+     lora-u-beta: stored 720-720  (= budget in 0 seeds)
+     lora-galloc: stored 970-990  (= budget in 5 seeds)
+     lora-ginit: stored 714-714  (= budget in 0 seeds)
+     lora-gboth: stored 970-990  (= budget in 5 seeds)
+     warm-proj: stored 990-990  (= budget in 10 seeds)
+     ref-seed+kfac-dW: stored 970-990  (= budget in 9 seeds)
+  digits10 b0.1: small-dense width {15} stored {2010} bias {85} | LoRA arms stored 1940-2000 (excl. u-beta 1940-1994) bias {330} budget {2010} over budget 0
+     lora-u: stored 1994-1994  (= budget in 0 seeds)
+     lora-u-beta: stored 2000-2000  (= budget in 0 seeds)
+     lora-galloc: stored 1940-1960  (= budget in 0 seeds)
+     lora-ginit: stored 1994-1994  (= budget in 0 seeds)
+     lora-gboth: stored 1940-1960  (= budget in 0 seeds)
+     warm-proj: stored 1960-1960  (= budget in 0 seeds)
+     ref-seed+kfac-dW: stored 1960-1960  (= budget in 0 seeds)
+  planted b0.05: small-dense width {12} stored {828} bias {61} | LoRA arms stored 661-789 (excl. u-beta 661-789) bias {321} budget {828} over budget 0
+     lora-u: stored 661-661  (= budget in 0 seeds)
+     lora-u-beta: stored 667-667  (= budget in 0 seeds)
+     lora-galloc: stored 789-789  (= budget in 0 seeds)
+     lora-ginit: stored 661-661  (= budget in 0 seeds)
+     lora-gboth: stored 789-789  (= budget in 0 seeds)
+     warm-proj: stored 745-789  (= budget in 0 seeds)
+     ref-seed+kfac-dW: stored 745-745  (= budget in 0 seeds)
+  planted b0.1: small-dense width {18} stored {1674} bias {91} | LoRA arms stored 1173-1641 (excl. u-beta 1173-1641) bias {321} budget {1674} over budget 0
+     lora-u: stored 1173-1173  (= budget in 0 seeds)
+     lora-u-beta: stored 1179-1179  (= budget in 0 seeds)
+     lora-galloc: stored 1597-1641  (= budget in 0 seeds)
+     lora-ginit: stored 1173-1173  (= budget in 0 seeds)
+     lora-gboth: stored 1597-1641  (= budget in 0 seeds)
+     warm-proj: stored 1597-1637  (= budget in 0 seeds)
+     ref-seed+kfac-dW: stored 1593-1637  (= budget in 0 seeds)
+  global b0.05: small-dense width {12} stored {828} bias {61} | LoRA arms stored 661-789 (excl. u-beta 661-789) bias {321} budget {828} over budget 0
+     lora-u: stored 661-661  (= budget in 0 seeds)
+     lora-u-beta: stored 667-667  (= budget in 0 seeds)
+     lora-galloc: stored 789-789  (= budget in 0 seeds)
+     lora-ginit: stored 661-661  (= budget in 0 seeds)
+     lora-gboth: stored 789-789  (= budget in 0 seeds)
+     warm-proj: stored 745-789  (= budget in 0 seeds)
+     ref-seed+kfac-dW: stored 745-745  (= budget in 0 seeds)
+  global b0.1: small-dense width {18} stored {1674} bias {91} | LoRA arms stored 1173-1641 (excl. u-beta 1173-1641) bias {321} budget {1674} over budget 0
+     lora-u: stored 1173-1173  (= budget in 0 seeds)
+     lora-u-beta: stored 1179-1179  (= budget in 0 seeds)
+     lora-galloc: stored 1641-1641  (= budget in 0 seeds)
+     lora-ginit: stored 1173-1173  (= budget in 0 seeds)
+     lora-gboth: stored 1641-1641  (= budget in 0 seeds)
+     warm-proj: stored 1637-1637  (= budget in 0 seeds)
+     ref-seed+kfac-dW: stored 1637-1637  (= budget in 0 seeds)
+ok  costs digits10 b0.05: got (9, 990, 55, '714-990', 330) | RESULT (9, 990, 55, '714-990', 330)
+ok  costs digits10 b0.1: got (15, 2010, 85, '1940-2000', 330) | RESULT (15, 2010, 85, '1940-2000', 330)
+ok  costs planted b0.05: got (12, 828, 61, '661-789', 321) | RESULT (12, 828, 61, '661-789', 321)
+ok  costs planted b0.1: got (18, 1674, 91, '1173-1641', 321) | RESULT (18, 1674, 91, '1173-1641', 321)
+ok  costs global b0.05: got (12, 828, 61, '661-789', 321) | RESULT (12, 828, 61, '661-789', 321)
+ok  costs global b0.1: got (18, 1674, 91, '1173-1641', 321) | RESULT (18, 1674, 91, '1173-1641', 321)
+ok  lora-u-beta stored: got [720, 667, 2000, 1179] | RESULT [720, 667, 2000, 1179]
+  lora-gboth stored at b0.1: {'digits10': (1940, 1960), 'planted': (1597, 1641), 'global': (1641, 1641)}
+ok  lora-gboth stored digits10 b0.1: got (1940, 1960) | RESULT (1940, 1960)
+ok  lora-gboth stored planted+global b0.1: got (1597, 1641) | RESULT (1597, 1641)
+ok  lora-u stored b0.1: got [1994, 1173, 1173] | RESULT [1994, 1173, 1173]
+ok  uniform rho: got [0.02, 0.02, 0.02, 0.05, 0.035, 0.035] | RESULT [0.02, 0.02, 0.02, 0.05, 0.035, 0.035]
+ok  lora-u stored b0.05: got [714, 661, 661] | RESULT [714, 661, 661]
+  mean final wall s per arm: {'small-dense': np.float64(2.29), 'lora-u': np.float64(3.16), 'lora-u-beta': np.float64(3.36), 'lora-galloc': np.float64(2.98), 'lora-ginit': np.float64(3.68), 'lora-gboth': np.float64(3.39), 'warm-proj': np.float64(3.37), 'warm-proj-bal': np.float64(3.11), 'lora-gboth-nat': np.float64(2.36), 'small-dense-ext': np.float64(2.86), 'small-dense-tot': np.float64(2.25), 'ref-seed+kfac-dW': np.float64(2.44)}
+  range over primary+expl arms 2.3-3.7 (RESULT: 2.2-3.7 for every arm)
+  tuning wall total 1.01 h (RESULT 1.0 h)
+
+## Section 6 divergences
+  small-dense: lr 0.01 0/18, lr 0.03 0/18, lr 0.1 0/18
+  lora-u: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 0/18, lr 0.1 8/18
+  lora-u-beta: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 0/18, lr 0.1 15/18
+  lora-galloc: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 0/18, lr 0.1 10/18
+  lora-ginit: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 1/18, lr 0.1 11/18
+  lora-gboth: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 0/18, lr 0.1 14/18
+  warm-proj: lr 0.003 12/36, lr 0.01 18/36, lr 0.03 27/36, lr 0.1 22/36
+  warm-proj-bal: lr 0.003 0/36, lr 0.01 0/36, lr 0.03 0/36, lr 0.1 20/36
+  lora-gboth-nat: lr 0.003 0/18, lr 0.01 0/18, lr 0.03 0/18, lr 0.1 9/18
+ok  div small-dense: got 0 | RESULT 0
+ok  div small-dense total runs: got 54 | RESULT 54
+ok  div ('lora-u', 0.1): got 8/18 | RESULT 8/18
+ok  div ('lora-u-beta', 0.1): got 15/18 | RESULT 15/18
+ok  div ('lora-galloc', 0.1): got 10/18 | RESULT 10/18
+ok  div ('lora-ginit', 0.03): got 1/18 | RESULT 1/18
+ok  div ('lora-ginit', 0.1): got 11/18 | RESULT 11/18
+ok  div ('lora-gboth', 0.1): got 14/18 | RESULT 14/18
+ok  div ('warm-proj', 0.003): got 12/36 | RESULT 12/36
+ok  div ('warm-proj', 0.01): got 18/36 | RESULT 18/36
+ok  div ('warm-proj', 0.03): got 27/36 | RESULT 27/36
+ok  div ('warm-proj', 0.1): got 22/36 | RESULT 22/36
+ok  other arm-1..5 divergences (should be none): got {} | RESULT {}
+ok  arms 1-5 diverged at lr 0.003 / 0.01 (any step): got 0 | RESULT 0
+ok  final diverged: got 19/660 | RESULT 19/660
+ok  final diverged by arm: got {('digits10', 0.1, 'warm-proj'): 9, ('digits10', 0.05, 'lora-u'): 1, ('digits10', 0.05, 'lora-ginit'): 1, ('digits10', 0.05, 'warm-proj'): 8} | RESULT {('digits10', 0.05, 'warm-proj'): 8, ('digits10', 0.1, 'warm-proj'): 9, ('digits10', 0.05, 'lora-u'): 1, ('digits10', 0.05, 'lora-ginit'): 1}
+ok  lora-u-beta collapsed finals: got [('digits10', 0.05, 0), ('digits10', 0.1, 0), ('planted', 0.05, 2), ('planted', 0.05, 9), ('planted', 0.1, 8)] | RESULT [('digits10', 0.05, 0), ('digits10', 0.1, 0), ('planted', 0.05, 2), ('planted', 0.05, 9), ('planted', 0.1, 8)]
+  collapsed losses: [('planted', 0.05, 2, 0.6933), ('planted', 0.05, 9, 0.6931), ('digits10', 0.1, 0, 2.3042), ('digits10', 0.05, 0, 2.3041), ('planted', 0.1, 8, 0.6932)]
+  other finals at chance level without divergence: []
+
+## warm-proj factor norms (first digits10 b0.1 tuning run, lr 0.003)
+  first row: 100 4000 [[6.8062, 0.3466], [9.7109, 0.3066], [12.4599, 0.1668], [17.063, 0.121], [23.4475, 0.1294], [21.1075, 0.1126]]
+ok  |U| range: got (6.8, 23.4) | RESULT (6.8, 23.4)
+ok  |V| range: got (0.11, 0.35) | RESULT (0.11, 0.35)
+  ratio range 20-187 (RESULT: about 20 to 190)
+  ratio range over all digits10 b0.1 lr 0.003 tuning runs: 20-1469
+
+## Section 7 exploratory
+ok  warm-proj-bal-warm-proj b0.05 digits10: got +66.7 [+44.3, +82.2] 10/10 WORKS | RESULT +66.7 [+44.3, +82.2] 10/10 WORKS
+ok  warm-proj-bal-warm-proj b0.05 planted: got +0.6 [-0.4, +1.6] 7/10 UNCLEAR | RESULT +0.6 [-0.4, +1.6] 7/10 UNCLEAR
+ok  warm-proj-bal-warm-proj b0.05 global: got +1.2 [+0.3, +2.3] 7/10 WORKS | RESULT +1.2 [+0.3, +2.3] 7/10 WORKS
+ok  warm-proj-bal-warm-proj b0.1 digits10: got +75.4 [+57.5, +84.9] 9/10 WORKS | RESULT +75.4 [+57.5, +84.9] 9/10 WORKS
+ok  warm-proj-bal-warm-proj b0.1 planted: got +0.7 [+0.2, +1.3] 7/10 WORKS | RESULT +0.7 [+0.2, +1.3] 7/10 WORKS
+ok  warm-proj-bal-warm-proj b0.1 global: got -1.3 [-1.6, -1.0] 0/10 FAILS | RESULT -1.3 [-1.6, -1.0] 0/10 FAILS
+ok  warm-proj-bal-lora-u b0.05 digits10: got +8.5 [-0.6, +25.6] 6/10 UNCLEAR | RESULT +8.5 [-0.6, +25.6] 6/10 UNCLEAR
+ok  warm-proj-bal-lora-u b0.05 planted: got +0.3 [-0.8, +1.3] 6/10 UNCLEAR | RESULT +0.3 [-0.8, +1.3] 6/10 UNCLEAR
+ok  warm-proj-bal-lora-u b0.05 global: got +4.0 [+2.6, +5.9] 10/10 WORKS | RESULT +4.0 [+2.6, +5.9] 10/10 WORKS
+ok  warm-proj-bal-lora-u b0.1 digits10: got -0.2 [-1.0, +0.6] 5/10 UNCLEAR | RESULT -0.2 [-1.0, +0.6] 5/10 UNCLEAR
+ok  warm-proj-bal-lora-u b0.1 planted: got +1.6 [+1.0, +2.2] 10/10 WORKS | RESULT +1.6 [+1.0, +2.2] 10/10 WORKS
+ok  warm-proj-bal-lora-u b0.1 global: got +8.3 [+7.6, +8.9] 10/10 WORKS | RESULT +8.3 [+7.6, +8.9] 10/10 WORKS
+ok  warm-proj-bal-small-dense b0.05 digits10: got -2.0 [-2.9, -1.0] 2/10 FAILS | RESULT -2.0 [-2.9, -1.0] 2/10 FAILS
+ok  warm-proj-bal-small-dense b0.05 planted: got -2.3 [-3.5, -1.0] 1/10 FAILS | RESULT -2.3 [-3.5, -1.0] 1/10 FAILS
+ok  warm-proj-bal-small-dense b0.05 global: got -8.1 [-9.2, -7.1] 0/10 FAILS | RESULT -8.1 [-9.2, -7.1] 0/10 FAILS
+ok  warm-proj-bal-small-dense b0.1 digits10: got -1.5 [-2.6, -0.5] 1/10 FAILS | RESULT -1.5 [-2.6, -0.5] 1/10 FAILS
+ok  warm-proj-bal-small-dense b0.1 planted: got -0.7 [-1.6, +0.3] 3/10 FAILS | RESULT -0.7 [-1.6, +0.3] 3/10 FAILS
+ok  warm-proj-bal-small-dense b0.1 global: got -0.6 [-0.8, -0.4] 1/10 FAILS | RESULT -0.6 [-0.8, -0.4] 1/10 FAILS
+ok  lora-gboth-nat-lora-gboth b0.05 digits10: got -0.9 [-1.7, -0.1] 3/10 FAILS | RESULT -0.9 [-1.7, -0.1] 3/10 FAILS
+ok  lora-gboth-nat-lora-gboth b0.05 planted: got +0.9 [+0.1, +1.8] 6/10 WORKS | RESULT +0.9 [+0.1, +1.8] 6/10 WORKS
+ok  lora-gboth-nat-lora-gboth b0.05 global: got -1.5 [-3.5, +0.4] 4/10 FAILS | RESULT -1.5 [-3.5, +0.4] 4/10 FAILS
+ok  lora-gboth-nat-lora-gboth b0.1 digits10: got -2.4 [-3.4, -1.3] 1/10 FAILS | RESULT -2.4 [-3.4, -1.3] 1/10 FAILS
+ok  lora-gboth-nat-lora-gboth b0.1 planted: got -0.2 [-1.2, +0.7] 4/10 UNCLEAR | RESULT -0.2 [-1.2, +0.7] 4/10 UNCLEAR
+ok  lora-gboth-nat-lora-gboth b0.1 global: got +3.0 [+2.0, +4.1] 10/10 WORKS | RESULT +3.0 [+2.0, +4.1] 10/10 WORKS
+ok  lora-gboth-nat-lora-u b0.1 digits10: got -1.1 [-2.1, +0.1] 2/10 FAILS | RESULT -1.1 [-2.1, +0.1] 2/10 FAILS
+ok  lora-gboth-nat-lora-u b0.1 planted: got +0.9 [-0.0, +1.8] 8/10 UNCLEAR | RESULT +0.9 [-0.0, +1.8] 8/10 UNCLEAR
+ok  lora-gboth-nat-lora-u b0.1 global: got +5.5 [+4.0, +7.0] 10/10 WORKS | RESULT +5.5 [+4.0, +7.0] 10/10 WORKS
+ok  mean warm-proj-bal: got 0.912 0.879 0.840 0.934 0.893 0.905 | RESULT 0.912 0.879 0.840 0.934 0.893 0.905
+ok  mean lora-gboth-nat: got 0.916 0.879 0.804 0.925 0.886 0.877 | RESULT 0.916 0.879 0.804 0.925 0.886 0.877
+ok  HC2-style picks with expl arms: got ['warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'warm-proj'] | RESULT ['warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'warm-proj']
+ok  HC2-style marks with expl arms: got ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'WORKS'] | RESULT ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'WORKS']
+  small-dense-ext picks vs small-dense picks: [((0.03, 8000), (0.03, 8000)), ((0.003, 16000), (0.03, 8000)), ((0.03, 16000), (0.03, 8000)), ((0.03, 2000), (0.03, 2000)), ((0.003, 16000), (0.01, 4000)), ((0.01, 8000), (0.01, 8000))]
+ok  small-dense-ext same recipe cells: got [True, False, False, True, False, True] | RESULT [True, False, False, True, False, True]
+ok  sd-ext - sd global b0.05: got +0.1 [-0.1, +0.3] 4/10 | RESULT +0.1 [-0.1, +0.3] 4/10
+  sd-ext - sd global b0.05 (RESULT: +0.1 [-0.1, +0.3], wins not printed): +0.1 [-0.1, +0.3] 4/10
+ok  sd-ext - sd planted: got ['+1.4 [+0.2, +2.8]', '+1.3 [+0.3, +2.4]'] | RESULT ['+1.4 [+0.2, +2.8]', '+1.3 [+0.3, +2.4]']
+  sd-ext - sd planted full: ['+1.4 [+0.2, +2.8] 8/10', '+1.3 [+0.3, +2.4] 8/10']
+ok  sd-ext planted picks: got [(0.003, 16000), (0.003, 16000)] | RESULT [(0.003, 16000), (0.003, 16000)]
+ok  sd-ext global b0.05 pick: got (0.03, 16000) | RESULT (0.03, 16000)
+ok  HC2-picked - sd-ext planted b0.1: got -4.6 [-6.4, -2.9] | RESULT -4.6 [-6.4, -2.9]
+ok  sd-tot widths: got [10, 14, 14, 16, 19, 19] | RESULT [10, 14, 14, 16, 19, 19]
+ok  sd-tot means: got 0.932 0.918 0.921 0.948 0.911 0.904 | RESULT 0.932 0.918 0.921 0.948 0.911 0.904
+ok  HC2-picked - sd-tot b0.1: got ['-0.9 [-1.5, -0.2]', '-4.3 [-6.1, -2.8]', '+1.5 [+1.0, +2.1]'] | RESULT ['-0.9 [-1.5, -0.2]', '-4.3 [-6.1, -2.8]', '+1.5 [+1.0, +2.1]']
+  full: ['-0.9 [-1.5, -0.2] 1/10', '-4.3 [-6.1, -2.8] 0/10', '+1.5 [+1.0, +2.1] 10/10']
+ok  gboth - sd-tot b0.1: got ['+0.1 [-0.5, +0.8] UNCLEAR', '-2.2', '-5.6'] | RESULT ['+0.1 [-0.5, +0.8] UNCLEAR', '-2.2', '-5.6']
+  sd-tot digits10 b0.05: width 10 weights 1140 + biases 60 = 1200 <= budget 990 + lora biases 330 = 1320
+  sd-tot digits10 b0.1: width 16 weights 2208 + biases 90 = 2298 <= budget 2010 + lora biases 330 = 2340
+  sd-tot planted b0.05: width 14 weights 1078 + biases 71 = 1149 <= budget 828 + lora biases 321 = 1149
+  sd-tot planted b0.1: width 19 weights 1843 + biases 96 = 1939 <= budget 1674 + lora biases 321 = 1995
+  sd-tot global b0.05: width 14 weights 1078 + biases 71 = 1149 <= budget 828 + lora biases 321 = 1149
+  sd-tot global b0.1: width 19 weights 1843 + biases 96 = 1939 <= budget 1674 + lora biases 321 = 1995
+ok  warm-proj-bal - small-dense global b0.1: got -0.6 [-0.8, -0.4] 1/10 | RESULT -0.6 [-0.8, -0.4] 1/10
+ok  warm-proj - sd-tot global b0.1: got +1.5 [+1.0, +2.1] 10/10 | RESULT +1.5 [+1.0, +2.1] 10/10
+ok  fresh: got ('0.918', '0.912', '+0.6 [-0.1, +1.3] 7/10', 'UNCLEAR', 0) | RESULT ('0.918', '0.912', '+0.6 [-0.1, +1.3] 7/10', 'UNCLEAR', 0)
+  fresh recipes: {('small-dense', 0.01, 8000), ('warm-proj', 0.03, 4000)}
+
+## Section 2 checks
+ok  checkpoint checks ok: got 4 | RESULT 4
+  ref: {('ref_full_equals_e6c', True): 30, ('ref_greedy_equals_e6d', True): 60}
+  rerun: {('ref_full_equals_e6c', True): 30, ('ref_greedy_equals_e6d', True): 60}
+ok  ref_full_equals_e6c: got 30 | RESULT 30
+ok  ref_greedy_equals_e6d: got 60 | RESULT 60
+ok  rerun full: got 30 | RESULT 30
+ok  rerun greedy: got 60 | RESULT 60
+ok  ref rerun identical: got 60 | RESULT 60
+  own: ref full_test/full_val equal to e6c full rows in 60/60 final rows (2 betas x 30)
+  own: greedy check rows equal to e6d (ranks, test) 60/60
+ok  small-dense vs E7b tuning: got 162/162 | RESULT 162/162
+ok  small-dense vs E7b finals: got 60/60 | RESULT 60/60
+  E7b codes: ['d706696faa3d1964']
+
+## budgets / uniform ranks (recomputed from scratch)
+  digits10 b0.05: dense 21120 w_s 9 budget 990 (4.7%) uniform (0.02, [1, 1, 1, 1, 1, 1], 714) (72% of budget)
+  digits10 b0.1: dense 21120 w_s 15 budget 2010 (9.5%) uniform (0.05, [3, 3, 3, 3, 3, 1], 1994) (99% of budget)
+  planted b0.05: dense 17728 w_s 12 budget 828 (4.7%) uniform (0.02, [1, 1, 1, 1, 1, 1], 661) (80% of budget)
+  planted b0.1: dense 17728 w_s 18 budget 1674 (9.4%) uniform (0.035, [1, 2, 2, 2, 2, 1], 1173) (70% of budget)
+  global b0.05: dense 17728 w_s 12 budget 828 (4.7%) uniform (0.02, [1, 1, 1, 1, 1, 1], 661) (80% of budget)
+  global b0.1: dense 17728 w_s 18 budget 1674 (9.4%) uniform (0.035, [1, 2, 2, 2, 2, 1], 1173) (70% of budget)
+
+## MISMATCHES
+0 mismatches

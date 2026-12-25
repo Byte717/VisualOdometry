@@ -1,7 +1,7 @@
 """Speed at the key frames of the scored places too (pose table only), and checks of the speed estimate."""
 import json, numpy as np, collections as C
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
-M='/Users/akellavarun108/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
+M='/Users/<owner>/Library/Application Support/Claude/side-session-notes/local_94896277-747d-4bbe-b614-4a9377ad4f58/claim1_files/truck_meta_small/'
 W='/private/tmp/claude-501/s/926784174036/scratchpad/ruler_sim/'
 J=lambda n: json.load(open(M+n+'.json')); L=json.load(open(R)); cand={r['scene'] for r in L}; sc={s['token']:s for s in J('scene')}
 P=J('ego_pose'); T=np.array([p['timestamp'] for p in P]); X=np.array([p['translation'] for p in P]); o=np.argsort(T); T,X=T[o],X[o]

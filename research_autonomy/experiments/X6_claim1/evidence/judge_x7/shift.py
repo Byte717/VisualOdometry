@@ -1,6 +1,6 @@
 """Made-up places. s shared, own parts, set averages A,B; ruler: fixed part d (same at every place) + random part, tau_total covers both. Does M3 pass when the TRUE c (without ruler) is low? Does c refute when the TRUE c is .35 or more? Tight = M3 must also hold with the truth moved by tau_total both ways."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 R=300
 def go(n,cp,sd,A,B,d,rp,tt,tp):

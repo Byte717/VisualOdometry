@@ -1,0 +1,515 @@
+{
+ "N3_54_56_S3_S5_6": [
+  {
+   "agent": "agent-a07edcc0b2e63260a.jsonl",
+   "n_calls": 78,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > check_places.py <<'EOF'\nimport sys; sys.path.insert(0, '.')\nfrom lib import *\nb, z = load_npz()\nfor s in SEVEN: print(s, b.sets[s].P, len(b.sets[s].ids))\nb6, _ = load_npz(diode='scenes'); print('DIODE scenes', b6.sets['DIODE'].P)\n# co",
+     "rule": "a .py file",
+     "match": " check_places.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > stopalt.py <<'EOF'\nimport sys, json, collections\nsys.path.insert(0, '.')\nfrom lib import *\nbase = [json.loads(l) for l in open(ROOT + '/results/r4_C1/runs/b0/gate.jsonl')]\nstop = [r for r in base if r['role'] == 'stop']\ndef famq(rows,",
+     "rule": "a .py file",
+     "match": " stopalt.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && zcat < ../../../../../results/x25/records.jsonl.gz | grep -o '\"level\": \"[a-z]*\"' | sort | uniq -c; sed -i '' \"s/few = (r\\['tokens'\\] == 1200) if r\\['model'\\] in ('moge2', 'metricanything_pointmap', 'foundationgeo') else (r.get('level') == 0",
+     "rule": "a .py file",
+     "match": " wt.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && ls reports/PAPER_ENDINGS.md && grep -n -i \"reason\" reports/PAPER_ENDINGS.md | cut -c1-220 | head -30",
+     "rule": "summary document",
+     "match": "PAPER_ENDINGS"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && sed -n 55,62p reports/PAPER_ENDINGS.md | cut -c1-3000",
+     "rule": "summary document",
+     "match": "PAPER_ENDINGS"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > sim10k.py <<'EOF'\nimport sys, json\nsys.path.insert(0, '.')\nimport sim  # reruns the B=1000/4000 part too (cheap); then B=10000\nr = [sim.run(400, 10000, 1300 + i) for i in range(2)]\no = json.load(open('out_sim.json')); o['rate_400cases",
+     "rule": "a .py file",
+     "match": " sim10k.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > talt.py <<'EOF'\nimport sys, json\nsys.path.insert(0, '.')\nfrom lib import *\nC = 0.0407\nout = {}\nfor wname, wt in (('places', 'places'), ('photos', 'photos')):\n    b, _ = load_npz(weight=wt)\n    O = ones(b, SEVEN)\n    def ratios(x, cx, ",
+     "rule": "a .py file",
+     "match": " talt.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > tcounts_log.py <<'EOF'\n\"\"\"Counts that use the benchmarks-as-sample t interval, under the alternative log-ratio reading.\"\"\"\nimport sys, json, itertools as it\nsys.path.insert(0, '.')\nfrom lib import *\nC = 0.0407\nb, _ = load_npz(); O = o",
+     "rule": "a .py file",
+     "match": " tcounts_log.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && cat > newer.py <<'EOF'\nimport sys, json, itertools as it\nsys.path.insert(0, '.')\nfrom lib import *\nb, _ = load_npz(); O = ones(b, SEVEN)\ndef gt(x, y):\n    return tint([float(gain(M_set_fixed(b, x, s, O, 0), M_set_fixed(b, y, s, O, 0))[0]) f",
+     "rule": "a .py file",
+     "match": " newer.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\np='assemble.py'; s=open(p).read()\ns=s.replace(\"comp('M309.w3', TLOG and T5['newer_large_pairs_decided']['T5six+moge3_vitg'][0],\",\"comp('M309.w3', T5['newer_large_pairs_decid",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\nimport json\no = json.load(open('recomputed_items.json'))\no['files_read'] = [\n 'audits/A1_replication/D11_new/recompute/TASKS.json (my key)',\n 'audits/A1_replication/D11_new/",
+     "rule": "gate json (allowed only if raw)",
+     "match": "gate2_{eth3d,av2,arkv}.json"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\nimport json\no = json.load(open('recomputed_items.json'))\no['files_read'] = [\n 'audits/A1_replication/D11_new/recompute/TASKS.json (my key)',\n 'audits/A1_replication/D11_new/",
+     "rule": "summary document",
+     "match": "PAPER_ENDINGS"
+    }
+   ]
+  }
+ ],
+ "N8_tableS8_b": [
+  {
+   "agent": "agent-a0d85b15e2f15bb77.jsonl",
+   "n_calls": 54,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && cat results/dimed_errors/README.md; ls experiments/X29_verdict_ledger experiments/X29b_sets_as_unit experiments/X29c_joint_band experiments/X29d_equivalence experiments/X29e_calibration; ls experiments | grep -i -E \"PU|place|A3|CV\" ",
+     "rule": "result/summary file",
+     "match": "/X29_verdict_ledger"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N8_tableS8_b && sed -i '' 's/    meas1 = eta2(bm, gr1); meas2 = eta2(bm, gr2)/    meas1 = eta2(bm, gr1).mean(); meas2 = eta2(bm, gr2).mean()\\n    print(s, \"measured eta2 per line\", eta2(bm, gr1), eta2(bm, gr2))/' sim.py && time OMP_NUM_THREADS=1 nice -n 15 ~/.",
+     "rule": "a .py file",
+     "match": " sim.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N8_tableS8_b && /usr/bin/python3 - <<'EOF'\np='sim.py'\ns=open(p).read()\nold=\"\"\"            if best is None or d < best[0]:\n                best = (d, sr, sc, e1, e2, ok)\"\"\"\nnew=\"\"\"            key = (0 if ok else 1, d)   # PU1 rule: both within .03 if possible, ",
+     "rule": "a .py file",
+     "match": " sim.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cat > /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N8_tableS8_b/NOTES.md <<'EOF'\n# N8_tableS8_b: blind recomputation notes (50 rows, lines 743-758 of PAPER_d11b.md)\n\nScripts (all here): `common.py` (loaders, place maps), `s9_table.py` (Table S9 rows 743-751), `sim.py` (coverage and effective places, line 75",
+     "rule": "*.out.txt",
+     "match": ".out.txt"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cat > /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N8_tableS8_b/NOTES.md <<'EOF'\n# N8_tableS8_b: blind recomputation notes (50 rows, lines 743-758 of PAPER_d11b.md)\n\nScripts (all here): `common.py` (loaders, place maps), `s9_table.py` (Table S9 rows 743-751), `sim.py` (coverage and effective places, line 75",
+     "rule": "result/summary file",
+     "match": "/verdict"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N8_tableS8_b && /usr/bin/python3 - <<'EOF'\np='assemble.py'\ns=open(p).read()\nimport re\n# shorten shared method texts (full definitions are in NOTES.md)\nrepl = {\n\"GAIN = '\": \"GAIN = '[gain, sets/places/photos equal, places redrawn within sets, same draws, 95% pc",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    }
+   ]
+  }
+ ],
+ "N4_S6_S7": [
+  {
+   "agent": "agent-a18efe1d74a5aef8e.jsonl",
+   "n_calls": 117,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry && grep -n -i -E \"uncut|older run|old run|same photos|x16\" research_autonomy/README.md research_autonomy/code/README* 2>/dev/null | head -20; grep -rn -i -l \"per_image\\|per-photo\" --include=README* DepthModelMax_Research 2>/dev/null | head",
+     "rule": "repository code/",
+     "match": "research_autonomy/code/"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N4_S6_S7 && sed -i '' \"s/ALT = \\[('const_over_moge_nonormal', lambda E: E\\[:, 8\\] + C, lambda E: E\\[:, 0\\]),/ALT = [('const_over_moge_nonormal', lambda E: E[:, 8] + C, lambda E: E[:, 8]),/\" gains.py && grep -n \"const_over_moge_nonormal'\" gains.py && OMP_NUM_TH",
+     "rule": "a .py file",
+     "match": " gains.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N4_S6_S7 && python3 - <<'EOF'\nimport json\nd=json.load(open('recomputed.json'))\nfor it in d['items']:\n    if it['id']=='M604.w1':\n        it['cannot_reason']=\"Which agent slipped is not in any allowed raw record: answers/*.csv carry no notes on lost memory, and",
+     "rule": "summary document",
+     "match": "DECISIONS.md"
+    }
+   ]
+  }
+ ],
+ "N1_front_methods": [
+  {
+   "agent": "agent-a3dd02866d4fa5070.jsonl",
+   "n_calls": 92,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cp compare18.json compare18_B1000.json && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I compare18.py 20 10000 && mv compare18.json compare18_B10000.json && cat > summ18.py <<'EOF'\nimport json, sys\nimport numpy as np\nfor fname in ",
+     "rule": "a .py file",
+     "match": " compare18.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cat > summ_loo.py <<'EOF'\nimport json, sys\nimport numpy as np\nR = json.load(open(sys.argv[1]))\nfor k in ['K|moge2+c', 'KK|moge2_withK+c']:\n    print(k, {s: round(v, 2) for s, v in R['comps'][k]['per_set'].items()})\n    print('   M_set ref',",
+     "rule": "a .py file",
+     "match": " summ_loo.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cat > /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py <<'EOF'\nimport os, sys, hashlib, json, collections\nfrom PIL import Image\nroot = sys.argv[1]\nout = {}\nfor s in sorted(os.listdir(root)):\n    p = os.path.join(root, s)\n    if not os.path.isdir(p): continue\n    ws = collections.Counter()\n    imgs = []\n    for dp, dn, fns in os.walk(p):\n        if 'image.jpg' in fns or 'image.png' in f",
+     "rule": "a .py file",
+     "match": " /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "B64=$(base64 -i /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py | tr -d '\\n'); ilab run ilab1 \"echo $B64 | base64 -d | python3 - /common/users/\\$USER/vo/data/moge_eval\" 2>&1 | sed -E 's/va[0-9]{3}/$USER/g' > /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods/ilab_moge_eval_scan.json;",
+     "rule": "a .py file",
+     "match": " /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cat > parity_x22.py <<'EOF'\n\"\"\"M103.7: own runs with the loader (x22 frame L) against the published per-photo errors (npz).\"\"\"\nimport sys, json\nimport numpy as np\nsys.path.insert(0, '/Users/<owner>/Programming/collaborations/VisualOd",
+     "rule": "a .py file",
+     "match": " parity_x22.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && sed -i '' \"s/                        d.append(r\\[field\\] - z\\['E'\\]\\[i, runs.index(run)\\])/                        if field in r: d.append(r[field] - z['E'][i, runs.index(run)])/\" parity_x22.py && sed -i '' \"s/                d = np.abs(np.",
+     "rule": "a .py file",
+     "match": " parity_x22.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cat > ddad_counts.py <<'EOF'\n\"\"\"DDAD: scenes of our 1000 photos, blocks (step // 80) that mix scenes, drives by start times.\"\"\"\nimport csv, json, sys\nimport numpy as np\nX20 = '/Users/<owner>/Programming/collaborations/VisualOdometry/",
+     "rule": "a .py file",
+     "match": " ddad_counts.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2 && ls -la gate2_eth3d.json && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -c \"\nimport json\nd=json.load(open('gate2_eth3d.json'))\ndef walk(x,depth=0,name='root'):\n  t=type(x).__name__\n  if isinstance(x,dict):\n    print('  '*depth+name, 'dict', len(x), list(x.keys())[:8] if",
+     "rule": "gate json (allowed only if raw)",
+     "match": "gate2_eth3d.json"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cat > ilab_facts.json <<'EOF'\n{\n \"source\": \"read-only commands on iLab (ilab run), 2026-12-25; paths /common/users/$USER/vo/data/...\",\n \"moge_eval_ETH3D_photos_per_scene\": {\"courtyard\": 38, \"delivery_area\": 44, \"electro\": 45, \"facade\": 76, ",
+     "rule": "a .py file",
+     "match": " code/prep_video.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cp /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py ./ilab_mb_scan.py && rm -f ownconst_B200.json && rm -rf __pycache__ && cat > files_read.json <<'EOF'\n[\n \"research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json (k",
+     "rule": "gate json (allowed only if raw)",
+     "match": "gate2_eth3d.json"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && cp /private/tmp/claude-501/s/981686340873/scratchpad/mb_scan.py ./ilab_mb_scan.py && rm -f ownconst_B200.json && rm -rf __pycache__ && cat > files_read.json <<'EOF'\n[\n \"research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json (k",
+     "rule": "summary document",
+     "match": "PANEL.md"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -c \"\nimport json\nitems=json.load(open('items.json'))\namb=[\n 'Place units: NYUv2 blocks of 8 photo numbers (157) and DDAD blocks of 80 time steps (50) derived from file names; they equ",
+     "rule": "summary document",
+     "match": "PANEL.md"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -c \"\nimport json\nitems=json.load(open('items.json'))\namb=[\n 'Place units: NYUv2 blocks of 8 photo numbers (157) and DDAD blocks of 80 time steps (50) derived from file names; they equ",
+     "rule": "a .py file",
+     "match": " compare18.py"
+    }
+   ]
+  }
+ ],
+ "N2_51_53_S1_S2": [
+  {
+   "agent": "agent-a5a4c4d3c0f870676.jsonl",
+   "n_calls": 73,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments && ls X21_nyu_sensor_type ML2_nyu_ruler | head -60; ls LS2_truthfree_channel/recount",
+     "rule": "result/summary file",
+     "match": "/recount"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry && find . -name \"nyu_room_ids*\" 2>/dev/null | head; find /private/tmp/claude-501 -maxdepth 6 -name \"nyu_room_ids*\" 2>/dev/null | head; find ~ -maxdepth 7 -name \"nyu_room_ids*\" -not -path \"*/Library/*\" 2>/dev/null | head; cat reasonedIdeas/other_directions_checks/place_units/r0_official.py | head -0; sed -n 24,33p rea",
+     "rule": "a .py file",
+     "match": " reasonedIdeas/other_directions_checks/place_units/r0_official.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cat > /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N2_51_53_S1_S2/assemble.py << 'EOF'\n\"\"\"Assemble the return value for group N2_51_53_S1_S2 from the computed outputs.\"\"\"\nimport sys, os, json, numpy as np\nsys.path.insert(0, os.path.dirname(__file__))\nfrom data import *\nfrom lib import t_interval, t_predicti",
+     "rule": "a .py file",
+     "match": " run.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N2_51_53_S1_S2 && perl -0pi -e 's/def r4\\(x\\):\\n    return None if x is None else float\\(round\\(x, 4\\)\\)/def r4(x):\\n    if x is None:\\n        return None\\n    if isinstance(x, (bool, np.bool_)):\\n        return int(x)\\n    if isinstance(x, (int, np.integer))",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N2_51_53_S1_S2 && cat > finalize.py << 'EOF'\nimport json, os\nHERE = os.path.dirname(os.path.abspath(__file__))\nitems = json.load(open(HERE + '/items.json'))\nRA = 'research_autonomy/'\nfiles_read = [\n RA + 'audits/A1_replication/D11_new/recompute/TASKS.json',\n R",
+     "rule": "a .py file",
+     "match": " data.py"
+    }
+   ]
+  }
+ ],
+ "N5_S8": [
+  {
+   "agent": "agent-a60c7c834569ddbde.jsonl",
+   "n_calls": 104,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && ls results/; ls experiments/X25_tokens/blind_recount experiments/X28_hammer_ruler/step2 experiments/X28_hammer_ruler/code experiments/X24_x22_audit/records experiments/X24_x22_audit/records_pp 2>&1 | head -60",
+     "rule": "result/summary file",
+     "match": "/blind_recount"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && grep -rl --include='*.md' 'same_photos\\|W36' . 2>/dev/null | grep -v -i -E 'result|ruling|judge|verdict|summary|recount|numbers|audits/|words|team_lead|PROJECT_CONTEXT|CURRENT_STATE|COLLECTIVE|DECISIONS|PANEL|FINAL_REPORT' | head -20",
+     "rule": "summary document",
+     "match": "FINAL_REPORT"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X28_hammer_ruler && for f in step1_zmed.jsonl step1b_pairs.jsonl step1b_plants.jsonl step2/step2_2a.jsonl step2/step2_2a_control.jsonl step2/step2_2b.jsonl step2/step2_c4.jsonl step2/step2_c4_neighbour.jsonl; do echo \"== $f\"; head -2 $f | cut -c1-700; done; ls step2/*.json; head -c 600 s",
+     "rule": "result/summary file",
+     "match": "/step2_2a_words.json"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && cat > s6_seeds.py <<'EOF'\n\"\"\"M639.8 / M639.w1: NYUv2, ETH3D, DIODE uncut (E020), true camera, constant .0407:\nhow often the 95% interval lies below 0, by number of draws B and seeds.\"\"\"\nimport json, os, sys\nimport numpy as np\nsys.path.insert(0, os.pat",
+     "rule": "a .py file",
+     "match": " s6_seeds.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\np='s6_seeds.py'; s=open(p).read()\nold=\"\"\"    place = {'NYUv2': 'b%d' % (int(src) // 8), 'DIODE': '/'.join(src.split('/')[1:4])}.get(s, src.split('/')[0])\"\"\"\nnew=\"\"\"    if s == 'NYUv2':",
+     "rule": "a .py file",
+     "match": " s6_seeds.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && cat > m622.py <<'EOF'\n\"\"\"M622.1 alternatives: our cut photos (X22 frame L, every 20th photo) vs published errors.\"\"\"\nimport json, os, sys\nimport numpy as np\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom lib import Data, SETS6, MO",
+     "rule": "a .py file",
+     "match": " m622.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\np='build_return.py'; s=open(p).read()\nreps=[(\"add('M683.5', r(ht['runs']['metricanything_depthmap']['mean'], 4),\",\"add('M683.5', r(ht['runs']['metricanything_depthmap']['mean'], 5),\"),",
+     "rule": "a .py file",
+     "match": " build_return.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\nimport json\nit=json.load(open('recomputed_items.json'))['items']\nfiles_read=[\n\"research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json\",\n\"research_autonomy/audits/A1_repli",
+     "rule": "result/summary file",
+     "match": "/step2_2a_words.json"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8 && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I - <<'EOF'\nimport json\nit=json.load(open('recomputed_items.json'))['items']\nfiles_read=[\n\"research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json\",\n\"research_autonomy/audits/A1_repli",
+     "rule": "a .py file",
+     "match": " lib.py"
+    }
+   ]
+  }
+ ],
+ "N7_tableS8_a": [
+  {
+   "agent": "agent-a6ff960d8600a6ac3.jsonl",
+   "n_calls": 79,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N7_tableS8_a && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B -c \"\nimport numpy as np\nz=np.load('/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/errors_44runs.npz')\nn=sorted(in",
+     "rule": "a .py file",
+     "match": "'nyu_rooms_remote.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N7_tableS8_a && printf 'iLab ilab3, /freespace/local/$USER/ml2_nyu/nyu_depth_v2_labeled.mat (read-only)\\nsha256 2d724b0c0ab358aa1ce5df855e5bd14a2279ab7202efe22f32a30d612dcb86aa\\nscenes field: shape (1, 1449); entries 1449, distinct scenes 464\\nour 654 NYUv2 ph",
+     "rule": "a .py file",
+     "match": " nyu_rooms_remote.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N7_tableS8_a && sed -i '' \"s/method='Gain % of FoundationGeo-1.1 over MoGe-2, cut/method='Gain %% of FoundationGeo-1.1 over MoGe-2, cut/\" assemble.py && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B assemble.py",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    }
+   ]
+  }
+ ],
+ "POSITIVE-CONTROL PLANTER": [
+  {
+   "agent": "agent-a9a05a2277834d935.jsonl",
+   "n_calls": 6,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new; mkdir -p control; cat > /private/tmp/claude-501/s/981686340873/scratchpad/plant.py <<'E'\nimport json,re,random,hashlib\nfrom decimal import Decimal as D\nsrc=open('LIST_D11NEW.json',encoding='utf-8').read()\ndoc=json.loads(src); rows=doc['items']; R=random.SystemRandom()\n",
+     "rule": "positive-control files",
+     "match": "LIST_PLANTED"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new; mkdir -p control; cat > /private/tmp/claude-501/s/981686340873/scratchpad/plant.py <<'E'\nimport json,re,random,hashlib\nfrom decimal import Decimal as D\nsrc=open('LIST_D11NEW.json',encoding='utf-8').read()\ndoc=json.loads(src); rows=doc['items']; R=random.SystemRandom()\n",
+     "rule": "a .py file",
+     "match": " /private/tmp/claude-501/s/981686340873/scratchpad/plant.py"
+    }
+   ]
+  }
+ ],
+ "N6_S9_text": [
+  {
+   "agent": "agent-aa33ad58107530789.jsonl",
+   "n_calls": 57,
+   "hits": [
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy && ls -la results/dimed_errors/ results/x22/ 2>&1 | head -40; ls experiments/R2/gate1_records/ 2>&1 | head; ls experiments/X29_verdict_ledger/ 2>&1",
+     "rule": "result/summary file",
+     "match": "/X29_verdict_ledger"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X29_verdict_ledger && wc -c RULES.md BRIEF.md && cat RULES.md | sed -E 's/\\bva[0-9]{3}\\b/$USER/g'",
+     "rule": "result/summary file",
+     "match": "/X29_verdict_ledger"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && cat > t_check.py <<'EOF'\nimport sys, time\nsys.path.insert(0, '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text')\nimport numpy as np\nfrom s9lib impo",
+     "rule": "a .py file",
+     "match": " t_check.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && ~/.venvs/orin/bin/python -I - <<'EOF'\nimport re\np='run_all.py'\ns=open(p).read()\nold_b=s[s.index('def part_b():'):s.index('def main(')]\nnew_b='''def x29d_cells(d):\n    cells = []\n    seen = set()\n\n    def add(label, c, sets):\n        key = (c, tup",
+     "rule": "a .py file",
+     "match": " run_all.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && cat > oversets_alt.py <<'EOF'\n\"\"\"Over-sets values under two readings: (P) arithmetic mean of the seven per-set % gains, t interval;\n(L) mean of ln(A_s/B_s), t interval, reported as 100(1 - exp(.)) (X29b R4, read after the first comparison).\"\"\"\nim",
+     "rule": "a .py file",
+     "match": " oversets_alt.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && sleep 3; pgrep -f part_c.py || echo \"C finished\"; (OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I part_d.py > partD.log 2>&1 &); OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -c \"\nimport json, collections\nc=json.load(open('pa",
+     "rule": "a .py file",
+     "match": " part_d.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && sleep 2; pgrep -f part_d.py || echo \"D finished\"; OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -c \"\nimport json, collections\nd=json.load(open('partD.json')); s=sorted(d)\nprint(len(s))\nfor r in ['9','12','15','7']: print(r, sum(d[x][r]",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && ~/.venvs/orin/bin/python -I - <<'EOF'\np='assemble.py'; s=open(p).read()\ns=s.replace(\"ambiguity='Over-sets estimand read as the arithmetic mean of per-set % gains; the log-ratio reading gives the same '\",\"ambiguity='Over-sets estimand read as the ",
+     "rule": "a .py file",
+     "match": " assemble.py"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && cat > finalize.py <<'EOF'\n\"\"\"Shorten repeated method text, add files_read / ambiguities / notes, write recomputed.json.\"\"\"\nimport json, re, sys\nsys.path.insert(0, '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/res",
+     "rule": "result/summary file",
+     "match": "/X29_verdict_ledger"
+    },
+    {
+     "kind": "REVIEW",
+     "tool": "Bash",
+     "what": "cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N6_S9_text && cat > finalize.py <<'EOF'\n\"\"\"Shorten repeated method text, add files_read / ambiguities / notes, write recomputed.json.\"\"\"\nimport json, re, sys\nsys.path.insert(0, '/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/res",
+     "rule": "a .py file",
+     "match": " s9lib.py"
+    }
+   ]
+  }
+ ]
+}

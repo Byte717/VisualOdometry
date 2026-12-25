@@ -1,0 +1,370 @@
+[
+ {
+  "verdict": "No critical fault: every number I compared in the abstract, the contributions and the conclusion agrees with its table or NUMBERS row, and the overclaims of draft 10 are largely gone. One sentence is wrong (section 1 on DIODE's depth), and six front, limits or conclusion passages can mislead. Of the 15 major A3 findings 11 are met and 4 only in part (ranks 1, 5, 9 and 10).",
+  "findings": [
+   {
+    "severity": "wrong",
+    "place": "line 26, section 1",
+    "quote": "without DIODE, a set whose depth is in question (section 6), it is 80.3%",
+    "problem": "Section 6 does not question DIODE's depth. It says that the camera file is in doubt and that the depth runs along the camera axis, as the numbers assume. The clause is left over from before X31 (D183) and contradicts section 6 and S6.",
+    "evidence": "Line 372: \"DIODE's camera file is in doubt ... The depth runs along the axis of the camera, as our numbers assume (measured later)\". S6: \"What was open and is now measured\". DECISIONS.md D183.",
+    "fix": "without DIODE, a set whose camera file is in doubt (section 6), it is 80.3%"
+   },
+   {
+    "severity": "misleading",
+    "place": "line 16, abstract",
+    "quote": "The constant cuts MoGe-2's size error by 7.9% [5.4, 10.7] with unknown camera and raises it by 15.3% [11.7, 19.7] with the true one, on all seven sets.",
+    "problem": "\"On all seven sets\" can be read as covering both halves. Only the harm with the true camera occurs on all seven. With unknown camera the constant helps on 4 of 7 and hurts NYUv2, ETH3D and DDAD by point value, and that gain is not shown with the sets as the sample.",
+    "evidence": "experiments/X29b_sets_as_unit/sets.csv: cut/const/U better on 4 sets, over sets 5.4 [-4.8, 14.7]; cut/const/K better on 0 sets. Table S2: NYUv2 -8.1, ETH3D -8.6, DDAD -.4. Table S8, rows 1 and 3.",
+    "fix": "The constant cuts MoGe-2's size error by 7.9% [5.4, 10.7] with unknown camera (on 4 of 7 sets) and raises it by 15.3% [11.7, 19.7] with the true one (on all 7). [To stay within 1,920 characters together with the fix for \"We take it as right\": \"if the seven are taken as a sample of benchmarks\" becomes \"with the seven as a sample of benchmarks\"; by my count the abstract then has 1,920.]"
+   },
+   {
+    "severity": "misleading",
+    "place": "line 392, section 7",
+    "quote": "with the true camera it did on two, NYUv2 (23.2% [14.3, 28.7]) and KITTI (37.9% [18.4, 50.8]).",
+    "problem": "The conclusion gives only the two wins of averaging with the true camera. Section 5.3 also says that the average was clearly worse than the better line on two other sets. The A3 verifiers warned of exactly this one-sided summary (rank 9, F088), so that finding is met only in part.",
+    "evidence": "Line 269: \"on iBims-1 and RELLIS-3D it was clearly worse (by 11.7% [6.5, 21.9] and 63.3% [56.0, 72.6])\" (N827, N828). audits/A3_claims/RESULT.md, finding 9, \"Verifiers on the fix\".",
+    "fix": "with the true camera it did on two, NYUv2 (23.2% [14.3, 28.7]) and KITTI (37.9% [18.4, 50.8]), and was clearly worse on two others, iBims-1 and RELLIS-3D (section 5.3)."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 370, section 6",
+    "quote": "And one common band over the 18 runs of Table 5 gave false alarms in 17% of made-up cases where 5% were meant.",
+    "problem": "The 17% belongs to a joint band that the paper uses for no printed interval. All printed intervals are single ones, and those erred in 8.1%. A reader will take 17% as the error rate of the printed intervals. Table 5 also shows only 6 of the 18 runs.",
+    "evidence": "S9: \"One band for all 18 runs of row 6 ... 17.2% of 400 cases ... Single intervals erred in 8.1% of 7,200 such comparisons, so those of Table S8 are probably too narrow too, but by less\". experiments/X29c_joint_band/RESULT.md, \"Records\". Line 297: the table leaves out 12 of the 18 runs.",
+    "fix": "And in made-up cases in which no run is really ahead, single intervals like ours gave false alarms in 8.1%, one common band over the 18 runs of section 5.5 in 17%, where 5% were meant."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 38, contribution 1 (same sentence at line 394, section 7)",
+    "quote": "On whole photos we ran three of the five again: with unknown camera MetricAnything is ahead and UniK3D-L is on the edge, with the true camera none is shown ahead.",
+    "problem": "The contribution is about two controls, but for whole photos it reports only plain MoGe-2 and the true camera. The outcome beside the constant is left out, and so is the third model. That outcome is weaker than on cut photos: the lead over the constant is not shown without DDAD, nor with about 1,200 tokens. A3 rank 1 asked for it.",
+    "evidence": "Line 316 and Table S8 row 14: 7.7 [2.9, 12.4], without DDAD 1.5 [-4.5, 7.0]. Line 301: with about 1,200 tokens 2.0 [-3.9, 7.4]. Line 316: FoundationGeo-1.1 4.2 [-6.8, 13.7], not shown.",
+    "fix": "On whole photos we ran three of the five again: with unknown camera MetricAnything is ahead of MoGe-2, also beside the constant (this not without DDAD), UniK3D-L is on the edge and FoundationGeo-1.1 is not shown ahead; with the true camera none is."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 394, section 7",
+    "quote": "two still did against MoGe-2 plus the constant, and with the true camera none was shown ahead. The same two stayed ahead",
+    "problem": "The two models are never named here, and the conclusion does not say that one of them trained on one of the seven benchmarks and on a copy of another. The A3 verifiers of rank 1 (F004) named the conclusion's \"same two\" as a place for this clause. Contribution 1 and 5.5 have it, the conclusion does not.",
+    "evidence": "Lines 38 and 307 give the training data. audits/A3_claims/RESULT.md, finding 1, \"Verifiers on the fix\": \"The fix belongs in the body: the 5.5 cut-photo bullet, S5's 'always' sentence and the conclusion's 'same two'\".",
+    "fix": "two still did against MoGe-2 plus the constant (the largest Depth Pro 2 and MetricAnything, which lists DDAD and a synthetic copy of KITTI as training data), and with the true camera none was shown ahead. The same two stayed ahead"
+   },
+   {
+    "severity": "misleading",
+    "place": "line 235, caption of Table 4, section 5.3",
+    "quote": "on the three sets with † it is larger than an error unrelated to the models can be.",
+    "problem": "The caption states as fixed what 5.3 and the caption of Table S4 qualify: in 21 to 30% of redraws a wrong truth could give the whole place part on these three sets. A3 rank 10 (F039) asked for the hedged form in this caption, so that finding is met only in part.",
+    "evidence": "Line 259: \"The three limits ... are not certain either: in 21 to 30% of redraws of the places a wrong truth could give all of it there\" (N436). The caption of Table S4 already has the hedge.",
+    "fix": "on the three sets with † it is larger than an error unrelated to the models can be, though not in 21 to 30% of redraws of the places."
+   },
+   {
+    "severity": "unclear",
+    "place": "line 16, abstract",
+    "quote": "Wrong measured depth can look the same. We take it as right.",
+    "problem": "\"It\" refers back to \"wrong measured depth\", so the sentence literally says that the authors take the wrong depth as right.",
+    "evidence": "The conclusion (line 386) avoids this: \"We take the measured depth as right.\" The pattern in code/endings_test.py line 176 allows both wordings.",
+    "fix": "We take the measured depth as right. A wrong one can look the same."
+   },
+   {
+    "severity": "unclear",
+    "place": "line 42, contribution 4 (also line 16, abstract: \"our agents saw\")",
+    "quote": "made by our agents in four scenes and checked by no person (section 5.2)",
+    "problem": "(1) \"Agents\" is used in the abstract and section 1 without saying that these are AI programs. Section 5.2 only hints at it, and section 6 (line 379) explains it. An outside reader will think of human assistants. (2) \"Checked by no person\" is flat, while 5.2 and S7 say \"as far as our records show\".",
+    "evidence": "Line 379: \"Agents built on Claude, a family of language models\". Line 191: \"As far as our records show, no person has checked the drawings.\"",
+    "fix": "made by our AI agents (section 6) in four scenes and, as far as our records show, checked by no person (section 5.2)"
+   },
+   {
+    "severity": "unclear",
+    "place": "line 38, contribution 1",
+    "quote": "with the benchmarks as the sample none of the leads holds (S9)",
+    "problem": "\"With the benchmarks as the sample\" and, three sentences later, \"on the edge\" are the paper's own terms. Both are defined only in 3.1, and \"whole photos\" only in 3.2. A reader of section 1 cannot decode them, and the pointer leads to S9 instead of the definition.",
+    "evidence": "Definitions: line 83 (second kind of interval), line 85 (on the edge), line 105 (whole photo).",
+    "fix": "with the benchmarks as the sample none of the leads holds (sections 3.1 and S9) [and later in the paragraph: \"UniK3D-L is on the edge (section 3.1)\"]"
+   },
+   {
+    "severity": "minor",
+    "place": "line 386, section 7",
+    "quote": "is positive on all seven, with an interval above 0 on five",
+    "problem": "The five include HAMMER, whose lower end is .04 from seven places. Section 5.3 says \"on HAMMER only just\", the conclusion does not. The A3 verifiers of rank 5 (F003) asked for this wherever the count of five appears, so that finding is met only in part.",
+    "evidence": "Table 4: HAMMER (7) .77 [.04, .94]. Line 253: \"on HAMMER only just\".",
+    "fix": "is positive on all seven, with an interval above 0 on five, on HAMMER only just"
+   },
+   {
+    "severity": "minor",
+    "place": "line 38, contribution 1 (also line 396, section 7)",
+    "quote": "the constant mattered as a control almost only with MoGe-2 (S9)",
+    "problem": "S9 ends on \"the two MoGe models\" and says that with the largest sizes of Depth Pro 2 and MoGe-3 the one lead that falls so low is over MoGe-3. In that count none of the four leads over MoGe-2 falls that low. The front and the conclusion name MoGe-2 alone.",
+    "evidence": "S9, last paragraph. audits/A3_claims/followups/CV1/run.out.txt, line 65: largest runs, \"MoGe-2 0.00 of 4, MoGe-3 g 0.25 of 4\".",
+    "fix": "the constant mattered as a control almost only with MoGe-2 (in a count with larger sizes, with MoGe-3; S9)"
+   },
+   {
+    "severity": "minor",
+    "place": "line 297, note under Table 5, section 5.5",
+    "quote": "and eight smaller sizes, all worse without the camera",
+    "problem": "One of the eight, UniK3D ViT-B, is worse only by point value; its interval includes 0. By the paper's own rule this is not shown, and the same note uses \"none shown better\" for the large runs.",
+    "evidence": "experiments/X29b_sets_as_unit/sets.csv, cut/unik3d_vitb/U: -12.6 [-26.6, .2], \"not shown\". The same row is in experiments/X29_verdict_ledger/ledger.csv, line 17.",
+    "fix": "and eight smaller sizes, all worse without the camera (UniK3D ViT-B only by point value)"
+   },
+   {
+    "severity": "minor",
+    "place": "line 306, section 5.5, \"What the counts hang on\"",
+    "quote": "Each count changes with the sets: five becomes two without KITTI",
+    "problem": "This bullet lists what the counts hang on, but leaves out that five becomes four when DIODE's 6 real scenes count as places instead of its 20 scans. Only S5 says so. Table S9, which lists printed statements that change with the places, leaves it out too.",
+    "evidence": "S5, \"DIODE's places\": \"So the five of 18 runs become four.\" N702: \"5; 4\".",
+    "fix": "Each count changes with the sets: five becomes two without KITTI (and four if DIODE's 6 scenes count as places, S5)"
+   },
+   {
+    "severity": "minor",
+    "place": "line 386, section 7 (also line 16, abstract: \"and we stopped\")",
+    "quote": "stopping it was our own choice (section 5.2)",
+    "problem": "Section 5.2, to which the sentence points, names another decider: the person who set the mission stopped the test, on the authors' advice. In section 6 \"we\" are the agents and that person stands apart. A3 finding 31 (F027) had already noted this.",
+    "evidence": "Line 188: \"The person who set our mission then stopped the test, as we had advised (S4).\" S4: \"On 24 December 2026 they stopped the test.\"",
+    "fix": "it was stopped on our own advice (section 5.2)"
+   }
+  ],
+  "checked": "Read in full: draft lines 1 to 399 (I went past 380 to cover the conclusion) and S2 to S9; S1 only in part. Numbers: every number of the abstract, contributions and conclusion against Tables 1, 4, 5, S2, S7, S8 and S9 and about 60 NUMBERS.md rows, all in agreement. In the body I looked up about 130 further rows, matched the 40 unknown-camera verdicts in columns 1 to 4 of Table 5 and Table S8 against experiments/X29b_sets_as_unit/sets.csv, and recomputed the example and the cut formula of section 3.3. Counts told in several places (five, two, none; three without DIODE; 24 of 25; 7 of 9 and 3 of 4; seven of ten sets; 338 photos; 4,325 = 3,554 + 771 photos) agree. How photos were cut and which sets carry a result: no contradiction beyond the findings. Tokens: 3.2, 5.4, 5.5, S3 and S8 agree with each other. The 15 major A3 findings: met are ranks 2, 3, 4, 6, 7, 8, 11, 12, 13, 14 and 15; met in part are rank 1 (conclusion, and the whole-photo result beside the constant), rank 5 (HAMMER in the conclusion), rank 9 (one-sided in the conclusion) and rank 10 (caption of Table 4). The abstract does not name MetricAnything's training data, which the A3 verifiers accepted. Not checked: Table 2 and the numbers of 5.2 (not recounted on purpose), quotations from outside papers beyond their NUMBERS rows, Tables 3, 6 and 7 beyond their rows, the reference list, and code/endings_test.py with the proposed wordings (I only read its patterns and counted the abstract's characters). No model was run, no locked data was opened and no repository file was changed."
+ },
+ {
+  "verdict": "The numbers and verdicts I compared in S4 to S9 agree with their source pages and with sections 3 to 6; I found no wrong printed value. The faults are in words: S6's \"Stays\" sentence is false by the draft's own Table S7, S4's account of what was run or written late is out of date (called a \"full list\" in section 6), and Table S9 leaves out shown results that weaken.",
+  "findings": [
+   {
+    "severity": "wrong",
+    "place": "line 568, S6 (paragraph \"Not shown without DIODE\")",
+    "quote": "*Stays,* apart from the 191 photos of the next paragraph: the sign and the verdict of all else that we counted again;",
+    "problem": "False in two places of the supplement itself. (1) Sign: FoundationGeo-1.1 over MoGe-2 plus the constant on whole photos goes from -3.9 to +.7 without DIODE. (2) Verdict: with fewer image tokens the lead of MetricAnything over plain MoGe-2 on whole photos is not shown without DIODE, and S8 says that \"without DIODE the list is another one\". This is the same sentence that D181 already had to correct once.",
+    "evidence": "Table S7, row FoundationGeo-1.1 over MoGe-2 plus the constant: -3.9 [-16.6, 6.8], without DIODE .7 [-14.0, 12.5] (X22 judge.out.txt lines 41 and 81). X25_tokens/RESULT.md: MetricAnything, whole, few tokens 7.5 [1.1, 13.5], without DIODE 6.3 [-1.3, 13.9]; 5 other words change on whole, 4 on cut photos. S8 line 687-689 says so too.",
+    "fix": "*Stays,* apart from the runs with fewer tokens (S8) and the 191 photos of the next paragraph: the verdict of all else that we counted again, and its sign, but for FoundationGeo-1.1 over MoGe-2 plus the constant on whole photos (−3.9 to .7%, Table S7);"
+   },
+   {
+    "severity": "wrong",
+    "place": "line 534, S4 (\"How photos are cut\")",
+    "quote": "The check of the camera of HAMMER had, and so had two later runs: MoGe-2 on 40 old photos of KITTI, and last of all five models on whole photos.",
+    "problem": "The whole-photo run was not the last. After it came the run with about 1,200 image tokens and the test of HAMMER's measured depth, both with rules fixed first. S8 names both as later, so S4 and S8 disagree.",
+    "evidence": "DECISIONS.md: X22 (whole photos) D152, 24 Dec 22:20; X25 (tokens) D168, 25 Dec 00:44, rules fixed before the run (D161); X28 (HAMMER depth) D180, 25 Dec 01:37, rules committed before each step. S8 lines 608, 685, 687 (\"With rules fixed first we ran the same five models again\").",
+    "fix": "The check of the camera of HAMMER had, and so had what came later: MoGe-2 on 40 old photos of KITTI, five models on whole photos, the same five with fewer image tokens, and the test of HAMMER's measured depth."
+   },
+   {
+    "severity": "wrong",
+    "place": "line 533, S4 (\"Words written after the halt\"), last part",
+    "quote": "The numbers on benchmarks and on the photos of Table 1 were there before, except for those on truth scatter, on the average place part, on whole drives, on DIODE's focal length and scenes, on sets left out and in S7 and S9",
+    "problem": "The list of exceptions leaves out all numbers of S8 and the feeding numbers of 5.5 and 3.2 (cut against whole photos, 191 photos, TUM-Ref, 40 photos of KITTI, Table S7, image tokens, HAMMER), the test on the part that a wrong truth cannot give (5.3), and the counts with the benchmarks as the sample (5.5). All were made after the halt, so the sentence says that they were there before.",
+    "evidence": "Halt: D130 24 Dec 12:42, stopped D131 13:31. S8 comparisons D144 19:36, X17 D145 20:32, X22 D152 22:20, LS2 D169 25 Dec 00:46, X25 D168 25 Dec 00:44, X29b D179 25 Dec 01:35. The last draft before the halt (commit 65c4892) has no \"TUM-Ref\", \"uncut\", \"191\", \"as the sample\".",
+    "fix": "The numbers on benchmarks and on the photos of Table 1 were there before, except for those on truth scatter, on the average place part, on the part that a wrong truth cannot give, on whole drives, on DIODE's focal length and scenes, on sets left out, on the benchmarks as the sample, on how photos were cut and fed, on image tokens and in S7 to S9"
+   },
+   {
+    "severity": "wrong",
+    "place": "line 533, S4 (\"Words written after the halt\"); section 6, line 377, calls it the \"full list in S4\"",
+    "quote": "\"Sets that no list names\", \"What a wrong truth could explain\" and \"A check made afterwards\" in section 5.3",
+    "problem": "The list is called full, but parts new in the text after the halt are missing: \"A part that a wrong truth cannot give\" (5.3); in 5.5 the points \"What the counts hang on\", \"The benchmarks as the sample\", \"For which models it is a control\" and the note on image tokens under Table 5; in 3.1 the second kind of interval; in 6 the point \"Our intervals are probably too narrow\".",
+    "evidence": "None of these stands in the last draft before the halt (git show 65c4892:research_autonomy/reports/PAPER_DRAFT.md; 0 hits for \"cannot give\", \"as the sample\", \"For which models\", \"What the counts hang on\", \"too narrow\"). Their sources are D168, D169, D175, D179, D185 of 25 December.",
+    "fix": "\"Sets that no list names\", \"What a wrong truth could explain\", \"A part that a wrong truth cannot give\" and \"A check made afterwards\" in section 5.3, the second kind of interval in section 3.1, the note on image tokens and the points on what the counts hang on, on the benchmarks as the sample and on other older models in section 5.5, the limit on narrow intervals in section 6"
+   },
+   {
+    "severity": "misleading",
+    "place": "line 739, S9, caption of Table S9",
+    "quote": "**Table S9. Printed statements that change with the group taken as a place.**",
+    "problem": "The table reads as the full list, but it holds only some of the 22 statements. Missing are shown results that become \"not shown\": c on NYUv2 without the camera (Table 4), its fall on whole photos and its rise with the camera (S8), the harm of the constant on NYUv2 on cut photos (5.5), and the change of UniDepthV2-L without KITTI (5.5). A reader who checks these finds no warning.",
+    "evidence": "place_units/attribution.csv and RESULT.md rows 16, 42, 50, 80: c on NYUv2 [.24, .52] to [-.81, .56] with 6 blocks of 256; its change [-.25, -.13] to [-.57, .14]; with the camera [.02, .10] to [-.09, .30]; the constant on cut photos [-15.4, -1.2] to [-19.1, 3.1]; UniDepthV2-L without KITTI [-7.1, -.8] to [-6.7, .5] with drives.",
+    "fix": "**Table S9. Some of the printed statements that change with the group taken as a place.** (and under the table:) *Not in the table: with the largest blocks c on NYUv2 without the camera (Table 4), its changes in S8 and the harm of the constant there on cut photos (5.5) are not shown, and with drives the change of UniDepthV2-L without KITTI (5.5) is not.*"
+   },
+   {
+    "severity": "unclear",
+    "place": "line 699 (caption of Table S8), rows 4 and 20 (lines 707, 726), and line 697",
+    "quote": "HAMMER: within 5%, −1.9 [−5.4, 1.7]",
+    "problem": "\"Within 5%\" and \"under 5\" are never explained. The printed 95% interval reaches -5.4, so a reader sees a contradiction. The words rest on a 90% interval inside ±5, a count made after the others. The sentence \"32 leave a difference of 5% open\" uses the same unexplained rule. The main text (5.5) says \"not shown\" for the same number.",
+    "evidence": "X29d_equivalence/RESULT.md: \"Within 5%\" = the 90% interval lies inside (-5, +5); L07 without HAMMER 95% [-5.4, 1.7], 90% [-4.9, 1.1]; L20 95% [-5.0, .2], 90% [-4.6, -.2]; marked post hoc. The draft mentions 90% intervals only for made-up data (line 754).",
+    "fix": "Add to the caption: \"Within 5%\" and \"under 5\": not shown, and the 90% interval lies wholly inside ±5 (row 4: [−4.9, 1.1]; row 20: [−4.6, −.2]); counted afterwards."
+   },
+   {
+    "severity": "unclear",
+    "place": "line 699, S9, caption of Table S8, last column",
+    "quote": "Dash: nothing shown, or not counted.",
+    "problem": "\"None\" means opposite things in two columns. Under \"Changes without\" it means that no set changes the word (firm). Under \"Over sets\" (rows 6, 7, 8, 12, 18) it means that none of the results of the row is shown. In row 18 both stand side by side, and a newcomer reads the last one as \"no change\".",
+    "evidence": "Table S8 rows 6, 7, 8, 12, 18; X29b_sets_as_unit/RESULT.md: \"5 by the usual interval and 0 over sets\", \"2 and 0\", \"2 and 0\", whole \"1 and 0\". The caption explains only the dash.",
+    "fix": "Dash: nothing shown, or not counted. \"None\" in the last column: over sets none of the results of the row is shown."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 687, S8 (\"Fewer image tokens\")",
+    "quote": "Three of the six are firm, with a shown change of the gain.",
+    "problem": "Reads as if a shown change of the gain made the three firm and the other three had none. Five of the six have a shown change. Firm asks more: the word must also change with DIODE counted by its 6 scenes, and nearly all draws must agree.",
+    "evidence": "X25_tokens/RESULT.md: whole 3 of 17 words change, 2 with a shown change; cut 3 and 3. X25_tokens/SPEC.md line 37: firm only if in both countings of DIODE the word changes, the change is shown, and both words are steady.",
+    "fix": "In five of the six the change of the gain is shown; three are firm, that is, the word also changes with the 6 scenes of DIODE as places and at least 19 of 20 sets of draws agree."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 527, S4 (\"Locked photos\")",
+    "quote": "Four times we saw averages that hold such photos, twice all 81.",
+    "problem": "The count is right only if averages printed in other papers are left out. The record that S4 rests on says that such averages over ETH3D were seen too, for Metric3D and in the papers of MoGe-2, MoGe-3, FoundationGeo, MetricAnything, MAGE and [1]. S4 mentions only the shares from [1].",
+    "evidence": "DECISIONS.md D104: \"Seen: Metric3D on ETH3D .357 (paper) and .117 (our archive ...), and whole-set averages in papers (MoGe-2, MoGe-3, FoundationGeo, MetricAnything, MAGE, DIMED)\". The rest of the bullet agrees with D104, D111, D137, D182.",
+    "fix": "Besides the averages over ETH3D that other papers print, four times we saw averages that hold such photos, twice all 81."
+   },
+   {
+    "severity": "minor",
+    "place": "line 527, S4 (\"Locked photos\")",
+    "quote": "Older work of ours had scored these nine before the lock, and again after it, before the overlap was noticed.",
+    "problem": "The disclosure file says more: after the lock the nine photos were not only scored but also stood in the training and test folds of one screen, which was repeated without them.",
+    "evidence": "research_reset/manifests/LOCKED_PARTITION_DISCLOSURE.md: \"scored again in E001 ... and used inside the training/test folds of the E010 screen, before the overlap was noticed\"; E010 superseded by E012 on 191 images.",
+    "fix": "Older work of ours had scored these nine before the lock; after it, before the overlap was noticed, it scored them again and used them in the training and test parts of one small trial, which was then repeated without them."
+   },
+   {
+    "severity": "misleading",
+    "place": "line 568, S6",
+    "quote": "*Not counted again:* the trained network without KITTI (5.4), the odds in S4 and parts of the supplement.",
+    "problem": "A reader concludes that all else in the main text was counted again without DIODE. The authors' own list also names main-text items: Table 7, the tests of section 5.6 that used the true camera (apart from the narrow lenses), and the truth scatter of DIODE in Table 4.",
+    "evidence": "PAPER_DRAFT.md line 769 (Appendix A, not for print), \"OPEN, DIODE\": \"True camera: those of the tests in section 5.6 that used it, apart from the narrow lenses. Unknown camera: ... Table 7; ... the row 'truth scatter' of Table 4 for DIODE\".",
+    "fix": "*Not counted again:* the trained network without KITTI (5.4), Table 7 and the tests of section 5.6 that used the true camera (but for the narrow lenses), DIODE's own truth scatter in Table 4, the odds in S4 and parts of the supplement."
+   },
+   {
+    "severity": "minor",
+    "place": "line 574, S7; the same in line 535, S4",
+    "quote": "When all results of this paper were known, we drew the measured depth onto 80 photos of the ten sets of Table 4",
+    "problem": "Not true for this draft. The check was counted on 24 December at 14:47; Table S7, the image tokens, the average place part, the HAMMER test and all of S9 came later. S4 repeats it for the checks of S6 and S7 (\"when all results were known\").",
+    "evidence": "DECISIONS.md D135 (14:47) and D139 (16:39) against D152 (22:20), D168, D177, D179, D180 (25 December).",
+    "fix": "S7: \"When the results of Tables 1 and 3 to 5 were known, we drew ...\"; S4: \"were checked on 24 December 2026, when the results of Tables 1 and 3 to 5 were known\"."
+   },
+   {
+    "severity": "minor",
+    "place": "line 651, S8 (\"Five models on whole photos\")",
+    "quote": "Last we ran MoGe-2, MetricAnything, FoundationGeo-1.1, UniK3D-L and UniDepthV2-L on 3,554 photos",
+    "problem": "It was not the last run: the run with fewer tokens, told later in the same section, came after it.",
+    "evidence": "D152 (24 Dec 22:20) against D168 (25 Dec 00:44); S8 line 687 \"we ran the same five models again\".",
+    "fix": "Later we ran MoGe-2, MetricAnything, FoundationGeo-1.1, UniK3D-L and UniDepthV2-L on 3,554 photos"
+   },
+   {
+    "severity": "minor",
+    "place": "line 675, S8, under Table S7",
+    "quote": "S9 lists which of these verdicts hang on one set.",
+    "problem": "The pointer promises more than Table S8 holds. The clear losses with the true camera on whole photos (MetricAnything -12.1, UniDepthV2-L -28.1) are verdicts of Table S7, but Table S8 has no row for them: row 23 covers only \"ahead\".",
+    "evidence": "Table S7, true-camera rows; Table S8, rows 4 and 23 are the only rows on whole photos with the true camera.",
+    "fix": "S9 lists which of these verdicts hang on one set, except the losses of single models with the true camera."
+   }
+  ],
+  "checked": "Read in full: supplement S1 to S9 with Tables S1 to S9, and sections 1 to 7 for agreement. (1) Pointers: all pointers to S1-S9 and Tables S2, S3, S7, S8 in lines 1 to 470 (about 50) were followed; all lead to the right place, one inside the supplement promises too much. (2) Same number in two places: compared by eye between main text and supplement (Table 5 / S7 / S8 / S9 / S5 / S6, Table 4 / S7 / S8, 5.4 / S3 / S5, 5.1 / S2 / S5 / S8, section 6); differences of up to .7 are explained by the draws. (3) S4 locked photos against the disclosure file, D104, D111, D137, D182, E28_second_draw.md and audits A1 to A3: four cases, two with all 81, agree. S4 timing against D119 to D187 and the last draft before the halt (65c4892). (4) S6 against X15 RESULT and lens_result.json, X31 and X31b; S8 against X28 and X25 RESULT (every number of both paragraphs), the counts of X16, X17, X22, X24 only through the rows of NUMBERS.md; S9 against LEDGER.md (all 23 rows, and the counts 18, 9, 9, 3 of 13, 3 of 23), X29b, X29c, X29d, CV1 (with its 20 seeds), PU1 RESULT with attribution.csv; that rows 1, 3 and 14 keep their word under all groupings was checked in the stored outputs. Sums checked: 675 = 607 + 68, 4,325 - 771 = 3,554, 80 + 40 + 10 = 130 drawings, planted faults of Table S4, 18 leads outside MoGe-2 (the draft is right; CV1's page says 25). Not checked: S1 regression, S3 values, power numbers and image-classifier tries in S5, the odds in S4 (.13, .68, .07), the camera score 60.8 in S6 beyond its NUMBERS row, S7 texts on single readings beyond NUMBERS rows, outside papers. Table 2 and 5.2 left alone as told. No file of the repository was changed; notes are in the scratch review folder."
+ },
+ {
+  "verdict": "No value attached to rows N890 to N989 is wrong, and every verdict I recomputed comes back. One cell of Table S8 is wrong: Depth Pro 2 L is marked \"on the edge\" without DIODE and is not. In S8 and S9 nine sentences or captions leave out something that a reader needs.",
+  "findings": [
+   {
+    "severity": "wrong",
+    "place": "line 710, S9, Table S8, row 6",
+    "quote": "DIODE: not UniK3D-L, Depth Pro 2 L (edge)",
+    "problem": "The mark \"(edge)\" stands at Depth Pro 2 L, but only UniK3D-L is on the edge without DIODE. Depth Pro 2 L is \"not shown\" in every set of draws.",
+    "evidence": "experiments/X29_verdict_ledger/ledger.csv line 3673 (L01, edge, without DIODE): \"EDGE; non-EDGE\", so only one of the two is on the edge. My recount with the 20 seeds of the ledger (1000 to 1019): the lower end of UniK3D-L is above 0 in 7 of 20; that of Depth Pro 2 L in 0 of 20 (-.65 to -.13). The bracket in LEDGER.md L01 (\"UK's and DP's lower ends there are EDGE\") has the same slip.",
+    "fix": "DIODE: not UniK3D-L (edge), Depth Pro 2 L"
+   },
+   {
+    "severity": "misleading",
+    "place": "line 754, S9, \"What this can say\"",
+    "quote": "no new word in Table S9 is better founded than the printed one",
+    "problem": "The paragraph gives only the groups that did little or no better than ours. It leaves out that in the same made-up data the 6 largest blocks of NYUv2 held the true value in 84% of cases, against 32.5% for our blocks. Three rows of Table S9 change with exactly those blocks, so the made-up data does not support this sentence for them. The source calls them \"too fine; too few units\".",
+    "evidence": "reasonedIdeas/other_directions_checks/place_units/RESULT.md, table \"The units, and the positive control\": \"NYUv2 | B* = // 256 | 6 | 84.0% | too fine; too few units\"",
+    "fix": "After \"did little or no better\" add: \"; only the 6 largest blocks of NYUv2 came near (84%), and 6 are too few\". End: \"So the right group is unknown, and no word in Table S9, printed or new, is well founded: these statements depend on the choice.\""
+   },
+   {
+    "severity": "misleading",
+    "place": "line 739, S9, caption of Table S9 (rows 1 to 3)",
+    "quote": "Printed statements that change with the group taken as a place.",
+    "problem": "Row 1 (UniK3D-L), row 2 (MetricAnything without KITTI) and UniK3D-L in row 3 are on the edge. Their word changes with other draws of our own blocks too, so the table puts down to the group what chance in the draws also does. Row 1 as printed is \"not shown\", but 16 of 20 further sets of draws with the paper's blocks say \"ahead\" (Table S8, row 15).",
+    "evidence": "LEDGER.md: L19 \"Seeds 16\"; ledger.csv edge lines: L16 without KITTI \"EDGE\", L01 without DIODE \"EDGE; non-EDGE\". PU1 RESULT.md marks #44 \"MC edge\" and #34, 36 \"MC scale\". My recount with the paper's blocks: MetricAnything over the constant, whole, without KITTI, is above 0 in 9 of 40 sets of draws; UniK3D-L without DIODE in 10 of 40.",
+    "fix": "Add to the caption: \"Rows 1 and 2, and UniK3D-L in row 3, are on the edge: other draws of our own blocks can change their word too.\""
+   },
+   {
+    "severity": "misleading",
+    "place": "line 685, S8, \"The measured depth of HAMMER\"",
+    "quote": "the movement of the robot arm that carried the camera within 3% in every scene (only photos with objects could be used)",
+    "problem": "The text gives the caveat \"not shown to be independent\" for the depth sensor only. The rules of X28 give the arm the same caveat: its poses may share the scale of the makers' depth, so its agreement \"does not count\". This is also a second reason why the test could not decide. The reader takes the arm for an independent check.",
+    "evidence": "experiments/X28_hammer_ruler/RESULT.md, table of marks, step 2: \"the poses 'may share the truth's scale' while C8 is unanswered, so a 2a AGREE does not count (RULES 3.1)\"; RULES_STEP2.md, line 31",
+    "fix": "the movement of the robot arm that carried the camera within 3% in every scene (only photos with objects could be used, and its positions may have been fitted to the makers' scans; we do not know)"
+   },
+   {
+    "severity": "unclear",
+    "place": "lines 707 and 726, S9, Table S8, rows 4 and 20 (caption at line 698)",
+    "quote": "HAMMER: within 5%, −1.9 [−5.4, 1.7]",
+    "problem": "The interval beside \"within 5%\" reaches −5.4, so the cell contradicts itself. The word comes from a later test that uses the 90% interval, [−4.9, 1.1]; the draft says this nowhere. The same holds for \"under 5\" with [−5.0, .2] in row 20 (90%: [−4.6, −.2]).",
+    "evidence": "experiments/X29d_equivalence/RESULT.md: \"'Within 5%' = the 90% interval lies inside (−5, +5)\", with the two 90% intervals in its table; status post hoc. A search of the draft for \"90%\" finds no such explanation.",
+    "fix": "Add to the caption: \"'Within 5%' and 'under 5': the 90% interval lies inside ±5 (tested afterwards).\""
+   },
+   {
+    "severity": "unclear",
+    "place": "line 712, S9, Table S8, row 8",
+    "quote": "KITTI: not MetricAnything. ETH3D: also FoundationGeo-1.1, Depth Pro 2 L. iBims-1: also Depth Pro 2 L",
+    "problem": "The list looks complete but leaves out UniK3D-L, which with own constants is also ahead without ETH3D, DDAD, DIODE or HAMMER (row 9). Rows 8 and 9 contradict each other: by row 8 nothing changes without DDAD, DIODE or HAMMER.",
+    "evidence": "ledger.csv lines 834, 872 and 910: L13/unik3d ahead without ETH3D 14.5 [4.3, 23.0], without DDAD 14.6 [2.9, 24.5], without HAMMER 13.1 [4.7, 20.6]; LEDGER.md L12: 16.5 [5.3, 26.2] without DIODE. X29 RULES.md R§7.5: \"L13's UniK3D-L is not part of its claim\". My own recount agrees.",
+    "fix": "8. Ahead, each with its own constant (UniK3D-L: see row 9)"
+   },
+   {
+    "severity": "unclear",
+    "place": "line 739, S9, caption of Table S9",
+    "quote": "Printed statements that change with the group taken as a place.",
+    "problem": "The text above says that 22 statements change; the nine rows cover about 15 of them, and nothing says that the table is a selection. Printed in this draft and missing: the fall of c on NYUv2 on whole photos (S8, −.19 [−.25, −.13]) and the change of UniDepthV2-L without KITTI (5.5, −4.1 [−7.1, −.8]).",
+    "evidence": "place_units/RESULT.md, rows #80 and #50; out.tar.gz: bstar/x22_shared_after.out.txt line 2, −0.37 [−0.57, +0.14]; drive/x22_after.out.txt line 70, −3.4 [−6.7, 0.5]",
+    "fix": "Caption: \"Nine rows of printed statements that change with the group taken as a place.\" Add: \"Not in the table, and then no longer shown: the fall of c on NYUv2 on whole photos (S8; largest blocks) and the change of UniDepthV2-L without KITTI (5.5; drives).\""
+   },
+   {
+    "severity": "unclear",
+    "place": "line 697, S9, \"What is not\"",
+    "quote": "of 36 results behind the table that are not shown, 32 leave a difference of 5% open",
+    "problem": "The 36 are not all the \"not shown\" results of the table. They are the cells with all seven sets plus ten chosen cells with one set left out. Not checked, for example, are rows 19 and 21 without KITTI (−1.3 [−2.8, .2] and .6 [−1.6, 3.0]), which plainly do not leave 5 points open. So the share 32 of 36 is that of a selection.",
+    "evidence": "experiments/X29d_equivalence/RULES.md line 9 (\"plus ten named cells\"); equiv_fixed.csv has no line for L18 or L25 without KITTI; LEDGER.md L18 and L25",
+    "fix": "of the 36 \"not shown\" results that we checked for this, 32 leave a difference of 5% open"
+   },
+   {
+    "severity": "minor",
+    "place": "line 751, S9, Table S9, last row (also the row on DDAD without UniDepthV2-L)",
+    "quote": "| c on NYUv2, true camera (5.3) | not shown, .06 [−.08, .19] | above 0, [.04, .28] | largest: below 0, [−.65, −.25] |",
+    "problem": "Only the intervals are given for the new groups, so .06 beside [−.65, −.25] looks like an error. c and the place part are counted from place means, so their values move with the group: c .06, then .17 and −.43; the place part of DDAD without UniDepthV2-L .29, then .65.",
+    "evidence": "out.tar.gz of place_units: paper_numbers.out.txt line 15 (baseline .06, real .17, bstar −.43); x4/paper_numbers_2.out.txt line 142 (c_place .65 [.12, .90])",
+    "fix": "Last row: \"above 0, .17 [.04, .28]\" and \"largest: below 0, −.43 [−.65, −.25]\"; row on DDAD without UniDepthV2-L: \"four times: shown, .65 [.12, .90]\""
+   },
+   {
+    "severity": "minor",
+    "place": "line 685, S8, \"The measured depth of HAMMER\"",
+    "quote": "In one of these scenes the models read the empty table +.69 too far, but +.07 with objects on it, from the same places.",
+    "problem": "This is the scene with by far the largest contrast. In the other of the two scenes the shift mostly stays with objects on the table, and the text does not say so.",
+    "evidence": "experiments/X28_hammer_ruler/RESULT.md, section 2: \"scene10: naked +.508, with objects +.305\"",
+    "fix": "In one of these scenes the models read the empty table +.69 too far, but +.07 with objects on it, from the same places; in the other +.51 and +.31."
+   }
+  ],
+  "checked": "Rows: all 80 rows that exist between N890 and N989 (the numbers have gaps; every one is cited) were read against the sentence that carries them and the numbers beside them. For most I opened the source file; for a few old neighbours I used only the source text quoted in NUMBERS.md.\n\nTables: every cell of Table S8 (23 rows) against LEDGER.md, ledger.csv, X29b and X29d, and every cell of Table S9 (9 rows) against the PU1 result and its stored outputs.\n\nRecomputed with my own program and own draws:\n- S5: DIODE with 6 scenes (three models, and the count of four); one set left out for the constant, MetricAnything and the largest Depth Pro 2; DDAD and KITTI left out, cut and whole.\n- S6: the published (cut) half of the 191 photos with and without DIODE (constant, MetricAnything, FoundationGeo-1.1). The uncut half was read, not recomputed.\n- S8: the cut columns of Table S6 with KITTI alone; HAMMER 24 of 25 with middle +.242 and smallest -.144; the .0006 of the loader check; MetricAnything without DDAD and KITTI.\n- S9: all 23 rows of Table S8 with the sets left out; the intervals over sets for rows 1 to 4, 13, 14, 17 and 18; 10 of 13 size pairs; 0 of 21 pairs; the place part over sets with the lowest lower ends .21 and .19; how often the edge cells change (20 or 40 sets of draws).\n- S1: the ratio taken over all sets. It was counted with other labels than the printed ones; with the printed labels all three intervals still include 0.\nAll values agree up to noise of the draws.\n\nNot checked: the few-token errors of X25, the X28 and X31 measurements, X24, the made-up data of PU1 and X29c, and the draws of A3-CV1 were compared with their result pages only. For line 558 (DIODE) I found the date, issue 20 and \"unanswered\" in the filed sources, but not \"an author of MoGe-2\" or \"makes the walls square\"; no online search was allowed. Table 2 and section 5.2 were left out as asked."
+ },
+ {
+  "verdict": "The sentences that carry rows N790 to N889 say what their sources say. No number, sign, unit, interval, camera setting or cut/whole label is wrong, and every value I recomputed matches. Four wordings need a small repair: one is misleading, one is unclear and two are minor.",
+  "findings": [
+   {
+    "severity": "misleading",
+    "place": "line 265, section 5.3 (N835)",
+    "quote": "a misfit up or down would matter only from 57 pixels on",
+    "problem": "57 pixels is the misfit that alone gives the full truth scatter, so the whole place part. It is not the point from which a misfit begins to matter. By the paper's own bar in S7 (a quarter of the place part, half of the scatter), a misfit matters on NYUv2 from about 29 pixels. The sentence makes the check on NYUv2 sound more reassuring than it is.",
+    "evidence": "NUMBERS.md N835: \"misfit up or down that gives the truth scatter\". Caption of Table S4: \"that would alone give the truth scatter\". experiments/X14_old_truth/SPEC.md line 41: it matters if the share is \".25 or more (half of S)\". Interpolating experiments/X14_old_truth/size.json (NYUv2, turn push, up_down) in logs gives 57.3 px for S = .053 and 28.9 px for S/2.",
+    "fix": "only a misfit up or down of about 57 pixels would give the whole place part"
+   },
+   {
+    "severity": "unclear",
+    "place": "line 301, note under Table 5, section 5.5 (N864 to N867)",
+    "quote": "With about 1,200, three verdicts go firmly to \"not shown\" and none turns round",
+    "problem": "One of the five leads in the first column of Table 5, FoundationGeo-1.1 over MoGe-2 with unknown camera, also goes to \"not shown\" at about 1,200 tokens, with a shown change of the gain. The note does not say so, and S8 says only that three of six changes are firm, without naming this one. A reader of Table 5 will think that this lead stays.",
+    "evidence": "experiments/X25_tokens/RESULT.md line 25: cut photos, 11.3 [1.2, 20.1] at most tokens, 6.6 [−4.1, 16.3] at few, change −4.7 [−8.4, −1.1]. Line 37: \"Not firm: FoundationGeo-1.1 over MoGe-2 without the camera, which with DIODE by scenes is 'not shown' at both ends\".",
+    "fix": "After \"(2.0 [−3.9, 7.4]).\" add: \"FoundationGeo-1.1's lead without the camera is then not shown either (6.6 [−4.1, 16.3]), but this change hangs on how the places of DIODE are counted.\""
+   },
+   {
+    "severity": "minor",
+    "place": "line 309, section 5.5, \"The benchmarks as the sample\" (N856, N857)",
+    "quote": "no lead over MoGe-2 is shown: the mean gain per set is",
+    "problem": "This is true for the 18 published runs and for the constant without the camera, but not without that limit. In the same count our own average of four models is ahead of MoGe-2 with the true camera on cut photos. The source gives this as a description only, and the paper prints it nowhere.",
+    "evidence": "experiments/X29b_sets_as_unit/RESULT.md, \"What holds over sets\": \"Table 1's four over MoGe-2 with K, 12.3 [1.6, 21.9], where the usual interval is not shown (7.3 [−3.1, 15.8])\"; sets.csv row cut/avg4/K = ahead. Recomputed from errors_44runs.npz: 12.3 [1.6, 21.9] over sets, 7.3 [−3.0, 15.7] over places. None of the 18 runs is ahead over sets with either camera.",
+    "fix": "none of the 18 runs is shown ahead of MoGe-2: the mean gain per set is"
+   },
+   {
+    "severity": "minor",
+    "place": "line 308, section 5.5, \"The camera\" (N887)",
+    "quote": "whose averages count photos equally and hold three scenes of ETH3D",
+    "problem": "Reference [1] counts photos equally only within a set and then weighs the seven sets equally. As written, the sentence can be read as one pool of all photos.",
+    "evidence": "context/online/PROTOCOL_SURVEY.md line 81: \"Per-dataset mean, then equal weight over 7 sets.\" NUMBERS.md N887: \"[1] weighs photos equally within a set\".",
+    "fix": "whose averages count photos equally within a set and hold three scenes of ETH3D"
+   }
+  ],
+  "checked": "All 83 rows that exist between N790 and N889 (N813, N814, N838 to N849, N886, N888 and N889 are not in NUMBERS.md). For each I read the carrying sentence and the numbers beside it, and compared them with the source line or its table for quantity, model, camera, cut or whole, set list, sign, unit, interval and strength of verdict. Where S5, S7, S8 and S9 repeat these numbers I read them for consistency.\n\nRecomputed with my own program from results/dimed_errors/errors_44runs.npz, places as in the paper. All agree with the draft within the noise of the draws.\n\nSection 5.5:\n- N851 to N853: runs ahead with each set left out, for unknown camera, plus the constant, and true camera.\n- N854, cut value: −1.2.\n- N856 to N858: over sets, 19.6, 19.1, 5.4 and −17.0 with their intervals; the constant with the true camera helps on 0 sets.\n- N859 and N860: 10 of 13 pairs; none of 21 with either camera.\n- N861 and N862: 3 of 4 and 1 of 18 leads no longer shown; own-constant gains.\n- N850: point 10.2.\n- N869: 25 runs, 24 too far on HAMMER.\n- MetricAnything over the constant without KITTI: shown in 40 of 40 seeds. The largest Depth Pro 2: 37 of 40.\n\nSection 5.3:\n- N820, N821 and N823: pooled place part .54 [.29, .79], one more set −.31 to .93, true camera .52 [.08, .96], and every set left out in turn.\n- N825 to N827: average against the better line, true camera, for NYUv2, KITTI and iBims-1.\n- N832, HAMMER only: .149 [.020, .182].\n\nSection 5.1:\n- N815 and N816: point values only.\n- N817: 11.86; 9 of 20 of my seeds give \"shown\", against 17 of 40 printed.\n\nCompared with the source text only, not recomputed:\n- Whole-photo values.\n- The token runs (N864 to N866).\n- N818, N819, N828, and N832 for ZEDD.\n- N822 (real rooms).\n- The camera-guess test on NYUv2 (N829 to N831, N837).\n- N863, N868, N878 and N879.\n- All rows that rest on literature or on DECISIONS.md. For these I trusted the project's own notes and did not open the papers.\n\nThe 14 of 20 seeds of N850 were not repeated. Table 2 was looked at only for N836. No repository file was changed. My scripts are in /private/tmp/claude-501/s/926784174036/scratchpad/d11/review/m790. Four earlier scripts of mine (a.py, b.py, c.py, d.py) lie one level up. My first rc.py there shared a name with another reviewer's file; the version there now is theirs, and I do not know whether mine had overwritten an earlier one."
+ }
+]

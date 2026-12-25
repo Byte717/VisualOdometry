@@ -1,0 +1,51 @@
+A. WHAT A WRONG TRUTH COULD EXPLAIN, ten exposed sets, camera unknown, errors of experiments/X6_claim1/odds_exposed_errors.json.gz
+c = 1 - mean(D^2) / (2 V): D = gap between the two lines at a place, V = mean square error of the two lines. A truth that is off moves both lines alike and leaves D as it is.
+set (places) | c | c by the formula | c_place | scatter of the truth from place to place that alone gives this c_place | 95% of redrawn places | scatter of the calmer line | c_place that a truth error alone can give, at most (made-up unrelated lines) | redrawn places in which it can give all
+iBims-1 (100) | .69 | .69 | .73 | .129 | [.067, .194] | .113 | .56 | 21%
+DDAD (50) | .61 | .61 | .49 | .034 | [.022, .043] | .044 | .49 | 99%
+HAMMER (7) | .60 | .60 | .77 | .149 | [.020, .182] | .165 | .77 | 66%
+FIORD (4) | .60 | .60 | .41 | .076 | [.000, .101] | .056 | .22 | 27%
+ZEDD (46) | .55 | .55 | .71 | .286 | [.208, .353] | .335 | .71 | 69%
+NYUv2 (157) | .40 | .40 | .77 | .053 | [.044, .061] | .059 | .77 | 99%
+DIODE (20) | .30 | .30 | .14 | .047 | [.000, .083] | .085 | .14 | 95%
+ETH3D (10) | .09 | .09 | .20 | .041 | [.000, .084] | .075 | .20 | 87%
+RELLIS-3D (20) | -.24 | -.24 | .35 | .039 | [.000, .060] | .052 | .35 | 91%
+KITTI (28) | -.32 | -.32 | .69 | .046 | [.016, .066] | .041 | .56 | 30%
+from small to large: DDAD .034, RELLIS-3D .039, ETH3D .041, KITTI .046, DIODE .047, NYUv2 .053, FIORD .076, iBims-1 .129, HAMMER .149, ZEDD .286
+needed scatter larger than all the scatter of the calmer line, so a truth error unrelated to the models cannot give the whole printed value; what it can give at most; redraws in which it can give all: iBims-1, .56, 21%; FIORD, .22, 27%; KITTI, .56, 30%
+sets whose place part lies above 0 with its whole interval: 6 (DDAD, KITTI, NYUv2, iBims-1, HAMMER, ZEDD). There a truth error alone gives: DDAD: all of .49 at .034 [.022, .043]; KITTI: at most .56 of .69, at .041, all the scatter of the steadier line; NYUv2: all of .77 at .053 [.044, .061]; iBims-1: at most .56 of .73, at .113, all the scatter of the steadier line; HAMMER: all of .77 at .149 [.020, .182]; ZEDD: all of .71 at .286 [.208, .353]
+the four others, needed: RELLIS-3D .039, ETH3D .041, DIODE .047, FIORD .076
+ZEDD, RELLIS-3D and FIORD: in none of the training lists of the five models that we could read
+
+B. READINGS OF THE FAULTS, four given-up scenes, our own notes (experiments/X6_claim1). + = published depth too far, in ln
+walk, place of the lens against the published one, mm right, down, ahead: photos and poses alone (25.0, -45.8, -17.1), length 55; photos laid on the cloud (25.3, -60.0, -19.6), length 68
+walk, published depth too near, mean of the three trial photos: .027 to .037 by three ways of reading, .045 to .058 by the measure of our plan (worked out here from the third note: .045, .045, .058, .052; its other way: .029, .027, .036, .031); single photos, all notes: from .015 too far to .160 too near, the photo at rest least certain; mean over other photos of the same walk, five readings: .016 to .027
+walk, the makers' colours on their laser points: likeness to the photos .18 at the published place of the lens, .01 at the shifted one, best at the published place in 21 of 27 slow photos; photos 10 to 11 ms late; one place in the third photo stays about 50 px off after every correction
+trucks, laser too low in the photo, cm: hand-read pairs 4.4 +- .4 and 5.0 +- .4, second program 4.39 [3.84, 4.97]; road paint 3.1 to 8 (front), 4.4 to 6.3 (back); two photos and the motion of the truck 1.9 to 5.5. All readings 1.9 to 8. A tilt of about .2 degrees fits the pairs as well; in one of the three scenes the pairs alone say nothing sure; one truck
+trucks, published depth too far, three scenes: through 4.4 cm .010, .017, .019 (for a model that scatters .005 to .014); through a tilt of .2 degrees .008, .015, .015 (.009 to .014)
+trucks, photo later than its stamp, ms, three scenes: judge 0, 20, 30; hand-read pairs 1, 23, 45; second program 2, 15, 47; edges in 13 key frames -1, 21, 29. Effect on the depth of a place at most .005, no fixed sign
+readers: 2, the same answers; one: laser in the wrong place on 7 of 9 photos, from 3 of 4 scenes; two: laser in the wrong place on 7 of 9 photos, from 3 of 4 scenes
+repair, made-up trials, a perfect repair: the test may run in about 1.5% (.1 to 8%); .004 if every place has the fault, .08 if their share is quite unknown
+odds of the planned rule on redrawn exposed sets, FIORD on foot, no place lost: both sets pass .13 at a ruler bound of .020, .07 at .025; at least one refuted .68 at both
+
+C. THE LATER SEARCH
+ideas written down: 17+17+20+4+5+2+1+2+2 = 70 in nine lists, and 6 by fresh proposers: 76
+tests in the ledger: 23
+  rejected: 5 (X1.K7, X1.K6, X3.K25, X1.K4, X2.K13)
+  not shown: 3 (X1.K5, X4.K40, X3.K24.part0)
+  description without a mark: 3 (X4.K42, X6.LINES, X7.CAMERA)
+  not valid or not readable: 3 (X1.K1, X1.K3, X2.K22)
+  stopped at its gate: 1 (X5.K44)
+  missed both marks, a number only: 1 (X8.K50)
+  met at least one mark, explains or opens another test only: 5 (X4.K41, X3.K23, X4.K1b, X10.K53, X1.K2)
+  broken off unfinished, no result: 2 (X2.K11, X2.K18)
+in one line, 23 tests: rejected 5, not shown 3, description without a mark 3, not valid or not readable 3, stopped at its gate 1, missed both marks, a number only 1, met at least one mark, explains or opens another test only 5, broken off unfinished, no result 2
+of the five that met a mark, two missed most of their others: X3.K23 (A met; B, C, D missed), X4.K1b (Q1 met; Q2, Q3 missed, one idea killed)
+
+D. THE PLAN'S LISTS, before any check of the depth
+truck places 75 in 55 map cells from 28 recordings (sum 75, at most 8 from one)
+scenes set aside for checking the laser, never used: trucks 125, Wanderland 50
+
+E. TABLE 1 WITH WHOLE DRIVES OF RELLIS-3D REDRAWN [P], computed after the score. Average of four against MetricAnything, unknown camera, sets equal, records of experiments/R2/gate1_records
+as in Table 1: units 46 + 20 + 4; gain 16.5 [5.0, 27.4]
+whole drives of RELLIS-3D: units 46 + 5 + 4; gain 16.5 [4.2, 28.4]

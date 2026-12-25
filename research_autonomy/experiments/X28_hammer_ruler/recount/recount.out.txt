@@ -1,0 +1,101 @@
+hashes OK (records full; DIMED, H62, H61 by stated prefix/suffix)
+== 2.6 cross-set gate (z_med in [0.7, 1.2] m)
+  HAMMER: in-bin photos 447, places 7  (all photos 775)
+  NYUv2: in-bin photos 9, places 8  (all photos 654)
+  iBims-1: in-bin photos 4, places 4  (all photos 100)
+  NYUv2+iBims-1: photos 13, places 12 -> gate cannot be read
+input checks OK: 3875 HAMMER W rows per camera, 15290 rows finite, n_valid == n_truth, places agree
+scenes ['scene2', 'scene3', 'scene4', 'scene5', 'scene8', 'scene9', 'scene10'] n_j [110, 126, 33, 122, 122, 142, 120] recordings 29 shift groups 15
+== 2.2 K, frame W, HAMMER (places = 7 scenes equal), raw
+  moge2                    mean +0.174 B 0.0246 W 0.0529 S_m 0.318 b -0.200 MC[-0.848,+0.421] exact[-0.848,+0.434] LOSO[-0.371,+0.126]
+  metricanything_pointmap  mean +0.179 B 0.0206 W 0.0451 S_m 0.313 b -0.180 MC[-0.836,+0.487] exact[-0.836,+0.487] LOSO[-0.366,+0.150]
+  foundationgeo            mean +0.177 B 0.0233 W 0.0389 S_m 0.374 b -0.304 MC[-0.997,+0.212] exact[-0.997,+0.206] LOSO[-0.576,+0.020]
+  unik3d                   mean +0.206 B 0.0215 W 0.0327 S_m 0.397 b -0.268 MC[-0.800,+0.260] exact[-0.800,+0.280] LOSO[-0.414,+0.002]
+  unidepth_v2              mean +0.258 B 0.0248 W 0.0254 S_m 0.494 b -0.348 MC[-0.743,+0.025] exact[-0.742,+0.025] LOSO[-0.462,-0.154]
+  S = 0.374  r = 0.867  slope counts: MC excl>0 0, excl<0 0; exact excl>0 0, excl<0 0
+  fragile slopes (D7 6-scene draws): none
+  PER-SCENE criteria (S>=.7 & r>=.9): False; DISTANCE criteria: False; SLOPE criteria: False
+  c_j: scene2 +0.030, scene3 +0.280, scene4 +0.054, scene5 +0.423, scene8 +0.132, scene9 +0.111, scene10 +0.406
+  carrying: ['scene5', 'scene10']; gap 2nd-3rd = 0.127
+    moge2                    set mean +0.174 = 2/7*+0.416 + 5/7*+0.077 -> +0.119 + +0.055
+    metricanything_pointmap  set mean +0.179 = 2/7*+0.389 + 5/7*+0.095 -> +0.111 + +0.068
+    foundationgeo            set mean +0.177 = 2/7*+0.353 + 5/7*+0.106 -> +0.101 + +0.076
+    unik3d                   set mean +0.206 = 2/7*+0.355 + 5/7*+0.146 -> +0.101 + +0.104
+    unidepth_v2              set mean +0.258 = 2/7*+0.452 + 5/7*+0.180 -> +0.129 + +0.129
+  C3(b) self-check: pass
+== 2.4 controls (200 plants each)
+  C1 background alone: S 0.066 r -0.527 B_m [0.0038, 0.0021, 0.0028, 0.003, 0.0013] W_m [0.0529, 0.0451, 0.0389, 0.0327, 0.0254]
+  C1: 0/200 PER-SCENE -> FAIL  (literal plant on real data, same scene draws: 0/200)
+  C2-DISTANCE: 0/200 -> FAIL; C2-SLOPE: 0/200 -> FAIL
+    median recovered b_m [-0.15, -0.149, -0.15, -0.153, -0.15]; plants median S 0.433; mean common slope of unplanted background -0.0020
+  N2: DISTANCE 43/200 (VOID), SLOPE 43/200 (VOID); mean null slope -0.0341
+== STEP 1 MARK (RULES 2.3 gating, C6): no mark, description only (failed: C1, C2-DISTANCE)
+== STEP 1 MARK (brief literal rule): no mark (failed positive control: C1, C2-DISTANCE)
+  SLOPE: not met; C2-SLOPE failed -> not powered
+== D5 with-objects minus naked (pairs: same recording index and frame)
+  pairs 371 in 6 scenes ['scene2', 'scene3', 'scene5', 'scene8', 'scene9', 'scene10']
+  pairing check, ln z_med(with)-ln z_med(naked): per-scene median scene2 -0.019, scene3 -0.035, scene5 -0.100, scene8 -0.018, scene9 -0.047, scene10 -0.035 | all: p5 -0.115 median -0.034 p95 -0.002
+  K moge2                    d = -0.194 [-0.461,-0.012]
+  K metricanything_pointmap  d = -0.194 [-0.429,-0.019]
+  K foundationgeo            d = -0.109 [-0.279,+0.047]
+  K unik3d                   d = -0.181 [-0.341,-0.040]
+  K unidepth_v2              d = -0.141 [-0.289,-0.016]
+  U moge2                    d = -0.180 [-0.451,+0.023]
+  U metricanything_pointmap  d = -0.196 [-0.433,-0.015]
+  U foundationgeo            d = -0.007 [-0.162,+0.153]
+  U unik3d                   d = -0.223 [-0.380,-0.094]
+  U unidepth_v2              d = -0.158 [-0.302,-0.035]
+  K naked-only scene medians over models: scene2 +0.011, scene3 +0.383, scene4 nan, scene5 +0.689, scene8 +0.131, scene9 +0.130, scene10 +0.508
+  K with-objects-only scene medians over models: scene2 +0.049, scene3 +0.176, scene4 +0.054, scene5 +0.069, scene8 +0.133, scene9 +0.092, scene10 +0.305
+  U naked-only scene medians over models: scene2 -0.098, scene3 +0.263, scene4 nan, scene5 +0.652, scene8 -0.073, scene9 -0.005, scene10 +0.458
+  U with-objects-only scene medians over models: scene2 -0.032, scene3 +0.058, scene4 -0.022, scene5 +0.020, scene8 -0.005, scene9 -0.020, scene10 +0.217
+== D10 within-scene slope, one intercept per recording (29), places equal, K
+  moge2                    b10 -0.305 [-0.512,-0.113]
+  metricanything_pointmap  b10 -0.292 [-0.428,-0.111]
+  foundationgeo            b10 -0.316 [-0.529,-0.110]
+  unik3d                   b10 -0.308 [-0.473,-0.103]
+  unidepth_v2              b10 -0.469 [-0.568,-0.318]
+== D9 rigid-offset signature (K)
+  moge2                    scene5 rho -3.243 LORO[-7.373,+1.088]; scene10 rho +3.198 LORO[+1.744,+5.751] | b_mj all [-0.072, -0.404, 0.025, 1.139, 0.068, -0.173, -1.204] naked [0.114, -1.086, nan, -1.607, 0.052, -0.155, -2.202]
+  metricanything_pointmap  scene5 rho -4.722 LORO[-11.673,+0.525]; scene10 rho +3.261 LORO[+1.767,+5.945] | b_mj all [-0.251, -0.386, -0.049, 1.272, 0.055, -0.096, -1.197] naked [-0.076, -1.077, nan, -1.068, 0.043, -0.002, -2.232]
+  foundationgeo            scene5 rho -3.226 LORO[-4.654,-1.086]; scene10 rho +5.589 LORO[-19.669,+10.979] | b_mj all [-0.819, -0.589, -0.086, 0.663, 0.141, -0.341, -1.305] naked [-0.489, -1.058, nan, -0.173, 0.195, -0.176, -2.611]
+  unik3d                   scene5 rho -6.216 LORO[-14.556,-1.314]; scene10 rho +3.604 LORO[+1.885,+7.469] | b_mj all [-0.279, -0.303, -0.018, 0.872, -0.071, -0.283, -1.102] naked [-0.123, -0.531, nan, -0.333, -0.25, -0.238, -1.931]
+  unidepth_v2              scene5 rho -2.087 LORO[-2.964,+0.580]; scene10 rho +2.178 LORO[+1.137,+4.608] | b_mj all [-0.631, -0.27, -0.099, 0.422, -0.161, -0.489, -0.945] naked [-0.747, -0.41, nan, -0.745, -0.362, -0.443, -1.58]
+  D9 reading: unclear (rigid count 0, scale count 0)
+== D8 DIMED, HAMMER, 25 published true-camera runs (CUT photos)
+  da3_metric_withK                 mean +0.207 lift +0.225 [+0.098,+0.356]
+  depth_pro_withK                  mean +0.171 lift +0.236 [+0.083,+0.429]
+  depthpro2_b_withK                mean +0.255 lift +0.374 [+0.041,+0.727]
+  depthpro2_h_withK                mean +0.104 lift +0.089 [-0.025,+0.207]
+  depthpro2_s_withK                mean +0.364 lift +0.254 [-0.026,+0.535]
+  depthpro2_withK                  mean +0.154 lift +0.242 [+0.041,+0.445]
+  depthvlm_withK                   mean +0.631 lift +0.618 [+0.449,+0.807]
+  foundationgeo_withK              mean +0.187 lift +0.252 [+0.049,+0.483]
+  metric3d_v2_vitg_withK           mean +0.269 lift +0.100 [-0.000,+0.217]
+  metric3d_v2_vits_withK           mean +0.380 lift +0.169 [-0.021,+0.366]
+  metricanything_pointmap_withK    mean +0.202 lift +0.304 [+0.069,+0.561]
+  moge2_vitb_withK                 mean +0.147 lift +0.233 [+0.069,+0.416]
+  moge2_vitl_normal_withK          mean +0.181 lift +0.324 [+0.118,+0.575]
+  moge2_vits_withK                 mean +0.281 lift +0.309 [+0.122,+0.514]
+  moge2_withK                      mean +0.192 lift +0.353 [+0.102,+0.626]
+  moge3_vitg_withK                 mean +0.242 lift +0.319 [+0.068,+0.598]
+  moge3_withK                      mean +0.179 lift +0.315 [+0.126,+0.525]
+  unidepth_v2_vitb_withK           mean +0.339 lift +0.330 [+0.119,+0.546]
+  unidepth_v2_vits_withK           mean +0.455 lift +0.342 [-0.016,+0.720]
+  unidepth_v2_withK                mean +0.263 lift +0.272 [+0.129,+0.432]
+  unik3d_vitb_withK                mean +0.336 lift +0.384 [+0.116,+0.657]
+  unik3d_vits_withK                mean +0.388 lift +0.328 [-0.085,+0.749]
+  unik3d_withK                     mean +0.210 lift +0.202 [+0.030,+0.402]
+  metric3d_v2                      mean +0.270 lift +0.118 [+0.007,+0.255]
+  metricanything_depthmap          mean -0.144 lift +0.098 [+0.002,+0.202]
+  too far on average: 24/25; lift > 0: 25/25; smallest lift +0.089 (depthpro2_h_withK)
+  corr(metric3d_v2 scene means, c_j) = 0.792
+  corr(metricanything_depthmap scene means, c_j) = 0.864
+  sign check: DIMED moge2_withK scene means [0.069, 0.163, 0.109, 0.464, 0.053, 0.063, 0.425] vs X22 moge2 K [0.052, 0.146, 0.093, 0.426, 0.04, 0.052, 0.406]
+== PMCN TransCG / T-LESS (MoGe-2 ViT-L), log_bias
+  H62 TLESS                    known_focal  frames 20 groups 10 mean +0.552 median +0.409 >0 20
+  H62 TLESS                    baseline     frames 20 groups 10 mean +0.396 median +0.204 >0 17
+  H62 TransCG                  known_focal  frames 12 groups 6 mean +0.312 median +0.313 >0 11
+  H62 TransCG                  baseline     frames 12 groups 6 mean +0.196 median +0.190 >0 10
+  H61 TransCG_full_true_label  known_K      frames 12 groups 6 mean +0.330 median +0.322 >0 11
+  H61 TransCG_full_true_label  baseline     frames 12 groups 6 mean +0.187 median +0.186 >0 10

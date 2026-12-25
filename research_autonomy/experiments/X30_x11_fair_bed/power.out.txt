@@ -1,0 +1,87 @@
+X30a POWER CHECK, from X27 rows (sha256 445caad1...). Probe loss, the yardstick that decided all X27 points.
+
+1. NOISE OF ONE READING. Probe loss jitter around a cubic trend over steps 400 to 1,600 of each X27 reference, and its local slope near step 800 (where n* lies for e near 0 to .2):
+  real    20%: seed 1: sd 0.0129, sd of 8-scoring mean 0.0047 (x0.37), slope -4.76e-05/step; seed 2: sd 0.0132, sd of 8-scoring mean 0.0052 (x0.40), slope -6.34e-05/step; seed 3: sd 0.0122, sd of 8-scoring mean 0.0046 (x0.38), slope -4.81e-05/step
+  real    50%: seed 1: sd 0.0129, sd of 8-scoring mean 0.0042 (x0.32), slope -7.06e-06/step; seed 2: sd 0.0140, sd of 8-scoring mean 0.0037 (x0.27), slope -3.00e-05/step; seed 3: sd 0.0105, sd of 8-scoring mean 0.0040 (x0.38), slope -4.14e-05/step
+  planted 20%: seed 201: sd 0.0097, sd of 8-scoring mean 0.0042 (x0.43), slope -4.21e-05/step; seed 202: sd 0.0114, sd of 8-scoring mean 0.0043 (x0.37), slope -5.14e-05/step; seed 203: sd 0.0134, sd of 8-scoring mean 0.0049 (x0.36), slope -7.56e-05/step
+  planted 50%: seed 201: sd 0.0129, sd of 8-scoring mean 0.0038 (x0.30), slope -4.60e-05/step; seed 202: sd 0.0114, sd of 8-scoring mean 0.0041 (x0.36), slope -5.07e-05/step; seed 203: sd 0.0111, sd of 8-scoring mean 0.0050 (x0.45), slope -2.87e-05/step
+  e noise of one reading = sd x sqrt(2) / |slope| / 32C (the arm reading against a smooth fitted reference; sqrt 2 for the reference's own share).
+
+2. X27's NULL SEEDS (narrow rate 0: the cycles change nothing, so e is pure measurement noise):
+  20%: e = [-0.029, 0.045, -0.074]; sample sd 0.060; range/1.693 0.070; design value sigma = 0.070 (larger of the two), in steps of n*: 339
+  50%: e = [0.103, -0.105, -0.031]; sample sd 0.105; range/1.693 0.123; design value sigma = 0.123 (larger of the two), in steps of n*: 592
+  These agree with section 1 (about .07 at 20%, .09 to .18 at 50%): the null spread is the jitter of one reading of probe loss.
+
+3. WHAT THE PLANNED BED CHANGES (no credit taken for common random numbers, which cannot be measured from X27):
+  groups of  4, alpha on 128 images: narrow width 392, cycle 1.982 u, C = 151 cycles in 300 u, 32C = 4832 narrow steps; break-even e in work = 0.123
+  groups of 16, alpha on 128 images: narrow width 98, cycle 1.304 u, C = 229 cycles in 300 u, 32C = 7328 narrow steps; break-even e in work = 0.038
+  groups of 16, alpha on 512 images: narrow width 98, cycle 1.849 u, C = 162 cycles in 300 u, 32C = 5184 narrow steps; break-even e in work = 0.106
+  groups of 32, alpha on 512 images: narrow width 49, cycle 1.782 u, C = 168 cycles in 300 u, 32C = 5376 narrow steps; break-even e in work = 0.098
+  PLANNED: groups of 16 with alpha on 512 images (later_levels section 3), 32C = 5184
+  20%: sigma(e) X27 0.070 -> planned bed (same n* noise over 5184 narrow steps) 0.065 -> plus a mean of 8 scorings (x0.38) 0.025
+  50%: sigma(e) X27 0.123 -> planned bed (same n* noise over 5184 narrow steps) 0.114 -> plus a mean of 8 scorings (x0.32) 0.037
+
+4. POWER OF MARK 1 (LATER's rule: WORKS if the best cell's median over seeds is >= .11 at a point). 40,000 simulations each.
+   power = P(WORKS | e = .22 in one cell at one point); false = P(WORKS | e = 0 everywhere); 12 cells per point (3 groupings x 4 rates), independent (rho 0) or sharing half their noise (rho .5).
+  X27 noise, groups of 4 (as X27 ran): sigma 0.070 / 0.123
+    n =  3: power (e = .22 at the 50% point only) 0.967, (at 20% only) 0.992; false WORKS 0.713 (rho 0), 0.504 (rho .5)
+    n =  4: power (e = .22 at the 50% point only) 0.971, (at 20% only) 0.998; false WORKS 0.474 (rho 0), 0.305 (rho .5)
+    n =  5: power (e = .22 at the 50% point only) 0.972, (at 20% only) 0.998; false WORKS 0.452 (rho 0), 0.316 (rho .5)
+    n =  6: power (e = .22 at the 50% point only) 0.980, (at 20% only) 1.000; false WORKS 0.281 (rho 0), 0.195 (rho .5)
+    n =  8: power (e = .22 at the 50% point only) 0.987, (at 20% only) 1.000; false WORKS 0.161 (rho 0), 0.119 (rho .5)
+    n = 10: power (e = .22 at the 50% point only) 0.992, (at 20% only) 1.000; false WORKS 0.091 (rho 0), 0.074 (rho .5)
+  planned bed (groups of 16, alpha on 512): sigma 0.065 / 0.114
+    n =  3: power (e = .22 at the 50% point only) 0.968, (at 20% only) 0.994; false WORKS 0.638 (rho 0), 0.436 (rho .5)
+    n =  4: power (e = .22 at the 50% point only) 0.974, (at 20% only) 0.999; false WORKS 0.385 (rho 0), 0.255 (rho .5)
+    n =  5: power (e = .22 at the 50% point only) 0.976, (at 20% only) 0.999; false WORKS 0.361 (rho 0), 0.258 (rho .5)
+    n =  6: power (e = .22 at the 50% point only) 0.984, (at 20% only) 1.000; false WORKS 0.207 (rho 0), 0.145 (rho .5)
+    n =  8: power (e = .22 at the 50% point only) 0.992, (at 20% only) 1.000; false WORKS 0.108 (rho 0), 0.084 (rho .5)
+    n = 10: power (e = .22 at the 50% point only) 0.995, (at 20% only) 1.000; false WORKS 0.058 (rho 0), 0.045 (rho .5)
+  planned bed + mean of 8 scorings: sigma 0.025 / 0.037
+    n =  3: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+    n =  4: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+    n =  5: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+    n =  6: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+    n =  8: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+    n = 10: power (e = .22 at the 50% point only) 1.000, (at 20% only) 1.000; false WORKS 0.000 (rho 0), 0.000 (rho .5)
+
+5. POSITIVE CONTROL (planted copy). X27 planted best cells per seed, probe loss:
+  20% coupling at rate 0.001: [0.397, 0.406, 0.642]
+  20% similar at rate 0.001: [0.397, 0.404, 0.638]
+  50% coupling at rate 0.001: [0.216, 0.506, 0.677]
+  50% similar at rate 0.001: [0.382, 0.487, 0.505]
+  all twelve: mean 0.471, sd 0.133 (measurement noise and true seed differences together)
+  bar 0.5: n = 3: P(pass at both points) = 0.140
+  bar 0.5: n = 4: P(pass at both points) = 0.122
+  bar 0.5: n = 6: P(pass at both points) = 0.104
+  bar 0.22: n = 3: P(pass at both points) = 0.995
+  bar 0.22: n = 4: P(pass at both points) = 0.999
+  bar 0.22: n = 6: P(pass at both points) = 1.000
+  X27 used a bar of .5 with n = 3: the model gives it about even odds, which is what happened (fail at 20%, pass at 50%).
+
+5b. PC1 POWER UNDER X27's REAL NULL SPREAD (the team lead's condition b): planted e per seed ~ N(mean, sigma) with sigma = X27's null sigma at each point (.070 / .123, no credit for any noise cut);
+    PC1 passes if the median over n planted seeds is >= .22 at BOTH points. X27's planted mean was .47; the planted e with copies of 16 is not measured, so lower means are shown.
+  n = 3: mean 0.47: 0.999; mean 0.40: 0.984; mean 0.35: 0.942; mean 0.32: 0.875; mean 0.30: 0.797
+  n = 4: mean 0.47: 1.000; mean 0.40: 0.996; mean 0.35: 0.974; mean 0.32: 0.931; mean 0.30: 0.867
+  n = 6: mean 0.47: 1.000; mean 0.40: 0.999; mean 0.35: 0.988; mean 0.32: 0.959; mean 0.30: 0.915
+
+7. AFTER THE PRE-LAUNCH REVIEW: THE FIT'S ZERO POINT, AND THE PAIRED READING. X30's own judge functions (window, cut, fit, crossing) applied to X27's real references, probe loss.
+  20%: zero point of the fit, e of the reference's own reading at step 804: [0.0, 0.0, -0.039]; X27 null single reading minus that zero point (paired, no window): [-0.021, 0.058, -0.012]
+  50%: zero point of the fit, e of the reference's own reading at step 804: [-0.006, 0.028, -0.016]; X27 null single reading minus that zero point (paired, no window): [0.117, -0.121, -0.0]
+  sd of the zero points 0.022 (the review's artifact); sd of the paired single readings 0.080; with the window (x0.35) and the planned bed (5184 narrow steps): about 0.026
+  The paired reading e(arm) - e(move-0 arm, same seed and point) removes the zero point exactly: with common random numbers the move-0 arm IS the reference.
+  Noise gate on paired duplicates (sample sd of 12 values <= .075, the sigma at which false WORKS over 24 cells reaches about .05): P(pass) by chi-square, and the joint power to READ a WORKS at e = .22 (median of 6 paired values >= .11 and the gate passes):
+    sigma 0.026: gate passes 1.000; median >= .11 at e = .22: 1.000; joint 1.000; false WORKS (24 independent cells at e = 0) 0.0000
+    sigma 0.030: gate passes 1.000; median >= .11 at e = .22: 1.000; joint 1.000; false WORKS (24 independent cells at e = 0) 0.0000
+    sigma 0.040: gate passes 1.000; median >= .11 at e = .22: 1.000; joint 1.000; false WORKS (24 independent cells at e = 0) 0.0000
+    sigma 0.045: gate passes 0.998; median >= .11 at e = .22: 1.000; joint 0.998; false WORKS (24 independent cells at e = 0) 0.0000
+    sigma 0.050: gate passes 0.990; median >= .11 at e = .22: 1.000; joint 0.990; false WORKS (24 independent cells at e = 0) 0.0000
+    sigma 0.060: gate passes 0.894; median >= .11 at e = .22: 1.000; joint 0.894; false WORKS (24 independent cells at e = 0) 0.0012
+
+6. MARK 2 (coupling >= 1.1 x random) needs a difference of .1 x e between two groupings; at e = .22 that is .022.
+  planned bed + mean of 8, 50% point, n = 6: sd of the difference of two medians about 0.027: not resolvable at .022
+  planned bed + mean of 8, 50% point, n = 10: sd of the difference of two medians about 0.021: not resolvable at .022
+  planned bed + mean of 8, 50% point, n = 20: sd of the difference of two medians about 0.015: not resolvable at .022
+  planned bed, no window, 50% point, n = 6: sd of the difference of two medians about 0.083: not resolvable at .022
+  planned bed, no window, 50% point, n = 10: sd of the difference of two medians about 0.064: not resolvable at .022
+  planned bed, no window, 50% point, n = 20: sd of the difference of two medians about 0.045: not resolvable at .022

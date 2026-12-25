@@ -1,0 +1,4 @@
+# Session 5 state (updated 2026-12-18 ~11:05)
+- Session 5 (multi-view metric supervision): COMPLETE. Report `V6_MULTIVIEW_SUPERVISION_REPORT.md`. Phase 1 passed, Phase 2 criteria C1-C4 not met, Phase 3 (training) not run by the pre-registered rule. Raw ETH3D data deleted (cleanup_ledger.json); derived views, AV2 metadata/partner frames, prediction caches kept for E0.
+- E0 (extension): pre-registration `e0/E0_PREREGISTRATION.md` (+ clarifications before scoring). ARKit train bucket only: 142/144 visits, 1,133 views, 1,605,174,112 B (phase E0 in the ledger, cap 2.0 GB). Pose convention frozen (`e0/pose_convention.json`).
+- Pipeline: `src/s5infer.py foundation=A.vitl|foundationgeo subset=ark` -> `src/e0_pairs.py dataset=arkitscenes` -> `src/e0_audit.py` -> `src/e0_score.py` -> `src/e0_analyze.py`. Report: `V6_CONSENSUS_LABEL_AUDIT.md`. No E1, no GPU training authorised.

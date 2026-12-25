@@ -1,0 +1,89 @@
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/scale.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  tl += float(l) * len(idx)
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/dist.py:64: RuntimeWarning: divide by zero encountered in matmul
+  risk = np.asarray(P, np.float64) @ tab.T                                                          # (B,G)
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/dist.py:64: RuntimeWarning: overflow encountered in matmul
+  risk = np.asarray(P, np.float64) @ tab.T                                                          # (B,G)
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/dist.py:64: RuntimeWarning: invalid value encountered in matmul
+  risk = np.asarray(P, np.float64) @ tab.T                                                          # (B,G)
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: divide by zero encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: overflow encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: invalid value encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: divide by zero encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: overflow encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: invalid value encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: divide by zero encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: overflow encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: invalid value encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: divide by zero encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: overflow encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: invalid value encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: divide by zero encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: overflow encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: invalid value encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+                                          model  composite_absrel  rel_vs_baseline   ci_lo   ci_hi  worst_domain_rel  corr_with_oracle  nll_binned  cal_coverage_50  cal_coverage_80
+0                                      identity            0.1004           0.0000  0.0000  0.0000            0.0000               NaN         NaN              NaN              NaN
+1                             prior_hist/median            0.1006           0.0012 -0.0099  0.0123            0.0377               NaN      3.0122           0.4957           0.8554
+2                           prior_hist/mean_log            0.1004          -0.0002 -0.0029  0.0024            0.0082               NaN      3.0122           0.4957           0.8554
+3                      prior_hist/tilted_median            0.1020           0.0159 -0.0142  0.0443            0.1186               NaN      3.0122           0.4957           0.8554
+4                                    det_mlp_GP            0.0893          -0.1109 -0.1612 -0.0693           -0.0230            0.5325         NaN              NaN              NaN
+5                                   gauss_GP/mu            0.0917          -0.0868 -0.1663 -0.0384           -0.0308            0.4958      2.8520           0.4561           0.7418
+6                        gauss_GP/tilted_median            0.0899          -0.1045 -0.1823 -0.0596           -0.0291            0.5095      2.8520           0.4561           0.7418
+7                                   cat_GP/mode            0.0966          -0.0385 -0.1344  0.0298            0.1057            0.4332      2.8363           0.4733           0.7590
+8                                 cat_GP/median            0.0955          -0.0493 -0.1439  0.0089            0.0553            0.4443      2.8363           0.4733           0.7590
+9                               cat_GP/mean_log            0.0948          -0.0563 -0.1504 -0.0005            0.0237            0.4490      2.8363           0.4733           0.7590
+10                          cat_GP/log_mean_exp            0.0953          -0.0512 -0.1471  0.0056            0.0327            0.4477      2.8363           0.4733           0.7590
+11                         cat_GP/tilted_median            0.0942          -0.0619 -0.1549 -0.0054            0.0277            0.4532      2.8363           0.4733           0.7590
+12                            cat_GP/pixel_risk            0.0959          -0.0453 -0.1393  0.0105            0.0544            0.4506      2.8363           0.4733           0.7590
+13                             cat_attn_GR/mode            0.0946          -0.0576 -0.1435  0.0084            0.0602            0.4601      2.8179           0.5232           0.8038
+14                           cat_attn_GR/median            0.0944          -0.0599 -0.1423 -0.0013            0.0906            0.4620      2.8179           0.5232           0.8038
+15                         cat_attn_GR/mean_log            0.0942          -0.0624 -0.1477 -0.0079            0.0899            0.4627      2.8179           0.5232           0.8038
+16                     cat_attn_GR/log_mean_exp            0.0949          -0.0555 -0.1418  0.0021            0.1115            0.4592      2.8179           0.5232           0.8038
+17                    cat_attn_GR/tilted_median            0.0931          -0.0725 -0.1579 -0.0153            0.0439            0.4703      2.8179           0.5232           0.8038
+18                       cat_attn_GR/pixel_risk            0.0945          -0.0593 -0.1442  0.0006            0.0991            0.4707      2.8179           0.5232           0.8038
+19                              mix_rel_GR/mode            0.0994          -0.0098 -0.1001  0.0587            0.1691            0.3853      2.8690           0.4974           0.7849
+20                            mix_rel_GR/median            0.0969          -0.0356 -0.1110  0.0176            0.1477            0.4099      2.8690           0.4974           0.7849
+21                          mix_rel_GR/mean_log            0.0961          -0.0427 -0.1194  0.0081            0.1254            0.4179      2.8690           0.4974           0.7849
+22                      mix_rel_GR/log_mean_exp            0.0970          -0.0337 -0.1151  0.0206            0.1458            0.4142      2.8690           0.4974           0.7849
+23                     mix_rel_GR/tilted_median            0.0951          -0.0534 -0.1240 -0.0087            0.0945            0.4207      2.8690           0.4974           0.7849
+24                        mix_rel_GR/pixel_risk            0.0970          -0.0345 -0.1127  0.0188            0.1499            0.4220      2.8690           0.4974           0.7849
+25                      alpha=0.0/cat_GP_tilted            0.1004           0.0000  0.0000  0.0000            0.0000               NaN         NaN              NaN              NaN
+26                         alpha=0.0/det_mlp_GP            0.1004           0.0000  0.0000  0.0000            0.0000               NaN         NaN              NaN              NaN
+27                     alpha=0.25/cat_GP_tilted            0.0966          -0.0383 -0.0619 -0.0225           -0.0245            0.4532         NaN              NaN              NaN
+28                        alpha=0.25/det_mlp_GP            0.0944          -0.0597 -0.0879 -0.0448           -0.0294            0.5325         NaN              NaN              NaN
+29                      alpha=0.5/cat_GP_tilted            0.0941          -0.0634 -0.1154 -0.0319           -0.0387            0.4532         NaN              NaN              NaN
+30                         alpha=0.5/det_mlp_GP            0.0901          -0.1031 -0.1615 -0.0727           -0.0431            0.5325         NaN              NaN              NaN
+31                     alpha=0.75/cat_GP_tilted            0.0933          -0.0712 -0.1503 -0.0257           -0.0303            0.4532         NaN              NaN              NaN
+32                        alpha=0.75/det_mlp_GP            0.0882          -0.1217 -0.1976 -0.0826           -0.0403            0.5325         NaN              NaN              NaN
+33                      alpha=1.0/cat_GP_tilted            0.0942          -0.0619 -0.1549 -0.0054            0.0277            0.4532         NaN              NaN              NaN
+34                         alpha=1.0/det_mlp_GP            0.0893          -0.1109 -0.1612 -0.0693           -0.0230            0.5325         NaN              NaN              NaN
+35    conf_abstain(spread<median)/cat_GP_tilted            0.0994          -0.0107 -0.0195 -0.0036            0.0000            0.2379         NaN              NaN              NaN
+36  spread_shrink 1/(1+(sp/s0)^2)/cat_GP_tilted            0.0951          -0.0533 -0.0888 -0.0312           -0.0272            0.4375         NaN              NaN              NaN
+37         predicted_benefit_gate/cat_GP_tilted            0.0943          -0.0609 -0.1533 -0.0046            0.0309            0.4518         NaN              NaN              NaN
+   coverage  composite_absrel
+0       0.1            0.1003
+1       0.2            0.1002
+2       0.3            0.1001
+3       0.4            0.0999
+4       0.5            0.0997
+5       0.6            0.0991
+6       0.7            0.0987
+7       0.8            0.0987
+8       0.9            0.0949
+9       1.0            0.0942

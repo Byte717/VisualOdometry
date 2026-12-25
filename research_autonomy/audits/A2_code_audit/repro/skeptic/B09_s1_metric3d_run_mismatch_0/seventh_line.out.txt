@@ -1,0 +1,23 @@
+places: {'NYUv2': 654, 'KITTI': 28, 'ETH3D': 10, 'iBims-1': 100, 'DDAD': 1000, 'DIODE': 20, 'HAMMER': 7} photos 4325
+
+(a) e28 draw scheme (seed [20261223, i], 10,000 draws)
+  metric3d_v2              7 sets               1.482 [1.067, 2.033] -> 1.5 [1.1, 2.0]
+  metric3d_v2              7 sets w/o HAMMER    2.515 [1.862, 3.262] -> 2.5 [1.9, 3.3]
+  metric3d_v2              w/o DIODE            1.138 [0.743, 1.705] -> 1.1 [0.7, 1.7]
+  metric3d_v2              w/o DIODE, HAMMER    2.300 [1.543, 3.217] -> 2.3 [1.5, 3.2]
+  metric3d_v2_vitg_withK   7 sets               1.478 [1.070, 2.023] -> 1.5 [1.1, 2.0]
+  metric3d_v2_vitg_withK   7 sets w/o HAMMER    2.504 [1.860, 3.240] -> 2.5 [1.9, 3.2]
+  metric3d_v2_vitg_withK   w/o DIODE            1.170 [0.777, 1.732] -> 1.2 [0.8, 1.7]
+  metric3d_v2_vitg_withK   w/o DIODE, HAMMER    2.345 [1.597, 3.250] -> 2.3 [1.6, 3.3]
+
+(b) own rng, 5 blocks of 20,000 draws each (same draws for both runs within a block)
+  block 0 metric3d_v2              7 sets: 1.068,2.026 | 7 sets w/o HAMMER: 1.863,3.264 | w/o DIODE: 0.738,1.696 | w/o DIODE, HAMMER: 1.549,3.214
+  block 0 metric3d_v2_vitg_withK   7 sets: 1.067,2.018 | 7 sets w/o HAMMER: 1.865,3.240 | w/o DIODE: 0.775,1.724 | w/o DIODE, HAMMER: 1.606,3.243
+  block 1 metric3d_v2              7 sets: 1.070,2.025 | 7 sets w/o HAMMER: 1.871,3.250 | w/o DIODE: 0.745,1.701 | w/o DIODE, HAMMER: 1.553,3.196
+  block 1 metric3d_v2_vitg_withK   7 sets: 1.066,2.023 | 7 sets w/o HAMMER: 1.869,3.242 | w/o DIODE: 0.776,1.735 | w/o DIODE, HAMMER: 1.603,3.236
+  block 2 metric3d_v2              7 sets: 1.062,2.023 | 7 sets w/o HAMMER: 1.859,3.260 | w/o DIODE: 0.739,1.692 | w/o DIODE, HAMMER: 1.551,3.181
+  block 2 metric3d_v2_vitg_withK   7 sets: 1.060,2.015 | 7 sets w/o HAMMER: 1.855,3.240 | w/o DIODE: 0.772,1.716 | w/o DIODE, HAMMER: 1.598,3.219
+  block 3 metric3d_v2              7 sets: 1.066,2.024 | 7 sets w/o HAMMER: 1.873,3.269 | w/o DIODE: 0.739,1.696 | w/o DIODE, HAMMER: 1.548,3.210
+  block 3 metric3d_v2_vitg_withK   7 sets: 1.068,2.018 | 7 sets w/o HAMMER: 1.867,3.256 | w/o DIODE: 0.769,1.730 | w/o DIODE, HAMMER: 1.600,3.251
+  block 4 metric3d_v2              7 sets: 1.060,2.024 | 7 sets w/o HAMMER: 1.863,3.260 | w/o DIODE: 0.734,1.695 | w/o DIODE, HAMMER: 1.551,3.200
+  block 4 metric3d_v2_vitg_withK   7 sets: 1.061,2.016 | 7 sets w/o HAMMER: 1.855,3.240 | w/o DIODE: 0.771,1.720 | w/o DIODE, HAMMER: 1.603,3.232

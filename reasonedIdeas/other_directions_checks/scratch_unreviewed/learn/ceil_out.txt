@@ -1,0 +1,13 @@
+mode U | MoGe-2 on 4 multi-view sets 0.1708 {np.str_('DIODE'): np.float64(0.183), np.str_('ETH3D'): np.float64(0.092), np.str_('HAMMER'): np.float64(0.21), np.str_('KITTI'): np.float64(0.199)}
+  student keeps own place means, takes ensemble4 view term: 0.1646 (3.6% lower)  | teacher itself 0.1155 {np.str_('DIODE'): np.float64(0.179), np.str_('ETH3D'): np.float64(0.106), np.str_('HAMMER'): np.float64(0.175), np.str_('KITTI'): np.float64(0.198)}
+  student keeps own place means, takes depthpro2_h view term: 0.1695 (0.7% lower)  | teacher itself 0.1183 {np.str_('DIODE'): np.float64(0.183), np.str_('ETH3D'): np.float64(0.111), np.str_('HAMMER'): np.float64(0.178), np.str_('KITTI'): np.float64(0.206)}
+  student keeps own place means, takes unik3d view term: 0.1737 (-1.7% lower)  | teacher itself 0.1449 {np.str_('DIODE'): np.float64(0.196), np.str_('ETH3D'): np.float64(0.126), np.str_('HAMMER'): np.float64(0.174), np.str_('KITTI'): np.float64(0.199)}
+mode _withK | MoGe-2 on 4 multi-view sets 0.1147 {np.str_('DIODE'): np.float64(0.135), np.str_('ETH3D'): np.float64(0.092), np.str_('HAMMER'): np.float64(0.196), np.str_('KITTI'): np.float64(0.036)}
+  student keeps own place means, takes ensemble4 view term: 0.1099 (4.2% lower)  | teacher itself 0.1120 {np.str_('DIODE'): np.float64(0.125), np.str_('ETH3D'): np.float64(0.089), np.str_('HAMMER'): np.float64(0.196), np.str_('KITTI'): np.float64(0.029)}
+  student keeps own place means, takes depthpro2_h view term: 0.1067 (7.0% lower)  | teacher itself 0.1003 {np.str_('DIODE'): np.float64(0.111), np.str_('ETH3D'): np.float64(0.086), np.str_('HAMMER'): np.float64(0.195), np.str_('KITTI'): np.float64(0.034)}
+  student keeps own place means, takes unik3d view term: 0.1156 (-0.8% lower)  | teacher itself 0.1213 {np.str_('DIODE'): np.float64(0.142), np.str_('ETH3D'): np.float64(0.092), np.str_('HAMMER'): np.float64(0.198), np.str_('KITTI'): np.float64(0.03)}
+# perfect view term (within-place deviation set to 0, place means kept), MoGe-2, 4 multi-view sets
+U 0.1708 -> 0.1414 17.2% lower {np.str_('DIODE'): np.float64(0.146), np.str_('ETH3D'): np.float64(0.064), np.str_('HAMMER'): np.float64(0.158), np.str_('KITTI'): np.float64(0.198)}
+   perfect place level instead (place mean 0, view term kept): 0.1007 41.0% lower
+_withK 0.1147 -> 0.0861 24.9% lower {np.str_('DIODE'): np.float64(0.077), np.str_('ETH3D'): np.float64(0.054), np.str_('HAMMER'): np.float64(0.192), np.str_('KITTI'): np.float64(0.022)}
+   perfect place level instead (place mean 0, view term kept): 0.0906 21.1% lower

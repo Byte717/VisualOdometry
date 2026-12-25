@@ -1,0 +1,22 @@
+(a) ORIGINAL paper_numbers_3.truth(), rows of the capped sets (needed scatter > scatter of the calmer line):
+    iBims-1 (100) | .69 | .69 | .73 | .129 | [.067, .194] | .113 | .56 | 21%
+    FIORD (4) | .60 | .60 | .41 | .076 | [.000, .101] | .056 | .22 | 27%
+    KITTI (28) | -.32 | -.32 | .69 | .046 | [.016, .066] | .041 | .56 | 30%
+    iBims-1, .56, 21%; FIORD, .22, 27%; KITTI, .56, 30%
+    identical to the stored code/paper_numbers_3.out.txt part A lines: True
+    PAPER_DRAFT.md holds 'FIORD with .22 of its .41': True
+
+(b) the same quantity in closed form, 2 r^2 / (var a + var b), r = min(needed scatter, scatter of the calmer line)
+    set | MC as run (re-drawn here, same seed and order) | exact | MC sd over 200 fresh 400k runs | printed (2 dp) | exact (2 dp)
+    iBims-1 | 0.55824 | 0.55791 | 0.00092 (share of runs that print like the exact value 1.00) | .56 | .56
+    DDAD | 0.49276 | 0.49451 | not capped: exact equals c_place .49 | .49 | .49
+    HAMMER | 0.76782 | 0.76700 | not capped: exact equals c_place .77 | .77 | .77
+    FIORD | 0.22473 | 0.22543 | 0.00097 (share of runs that print like the exact value 0.69) | .22 | .23
+    ZEDD | 0.71153 | 0.71348 | not capped: exact equals c_place .71 | .71 | .71
+    NYUv2 | 0.77241 | 0.77228 | not capped: exact equals c_place .77 | .77 | .77
+    DIODE | 0.14144 | 0.14065 | not capped: exact equals c_place .14 | .14 | .14
+    ETH3D | 0.19698 | 0.19750 | not capped: exact equals c_place .20 | .20 | .20
+    RELLIS-3D | 0.34757 | 0.34732 | not capped: exact equals c_place .35 | .35 | .35
+    KITTI | 0.55640 | 0.55611 | 0.00093 (share of runs that print like the exact value 0.85) | .56 | .56
+
+Verdict: FIORD prints .22 by the original Monte Carlo draw; the quantity it estimates is .2254, which prints .23. iBims-1 and KITTI (.56) do not change.

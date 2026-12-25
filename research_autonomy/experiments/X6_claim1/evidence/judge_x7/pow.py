@@ -1,6 +1,6 @@
 """Marks M1-M3 with x6_score's own functions. Exposed sets redrawn as fresh ones: n places, q photos each. Old and new line table."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 Z=np.load('/private/tmp/claude-501/s/926784174036/scratchpad/judge_x7/e.npz'); T={'old':([0,1,4],[2,3]),'new':([0,1],[2,3])}
 def fresh(g,s,n,q):

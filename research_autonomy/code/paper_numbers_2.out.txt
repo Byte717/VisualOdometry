@@ -1,0 +1,182 @@
+A5. PAIRS OF MODELS BY THE GAIN OF SECTION 3.1. Seven benchmarks [E], unknown camera, 19 published runs = 171 pairs (eight small sizes and the old Depth Pro are in). Average of the pair in ln depth against its better member; better = lower size error over the seven sets, known only afterwards.
+all 19 runs: 171 pairs, mean gain -0.2 [-3.8, 3.2] (better member named once), -0.2 [-3.9, 2.9] (named again in every draw); ahead of the better member 95 [83, 108] of 171; gain of a pair runs from -60.3 to 23.0
+without the eight small sizes: 55 pairs, mean gain -1.1 [-4.4, 1.7] (better member named once), -1.1 [-4.6, 1.5] (named again in every draw); ahead of the better member 36 [31, 38] of 55; gain of a pair runs from -60.3 to 18.5
+and without the old Depth Pro: 45 pairs, mean gain 6.6 [4.8, 8.4] (better member named once), 6.6 [4.6, 8.1] (named again in every draw); ahead of the better member 36 [30, 38] of 45; gain of a pair runs from -9.4 to 18.5
+the five models of section 3.2: 10 pairs, mean gain 6.0 [4.1, 7.9] (better member named once), 6.0 [3.6, 7.8] (named again in every draw); ahead of the better member 7 [6, 8] of 10; gain of a pair runs from -8.9 to 15.9
+where the 9.5 comes from: photos equal within a set and the better member picked again on every set, ratios averaged over sets -9.55 (43 pairs ahead); places equal, still picked per set -8.84; photos equal, picked once -1.22 (91 pairs ahead). So the picking per set makes the 9.5, not the counting of places.
+mean size error: the old Depth Pro .282, mean of the other 18 .156 (places equal, as in section 3.1)
+check: .2 worse, 95 of 171 ahead; photos equal 1.2 worse, 91 ahead; ten pairs of the five models 6.0 better; .282 against .156. All agree
+
+A8. OVER MOGE-2 WITH THE TRUE CAMERA FOR BOTH, set by set [P]
+UniK3D-L: ZEDD (46 places) -1.0 [-31.9, 27.2]; RELLIS-3D (20 places) 50.8 [46.9, 54.6]; FIORD (4 places) exact -82.9 [-140.3, -15.5]; ZEDD and FIORD together -17.2 [-47.3, 10.7]
+UniDepthV2-L: ZEDD (46 places) 10.4 [-17.7, 33.6]; RELLIS-3D (20 places) 63.9 [60.9, 66.6]; FIORD (4 places) exact -54.1 [-95.0, -0.8]; ZEDD and FIORD together -2.4 [-28.6, 21.0]
+check: UniDepthV2-L ZEDD 10.4 [-18.6, 33.8], FIORD -54.1 [-95.0, -.8]; together UniK3D -17.2 [-46.1, 11.0], UniDepthV2 -2.4 [-28.5, 21.2]
+
+A13. LATER SEARCH. EXPERIMENT_LEDGER.jsonl holds 41 rows; named X (the later search): 23; marked "registered" (rule fixed first): 22; not: X7.CAMERA. Stopped or not read: X5.K44, X1.K3, X2.K22, X2.K11, X2.K18. Description or number without a mark: X4.K42, X6.LINES, X7.CAMERA, X8.K50.
+check: 22 of 23, only X7.CAMERA is not
+
+A17. EXACT INTERVALS FOR THE SETS OF TABLE 4 WITH FEW PLACES. set (places), draws listed | c | c_place | rank correlation | cut against: pooled error | better line | MoGe line | Uni line | state
+unknown camera, ETH3D and HAMMER [E], FIORD [P]
+ETH3D (10), 92378 | .09 [-.51, .66] | .20 [-.51, .67] | .03 [-.70, .80] | 26.3 [9.0, 50.4] | -16.8 [-97.3, 19.2] | -16.8 [-97.3, 19.2] | 41.8 [24.5, 61.4] | open
+   the same with 10,000 random draws: c_place .20 [-.52, .66], better line -16.8 [-100.1, 19.7]
+HAMMER (7), 1716 | .60 [-.36, .88] | .77 [.04, .94] | .75 [-.12, 1.00] | 10.5 [3.0, 43.4] | -16.2 [-52.5, 19.5] | -16.2 [-52.5, 19.5] | 24.5 [13.9, 55.5] | open
+   the same with 10,000 random draws: c_place .77 [.04, .94], better line -16.2 [-50.1, 19.5]
+FIORD (4), 35 | .60 [-.51, .73] | .41 [-.85, .98] | .40 [-1.00, 1.00] | 10.5 [7.0, 50.5] | -31.5 [-66.4, 41.6] | -31.5 [-63.5, 48.3] | 27.8 [-29.9, 59.6] | open
+   the same with 10,000 random draws: c_place .41 [-.85, .98], better line -31.5 [-68.0, 41.6]
+A9. c_place, unknown camera: interval includes 0 on ETH3D, DIODE, RELLIS-3D, FIORD; lower end below the bar of .15 of section 4.2 (upper end not below .25) on ETH3D, DIODE, HAMMER, RELLIS-3D, FIORD
+true camera, ETH3D and HAMMER [E], FIORD [P]
+ETH3D (10), 92378 | .32 [-.40, .82] | .51 [-.22, .90] | .49 [-.25, .96] | 18.9 [4.5, 45.2] | -13.8 [-48.8, 21.1] | -13.8 [-48.8, 21.1] | 33.6 [18.1, 56.3] | open
+   the same with 10,000 random draws: c_place .51 [-.22, .90], better line -13.8 [-49.1, 20.0]
+HAMMER (7), 1716 | .92 [.71, .99] | .81 [.25, .97] | .75 [-.12, 1.00] | 1.9 [0.3, 7.5] | -4.3 [-45.4, 1.0] | -4.3 [-45.4, 4.8] | 7.1 [-3.6, 25.9] | open
+   the same with 10,000 random draws: c_place .81 [.24, .97], better line -4.3 [-47.0, 1.0]
+FIORD (4), 35 | .73 [-.47, .94] | .55 [-.98, .87] | .40 [-1.00, 1.00] | 7.0 [1.4, 48.7] | -6.3 [-57.8, 26.3] | -6.3 [-57.8, 41.8] | 16.3 [1.5, 54.5] | open
+   the same with 10,000 random draws: c_place .55 [-.98, .87], better line -6.3 [-57.8, 26.3]
+check: HAMMER c_place .77 [.04, .94]; against the better line HAMMER [-52.5, 19.5], FIORD [-66.4, 41.6], ETH3D [-97.3, 19.2]; A9: open on four sets, DIODE, ETH3D, RELLIS-3D, FIORD. That is right for "interval includes 0"; by the bar of .15 HAMMER is a fifth
+
+A18. THE TRAINED NETWORK ON THE THREE LATER SETS [P], unknown camera, mean of three random starts. set (places) | over MoGe-2 | over MoGe-2 plus the constant .0407 | the constant alone over MoGe-2
+ZEDD (46) | 28.4 [20.7, 35.3] | 22.1 [13.3, 29.8] | 8.1 [6.1, 10.3] | stored, over MoGe-2: 28.4 [20.8, 35.5]
+RELLIS-3D (20) | 2.4 [-6.3, 11.2] | -17.9 [-28.2, -8.0] | 17.2 [15.6, 19.1] | stored, over MoGe-2: 2.4 [-6.8, 11.3]
+FIORD (4, exact) | -18.6 [-30.2, -0.7] | -38.5 [-76.1, -0.9] | 14.3 [-12.3, 28.9] | stored, over MoGe-2: -18.6 [-30.2, -0.7]
+check: RELLIS-3D 2.4 [-6.8, 11.3]; over the constant ZEDD 22.1 [13.4, 30.1], RELLIS-3D -17.9 [-28.9, -7.8], FIORD -38.5 [-76.1, -1.0]. The -1.0 comes from the constant cut to .0407 (-.96); the stored one, .040744, gives -.93
+
+A19. SIX BENCHMARKS WITHOUT KITTI [E], unknown camera, our run of MoGe-2
+trained network over MoGe-2: 3.4 [-0.9, 7.5] | stored 3.4 [-0.9, 7.4]
+the constant alone over MoGe-2: 4.6 [1.4, 7.9] | stored 4.6 [1.4, 8.0]
+trained network over MoGe-2 plus the constant: -1.2 [-6.9, 3.8] | stored -1.2 [-7.0, 3.8]
+check: 3.4; 4.6; -1.2 [-7.0, 3.8]
+
+A22. MAKERS' DEFAULTS MINUS OUR SETTINGS, ln depth. Stored record only (REVIEW_code.md, LEAD_RULING_settings.md); the errors per photo were not kept, so no interval and no recount. 32 exposed photos (16 DDAD, 16 Argoverse 2) [E], unknown camera. 380 pixels wide: UniK3D mean -.086, root mean square .099; UniDepthV2 -.035, .063. 816 pixels: UniK3D -.012, .025; UniDepthV2 +.002, .039. 1516 pixels: 0.
+check: .086 and .035 nearer
+
+B3. TWO UNRELATED LINES WITH A COMMON OFFSET. Made-up numbers, no data set, no camera. c for endless places = offset^2 / (offset^2 + scatter^2); then the mean of c over 20,000 made-up sets of 75 places, with the range of the middle 95%
+offset 0.0 x scatter: .00; made-up .00 [-.22, .23]
+offset 0.5 x scatter: .20; made-up .20 [-.02, .40]
+offset 1.0 x scatter: .50; made-up .50 [.34, .64]
+check: .20 and .50
+
+B4. THE CONSTANT, seven benchmarks [E], published run of MoGe-2
+unknown camera, MoGe-2 plus .0407 over MoGe-2: 7.9 [5.2, 10.7]; size error .141 to .130
+true camera, MoGe-2 plus .0407 over MoGe-2: -15.3 [-19.7, -11.6]; size error .092 to .106
+unknown camera, constant fitted on the other six benchmarks (+0.0406 to +0.0831), fitted again in every draw: 4.2 [0.6, 8.5]
+where .0407 comes from: 0.0407 fitted again on the 165 places used to stop the training of the network, 7 families equal (record: 165 places); our own run of MoGe-2, unknown camera, over MoGe-2: 7.6 [5.0, 10.4] (stored)
+check: 7.9 [5.4, 10.7]; raised by 15.3; 4.2 [.8, 8.7]; 165 places
+
+B5. EVERY MODEL WITH ITS OWN CONSTANT, fitted on the other six benchmarks and again in every draw (4,000). Seven benchmarks [E], unknown camera. Gain over MoGe-2 with its own constant | over plain MoGe-2
+moge2_vitl_normal: 2.4 [-1.5, 6.2] | 0.2 [-4.2, 4.2] | own constants +0.051 to +0.094
+moge3: -4.5 [-11.7, 1.5] | -5.4 [-12.9, 0.7] | own constants +0.055 to +0.107
+moge3_vitg: 0.7 [-7.2, 7.4] | -1.8 [-8.6, 4.4] | own constants +0.046 to +0.082
+MetricAnything: 17.5 [10.9, 24.1] | 20.6 [14.8, 26.6] | own constants +0.018 to +0.036
+FoundationGeo-1.1: 5.8 [-6.3, 15.8] | 11.3 [1.7, 20.3] | own constants +0.006 to +0.028
+UniDepthV2-L: -19.9 [-33.6, -8.3] | -11.9 [-23.7, -0.5] | own constants -0.055 to -0.017
+UniK3D-L: 10.2 [-0.1, 19.0] | 11.9 [2.2, 20.9] | own constants -0.052 to -0.031
+depth_pro: -118.8 [-162.2, -85.2] | -99.4 [-132.8, -70.1] | own constants +0.044 to +0.131
+Depth Pro 2 L: 4.4 [-4.4, 11.7] | 9.1 [2.1, 15.5] | own constants +0.005 to +0.021
+Depth Pro 2 largest: 19.6 [10.5, 27.3] | 23.7 [17.0, 29.7] | own constants +0.004 to +0.020
+moge2_vitb: -14.6 [-28.4, -2.6] | -12.0 [-22.9, -1.7] | own constants +0.045 to +0.105
+moge2_vits: -26.8 [-40.2, -16.7] | -29.0 [-40.7, -18.8] | own constants +0.063 to +0.111
+unidepth_v2_vitb: -48.1 [-68.4, -29.2] | -36.6 [-55.7, -18.4] | own constants -0.073 to -0.026
+unidepth_v2_vits: -77.0 [-102.5, -55.0] | -71.0 [-93.2, -49.2] | own constants -0.103 to -0.046
+unik3d_vitb: -24.1 [-38.8, -9.9] | -12.6 [-26.0, 0.4] | own constants -0.041 to +0.003
+unik3d_vits: -55.2 [-76.1, -37.0] | -45.2 [-62.6, -27.4] | own constants -0.062 to -0.019
+depthpro2_b: -20.3 [-33.3, -8.4] | -12.4 [-23.4, -1.4] | own constants -0.013 to +0.018
+depthpro2_s: -30.4 [-50.8, -15.2] | -24.1 [-41.1, -10.2] | own constants -0.031 to -0.009
+interval above 0: MetricAnything, Depth Pro 2 largest (2 of 18)
+check: three do; UniK3D-L 10.2 [.4, 19.3] (record of K42, 2,000 draws). Its lower end lies at 0 within the noise of the draws, see B5b
+
+B5b. THE EDGE CASE OF B5, many draws. UniK3D-L over MoGe-2, both with their own constant, seven benchmarks [E], unknown camera: 10.23 [0.11, 19.03] from 40,000 draws; 2.39% of the draws lie below 0 (the limit is 2.5). With 2,000 draws, as in the record, the lower end runs from -0.4 to 0.7 and is below 0 in 8 of 20 repeats
+
+B6. THE AVERAGE OF THE TWO LINES AGAINST ONE LINE. Ten exposed sets [E, P], unknown camera. Mean over sets of the root mean square error: average .131, MoGe line .145, Uni line .163
+lower than the MoGe line by 9.8 [2.0, 18.9], than the Uni line by 19.4 [13.0, 26.6]
+by point value the MoGe line alone is better than the average on 6 of 10 sets (NYUv2, ETH3D, DDAD, HAMMER, RELLIS-3D, FIORD), the Uni line alone on 3 (KITTI, iBims-1, ZEDD); the MoGe line is better than the Uni line on 7
+over the MoGe line with one set left out: without NYUv2 10.6 [2.5, 20.1]; without KITTI 4.8 [-4.3, 14.9]; without ETH3D 11.2 [3.3, 20.7]; without iBims-1 7.6 [-1.6, 18.0]; without DDAD 10.4 [2.5, 19.9]; without DIODE 9.4 [1.0, 19.5]; without HAMMER 13.5 [5.4, 22.6]; without ZEDD 4.6 [-3.6, 16.5]; without RELLIS-3D 11.4 [3.6, 20.7]; without FIORD 12.7 [5.7, 20.1]
+over the Uni line with one set left out: without NYUv2 18.7 [11.9, 26.4]; without KITTI 20.3 [13.8, 27.4]; without ETH3D 17.1 [10.2, 24.6]; without iBims-1 22.9 [16.2, 30.4]; without DDAD 19.3 [12.6, 26.8]; without DIODE 18.8 [11.9, 26.5]; without HAMMER 18.3 [10.7, 25.5]; without ZEDD 25.1 [19.6, 32.6]; without RELLIS-3D 15.4 [8.1, 23.3]; without FIORD 18.3 [11.5, 26.3]
+by the gain of section 3.1 (mean |e| per photo) the average gains 12.5 [5.8, 18.5] over the MoGe line and 21.2 [16.3, 25.9] over the Uni line; over the MoGe line with one set left out the lowest lower end is 0.6
+check: 9.8 [2.1, 19.2]; includes 0 without KITTI, ZEDD or iBims-1; six of ten
+
+B7. THE FIXED AVERAGE OF FOUR AGAINST ITS OWN MEMBERS [P]. A minus sign = the average has more error
+true camera, ZEDD, RELLIS-3D and FIORD, over UniDepthV2-L: -26.7 [-39.3, -16.8]
+unknown camera, RELLIS-3D (20 places), over UniK3D-L: -23.5 [-43.7, -6.6]
+unknown camera, RELLIS-3D (20 places), over FoundationGeo-1.1: -27.9 [-50.5, -7.8]
+unknown camera, RELLIS-3D (20 places), over UniDepthV2-L: 44.2 [40.4, 48.6]
+unknown camera, RELLIS-3D (20 places), over MetricAnything: 20.5 [10.0, 32.1]
+RELLIS-3D: 20 blocks of time from 5 drives
+the same with the five drives redrawn instead of the 20 blocks, exact: over UniK3D-L -23.5 [-52.3, -1.8]; over FoundationGeo-1.1 -27.9 [-68.3, 8.0]; over UniDepthV2-L 44.2 [42.1, 46.7]; over MetricAnything 20.5 [6.3, 40.7]
+check: 26.7 [16.7, 39.4] worse; 23.5 [6.9, 43.9] and 27.9 [8.2, 50.2] more error; 20 blocks from 5 drives
+
+B8. THE THREE CONDITIONS ON THE TEN EXPOSED SETS [E, P], as they are, without ruler correction; exact intervals for the three sets with few places. set | c | c_place | rank correlation | state
+unknown camera
+NYUv2 (157) | .40 [.24, .52] | .77 [.69, .84] | .74 [.63, .82] | hold
+KITTI (28) | -.32 [-.71, -.05] | .69 [.30, .82] | .58 [.28, .79] | refuted
+ETH3D (10) | .09 [-.51, .66] | .20 [-.51, .67] | .03 [-.70, .80] | open
+iBims-1 (100) | .69 [.45, .81] | .73 [.46, .82] | .62 [.47, .74] | hold
+DDAD (50) | .61 [.47, .72] | .49 [.31, .63] | .46 [.19, .67] | hold
+DIODE (20) | .30 [-.10, .69] | .14 [-.20, .46] | .17 [-.32, .59] | open
+HAMMER (7) | .60 [-.36, .88] | .77 [.04, .94] | .75 [-.12, 1.00] | open
+ZEDD (46) | .55 [.37, .72] | .71 [.57, .86] | .81 [.63, .90] | hold
+RELLIS-3D (20) | -.24 [-.47, -.04] | .35 [-.13, .83] | .46 [-.09, .87] | refuted
+FIORD (4) | .60 [-.51, .73] | .41 [-.85, .98] | .40 [-1.00, 1.00] | open
+hold 4: NYUv2, iBims-1, DDAD, ZEDD. refuted 2: KITTI, RELLIS-3D. open 4: ETH3D, DIODE, HAMMER, FIORD
+true camera
+NYUv2 (157) | .06 [-.08, .19] | .78 [.69, .85] | .80 [.72, .86] | refuted
+KITTI (28) | -.28 [-.56, .01] | .66 [.39, .82] | .62 [.33, .81] | refuted
+ETH3D (10) | .32 [-.40, .82] | .51 [-.22, .90] | .49 [-.25, .96] | open
+iBims-1 (100) | .83 [.62, .91] | .84 [.64, .92] | .73 [.61, .82] | hold
+DDAD (50) | -.10 [-.31, .09] | .56 [.34, .75] | .59 [.34, .76] | refuted
+DIODE (20) | -.26 [-.55, .20] | -.52 [-.78, -.15] | -.40 [-.73, .11] | refuted
+HAMMER (7) | .92 [.71, .99] | .81 [.25, .97] | .75 [-.12, 1.00] | open
+ZEDD (46) | .67 [.48, .84] | .61 [.46, .79] | .71 [.49, .85] | hold
+RELLIS-3D (20) | .73 [.69, .76] | .62 [.32, .84] | .68 [.32, .90] | hold
+FIORD (4) | .73 [-.47, .94] | .55 [-.98, .87] | .40 [-1.00, 1.00] | open
+hold 3: iBims-1, ZEDD, RELLIS-3D. refuted 4: NYUv2, KITTI, DDAD, DIODE. open 3: ETH3D, HAMMER, FIORD
+check: true camera hold iBims-1, ZEDD, RELLIS-3D; refuted NYUv2, KITTI, DDAD, DIODE. Unknown camera four hold, two refuted
+
+B9. ONE MEMBER LEFT OUT, unknown camera. Lines as in section 3.2, no ruler correction
+mean error on RELLIS-3D, places equal: MoGe-2 -.23, MetricAnything +.16, UniDepthV2-L +.23, UniK3D-L +.07
+RELLIS-3D [P] (20 places), both members: c -.24 [-.47, -.04], c_place .35 [-.13, .83], rank correlation .46 [-.09, .87], state refuted
+DDAD [E] (50 places), both members: c .61 [.47, .72], c_place .49 [.31, .63], rank correlation .46 [.19, .67], state hold
+RELLIS-3D [P] (20 places), without MoGe-2: c .90 [.76, .98], c_place .35 [-.16, .85], rank correlation .41 [-.13, .85], state open
+DDAD [E] (50 places), without MoGe-2: c .22 [.02, .39], c_place .48 [.33, .60], rank correlation .52 [.29, .69], state open
+RELLIS-3D [P] (20 places), without MetricAnything: c -.78 [-.89, -.65], c_place .34 [-.09, .77], rank correlation .46 [-.04, .84], state refuted
+DDAD [E] (50 places), without MetricAnything: c .70 [.57, .80], c_place .46 [.22, .63], rank correlation .40 [.12, .62], state open
+RELLIS-3D [P] (20 places), without UniDepthV2-L: c -.12 [-.40, .13], c_place .42 [-.08, .84], rank correlation .47 [-.07, .87], state refuted
+DDAD [E] (50 places), without UniDepthV2-L: c .44 [.12, .65], c_place .29 [-.07, .56], rank correlation .25 [-.08, .54], state open
+RELLIS-3D [P] (20 places), without UniK3D-L: c -.21 [-.39, -.05], c_place .23 [-.19, .71], rank correlation .43 [-.09, .83], state refuted
+DDAD [E] (50 places), without UniK3D-L: c .58 [.43, .70], c_place .51 [.25, .68], rank correlation .46 [.17, .68], state hold
+all ten sets [E, P], without MoGe-2: state changes on DDAD (hold to open), RELLIS-3D (refuted to open)
+all ten sets [E, P], without MetricAnything: state changes on DDAD (hold to open)
+all ten sets [E, P], without UniDepthV2-L: state changes on DDAD (hold to open)
+all ten sets [E, P], without UniK3D-L: state changes on none
+check: c -.24; .90 [.75, .98] without MoGe-2; -.78 [-.89, -.65] without MetricAnything; c_place .35, .35, .34
+
+B9b. HOW CLOSE THE STATES OF B9 LIE TO THEIR LIMIT, unknown camera. Named are the cases of part B9 in which another state is less than .01 away; the sets with exact intervals are left out
+NYUv2 (157 places), without MetricAnything: lowest lower end .156 (c), mean of 20 repeats of 10,000 draws, .151 to .160; below .15 in 0 of 20; lower upper end of c and c_place .466
+
+B10. MODELS OF DIFFERENT LINES, IMAGE ENCODER OF THE SAME FAMILY OR NOT. Mean correlation of signed errors inside a set, photos equal, seven benchmarks [E]
+unknown camera, 8 models: same family .44 [.36, .48] over 12 pairs, other family .47 [.42, .50] over 11 pairs; difference -.03 [-.08, .00] with places redrawn, [-.16, .09] with models redrawn
+true camera, 12 models: same family .47 [.42, .50] over 27 pairs, other family .43 [.38, .46] over 31 pairs; difference .04 [.01, .06] with places redrawn, [-.07, .15] with models redrawn
+true camera, 8 models: same family .46 [.40, .50] over 12 pairs, other family .51 [.46, .55] over 11 pairs; difference -.04 [-.08, -.02] with places redrawn, [-.18, .08] with models redrawn
+check: unknown .44 against .47, true .47 against .43, no interval. The order does not turn because of the camera: with the same eight models it stays; the four models added with the true camera turn it
+
+B11. THE FIVE LEADS OVER MOGE-2, benchmarks [E]. model | unknown camera, seven sets | unknown camera, without KITTI | true camera for both, seven sets | true camera for both, without KITTI
+MetricAnything | 20.6 [14.6, 26.5] | 10.7 [3.8, 17.5] | -12.0 [-19.6, -5.6] | -10.1 [-17.6, -3.8]
+UniK3D-L | 11.9 [2.0, 20.7] | -0.8 [-12.9, 9.6] | -2.4 [-19.5, 10.8] | -1.9 [-19.9, 12.0]
+FoundationGeo-1.1 | 11.3 [1.1, 20.0] | -4.3 [-18.0, 7.1] | -15.0 [-31.4, -1.9] | -10.4 [-27.1, 2.9]
+Depth Pro 2 L | 9.1 [1.9, 15.6] | -1.4 [-10.5, 6.3] | -4.3 [-16.7, 5.3] | -0.8 [-13.4, 8.8]
+Depth Pro 2 largest | 23.7 [16.9, 29.6] | 15.1 [6.6, 22.3] | 8.8 [-6.3, 21.4] | 16.4 [1.8, 28.5]
+Depth Pro 2 largest over MoGe-2, true camera for both, one set left out: without NYUv2 11.9 [-4.1, 24.9]; without KITTI 16.4 [1.8, 28.5]; without ETH3D 9.2 [-8.4, 23.2]; without iBims-1 8.6 [-8.9, 22.6]; without DDAD 8.8 [-8.1, 22.5]; without DIODE 8.9 [-10.2, 23.6]; without HAMMER -5.9 [-15.2, 2.8]
+check: without KITTI and without camera UniK3D -.8, FoundationGeo -4.3, Depth Pro 2 L -1.4; largest Depth Pro 2 with the true camera 16.4 [2.2, 28.1] without KITTI, -5.9 [-15.3, 2.8] without HAMMER
+
+B12. TABLE 3 COUNTING (every photo of NYUv2 and DDAD is its own place), seven benchmarks [E], unknown camera
+average of 1, 2, 3, 4 lines: .141 [.128, .155], .118 [.105, .131], .107 [.095, .120], .101 [.089, .114]
+MetricAnything alone: .112 [.097, .129]; minus three averaged lines .005 [-.003, .013]
+Depth Pro 2 largest alone: .108 [.100, .118]; minus three averaged lines .001 [-.010, .011]
+gain of three averaged lines over Depth Pro 2 largest alone: 1.0 [-9.6, 10.3]; of all four lines: 6.5 [-4.1, 15.7]
+check: MetricAnything .112, largest Depth Pro 2 .108, three lines .107
+
+STORED. NUMBERS OF OTHER CORRECTIONS, copied from records, not recounted
+A20. second language model, 100 photos from ten sets [E, P], unknown camera: answered 100%, spread 3.85 [2.74, 5.88], correlation .19 [.05, .32]
+B13. first round of ideas [E]: 33 of 51 tested, 26 killed, 5 inconclusive, 1 invalid, 1 dropped after surviving
+B16. small network with another encoder, coverage of its interval in made-up worlds: 78 to 90%
+B1, first part only. made-up trucks, all lasers 2% too long: bound .012, true error .020; 31 of 75 truck places without a ruler scene within 5 km; bounds held in about .8 of made-up worlds with a few bad places. The second part of B1 waits.
+B14 (20 runs, 12 with and 8 without the true camera; 90% of the pixels) and all of A7 stand in [1] and in no record of ours: not counted here.
+

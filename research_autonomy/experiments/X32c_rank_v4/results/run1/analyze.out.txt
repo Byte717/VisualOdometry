@@ -1,0 +1,52 @@
+protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32 evaluation; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown
+full-model control F (50 recipe steps from a perfect start): gate passes; probe {'0': 0.0, '50': 1.2570836463510205e-05} (limit 0.001)
+
+arm|stage     AbsRel K  AbsRel U   |e| K   |e| U   bad K d to full  cut enc   gate
+full|ref        0.0898    0.1868  0.0330  0.2086  0.0000       nan        -   None
+C|after         0.1770    0.2228  0.1033  0.2284  0.0000    0.1500  25.000%   True
+C|before        0.6096    0.4964  0.9813  0.7235  0.0000    1.0723  25.000%   True
+A|after         0.1222    0.2085  0.0785  0.2338  0.0000    0.0906  25.000%   True
+A|before        0.4773    0.5046  0.6999  0.7508  0.0000    0.7626  25.000%   True
+D|after         0.3763    0.3330  0.2335  0.2463  0.0000    0.3580  25.000%   True
+D|before        0.6866    0.7149  1.2022  1.2969  0.0000    1.3005  25.000%   True
+E0|after        0.1311    0.2130  0.0884  0.2342  0.0000    0.1068  25.000%   True
+E1|after        0.1553    0.2031  0.0997  0.2046  0.0000    0.1329  25.000%   True
+E2|after        0.1181    0.1966  0.0577  0.2149  0.0000    0.0813  25.000%   True
+reference (description, AbsRel K): X34 W-F (width pruning, Fisher allocation, no training; -24.8 % of the backbone): 0.0881
+reference (description, AbsRel K): MoGe-2 ViT-B as released (104.7 M parameters): 0.1425
+probe C: {'0': 1.6974774777889252, '50': 0.8942965030670166, 'end': 0.04721863064914942}; steps run 1300; skipped 0, non-finite 0, one head 0
+probe A: {'0': 2.769626945257187, '50': 0.2927469119429588, 'end': 0.027060504397377373}; steps run 1300; skipped 0, non-finite 0, one head 0
+probe D: {'0': 2.788835072517395, '50': 2.1088737547397614, 'end': 0.30707903280854226}; steps run 1300; skipped 0, non-finite 0, one head 0
+probe E0: {'0': 3.0890433311462404, '50': 0.819437925517559, 'end': 0.02208455456420779}; steps run 1300; skipped 0, non-finite 0, one head 0
+probe E1: {'0': 1.9519336342811584, '50': 1.2223439365625381, 'end': 0.038555138371884824}; steps run 1300; skipped 0, non-finite 0, one head 0
+probe E2: {'0': 0.8087132751941681, '50': 0.16982006393373011, 'end': 0.018658917979337275}; steps run 1300; skipped 0, non-finite 0, one head 0
+
+[K_absrel] (PRIMARY, marks; after distillation)
+  1 - A/C +0.310 [0.2457, 0.3705] cond1=True; D - C +0.1993 [0.1697, 0.2325] cond2=True; A - mean(E) -0.0126 [-0.021, -0.0031] seeds [0.1311, 0.1553, 0.1181] cond3=False
+  D - mean(E) +0.2415 [0.213, 0.2745]; wrecked after {'C': False, 'A': False, 'D': True, 'E0': False, 'E1': False, 'E2': False}; uninformative False; owner-literal {'A_beats_C_by_10pct': True, 'D_worse_than_C': True}
+  C|after    mean 0.1770 /full 1.971 [1.7144, 2.2975] little loss False recovery 0.832 [0.786, 0.8646]
+  A|after    mean 0.1222 /full 1.360 [1.1825, 1.5826] little loss False recovery 0.916 [0.8711, 0.9535]
+  D|after    mean 0.3763 /full 4.190 [3.4622, 5.0519] little loss False recovery 0.520 [0.4346, 0.5875]
+  E0|after   mean 0.1311 /full 1.460 [1.2694, 1.7007] little loss False
+  E1|after   mean 0.1553 /full 1.729 [1.4565, 2.0929] little loss False
+  E2|after   mean 0.1181 /full 1.314 [1.179, 1.4908] little loss False
+  C|before   mean 0.6096 /full 6.787 [5.9335, 7.7444] little loss False
+  A|before   mean 0.4773 /full 5.314 [4.5178, 6.3466] little loss False
+  D|before   mean 0.6866 /full 7.644 [6.6529, 8.7374] little loss False
+  mark on K_absrel: NEITHER
+
+[U_absrel] (secondary, description only; after distillation)
+  1 - A/C +0.064 [-0.0441, 0.1663] cond1=False; D - C +0.1101 [0.0754, 0.1467] cond2=True; A - mean(E) +0.0043 [-0.012, 0.0205] seeds [0.213, 0.2031, 0.1966] cond3=False
+  D - mean(E) +0.1288 [0.0919, 0.1702]; wrecked after {'C': False, 'A': False, 'D': False, 'E0': False, 'E1': False, 'E2': False}; uninformative False; owner-literal {'A_beats_C_by_10pct': False, 'D_worse_than_C': True}
+  C|after    mean 0.2228 /full 1.193 [1.0445, 1.3677] little loss False recovery 0.884 [0.8086, 0.9675]
+  A|after    mean 0.2085 /full 1.116 [0.9509, 1.2988] little loss False recovery 0.932 [0.8419, 1.0339]
+  D|after    mean 0.3330 /full 1.783 [1.5006, 2.1017] little loss False recovery 0.723 [0.648, 0.7945]
+  E0|after   mean 0.2130 /full 1.140 [0.9907, 1.2977] little loss False
+  E1|after   mean 0.2031 /full 1.087 [0.9177, 1.2645] little loss False
+  E2|after   mean 0.1966 /full 1.053 [0.9384, 1.182] little loss False
+  C|before   mean 0.4964 /full 2.658 [2.3164, 3.049] little loss False
+  A|before   mean 0.5046 /full 2.701 [2.2728, 3.2325] little loss False
+  D|before   mean 0.7149 /full 3.827 [3.314, 4.4106] little loss False
+  mark on U_absrel: KILL
+
+MARK (primary, K_absrel, after distillation): NEITHER

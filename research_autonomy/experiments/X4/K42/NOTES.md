@@ -80,7 +80,7 @@ Gate 1 example: the constant is +.05. A photo at e = -.15 goes to -.10, gain +33
 
 ## Command for the one look (not run)
 ```sh
-cd /Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy
+cd /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy
 source ../.venv/bin/activate
 python code/x4_constant.py score /private/tmp/claude-501/s/926784174036/scratchpad/dimed experiments/X4/K42/result.json
 ```

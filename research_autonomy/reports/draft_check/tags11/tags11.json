@@ -1,0 +1,485 @@
+{
+ "rows": [
+  "| N662 | Whole photos, seven sets, **true camera**, over MoGe-2: none of the four models is shown ahead; MetricAnything; UniK3D-L; FoundationGeo-1.1; UniDepthV2-L | -12.1 [-18.6, -6.7]; 8.2 [-5.2, 19.3]; -4.3 [-18.0, 6.9]; -28.1 [-45.7, -13.9] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"3. shown ahead of MoGe-2 with the true camera: none; six sets really run: none; without DDAD and iBims-1: none metricanything_pointmap: -12.1 [-18.6, -6.7], change from cut to whole -0.1 [-2.4, 2.6] points unik3d: 8.2 [-5.2, 19.3], change from cut to whole 10.7 [6.5, 15.4] points foundationgeo: -4.3 [-18.0, 6.9], change from cut to whole 10.8 [7.3, 15.2] points unidepth_v2: -28.1 [-45.7, -13.9]\"` |",
+  "| N663 | DIMED, unknown camera: MoGe-type models that still fail often on HAMMER, but in both directions (the same count in `review_facts.md`, point 6) | three of four | `reports/draft_check/related.md` | `text \"three of its four MoGe-type models still fail there often, but in both directions\"` |",
+  "| N664 | DIMED: variation in signed size error on eight laboratory sequences of a board, explained by the sequence, the model, the interaction (rounded, so the sum is 101; the passage names no camera setting; second reader: `related.md`, point 8) | 84%, 7%, 10% | `reports/PAPER_DRAFT_REVIEW.md` | `text \"On eight laboratory sequences of a flat or zigzag board, the sequence explains 84% of the variation in signed size error, the model 7% and the interaction 10%.\"` |",
+  "| N665 | Eigen et al. [21]: share of the error that goes if the average log depth is replaced by the true one, about | 20% | `reports/PAPER_DRAFT_REVIEW.md` | `text \"found that replacing the average log depth by the true one removed about 20% of the error\"` |",
+  "| N666 | Kubota and Fukiage [23]: depth models compared after aligning scale and shift | 69 | `reports/PAPER_DRAFT_REVIEW.md` | `text \"compared the error patterns of 69 models after aligning scale and shift\"` |",
+  "| N667 | Hidden Clones [4]: vision-language models; they vote like about | 17; 3 | `context/driver/X6_ideas.md` | `text \"17 models vote like about 3\"` |",
+  "| N668 | Heart ultrasound [3]: correlation of the errors of two networks if the architecture, random start, loss, training data or pretraining is changed, at least; with a network that reads the video directly (16 frames), about (2 frames: N502) | .77; .3 | `reports/PAPER_DRAFT_REVIEW.md` | `text \"left the errors of two models correlated at .77 or more. Only a different pipeline, a network that reads the video directly, erred differently (about .3)\"` |",
+  "| N669 | ContextDepth [20], narrow cut-outs, unknown camera: share of pixels of MoGe-2 within a factor of 1.25, %: plain; with a factor from one photo of another data set; with a mixed bank | 62.6; 48.7; 63.5 | `reports/draft_check/related.md` | `text \"62.6, 48.7 and 63.5% are right, but for 2,635 narrow *crops* with the camera unknown\"` |",
+  "| N675 | Example of section 3.3 (N309): mean(ab), mean(a²), mean(b²) of a = .10, -.05, .20 and b = .08, .02, .15, worked out by hand: .037/3, .0525/3, .0293/3; with them c = .90 as in N309 | .0123, .0175, .0098 | `code/paper_numbers.out.txt` | `by hand` |",
+  "| N676 | DIMED: a failure is a photo with under half of its pixels within a factor of | 1.25 | `context/driver/X6_ideas.md` | `text \"Counts *failures* (under half the pixels within 1.25×)\"` |",
+  "| N677 | UniDepthV2: photos of the seven benchmarks and of Table 1 with a size that the fault of N336 hits, in our own runs up to 2026-12-23: none (\"Clean\" in D79, sizes read from the files); the later whole photos of X22 went through the repaired code (`code/depth_guard.py`) | none | `DECISIONS.md` | `text \"**Clean:** the seven benchmark sets, Block B (654 photos), Gate 1 and Gate 2 sets\"` |",
+  "| N678 | Planned test: intervals | 95% | `experiments/X6_claim1/PROTOCOL.md` | `text \"Intervals: 95%, 2,000 draws of the units in section 3\"` |",
+  "| N679 | Planned test: lower bound asked of the rank correlation, c and c_place, at least | .15 | `experiments/X6_claim1/PROTOCOL.md` | `text \"\\| Mark \\| Lower bound ≥ .15 of \\| Guards against \\|\"` |",
+  "| N680 | Planned test: refuted if the upper bound of c_place or c, without correction, is below | .25 | `experiments/X6_claim1/PROTOCOL.md` | `text \"**REFUTED:** in either set, the upper bound of c_place (half 1) or of c (half 2), *without* ruler correction, is below .25.\"` |",
+  "| N681 | Planned test: no run if all errors of the measured depth together are above | .025 | `experiments/X6_claim1/PROTOCOL.md` | `text \"τ_total is above .025, or a bound cannot be read\"` |",
+  "| N683 | Average of five models over MetricAnything, unknown camera, photos equal, without KITTI (without iBims-1: N524; without DIODE: N405) | 13.4 [7.0, 18.9] | `code/x12/last_checks_B.out.txt` | `text \"average of five over MetricAnything, camera unknown (F): all seven 15.6 [9.9, 20.5]; without NYUv2 15.3 [8.9, 20.7]; without KITTI 13.4 [7.0, 18.9]\"` |",
+  "| N684 | Size error on the three later sets, unknown camera: UniK3D-L, the lowest of the five models run there; MetricAnything; FoundationGeo-1.1; UniDepthV2-L; MoGe-2 | .178; .196; .198; .226; .235 | `experiments/R2/gate1.json` | `table > unik3d/U > ALL abs_e > value ; table > metricanything_pointmap/U > ALL abs_e > value ; table > foundationgeo/U > ALL abs_e > value ; table > unidepth_v2/U > ALL abs_e > value ; table > moge2/U > ALL abs_e > value` |",
+  "| N685 | Table 2, caption: scatter inside a photo of the model whose pull is given | 10% | `experiments/X6_claim1/after_misfit/review_numbers.md` | `text \"move of a photo's median if the models scatter by 10% from cell to cell\"` |",
+  "| N686 | Table 2, trucks: photos that speak against a height of the laser | one | `experiments/X6_claim1/repair_trial/JUDGE.md` | `text \"the two ways of measuring differ by 1.5 cm, and one picture contradicts it\"` |",
+  "| N687 | The scatters .034 (DDAD) and .053 (NYUv2) of N435 and N459 as an error in percent, worked out by hand: 100 * (e^.034 - 1) = 3.46, 100 * (e^.053 - 1) = 5.44 | about 3 and 5 | `code/paper_numbers_3.out.txt` | `by hand` |",
+  "| N688 | The two lines, **true camera**, all ten rows of part 1 there. Lower end of c_place where it is above 0, seven sets: NYUv2, KITTI, iBims-1, DDAD, HAMMER, ZEDD, RELLIS-3D; lower end of c where it is above 0, four sets: iBims-1, HAMMER, ZEDD, RELLIS-3D (counted from the rows; a changed row breaks the key) | .69, .39, .64, .34, .24, .46, .31; .62, .71, .48, .69 | `code/paper_numbers.out.txt` | `text \"NYUv2 (157) \\| -.043 \\| +.039 \\| .78 [.69, .85] \\| .80 [.72, .86] \\| .06 [-.08, .19] \\| 27.1 [22.7, 32.3] \\| 23.2 [14.3, 28.7] \\| 30.3 [21.5, 38.5] \\| 23.2 [14.3, 30.0] \\| refuted KITTI (28) \\| -.022 \\| +.031 \\| .66 [.39, .82] \\| .62 [.34, .81] \\| -.28 [-.56, -.01] \\| 39.9 [29.5, 53.2] \\| 37.9 [18.4, 50.8] \\| 37.9 [18.7, 54.0] \\| 41.7 [26.6, 55.3] \\| refuted ETH3D (10) \\| -.003 \\| +.071 \\| .51 [-.21, .90] \\| .49 [-.29, .96] \\| .32 [-.40, .83] \\| 18.9 [4.4, 45.3] \\| -13.8 [-49.6, 21.6] \\| -13.8 [-49.6, 21.6] \\| 33.6 [18.2, 56.3] \\| open iBims-1 (100) \\| -.013 \\| +.005 \\| .84 [.64, .92] \\| .73 [.61, .82] \\| .83 [.62, .91] \\| 4.4 [2.2, 9.9] \\| -11.7 [-21.9, -6.5] \\| 15.1 [10.8, 24.3] \\| -11.7 [-21.9, -6.5] \\| hold DDAD (50) \\| +.011 \\| -.067 \\| .56 [.34, .75] \\| .59 [.34, .76] \\| -.10 [-.31, .09] \\| 33.1 [26.2, 41.4] \\| -14.2 [-49.2, 12.1] \\| -14.2 [-49.2, 12.1] \\| 48.0 [42.4, 53.9] \\| refuted DIODE (20) \\| +.022 \\| +.084 \\| -.52 [-.78, -.13] \\| -.40 [-.73, .13] \\| -.26 [-.55, .19] \\| 39.0 [22.9, 52.5] \\| 20.3 [-14.7, 44.9] \\| 20.3 [-14.6, 45.2] \\| 48.8 [26.9, 59.4] \\| refuted HAMMER (7) \\| +.197 \\| +.236 \\| .81 [.24, .96] \\| .75 [-.09, 1.00] \\| .92 [.71, .99] \\| 1.9 [0.3, 7.5] \\| -4.3 [-47.2, 1.0] \\| -4.3 [-47.2, 4.8] \\| 7.1 [-3.8, 26.2] \\| open ZEDD (46) \\| +.112 \\| +.151 \\| .61 [.46, .79] \\| .71 [.49, .85] \\| .67 [.48, .84] \\| 8.6 [4.1, 13.9] \\| 7.0 [-15.3, 9.0] \\| 10.2 [-12.8, 26.7] \\| 7.0 [-12.1, 18.2] \\| hold RELLIS-3D (20) \\| +.466 \\| +.202 \\| .62 [.31, .84] \\| .68 [.32, .89] \\| .73 [.69, .76] \\| 7.1 [6.1, 8.2] \\| -63.3 [-72.6, -56.0] \\| 28.3 [26.7, 29.9] \\| -63.3 [-72.6, -56.0] \\| hold FIORD (4) \\| -.067 \\| -.063 \\| .55 [-.98, .87] \\| .40 [-1.00, 1.00] \\| .73 [-.47, .94] \\| 7.0 [1.4, 48.7] \\| -6.3 [-57.8, 26.3] \\| -6.3 [-57.8, 41.8] \\| 16.3 [1.5, 54.5] \\| open\"` |",
+  "| N689 | X14, planted faults found by reader a, by reader b, of 4 (2 of size 1, 2 double); then both together at size 1, at double size: KITTI (so each found one of the two of size 1); DDAD (see the next two rows); RELLIS-3D (each found one of four) | 3, 3, 2, 4; 2, 3, 2, 3; 1, 1, 0, 2 | `experiments/X14_old_truth/result/words.json` | `KITTI > planted_found ; KITTI > found_size_1_of_4 ; KITTI > found_size_2_of_4 ; DDAD > planted_found ; DDAD > found_size_1_of_4 ; DDAD > found_size_2_of_4 ; RELLIS-3D > planted_found ; RELLIS-3D > found_size_1_of_4 ; RELLIS-3D > found_size_2_of_4` |",
+  "| N690 | X14, DDAD, reader a: the planted fault of size 1 on drawing 015 (`result/key.json`: near things moved more) called right, so missed; the other one of size 1 was found, by the count of the row before | right | `experiments/X14_old_truth/answers/a1.csv` | `text \"015,right,,,N1 white container N3 stacked containers\"` |",
+  "| N691 | The same photo, reader b, drawing 064 | right | `experiments/X14_old_truth/answers/b3.csv` | `text \"064,right,,,N1 container; N3 stack nearly on the limit\"` |",
+  "| N692 | The constant .0407 over MoGe-2, unknown camera, cut photos, published run, 2,000 draws (the draws of N372; N620 holds 10,000 other draws, lower end -15.4, upper end -1.2): NYUv2 | -8.2 [-15.4, -1.1] | `experiments/X6_claim1/evidence/recount_x7/out0.txt` | `text \"NYUv2 U -8.2 [-15.4, -1.1] K -15.0 [-23.6, -6.2]\"` |",
+  "| N693 | The same, ETH3D (other draws in `experiments/X22_table5_uncut/judge.out.txt`: [-22.5, 8.6]; whole photos there -7.1 [-22.9, 8.3]) | -6.7 [-22.0, 10.0] | `experiments/X6_claim1/evidence/recount_x7/out0.txt` | `text \"ETH3D U -6.7 [-22.0, +10.0] K -11.3 [-23.0, +2.3]\"` |",
+  "| N700 | UniDepthV2-L over MoGe-2, unknown camera: change from cut to whole photos, points, seven sets | -7.7 [-10.5, -4.9] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"U unidepth_v2: -7.7 [-10.5, -4.9]\"` |",
+  "| N701 | Size error of MoGe-2 on RELLIS-3D, unknown camera; **true camera** (5.5 and S2). The file belongs to the frozen recount of claim 2; `code/claim2_recount.py` gives its text output back | .234; .479 | `experiments/X6_claim1/evidence/recount_x7/recount_seed0.json` | `shift > RELLIS-3D > err > moge2/U ; shift > RELLIS-3D > err > moge2/K` |",
+  "| N702 | Of 18 published runs, those with an interval above 0 over MoGe-2, unknown camera, all seven benchmarks, cut photos: places of DIODE as in the paper; its 6 scenes as places. The five by name: `code/x12/e28_without_diode.out.txt`, line \"seven sets: runs of the 18\" | 5; 4 | `code/x12/last_checks_C.out.txt` | `text \"camera unknown, over MoGe-2: runs of the 18 shown above, scans 5, scenes 4\"` |",
+  "| N703 | The same over MoGe-2 plus the constant (MetricAnything and the largest Depth Pro 2) | 2; 2 | `code/x12/last_checks_C.out.txt` | `text \"camera unknown, over MoGe-2 plus .0407: runs of the 18 shown above, scans 2, scenes 2\"` |",
+  "| N704 | UniK3D-L over MoGe-2, unknown camera, whole photos, seven sets; without DIODE; over MoGe-2 plus the constant, seven sets; without DIODE; with the words of the verdicts | 9.5 [-0.0, 18.1]; 8.6 [-2.7, 18.7]; 1.9 [-8.6, 10.8]; 1.8 [-10.4, 12.0] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"2. unik3d, no camera, over MoGe-2: not shown 9.5 [-0.0, 18.1]; six sets really run: not shown 8.6 [-2.7, 18.7] 2. unik3d, no camera, over MoGe-2 plus the constant: not shown 1.9 [-8.6, 10.8]; six sets really run: not shown 1.8 [-10.4, 12.0]\"` |",
+  "| N705 | The same: FoundationGeo-1.1 | 4.2 [-6.8, 13.7]; 7.5 [-5.2, 18.1]; -3.9 [-16.6, 6.8]; 0.7 [-14.0, 12.5] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"2. foundationgeo, no camera, over MoGe-2: not shown 4.2 [-6.8, 13.7]; six sets really run: not shown 7.5 [-5.2, 18.1] 2. foundationgeo, no camera, over MoGe-2 plus the constant: not shown -3.9 [-16.6, 6.8]; six sets really run: not shown 0.7 [-14.0, 12.5]\"` |",
+  "| N706 | The same: UniDepthV2-L | -19.6 [-32.6, -8.1]; -10.6 [-23.6, 1.2]; -29.6 [-44.2, -17.4]; -18.7 [-32.9, -6.8] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"2. unidepth_v2, no camera, over MoGe-2: behind -19.6 [-32.6, -8.1]; six sets really run: not shown -10.6 [-23.6, 1.2] -> rests on DIODE, which was not run again 2. unidepth_v2, no camera, over MoGe-2 plus the constant: behind -29.6 [-44.2, -17.4]; six sets really run: behind -18.7 [-32.9, -6.8]\"` |",
+  "| N707 | The same: MetricAnything | 14.9 [9.5, 20.2]; 15.4 [9.0, 22.1]; 7.7 [2.9, 12.4]; 9.2 [3.3, 15.0] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"2. metricanything_pointmap, no camera, over MoGe-2: ahead 14.9 [9.5, 20.2]; six sets really run: ahead 15.4 [9.0, 22.1] 2. metricanything_pointmap, no camera, over MoGe-2 plus the constant: ahead 7.7 [2.9, 12.4]; six sets really run: ahead 9.2 [3.3, 15.0]\"` |",
+  "| N709 | Of 18 published runs, those with an interval above 0 over MoGe-2, **true camera**, all seven benchmarks, cut photos: places of DIODE as in the paper; its 6 scenes as places | 0; 0 | `code/x12/last_checks_C.out.txt` | `text \"true camera, over MoGe-2: runs of the 18 shown above, scans 0, scenes 0\"` |",
+  "| N710 | Largest Depth Pro 2 over MoGe-2, **true camera**, seven benchmarks (Table 5, 5.5, conclusion). Same file as N701; recounts with other draws give [-5.9, 21.2] and [-6.3, 21.4] | 8.8 [-6.0, 21.0] | `experiments/X6_claim1/evidence/recount_x7/recount_seed0.json` | `gain > depthpro2_h > mean7 > K` |",
+  "| N711 | Later search, of the five tests that met a mark: K23 met its first mark and missed three | words only | `EXPERIMENT_LEDGER.jsonl` | `text \"\"status\": \"part A passed, B, C, D missed\"\"` |",
+  "| N712 | The same: K1b met its first mark and missed the others | words only | `EXPERIMENT_LEDGER.jsonl` | `text \"\"status\": \"Q1 passed; Q2, Q3 missed; Travel not shown; X1.7 killed\"\"` |",
+  "| N714 | X14, FIORD: the second view that both call wrong, a photo with a planted move up; both name a move to the left that nobody planted, noted size, px | 10.2 | `experiments/X14_old_truth/result/table.txt` | `text \"called wrong by both: FIORD, planted up: sides left, left ; mean noted size 10.2 px\"` |",
+  "| N715 | DIODE: focal length in our files (the copy of the MoGe benchmark), the same for width and height; too small in width by | 1,321; 1.2% | `experiments/X15_benchmark_check/RESULT.md` | `text \"So the 1321 in our files is right in height and about 1.2% too small in width\"` |",
+  "| N716 | DIODE: our newer runs used this focal length, the published ones most likely | words only | `experiments/X15_benchmark_check/RESULT.md` | `text \"Our newer runs used the right lens. The published scores behind the paper's 10.0% most likely did too (their code was not read)\"` |",
+  "| N717 | X12: five corrections of the focal guess of MoGe-2, fall of the size error made by a zoom of 1.5, ln units, unknown camera (below 0 = less steady); calculated, not run | -0.0025 [-0.0049, -0.0001]; -0.0069 [-0.0114, -0.0024]; -0.0128 [-0.0198, -0.0059]; -0.0199 [-0.0290, -0.0107]; -0.0060 [-0.0106, -0.0015] | `experiments/X12_reasoned_ideas/stage_a_a.out.txt` | `text \"A(0.25) \\| -1.04 \\| +4.05 \\| +5.51 \\| -5.78 \\| -4.87 \\| -0.0025 [-0.0049, -0.0001] \\| -0.0031 [-0.0062, -0.0001] \\| TRIPPED, SHOWN \\| \\| \\| A(0.5) \\| -1.38 \\| +8.10 \\| +12.58 \\| -10.94 \\| -8.48 \\| -0.0069 [-0.0114, -0.0024] \\| -0.0039 [-0.0106, 0.0027] \\| TRIPPED, SHOWN \\| \\| \\| A(0.75) \\| +0.76 \\| +12.16 \\| +21.43 \\| -16.09 \\| -11.22 \\| -0.0128 [-0.0198, -0.0059] \\| -0.0038 [-0.0147, 0.0071] \\| TRIPPED, SHOWN \\| \\| \\| A(1) \\| +4.24 \\| +16.21 \\| +31.38 \\| -20.67 \\| -12.96 \\| -0.0199 [-0.0290, -0.0107] \\| -0.0027 [-0.0176, 0.0121] \\| TRIPPED, SHOWN \\| \\| \\| B \\| +58.95 \\| -36.70 \\| +9.27 \\| -16.59 \\| -12.86 \\| -0.0060 [-0.0106, -0.0015]\"` |",
+  "| N718 | Three other sources of size, rules: photos; photos of each data set (so ten sets); limit of the spread; of the correlation; least share of photos answered; the same for real objects | 100; 10; 1.5; .3; 50%; 30% | `experiments/R4_final/PROTOCOL.md` | `text \"Stage 1 (100 dev images, 10 per family), on covered images. Stop if: sd of source error > 1.5 x sd of ensemble error; or correlation of the two > .3; or coverage < 50% (30% for B3)\"` |",
+  "| N719 | MetricAnything over MoGe-2, unknown camera: change from cut to whole photos, points, seven sets | -5.6 [-6.9, -4.4] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"U metricanything_pointmap: -5.6 [-6.9, -4.4]\"` |",
+  "| N720 | MetricAnything over MoGe-2, unknown camera, whole photos, without ETH3D | 17.0 [11.2, 22.9] | `experiments/X22_table5_uncut/after.out.txt` | `text \"without ETH3D: 23.2 [16.7, 29.5] \\| 17.0 [11.2, 22.9] \\| -6.1 [-7.5, -4.8]\"` |",
+  "| N721 | Photos of NYUv2 with published errors (the bound of S2 is counted on all of them) | 654 | `experiments/X6_claim1/evidence/recount_x7/recount_seed0.json` | `photos > NYUv2` |",
+  "| N722 | Trained network, earlier version of the rule: families in which it had to be better; least gain on the seven benchmarks | 6 of 7; 8% | `experiments/R4_final/PROTOCOL.md` | `text \"better than MoGe-2 on held-out sites in at least 6 of 7 families, and at least 8% better on the seven benchmark sets with an interval above 0\"` |",
+  "| N723 | K50: second mark fixed before the score, upper end at most (missed: .97; the first is N503) | .625 | `experiments/X8/K50/RESULT.md` | `text \"Mark 2 (upper end at most .625) fails: .97\"` |",
+  "| N740 | Families better than MoGe-2 at held-out places, CARLA not counted, all check places (Table S1; without the leaks: N253) | 5 of 6 | `results/r4_C1/verdict.txt` | `text \"families better 5 of 6 (CARLA not counted)\"` |",
+  "| N741 | DIODE, the makers' camera file: focal length in width; in height; size of the photos, pixels (S6) | 886.81; 927.06; 1,024 x 768 | `experiments/X12_reasoned_ideas/E28_trace.md` | `text \"886.81 / 927.06, 1024 x 768 \\| no statement \\| - \\| official source\"` |",
+  "| N742 | X14, RELLIS-3D: noted size of the two other photos that both call wrong, px (the first: N490) | 18.8; 7.4 | `experiments/X14_old_truth/result/table.txt` | `text \"called wrong by both: RELLIS-3D, as published: sides down, down ; mean noted size 18.8 px called wrong by both: RELLIS-3D, as published: sides up-left, up-left ; mean noted size 7.4 px\"` |",
+  "| N744 | X14, rule fixed before the drawings: share of the place part from which a misfit is of a size that matters | .25 | `experiments/X14_old_truth/SPEC.md` | `text \"if the share Y is .25 or more (half of S)\"` |",
+  "| N746 | DIODE, unknown camera: c_place; scatter of the truth that alone gives it; the c_place that a truth error alone can give at most (all of it) | .14; .047; .14 | `code/paper_numbers_3.out.txt` | `text \"DIODE (20) \\| .30 \\| .30 \\| .14 \\| .047 \\| [.000, .083] \\| .085 \\| .14 \\| 95%\"` |",
+  "| N747 | ETH3D photos over which published results of five models were averaged once; photos of the locked scenes among them (S4) | 454; 81 | `reports/FINAL_REPORT.md` | `text \"averaged the published ETH3D results of five models over all 454 photos. That includes the 81 photos of the locked scenes.\"` |",
+  "| N748 | FIORD: view of the photos that we had cut from fisheye photos, degrees (the same by the camera in `cutouts.out.txt`: 1,024 wide, focal length 731.2) | 70 | `experiments/R2/PANEL.md` | `text \"70 degree pinhole views cut from a calibrated fisheye\"` |",
+  "| N749 | Width of the cut photos in the settings of the MoGe benchmark, as used in X22 (the same in `code/x16/cutouts.py`), px: ETH3D; DDAD; HAMMER | 2,048; 1,400; 1,664 | `code/x22/run.py` | `text \"ETH3D=(2048, 1365), DDAD=(1400, 700), HAMMER=(1664, 832)\"` |",
+  "| N750 | Our runs of all five models on cut photos against the published errors, without and with the camera: photos; largest middle difference; whole photos: smallest and largest middle difference | 179; 0.0005; 0.0180; 0.0397 | `experiments/X22_table5_uncut/after.out.txt` | `text \"moge2 U: 0.0004, 0.0333, 96.1% of 179 moge2 K: 0.0003, 0.0180, 97.2% of 179 metricanything_pointmap U: 0.0005, 0.0225, 98.9% of 179 metricanything_pointmap K: 0.0003, 0.0195, 98.3% of 179 unik3d U: 0.0005, 0.0361, 98.9% of 179 unik3d K: 0.0003, 0.0261, 97.8% of 179 foundationgeo U: 0.0005, 0.0397, 99.4% of 179 foundationgeo K: 0.0004, 0.0186, 99.4% of 179 unidepth_v2 U: 0.0004, 0.0386, 98.9% of 179 unidepth_v2 K: 0.0002, 0.0231, 98.3% of 179\"` |",
+  "| N751 | Runs of the 18 of section 5.5 that were not made again on whole photos (18 less MetricAnything, UniK3D-L, FoundationGeo-1.1 and UniDepthV2-L) | 14 of 18 | `experiments/X22_table5_uncut/RESULT.md` | `text \"14 of the 18 runs were not run\"` |",
+  "| N752 | Photos that the published runs and our older runs on uncut photos share: all; NYUv2; KITTI; ETH3D; DIODE | 191; 40; 40; 31; 80 | `experiments/X16_benchmark_cutouts/same_photos.out.txt` | `text \"191 photos in both, of 191 mean signed error, MoGe-2 ViT-L with normals: cut-out (1) \\| whole photo (2) \\| middle of the difference (2)-(1) camera unknown: NYUv2 (40 photos, 40 places) +0.013 \\| -0.032 \\| -0.040; KITTI (40 photos, 28 places) -0.182 \\| -0.097 \\| +0.087; ETH3D (31 photos, 10 places) -0.046 \\| -0.034 \\| +0.004; DIODE (80 photos\"` |",
+  "| N753 | Our older runs on uncut photos: shorter side of the input, px; image tokens | 384; 1,800 | `code/x16/same_photos.py` | `text \"the whole photo, short side 384, 1,800 tokens, each model's own mask\"` |",
+  "| N754 | Image tokens inside MoGe-2: published runs; our older runs | 3,600; 1,800 | `code/x17/steps.py` | `text \"LONG = 3600; SHORT = 1800 # image tokens: level 9 of the published runs; the old runs\"` |",
+  "| N755 | X17: shape of the cut photo of KITTI; its size, px | 2:1; 750 x 375 | `experiments/X17_feeding_steps/SPEC.md` | `text \"the middle of the whole photo, 2:1 (750 x 375), pixels untouched, no turn\"` |",
+  "| N756 | X17: photos whose error moves the stated way when the photo is cut, unknown camera (counted afterwards) | 40 of 40 | `experiments/X17_feeding_steps/after.out.txt` | `text \"camera unknown: photos whose error moves the stated way (mean of the four comparisons) 40 of 40\"` |",
+  "| N757 | The same with the true camera | 40 of 40 | `experiments/X17_feeding_steps/after.out.txt` | `text \"true camera: photos whose error moves the stated way (mean of the four comparisons) 40 of 40\"` |",
+  "| N758 | X17, true camera, cut photo: photos on which the constant helps at 8 to 12 m (under 8 m: N580) | 4 of 40 | `experiments/X17_feeding_steps/after.out.txt` | `text \"true distance 8 to 12 m: fewest points 2678; W36 to C36, same pixels +0.118 [+0.105, +0.131]; error on C36 +0.041 [+0.025, +0.059]; the constant helps on C36 in 4 of 40 photos\"` |",
+  "| N759 | The same at 18 to 30 m (beyond 30 m: N581) | 31 of 40 | `experiments/X17_feeding_steps/after.out.txt` | `text \"true distance 18 to 30 m: fewest points 377; W36 to C36, same pixels +0.017 [+0.007, +0.026]; error on C36 -0.069 [-0.092, -0.048]; the constant helps on C36 in 31 of 40 photos\"` |",
+  "| N760 | X17: height of the flatter strip as a share of the photo (printed as 60%) | .60 | `experiments/X17_feeding_steps/after.out.txt` | `text \"height of the strip 0.60 of the photo\"` |",
+  "| N761 | Correlation of the mean errors of MoGe line and UniDepthV2-L over places, unknown camera, each cut, uncut: KITTI; ETH3D; DIODE (NYUv2: N552) | +0.36 [-0.09, +0.67]; +0.43 [-0.08, +0.75]; +0.02 [-0.57, +0.54]; +0.18 [-0.56, +0.89]; +0.08 [-0.22, +0.42]; +0.24 [-0.30, +0.65] | `experiments/X16_benchmark_cutouts/shared_error.out.txt` | `text \"KITTI, 28 places: +0.36 [-0.09, +0.67] \\| +0.43 [-0.08, +0.75] \\| +0.08 [-0.55, +0.65]; the same line in both ways: MoGe line +0.87, UniDepthV2-L +0.02 ETH3D, 10 places: +0.02 [-0.57, +0.54] \\| +0.18 [-0.56, +0.89] \\| +0.16 [-0.39, +0.77]; the same line in both ways: MoGe line +0.98, UniDepthV2-L +0.79 DIODE, 19 places: +0.08 [-0.22, +0.42] \\| +0.24 [-0.30, +0.65]\"` |",
+  "| N762 | NYUv2, rows x columns of the stored photos; photos | 464 x 624; 654 | `experiments/X22_table5_uncut/after.out.txt` | `text \"NYUv2: 464 x 624: 654\"` |",
+  "| N763 | X22, rule fixed before the run: the loader's cut photo is run on every so many photos of a set; photos | 20; 179 | `experiments/X22_table5_uncut/SPEC.md` | `text \"the loader's cut photo, on every 20th photo of a set (179)\"` |",
+  "| N764 | Table 5 and the cut column of Table S7, the largest gap between two interval ends (.7): FoundationGeo-1.1 over MoGe-2, **true camera**, upper end in Table 5; with the draws of Table S7 | -1.7; -2.4 | `code/x12/e28_without_diode.out.txt` | `text \"foundationgeo over MoGe-2, true camera \\| -15.0 [-31.8, -1.7] \\| -15.0 [-31.3, -2.4]\"` |",
+  "| N767 | Constant over MoGe-2, unknown camera, seven sets: cut (published errors); whole photos | 7.9 [5.2, 10.7]; 7.8 [4.9, 10.8] | `experiments/X22_table5_uncut/judge.out.txt` | `text \"U const: 7.9 [5.2, 10.7] \\| 7.8 [4.9, 10.8]\"` |",
+  "| N768 | X17, KITTI: photos; drives | 40; 28 | `experiments/X17_feeding_steps/judge.out.txt` | `text \"40 photos, 28 drives; pixels the same as in the old runs: 40 of 40\"` |",
+  "| N769 | DIODE, photos alone, output of `lens.py`: free focal length in width; in height, px; turn between two photos, fitted without the file names, degrees: sideways pairs; up-and-down pairs (the second program, `recount_lens.json`: 1,336.3; 1,320.9; 20.0) | 1,336; 1,321; 20.0; 20.0 | `experiments/X15_benchmark_check/lens_result.json` | `judge > fx > 0 ; judge > fy > 0 ; judge > turn_side > 0 ; judge > turn_tilt > 0` |",
+  "| N780 | The planned test: width of the cut photos, degrees | 65 | `experiments/X6_claim1/PROTOCOL.md` | `text \"**Photo:** centre cut, 65° wide, 4:3, not enlarged.\"` |",
+  "| N781 | NYUv2, root of the mean product of the two lines' errors, counted per photo, each line's set average removed (S2, upper bound of what a photo may lack): unknown camera; true camera | .067; .056 | `experiments/X6_claim1/K46/RULING.md` | `text \"On NYUv2 its root is .067 without the camera, .056 with it.\"` |",
+  "| N782 | Written forecast for the larger network: chance of the outcome that occurred (E: fails only against the constant); of a pass | 15%; 35% | `experiments/R4_final/C1/PREDICTION_driver.md` | `text \"Outcome \\| D 35%, B 18%, A 17%, C 15%, E 15% \\| - \\| \\| So C1 passes \\| 35% \\|\"` |",
+  "| N783 | Larger network, two of its three runs (b0, b2) run a second time: benchmark photos; photos of the check places (120 together) | 60; 60 | `results/r4_C1/recount/chk_c1.out.txt` | `text \"picked 60 60\"` |",
+  "| N784 | The same: largest difference from the stored errors, benchmark photos; check places | .0004; .002 | `results/r4_C1/recount/chk_c1_summary.json` | `bench_e_old_largest ; gate_largest` |",
+  "| N785 | MAGE, Table S5 of [6]: AbsRel in percent, camera unknown: MoGe-3; the same with only the size network trained again on existing metric data (the names to N003) | 14.70; 12.64 | `literature/adversarial_reviews.json` | `text \"MAGE (arXiv 2612.17342, Tab. S5) shares frozen MoGe-3 geometry and scale head and trains only a copied scale backbone. No GT intrinsics, unaligned, AbsRel: MoGe-3 14.70; same setup trained on 100K MoGe-3 real metric frames 12.64\"` |",
+  "| N787 | What the loader takes away of the middle photo: KITTI, share of its field, almost all through the shape of the cut; share lost through the turn alone: DDAD; iBims-1 (all that is lost there: N536, N535). Counted by a second agent; its program is not in Git | 41%; 0.1457; 0.0948 | `experiments/X16_benchmark_cutouts/CHECKS.md` | `text \"KITTI loses about 41% of its field, almost all of it to the 2:1 shape and not to the camera. DDAD and iBims-1 lose most to the turn (share lost to the axis alone: DDAD median 0.1457, largest 0.1893; iBims-1 0.0948)\"` |",
+  "| N788 | NYUv2, whole minus cut, unknown camera, MoGe-2: the fifth of the five models (the four others: N622) | -0.028 | `experiments/X22_table5_uncut/after.out.txt` | `text \"NYUv2: whole minus cut, mean over places: moge2 U -0.028\"` |",
+  "| N789 | ETH3D: turn of the middle photo by the loader, degrees, one more decimal than N534, by a second agent; behind the .3 of Table S5 | 0.255 | `experiments/X16_benchmark_cutouts/CHECKS.md` | `text \"ETH3D (without delivery_area, pipes, terrace) \\| 373 \\| 0.255, 0.432\"` |"
+ ],
+ "comments": [
+  {
+   "old": "<!-- 5, two, none of 18: N393, N388.",
+   "new": "<!-- 5, two, none of 18: N702 (five), N703 (two), N709 (none); without DIODE N393, N388."
+  },
+  {
+   "old": "(without DIODE 7.1 and 17.2, N381);",
+   "new": "(without DIODE 7.1, N407, and 17.2, N381); whole photos 6.7: N593, hanging on HAMMER: N594;"
+  },
+  {
+   "old": "Network: N225. New photos:",
+   "new": "Network: N225. Uncropped, 1 of 3 leads: N595 clear, N600 and N598 not shown (N600 on the border: N641). New photos:"
+  },
+  {
+   "old": "Place parts of the seven: Table 4 (NYUv2, KITTI, iBims-1, DDAD, HAMMER above 0; DIODE, ETH3D not).",
+   "new": "Place parts of the seven: Table 4 (NYUv2, KITTI, iBims-1, DDAD, HAMMER above 0: N321, N322, N324, N325, N343; DIODE, ETH3D not: N326, N342); .46 to .78 are the ends on whole photos, DDAD N633 and HAMMER N645 (the others N630 to N632). Seven of ten sets not decided: N467 to N473."
+  },
+  {
+   "old": "<!-- N001, N373; N431, by Table F.1 of [1] -->",
+   "new": "<!-- N001, N373, N676; N431, by Table F.1 of [1] -->"
+  },
+  {
+   "old": "beyond the eight laboratory sequences studied in [1];",
+   "new": "beyond the eight laboratory sequences studied in [1]; <!-- N664 -->"
+  },
+  {
+   "old": "<!-- N393, N388 -->",
+   "new": "<!-- N702, N703, N709 (without DIODE N393, N388); whole photos: N595, N600, N598, N641, with the true camera N662; they hang on single sets: N652, N653 (ETH3D), N602 (HAMMER) -->"
+  },
+  {
+   "old": "N374, N402: read three times by separate agents, not counted by us -->",
+   "new": "N374, N402: read three times by separate agents, not counted by us; three of four MoGe-type models: N663; 84, 7, 10%: N664 -->"
+  },
+  {
+   "old": "removed about 20% of the error.",
+   "new": "removed about 20% of the error. <!-- N665 -->"
+  },
+  {
+   "old": "They remove the size error; we study it.",
+   "new": "They remove the size error; we study it. <!-- N666 -->"
+  },
+  {
+   "old": "<!-- [2], [26]: read by one checker (draft_check/related.md) -->",
+   "new": "<!-- [4]: N667; [2], [26]: read by one checker (draft_check/related.md) -->"
+  },
+  {
+   "old": "and a weighted average with it was better than either [3].",
+   "new": "and a weighted average with it was better than either [3]. <!-- N668, N502 -->"
+  },
+  {
+   "old": "with a mixed bank of references it changed little (63.5%) [20].",
+   "new": "with a mixed bank of references it changed little (63.5%) [20]. <!-- N669 -->"
+  },
+  {
+   "old": "This fits the photos to about 1%; the value in the camera file does not (S6).",
+   "new": "This fits the photos to about 1%; the value in the camera file does not (S6). <!-- 1,321: N401, N507; the 1%: N511, N514; the camera file: N506 -->"
+  },
+  {
+   "old": "<!-- code/c1_score.py, site() -->",
+   "new": "<!-- code/c1_score.py, site(); 20 scans: N326; 6 scenes: N505 -->"
+  },
+  {
+   "old": "<!-- N336: D79, point 1 -->",
+   "new": "<!-- N336; none of our photos: N677 (D79, point 1) -->"
+  },
+  {
+   "old": "<!-- D144; N532 to N542; code/x16/cutouts.py; R2/PROTOCOL.md, Amendment 1 -->",
+   "new": "<!-- D144; N532 to N542; five models in our own runs: N750 (without DIODE, where the loader changes nothing); code/x16/cutouts.py; R2/PROTOCOL.md, Amendment 1 -->"
+  },
+  {
+   "old": "<!-- N309, PN part 5 -->",
+   "new": "<!-- N309, N675 (the three means), PN part 5 -->"
+  },
+  {
+   "old": "which the models are not told. <!-- X6_claim1/PROTOCOL.md, section 4 -->",
+   "new": "which the models are not told. <!-- N780; X6_claim1/PROTOCOL.md, section 4 -->"
+  },
+  {
+   "old": "All errors of the measured depth together were allowed to reach .025.",
+   "new": "All errors of the measured depth together were allowed to reach .025. <!-- N678 to N681: X6_claim1/PROTOCOL.md, sections 5 to 7 -->"
+  },
+  {
+   "old": "with their calibration. <!-- N041 -->",
+   "new": "with their calibration. <!-- N041; 46, 20, 4: N029, N033, N037 -->"
+  },
+  {
+   "old": "used only to check our runs against the published ones and to see what the cut changes (5.1, S8).",
+   "new": "used only to check our runs against the published ones and to see what the cut changes (5.1, S8). <!-- 215: N027, N559 -->"
+  },
+  {
+   "old": "<!-- N007, N008, N009 -->",
+   "new": "<!-- N007, N008, N009; the models chosen: N188 -->"
+  },
+  {
+   "old": "N405 (14.7 [8.9, 19.6]) -->",
+   "new": "N405 (14.7 [8.9, 19.6]); over MetricAnything without KITTI: N683, without iBims-1: N524 -->"
+  },
+  {
+   "old": "<!-- N313 to N315, PN part 2; N051 -->",
+   "new": "<!-- N313 to N315, PN part 2; N051; UniK3D the best of the five: N684 -->"
+  },
+  {
+   "old": "The full plan is published with this paper.\n<!-- end -->",
+   "new": "The full plan is published with this paper.\n<!-- end --> <!-- 3 of 4 scenes: N442; made-up trials: N443 -->"
+  },
+  {
+   "old": "<!-- N437 to N441, N453, N463, PN3 part B; the step:",
+   "new": "<!-- N437 to N441, N453, N463, PN3 part B; a model that scatters by 10%: N685; one photo against a height: N686; the step:"
+  },
+  {
+   "old": "<!-- N443, N456: repair_trial/JUDGE.md, sections 1, 2, 7 and 8 (",
+   "new": "<!-- N443, N456: repair_trial/JUDGE.md, sections 1, 2, 7 and 8, from judge_checks/chance.py, output.txt ("
+  },
+  {
+   "old": "but it is not better than the Uni line alone. [E]",
+   "new": "but it is not better than the Uni line alone. [E] <!-- N322 -->"
+  },
+  {
+   "old": "<!-- N435, N436, N459, PN3 part A -->",
+   "new": "<!-- N435, N436, N459, PN3 part A; as 3 and 5%: N687 -->"
+  },
+  {
+   "old": "<!-- N464 to N467, N469, N470, N477 to N481; X14 -->",
+   "new": "<!-- N464 to N473 (not decided: N467 to N473), N477 to N481; on KITTI most and not all, because an error of the truth can give at most .56 of the .69: N436, N459 (the table in SPEC.md, N480, leaves this limit out and says all); each reader: N689 to N691; X14 -->"
+  },
+  {
+   "old": "<!-- N461, PN part 1, true camera -->",
+   "new": "<!-- N461, all ten sets N688; KITTI on whole photos: N648; PN part 1, true camera -->"
+  },
+  {
+   "old": "<!-- N227, N228; N111; N351, N372, PN2 part B4; without DIODE: N418, ND2 part 2; N407 -->",
+   "new": "<!-- N227, N228; N111; set by set: N239; N351, N372, PN2 part B4; without DIODE: N418, ND2 part 2; N407; the four other sets: N516 -->"
+  },
+  {
+   "old": "N003, Table S5 of [6] -->",
+   "new": "N003, N785, Table S5 of [6] -->"
+  },
+  {
+   "old": "<!-- N253, N223, N225 -->",
+   "new": "<!-- N740, N223, N225 -->"
+  },
+  {
+   "old": "own constants without DIODE: N419 to N424, ND2 part 3.",
+   "new": "own constants without DIODE: N419 to N424, ND2 part 3. MoGe-2's error in the note: .146 N007, .141 N606."
+  },
+  {
+   "old": "<!-- N393, N394, N519 -->",
+   "new": "<!-- seven sets: N702 (five; four with 6 scenes), N703 (two); without DIODE: N393, N394, N519 -->"
+  },
+  {
+   "old": "<!-- N421 -->",
+   "new": "<!-- N358; without DIODE: N421 -->"
+  },
+  {
+   "old": "<!-- N388 -->",
+   "new": "<!-- N709; without DIODE: N388 -->"
+  },
+  {
+   "old": "the largest Depth Pro 2 keeps 8.8% [−6.0, 21.0].",
+   "new": "the largest Depth Pro 2 keeps 8.8% [−6.0, 21.0]. <!-- N710 -->"
+  },
+  {
+   "old": "own error from .234 to .479.",
+   "new": "own error from .234 to .479. <!-- N701 -->"
+  },
+  {
+   "old": "(−8.2% [−15.4, −1.1]).",
+   "new": "(−8.2% [−15.4, −1.1]). <!-- N692 -->"
+  },
+  {
+   "old": "On ETH3D this is open (−6.7% [−22.0, 10.0]).",
+   "new": "On ETH3D this is open (−6.7% [−22.0, 10.0]). <!-- N693, cut photos -->"
+  },
+  {
+   "old": "−8.6% on ETH3D (Table S2).",
+   "new": "−8.6% on ETH3D (Table S2). <!-- N239 -->"
+  },
+  {
+   "old": "which was not run again (−10.6% [−23.6, 1.2]).",
+   "new": "which was not run again (−10.6% [−23.6, 1.2]). <!-- N706 -->"
+  },
+  {
+   "old": "are not shown ahead of that either.",
+   "new": "are not shown ahead of that either. <!-- all verdicts with unknown camera, with and without DIODE: N704 to N707 -->"
+  },
+  {
+   "old": "*With the true camera* none of the four is shown ahead of MoGe-2.",
+   "new": "*With the true camera* none of the four is shown ahead of MoGe-2. <!-- N662 -->"
+  },
+  {
+   "old": "<!-- N603 to N607, N642; N569 to N573 -->",
+   "new": "<!-- 59%: N533; N603 to N607, N642; -7.7: N700; N569 to N573 -->"
+  },
+  {
+   "old": "<!-- N444, N445 (later search), N450 (16 ideas); N399, N400 (without DIODE); N115; N059 to N073, N199, N306, experiments/R2/G2_RESULT.md; N090, N092; experiments/X1/K1/RESULT.md -->",
+   "new": "<!-- N444, N445 (later search), N711, N712 (the two that missed most of their marks), N450 (16 ideas), N717 (five corrections); narrow lenses N081, without DIODE N400; small network without DIODE N399; N115; N059 to N073, N199, N306, experiments/R2/G2_RESULT.md; N090, N092; larger network N111, N223, N225, N740; experiments/X1/K1/RESULT.md -->"
+  },
+  {
+   "old": "<!-- N117, N118 -->",
+   "new": "<!-- 51 ideas: N115; N117, N118 -->"
+  },
+  {
+   "old": "gave the outcome that occurred a chance of 15% and a pass 35%. <!-- experiments/R4_final/C1/RESULT.md -->",
+   "new": "gave the outcome that occurred a chance of 15% and a pass 35%. <!-- N782; experiments/R4_final/C1/RESULT.md -->"
+  },
+  {
+   "old": "(50%, for real objects 30%).",
+   "new": "(50%, for real objects 30%). <!-- N718 -->"
+  },
+  {
+   "old": "<!-- N095 to N106, N203, N206: results/r4_B/score/*.json;",
+   "new": "<!-- N107, N718 (100 photos, ten data sets); N095 to N106, N203, N206: results/r4_B/score/*.json;"
+  },
+  {
+   "old": "<!-- N505 to N510; N520 -->",
+   "new": "<!-- 887: N401; N505 to N511; 1,321 for both: N715, N716; N520 -->"
+  },
+  {
+   "old": "and that the trained network fails its test (camera unknown). [E]",
+   "new": "and that the trained network fails its test (camera unknown). [E] <!-- N709, N388; N372, N381; N225, N408 -->"
+  },
+  {
+   "old": "on KITTI one of 4% for most of it.",
+   "new": "on KITTI one of 4% for most of it. <!-- N459: .034, .053 and .041 in ln units -->"
+  },
+  {
+   "old": "For Table 1 we did not measure it. [E, P]",
+   "new": "For Table 1 we did not measure it. [E, P] <!-- constant: N372, N593, N594; leads: N595, N598, N600, on ETH3D N652, N653; place part: N321, N322, N324, N325, N343 (cut), N630 to N633, N645 (whole) -->"
+  },
+  {
+   "old": "on 179 photos of six of them, without and with the camera (S8).",
+   "new": "on 179 photos of six of them, without and with the camera (S8). <!-- N750, N612, N613 -->"
+  },
+  {
+   "old": "<!-- N488, N489; R2/PANEL.md, side analysis 3, fixed before the score -->",
+   "new": "<!-- 92 views: N037; N488, N489; R2/PANEL.md, side analysis 3, fixed before the score; later check: RELLIS-3D N467, FIORD N491 and N714 -->"
+  },
+  {
+   "old": "they gave the stored errors. <!-- FINAL_REPORT.md section 10, fault 7; D65 -->",
+   "new": "they gave the stored errors. <!-- N783, N784; FINAL_REPORT.md section 10, fault 7; D65 -->"
+  },
+  {
+   "old": "<!-- end -->\n\n<!-- ending:Conclusion, end -->",
+   "new": "<!-- end --> <!-- Conclusion, first paragraph. Five and two benchmarks: N321, N322, N324, N325, N343 (above 0); N326, N342 (not). Seven of ten sets: N467 to N473 -->\n\n<!-- ending:Conclusion, end -->"
+  },
+  {
+   "old": "That is not evidence that none exists.\n<!-- end -->",
+   "new": "That is not evidence that none exists.\n<!-- end --> <!-- Conclusion, last part. New photos: N043, N051. Average of two lines against the better line, ten sets: N321, N322, N324 to N326, N328, N329, N342 to N344. Of 18 runs: N702 (five), N703 (two), N709 (none); without DIODE N393, N388. Whole photos, unknown camera: N595, N598, N600, changes N719, N599, N601; without ETH3D N720, N652, N653. True camera: N662; without HAMMER N602. Own constants: N356, N357. Largest Depth Pro 2: N710; without HAMMER and DIODE N417 -->"
+  },
+  {
+   "old": "<!-- N331, N369; K50, 330 exposed photos",
+   "new": "<!-- N331, N369; marks: N503, N723; K50, 330 exposed photos"
+  },
+  {
+   "old": "<!-- LINES_RESULT.md; PN part 2; N412; N512; with the 886.81 pixels",
+   "new": "<!-- .141 to .092 and, on whole photos, .132 to .098: N606, N607; without DIODE N412; DIODE N512; RELLIS-3D N701; with the 886.81 pixels"
+  },
+  {
+   "old": "<!-- N075, N076, N077 -->",
+   "new": "<!-- N075, N076, N077; ten ETH3D scenes: N059, N062 -->"
+  },
+  {
+   "old": "<!-- experiments/X6_claim1/K46/RULING.md -->",
+   "new": "<!-- N781 (.067, .056); 654 photos: N721; experiments/X6_claim1/K46/RULING.md -->"
+  },
+  {
+   "old": "<!-- N253, N223, N225, N226, N247, N244, N258, N251: results/r4_C1/verdict.json. An earlier version of the rule: 6 of 7 families and 8% on the benchmarks -->",
+   "new": "<!-- N740, N223, N225, N226; for the text below: N247, N244, N253 and N251 (without the leaks): results/r4_C1/verdict.json and verdict.txt; the leaks, N258: experiments/R4_final/PROTOCOL.md. The rule: N113 (5 of 6), N112 (8%). An earlier version of the rule: 6 of 7 families and 8% on the benchmarks: N722 -->"
+  },
+  {
+   "old": "CARLA [52], has one check place and was not counted.",
+   "new": "CARLA [52], has one check place and was not counted. <!-- N246 -->"
+  },
+  {
+   "old": "(6 of 7 families and 8% on the benchmarks) the network would have passed.",
+   "new": "(6 of 7 families and 8% on the benchmarks) the network would have passed. <!-- N722; N740 and CARLA N246 make 6 of 7; N223 -->"
+  },
+  {
+   "old": "drives within 30 m of a training frame.",
+   "new": "drives within 30 m of a training frame. <!-- N258 -->"
+  },
+  {
+   "old": "<!-- N232 to N241. Figure 3",
+   "new": "<!-- All seven: N223, N228; the rest: N232 to N241. Figure 3"
+  },
+  {
+   "old": "<!-- N288, N498, D104, D111;",
+   "new": "<!-- N747, N288, N498, D104, D111;"
+  },
+  {
+   "old": "and for the planned test of two lines (section 4.1).",
+   "new": "and for the planned test of two lines (section 4.1). <!-- N049 (the 8%); four models, seven benchmarks and two lines are counts by definition, sections 3.2 and 4.1 -->"
+  },
+  {
+   "old": "<!-- D115; X15_benchmark_check/RULES.md A6; D139 -->",
+   "new": "<!-- N525, N515; D115; X15_benchmark_check/RULES.md A6; D139 -->"
+  },
+  {
+   "old": "<!-- N515 to N518, N521, N522; code/x12/last_checks_B.out.txt -->",
+   "new": "<!-- N515 to N518, N521, N522, N524; code/x12/last_checks_B.out.txt -->"
+  },
+  {
+   "old": "for photos of 1,024 by 768 pixels.",
+   "new": "for photos of 1,024 by 768 pixels. <!-- N741 -->"
+  },
+  {
+   "old": "our baseline, gives about 1,321.",
+   "new": "our baseline, gives about 1,321. <!-- N401 -->"
+  },
+  {
+   "old": "<!-- N505 to N507; experiments/X15_benchmark_check/ -->",
+   "new": "<!-- N505 to N507, N769 (focal lengths and the 20.0 degrees); experiments/X15_benchmark_check/ -->"
+  },
+  {
+   "old": "<!-- N499; R2/PANEL.md -->",
+   "new": "<!-- N467 to N473; RELLIS-3D: N467, N490, N742 (6, 7 and 19 pixels), N482 (8.5), N689 (one of four each), N500 (.31), N744 (.25); FIORD: N468, N491 (5 pixels), N486 (what would matter), N714 (10 pixels); our own work: N499, R2/PANEL.md -->"
+  },
+  {
+   "old": "<!-- N467, N468, N477 to N479, N490, N491 -->",
+   "new": "<!-- N464 to N466 (found, 5 of 5); N477 to N479 (metres); N459 (NYUv2; iBims-1, .56 of .73), N436; DIODE: N746, N326 -->"
+  },
+  {
+   "old": "<!-- D144, D145; ../research_reset/",
+   "new": "<!-- D144, D145; 40 photos: N768; ../research_reset/"
+  },
+  {
+   "old": "<!-- N532 to N541 -->",
+   "new": "<!-- N532 to N541; turn on ETH3D, .3: N789; shape of the cut or turn: N787; 70 degrees: N748; 1,022 to 1,024 pixels: N492; 2,048, 1,400 and 1,664: N749 -->"
+  },
+  {
+   "old": "gives the published errors to within .0003 (middle photo).",
+   "new": "gives the published errors to within .0003 (middle photo). <!-- N568 -->"
+  },
+  {
+   "old": "For four more models our later runs show it (\"Five models on whole photos\" below).",
+   "new": "For four more models our later runs show it (\"Five models on whole photos\" below). <!-- N750 -->"
+  },
+  {
+   "old": "<!-- N542, N543; experiments/R2/parity.json -->",
+   "new": "<!-- N542, N543; the 14: N751; TUM-Ref: experiments/R2/parity.json -->"
+  },
+  {
+   "old": "we have older runs of our own on the uncut photos.",
+   "new": "we have older runs of our own on the uncut photos. <!-- N752 -->"
+  },
+  {
+   "old": "where section 3.1 takes the median of ln).",
+   "new": "where section 3.1 takes the median of ln). <!-- N753, N754; masks and score: head of code/x16/same_photos.py -->"
+  },
+  {
+   "old": "moves in these directions (counted afterwards).",
+   "new": "moves in these directions (counted afterwards). <!-- N756, N757 -->"
+  },
+  {
+   "old": "<!-- N569 to N573, N577, N578, N583 to N587; 1.66 = 1242/750 -->",
+   "new": "<!-- N569 to N573, N577, N578, N583 to N587; 2:1: N755; 1.66 = 1242/750 -->"
+  },
+  {
+   "old": "<!-- N574 to N576, N579 to N582 (",
+   "new": "<!-- N574 to N576, N758, N759, N579 to N582 ("
+  },
+  {
+   "old": "<!-- N590 to N592 -->",
+   "new": "<!-- N590 to N592, N760 -->"
+  },
+  {
+   "old": "neither way shows it with these few photos.",
+   "new": "neither way shows it with these few photos. <!-- N761 -->"
+  },
+  {
+   "old": "<!-- X22; N610, N611 -->",
+   "new": "<!-- X22; N610, N611, N762 -->"
+  },
+  {
+   "old": "<!-- N612, N613 -->",
+   "new": "<!-- N612, N613, N750, N763 -->"
+  },
+  {
+   "old": "differ from those of Table 5 by up to .7 because the draws differ.*",
+   "new": "differ from those of Table 5 by up to .7 because the draws differ.* <!-- N764 -->"
+  },
+  {
+   "old": "that it is behind MoGe-2 plus the constant does not.",
+   "new": "that it is behind MoGe-2 plus the constant does not. <!-- N706 -->"
+  },
+  {
+   "old": "<!-- N614 -->",
+   "new": "<!-- N614, N662 -->"
+  },
+  {
+   "old": "<!-- N615 to N622 -->",
+   "new": "<!-- N615 to N622, N788 (.018 to .033, all five models); N767 (7.9 and 7.8), N532 (95%) -->"
+  },
+  {
+   "old": "<!-- D149; N555 to N558, N566;",
+   "new": "<!-- D149; N555 to N558, N566; the 18: N388, and 23 = MoGe-2 + 18 + 4;"
+  }
+ ]
+}

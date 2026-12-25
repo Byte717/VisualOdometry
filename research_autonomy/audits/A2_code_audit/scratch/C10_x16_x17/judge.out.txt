@@ -1,0 +1,38 @@
+40 photos, 28 drives; pixels the same as in the old runs: 40 of 40
+gates, camera unknown: G2 middle size of the difference to the old runs 0.0000 (largest 0.0001) holds; G3 to the published run 0.0005 (largest 0.0077) holds
+gates, true camera: G2 middle size of the difference to the old runs 0.0000 (largest 0.0001) holds; G3 to the published run 0.0003 (largest 0.0009) holds
+control, focal length times 1.10 on W36: middle change +0.0735 holds
+control, focal length times 1.10 on L36: middle change +0.0893 holds
+
+camera unknown: mean signed error, old feeding -0.097, published feeding -0.179; gap -0.082 [-0.098, -0.065]
+   effect of cropping -0.071 [-0.082, -0.060]; share of the gap 0.87 [0.75, 1.03] -> mostly the cut
+   its two parts, W to C, mean of 1,800 and 3,600 tokens: what is scored +0.003 [+0.001, +0.005], what is seen -0.079 [-0.092, -0.068]; larger part: what is seen
+   four single differences: W36 to C36 -0.070 [-0.083, -0.058]; T36 to L36 -0.066 [-0.080, -0.052]; W18 to C18 -0.083 [-0.094, -0.072]; T18 to L18 -0.064 [-0.076, -0.054]
+   chain, score rule (A0 old to A0 new): +0.003 [-0.005, +0.014]
+   chain, size of the input (A0 new to W18 new): -0.003 [-0.005, -0.001]
+   chain, tokens (W18 new to W36 new): -0.028 [-0.033, -0.023]
+   chain, what is scored (W36 new to W36 window): +0.003 [+0.001, +0.005]
+   chain, what is seen, and more tokens per pixel (W36 window to C36 new): -0.073 [-0.086, -0.060]
+   chain, turn (C36 new to L36 new): +0.016 [+0.011, +0.021]
+   turn alone (W to T): 1,800 tokens +0.001 [-0.005, +0.006], 3,600 +0.012 [+0.007, +0.016]
+   strip S36, shape of the whole photo, against C36: -0.050 [-0.065, -0.035]; against W36: -0.121 [-0.142, -0.099]; L with the tokens per pixel of W36, against L36: +0.013 [+0.006, +0.020], against T36 (cut at equal tokens per pixel): -0.053 [-0.066, -0.040]
+   mean signed error, new score: A0 -0.094; W18 -0.097; W36 -0.125; T18 -0.096; T36 -0.114; C18 -0.180; C36 -0.195; L18 -0.161; L36 -0.179; S36 -0.246; Lp -0.166
+   gain of the constant, %: A0 +29.7 [+21.2, +37.9]; W18 +30.4 [+23.2, +38.1]; W36 +28.8 [+23.5, +35.7]; T36 +28.7 [+23.2, +35.0]; C18 +21.5 [+18.3, +25.6]; C36 +19.3 [+16.2, +23.0]; L18 +24.2 [+20.4, +29.2]; L36 +21.0 [+17.4, +25.5]; S36 +15.3 [+12.9, +18.1]; Lp +23.6 [+19.9, +28.5]; W36 in the window +29.2 [+23.9, +36.0]
+
+true camera: mean signed error, old feeding -0.079, published feeding +0.005; gap +0.083 [+0.072, +0.094]
+   effect of cropping +0.083 [+0.074, +0.093]; share of the gap 1.00 [0.90, 1.11] -> mostly the cut
+   its two parts, W to C, mean of 1,800 and 3,600 tokens: what is scored +0.002 [-0.000, +0.005], what is seen +0.081 [+0.071, +0.092]; larger part: what is seen
+   four single differences: W36 to C36 +0.093 [+0.083, +0.103]; T36 to L36 +0.089 [+0.080, +0.100]; W18 to C18 +0.075 [+0.065, +0.085]; T18 to L18 +0.076 [+0.067, +0.086]
+   chain, score rule (A0 old to A0 new): +0.003 [-0.004, +0.012]
+   chain, size of the input (A0 new to W18 new): +0.001 [+0.000, +0.002]
+   chain, tokens (W18 new to W36 new): -0.012 [-0.016, -0.008]
+   chain, what is scored (W36 new to W36 window): +0.002 [-0.000, +0.005]
+   chain, what is seen, and more tokens per pixel (W36 window to C36 new): +0.090 [+0.080, +0.101]
+   chain, turn (C36 new to L36 new): -0.002 [-0.005, +0.002]
+   turn alone (W to T): 1,800 tokens +0.000 [-0.003, +0.004], 3,600 +0.002 [-0.001, +0.004]
+   strip S36, shape of the whole photo, against C36: -0.084 [-0.095, -0.073]; against W36: +0.009 [-0.004, +0.022]; L with the tokens per pixel of W36, against L36: +0.002 [-0.003, +0.006], against T36 (cut at equal tokens per pixel): +0.091 [+0.081, +0.102]
+   mean signed error, new score: A0 -0.075; W18 -0.074; W36 -0.086; T18 -0.074; T36 -0.085; C18 +0.001; C36 +0.006; L18 +0.003; L36 +0.005; S36 -0.078; Lp +0.006
+   gain of the constant, %: A0 +40.8 [+32.0, +48.3]; W18 +41.9 [+33.0, +49.6]; W36 +38.4 [+30.7, +45.1]; T36 +38.1 [+30.4, +44.4]; C18 -35.7 [-70.1, -7.6]; C36 -50.2 [-88.1, -20.6]; L18 -44.0 [-83.3, -13.2]; L36 -50.6 [-88.4, -21.1]; S36 +31.2 [+19.2, +41.5]; Lp -45.8 [-77.8, -19.2]; W36 in the window +40.0 [+32.1, +46.9]
+   -> the cut turns the sign, through what the model sees
+
+field of view without the camera, degrees, middle photo: seen by the model | true: A0 82.2 | 81.4; W18 82.3 | 81.4; W36 84.4 | 81.4; T36 83.0 | 80.4; C18 65.3 | 54.9; C36 66.5 | 54.9; L18 63.2 | 54.3; L36 64.6 | 54.3; S36 65.9 | 54.9

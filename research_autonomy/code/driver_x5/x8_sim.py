@@ -3,7 +3,7 @@ import sys, json
 import numpy as np
 sys.path.insert(0,'/private/tmp/claude-501/s/926784174036/scratchpad')
 import x7_c2 as Z, x8_stop as S
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
 def main(argc,*argv):
     E4=['metricanything_pointmap','foundationgeo','unidepth_v2','unik3d']; rng=np.random.default_rng(0)
     print('1.',{m:tuple(float(round(x,2)) for x in S.one({f:v for f,v in Z.load(E4+[m]).items() if f in Z.SETS})) for m in('moge2_vits','moge2_vitb','moge2','depthpro2_s','depthpro2_b','depthpro2','depthpro2_h')})

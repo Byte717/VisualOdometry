@@ -5,7 +5,7 @@ for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','VECLIB_MAXIMUM_THREADS'): os
 import json, sys, numpy as np
 from scipy.stats import chi2, t as tdist
 W='/private/tmp/claude-501/s/926784174036/scratchpad/ruler_sim/'
-rows=json.load(open(W+'rows.json')); R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
+rows=json.load(open(W+'rows.json')); R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/groups/truck_ruler_scenes.json'
 info={r['scene']:r for r in json.load(open(R))}
 A=[r for r in rows if r['cand'] and r['area']!='highway']; H=sorted([r for r in rows if r['cand'] and r['area']=='highway'],key=lambda r:r['scene']); S=[r for r in rows if not r['cand'] and r['area']!='highway']
 P=sorted({r['place'] for r in A}); ia=np.array([P.index(r['place']) for r in A]); xy=lambda Z:np.array([[r['x'],r['y']] for r in Z]); D=np.sqrt(((xy(S)[:,None]-xy(A)[None])**2).sum(-1)); near=D.argmin(1); link=np.where(D.min(1)<1000,ia[near],-1)

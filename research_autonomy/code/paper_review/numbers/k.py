@@ -1,6 +1,6 @@
 # range of c / c_place on the three later sets, without camera; constant with camera per set
 import gzip,json,collections,numpy as np
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 rng=np.random.default_rng(4)
 c=lambda x,y:2*(x*y).mean(-1)/((x*x).mean(-1)+(y*y).mean(-1)); cp=lambda x,y:c(x-x.mean(-1,keepdims=True),y-y.mean(-1,keepdims=True))
 for z in('zedd','rellis','fiord'):

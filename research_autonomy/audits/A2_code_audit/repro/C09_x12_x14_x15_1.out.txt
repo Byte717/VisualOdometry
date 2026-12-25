@@ -1,0 +1,50 @@
+(a) original logic, seed 20261223
+   last_checks part B rerun == stored last_checks_B.out.txt: True
+      average of five over MoGe-2, true camera (F): all seven 10.0 [0.6, 17.4]; without NYUv2 10.3 [0.3, 18.2]; without KITTI 11.1 [1.3, 18.8]; without ETH3D 9.8 [-0.8, 18.0]; without iBims-1 7.5 [-3.6, 16.0]; without DDAD 8.7 [-1.8, 16.8]; without DIODE 5.9 [-5.8, 14.7]; without HAMMER 17.8 [12.0, 23.2]
+      average of five over the largest Depth Pro 2, camera unknown (F): all seven 12.8 [2.4, 22.2]; without NYUv2 12.4 [1.0, 22.7]; without KITTI 9.6 [-2.1, 20.1]; without ETH3D 11.9 [0.2, 22.8]; without iBims-1 8.4 [-3.5, 19.1]; without DDAD 14.8 [3.0, 25.3]; without DIODE 11.2 [-1.2, 22.4]; without HAMMER 21.4 [15.0, 26.8]
+         without KITTI: runs of the 18 shown above MoGe-2 2 ['depthpro2_h', 'metricanything_pointmap']; above MoGe-2 plus .0407 2 ['depthpro2_h', 'metricanything_pointmap']; true camera 1 ['depthpro2_h']
+         without ETH3D: runs of the 18 shown above MoGe-2 5 ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'foundationgeo', 'depthpro2']; above MoGe-2 plus .0407 3 ['depthpro2_h', 'metricanything_pointmap', 'foundationgeo']; true camera 0 []
+         without iBims-1: runs of the 18 shown above MoGe-2 3 ['depthpro2_h', 'metricanything_pointmap', 'depthpro2']; above MoGe-2 plus .0407 2 ['depthpro2_h', 'metricanything_pointmap']; true camera 0 []
+   last_checks part C rerun == stored last_checks_C.out.txt: True
+         moge2_vitb: scans -11.98 [-22.60, -1.89] | scenes -10.25 [-21.27, 0.09]   <- below 0 becomes holds 0
+         moge2_vitb: scans -14.76 [-28.22, -3.14] | scenes -11.86 [-25.70, 0.02]   <- below 0 becomes holds 0
+
+(b) 40 seeds x 10,000 draws = 400,000 draws put together (a = above 0, h = holds 0, b = below 0; first letter = stored seed)
+average of five over MoGe-2, true camera, without NYUv2 (N515/N525)
+   paper: S5/S2/S4: "not shown without ETH3D, iBims-1, DDAD or DIODE" (so shown without NYUv2)
+   stored seed: 10.34 [0.26, 18.22] -> above 0; verdicts by seed ahaaahaaaaaaaaaaaaaaaaaahaaaaaaahhaaaaaa (35 of 40 as stored)
+   pooled: 10.34 [0.19, 18.27] -> above 0; share of draws <= 0: 2.330% (s.e. 0.024); >= 0: 97.670% (s.e. 0.024); (2.5% - share)/s.e.: low side +7.1, high side -3989.8
+   VERDICT same: stored above 0, pooled above 0
+average of five over the largest Depth Pro 2, camera unknown, without ETH3D (N517)
+   paper: S5: "not shown without KITTI, iBims-1 or DIODE" (so shown without ETH3D)
+   stored seed: 11.86 [0.24, 22.79] -> above 0; verdicts by seed aahhhhhahaahhaahahahhahhaahhahhhaahahahh (17 of 40 as stored)
+   pooled: 11.86 [-0.04, 22.84] -> holds 0; share of draws <= 0: 2.531% (s.e. 0.025); >= 0: 97.469% (s.e. 0.025); (2.5% - share)/s.e.: low side -1.3, high side -3823.9
+   VERDICT CHANGES: stored above 0, pooled holds 0
+largest Depth Pro 2 over MoGe-2 plus .0407, camera unknown, without KITTI
+   paper: S5/5.5: "MetricAnything and the largest Depth Pro 2 always do, also over MoGe-2 plus the constant"
+   stored seed: 10.68 [0.22, 19.69] -> above 0; verdicts by seed aaaaaaaaahaaaaaaaaaaaahaaaahaaaahaaaaaaa (36 of 40 as stored)
+   pooled: 10.68 [0.19, 19.73] -> above 0; share of draws <= 0: 2.322% (s.e. 0.024); >= 0: 97.678% (s.e. 0.024); (2.5% - share)/s.e.: low side +7.5, high side -3997.2
+   VERDICT same: stored above 0, pooled above 0
+MoGe-2 with normals over MoGe-2, true camera, without iBims-1
+   paper: S5: true camera, one run ahead without KITTI and one without HAMMER (so none without iBims-1)
+   stored seed: 6.60 [-0.15, 13.17] -> holds 0; verdicts by seed hahhhhhhhhhhhhhhhhhhhhhhahhhhhhhhhhhahhh (37 of 40 as stored)
+   pooled: 6.60 [-0.17, 13.19] -> holds 0; share of draws <= 0: 2.792% (s.e. 0.026); >= 0: 97.208% (s.e. 0.026); (2.5% - share)/s.e.: low side -11.2, high side -3635.9
+   VERDICT same: stored holds 0, pooled holds 0
+MoGe-2 ViT-B over MoGe-2, camera unknown, DIODE scenes as places (N526)
+   paper: S5: "-10.3% [-21.3, .1] no longer clearly trail"; "five of 18 become four"
+   stored seed: -10.25 [-21.27, 0.09] -> holds 0; verdicts by seed hbhhbhhhbhbbhhbhbhhhhhhbhbbbbhhhhbhhhbhb (25 of 40 as stored)
+   pooled: -10.25 [-21.46, 0.03] -> holds 0; share of draws <= 0: 97.462% (s.e. 0.025); >= 0: 2.538% (s.e. 0.025); (2.5% - share)/s.e.: low side -3818.7, high side -1.5
+   VERDICT same: stored holds 0, pooled holds 0
+MoGe-2 ViT-B over MoGe-2, true camera, DIODE scenes as places
+   paper: S5 comment: "-11.86 [-25.70, 0.02] ... from clearly behind to open"
+   stored seed: -11.86 [-25.70, 0.02] -> holds 0; verdicts by seed hhhbbbhhbhbbbbbhbhbhbhbhbbbbbbhhhbhhbbhb (17 of 40 as stored)
+   pooled: -11.86 [-25.86, -0.03] -> below 0; share of draws <= 0: 97.539% (s.e. 0.024); >= 0: 2.461% (s.e. 0.024); (2.5% - share)/s.e.: low side -3879.4, high side +1.6
+   VERDICT CHANGES: stored holds 0, pooled below 0
+
+(c) the items within 2 s.e. of the 2.5% border again, 2,000,000 fresh draws (seed 424242; places of a set drawn uniformly with replacement,
+    which is the multinomial(n, 1/n) of e28_without_diode.means, sampled faster); same counting as above
+   average of five over the largest Depth Pro 2, camera unknown, without ETH3D (N517): 11.86 [-0.009, 22.850] -> holds 0; share of draws on the far side of 0 2.5082% (s.e. 0.0111), +0.7 s.e. from the 2.5% border
+   MoGe-2 ViT-B over MoGe-2, camera unknown, DIODE scenes as places (N526): -10.25 [-21.476, -0.013] -> below 0; share of draws on the far side of 0 2.4852% (s.e. 0.0110), -1.3 s.e. from the 2.5% border
+   MoGe-2 ViT-B over MoGe-2, true camera, DIODE scenes as places: -11.86 [-25.811, -0.051] -> below 0; share of draws on the far side of 0 2.4496% (s.e. 0.0109), -4.6 s.e. from the 2.5% border
+
+done in 84 s

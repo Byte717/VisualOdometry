@@ -1,0 +1,90 @@
+{
+ "group": "G13_test_not_run",
+ "rows": [
+  {
+   "id": "L509.6",
+   "source_value": ".13",
+   "source_where": "experiments/X6_claim1/ruler_check/ODDS.md:25 (| none | .020 | .18 | .13 |...), ODDS.md:5; code/paper_numbers_3.out.txt:29; reports/NUMBERS.md:612 (N448). PN3 (code/paper_numbers_3.py:63) only checks that the string is in ODDS.md; the computing program is code/x6_odds.py, whose raw output was not kept in the repository.",
+   "source_method": "x6_odds.py lets each old set in turn stand for the new set of its kind (trucks: KITTI, DDAD, RELLIS-3D; on foot: the other six plus FIORD). It redraws 75 places in 55 map cells with 2 random photos each, or 104 groups with up to 3 random photos each (29 levelled). It applies x6_score.verdict with 2000 redraws and tau_total = tau_place = .020, and runs 1000 times per old set. P(both hold) = (mean over truck sets) x (mean over foot sets).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper says only 'redrawing the places of the old sets as if they were the new ones'. The replicator's primary R1 pooled all places of a kind and used the mean over all photos of a place. Each choice alone gives about 0: only DDAD can pass among the truck sets. With all photos averaged, DDAD's centred place scatter is .048 (tau/sigma_p = .41) and M1 fails. With 2 photos per place it is .099 and M1 is about .30. Pooling the truck places gives c < 0 or wide bounds. Neither the source nor the replicator has a bug.",
+   "verification": "I reran the source's own x6_odds.runs() unchanged, with its seeds, 1000 runs per set (diagnose/G13_test_not_run/run_source_odds.py -> source_odds_1000.json). Result: P_trucks .2397, P_foot .5549, both hold .1330; the per-set values equal ODDS.md (DDAD .719). In the source code with the replicator's choices (all photos, no cells, no levelling; run_variants.py V2) both hold = 0, and the per-set values match the replicator's R2. With 2 or 3 photos and no cells or levelling (V3) it is .142. Pooled with the source's redraw (run_pooled_q23.py) it is .004.",
+   "verified_value": 0.133,
+   "correction": "Line 509, old: 'They come from redrawing the places of the old sets as if they were the new ones, with a bound on the ruler error of .020 (.13 and .68; at .025 it is .07 and .68).' New: 'They come from letting each old set in turn stand for the new set of its kind (KITTI, DDAD and RELLIS-3D for the trucks; the other seven, FIORD among them, for the walk), drawing from it as many places and photos as the plan had (75 places in 55 map cells with two photos each; 104 groups with up to three photos each), applying the plan's rule with a bound on the ruler error of .020, and averaging over the old sets of each kind, the two kinds taken as independent; 1,000 runs per old set (.13 and .68; at .025 it is .07 and .68). Only DDAD ever passes among the truck sets; with every photo of a place averaged, or with the places of a kind pooled, the claim would almost never hold.'",
+   "matters": "No. The odds are a disclosure, 'no forecast', and the stop had another reason. Under every reading the chance is low (0 to .36). The method sentence shows that .13 rests on unstated choices and on DDAD alone."
+  },
+  {
+   "id": "L509.7",
+   "source_value": ".68",
+   "source_where": "experiments/X6_claim1/ruler_check/ODDS.md:39 (| none | .53 | .68 |...), ODDS.md:6; code/paper_numbers_3.out.txt:29; reports/NUMBERS.md:612 (N448)",
+   "source_method": "Same simulation as L509.6 (code/x6_odds.py). Refuted means that the upper 95% bound of c or c_place, without correction, is below .25. P = 1 - (1 - R_trucks)(1 - R_foot), with R the mean over the old sets of a kind.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "In the source, KITTI and RELLIS-3D are always refuted and DDAD never, so R_trucks = 2/3. On foot, R is .047 (ETH3D .20, DIODE .128). The total is .682. The replicator's R1 pooled the truck places (pooled c = -.09) and used all-photo place means without map cells, which makes the trucks refuted in nearly every trial (.991). Its R2 (one set at a time, all photos) gives .703. The difference from .68 there comes from the photo count: with all photos, ETH3D and DIODE are refuted more often. Neither reading is excluded by the paper's text.",
+   "verification": "Rerun of the source's x6_odds.runs(), 1000 runs per set: R_trucks .6667, R_foot .047, refuted somewhere .6823. In the source code with all-photo means (V1, V2): .706. Pooled with the source's redraw: .305. So the .991 needs pooling and all-photo means together.",
+   "verified_value": 0.682,
+   "correction": "None beyond the method sentence given under L509.6, which covers this row.",
+   "matters": "No. 'About 2 in 3' is reproduced by the source. The verdict and the reason for the stop are unchanged."
+  },
+  {
+   "id": "L509.9",
+   "source_value": ".07",
+   "source_where": "experiments/X6_claim1/ruler_check/ODDS.md:26 (| none | .025 | .10 | .07 |...); code/paper_numbers_3.out.txt:29; reports/NUMBERS.md:612 (N448)",
+   "source_method": "Same as L509.6 with tau_total = tau_place = .025. The same draw of places serves every tau.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as L509.6. At .025, DDAD holds in .434 of runs and the truck mean is .1447. The foot mean is .4616, so the product is .0668. Under the replicator's R1 (pooled, all photos), or with all photos averaged one set at a time, DDAD never passes and the product is 0.",
+   "verification": "Rerun of the source, 1000 runs: both hold .0668 at .025, printed .07. V3 (2 or 3 photos, no cells or levelling): .079. V1 and V2 (all photos): 0.",
+   "verified_value": 0.067,
+   "correction": "None beyond the method sentence given under L509.6.",
+   "matters": "No. It is the same disclosure. The value is reproduced by the source."
+  },
+  {
+   "id": "L509.10",
+   "source_value": ".68",
+   "source_where": "experiments/X6_claim1/ruler_check/ODDS.md:39 and ODDS.md:6 ('This does not depend on tau'); code/paper_numbers_3.out.txt:29 ('.68 at both')",
+   "source_method": "As L509.7. Refutation uses the uncorrected bounds, so it does not depend on tau; the value at .025 equals the value at .020.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as L509.7. The replicator's .991 comes from its R1 (pooled places and all-photo means). The source does one set at a time with 2 or 3 photos per place.",
+   "verification": "Rerun of the source, 1000 runs: refuted somewhere .6823 at .025, the same as at .020.",
+   "verified_value": 0.682,
+   "correction": "None beyond the method sentence given under L509.6.",
+   "matters": "No. It is reproduced by the source, and no verdict changes."
+  },
+  {
+   "id": "L509.1",
+   "source_value": "1 (in 'about 1 chance in 8'), from .13",
+   "source_where": "experiments/X6_claim1/OWNER_PAGE.md:36 ('about 1 chance in 8 to support the claim on both sets'); derived from ODDS.md:5 and :25 (.13)",
+   "source_method": "A rounded form of P(both hold) = .13 at .020 from code/x6_odds.py (see L509.6): .13 is about 1/7.7, so 'about 1 chance in 8'.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The row inherits L509.6. The replicator's 8P = 0 comes from its R1 value P = 0. With the source's P = .133, 8P = 1.06, within the tolerance of .55.",
+   "verification": "8 x .1330 (rerun of the source, 1000 runs per set) = 1.064.",
+   "verified_value": 1.064,
+   "correction": "None beyond the method sentence given under L509.6.",
+   "matters": "No. 'About 1 chance in 8' is the correct rounding of the source's value."
+  },
+  {
+   "id": "L509.3",
+   "source_value": "2 (in 'about 2 in 3'), from .68",
+   "source_where": "experiments/X6_claim1/OWNER_PAGE.md:36 ('2 in 3 to refute it on at least one'); ODDS.md:6 ('.68, about two thirds')",
+   "source_method": "A rounded form of P(refuted on at least one) = .68 from code/x6_odds.py (see L509.7).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The row inherits L509.7. The replicator's 3Q = 2.973 comes from its R1 value Q = .991. With the source's Q = .682, 3Q = 2.05.",
+   "verification": "3 x .6823 (rerun of the source) = 2.047.",
+   "verified_value": 2.047,
+   "correction": "None beyond the method sentence given under L509.6.",
+   "matters": "No. 'About 2 in 3' is the correct rounding of the source's .68."
+  },
+  {
+   "id": "L509.4",
+   "source_value": "3 (in 'about 2 in 3'), from .68",
+   "source_where": "experiments/X6_claim1/OWNER_PAGE.md:36; ODDS.md:6 ('.68, about two thirds')",
+   "source_method": "A rounded form of P(refuted on at least one) = .68 from code/x6_odds.py (see L509.7).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The row inherits L509.7. The replicator's 2/Q = 2.018 comes from its R1 value Q = .991. With the source's Q = .682, 2/Q = 2.93.",
+   "verification": "2 / .6823 (rerun of the source) = 2.931.",
+   "verified_value": 2.931,
+   "correction": "None beyond the method sentence given under L509.6.",
+   "matters": "No. It is consistent with the source."
+  }
+ ],
+ "notes": "All seven rows have one root cause. The paper prints exactly what its source computes: a rerun of code/x6_odds.py, imported unchanged with its own seeds and 1000 runs per old set, gives .1330, .0668 and .6823 (printed .13, .07, .68), and the per-set values equal ODDS.md. PN3 does not compute these numbers; it only checks that the strings stand in ODDS.md and OWNER_PAGE.md. The replicator's 0 and .991 come from two choices that the paper's sentence leaves open. (1) Its primary reading R1 pooled the places of all old sets of a kind, while the source lets each set stand in turn and averages the chances. (2) It took the mean of all photos of a place, while the source draws 2 photos per truck place and up to 3 per group, as the plan had. Each choice alone brings 'holds on both' to about 0, because only DDAD can pass among the truck sets, and with all photos averaged DDAD fails M1 (tau/sigma_p .41 against .20). Fed the replicator's choices, the source code reproduces the replicator's R2, so neither side has a bug. Map cells and levelling move the values by only about .01. A method sentence is proposed under L509.6. No verdict or claim changes. Files (all in research_autonomy/audits/A1_replication/diagnose/G13_test_not_run/): DIAGNOSIS.md, run_source_odds.py with source_odds_1000.json and .out.txt, run_variants.py with variants_200.json and .out.txt, run_pooled_q23.py with pooled_q23_200.json and .out.txt."
+}

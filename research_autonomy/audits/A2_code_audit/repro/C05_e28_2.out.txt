@@ -1,0 +1,12 @@
+(a) original logic: seven sets 79.2792 -> 79.3; six sets 80.2560 -> 80.3
+    stored: 79.3 | 79.3 | 80.3
+    NYUv2    failures   259, share 89.2: size-only counts possible [231]
+    KITTI    failures  1086, share 94.8: size-only counts possible [1029, 1030]
+    ETH3D    failures  1477, share 87.2: size-only counts possible [1288]
+    iBims-1  failures   133, share 92.5: size-only counts possible [123]
+    DDAD     failures  2475, share 53.0: size-only counts possible [1311, 1312]
+    DIODE    failures  5161, share 77.2: size-only counts possible [3982, 3983, 3984, 3985, 3986]
+    HAMMER   failures  5555, share 87.0: size-only counts possible [4831, 4832, 4833, 4834, 4835]
+(b) six-set exact share over all 7 possible totals: 80.228, 80.237, 80.246, 80.255, 80.264, 80.273, 80.282
+    with [1]'s 79.3 over seven sets as a constraint (99 of the combinations stay): six-set share 80.228 to 80.282; rounded [80.2, 80.3]; totals below 80.25: 3 of 7
+    -> the printed 80.3 is 80.2 or 80.3 at its precision; which one needs the exact counts (or two-decimal shares) of Table F.1 of [1]

@@ -1,0 +1,162 @@
+[
+ {
+  "id": "L225.1",
+  "line": 225,
+  "kind": "R",
+  "task": "G03_lines",
+  "printed": {
+   "point": "5.8",
+   "lo": "4.9",
+   "hi": "7.0"
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 5.8,
+    "recomputed": 6.43,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   },
+   "lo": {
+    "ok": false,
+    "printed": 4.9,
+    "recomputed": 5.412,
+    "tol": 0.172,
+    "how": "redraw:4sd",
+    "sd": 0.043
+   },
+   "hi": {
+    "ok": false,
+    "printed": 7.0,
+    "recomputed": 7.63,
+    "tol": 0.2,
+    "how": "redraw:4sd",
+    "sd": 0.05
+   }
+  },
+  "desc": "For pairs of two models of the same line (lines as in Table 3: within MoGe {MoGe-2, MoGe-3, MetricAnything}, within Uni {UniDepthV2, UniK3D}, within Depth Pro {Depth Pro, Depth Pro 2 without largest}): gain in % of the equal-weight average of the pair over the mean of the two members' size errors, 100·(1 − mean|e_pair avg| / ((mean|e_1| + mean|e_2|)/2)), positive = average better. Pooled or averaged over all such pairs. Seven benchmarks incl. DIODE, published runs of [1], loader-cut photos, presumably unknown camera (Table 3 context). Photos within place, places within set (per S5 every photo of NYUv2, DDAD, iBims-1 its own place), sets equal. Interval: 95%, redrawing places within sets (NYUv2/DDAD photos as places). Post hoc comparison.",
+  "replicator_ambiguity": "How pairs are combined is not stated; alternative = mean of per-pair gains. Camera assumed unknown (Table 3 context). AM.",
+  "source_row": "L225.1"
+ },
+ {
+  "id": "L455.1",
+  "line": 455,
+  "kind": "R",
+  "task": "G03_lines",
+  "printed": {
+   "point": "−1.1",
+   "lo": "−3.6",
+   "hi": ".8"
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -1.1,
+    "recomputed": 0.19,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   },
+   "lo": {
+    "ok": false,
+    "printed": -3.6,
+    "recomputed": -2.72,
+    "tol": 0.312,
+    "how": "redraw:4sd",
+    "sd": 0.078
+   },
+   "hi": {
+    "ok": false,
+    "printed": 0.8,
+    "recomputed": 5.48,
+    "tol": 1.116,
+    "how": "redraw:4sd",
+    "sd": 0.279
+   }
+  },
+  "desc": "Effect of a common-origin label on the gain of a model pair, after allowing for the correlation of the two models' size errors. The pair gain is the cut (%) in mean |e| of the two-model average against the better member, with the better member picked again on each data set (not the gain of 3.1). The printed value is the label's coefficient in percentage points per standard deviation of the label, from a regression across model pairs of pair gain on error correlation plus the label. Label scenario: UniDepthV2, UniK3D and FoundationGeo are each a family of their own. Negative means pairs of common origin gain less. The 95% interval comes from redrawing models (S5: the intervals on common origin in S1 redraw models).",
+  "replicator_ambiguity": "AOR.",
+  "source_row": "L455.1"
+ },
+ {
+  "id": "L455.2",
+  "line": 455,
+  "kind": "R",
+  "task": "G03_lines",
+  "printed": {
+   "point": "−2.3",
+   "lo": "−4.5",
+   "hi": "−.3"
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -2.3,
+    "recomputed": -2.94,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   },
+   "lo": {
+    "ok": false,
+    "printed": -4.5,
+    "recomputed": -6.66,
+    "tol": 0.772,
+    "how": "redraw:4sd",
+    "sd": 0.193
+   },
+   "hi": {
+    "ok": false,
+    "printed": -0.3,
+    "recomputed": 0.54,
+    "tol": 0.604,
+    "how": "redraw:4sd",
+    "sd": 0.151
+   }
+  },
+  "desc": "Same as L455.1 (coefficient of the common-origin label on pair gain vs better member, points per SD of the label, intervals from redrawing models), with FoundationGeo-1.1 counted in the MoGe family.",
+  "replicator_ambiguity": "AOR.",
+  "source_row": "L455.2"
+ },
+ {
+  "id": "L455.3",
+  "line": 455,
+  "kind": "R",
+  "task": "G03_lines",
+  "printed": {
+   "point": "−4.2",
+   "lo": "−5.6",
+   "hi": "−2.3"
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -4.2,
+    "recomputed": -2.54,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   },
+   "lo": {
+    "ok": false,
+    "printed": -5.6,
+    "recomputed": -6.88,
+    "tol": 0.724,
+    "how": "redraw:4sd",
+    "sd": 0.181
+   },
+   "hi": {
+    "ok": false,
+    "printed": -2.3,
+    "recomputed": 2.12,
+    "tol": 0.996,
+    "how": "redraw:4sd",
+    "sd": 0.249
+   }
+  },
+  "desc": "Same as L455.1, with the line table fixed first used as the label (this value was computed later).",
+  "replicator_ambiguity": "AOR. \"Line table we had fixed first\" read as LINES_SPEC.md (first count).",
+  "source_row": "L455.3"
+ }
+]

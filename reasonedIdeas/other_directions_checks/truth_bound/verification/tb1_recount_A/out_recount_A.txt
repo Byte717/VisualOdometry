@@ -1,0 +1,66 @@
+TB1 blind recount A. place means: photos equal in a place; SD ddof 0, places equal; S = sqrt(max(cov(a,b),0)), V = (var a + var b)/2 (ddof 0)
+seed 20261224; 20000 place redraws per set, shared by all runs and groups of the set; quantile 1-.05/R_s (numpy linear)
+
+== camera unknown ==
+set (places) | S | V | c_place | R_s | B_s (run) | second (run) | U_s (run giving min) | B^2/V | U^2/V | min(U^2/V, c_place) | mark
+iBims-1 (100) | .129 | 0.02285 | .73 | 22 | .096 (foundationgeo) | .113 (Uni line) | .114 (foundationgeo) | .41 | .57 | .57 | PASS
+   iBims-1: a truth error unrelated to the runs can give at most .57 of c_place (.73)
+DDAD (50) | .034 | 0.00234 | .49 | 19 | .038 (depthpro2_h) | .048 (foundationgeo) | .050 (depthpro2_h) | .62 | 1.06 | .49 | no pass (U >= S)
+HAMMER (7) | .149 | 0.02898 | .77 | 22 | .077 (depthpro2_h) | .134 (foundationgeo) | .115 (depthpro2_h) | .20 | .45 | .45 | too few places to read
+FIORD (4) | .076 | 0.01382 | .41 | 8 | .054 (moge2/U) | .056 (MoGe line) | .071 (MoGe line) | .21 | .36 | .36 | too few places to read
+ZEDD (46) | .286 | 0.11495 | .71 | 8 | .212 (foundationgeo/U) | .314 (four-model average) | .270 (foundationgeo/U) | .39 | .64 | .64 | PASS
+   ZEDD: a truth error unrelated to the runs can give at most .64 of c_place (.71)
+NYUv2 (157) | .053 | 0.00367 | .77 | 22 | .051 (moge2_vitl_normal) | .051 (moge3) | .062 (moge2_vitl_normal) | .70 | 1.05 | .77 | no pass (U >= S)
+DIODE (20) | .047 | 0.01598 | .14 | 22 | .074 (moge2) | .076 (moge3) | .094 (moge3) | .35 | .56 | .14 | no pass (U >= S)
+ETH3D (10) | .041 | 0.00852 | .20 | 17 | .074 (metricanything_pointmap) | .075 (MoGe line) | .105 (moge2_vitb) | .65 | 1.29 | .20 | no pass (U >= S)
+RELLIS-3D (20) | .039 | 0.00446 | .35 | 8 | .052 (MoGe line) | .053 (metricanything_pointmap/U) | .064 (MoGe line) | .61 | .93 | .35 | no pass (U >= S)
+KITTI (28) | .046 | 0.00309 | .69 | 19 | .034 (unidepth_v2_vitb) | .036 (depthpro2_h) | .044 (unidepth_v2_vitb) | .36 | .62 | .62 | PASS
+   KITTI: a truth error unrelated to the runs can give at most .62 of c_place (.69)
+
+== true camera ==
+set (places) | S | V | c_place | R_s | B_s (run) | second (run) | U_s (run giving min) | B^2/V | U^2/V | min(U^2/V, c_place) | mark
+iBims-1 (100) | .129 | 0.02285 | .73 | 25 | .078 (da3_metric_withK) | .078 (foundationgeo_withK) | .095 (da3_metric_withK) | .26 | .39 | .39 | PASS
+DDAD (50) | .034 | 0.00234 | .49 | 18 | .025 (unik3d_withK) | .028 (unidepth_v2_withK) | .031 (unik3d_withK) | .26 | .40 | .40 | PASS
+HAMMER (7) | .149 | 0.02898 | .77 | 25 | .066 (depthpro2_h_withK) | .079 (metricanything_depthmap) | .095 (depthpro2_h_withK) | .15 | .31 | .31 | too few places to read
+FIORD (4) | .076 | 0.01382 | .41 | 5 | .052 (moge2/K) | .068 (metricanything_pointmap/K) | .069 (moge2/K) | .19 | .34 | .34 | too few places to read
+ZEDD (46) | .286 | 0.11495 | .71 | 5 | .240 (foundationgeo/K) | .291 (unidepth_v2/K) | .347 (foundationgeo/K) | .50 | 1.05 | .71 | no pass (U >= S)
+NYUv2 (157) | .053 | 0.00367 | .77 | 25 | .040 (depthvlm_withK) | .043 (moge2_vitl_normal_withK) | .046 (depthvlm_withK) | .44 | .58 | .58 | PASS
+DIODE (20) | .047 | 0.01598 | .14 | 25 | .024 (metric3d_v2_vitg_withK) | .027 (metric3d_v2) | .036 (metric3d_v2_vitg_withK) | .04 | .08 | .08 | PASS
+ETH3D (10) | .041 | 0.00852 | .20 | 22 | .020 (depthvlm_withK) | .062 (moge3_withK) | .030 (depthvlm_withK) | .05 | .11 | .11 | PASS
+RELLIS-3D (20) | .039 | 0.00446 | .35 | 5 | .039 (unidepth_v2/K) | .058 (unik3d/K) | .052 (unidepth_v2/K) | .34 | .60 | .35 | no pass (U >= S)
+KITTI (28) | .046 | 0.00309 | .69 | 23 | .018 (unidepth_v2_vits_withK) | .019 (unik3d_withK) | .024 (unik3d_withK) | .11 | .18 | .18 | PASS
+
+== verified five, camera unknown ==
+set (places) | S | V | c_place | R_s | B_s (run) | second (run) | U_s (run giving min) | B^2/V | U^2/V | min(U^2/V, c_place) | mark
+iBims-1 (100) | .129 | 0.02285 | .73 | 15 | .096 (foundationgeo) | .113 (Uni line) | .113 (foundationgeo) | .41 | .56 | .56 | PASS
+DDAD (50) | .034 | 0.00234 | .49 | 12 | .048 (foundationgeo) | .050 (unik3d_vitb) | .058 (foundationgeo) | 1.00 | 1.46 | .49 | no pass (U >= S)
+HAMMER (7) | .149 | 0.02898 | .77 | 15 | .134 (foundationgeo) | .149 (moge2_vitb) | .186 (foundationgeo) | .62 | 1.19 | .77 | too few places to read
+FIORD (4) | .076 | 0.01382 | .41 | 8 | .054 (moge2/U) | .056 (MoGe line) | .071 (MoGe line) | .21 | .36 | .36 | too few places to read
+ZEDD (46) | .286 | 0.11495 | .71 | 8 | .212 (foundationgeo/U) | .314 (four-model average) | .270 (foundationgeo/U) | .39 | .64 | .64 | PASS
+NYUv2 (157) | .053 | 0.00367 | .77 | 15 | .051 (moge2_vitl_normal) | .057 (four-model average) | .062 (moge2_vitl_normal) | .70 | 1.04 | .77 | no pass (U >= S)
+DIODE (20) | .047 | 0.01598 | .14 | 15 | .074 (moge2) | .077 (moge2_vitl_normal) | .098 (moge2_vitl_normal) | .35 | .60 | .14 | no pass (U >= S)
+ETH3D (10) | .041 | 0.00852 | .20 | 10 | .074 (metricanything_pointmap) | .075 (MoGe line) | .104 (moge2_vitb) | .65 | 1.26 | .20 | no pass (U >= S)
+RELLIS-3D (20) | .039 | 0.00446 | .35 | 8 | .052 (MoGe line) | .053 (metricanything_pointmap/U) | .064 (MoGe line) | .61 | .93 | .35 | no pass (U >= S)
+KITTI (28) | .046 | 0.00309 | .69 | 12 | .034 (unidepth_v2_vitb) | .039 (unik3d_vitb) | .043 (unidepth_v2_vitb) | .36 | .60 | .60 | PASS
+
+KILL (U_s >= S on both DDAD and NYUv2, camera unknown): FIRES; DDAD U>=S: True, NYUv2 U>=S: True
+
+== aside: verified five, both camera forms pooled ==
+iBims-1 | R=28 | B=.078 (foundationgeo_withK) | U=.096 (foundationgeo_withK) | S=.129
+DDAD | R=23 | B=.025 (unik3d_withK) | U=.031 (unik3d_withK) | S=.034
+HAMMER | R=28 | B=.079 (metricanything_depthmap) | U=.098 (metricanything_depthmap) | S=.149
+FIORD | R=13 | B=.052 (moge2/K) | U=.069 (moge2/K) | S=.076
+ZEDD | R=13 | B=.212 (foundationgeo/U) | U=.277 (foundationgeo/U) | S=.286
+NYUv2 | R=28 | B=.043 (moge2_vitl_normal_withK) | U=.051 (moge2_vitl_normal_withK) | S=.053
+DIODE | R=28 | B=.055 (unik3d_withK) | U=.083 (unik3d_withK) | S=.047
+ETH3D | R=20 | B=.065 (metricanything_pointmap_withK) | U=.092 (metricanything_pointmap_withK) | S=.041
+RELLIS-3D | R=13 | B=.039 (unidepth_v2/K) | U=.054 (unidepth_v2/K) | S=.039
+KITTI | R=23 | B=.018 (unidepth_v2_vits_withK) | U=.024 (unik3d_withK) | S=.046
+
+== positive control (camera unknown): 200 plants, delta_j ~ N(0, S^2), 2000 redraws each; pass if U >= SD(delta) in >= 190 ==
+DDAD: covered 200/200 -> control passes; null control reproduces B_s exactly (.038); median planted U .063, median SD(delta) .033
+KITTI: covered 200/200 -> control passes; null control reproduces B_s exactly (.034); median planted U .068, median SD(delta) .045
+NYUv2: covered 200/200 -> control passes; null control reproduces B_s exactly (.051); median planted U .086, median SD(delta) .053
+iBims-1: covered 200/200 -> control passes; null control reproduces B_s exactly (.096); median planted U .189, median SD(delta) .128
+HAMMER: covered 186/200 -> bound not reliable; null control reproduces B_s exactly (.077); median planted U .206, median SD(delta) .135
+ZEDD: covered 200/200 -> control passes; null control reproduces B_s exactly (.212); median planted U .430, median SD(delta) .281

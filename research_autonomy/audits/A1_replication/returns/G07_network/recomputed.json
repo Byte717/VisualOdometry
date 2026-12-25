@@ -1,0 +1,1467 @@
+{
+ "group": "G07_network",
+ "task": "G07_network",
+ "items": [
+  {
+   "id": "L16.5",
+   "status": "computed",
+   "point": 4.2104,
+   "lo": 0.1583,
+   "hi": 8.3233,
+   "lo_sd": 0.2381,
+   "hi_sd": 0.1788,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Published MoGe-2 run (errors_44runs.npz 'moge2', unknown camera). Leave-one-benchmark-out: k_h = weighted-L1 fit (sets/places/photos equal) on the other six sets, applied to h; gain over plain run; places of 3.1; constants fixed in redraws.",
+   "ambiguity": "Fit criterion of per-fold constant not stated (primary weighted L1, as .0407); refit inside redraws not stated (primary fixed).",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.7. Fold constants NYUv2 .0831, KITTI .0406, ETH3D .0760, iBims-1 .0624, DDAD .0723, DIODE .0547, HAMMER .0608.",
+   "alternatives": [
+    {
+     "label": "constants refitted inside each draw (interval only)",
+     "point": 4.2104,
+     "lo": 0.6182,
+     "hi": 8.5312
+    },
+    {
+     "label": "own MoGe-2 run instead of published",
+     "point": 3.6365,
+     "lo": -0.3063,
+     "hi": 7.6758
+    }
+   ]
+  },
+  {
+   "id": "L261.1",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "MoGe-2 reduced-setting e_old in results/r4_C1/runs/b0/gate.jsonl, role stop (165 places over 7 families). k = argmin sum w|e+k|, w = 1/(7*n_places(family)*n_views(place)), full views v=0; weighted median of -e.",
+   "ambiguity": "Fit criterion of .0407 not stated; primary = weighted L1, families equal (7 incl. CARLA), places equal, full views.",
+   "cannot_reason": "",
+   "note": "Weighted mean |e+k| at optimum 0.1585.",
+   "alternatives": [
+    {
+     "label": "6 families (CARLA left out)",
+     "point": 0.0484
+    },
+    {
+     "label": "full and cropped views (v=0,1)",
+     "point": 0.0624
+    },
+    {
+     "label": "k = -(weighted mean of e)",
+     "point": 0.0345
+    },
+    {
+     "label": "k = -(plain median of e over views)",
+     "point": 0.0417
+    }
+   ]
+  },
+  {
+   "id": "L261.2",
+   "status": "computed",
+   "point": 4.154,
+   "method": "Arithmetic: 100*(exp(.0407)-1) % (printed 'about 4%').",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L261.3",
+   "status": "computed",
+   "point": 165,
+   "method": "Count of distinct (part, scene) places with role stop in results/r4_C1/runs/b0/gate.jsonl (same in b1, b2); 7 families incl. CARLA (1).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L261.4",
+   "status": "computed",
+   "point": 7.6137,
+   "lo": 4.9602,
+   "hi": 10.4056,
+   "lo_sd": 0.1754,
+   "hi_sd": 0.1453,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "MoGe-2+.0407 (|e_old+.0407|) over own MoGe-2 (panel e_old), seven benchmarks. [standard, NOTES.md]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L261.5",
+   "status": "computed",
+   "point": -8.5913,
+   "method": "MoGe-2+.0407 over own MoGe-2, ETH3D only (10 places). [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.3; smallest of the seven per-set gains."
+  },
+  {
+   "id": "L261.6",
+   "status": "computed",
+   "point": 19.7259,
+   "method": "MoGe-2+.0407 over own MoGe-2, KITTI only (28 places). [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.2; largest of the seven per-set gains."
+  },
+  {
+   "id": "L261.7",
+   "status": "computed",
+   "point": 4.2104,
+   "lo": 0.1583,
+   "hi": 8.3233,
+   "lo_sd": 0.2381,
+   "hi_sd": 0.1788,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Published MoGe-2 run (errors_44runs.npz 'moge2', unknown camera). Leave-one-benchmark-out: k_h = weighted-L1 fit (sets/places/photos equal) on the other six sets, applied to h; gain over plain run; places of 3.1; constants fixed in redraws.",
+   "ambiguity": "Fit criterion of per-fold constant not stated (primary weighted L1, as .0407); refit inside redraws not stated (primary fixed).",
+   "cannot_reason": "",
+   "note": "Fold constants NYUv2 .0831, KITTI .0406, ETH3D .0760, iBims-1 .0624, DDAD .0723, DIODE .0547, HAMMER .0608.",
+   "alternatives": [
+    {
+     "label": "constants refitted inside each draw (interval only)",
+     "point": 4.2104,
+     "lo": 0.6182,
+     "hi": 8.5312
+    },
+    {
+     "label": "own MoGe-2 run instead of published",
+     "point": 3.6365,
+     "lo": -0.3063,
+     "hi": 7.6758
+    }
+   ]
+  },
+  {
+   "id": "L261.8",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "As L261.1.",
+   "ambiguity": "As L261.1.",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.1."
+  },
+  {
+   "id": "L261.10",
+   "status": "computed",
+   "point": 2.5086,
+   "lo": -1.5291,
+   "hi": 6.6368,
+   "lo_sd": 0.1574,
+   "hi_sd": 0.134,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L261.7 on six sets without DIODE, each constant fitted on the other five; published run.",
+   "ambiguity": "Run not named; primary = published (continues the published-run sentence). Refit in redraws not stated (primary fixed).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "constants refitted inside each draw (interval only)",
+     "point": 2.5086,
+     "lo": -1.4062,
+     "hi": 6.3208
+    },
+    {
+     "label": "own MoGe-2 run",
+     "point": 1.9181,
+     "lo": -1.9983,
+     "hi": 5.9347
+    }
+   ]
+  },
+  {
+   "id": "L261.11",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "As L261.1.",
+   "ambiguity": "As L261.1.",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.1."
+  },
+  {
+   "id": "L261.12",
+   "status": "computed",
+   "point": 7.0995,
+   "lo": 3.9864,
+   "hi": 10.335,
+   "lo_sd": 0.1304,
+   "hi_sd": 0.1057,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Published MoGe-2 run plus .0407 over published MoGe-2, six benchmarks without DIODE, standard weighting, places redrawn within sets.",
+   "ambiguity": "Run not named; primary = published run (contrast with '.0407 brings 7.9%' on the published run).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "own MoGe-2 run",
+     "point": 6.764,
+     "lo": 3.6534,
+     "hi": 9.9994
+    }
+   ]
+  },
+  {
+   "id": "L261.13",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "As L261.1.",
+   "ambiguity": "As L261.1.",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.1."
+  },
+  {
+   "id": "L261.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "For each benchmark X: drop X, leave-one-out constant on remaining six (each fitted on other five), published run; count X other than DIODE whose interval includes 0. Not shown: KITTI, iBims-1, DDAD, DIODE, HAMMER.",
+   "ambiguity": "Refit inside redraws not stated (primary fixed); same count with refit.",
+   "cannot_reason": "",
+   "note": "Lower ends: NYUv2 1.30, KITTI -0.31, ETH3D 1.40, iBims-1 -2.88, DDAD -0.47, DIODE -1.53, HAMMER -1.32.",
+   "alternatives": [
+    {
+     "label": "constants refitted inside each draw",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "L263.1",
+   "status": "computed",
+   "point": 2306,
+   "method": "Training-role places (not stop/gate in gate.jsonl) in the per-view training index copied from iLab (train/c1/*/index.jsonl) with at least one view kept by the PROTOCOL A2 drop rule (al>=.25 or |e|>=1 dropped).",
+   "ambiguity": "Counting rule of training places not stated (before/after dropping views).",
+   "cannot_reason": "",
+   "note": "Kept per family: ARKitScenes 381, Argoverse2 332, CARLA 6, Hypersim 175, MetricScenes 662, PanoInfinigen 704, TartanAirV2 46.",
+   "alternatives": [
+    {
+     "label": "all training-role places, no drop",
+     "point": 2348
+    },
+    {
+     "label": "places with a kept full view (v=0)",
+     "point": 2291
+    }
+   ]
+  },
+  {
+   "id": "L263.4",
+   "status": "computed",
+   "point": 5,
+   "method": "Check (gate) places, full views v=0; network per view = mean over 3 starts of |e_new|; MoGe-2 |e_old| (reduced); views equal in place, places equal; count of 6 counted families with gain>0.",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": "",
+   "note": "Duplicate of L473.3. Gains: ARK 8.2, AV2 57.1, CARLA 39.1, Hypersim -41.9, MetricScenes 32.0, PanoInfinigen 35.1, TartanAir 43.9.",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 5
+    },
+    {
+     "label": "any single start",
+     "point": 5
+    },
+    {
+     "label": "full and cropped views",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L263.6",
+   "status": "computed",
+   "point": 11.1004,
+   "lo": 7.3591,
+   "hi": 14.8079,
+   "lo_sd": 0.235,
+   "hi_sd": 0.1393,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network (panel/, mean |e| over 3 starts) over own MoGe-2, seven benchmarks. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "note": "Duplicate of L474.3.",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 11.9253
+    },
+    {
+     "label": "start b0 alone",
+     "point": 10.3661
+    },
+    {
+     "label": "panel_orig (original photos)",
+     "point": 10.4697
+    }
+   ]
+  },
+  {
+   "id": "L263.7",
+   "status": "computed",
+   "point": 3.774,
+   "lo": -1.0157,
+   "hi": 8.1971,
+   "lo_sd": 0.1964,
+   "hi_sd": 0.223,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0407, seven benchmarks. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "note": "Duplicate of L475.2.",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 4.6669
+    },
+    {
+     "label": "start b0 alone",
+     "point": 2.9792
+    },
+    {
+     "label": "panel_orig",
+     "point": 3.0915
+    }
+   ]
+  },
+  {
+   "id": "L263.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Distinct families in the training index and gate.jsonl: ARKitScenes, Argoverse2, CARLA, Hypersim, MetricScenes (photo+video), PanoInfinigen, TartanAirV2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L263.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "Table S1 conditions on recomputed values: (1) 5 of 6 families (met); (2) 11.10 [7.36, 14.81] (met); (3) lo over .0407 -1.02, over .0469 -1.77 (not met).",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L265.1",
+   "status": "computed",
+   "point": 3.4213,
+   "lo": -0.7907,
+   "hi": 7.4657,
+   "lo_sd": 0.2053,
+   "hi_sd": 0.1361,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2, six benchmarks without KITTI. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 2.8231
+    }
+   ]
+  },
+  {
+   "id": "L265.2",
+   "status": "computed",
+   "point": 4.5651,
+   "method": "MoGe-2+.0407 over own MoGe-2, six benchmarks without KITTI (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.9."
+  },
+  {
+   "id": "L265.3",
+   "status": "computed",
+   "point": -1.1986,
+   "lo": -6.8807,
+   "hi": 3.8014,
+   "lo_sd": 0.2226,
+   "hi_sd": 0.1741,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0407, six benchmarks without KITTI. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L265.4",
+   "status": "computed",
+   "point": 28.4191,
+   "lo": 20.8141,
+   "hi": 35.1822,
+   "lo_sd": 0.1857,
+   "hi_sd": 0.2828,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 on ZEDD (46 places = photos). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "note": "Duplicate of L493.1.",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 30.2395
+    }
+   ]
+  },
+  {
+   "id": "L265.5",
+   "status": "computed",
+   "point": -18.6241,
+   "lo": -30.1734,
+   "hi": -0.6539,
+   "lo_sd": 0.0523,
+   "hi_sd": 0,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 on FIORD (4 places). [standard]",
+   "ambiguity": "Starts as mean |e|; panel/. S3 FIORD interval not called exact: primary random redraw; exact enumeration as alternative.",
+   "cannot_reason": "",
+   "note": "Duplicate of L493.3.",
+   "alternatives": [
+    {
+     "label": "exact enumeration of 256 draws (all percentile methods equal)",
+     "point": -18.6241,
+     "lo": -30.1802,
+     "hi": -0.6539
+    },
+    {
+     "label": "panel_orig",
+     "point": -25.1565
+    }
+   ]
+  },
+  {
+   "id": "L265.6",
+   "status": "computed",
+   "point": 8.1971,
+   "hi": 8.1971,
+   "hi_sd": 0.223,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Upper end of the interval of L263.7/L475.2 (mean over 10 seeds x B=1000).",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": "",
+   "note": "Interval end: sd over seeds 0.223, so the interval-end tolerance applies."
+  },
+  {
+   "id": "L265.w1",
+   "status": "computed",
+   "point": 0.6847,
+   "method": "Arithmetic from printed numbers: 7.6/11.1 = .685 (printed 'about two thirds').",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "from recomputed values 7.6137/11.1004",
+     "point": 0.6859
+    }
+   ]
+  },
+  {
+   "id": "L265.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Number of leak lists in results/r4_C1/leaks.json (ARKitScenes_poster_views, Argoverse2_within_30m).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L267.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Stage-1 records exist for exactly three sources in results/r4_B/ (b1 inserted person/door; b2 comparisons, Molmo3 and Qwen runs = one source; b3 real objects); no later-stage record for any.",
+   "ambiguity": "Only the count of tested sources and absence of later-stage records checked; Stage-1 stop statistics not recomputed (ensemble per-photo errors of that panel not stored). Coverage B1 55, B2 98, B3 32 of 100.",
+   "cannot_reason": "",
+   "note": "Partial check (count of sources, not the stop rule)."
+  },
+  {
+   "id": "L285.6",
+   "status": "computed",
+   "point": 7.6137,
+   "method": "As L261.4 (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.8."
+  },
+  {
+   "id": "L294.7",
+   "status": "computed",
+   "point": -8.0701,
+   "method": "MoGe-2+.0407 over own MoGe-2 on NYUv2 (157 places). [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.1."
+  },
+  {
+   "id": "L294.8",
+   "status": "computed",
+   "point": -8.5913,
+   "method": "MoGe-2+.0407 over own MoGe-2 on ETH3D. [standard]",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "note": "Duplicate of L485.3."
+  },
+  {
+   "id": "L315.1",
+   "status": "computed",
+   "point": 849,
+   "method": "R2 PROTOCOL Amendment 4: 453 ARKitScenes visits + 396 Argoverse 2 logs = 849 (the C1 iLab index also holds 453 and 396 places for these families).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L315.2",
+   "status": "computed",
+   "point": 40.1029,
+   "lo": 22.7214,
+   "hi": 58.4742,
+   "lo_sd": 0.6206,
+   "hi_sd": 0.2437,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Small network per-photo records from iLab blockD.tar (s0,s1,s2). Worse % = -gain; mean |e| over starts; places = stored scene field (NYUv2 654, KITTI 28, ETH3D 10, iBims 100, DDAD 905, DIODE 6, HAMMER 29); redraw those.",
+   "ambiguity": "'Older, finer' places not defined; primary = scene field stored in the Block D records. Starts combined as mean |e|.",
+   "cannot_reason": "",
+   "note": "Sign: positive = worse than MoGe-2, as printed.",
+   "alternatives": [
+    {
+     "label": "section 3.1 places",
+     "point": 37.0196,
+     "lo": 23.2277,
+     "hi": 51.874
+    },
+    {
+     "label": "photos equal within set, stored scenes redrawn",
+     "point": 39.1965,
+     "lo": 23.5611,
+     "hi": 56.1366
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 39.2429
+    }
+   ]
+  },
+  {
+   "id": "L315.3",
+   "status": "computed",
+   "point": 20.197,
+   "method": "As L315.2, six sets without DIODE, point only.",
+   "ambiguity": "As L315.2.",
+   "cannot_reason": "",
+   "note": "Sign: positive = worse, as printed.",
+   "alternatives": [
+    {
+     "label": "section 3.1 places",
+     "point": 21.9838
+    },
+    {
+     "label": "photos equal within set",
+     "point": 21.3532
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 19.215
+    }
+   ]
+  },
+  {
+   "id": "L316.1",
+   "status": "computed",
+   "point": 2306,
+   "method": "As L263.1.",
+   "ambiguity": "As L263.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "no drop",
+     "point": 2348
+    },
+    {
+     "label": "kept full view",
+     "point": 2291
+    }
+   ]
+  },
+  {
+   "id": "L316.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Number of the three Table S1 conditions not met, from recomputed values (see L263.w3).",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L473.3",
+   "status": "computed",
+   "point": 5,
+   "method": "As L263.4: count of six counted families with gain>0 at check places (point values).",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": "",
+   "note": "Hypersim is the family that fails."
+  },
+  {
+   "id": "L473.4",
+   "status": "computed",
+   "point": 6,
+   "method": "Training families with more than one check place (CARLA has one): ARKitScenes, Argoverse2, Hypersim, MetricScenes, PanoInfinigen, TartanAirV2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L474.3",
+   "status": "computed",
+   "point": 11.1004,
+   "lo": 7.3591,
+   "hi": 14.8079,
+   "lo_sd": 0.235,
+   "hi_sd": 0.1393,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L263.6. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L475.2",
+   "status": "computed",
+   "point": 3.774,
+   "lo": -1.0157,
+   "hi": 8.1971,
+   "lo_sd": 0.1964,
+   "hi_sd": 0.223,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L263.7. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 4.6669
+    },
+    {
+     "label": "start b0 alone",
+     "point": 2.9792
+    },
+    {
+     "label": "panel_orig",
+     "point": 3.0915
+    }
+   ]
+  },
+  {
+   "id": "L475.3",
+   "status": "computed",
+   "point": 3.3098,
+   "lo": -1.7739,
+   "hi": 7.9395,
+   "lo_sd": 0.1934,
+   "hi_sd": 0.2252,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0469 (printed second constant, used as given), seven benchmarks. [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "note": "Uses the printed .0469; its own fit cannot be recomputed (L478.2).",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 2.6243
+    }
+   ]
+  },
+  {
+   "id": "L478.1",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "As L261.1.",
+   "ambiguity": "As L261.1.",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.1."
+  },
+  {
+   "id": "L478.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs MoGe-2 errors at its normal setting at the 165 stop places (and the unexplained estimate for ARKitScenes and Argoverse 2). Only reduced-setting errors are stored: e_old in results/r4_C1/runs/*/gate.jsonl and field e of the iLab training index (/freespace/local/$USER/train/c1/*/index.jsonl), identical to each other. Looked in results/r4_C1/, results/r4_C2/ (names), iLab train/c1 and runs/."
+  },
+  {
+   "id": "L478.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the 12 fixed input shapes and the rule assigning a view or benchmark photo to one (in code, not readable under blindness rules) and the per-sample training draws (sampling weights); the index stores only each view's size after shrinking (hw)."
+  },
+  {
+   "id": "L478.4",
+   "status": "computed",
+   "point": 0.4,
+   "method": "Share (%) of full views at check places dropped by the PROTOCOL A2 rule (al>=.25 or |e|>=1; reproduces gate.jsonl exactly), per family, from iLab index + gate roles; lowest among families with any: CARLA .4, TartanAir 3.67, MetricScenes 7.81, PanoInfinigen 7.89.",
+   "ambiguity": "Which views (full/crop), held-out places (check/stop) and whether CARLA counts not stated; primary = check places, full views, all seven families.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six counted families only",
+     "point": 3.6697
+    },
+    {
+     "label": "all views at check places, counted families >1%",
+     "point": 4.6404
+    },
+    {
+     "label": "share of all views of the family (all roles), families >5%",
+     "point": 8.0088
+    }
+   ]
+  },
+  {
+   "id": "L478.5",
+   "status": "computed",
+   "point": 7.8864,
+   "method": "As L478.4, highest share.",
+   "ambiguity": "As L478.4.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six counted families only",
+     "point": 7.8864
+    },
+    {
+     "label": "all views at check places",
+     "point": 8.5174
+    },
+    {
+     "label": "share of all views of the family (all roles)",
+     "point": 10.9146
+    }
+   ]
+  },
+  {
+   "id": "L478.9",
+   "status": "computed",
+   "point": 41.9211,
+   "lo": 18.5271,
+   "hi": 74.6187,
+   "lo_sd": 0.3192,
+   "hi_sd": 1.7603,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L263.4 on Hypersim (21 check places); worse % = -gain, interval ends converted to worse sign; places redrawn.",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": "",
+   "note": "Sign: positive = worse, as printed.",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 39.5341
+    },
+    {
+     "label": "start b0 alone",
+     "point": 37.1356
+    },
+    {
+     "label": "full and cropped views",
+     "point": 26.262
+    }
+   ]
+  },
+  {
+   "id": "L478.11",
+   "status": "computed",
+   "point": 8.221,
+   "lo": -4.7351,
+   "hi": 19.4211,
+   "lo_sd": 0.5992,
+   "hi_sd": 0.4207,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L263.4 on ARKitScenes (45 check places, 177 full views); places redrawn.",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "|mean e over starts|",
+     "point": 9.8958
+    },
+    {
+     "label": "start b0 alone",
+     "point": 7.0043
+    },
+    {
+     "label": "full and cropped views",
+     "point": 25.855
+    }
+   ]
+  },
+  {
+   "id": "L478.12",
+   "status": "computed",
+   "point": 23,
+   "method": "Argoverse 2 check drives listed in results/r4_C1/leaks.json Argoverse2_within_30m.gate (all 23 are check drives in gate.jsonl). Not recomputed from positions (no poses stored).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L478.13",
+   "status": "computed",
+   "point": 40,
+   "method": "Distinct Argoverse 2 places with role gate in gate.jsonl.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L478.15",
+   "status": "computed",
+   "point": 5,
+   "method": "As L263.4 after removing the 24 ARKitScenes poster check views (leaks.json) and the 23 Argoverse 2 check drives within 30 m; count of six families with gain>0.",
+   "ambiguity": "Poster leak as views (primary, PROTOCOL A6) or whole homes not stated.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "remove the 17 homes that show a poster",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L478.16",
+   "status": "computed",
+   "point": 6,
+   "method": "As L473.4.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L478.17",
+   "status": "computed",
+   "point": 1.871,
+   "lo": -11.2287,
+   "hi": 13.2838,
+   "lo_sd": 0.4354,
+   "hi_sd": 0.4371,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "As L478.11 without the 24 poster views of leaks.json (153 views, 45 places); places redrawn.",
+   "ambiguity": "Poster leak removed as views (primary) or homes (alternative). Starts combined as mean |e|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "remove the 17 homes with a poster view",
+     "point": 7.6127,
+     "lo": -7.6429,
+     "hi": 20.2808
+    }
+   ]
+  },
+  {
+   "id": "L478.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Distinct CARLA places with role gate in gate.jsonl.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L478.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "Families whose check places lose full views to the drop rule (see L478.4): CARLA, MetricScenes, PanoInfinigen, TartanAirV2.",
+   "ambiguity": "As L478.4 (CARLA loses 1 of 250 full views).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six counted families only",
+     "point": 3
+    },
+    {
+     "label": "all views at check places",
+     "point": 6
+    },
+    {
+     "label": "families with >5% of all their views dropped",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "L478.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Photos of the published per-photo file (errors_44runs.npz, 4,325 photos, seven benchmarks) missing from the panel files: 0 on every set.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L478.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "As L265.w2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L484.1",
+   "status": "computed",
+   "point": -21.6609,
+   "method": "Trained network over own MoGe-2 on NYUv2 (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": -23.6829
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": -20.1363
+    }
+   ]
+  },
+  {
+   "id": "L484.2",
+   "status": "computed",
+   "point": 41.6097,
+   "method": "Trained network over own MoGe-2 on KITTI (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 40.8518
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 41.8619
+    }
+   ]
+  },
+  {
+   "id": "L484.3",
+   "status": "computed",
+   "point": -9.4154,
+   "method": "Trained network over own MoGe-2 on ETH3D (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": -17.171
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": -7.4604
+    }
+   ]
+  },
+  {
+   "id": "L484.4",
+   "status": "computed",
+   "point": 13.8364,
+   "method": "Trained network over own MoGe-2 on iBims-1 (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 13.5337
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 14.8732
+    }
+   ]
+  },
+  {
+   "id": "L484.5",
+   "status": "computed",
+   "point": 5.5678,
+   "method": "Trained network over own MoGe-2 on DDAD (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 5.8444
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 6.2005
+    }
+   ]
+  },
+  {
+   "id": "L484.6",
+   "status": "computed",
+   "point": 15.4176,
+   "method": "Trained network over own MoGe-2 on DIODE (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 14.9312
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": 16.4643
+    }
+   ]
+  },
+  {
+   "id": "L484.7",
+   "status": "computed",
+   "point": -2.027,
+   "method": "Trained network over own MoGe-2 on HAMMER (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 0.2929
+    },
+    {
+     "label": "|mean e over starts|",
+     "point": -1.5827
+    }
+   ]
+  },
+  {
+   "id": "L484.8",
+   "status": "computed",
+   "point": 11.1004,
+   "method": "As L263.6 (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L484.9",
+   "status": "computed",
+   "point": 3.4213,
+   "method": "As L265.1 (point). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.1",
+   "status": "computed",
+   "point": -8.0701,
+   "method": "MoGe-2+.0407 over own MoGe-2 on NYUv2 (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.2",
+   "status": "computed",
+   "point": 19.7259,
+   "method": "MoGe-2+.0407 over own MoGe-2 on KITTI (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.3",
+   "status": "computed",
+   "point": -8.5913,
+   "method": "MoGe-2+.0407 over own MoGe-2 on ETH3D (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.4",
+   "status": "computed",
+   "point": 12.3141,
+   "method": "MoGe-2+.0407 over own MoGe-2 on iBims-1 (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.5",
+   "status": "computed",
+   "point": -0.428,
+   "method": "MoGe-2+.0407 over own MoGe-2 on DDAD (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.6",
+   "status": "computed",
+   "point": 11.3529,
+   "method": "MoGe-2+.0407 over own MoGe-2 on DIODE (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.7",
+   "status": "computed",
+   "point": 6.3293,
+   "method": "MoGe-2+.0407 over own MoGe-2 on HAMMER (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.8",
+   "status": "computed",
+   "point": 7.6137,
+   "method": "As L261.4 (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L485.9",
+   "status": "computed",
+   "point": 4.5651,
+   "method": "MoGe-2+.0407 over own MoGe-2, six benchmarks without KITTI (point). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L493.1",
+   "status": "computed",
+   "point": 28.4191,
+   "lo": 20.8141,
+   "hi": 35.1822,
+   "lo_sd": 0.1857,
+   "hi_sd": 0.2828,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 on ZEDD (46 places). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 30.2395
+    }
+   ]
+  },
+  {
+   "id": "L493.2",
+   "status": "computed",
+   "point": 2.4,
+   "lo": -6.3905,
+   "hi": 11.2768,
+   "lo_sd": 0.4734,
+   "hi_sd": 0.235,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 on RELLIS-3D (20 places, stored blocks). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 12.5333
+    }
+   ]
+  },
+  {
+   "id": "L493.3",
+   "status": "computed",
+   "point": -18.6241,
+   "lo": -30.1734,
+   "hi": -0.6539,
+   "lo_sd": 0.0523,
+   "hi_sd": 0,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 on FIORD (4 places). [standard]",
+   "ambiguity": "Starts as mean |e|; panel/. S3 FIORD interval not called exact: primary random redraw; exact enumeration of all 4^4 draws in lo_alts/hi_alts.",
+   "cannot_reason": "",
+   "exact_interval": false,
+   "lo_alts": {
+    "linear": -30.1802,
+    "lower": -30.1802,
+    "higher": -30.1802,
+    "nearest": -30.1802,
+    "midpoint": -30.1802
+   },
+   "hi_alts": {
+    "linear": -0.6539,
+    "lower": -0.6539,
+    "higher": -0.6539,
+    "nearest": -0.6539,
+    "midpoint": -0.6539
+   },
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": -25.1565
+    },
+    {
+     "label": "exact enumeration of 256 draws",
+     "point": -18.6241,
+     "lo": -30.1802,
+     "hi": -0.6539
+    }
+   ]
+  },
+  {
+   "id": "L494.1",
+   "status": "computed",
+   "point": 22.138,
+   "lo": 13.5499,
+   "hi": 29.7058,
+   "lo_sd": 0.2316,
+   "hi_sd": 0.3592,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0407 on ZEDD (46 places). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": 24.118
+    }
+   ]
+  },
+  {
+   "id": "L494.2",
+   "status": "computed",
+   "point": -17.8734,
+   "lo": -28.4451,
+   "hi": -7.774,
+   "lo_sd": 0.5216,
+   "hi_sd": 0.2297,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0407 on RELLIS-3D (20 places). [standard]",
+   "ambiguity": "Starts combined as mean |e| (PROTOCOL A2). Primary panel/, alt panel_orig/.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": -5.6351
+    }
+   ]
+  },
+  {
+   "id": "L494.3",
+   "status": "computed",
+   "point": -38.4739,
+   "lo": -77.1348,
+   "hi": -0.727,
+   "lo_sd": 2.2263,
+   "hi_sd": 0.7323,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Trained network over own MoGe-2 plus .0407 on FIORD (4 places). [standard]",
+   "ambiguity": "Starts as mean |e|; panel/. S3 FIORD interval not called exact: primary random redraw; exact enumeration of all 4^4 draws in lo_alts/hi_alts.",
+   "cannot_reason": "",
+   "exact_interval": false,
+   "lo_alts": {
+    "linear": -76.0788,
+    "lower": -76.0788,
+    "higher": -76.0788,
+    "nearest": -76.0788,
+    "midpoint": -76.0788
+   },
+   "hi_alts": {
+    "linear": -0.9586,
+    "lower": -0.9586,
+    "higher": -0.9586,
+    "nearest": -0.9586,
+    "midpoint": -0.9586
+   },
+   "alternatives": [
+    {
+     "label": "panel_orig",
+     "point": -46.0993
+    },
+    {
+     "label": "exact enumeration of 256 draws",
+     "point": -38.4739,
+     "lo": -76.0788,
+     "hi": -0.9586
+    }
+   ]
+  },
+  {
+   "id": "L495.1",
+   "status": "computed",
+   "point": 8.0671,
+   "lo": 6.1063,
+   "hi": 10.2859,
+   "lo_sd": 0.0762,
+   "hi_sd": 0.0789,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "MoGe-2+.0407 over own MoGe-2 on ZEDD (46 places). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L495.2",
+   "status": "computed",
+   "point": 17.1993,
+   "lo": 15.6633,
+   "hi": 19.0799,
+   "lo_sd": 0.0592,
+   "hi_sd": 0.0708,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "MoGe-2+.0407 over own MoGe-2 on RELLIS-3D (20 places). [standard]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L495.3",
+   "status": "computed",
+   "point": 14.3347,
+   "lo": -12.82,
+   "hi": 28.9169,
+   "lo_sd": 1.8237,
+   "hi_sd": 0.1745,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "MoGe-2+.0407 over own MoGe-2 on FIORD (4 places). [standard]",
+   "ambiguity": "S3 FIORD interval not called exact: primary random redraw; exact enumeration of all 4^4 draws in lo_alts/hi_alts.",
+   "cannot_reason": "",
+   "exact_interval": false,
+   "lo_alts": {
+    "linear": -12.2433,
+    "lower": -12.2433,
+    "higher": -12.2433,
+    "nearest": -12.2433,
+    "midpoint": -12.2433
+   },
+   "hi_alts": {
+    "linear": 28.8617,
+    "lower": 28.8617,
+    "higher": 28.8617,
+    "nearest": 28.8617,
+    "midpoint": 28.8617
+   },
+   "alternatives": [
+    {
+     "label": "exact enumeration of 256 draws",
+     "point": 14.3347,
+     "lo": -12.2433,
+     "hi": 28.8617
+    }
+   ]
+  },
+  {
+   "id": "L499.3",
+   "status": "computed",
+   "point": 0.4862,
+   "method": "Applied correction a = mean over starts of e_new - e_old, needed n = -e_old, check places (full views) of all 7 training families; within-family weighted centring; WLS slope with paper weights.",
+   "ambiguity": "Unit, weighting, family set and regression form not stated; primary = WLS of a on n with paper weights, within-family centring, 7 families.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six counted families",
+     "point": 0.4667
+    },
+    {
+     "label": "unweighted per view",
+     "point": 0.5398
+    },
+    {
+     "label": "place means, unweighted",
+     "point": 0.5364
+    },
+    {
+     "label": "stop places instead of check places",
+     "point": 0.544
+    }
+   ]
+  },
+  {
+   "id": "L499.4",
+   "status": "computed",
+   "point": 0.1139,
+   "method": "As L499.3 on the seven benchmarks (own MoGe-2 normal setting, panel/), within-set centring, paper weights.",
+   "ambiguity": "As L499.3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unweighted per photo",
+     "point": 0.1293
+    },
+    {
+     "label": "place means, unweighted",
+     "point": 0.1315
+    }
+   ]
+  },
+  {
+   "id": "L500.1",
+   "status": "computed",
+   "point": 8.4986,
+   "lo": 4.6302,
+   "hi": 12.5227,
+   "lo_sd": 0.2559,
+   "hi_sd": 0.1751,
+   "n_seeds": 10,
+   "B": 1000,
+   "method": "Best constant in hindsight k = argmin A(|e_old+k|) on seven benchmarks (weighted median of -e, paper weights) = .0612; gain of MoGe-2+k over own MoGe-2. [standard]",
+   "ambiguity": "Fit criterion and refit per draw not stated; primary = weighted L1 fit, constant fixed in redraws.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "constant refitted inside each draw",
+     "point": 8.4986,
+     "lo": 4.9657,
+     "hi": 13.0216
+    }
+   ]
+  },
+  {
+   "id": "L522.1",
+   "status": "computed",
+   "point": 0.040744,
+   "method": "As L261.1.",
+   "ambiguity": "As L261.1.",
+   "cannot_reason": "",
+   "note": "Duplicate of L261.1."
+  }
+ ],
+ "files_read": [
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 1-30, 67-125, 227-246, 255-320, 465-525)",
+  "research_autonomy/audits/A1_replication/LIST.json (rows of G07_network)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-36: Tolerances, Blindness)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/results/r4_C1/runs/{b0,b1,b2}/panel/*.jsonl and panel_orig/*.jsonl",
+  "research_autonomy/results/r4_C1/runs/{b0,b1,b2}/gate.jsonl",
+  "research_autonomy/results/r4_C1/runs/{b0,b1,b2}/config.json",
+  "research_autonomy/results/r4_C1/runs/b0/best.json (early-stopping aggregates, seen once)",
+  "research_autonomy/results/r4_C1/runs/b0/log.jsonl (head and tail; per-family stop errors used only to identify v=0 as full views)",
+  "research_autonomy/results/r4_C1/leaks.json",
+  "research_autonomy/results/r4_C1/dimed_ensemble.tgz (file listing only)",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz and README.md",
+  "research_autonomy/experiments/R4_final/PROTOCOL.md",
+  "research_autonomy/experiments/R4_final/C2_VIEWS.md (first 30 lines)",
+  "research_autonomy/experiments/R2/PROTOCOL.md",
+  "research_autonomy/experiments/R2/block_d.json, block_d_diag.json (top-level keys only; values not read)",
+  "research_autonomy/experiments/R3_explore/README.md (first 60 lines)",
+  "research_autonomy/experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz (first record only)",
+  "research_autonomy/results/r4_B/{b1,b2,b2_qwen,b3}_stage1.jsonl (first record; covered counts)",
+  "iLab ilab1:/freespace/local/$USER/train/c1/{ark,av2,ca,hs,ms1,ms2,pi,ta}/index.jsonl (copied to G07_network/ilab_index/)",
+  "iLab ilab1:/common/users/$USER/vo/blockD.tar (copied and extracted to G07_network/ilab_blockD/)",
+  "iLab directory listings: ~, /common/users/$USER, /common/users/$USER/vo, /freespace/local/$USER/train, train/c1, train/c1/runs",
+  "memory ilab-access.md and ~/.local/bin/ilab (tool usage)"
+ ],
+ "ambiguities": [
+  ".0407 fit criterion and weighting not stated: primary = weighted L1 (weighted median of -e) over the 165 stop places, families equal (7 incl. CARLA), places equal, full views; gives .040744.",
+  "Combination of the three random starts not stated: primary = per photo/view mean over starts of |e| (R4_final PROTOCOL Amendment 2).",
+  "Benchmark photo preparation for the network: primary panel/ (prepared like training photos, S4; PROTOCOL Amendment 5), alternative panel_orig/.",
+  "Leave-one-benchmark-out and hindsight constants: fit criterion (primary weighted L1) and refit inside redraws (primary fixed; refit as alternative) not stated.",
+  "L261.10 and L261.12 do not name the MoGe-2 run: primary published run; own run as alternative.",
+  "Table S3 FIORD intervals not called exact: primary random redraw; exact enumeration in lo_alts/hi_alts.",
+  "Held-out places use full views only (PROTOCOL Amendment 2), not stated in the paper.",
+  "ARKitScenes poster leak: primary removes the 24 listed check views; alternative removes the 17 homes.",
+  "Small network 'older, finer' places: primary = scene field stored in the Block D records.",
+  "Correction slopes (.48, .11): unit, weighting, family set and regression form not stated; primary WLS with paper weights and within-set centring.",
+  "Training places of the larger network: counting rule not stated; primary = training-role places with at least one view kept by the drop rule (2,306); 2,348 without the drop.",
+  "Views left out at held-out places: which views/places/families not stated; primary = check places, full views, all seven families (4 families, .4 to 7.9%)."
+ ],
+ "notes": "Place labels reproduce the Table 4 place counts on all ten sets (NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, DIODE 20, HAMMER 7, ZEDD 46, RELLIS-3D 20, FIORD 4), for our panel files and the published per-photo file. e_old is identical in panel/, panel_orig/ and all three starts; gate.jsonl e_old equals the reduced-setting e of the iLab training index. [standard] = panel e_old (own MoGe-2) and e_new (network), places of 3.1, A with sets/places/photos equal, gain 100(1-A_m/A_r), places redrawn within sets, percentile, 10 seeds x B=1000, mean and sd over seeds. Two rows cannot be recomputed (L478.2 fit of .0469; L478.3 input-shape share). L267.w1 is a partial check. Full method texts and raw outputs: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G07_network/recomputed.json, NOTES.md, out_*.json; scripts common.py, fit_constant.py, bench.py, gate.py, lobo.py, lobo_drop_refit.py, small_net.py, counts.py, assemble.py."
+}

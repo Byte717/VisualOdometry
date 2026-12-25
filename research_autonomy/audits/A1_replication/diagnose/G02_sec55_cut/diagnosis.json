@@ -1,0 +1,162 @@
+{
+ "group": "G02_sec55_cut",
+ "notes": "No paper transcription errors, source bugs or replicator bugs were found: every printed value equals its source.\n\nThe 13 differences come from three things:\n1. Interval ends that sit at 0 within the noise of the draws (UniK3D-L without DIODE; UniK3D-L with own constants).\n2. Method details the paper leaves out. In S6 every model has a share of its own (MoGe-2 and the mean of the other four are scanned separately), each run uses 10,000 draws, and the first count used a grid where MoGe-2 alone and the average moved independently of each other.\n3. A loose verbal range (\"3 to 4%\").\n\nOne point affects the wording of a verdict. The S6 call \"on the edge\" holds only for single runs when each model has its own share. With one common share, every single run of 10,000 draws keeps its lower end above 0 (.13 to .76), and the pooled lower end is above 0 under both readings. That is why the per-model share should be stated.\n\nChecks were run on CPU with the source's unchanged functions from code/x12, writing only under diagnose/G02_sec55_cut/:\n- check_border.py / check_border.out.txt\n- check_width.py / check_width.out.txt\n- check_ray_axis.py / check_ray_axis.out.txt\n- DIAGNOSIS.md\n\nThe source's printed values were reproduced exactly: 9.63–10.10, .13–.73, −.05–.96, −.02–1.17, −0.33/−0.43, 3.5%/3.8%.",
+ "rows": [
+  {
+   "id": "L291.w3",
+   "source_value": "3 (depthpro2_h, metricanything_pointmap, foundationgeo); UniK3D-L 11.5 [-0.3, 22.0], Depth Pro 2 L 8.0 [-0.4, 15.3]; N394: UniK3D-L lower end -.24 to +.14 in six more runs of 20,000",
+   "source_where": "code/x12/e28_without_diode.out.txt:39 (count), :28 and :30 (intervals); reports/NUMBERS.md:557 (N393), :558 (N394, experiments/X12_reasoned_ideas/E28_trace.md:184)",
+   "source_method": "Counting P (NYUv2 blocks of 8, DDAD blocks of 80, places equal within a set, sets equal), unknown camera, six sets without DIODE. One run of 10,000 whole-place redraws (seed 20261223), with the same draws as for seven sets. Percentile 95% interval; a run counts if its lower end is above 0.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "Same method, different draws. UniK3D-L's lower end lies on 0. The source's single run of 10,000 draws gives -0.33, so the count is 3. The replicator's mean of 10 runs of 1,000 draws gives +0.14 (sd .69, standard error about .22), so the count is 4. With many draws the lower end is slightly below 0, so the printed 3 is the large-draw answer.",
+   "verification": "check_border.py runs the source's means/gain on 20 seeds x 10,000 draws.\n- Source seed: reproduces -0.33 (UniK3D-L) and -0.43 (Depth Pro 2 L).\n- Pooled 200,000 draws: UniK3D-L [-0.124, 21.93], with 2.61% of draws below 0; Depth Pro 2 L [-0.426, 15.39].\n- Per 10,000-draw seed: UniK3D-L lower end -0.38 to +0.26, above 0 in 6 of 20 seeds.\n- First 1,000 draws of each seed: mean lower end -0.10 (sd .58), above 0 in 9 of 20.\n- None of the other 12 runs is near 0 from above.\n- Count with pooled draws: 3.",
+   "verified_value": 3,
+   "correction": "",
+   "matters": "no; the paper already says UniK3D-L is right on the border, and many draws give 3."
+  },
+  {
+   "id": "L374.w8",
+   "source_value": "3 (as L291.w3)",
+   "source_where": "code/x12/e28_without_diode.out.txt:39; reports/NUMBERS.md:557 (N393), :558 (N394)",
+   "source_method": "As L291.w3: counting P, six sets without DIODE, unknown camera, one run of 10,000 place redraws; a run counts if its lower end is above 0.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "Same quantity as L291.w3. UniK3D-L's lower end lies at 0 within draw noise. The replicator's averaged 1,000-draw lower end (+0.14) fell just above 0, while the source's run and the 200,000-draw pooled interval (-0.12) fall just below it.",
+   "verification": "As L291.w3. Pooled 200,000 draws: UniK3D-L lower end -0.124, Depth Pro 2 L -0.426. The count is 3.",
+   "verified_value": 3,
+   "correction": "",
+   "matters": "no; the count of 3 holds with many draws. Line 374 omits the border qualifier, but the number is right."
+  },
+  {
+   "id": "L291.w6",
+   "source_value": "2 of 18 at 4,000 draws (UniK3D-L 10.2 [-0.1, 19.0]); UniK3D-L 10.23 [0.11, 19.03] at 40,000 draws, with 2.39% of draws below 0",
+   "source_where": "code/paper_numbers_2.out.txt:83 (count), :71 (UniK3D-L, 4,000 draws), :86 (B5b, 40,000 draws); reports/NUMBERS.md:520-522 (N356-N358); code/x12/e28_without_diode_2.out.txt:21 ([-0.3, 19.0])",
+   "source_method": "Each model and MoGe-2 get their own constant k minimising the mean |e+k| on the other six benchmarks (weighted median of -e, places then sets equal), refitted in every draw. The gain is taken of model+k over MoGe-2+k, with counting P and place redraws. PN2 B5 counts intervals above 0 at 4,000 draws; B5b reruns UniK3D-L at 40,000.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper's 'two' counts clear leads and names UniK3D-L separately as 'on the edge' (10.2% [.1, 19.0]). The replicator counted mechanically: lower end 0.01 > 0, so 3. Elsewhere the paper uses 'clear' to mean an interval that excludes 0 (S6), and the paper's own printed [.1, 19.0] excludes 0, so it admits 3 as well. The source itself gives 2 at 4,000 draws and an interval above 0 at 40,000 draws. Neither number is wrong.",
+   "verification": "check_border.py runs the source's own_constant on 10 seeds x 10,000 draws.\n- UniK3D-L pooled lower end: +0.001, with exactly 2.50% of draws below 0.\n- Per seed: -0.17 to +0.23.\n- First 4,000 draws per seed: -0.31 to +0.34, below 0 in 6 of 10.\n- MetricAnything (10.90) and Depth Pro 2 largest (10.66) are far above 0.\nThe count of clear leads is 2; the mechanical count is 2 or 3 depending on the draws.",
+   "verified_value": 2,
+   "correction": "",
+   "matters": "no; the two clear leads are robust, and UniK3D-L's edge status is stated in the same sentence."
+  },
+  {
+   "id": "L374.w9",
+   "source_value": "2 (as L291.w6)",
+   "source_where": "code/paper_numbers_2.out.txt:83, :71, :86; reports/NUMBERS.md:520-522 (N356-N358)",
+   "source_method": "As L291.w6: own constants fitted on the other six benchmarks, refitted in every draw; intervals from place redraws (4,000 draws in B5, 40,000 for UniK3D-L in B5b).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "'The same two stayed clearly ahead' is true. However, UniK3D-L's printed interval [.1, 19.0] also lies above 0, and line 374, unlike line 291, does not name it. So a mechanical count gives 3.",
+   "verification": "As L291.w6. The UniK3D-L lower end is +0.001 over 100,000 draws (2.50% of draws below 0), which is on the border.",
+   "verified_value": 2,
+   "correction": "Line 374, old -> new:\nold: \"With a constant of its own for every model, the same two stayed clearly ahead.\"\nnew: \"With a constant of its own for every model, the same two stayed clearly ahead, and UniK3D-L (10.2% [.1, 19.0]) was on the edge.\"",
+   "matters": "no; it only clarifies the count."
+  },
+  {
+   "id": "L351.7",
+   "source_value": "ray/axis ratio: median 1.035, mean 1.038 (3.5% and 3.8%)",
+   "source_where": "code/x12/ray_axis_made_up.out.txt:1; reports/NUMBERS.md:687 (N520)",
+   "source_method": "sqrt(1 + (u/1336)^2 + (v/1321)^2) on a 16-pixel grid of pixel centres over 1,024 x 768; the source prints the median and the mean.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "'3 to 4%' is a rounded bracket that contains every measure, including the source's 3.5% (median) and 3.8% (mean). It is not a computed minimum. The replicator read the '3' as the smallest computed variant, 3.57%, and that variant also lies inside the bracket.",
+   "verification": "check_ray_axis.py, on the source grid and on all pixels:\n- 1336 x 1321: median 3.48-3.49%, mean 3.76%.\n- 1321 x 1321: median 3.52-3.53%, mean 3.81%.\n- mean ln: 3.66-3.71%; 1 - mean(1/ratio): 3.57-3.62%.\nAll lie in 3 to 4%.",
+   "verified_value": 3.5,
+   "correction": "Optional, old -> new:\nold: \"which differ by 3 to 4% on average\"\nnew: \"which differ by 3.5% in the middle pixel and 3.8% on average\"",
+   "matters": "no"
+  },
+  {
+   "id": "L536.7",
+   "source_value": "9.63 (gain range 9.63 to 10.10)",
+   "source_where": "code/x12/last_checks_A.out.txt:7 (grid lines 2-6); reports/NUMBERS.md:672 (N508)",
+   "source_method": "last_checks.py part A. DIODE e is shifted by share*ln(1336.3/1321.38). MoGe-2 has share a; the other four have mean share b; each runs over {0,.25,.5,.75,1}. The average moves by (a+4b)/5, which is consistent with MoGe-2 inside it. Counting F, S5 places, true camera, seven sets, 10 seeds x 10,000 draws; the minimum is taken over the 5x5 grid.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The source lets each model have its own share. The minimum, 9.63, is at a=0, b=1: MoGe-2 does not follow and the other four follow fully. The replicator's primary reading used one common share for all models (the diagonal a=b), which gives 9.69. The text 'every model follow it by some share from 0 to 1, the same on all photos of DIODE' admits both readings. The replicator's own alternative 'one share per model' gives 9.6291.",
+   "verification": "check_width.py reruns part A with the source's seeds and reproduces 9.63-10.10, .13-.73 and -.05-.96 exactly. On the same draws the diagonal alone gives a gain of 9.70 to 10.01.",
+   "verified_value": 9.63,
+   "correction": "Old -> new:\nold: \"We let every model follow it by some share from 0 to 1, the same on all photos of DIODE (calculated).\"\nnew: \"We let every model follow it by a share of its own from 0 to 1, the same on all photos of DIODE (calculated; MoGe-2 and the mean of the other four each at 0, .25, .5, .75 and 1; ten runs of 10,000 draws).\"",
+   "matters": "no for the value. It matters for the reading of the S6 verdict (see L536.11)."
+  },
+  {
+   "id": "L536.8",
+   "source_value": "10.10",
+   "source_where": "code/x12/last_checks_A.out.txt:7 (cell a=1, b=0 on line 6); reports/NUMBERS.md:672 (N508)",
+   "source_method": "As L536.7: per-model shares on the 5x5 grid of (MoGe-2's share, the other four's mean share); the maximum is taken over the grid.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The maximum, 10.10, is at a=1, b=0: MoGe-2 follows fully and the others do not. With one common share the maximum is 10.01, at share 0. The replicator's per-model alternative gives 10.1008.",
+   "verification": "check_width.py: grid maximum 10.10 at (1,0); diagonal maximum 10.01.",
+   "verified_value": 10.1,
+   "correction": "As L536.7 (state 'a share of its own').",
+   "matters": "no"
+  },
+  {
+   "id": "L536.9",
+   "source_value": ".13 (pooled lower end range .13 to .73)",
+   "source_where": "code/x12/last_checks_A.out.txt:7; reports/NUMBERS.md:672 (N508)",
+   "source_method": "As L536.7. The 2.5th percentile is taken over the ten seeds' 100,000 pooled draws in each grid cell, then the minimum over cells.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The minimum is at a=0, b=1 (.13). With one common share the minimum is .27 on the source's draws, and .314 on the replicator's 10 x 1,000 draws. The replicator's per-model alternative, .1543, matches within draw noise.",
+   "verification": "check_width.py: grid pooled lower ends .13 to .73; diagonal only .27 to .55.",
+   "verified_value": 0.13,
+   "correction": "As L536.7.",
+   "matters": "no; the pooled lower end stays above 0 under both readings."
+  },
+  {
+   "id": "L536.10",
+   "source_value": ".73",
+   "source_where": "code/x12/last_checks_A.out.txt:7 (cell a=1, b=0); reports/NUMBERS.md:672 (N508)",
+   "source_method": "As L536.9: maximum over the grid of the pooled lower end.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The maximum is at a=1, b=0 (.73). With one common share it is .55 on the source's draws and .6125 on the replicator's. The replicator's per-model alternative, .7974, matches within draw noise (1,000 vs 10,000 draws per run).",
+   "verification": "check_width.py: pooled lower end at (1,0) is .73; diagonal maximum .55.",
+   "verified_value": 0.73,
+   "correction": "As L536.7.",
+   "matters": "no"
+  },
+  {
+   "id": "L536.11",
+   "source_value": "-.05 (single-seed lower end range -.05 to .96, single seeds of 10,000 draws)",
+   "source_where": "code/x12/last_checks_A.out.txt:7; reports/NUMBERS.md:672 (N508)",
+   "source_method": "As L536.7. The lower end is computed in each of the 10 seeds of 10,000 draws for each of the 25 grid cells, then the minimum over seeds and cells.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The main driver is the number of draws per run, which the paper does not give: the source uses 10,000 and the replicator 1,000. The range over single runs widens as the number of draws per run shrinks. The share reading of L536.7 is a second factor. Only per-model shares together with 10,000 draws per run give -.05.",
+   "verification": "check_width.py on the source's draws:\n- Grid, first 1,000 draws per run: -.46 to 1.13.\n- Common share, 1,000 draws: -.32 to .98.\n- Common share, 10,000 draws: .13 to .76.\n- Grid, 10,000 draws: -.05 to .96 (the source's values, reproduced).",
+   "verified_value": -0.05,
+   "correction": "Old -> new:\nold: \"but −.05 to .96% in single runs\"\nnew: \"but −.05 to .96% in single runs of 10,000 draws\"\nAlso state the per-model share as in L536.7.",
+   "matters": "no change to the printed verdict. However, 'on the edge' rests only on the single runs with per-model shares: with one common share every run of 10,000 draws keeps its lower end above 0 (.13 to .76)."
+  },
+  {
+   "id": "L536.12",
+   "source_value": ".96",
+   "source_where": "code/x12/last_checks_A.out.txt:7; reports/NUMBERS.md:672 (N508)",
+   "source_method": "As L536.11: the maximum single-seed lower end over 10 seeds x 25 cells, 10,000 draws each.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The replicator's 1.38 is the maximum over runs of only 1,000 draws. The source's .96 is the maximum over runs of 10,000 draws, at a=1, b=0. The share reading also contributes: the diagonal at 10,000 draws reaches only .76.",
+   "verification": "check_width.py: grid, 10,000 draws: maximum .96 (reproduced); grid, first 1,000 draws: 1.13; common share, 1,000 draws: .98.",
+   "verified_value": 0.96,
+   "correction": "As L536.11 (add 'of 10,000 draws').",
+   "matters": "no"
+  },
+  {
+   "id": "L536.13",
+   "source_value": "-0.02 (lower end over grid and seeds -0.02 to 1.17)",
+   "source_where": "code/x12/diode_width.out.txt:18 (seeds on lines 3-7); reports/NUMBERS.md:673 (N509)",
+   "source_method": "diode_width.py. The share a of MoGe-2 alone and the share b of the whole average are scanned independently, each in {0,.25,.5,.75,1}. Counting F, true camera, seven sets, five seeds (20261223, 1, 2, 3, 4) of 10,000 draws. The range is taken over all cells and seeds.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The minimum is at seed 4, a=0, b=1 (MoGe-2 still, the average fully moved), which is the case the paper describes. On the source's draws the replicator's reading (row a=0) also gives -0.02. The replicator's -.75 comes from runs of only 1,000 draws (and 10 runs rather than 5).",
+   "verification": "check_width.py part B reproduces -0.02 to 1.17. Row a=0 on the source's draws: -0.02 to 0.93. Cell (0,1) alone: -0.02 to 0.40.",
+   "verified_value": -0.02,
+   "correction": "Add 'of 10,000 draws' (see L536.14 for the full replacement).",
+   "matters": "no; this count is superseded."
+  },
+  {
+   "id": "L536.14",
+   "source_value": "1.17",
+   "source_where": "code/x12/diode_width.out.txt:18 (seed 1 on line 4: lower end over the grid 0.40 to 1.17); reports/NUMBERS.md:673 (N509)",
+   "source_method": "As L536.13: an independent 2-D grid of MoGe-2's share and the average's share, with 5 seeds x 10,000 draws; the maximum over cells and seeds.",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "The 1.17 comes from seed 1 at a=1, b=0, where MoGe-2 moved fully while the average containing it stood still. The paper describes the first count only as 'MoGe-2 stand still while the average ... moved fully'. Under that description the source's own draws give at most 0.93. The text is therefore incomplete. The replicator's 1.38 adds noise from runs of 1,000 draws on top of that.",
+   "verification": "check_width.py part B: maximum 1.17 at (seed 1, a=1, b=0); restricted to a=0, the maximum is 0.93 at (seed 1, 0, 0); cell (1,0) alone gives 0.79 to 1.17.",
+   "verified_value": 1.17,
+   "correction": "Old -> new:\nold: \"had said the same (−.02 to 1.17% in single runs), but it had let MoGe-2 stand still while the average that contains it moved fully, which cannot be.\"\nnew: \"had said the same (−.02 to 1.17% in single runs of 10,000 draws), but it had let MoGe-2 and the average that contains it follow by unrelated shares, down to MoGe-2 standing still while the average moved fully, which cannot be.\"",
+   "matters": "no; this count is superseded and its verdict ('on the edge') is the same as the new one."
+  }
+ ]
+}

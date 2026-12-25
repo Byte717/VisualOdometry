@@ -1,0 +1,129 @@
+{
+ "items": [
+  {
+   "id": "L327.2",
+   "status": "computed",
+   "point": 279,
+   "method": "Counted the lines (one JSON record per look) of experiments/R3_explore/judge_log.jsonl. The R3_explore README names this file as the record of every look at the judge half. Result: 279 records, 32 distinct ideas, 2026-12-23 01:18:58 to 03:03:48.",
+   "ambiguity": "None material. Repeated checks count as separate looks, as the log records them (for example the camera-1 and contrarian-3 checks logged at both 01:25:54 and 01:27:00).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L327.3",
+   "status": "computed",
+   "point": 147,
+   "method": "Counted the judge_log.jsonl records whose note starts with \"check\", the label of the second-agent checks. A word search for \"check\" anywhere in the note finds the same 147 records. 147 of 279.",
+   "ambiguity": "Primary reading: a look is a check by a second agent if its note is labelled \"check\". Two error-model-4 records carry the label although in time they sit among the tester's first looks. They are counted as checks, as labelled.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.4",
+   "status": "computed",
+   "point": 16.5475,
+   "lo": 5.178,
+   "hi": 27.506,
+   "lo_sd": 0.574,
+   "hi_sd": 0.459,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Data: experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, arms ensemble/U (average of four, equal weights on log depth) and metricanything_pointmap/U. |e| = |e_med| per photo. FIORD without Building_In_02, Building_In_19, Hall_In_20 and Bridge_Out_00, the four views named in PANEL.md side analysis 3; this leaves 88 views in 4 places. Photos equal within place, places within set, sets equal; gain = 100(1 - A_avg/A_MA). Interval: places redrawn with replacement within each set (stratified), 20 seeds x B=1000, 2.5/97.5 percentiles (numpy linear). Pipeline check: with all 92 views the same code reproduces Table 1 (ZEDD 13.6, RELLIS-3D 20.5, FIORD 17.7, all 16.48 with .196/.164; interval 5.09 [sd .58], 27.46 [sd .46] against the printed [5.2, 27.6]). Without the four views: MA .1971, average .1645, FIORD alone 17.9.",
+   "ambiguity": "The paper does not name the four views; they were taken from PANEL.md side analysis 3, which was fixed before the score, as the task allowed. FIORD keeps 4 places after the removal. The paper does not state its percentile definition or B.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "Counted the FIORD views named in the pre-score side analysis 3 of experiments/R2/PANEL.md (Building_In_02, Building_In_19, Hall_In_20, Bridge_Out_00). All four are among the 92 FIORD view ids in gate1_records/fiord.jsonl.gz and in the iLab panel index; removing them leaves 88.",
+   "ambiguity": "This counts the views the project marked as misaligned. The 8 to 10 px offsets that define them are not stored per view in any raw record found (see L356.1), so the selection rule could not be re-measured. The count of the selection itself is exact.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.1",
+   "status": "cannot",
+   "point": null,
+   "method": "Searched for per-view photo-to-laser offset measurements from the FIORD preparation. iLab vo/data/fiord/report.json holds only per-scene median match offsets (Kitchen_In 5.19 px, Building_In 3.71, Hall_In 2.97, Bridge_Out 2.85) and one dropped view (Hall_In_22, 16.8 px). Also checked: align/*.json (per-scene only), panel/index.jsonl and the panel npz files (rgb, depth and K only), data/g1/fiord/index.jsonl, the check images (overlays without numbers), and text searches of the iLab vo tree and the local repository for the four view names.",
+   "ambiguity": "",
+   "cannot_reason": "No raw per-view offset measurement for the four views is stored on this Mac or on iLab. The only source for \"8 to 10 px\" is the pre-score data-review note in PANEL.md, which is text, not a measurement. Measuring again would need the photo-to-laser matching step (laser renders and the matching program), which means re-running data preparation."
+  },
+  {
+   "id": "L356.2",
+   "status": "cannot",
+   "point": null,
+   "method": "As L356.1.",
+   "ambiguity": "",
+   "cannot_reason": "As L356.1: the per-view offsets (upper end 10 px) are in no raw record found here or on iLab, only in a text note in the PANEL.md data review."
+  },
+  {
+   "id": "L478.2",
+   "status": "computed",
+   "point": 0.046897,
+   "method": "Raw per-view MoGe-2 errors at the 165 stop places come from a copy of iLab results/r4/c1/dry/norm.jsonl. It holds the 1,129 stop views that are the v=0 views of results/r4_C1/runs/b0/gate.jsonl: field e (reduced setting) is identical to gate e_old, and field enorm is MoGe-2 at its normal setting. The 165 places: PanoInfinigen 50, MetricScenes 47, ARKitScenes 27, Argoverse2 24, Hypersim 13, TartanAirV2 3, CARLA 1. The fit criterion was identified on the first version. On the reduced-setting e (v0 views), the c that minimises the mean over families of the mean over places of the mean over views of |e + c| (a weighted median) is .04074, the printed .0407 (grid search .04075). The other criteria tried give .010 to .047. The same criterion on enorm gives .046897 (grid .04689).",
+   "ambiguity": "The paper states neither the fit criterion nor what the \"estimate\" for ARKitScenes and Argoverse 2 is. Primary reading: fitted exactly like .0407, using the criterion that reproduces .0407. The ARKitScenes and Argoverse 2 values are taken as stored in enorm, whatever estimate made them. Other criteria on enorm: .0526 with views equal within family, .0531 for the plain median, .0416 for the plain mean.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L592.4",
+   "status": "computed",
+   "point": 29.4281,
+   "method": "Data: our TUM-Ref runs on the 215 uncut stored photos (copy of iLab results/tumref/*.jsonl), reg U. Per photo, e of the average = mean of the signed e_med of MetricAnything, FoundationGeo-1.1, UniDepthV2-L and UniK3D-L. Gain = 100(1 - mean|e_avg|/mean|e_MA|), photos equal: MA .0860, average .0607. The same on the loader-cut photos (results/tumref_eval) gives 25.24 (printed 25.2). Also matching the printed text: the cut moves the four members by a median |de| of .009 to .016, and MoGe-2 (without normals) by .070.",
+   "ambiguity": "Primary reading, chosen before computing because only per-model records exist for the uncut photos: the average is the mean of the members' signed e. The literal section 5.1 reading (e of the averaged log-depth map) is not stored for uncut photos. For cut photos, the iLab dry-run record results/dry/tumref/arms.jsonl holds the averaged map (ensemble/U); it gives 24.65 instead of 25.24. So the printed 25.2 matches the mean-of-signed-e reading.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L590.8",
+   "status": "cannot",
+   "point": null,
+   "method": "Our cut-photo runs exist: copies of iLab results/tumref_eval for all 5 models plus MoGe-2 with normals, 215 photos, U and K. The published per-photo TUM-Ref errors of [1] were not found. They are not in results/dimed_errors/errors_44runs.npz or results/r4_C1/dimed_ensemble.tgz (seven sets only), not in the iLab TUM-Ref package or npz files, and not in the Hugging Face caches on the Mac or on iLab. Text searches of the iLab vo tree, the iLab home folder and the local repository found only our own runs.",
+   "ambiguity": "",
+   "cannot_reason": "The published per-photo TUM-Ref errors of [1] are needed to compute |e_ours - e_published|. They are stored neither on this Mac nor on iLab, as far as a search of both shows, and fetching them from DIMED needs internet, which this audit does not allow."
+  },
+  {
+   "id": "L590.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "As L590.8.",
+   "ambiguity": "",
+   "cannot_reason": "As L590.8: without the published per-photo TUM-Ref errors of [1], the number of models that match within .001 cannot be counted."
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/LIST.json (the 10 assigned rows)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-64)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 67-176, 259-368, 449-538, 576-667)",
+  "research_autonomy/experiments/R3_explore/README.md",
+  "research_autonomy/experiments/R3_explore/judge_log.jsonl",
+  "research_autonomy/experiments/R2/PANEL.md (only grep-printed lines 8, 14, 24, 26, 28, 32, 34, 36; line 36 names the four views)",
+  "research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/rellis.jsonl.gz",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz (keys only)",
+  "research_autonomy/results/r4_C1/dimed_ensemble.tgz (member list only)",
+  "research_autonomy/local_archive/cited_scratch_2026-12-24.tar.gz (member list only)",
+  "research_autonomy/results/r4_C1/runs/b0/config.json",
+  "research_autonomy/results/r4_C1/runs/b0/best.json",
+  "research_autonomy/results/r4_C1/runs/b0/log.jsonl (first 600 bytes)",
+  "research_autonomy/results/r4_C1/runs/b0/gate.jsonl",
+  "research_autonomy/results/r4_C1/runs/b1/gate.jsonl",
+  "research_autonomy/results/r4_C1/runs/b2/gate.jsonl",
+  "iLab /common/users/$USER/vo/data/fiord/report.json (copy)",
+  "iLab /common/users/$USER/vo/data/fiord/align/{Bridge_Out,Building_In,Hall_In,Kitchen_In}.json (copies)",
+  "iLab /common/users/$USER/vo/data/fiord/panel/index.jsonl (copy)",
+  "iLab /common/users/$USER/vo/data/fiord/panel/Building_In_02.npz (keys and K only)",
+  "iLab /common/users/$USER/vo/data/g1/fiord/index.jsonl (head and grep)",
+  "iLab /common/users/$USER/vo/data/fiord/checks/ov.jpg, ov_Building_In_02.jpg, pairs_Building_In_0.jpg (viewed); ov_Building_In_19.jpg, sheet_Building_In.jpg (copied, not viewed)",
+  "iLab /common/users/$USER/vo/data/TUM-Ref/manifest.json, .index.txt (head), fr3_long_office/0000/meta.json, source.json",
+  "iLab /common/users/$USER/vo/data/tumref_eval/fr3_long_office__0000.npz (keys and K only)",
+  "iLab /common/users/$USER/vo/results/tumref/*.jsonl (6 files, copies)",
+  "iLab /common/users/$USER/vo/results/tumref_eval/*.jsonl (6 files, copies)",
+  "iLab /common/users/$USER/vo/results/dry/tumref/arms.jsonl (copy)",
+  "iLab /common/users/$USER/vo/results/r4/{ca,ms,pi}/moge2.jsonl, hs/pred/moge2.jsonl, ta/chk0/moge2.jsonl (copies; pilot runs, not used)",
+  "iLab /common/users/$USER/vo/results/r4/ta/index_final.jsonl (first 400 bytes)",
+  "iLab /common/users/$USER/vo/results/r4/c1/dry/norm.jsonl (copy)",
+  "iLab /common/users/$USER/vo/results/r4/c1_scored.tgz (member list only)",
+  "Directory listings and file-name search output only (no file opened): iLab home, /common/users/$USER/*, vo/data, vo/results, vo/results/r4/*, vo/results/r4/c1/*, vo/weights/hf/hub; local results/, results/r4_C1, experiments/R2, ~/.cache/huggingface/hub; grep -l / find / mdfind for FIORD view names, long_office, TUM, dimed"
+ ],
+ "notes": "Second-chance replication, CPU only: 6 of 10 rows computed, 4 could not be. L356.1 and L356.2 fail because the per-view photo-to-laser offsets are not stored as raw records. L590.8 and L590.w3 fail because the published per-photo TUM-Ref errors of [1] are stored neither on this Mac nor on iLab, and the audit allows no internet.\n\nFindings:\n(1) L478.2: .0469 is reproduced (.046897) only by the fit rule that also reproduces .0407 from the reduced-setting errors: an L1 fit with families equal, places equal within family and views equal within place, on the v=0 views only. Other plausible rules give .010 to .053, so the paper should state the rule.\n(2) TUM-Ref: the printed 25.2 (cut photos) matches the mean of the members' signed e, not the e of the averaged log-depth map (24.65 from the dry-run ensemble record). The 29.4 (uncut photos) can only be computed under the mean-of-signed-e reading.\n(3) L356.4: dropping the four FIORD views moves the Table 1 gain from 16.48 to 16.55; both interval ends agree with the printed ones within 4 s.\n\nAll outputs are under /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/second_chance/: recomputed.json, scripts/{fiord_drop4.py, tumref_avg4.py, const_fit.py}, fiord_drop4.json, tumref_avg4.json, const_fit.json, and the iLab copies in ilab_copies/.\n\nForbidden files not opened: NUMBERS.md, repository code, *.out.txt, RESULT/RULING/verdict/summary files and experiments/R2/parity.json."
+}

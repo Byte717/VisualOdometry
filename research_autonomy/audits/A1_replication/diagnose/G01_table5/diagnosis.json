@@ -1,0 +1,42 @@
+{
+ "group": "G01_table5",
+ "rows": [
+  {
+   "id": "L279.3",
+   "source_value": "17.5 [10.9, 24.1]",
+   "source_where": "reports/NUMBERS.md:521 (N357) <- code/paper_numbers_2.out.txt:68 'MetricAnything: 17.5 [10.9, 24.1]' (part B5)",
+   "source_method": "code/paper_numbers_2.py:156-178 (fitted/own/B5): for each held-out set, k = -(weighted median of e over the other six sets), with photos equal within a place, places within a set and sets equal, i.e. the k that minimises the paper's weighted mean |e+k|. k is fitted again inside every one of 4,000 paired place redraws (sets fixed); the gain is 100*(1-E_model/E_MoGe2) with percentile ends.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The printed value equals its source. The replicator's primary reading O fitted each constant once and held it fixed in the draws, which gives narrower ends (11.92, 23.13). The source refits the constants in every draw. The paper says only 'Own constants are fitted on the other six benchmarks' and never says whether the fit is repeated in the draws. Refitting is the standard bootstrap of the full procedure, but the text admits both readings. The replicator flagged this before comparing, and its 'refit in every draw' alternative (10.88, 24.01) is within tolerance. The point agrees (17.48), so the criterion (weighted median) and the data are the same.",
+   "verification": "Ran paper_numbers_2.py B5 as written (reader fed from errors_44runs.npz, sha checked): the whole B5 block is identical to the stored out.txt, and MetricAnything = 17.48 [10.88, 24.11]. On the same draws with constants held fixed at their row-0 values: 17.48 [11.93, 23.23], which matches the replicator's O (11.92, 23.13). Files: diagnose/G01_table5/verify.py, verify.out.txt.",
+   "verified_value": 24.11,
+   "correction": "Line 285: 'Own constants are fitted on the other six benchmarks; for UniK3D-L ...' -> 'Own constants are fitted on the other six benchmarks (the value k with the lowest mean |e + k| there, places and sets counted as for the gain) and fitted again in every draw of the interval; for UniK3D-L ...'",
+   "matters": "no: under either reading MetricAnything's interval excludes 0 (lo 10.9 vs 11.9); no verdict changes, only a missing method sentence."
+  },
+  {
+   "id": "L287.11",
+   "source_value": "20.2 [11.7, 28.8]",
+   "source_where": "reports/NUMBERS.md:584 (N420) <- code/x12/e28_without_diode_2.out.txt:20 (six-set column of 'MetricAnything, own constants')",
+   "source_method": "code/x12/e28_without_diode_2.py:5, 21-35, 54-56 (own_constant, part 3): k per held-out set = weighted median of -e on the other five non-DIODE sets (places equal, sets equal), refitted in every one of 4,000 draws. The draws are the per-set seeded multinomials of e28_without_diode.means, shared by model and MoGe-2; the MoGe-2 base uses the first 4,001 rows of 10,000.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The printed value equals its source. The source refits the constants in every draw, while the replicator's primary reading O held them fixed, which gives a narrower interval [13.47, 27.11]. The paper says only 'with constants from the other five benchmarks' and does not say whether the fit is repeated in the draws. The replicator's refit alternative [11.98, 28.50] is within tolerance of the printed ends. Same data, places and fitting criterion (the point agrees: 20.157).",
+   "verification": "Called the source's own_constant on errors_44runs.npz with its draws (base 10,000 draws sliced to 4,001): 20.157 [11.668, 28.817] -> '20.2 [11.7, 28.8]', exactly as printed. On the same draws with constants held fixed: 20.16 [13.16, 27.34], which matches the replicator's O (13.47, 27.11) within redraw noise.",
+   "verified_value": 11.67,
+   "correction": "Line 287: 'In the third column, with constants from the other five benchmarks,' -> 'In the third column, with constants from the other five benchmarks, again fitted anew in every draw,' (or covered once by the sentence added at line 285 or line 79).",
+   "matters": "no: the interval excludes 0 under both readings (lo 11.7 refit, 13.2 fixed), so 'MetricAnything stays ahead' holds."
+  },
+  {
+   "id": "L287.13",
+   "source_value": "4.5 [-5.4, 13.2]",
+   "source_where": "reports/NUMBERS.md:587 (N423) <- code/x12/e28_without_diode_2.out.txt:23 (six-set column of 'Depth Pro 2 L, own constants')",
+   "source_method": "Same as L287.11: code/x12/e28_without_diode_2.py own_constant (lines 21-35, part 3 at 54-56). Weighted-median constants on the other five non-DIODE sets are refitted in every one of 4,000 paired place redraws; gain = 100*(1-E_DP2L/E_MoGe2), both with own constants; percentile ends.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The printed value equals its source. The source refits the constants per draw, while the replicator's primary O held them fixed [-4.78, 12.44], so its hi end falls .76 short (tolerance .73). The paper's text does not say whether the constants are refitted in the draws. The replicator's refit alternative [-5.61, 13.30] is within tolerance. Same data and criterion (point 4.496 agrees).",
+   "verification": "Source own_constant on the stored npz with the source's draws: 4.496 [-5.352, 13.237] -> '4.5 [-5.4, 13.2]', exactly as printed. On the same draws with constants held fixed: 4.50 [-4.82, 12.59], which matches the replicator's O.",
+   "verified_value": 13.24,
+   "correction": "Same method sentence as L287.11 (line 287: 'with constants from the other five benchmarks,' -> 'with constants from the other five benchmarks, again fitted anew in every draw,'), or covered by the sentence added at line 285.",
+   "matters": "no: the interval includes 0 under both readings (lo -5.4 refit, -4.8 fixed), so 'Depth Pro 2 L stays open' holds."
+  }
+ ],
+ "notes": "All three DIFFERS rows have one cause. The project's sources (code/paper_numbers_2.py part B5; code/x12/e28_without_diode_2.py part 3) fit each model's own constants again inside every bootstrap draw, and both programs say so in their headers. The replicator's primary reading held the constants fixed after one fit. The paper's text (PAPER_DRAFT.md lines 285, 287, 79) says neither. I reproduced the printed values exactly by running the source code paths on results/dimed_errors/errors_44runs.npz: the PN2 B5 block is byte-identical to the stored out.txt, and ND2 part 3 gives 20.2 [11.7, 28.8] and 4.5 [-5.4, 13.2]. With the constants held fixed on the same draws I get the replicator's numbers. So there is no transcription, data or source error, and no verdict changes. The paper should add one method sentence: own constants = the weighted median (lowest mean |e+k|), fitted again in every draw. The same unstated convention covers section 5.4's 4.2% [.6, 8.5] (PN2 B4) and 2.5% [-1.5, 6.3] (ND2 part 2), which were not among my rows. Outputs: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/diagnose/G01_table5/DIAGNOSIS.md, verify.py, verify.out.txt. Nothing was written outside that folder."
+}

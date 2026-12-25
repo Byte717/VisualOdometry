@@ -1,6 +1,15 @@
 # Claim 1, part "score": choices written before any score
 Script: `code/x6_score.py`. Rules: `PROTOCOL.md` as of commit 7fba1b9 (D62), sections 2, 3, 4 (last lines), 6 to 9a. **Nothing real has been scored.** It ran only on made-up data on the Mac, never on the cluster. No photo, laser or depth file was opened. **One earlier slip:** I printed the first lines of `groups/wanderland_groups60.json` (two scene names with capture times). Nothing in the script comes from it. All example numbers below are made up.
 
+**Changed since then.** Where this file says something else, the list here and the script count.
+- The plan is that of D85 and later. On foot there are 104 listed places, not 105. The levelling of quarter-size groups and the added sentence of section 8 are in.
+- **The added sentence** stands once, directly after the result on foot. Only if both sets pass, that is the end of the text, because one sentence holds both results.
+- **Seed:** the slot must say 20261223 (section 6). Any other number stops the run.
+- **Predictions:** beside the file lies the `hashes.json` of `x6_predict.py join`, with the SHA-256 of `predictions.jsonl`. If it is missing, unfinished or names another hash, the run stops.
+- **A value that is not a number** in a reported row is written as "cannot be computed". It can happen to `cut_smallest_c` of the motorway row if the motorway tau is large.
+- **Who writes the files:** the photo table comes from `x6_table.py`, the predictions and the slots from `x6_predict.py`, the ruler file from `x6_tau.py`. More slots than in the example below: `table_sha256`, `tau_file`, `tau_sha256`, and for Wanderland `quarter_groups` and `day_blocks`. The usage lines of the scripts name every field.
+- Points 8, 9 and 15 below are settled: the motorway row has its own ruler values, wide originals have truth of their own, and `endings_test.py` compares the endings with the script.
+
 **Review.** The review of 2026-12-23 for the new plan found two blocking points. Both are repaired (next section), but **nobody else has checked the repair yet**. The fix from the review for the old plan (stop if places are left out of the table) is still in.
 
 ## Repair after the review
@@ -99,8 +108,8 @@ A mark holds if its lower bound is ≥ .15, a half is refuted if the upper bound
 ## Files
 **Slots** (one JSON, to be committed with the registered plan). An empty value, a missing name or the word SLOT stops the run. `cut_bands` may be an empty list. Copy `places` and `draw_units` from the plan, never count them from the table.
 ```
-{"registered": "date and commit", "seed": 1, "detector": "name", "depth_pro_2_giant": "run" or "left out", "hashes": {"moge2": "...", ... all five, and depthpro2_giant if it runs},
- "sets": {"Wanderland": {"tau_total": .02, "tau_place": .015, "places": 105, "draw_units": 105, "cut_bands": []},
+{"registered": "date and commit", "seed": 20261223, "detector": "name", "depth_pro_2_giant": "run" or "left out", "hashes": {"moge2": "...", ... all five, and depthpro2_giant if it runs},
+ "sets": {"Wanderland": {"tau_total": .02, "tau_place": .015, "places": 104, "draw_units": 104, "cut_bands": []},
           "TruckScenes": {... "places": 75, "draw_units": 55, "motorway_tau_total": .03, "motorway_tau_place": .02}}}
 ```
 **Photo table**, one line per photo. `truth` = at least 10% of cells have truth (`ok` in `truth.jsonl` of `x6_truth.py`). A photo without truth may stay if its place has another one; its `e` is `null`. `indoor` and `distance` (metres) are optional.
@@ -123,7 +132,6 @@ A mark holds if its lower bound is ≥ .15, a half is refuted if the upper bound
 - **Names:** `metricanything_pointmap`, `moge2`, `unidepth_v2`, `unik3d`, `foundationgeo`, `depthpro2_giant`.
 - **Who writes `e`:** the prediction step must call `x6_score.photo_e` with all models of one photo and input together, or the cell rule is lost. It takes the 36 x 48 truth grid `d` of `x6_truth.py` and each model's depth at that grid's pixels.
 - **Set names:** `x6_truth.py` says `wanderland` and `trucks`; the photo table must say `Wanderland` and `TruckScenes`.
-- **I found no script that builds the photo table or runs the models.** Groups, places, map cells and motorway blocks must come from the photo lists.
 
 **It also stops if:** a set is under 60 or 30 draw units, or the counts differ from the slots; the result file exists; a photo or line appears twice; a line is absent; an error is not a number, or belongs to a photo without truth; a scene lies in two places or a place in two draw units; a Wanderland row has no scene; Depth Pro 2 giant is "left out" but has lines.
 

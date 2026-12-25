@@ -1,0 +1,35 @@
+After the result (labelled as such; not part of the frozen marks).
+1. Uni models, K against U, per set: mean d = e_mine - e_X22 (the half-pixel principal point enters only with K)
+   unik3d       KITTI   U: mean d -0.00006  middle |d| 0.00016  n 56
+   unik3d       KITTI   K: mean d -0.00148  middle |d| 0.00200  n 56
+   unik3d       HAMMER  U: mean d +0.00028  middle |d| 0.00020  n 70
+   unik3d       HAMMER  K: mean d +0.00018  middle |d| 0.00019  n 70
+   unik3d       DDAD    U: mean d -0.00007  middle |d| 0.00015  n 8
+   unik3d       DDAD    K: mean d +0.00032  middle |d| 0.00024  n 8
+   unik3d       iBims-1 U: mean d -0.00012  middle |d| 0.00012  n 8
+   unik3d       iBims-1 K: mean d -0.00025  middle |d| 0.00018  n 8
+   unidepth_v2  KITTI   U: mean d +0.00007  middle |d| 0.00011  n 56
+   unidepth_v2  KITTI   K: mean d -0.00068  middle |d| 0.00079  n 56
+   unidepth_v2  HAMMER  U: mean d -0.00002  middle |d| 0.00016  n 70
+   unidepth_v2  HAMMER  K: mean d -0.00036  middle |d| 0.00043  n 70
+   unidepth_v2  DDAD    U: mean d -0.00037  middle |d| 0.00053  n 8
+   unidepth_v2  DDAD    K: mean d +0.00050  middle |d| 0.00079  n 8
+   unidepth_v2  iBims-1 U: mean d +0.00023  middle |d| 0.00015  n 8
+   unidepth_v2  iBims-1 K: mean d +0.00027  middle |d| 0.00027  n 8
+   moge2        KITTI   U: mean d +0.00002  middle |d| 0.00003  n 56
+   moge2        KITTI   K: mean d +0.00007  middle |d| 0.00007  n 56
+   moge2        HAMMER  U: mean d -0.00003  middle |d| 0.00006  n 70
+   moge2        HAMMER  K: mean d +0.00008  middle |d| 0.00008  n 70
+   moge2        DDAD    U: mean d -0.00000  middle |d| 0.00003  n 8
+   moge2        DDAD    K: mean d +0.00004  middle |d| 0.00004  n 8
+   moge2        iBims-1 U: mean d -0.00005  middle |d| 0.00010  n 8
+   moge2        iBims-1 K: mean d +0.00002  middle |d| 0.00003  n 8
+2. Effect on the KITTI sample mean |e|, UniK3D-L and UniDepthV2-L with the true camera:
+   unik3d       mean |e| mine 0.0416  X22 0.0404  difference +0.0012 (+2.9% of X22); mean e mine -0.0379
+   unidepth_v2  mean |e| mine 0.0694  X22 0.0687  difference +0.0007 (+1.0% of X22); mean e mine -0.0686
+3. The one HAMMER photo over .02 (scene5_traj1_naked_1/000240), every model and camera, d:
+    moge2 U -0.00011 K +0.00004
+    metricanything_pointmap U +0.00026 K +0.00004
+    foundationgeo U -0.00000 K -0.00001
+    unik3d U +0.01507 K +0.02134
+    unidepth_v2 U -0.00067 K -0.00045

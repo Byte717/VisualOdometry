@@ -1,0 +1,78 @@
+{
+ "group": "G12_s7_truth",
+ "rows": [
+  {
+   "id": "L554.9",
+   "source_value": "55.3 (paper prints 55)",
+   "source_where": "experiments/X14_old_truth/units.json:116 (NYUv2, needed.turn), computed by size.py:123 with cross() at size.py:101-106",
+   "source_method": "size.py::units takes the stored size.json curve 'turn push'/'up_down', which is the scatter over 24 left-out photos for up/down moves of 1, 2, 4, …, 96 px. It finds where the curve reaches matters=.053 with cross(), which draws a straight line in log px between grid points (y linear in log px).",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Paper equals source (55.3 rounds to 55). The replicator matches the source in grid, curve kind/variant/column and target; only the interpolation rule differs. The paper does not state the rule. The stored curve is proportional to px (y(2p)/y(p) = 1.93 to 2.06). The source's semi-log rule overpredicts the held-out grid points at 32 and 64 px by +26% and +24%; linear and log-log miss by 0 to 9%. So the source's crossing is about 3.5% too low. Not a coding slip: the rule is documented in the code ('straight line in log px'), but the source's own curve contradicts it.",
+   "verification": "Ran diagnose/G12_s7_truth/check.py and smooth.py on the stored size.json. The source rule gives 55.32, equal to units.json. Linear gives 57.27, the replicator's value. Log-log gives 57.29. Smooth curves through all grid points (PCHIP or cubic spline, log-log, linear or semi-log) give 57.8 to 58.7. The simulation was not re-run between grid points because the depth maps are on the cluster.",
+   "verified_value": 57.29,
+   "correction": "Table S4 line 554: '| 9.6 | 55 | fits |' -> '| 9.6 | 57 | fits |'. In the caption, after 'worked out on 24 other photos per set', add: 'with moves of 1, 2, 4, 8, 16, 32, 64 and 96 pixels; between them, by a straight line in log pixels and log scatter'. Follow-on, line 253: 'only from 55 pixels on' -> 'only from 57 pixels on'.",
+   "matters": "no: the outcome 'fits' comes from the reader counts. The point that the check passes only sets needing a large misfit gets slightly stronger (57 instead of 55)."
+  },
+  {
+   "id": "L557.9",
+   "source_value": "5.9",
+   "source_where": "experiments/X14_old_truth/units.json:46 (KITTI, needed.turn; unit.turn = 5.9 at line 42), size.py:123 and size.py:101-106",
+   "source_method": "The same as for NYUv2: cross() on the size.json curve 'turn push'/'up_down' with target matters=.046 (Table 4's value, not the .041 limit), drawing a straight line in log px between the grid points 4 and 8 px. The same value was then used as the planted size 1 (min of the need and 1.5% of the width).",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Paper equals source. The only difference is the interpolation rule, which the paper does not state. The curve doubles per doubling of the shift (ratio 2.014 over 4 to 8 px). At 4 and 8 px the semi-log rule overpredicts held-out grid points by about +26%, while linear and log-log miss by under 0.5%. So the source's 5.91 is about 5.5% below the crossing that every fitting reading gives (6.26). The replicator's primary reading, with target .046, is correct.",
+   "verification": "check.py and smooth.py: the source rule gives 5.913, equal to units.json. Linear gives 6.256 (the replicator), log-log 6.259, and all smooth curves 6.25 to 6.26.",
+   "verified_value": 6.26,
+   "correction": "Table S4 line 557: '| 5.9 | 5.9 | cannot be judged |' -> '| 5.9 | 6.3 | cannot be judged |'. Keep the Size 1 value 5.9, because it is what was planted. Add the method sentence to the caption, as for L554.9. Optionally note that the planted size 1 gives .89 of the place part by the corrected curve, not 1.0.",
+   "matters": "no: the outcome 'cannot be judged' comes from the reader counts, and 'about 6 pixels' (line 253) stays true."
+  },
+  {
+   "id": "L558.9",
+   "source_value": "5.5",
+   "source_where": "experiments/X14_old_truth/units.json:81 (DDAD, needed.turn; unit.turn = 5.5 at line 77), size.py:123 and size.py:101-106",
+   "source_method": "cross() on the size.json curve 'turn push'/'up_down' with target matters=.034, drawing a straight line in log px between 4 and 8 px. The value was also used as the planted size 1.",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Paper equals source. The only difference is the interpolation rule, which the paper does not state. The curve is proportional to px or a little steeper (ratio 2.07 over 4 to 8 px). At 4 and 8 px the semi-log rule overpredicts held-out grid points by +28% and +32%, while linear and log-log miss by 1 to 4%. So the source's 5.47 is about 6% below the crossing (5.8 to 5.9).",
+   "verification": "check.py and smooth.py: the source rule gives 5.474, equal to units.json. Linear gives 5.810 (the replicator), log-log 5.827, and smooth curves 5.85 to 5.87.",
+   "verified_value": 5.83,
+   "correction": "Table S4 line 558: '| 5.5 | 5.5 | cannot be judged |' -> '| 5.5 | 5.8 | cannot be judged |'. Keep Size 1 at 5.5 (as planted). Add the method sentence to the caption, as for L554.9.",
+   "matters": "no: the outcome comes from the reader counts, and 'about 6 pixels ... all of it (DDAD)' stays true because 6 px is above 5.8."
+  },
+  {
+   "id": "L559.9",
+   "source_value": "8.5",
+   "source_where": "experiments/X14_old_truth/units.json:11 (RELLIS-3D, needed.turn; unit.turn = 8.5 at line 7), size.py:123 and size.py:101-106",
+   "source_method": "cross() on the size.json curve 'turn push'/'up_down' with target matters=.039, drawing a straight line in log px between 8 and 16 px. The value was also used as the planted size 1.",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Paper equals source. The only difference is the interpolation rule, which the paper does not state. The curve is proportional to px (ratio 1.98 over 8 to 16 px). At 8 and 16 px the semi-log rule overpredicts held-out grid points by +25% and +23%, while linear and log-log miss by under 1%. So the source's 8.48 is about 2% low. The crossing lies near the start of the bracket, which keeps the bias small, but it is still beyond the printed precision.",
+   "verification": "check.py and smooth.py: the source rule gives 8.480, equal to units.json. Linear gives 8.672 (the replicator), log-log 8.669, and smooth curves 8.67 to 8.68. The same rule in count.py::weigher reproduces the source's RELLIS-3D shares of 1.862 and .306. With linear or log-log interpolation these are 1.69 and .275/.276.",
+   "verified_value": 8.67,
+   "correction": "Table S4 line 559: '| 8.5 | 8.5 | cannot be judged |' -> '| 8.5 | 8.7 | cannot be judged |'. Keep Size 1 at 8.5. Add the method sentence to the caption. Follow-ons in S7 'What it says': 'There 8.5 pixels up or down would matter' -> 'There 8.7 pixels up or down would matter', and 'a share of .31 of the place part' -> 'a share of .28 of the place part'.",
+   "matters": "no: the outcome comes from the reader counts. The hypothetical 'does not fit, by a size that matters' still clears the .25 border (.28), so 'would hold only just' stays."
+  },
+  {
+   "id": "L560.9",
+   "source_value": "36.3 (paper prints 36)",
+   "source_where": "experiments/X14_old_truth/units.json:151 (ETH3D, needed.turn), size.py:123 and size.py:101-106",
+   "source_method": "cross() on the size.json curve 'turn push'/'up_down' with target matters=.041, drawing a straight line in log px between 32 and 64 px. The 24 photos are photos outside the S7 sample (sample.left_out), which on ETH3D come from the same places.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Paper equals source. The only difference is the interpolation rule, which the paper does not state. Unlike the other sets, ETH3D's curve is concave in the bracket (ratio 1.615 over 32 to 64 px). There the source's semi-log rule overpredicts at 32 px by +8.6% but is right at 64 px (+0.9%), while the replicator's linear rule underpredicts by 7 to 9%. Smooth curves through all points put the crossing at 36.7 to 36.9. The printed 36 (36.3) is about 0.5 px low and the replicator's 37.8 about 1 px high. Both are admissible readings of an unstated rule, and the gap is interpolation uncertainty. The 'other photos' question raised by the replicator is not a cause.",
+   "verification": "check.py and smooth.py: the source rule gives 36.265, equal to units.json. Linear gives 37.78 (the replicator), log-log 37.26, and smooth curves 36.68 to 36.91.",
+   "verified_value": 37.26,
+   "correction": "Add the method sentence to the Table S4 caption, as for L554.9. Under that stated rule, line 560 '| 15.4 | 36 | cannot be judged |' -> '| 15.4 | 37 | cannot be judged |'.",
+   "matters": "no: the outcome comes from the reader counts, and planted size 1 (15.4) is far below the value either way."
+  },
+  {
+   "id": "L563.9",
+   "source_value": "49.7 (paper prints 50)",
+   "source_where": "experiments/X14_old_truth/units.json:326 (FIORD, needed.turn), size.py:123 and size.py:101-106",
+   "source_method": "cross() on the size.json curve 'turn push'/'up_down' with target matters=.076, drawing a straight line in log px between 32 and 64 px. The 24 photos are outside the S7 sample, from the same places.",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Paper equals source (49.7 rounds to 50). The only difference is the interpolation rule, which the paper does not state. The curve is proportional to px (ratio 2.06 over 32 to 64 px). At 32 and 64 px the semi-log rule overpredicts held-out grid points by +28% and +15%, while linear and log-log miss by 0.5 to 2%. So the source's 49.73 is about 5% below the crossing (52.4 to 53.1).",
+   "verification": "check.py and smooth.py: the source rule gives 49.727, equal to units.json. Linear gives 52.35 (the replicator), log-log 52.45, and smooth curves 52.55 to 53.08.",
+   "verified_value": 52.45,
+   "correction": "Table S4 line 563: '| 15.4 | 50 | cannot be judged |' -> '| 15.4 | 52 | cannot be judged |'. Add the method sentence to the caption, as for L554.9.",
+   "matters": "no: the outcome comes from the reader counts. The 5 px misfit seen on FIORD stays 'too little to matter'."
+  }
+ ],
+ "notes": "All six rows have one cause: how the crossing is read between grid points. The paper prints exactly what its source gives (experiments/X14_old_truth/units.json needed.turn: 55.3, 5.9, 5.5, 8.5, 36.3, 49.7), so nothing was mistyped. The replicator matches the source in everything else: the stored size.json curve, the turn/push/up_down curve, the shift grid 1 to 96 px (it guessed this right) and the Table 4 targets. The source (size.py::cross, also used in count.py::weigher) draws a straight line in log px; the replicator draws one in px. The paper states no rule.\n\nThe stored curve is proportional to the shift (it doubles with every doubling), so the source's rule does not fit it: it mispredicts held-out grid points by +25% (median), against about 1% for linear or log-log. On five sets this makes the printed values 2 to 6% too low (SOURCE_ERROR). On ETH3D the curve bends, so the source's 36.3 and the replicator's 37.8 fall on either side of the smooth estimate 36.7 to 36.9 (AMBIGUOUS_TEXT).\n\nSuggested fix: state the rule in the caption (straight line in log px and log scatter) and print 57, 6.3, 5.8, 8.7, 37, 52. Keep the 'Size 1' column, because those are the sizes that were planted. Follow-on changes:\n- line 253: '55 pixels' -> 57\n- S7: '8.5 pixels ... would matter' -> 8.7\n- S7: RELLIS-3D share '.31' -> .28 (count.py uses the same rule; reproduced as 1.862/.306, and .275/.276 with the corrected rules)\n\nNo verdict or outcome changes. The simulation was not re-run between grid points because the depth maps are on the cluster.\n\nFiles are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/diagnose/G12_s7_truth/: DIAGNOSIS.md, check.py, check.out.txt, check.json, smooth.py, smooth.out.txt, smooth.json. Nothing outside that folder was edited, and nothing was committed."
+}

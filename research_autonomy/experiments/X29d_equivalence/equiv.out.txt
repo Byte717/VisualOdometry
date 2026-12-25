@@ -1,0 +1,115 @@
+input /private/tmp/claude-501/s/090657724405/scratchpad/x22rec/records.jsonl.gz sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d; results/x22/SHA256.txt: matches
+P_whole: 3554 photos of six sets joined for 5 models x 2 cameras, none missing; DIODE 771 photos keep the published errors
+X29d, 2026-12-25 01:52:47 EST; git HEAD 91a37680966405ce134449b2674c47728d41c266; post hoc
+input research_autonomy/experiments/X29d_equivalence/RULES.md sha256 c6c0d18b6d9707109dd2dc2e1a0169ff60635bc53bdace812654eb262b51700f
+input research_autonomy/experiments/X29d_equivalence/code/x29d_equiv.py sha256 e17aaad2052b31dd844835078a455380c339232598ff25b4bf39e5cdae1ba71b
+input research_autonomy/experiments/X29_verdict_ledger/code/x29_ledger.py sha256 7494ebd4e99f95c6b2822febd328cb345adc96cab325cd0831322fda4d553cea
+input research_autonomy/code/x12/e28_without_diode.py sha256 850286a30f9c6fa23a1a50f902b986675c0f486fe15c5696edf14601be4b60ba
+input research_autonomy/code/x12/e28_without_diode_2.py sha256 2dc83cf8607ddca59deaaec5c27c3ddcb0b6ebc7727ed837bf259eca25044168
+input research_autonomy/experiments/X29_verdict_ledger/ledger.csv sha256 c56d1b241cdb96a9101cd1d5d9d435e9d1575b7bdf871024e582057b927d652b
+CHECK (R§6): 95% intervals of 103 cells against X29 ledger.csv, largest difference 5.0e-05: HOLDS
+
+SEEDS (EDGE) for the cells classed within 5% (refitted cells: base seed only)
+  L01/moge2_vitl_normal: within 5% in 20 of 20 seeds -> not EDGE
+  L20: within 5% in 20 of 20 seeds -> not EDGE
+  L07 without HAMMER: within 5% in 20 of 20 seeds -> not EDGE
+  L23 without KITTI: within 5% in 20 of 20 seeds -> not EDGE
+
+CONTROL (R§4 v2, gate): double bootstrap at L20 (200 outer x 2000 inner redraws of places; data value -2.35 points): with the truth at +5, "within" called 16 of 200; at -5, 12 of 200 (each at most 17): holds
+  description (the brief's version, a logic check: the pseudo-truth comes from the same draws): +6 called within 4 of 200, 0 called within 191 of 200
+
+CELLS (95% interval | 90% interval | class); "*" = stated "not shown" in the four parts
+    L01/depthpro2_h [E, P_cut]: 23.7 [17.2, 29.5] | [18.2, 28.5] | ahead
+    L01/metricanything_pointmap [E, P_cut]: 20.6 [14.6, 26.4] | [15.5, 25.6] | ahead
+    L01/unik3d [E, P_cut]: 11.9 [1.9, 20.8] | [3.6, 19.5] | ahead
+    L01/foundationgeo [E, P_cut]: 11.3 [1.2, 20.1] | [3.0, 18.7] | ahead
+    L01/depthpro2 [E, P_cut]: 9.1 [1.9, 15.5] | [3.1, 14.5] | ahead
+  * L01/unidepth_v2 [E, P_cut]: -11.9 [-24.2, -0.9] | [-22.0, -2.5] | behind
+  * L01/moge2_vitl_normal [E, P_cut]: 0.2 [-4.2, 4.2] | [-3.5, 3.6] | within 5%
+  * L01/moge3 [E, P_cut]: -5.4 [-12.6, 0.8] | [-11.4, -0.1] | unsettled
+  * L01/moge3_vitg [E, P_cut]: -1.8 [-8.5, 4.5] | [-7.5, 3.5] | unsettled
+  * L01/depth_pro [E, P_cut]: -99.4 [-131.8, -69.9] | [-126.8, -74.5] | behind
+  * L01/moge2_vitb [E, P_cut]: -12.0 [-22.6, -1.9] | [-20.9, -3.5] | behind
+  * L01/moge2_vits [E, P_cut]: -29.0 [-40.9, -18.9] | [-38.9, -20.3] | behind
+  * L01/unidepth_v2_vitb [E, P_cut]: -36.6 [-56.6, -18.3] | [-53.0, -20.8] | behind
+  * L01/unidepth_v2_vits [E, P_cut]: -71.0 [-93.5, -49.4] | [-89.9, -52.9] | behind
+  * L01/unik3d_vitb [E, P_cut]: -12.6 [-26.6, 0.2] | [-24.2, -1.7] | unsettled
+  * L01/unik3d_vits [E, P_cut]: -45.2 [-63.1, -27.9] | [-60.0, -30.5] | behind
+  * L01/depthpro2_b [E, P_cut]: -12.4 [-23.1, -1.6] | [-21.5, -3.3] | behind
+  * L01/depthpro2_s [E, P_cut]: -24.1 [-41.2, -10.3] | [-38.1, -12.3] | behind
+    L02/depthpro2_h [E, P_cut]: 17.1 [8.7, 24.5] | [10.0, 23.3] | ahead
+    L02/metricanything_pointmap [E, P_cut]: 13.8 [8.4, 19.0] | [9.3, 18.2] | ahead
+  * L02/unik3d [E, P_cut]: 4.3 [-6.2, 13.6] | [-4.5, 12.2] | unsettled
+  * L02/foundationgeo [E, P_cut]: 3.7 [-8.0, 13.5] | [-5.9, 12.1] | unsettled
+  * L02/depthpro2 [E, P_cut]: 1.3 [-7.1, 8.6] | [-5.7, 7.4] | unsettled
+  * L02/unidepth_v2 [E, P_cut]: -21.5 [-34.8, -10.0] | [-32.6, -11.6] | behind
+  * L02/moge2_vitl_normal [E, P_cut]: -8.4 [-15.6, -2.0] | [-14.5, -3.0] | behind
+  * L02/moge3 [E, P_cut]: -14.4 [-24.5, -5.6] | [-22.9, -7.0] | behind
+  * L02/moge3_vitg [E, P_cut]: -10.5 [-19.5, -2.4] | [-18.0, -3.7] | behind
+  * L02/depth_pro [E, P_cut]: -116.5 [-153.7, -83.8] | [-147.8, -88.7] | behind
+  * L02/moge2_vitb [E, P_cut]: -21.6 [-35.5, -8.7] | [-33.2, -10.9] | behind
+  * L02/moge2_vits [E, P_cut]: -40.0 [-54.4, -28.2] | [-52.0, -29.8] | behind
+  * L02/unidepth_v2_vitb [E, P_cut]: -48.3 [-69.4, -28.6] | [-66.0, -31.5] | behind
+  * L02/unidepth_v2_vits [E, P_cut]: -85.6 [-110.7, -62.7] | [-106.6, -66.3] | behind
+  * L02/unik3d_vitb [E, P_cut]: -22.3 [-36.4, -9.1] | [-34.0, -10.8] | behind
+  * L02/unik3d_vits [E, P_cut]: -57.7 [-77.2, -39.2] | [-74.2, -42.2] | behind
+  * L02/depthpro2_b [E, P_cut]: -22.0 [-33.9, -10.8] | [-32.0, -12.4] | behind
+  * L02/depthpro2_s [E, P_cut]: -34.7 [-54.1, -19.3] | [-50.4, -21.6] | behind
+  * L03/metricanything_pointmap [E, P_cut]: -12.0 [-19.7, -5.7] | [-18.3, -6.5] | behind
+  * L03/unik3d [E, P_cut]: -2.4 [-19.2, 11.0] | [-16.3, 9.1] | unsettled
+  * L03/foundationgeo [E, P_cut]: -15.0 [-31.3, -2.4] | [-28.5, -4.1] | behind
+  * L03/depthpro2 [E, P_cut]: -4.3 [-16.8, 5.2] | [-14.8, 3.9] | unsettled
+  * L03/unidepth_v2 [E, P_cut]: -33.9 [-54.1, -17.8] | [-50.8, -19.8] | behind
+  * L03/moge2_vitl_normal [E, P_cut]: 5.0 [-1.1, 10.8] | [-0.1, 9.9] | unsettled
+  * L03/moge3 [E, P_cut]: 4.2 [-1.9, 9.8] | [-0.9, 8.9] | unsettled
+  * L03/moge3_vitg [E, P_cut]: -7.7 [-21.2, 3.4] | [-18.8, 1.9] | unsettled
+  * L03/depth_pro [E, P_cut]: -154.3 [-214.6, -104.6] | [-204.8, -112.0] | behind
+  * L03/moge2_vitb [E, P_cut]: -14.8 [-28.2, -3.1] | [-26.0, -4.9] | behind
+  * L03/moge2_vits [E, P_cut]: -41.6 [-60.0, -27.2] | [-57.1, -29.2] | behind
+  * L03/unidepth_v2_vitb [E, P_cut]: -67.3 [-97.9, -39.4] | [-92.6, -43.5] | behind
+  * L03/unidepth_v2_vits [E, P_cut]: -116.5 [-155.1, -85.4] | [-148.0, -89.7] | behind
+  * L03/unik3d_vitb [E, P_cut]: -40.2 [-58.8, -22.1] | [-56.0, -24.8] | behind
+  * L03/unik3d_vits [E, P_cut]: -85.5 [-113.4, -62.2] | [-108.8, -65.6] | behind
+  * L03/depthpro2_b [E, P_cut]: -48.2 [-66.7, -33.8] | [-63.4, -35.5] | behind
+  * L03/depthpro2_s [E, P_cut]: -80.5 [-113.3, -56.1] | [-107.9, -59.1] | behind
+    L04 [E, P_cut]: 7.9 [5.2, 10.7] | [5.6, 10.2] | ahead
+    L05 [E, P_cut]: 4.2 [0.6, 8.5] | [1.1, 7.8] | ahead
+  * L11/metricanything_pointmap [E, P_whole]: -12.1 [-18.6, -6.7] | [-17.6, -7.4] | behind
+  * L11/unik3d [E, P_whole]: 8.2 [-5.2, 19.3] | [-2.8, 17.6] | unsettled
+  * L11/foundationgeo [E, P_whole]: -4.3 [-18.0, 6.9] | [-15.6, 5.3] | unsettled
+  * L11/unidepth_v2 [E, P_whole]: -28.1 [-45.7, -13.9] | [-42.5, -15.8] | behind
+    L12 [E, P_cut]: 10.2 [-0.1, 19.1] | [1.7, 17.6] | unsettled
+    L13/depthpro2_h [E, P_cut]: 19.6 [10.8, 27.2] | [12.2, 25.9] | ahead
+    L13/metricanything_pointmap [E, P_cut]: 17.5 [10.8, 24.0] | [11.9, 23.0] | ahead
+    L13/foundationgeo [E, P_cut]: 5.8 [-6.5, 15.4] | [-4.2, 14.0] | unsettled
+    L13/depthpro2 [E, P_cut]: 4.4 [-4.5, 11.7] | [-3.0, 10.6] | unsettled
+    L13/moge2_vitl_normal [E, P_cut]: 2.4 [-1.7, 6.2] | [-1.0, 5.6] | unsettled
+    L13/moge3 [E, P_cut]: -4.5 [-11.8, 1.4] | [-10.6, 0.5] | unsettled
+    L13/moge3_vitg [E, P_cut]: 0.7 [-7.4, 7.7] | [-6.0, 6.7] | unsettled
+  * L14 [E, P_cut]: 8.8 [-5.9, 21.2] | [-3.8, 19.4] | unsettled
+    L15 [E, P_whole]: 14.9 [9.5, 20.2] | [10.4, 19.5] | ahead
+    L16 [E, P_whole]: 7.7 [2.9, 12.4] | [3.7, 11.7] | ahead
+  * L17 [E, P_whole]: 4.2 [-6.8, 13.7] | [-4.8, 12.2] | unsettled
+  * L19 [E, P_whole]: 9.5 [-0.0, 18.1] | [1.6, 16.8] | unsettled
+  * L20 [E, P_whole - P_cut]: -2.3 [-5.0, 0.2] | [-4.6, -0.2] | within 5%
+  * L22/unik3d [E, P_whole]: 1.9 [-8.6, 10.8] | [-6.8, 9.5] | unsettled
+  * L22/foundationgeo [E, P_whole]: -3.9 [-16.6, 6.8] | [-14.4, 5.3] | unsettled
+    L23 [E, P_whole - P_cut]: 8.5 [6.7, 10.8] | [7.0, 10.5] | ahead
+  * L07 without HAMMER [E, P_whole]: -1.9 [-5.4, 1.7] | [-4.9, 1.1] | within 5%
+  * L16 without DDAD [E, P_whole]: 1.5 [-4.5, 7.0] | [-3.5, 6.1] | unsettled
+  * L16 without KITTI [E, P_whole]: 5.0 [-0.1, 9.9] | [0.6, 9.2] | unsettled
+  * L21 without DIODE [E, P_whole]: -10.6 [-23.8, 1.1] | [-21.3, -0.7] | unsettled
+  * L14 without HAMMER [E, P_cut]: -5.9 [-15.1, 2.8] | [-13.7, 1.5] | unsettled
+  * L23 without KITTI [E, P_whole - P_cut]: 0.5 [-0.3, 1.4] | [-0.1, 1.2] | within 5%
+  * L05 without DIODE [E, P_cut]: 2.5 [-1.5, 6.3] | [-1.0, 5.6] | unsettled
+  * L01/unik3d without KITTI [E, P_cut]: -0.8 [-12.9, 9.7] | [-10.8, 8.3] | unsettled
+  * L01/foundationgeo without KITTI [E, P_cut]: -4.3 [-17.8, 7.3] | [-15.6, 5.6] | unsettled
+  * L01/depthpro2 without KITTI [E, P_cut]: -1.4 [-10.5, 6.2] | [-8.8, 5.0] | unsettled
+
+"not shown" cells: 36; within 5%: 4 ['L01/moge2_vitl_normal', 'L20', 'L07 without HAMMER', 'L23 without KITTI']; unsettled: 32
+  L03 ("none" with the true camera): members within 5%: none; unsettled: 6 of 18
+  L11 ("none" with the true camera): members within 5%: none; unsettled: 2 of 4
+
+READING (R§5, post hoc): words change: L01/moge2_vitl_normal -> "within ±5%"; L20 -> "under 5 points"; L07 without HAMMER -> "within ±5%"; L23 without KITTI -> "under 5 points"
+
+CPU 0.8 min; done

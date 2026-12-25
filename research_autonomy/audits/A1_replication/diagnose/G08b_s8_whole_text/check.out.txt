@@ -1,0 +1,25 @@
+0. SHA256 of the raw jsonl files: all match (12 listed)
+   records.jsonl.gz (replicator input) against the jsonl files (source input): 40916 vs 40916 records, 0 differ
+
+1. judge.py table(), seven sets, whole photos, unknown camera, gain over MoGe-2 (seed 20261223, B=10000):
+   metricanything_pointmap: point 14.9078  lo +9.5203  hi 20.2285  -> above 0
+   unik3d: point 9.5435  lo -0.0068  hi 18.0581  -> not above 0
+   foundationgeo: point 4.1716  lo -6.7919  hi 13.6778  -> not above 0
+   unidepth_v2: point -19.5759  lo -32.5762  hi -8.0963  -> not above 0
+   count of the three rerun leads with lower end > 0 (frozen draw): 1
+
+2. after.py section 3 re-run: above 0 for 18 of 20 seeds, from -0.07 to 0.27
+   lows: -0.005 +0.093 +0.033 +0.164 +0.211 +0.273 -0.075 +0.020 +0.091 +0.018 +0.025 +0.263 +0.085 +0.174 +0.253 +0.037 +0.180 +0.210 +0.219 +0.088
+
+3. after.py method, 400 fresh seeds (2000..2399): lower end mean +0.113, sd 0.138, above 0 in 79.2%
+   expected count of 20 = 15.8; P(count >= 18 | p) = 0.184; P(count <= 15 | p) = 0.403
+   all 420 seeds together: above 0 in 79.8%, mean lower end +0.113
+   judge.py multinomial scheme, 100 other base seeds: lower end mean +0.107, above 0 in 82.0%
+
+4. C1: median over the 179 photos of |e(L) - e(published)|, exact; strictly <= .0005?
+   moge2: U 0.000443 (179), K 0.000316 (179) -> <= .0005 both; printed at 4 dp: 0.0004, 0.0003
+   metricanything_pointmap: U 0.000515 (179), K 0.000295 (179) -> above .0005; printed at 4 dp: 0.0005, 0.0003
+   unik3d: U 0.000470 (179), K 0.000293 (179) -> <= .0005 both; printed at 4 dp: 0.0005, 0.0003
+   foundationgeo: U 0.000515 (179), K 0.000355 (179) -> above .0005; printed at 4 dp: 0.0005, 0.0004
+   unidepth_v2: U 0.000425 (179), K 0.000243 (179) -> <= .0005 both; printed at 4 dp: 0.0004, 0.0002
+   models within .0005 strictly on both cameras: 3 of 5; rounded to 4 dp as printed: 5 of 5

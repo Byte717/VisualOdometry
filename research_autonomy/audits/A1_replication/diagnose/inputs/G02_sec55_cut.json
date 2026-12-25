@@ -1,0 +1,314 @@
+[
+ {
+  "id": "L291.w3",
+  "line": 291,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "3",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 3.0,
+    "recomputed": 4.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "The count in L291.w1 recomputed without DIODE (six benchmarks: NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; places then sets equal): 3.",
+  "replicator_ambiguity": "The count is decided by the lower end averaged over seeds. UniK3D-L's lower end (0.14, sd 0.69) is within seed noise of 0, so the mechanical count is 4; it is 3 if this border case is not counted.",
+  "source_row": "L291.w3"
+ },
+ {
+  "id": "L291.w6",
+  "line": 291,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "2",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 2.0,
+    "recomputed": 3.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "With an own constant for every model (Table 5 column 3; leave-one-benchmark-out constants, unknown camera, cut photos, seven benchmarks), the number of runs that lead MoGe-2 clearly (interval above 0): 2 (largest Depth Pro 2 19.6 [10.5, 27.3], MetricAnything 17.5 [10.9, 24.1]).",
+  "replicator_ambiguity": "The paper states neither the fit criterion nor whether the constant is refitted in each draw. Primary: weighted median (R4 PROTOCOL fits offsets 'by mean |e|'), refitted in every draw (X4/K42/AMENDMENT_1.md). UniK3D-L's lower end is at 0 within seed noise; the mechanical count includes it, but the text's 'clearly' may exclude it.",
+  "source_row": "L291.w6"
+ },
+ {
+  "id": "L351.7",
+  "line": 351,
+  "kind": "A",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "3",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 3.0,
+    "recomputed": 3.5683,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Lower end (3%) of the average relative difference on DIODE photos between depth along each pixel's ray and depth along the camera axis. It is the mean over pixels of sqrt(1 + ((u-cx)/fx)^2 + ((v-cy)/fy)^2) - 1, for 1,024 x 768 photos (L532.3, L532.4) with fx, fy about 1,321 to 1,336 px.",
+  "replicator_ambiguity": "The paper does not say which measure or focal length spans '3 to 4%'. Lower end = the smallest variant, upper end = the largest.",
+  "source_row": "L351.7"
+ },
+ {
+  "id": "L374.w8",
+  "line": 374,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "3",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 3.0,
+    "recomputed": 4.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Without DIODE (six benchmarks, sets equal), unknown camera, cut photos: the number of the 18 published runs whose gain over published MoGe-2 has a 95% interval wholly above 0 = three. UniK3D-L 11.5 [-.3, 22.0] is right on the border and Depth Pro 2 L 8.0 [-.4, 15.3] drops out.",
+  "replicator_ambiguity": "UniK3D-L's lower end (0.14, sd 0.69) is at 0 within seed noise: 4 by the mechanical rule, 3 if the border case is excluded.",
+  "source_row": "L374.w8"
+ },
+ {
+  "id": "L374.w9",
+  "line": 374,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "2",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 2.0,
+    "recomputed": 3.0,
+    "tol": 0.55,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Each model with its own constant fitted on the other six benchmarks (unknown camera, cut photos, seven benchmarks): the number of runs whose gain over MoGe-2 with its own constant is clearly above 0 = two (MetricAnything 17.5 [10.9, 24.1], largest Depth Pro 2 19.6 [10.5, 27.3]).",
+  "replicator_ambiguity": "As L291.w6.",
+  "source_row": "L374.w9"
+ },
+ {
+  "id": "L536.7",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "9.6",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 9.6,
+    "recomputed": 9.6941,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Smallest point value, over the follow shares examined, of the gain in % (positive = less mean |e|). Compared: the plain average of five models (MoGe-2, FoundationGeo-1.1, Depth Pro 2 L, UniDepthV2-L, UniK3D-L; published runs of [1]) against the published MoGe-2 run. Setting: true camera for both (DIODE given 1,321 px in both directions), seven benchmarks (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER), photos cut by the MoGe loader, photos equal within a set and sets equal (as in 5.1 and S2). On DIODE only, each model's per-photo errors are corrected by a calculated share λ in [0,1] of the effect of the 1.1–1.2% too-short width focal length. The average is built from its members' corrected errors, so MoGe-2 inside the average moves like MoGe-2 alone. Without the correction the gain is 10.0% (S2, L463.2).",
+  "replicator_ambiguity": "Not stated in the paper: how a share maps to e, whether the share is common or per model, its sign, and B per run.",
+  "source_row": "L536.7"
+ },
+ {
+  "id": "L536.8",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "10.1",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 10.1,
+    "recomputed": 10.0054,
+    "tol": 0.05500000000000001,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Largest point value, over the follow shares examined, of the same gain (%, positive = less error): the average of five models against published MoGe-2, true camera, seven benchmarks, cut photos, photos equal within a set and sets equal, with the calculated DIODE width correction at share λ in [0,1].",
+  "replicator_ambiguity": "As L536.7.",
+  "source_row": "L536.8"
+ },
+ {
+  "id": "L536.9",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": ".13",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 0.13,
+    "recomputed": 0.314,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Smallest value, over the follow shares examined, of the lower end (in %) of the 95% interval of the L536.7/L536.8 gain. The interval comes from redrawing whole places: every photo of NYUv2, DDAD and iBims-1 is its own place (S5), DIODE places are its 20 scans, and the other sets use their places. The ten runs of draws are pooled into one distribution.",
+  "replicator_ambiguity": "As L536.7.",
+  "source_row": "L536.9"
+ },
+ {
+  "id": "L536.10",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": ".73",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 0.73,
+    "recomputed": 0.6125,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Largest value, over the follow shares examined, of the lower end (in %) of the same 95% interval, with the ten runs of draws pooled.",
+  "replicator_ambiguity": "As L536.7.",
+  "source_row": "L536.10"
+ },
+ {
+  "id": "L536.11",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "−.05",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -0.05,
+    "recomputed": -0.5693,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Smallest lower end (in %) of the same 95% interval when each of the ten runs of draws is taken alone, over runs and follow shares.",
+  "replicator_ambiguity": "As L536.7. The range over single runs grows with the number of runs and shrinks as B grows.",
+  "source_row": "L536.11"
+ },
+ {
+  "id": "L536.12",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": ".96",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 0.96,
+    "recomputed": 1.3819,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Largest lower end (in %) of the same 95% interval when each of the ten runs of draws is taken alone, over runs and follow shares.",
+  "replicator_ambiguity": "As L536.11.",
+  "source_row": "L536.12"
+ },
+ {
+  "id": "L536.13",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "−.02",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": -0.02,
+    "recomputed": -0.7549,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Superseded first count, made under a rule fixed before it. It is the smallest lower end (in %) of the 95% interval of the true-camera gain of the average of five over MoGe-2 (S2 setting), in single runs of draws. In that count published MoGe-2 was held uncorrected (share 0) while the average of five, which contains MoGe-2, was corrected by the full share.",
+  "replicator_ambiguity": "The paper does not say whether the first count scanned the share or used only the full share. Primary: a scan from 0 to 1.",
+  "source_row": "L536.13"
+ },
+ {
+  "id": "L536.14",
+  "line": 536,
+  "kind": "R",
+  "task": "G02_sec55_cut",
+  "printed": {
+   "point": "1.17",
+   "lo": null,
+   "hi": null
+  },
+  "fields": {
+   "point": {
+    "ok": false,
+    "printed": 1.17,
+    "recomputed": 1.3819,
+    "tol": 0.0055000000000000005,
+    "how": null,
+    "sd": null
+   }
+  },
+  "desc": "Largest lower end (in %) of the same 95% interval in single runs of draws, in the superseded first count (MoGe-2 held still, the average of five corrected fully).",
+  "replicator_ambiguity": "As L536.13.",
+  "source_row": "L536.14"
+ }
+]

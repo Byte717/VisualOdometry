@@ -1,0 +1,37 @@
+protocol: six exposed sets other than KITTI (NYUv2, ETH3D, iBims-1, DDAD, HAMMER, DIODE), whole photos as in X22, <= 200 photos per set spread over places (sample_b.json); MoGe-2 at 3600 tokens, fp32; raw metric depth, no alignment; K = true camera given, U = not given; pooled = sets equal, places equal within a set; intervals: place-level redraws within sets; W-F+v4 = X34's W-F trained 1300 steps with recipe v4 on 48 KITTI, NYUv2 and DDAD dev photos (not test places)
+photos per set (full and W-F+v4 both present): {'NYUv2': 200, 'ETH3D': 200, 'iBims-1': 100, 'DDAD': 200, 'HAMMER': 200, 'DIODE': 200} places: {'NYUv2': 141, 'ETH3D': 10, 'iBims-1': 100, 'DDAD': 42, 'HAMMER': 7, 'DIODE': 16} lines skipped: 0 photos without truth (excluded): []
+gates: {'F': True, 'arm': True} probes: {'F': {'0': 0.0, '50': 0.00010020445793088584}, 'arm': {'0': 0.020984674562350848, '50': 0.014786797465058043, 'end': 0.005784440296702087}}
+
+[K_absrel] (PRIMARY, verdict; true camera given) W-F+v4 / full, mean of set ratios 1.173 [1.124, 1.234]; ratio of set-equal means 1.162 [1.107, 1.233]; worst set 1.290 -> KILL
+  set         full  W-F+v4  ratio         interval  W-F(X34b) ViT-B(X34b)   (X34b columns: on the photos done in this run)
+  NYUv2     0.0671  0.0755  1.124   [1.077, 1.176]     0.0796      0.0767
+  ETH3D     0.1051  0.1356  1.290   [1.061, 1.526]     0.1367      0.1520
+  iBims-1   0.0949  0.1111  1.170    [1.061, 1.29]     0.1121      0.1088
+  DDAD      0.1284  0.1554  1.210   [1.164, 1.261]     0.1831      0.1509
+  HAMMER    0.2410  0.2643  1.097   [1.013, 1.344]     0.2580      0.1733
+  DIODE     0.1641  0.1885  1.149   [1.045, 1.267]     0.1935      0.2078
+  description: mean of r_s over ['NYUv2', 'DDAD']: 1.167 [1.134, 1.203]
+  description: mean of r_s over ['ETH3D', 'iBims-1', 'HAMMER', 'DIODE']: 1.177 [1.102, 1.266]
+  description (on the photos done in this run): W-F (untrained, X34b) / full (X34b): mean of set ratios 1.224 [1.178, 1.28]
+  description (on the photos done in this run): ViT-B (X34b) / full (X34b): mean of set ratios 1.149 [1.072, 1.277]
+  description (on the photos done in this run): W-F+v4 / ViT-B (X34b): mean of set ratios 1.060 [0.948, 1.171]
+  description (on the photos done in this run): W-F+v4 / W-F (untrained, X34b): mean of set ratios 0.963 [0.939, 0.988]
+  reproduction: this run's full vs X34b's full on 1100 photos, max |d| 4.440892098500626e-16
+
+[U_absrel] (secondary, description; camera not given) W-F+v4 / full, mean of set ratios 1.129 [1.081, 1.175]; ratio of set-equal means 1.097 [1.054, 1.144]; worst set 1.363 -> NOT SHOWN
+  set         full  W-F+v4  ratio         interval  W-F(X34b) ViT-B(X34b)   (X34b columns: on the photos done in this run)
+  NYUv2     0.0822  0.1001  1.217    [1.15, 1.289]     0.1030      0.0932
+  ETH3D     0.0988  0.1346  1.363   [1.136, 1.584]     0.1695      0.1435
+  iBims-1   0.1227  0.1273  1.038   [0.967, 1.111]     0.1316      0.1374
+  DDAD      0.1653  0.1903  1.151    [1.11, 1.198]     0.2563      0.1813
+  HAMMER    0.2230  0.2277  1.021   [0.916, 1.097]     0.2515      0.1872
+  DIODE     0.1835  0.1804  0.983   [0.895, 1.081]     0.1665      0.1847
+  description: mean of r_s over ['NYUv2', 'DDAD']: 1.184 [1.144, 1.227]
+  description: mean of r_s over ['ETH3D', 'iBims-1', 'HAMMER', 'DIODE']: 1.101 [1.032, 1.166]
+  description (on the photos done in this run): W-F (untrained, X34b) / full (X34b): mean of set ratios 1.271 [1.194, 1.342]
+  description (on the photos done in this run): ViT-B (X34b) / full (X34b): mean of set ratios 1.108 [1.021, 1.258]
+  description (on the photos done in this run): W-F+v4 / ViT-B (X34b): mean of set ratios 1.030 [0.913, 1.179]
+  description (on the photos done in this run): W-F+v4 / W-F (untrained, X34b): mean of set ratios 0.911 [0.878, 0.96]
+  reproduction: this run's full vs X34b's full on 1100 photos, max |d| 1.1102230246251565e-16
+
+VERDICT (primary: K AbsRel, W-F+v4 / full, mean of the six set ratios): KILL

@@ -1,0 +1,12 @@
+# Exploratory: +ft with recovery tuning longer than R = 1000 (val picks on tuning seeds; test once)
+
+- digits10 (seed+kfac-dW-q4) mean val: lr 0.01 R 1000: 0.9536; lr 0.01 R 4000: 0.9536; lr 0.01 R 16000: 0.9545
+  val pick over the extended R grid: lr 0.01, R 16000
+  +ft (lr 0.01, R 16000) test mean 0.958
+  +ft (lr 0.01, R 16000) - recorded HB6 rival small-dense 8000 + 1000: +3.9 [+1.8, +7.2] 9/10 WORKS
+- planted (seed+kfac-dW-q8) mean val: lr 0.001 R 1000: 0.9077; lr 0.001 R 4000: 0.9062; lr 0.001 R 16000: 0.8950; lr 0.003 R 1000: 0.8994; lr 0.003 R 4000: 0.8991; lr 0.003 R 16000: 0.8848
+  val pick over the extended R grid: lr 0.001, R 1000
+  R = 1000 stays best on val: no test run
+- global (seed+kfac-dW-q8) mean val: lr 0.001 R 1000: 0.9087; lr 0.001 R 4000: 0.9061; lr 0.001 R 16000: 0.9041; lr 0.003 R 1000: 0.9038; lr 0.003 R 4000: 0.9053; lr 0.003 R 16000: 0.8857
+  val pick over the extended R grid: lr 0.001, R 1000
+  R = 1000 stays best on val: no test run

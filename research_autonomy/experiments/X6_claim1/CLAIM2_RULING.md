@@ -1,4 +1,6 @@
 # Claim 2, the line change and M1 to M3: recount, paper check and last judge
+
+> **Where the files are (added 2026-12-24, text below unchanged).** The temporary folders named on this page are saved in Git: `judge_x7` and `recount_x7` in `experiments/X6_claim1/evidence/`, `lines_A` to `lines_D` in `experiments/X6_claim1/lines/`. The public per-photo files that the programs read are stored as errors in `results/dimed_errors/errors_44runs.npz`; how to run everything from there: `experiments/X6_claim1/evidence/WHERE.md`.
 Filed by the lead 2026-12-23 13:21 EST, before registration. Exposed photos only. The ruling's text stands in `PROTOCOL.md`; this file keeps the reasons.
 
 # 1. Judge's note

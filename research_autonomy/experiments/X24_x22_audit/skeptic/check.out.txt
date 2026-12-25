@@ -1,0 +1,103 @@
+maps mine 1960, matched in X22 1960
+
+1. Exact values behind the two CLOSE cells
+  KITTI unik3d K: n 56 median |d| 0.002003 mean d -0.001482 share |d|>.002 0.500 share d<0 0.786 largest |d| 0.00306
+  KITTI unik3d U: n 56 median |d| 0.000156 mean d -0.000056 share d<0 0.518
+  KITTI unidepth_v2 U: median |d| 0.000110 mean d +0.000072 share d<0 0.411
+  KITTI unidepth_v2 K: median |d| 0.000792 mean d -0.000681 share d<0 0.875
+  paired dK - dU unik3d       KITTI    n 56 mean -0.00143 median -0.00200 share<0 0.77
+  paired dK - dU unik3d       HAMMER   n 70 mean -0.00010 median -0.00023 share<0 0.74
+  paired dK - dU unik3d       DDAD     n  8 mean +0.00039 median +0.00021 share<0 0.12
+  paired dK - dU unik3d       NYUv2    n  8 mean -0.00013 median -0.00022 share<0 0.62
+  paired dK - dU unik3d       ETH3D    n  6 mean -0.00042 median -0.00016 share<0 0.83
+  paired dK - dU unik3d       iBims-1  n  8 mean -0.00013 median -0.00018 share<0 0.62
+  paired dK - dU unidepth_v2  KITTI    n 56 mean -0.00075 median -0.00081 share<0 0.95
+  paired dK - dU unidepth_v2  HAMMER   n 70 mean -0.00033 median -0.00035 share<0 0.87
+  paired dK - dU unidepth_v2  DDAD     n  8 mean +0.00087 median +0.00090 share<0 0.38
+  paired dK - dU unidepth_v2  NYUv2    n  8 mean +0.00026 median +0.00019 share<0 0.25
+  paired dK - dU unidepth_v2  ETH3D    n  6 mean -0.00041 median -0.00018 share<0 1.00
+  paired dK - dU unidepth_v2  iBims-1  n  8 mean +0.00004 median +0.00005 share<0 0.38
+  paired dK - dU moge2        KITTI    n 56 mean +0.00005 median +0.00004 share<0 0.04
+  paired dK - dU moge2        HAMMER   n 70 mean +0.00011 median +0.00012 share<0 0.07
+  paired dK - dU moge2        DDAD     n  8 mean +0.00004 median +0.00005 share<0 0.00
+  paired dK - dU moge2        NYUv2    n  8 mean +0.00008 median +0.00006 share<0 0.12
+  paired dK - dU moge2        ETH3D    n  6 mean +0.00012 median +0.00005 share<0 0.00
+  paired dK - dU moge2        iBims-1  n  8 mean +0.00007 median +0.00006 share<0 0.25
+
+2. Camera effect e_K - e_U, mine minus X22, unrounded
+  HAMMER moge2                    mine +0.15200 X22 +0.15188 diff +0.00011
+  HAMMER metricanything_pointmap  mine +0.07801 X22 +0.07815 diff -0.00014
+  HAMMER foundationgeo            mine +0.15604 X22 +0.15604 diff +0.00000
+  HAMMER unik3d                   mine +0.02347 X22 +0.02357 diff -0.00010
+  HAMMER unidepth_v2              mine -0.03448 X22 -0.03415 diff -0.00033
+  KITTI  moge2                    mine +0.05717 X22 +0.05712 diff +0.00005
+  KITTI  metricanything_pointmap  mine -0.03759 X22 -0.03756 diff -0.00003
+  KITTI  foundationgeo            mine -0.06862 X22 -0.06863 diff +0.00001
+  KITTI  unik3d                   mine -0.08037 X22 -0.07894 diff -0.00143
+  KITTI  unidepth_v2              mine -0.09860 X22 -0.09784 diff -0.00075
+  OTHER  moge2                    mine +0.02988 X22 +0.02980 diff +0.00007
+  OTHER  metricanything_pointmap  mine -0.01726 X22 -0.01712 diff -0.00013
+  OTHER  foundationgeo            mine -0.01317 X22 -0.01318 diff +0.00000
+  OTHER  unik3d                   mine -0.06878 X22 -0.06873 diff -0.00005
+  OTHER  unidepth_v2              mine -0.05912 X22 -0.05935 diff +0.00023
+
+3. Frame L (40 gate photos): X24 also gives K with cx = u w - .5 there (prep.py l. 144); X22 does not (run.py l. 100)
+  moge2                    U: all mean -0.00004 median |d| 0.00003; KITTI -0.00002(14)  HAMMER -0.00006(14)  NYUv2 -0.00003(3)  ETH3D +0.00003(3)  iBims-1 -0.00013(3)  DDAD -0.00002(3)
+  moge2                    K: all mean +0.00002 median |d| 0.00001; KITTI +0.00002(14)  HAMMER +0.00001(14)  NYUv2 +0.00002(3)  ETH3D +0.00004(3)  iBims-1 +0.00001(3)  DDAD -0.00001(3)
+  metricanything_pointmap  U: all mean +0.00012 median |d| 0.00007; KITTI +0.00007(14)  HAMMER +0.00007(14)  NYUv2 +0.00011(3)  ETH3D +0.00048(3)  iBims-1 +0.00027(3)  DDAD +0.00002(3)
+  metricanything_pointmap  K: all mean +0.00003 median |d| 0.00004; KITTI +0.00006(14)  HAMMER +0.00002(14)  NYUv2 +0.00001(3)  ETH3D -0.00002(3)  iBims-1 +0.00002(3)  DDAD +0.00003(3)
+  foundationgeo            U: all mean -0.00001 median |d| 0.00001; KITTI -0.00001(14)  HAMMER -0.00002(14)  NYUv2 -0.00002(3)  ETH3D -0.00001(3)  iBims-1 -0.00001(3)  DDAD -0.00000(3)
+  foundationgeo            K: all mean -0.00001 median |d| 0.00001; KITTI -0.00000(14)  HAMMER -0.00001(14)  NYUv2 -0.00001(3)  ETH3D -0.00001(3)  iBims-1 -0.00001(3)  DDAD -0.00001(3)
+  unik3d                   U: all mean +0.00008 median |d| 0.00020; KITTI +0.00006(14)  HAMMER +0.00016(14)  NYUv2 +0.00018(3)  ETH3D -0.00007(3)  iBims-1 +0.00002(3)  DDAD -0.00007(3)
+  unik3d                   K: all mean +0.00004 median |d| 0.00037; KITTI -0.00046(14)  HAMMER +0.00045(14)  NYUv2 -0.00018(3)  ETH3D +0.00018(3)  iBims-1 +0.00009(3)  DDAD +0.00045(3)
+  unidepth_v2              U: all mean -0.00005 median |d| 0.00016; KITTI -0.00016(14)  HAMMER -0.00006(14)  NYUv2 +0.00006(3)  ETH3D +0.00001(3)  iBims-1 -0.00011(3)  DDAD +0.00038(3)
+  unidepth_v2              K: all mean +0.00059 median |d| 0.00052; KITTI +0.00054(14)  HAMMER +0.00083(14)  NYUv2 +0.00029(3)  ETH3D +0.00001(3)  iBims-1 -0.00012(3)  DDAD +0.00133(3)
+  L paired dK - dU unik3d       KITTI    n 14 mean -0.00051 share<0 0.93
+  L paired dK - dU unik3d       HAMMER   n 14 mean +0.00028 share<0 0.14
+  L paired dK - dU unik3d       DDAD     n  3 mean +0.00052 share<0 0.00
+  L paired dK - dU unik3d       iBims-1  n  3 mean +0.00007 share<0 0.67
+  L paired dK - dU unik3d       NYUv2    n  3 mean -0.00036 share<0 0.67
+  L paired dK - dU unik3d       ETH3D    n  3 mean +0.00025 share<0 0.33
+  L paired dK - dU unidepth_v2  KITTI    n 14 mean +0.00070 share<0 0.07
+  L paired dK - dU unidepth_v2  HAMMER   n 14 mean +0.00089 share<0 0.00
+  L paired dK - dU unidepth_v2  DDAD     n  3 mean +0.00095 share<0 0.00
+  L paired dK - dU unidepth_v2  iBims-1  n  3 mean -0.00001 share<0 0.33
+  L paired dK - dU unidepth_v2  NYUv2    n  3 mean +0.00023 share<0 0.00
+  L paired dK - dU unidepth_v2  ETH3D    n  3 mean -0.00000 share<0 0.33
+  L paired dK - dU moge2        KITTI    n 14 mean +0.00004 share<0 0.07
+  L paired dK - dU moge2        HAMMER   n 14 mean +0.00007 share<0 0.07
+  L paired dK - dU moge2        DDAD     n  3 mean +0.00002 share<0 0.00
+  L paired dK - dU moge2        iBims-1  n  3 mean +0.00014 share<0 0.00
+  L paired dK - dU moge2        NYUv2    n  3 mean +0.00005 share<0 0.00
+  L paired dK - dU moge2        ETH3D    n  3 mean +0.00001 share<0 0.33
+  KITTI W: fed [(370, 1224), (370, 1226), (374, 1238)], focal px median 721.5; half a pixel = 0.0397 deg
+  KITTI L: fed [(375, 750)], focal px median 731.5; half a pixel = 0.0392 deg
+  HAMMER W: fed [(832, 1856)], focal px median 1322.8; half a pixel = 0.0217 deg
+  NYUv2 W: fed [(464, 624)], focal px median 518.9; half a pixel = 0.0552 deg
+  ETH3D W: fed [(1365, 2048), (1366, 2048)], focal px median 1126.6; half a pixel = 0.0254 deg
+  iBims-1 W: fed [(480, 640)], focal px median 555.0; half a pixel = 0.0516 deg
+  DDAD W: fed [(790, 1936), (973, 1936)], focal px median 1059.7; half a pixel = 0.0270 deg
+
+4. G1-style: X24-L and X22-L against the DIMED published errors on the same 40 gate photos (Uni models, K)
+  unik3d       U (median |diff| / mean diff): KITTI X24 0.00046/+0.00159 X22 0.00054/+0.00153 | HAMMER X24 0.00024/+0.00021 X22 0.00039/+0.00005 | DDAD X24 0.00056/+0.00053 X22 0.00083/+0.00060 | iBims-1 X24 0.00038/-0.00003 X22 0.00027/-0.00005 | NYUv2 X24 0.00008/-0.00022 X22 0.00016/-0.00040 | ETH3D X24 0.00057/+0.00004 X22 0.00052/+0.00011 | all40 X24 0.00043/+0.00065 X22 0.00044/+0.00057
+  unik3d       K (median |diff| / mean diff): KITTI X24 0.00056/-0.00034 X22 0.00020/+0.00011 | HAMMER X24 0.00043/+0.00052 X22 0.00043/+0.00007 | DDAD X24 0.00090/+0.00071 X22 0.00037/+0.00026 | iBims-1 X24 0.00045/+0.00025 X22 0.00023/+0.00016 | NYUv2 X24 0.00030/-0.00072 X22 0.00012/-0.00054 | ETH3D X24 0.00058/+0.00012 X22 0.00067/-0.00006 | all40 X24 0.00052/+0.00009 X22 0.00024/+0.00005
+  unidepth_v2  U (median |diff| / mean diff): KITTI X24 0.00037/-0.00040 X22 0.00048/-0.00025 | HAMMER X24 0.00028/+0.00016 X22 0.00019/+0.00022 | DDAD X24 0.00113/+0.00100 X22 0.00079/+0.00061 | iBims-1 X24 0.00032/-0.00075 X22 0.00016/-0.00063 | NYUv2 X24 0.00043/+0.00060 X22 0.00028/+0.00054 | ETH3D X24 0.00076/-0.00053 X22 0.00057/-0.00054 | all40 X24 0.00035/-0.00006 X22 0.00030/-0.00001
+  unidepth_v2  K (median |diff| / mean diff): KITTI X24 0.00034/+0.00039 X22 0.00022/-0.00015 | HAMMER X24 0.00108/+0.00105 X22 0.00019/+0.00022 | DDAD X24 0.00187/+0.00157 X22 0.00030/+0.00024 | iBims-1 X24 0.00044/-0.00033 X22 0.00024/-0.00021 | NYUv2 X24 0.00019/+0.00024 X22 0.00007/-0.00005 | ETH3D X24 0.00031/-0.00019 X22 0.00029/-0.00020 | all40 X24 0.00054/+0.00060 X22 0.00020/+0.00001
+  moge2        U (median |diff| / mean diff): KITTI X24 0.00049/-0.00024 X22 0.00049/-0.00023 | HAMMER X24 0.00064/+0.00062 X22 0.00072/+0.00067 | DDAD X24 0.00049/+0.00088 X22 0.00047/+0.00090 | iBims-1 X24 0.00162/+0.00053 X22 0.00139/+0.00066 | NYUv2 X24 0.00016/-0.00032 X22 0.00013/-0.00029 | ETH3D X24 0.00005/+0.00012 X22 0.00008/+0.00009 | all40 X24 0.00049/+0.00022 X22 0.00049/+0.00026
+  moge2        K (median |diff| / mean diff): KITTI X24 0.00030/+0.00005 X22 0.00030/+0.00003 | HAMMER X24 0.00032/-0.00079 X22 0.00033/-0.00080 | DDAD X24 0.00031/+0.00223 X22 0.00031/+0.00224 | iBims-1 X24 0.00101/+0.00007 X22 0.00102/+0.00006 | NYUv2 X24 0.00030/+0.00000 X22 0.00032/-0.00002 | ETH3D X24 0.00043/+0.00005 X22 0.00041/+0.00001 | all40 X24 0.00033/-0.00008 X22 0.00032/-0.00010
+
+5. Sample mean |e|, KITTI, true camera
+  unik3d: mine 0.04161 X22 0.04041 diff +0.00119 (+2.95% of X22)
+  unidepth_v2: mine 0.06938 X22 0.06871 diff +0.00067 (+0.98% of X22)
+
+6. The HAMMER photo scene5_traj1_naked_1/000240: X22 quantiles of ln(pred/truth) (10, 25, 75, 90%) and e
+  moge2                    U: X22 e +0.43763 q [0.26977, 0.3108, 0.52143, 0.53648]  mine e +0.43752  n 1544192 = 1544192
+  moge2                    K: X22 e +0.50770 q [0.33866, 0.38095, 0.61468, 0.64785]  mine e +0.50774  n 1544192 = 1544192
+  metricanything_pointmap  U: X22 e +0.44836 q [0.33409, 0.35185, 0.55384, 0.5881]  mine e +0.44862  n 1544192 = 1544192
+  metricanything_pointmap  K: X22 e +0.49105 q [0.37161, 0.3868, 0.6026, 0.6492]  mine e +0.49109  n 1544192 = 1544192
+  foundationgeo            U: X22 e +0.46590 q [0.35914, 0.39071, 0.51801, 0.53968]  mine e +0.46589  n 1544192 = 1544192
+  foundationgeo            K: X22 e +0.82193 q [0.73123, 0.75328, 0.87684, 0.92931]  mine e +0.82192  n 1544192 = 1544192
+  unik3d                   U: X22 e +0.83081 q [0.72605, 0.78044, 0.89588, 0.92447]  mine e +0.84587  n 1544192 = 1544192
+  unik3d                   K: X22 e +0.74514 q [0.66501, 0.70726, 0.81262, 0.83447]  mine e +0.76648  n 1544192 = 1544192
+  unidepth_v2              U: X22 e +0.78011 q [0.59813, 0.6815, 0.88211, 0.94661]  mine e +0.77943  n 1544192 = 1544192
+  unidepth_v2              K: X22 e +0.73719 q [0.57113, 0.64931, 0.83295, 0.89582]  mine e +0.73673  n 1544192 = 1544192

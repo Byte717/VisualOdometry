@@ -1,0 +1,26 @@
+WHAT YOU GET
+A folder of numbered drawings (001.jpg, 002.jpg and so on). Each shows one photo and the measured depth that was filed for it. Some drawings are as filed, some may have been moved on purpose. You are not told which, how many, or by how much. Work alone, in the order of the numbers. Do not open anything but this folder. Do not try to find out where a photo comes from. An answer is not changed after the next drawing has been opened. Judge with your eyes: you may enlarge parts of a drawing, but do not let a program measure or compare them.
+
+WHAT A DRAWING SHOWS
+Top left: the photo with six yellow boxes. Top right: the same photo with depth as dots, red = near, blue = far. In pink: the outline of near things as the depth has it.
+Below: the boxes enlarged, always the photo alone and then the same with depth. N1 to N3 = near things, F1 to F3 = farther things. Every box has its own colours: red = nearest in this box, blue = farthest in it. A box is missing if there are too few outlines.
+Sizes are told in percent of the width of an enlarged box: 1% is about 4 of its 392 pixels.
+
+THE QUESTION: does the depth lie on the things in the photo?
+right       Outlines and changes of colour lie on the edges of the things, within about 3% (12 pixels).
+wrong       In at least two places, best in different boxes, the depth lies beside the thing by more than that, and all to the same side. Or: near things are clearly off to one side while far things fit. Or: seen from the middle of the whole photo, things are off outward (on the left too far left, on the right too far right, above too high, below too low) or all inward (the reverse).
+cannot say  Too few clear edges (grass, branches, smooth walls), or the places contradict each other in no such order.
+
+NOT A FAULT
+- Holes in the depth, and an outline that lies inside a thing on all its sides by up to 6% (24 pixels). Look at opposite edges of the same thing: inside on both is no fault, inside on one and outside on the other is a move.
+- Single stray dots. Dots of the background just inside ONE edge of a near thing: the laser stands beside the camera and sees past it.
+- Cars, people and leaves that moved. Judge things that stand still.
+- Laser lines are far apart from top to bottom. The upper edge of a thing lies somewhere between its last line of dots and the next one: count it as off only if dots of the thing lie outside it, or dots of the background lie on it.
+- Bad distance. You judge only the place in the photo, not whether the colours are true metres.
+
+ANSWER: one line per drawing in a file with the head  number,verdict,side,size,where
+number  as in the name of the picture, for example 007
+verdict right, wrong or cannot say
+side    only if wrong: where the depth lies, seen from the thing: up, up-right, right, down-right, down, down-left, left, up-left, outward, inward, or mixed
+size    only if wrong: how far the depth lies beside the things, in percent of the width of an enlarged box, a number without a sign, the middle one of the places that decided it
+where   the boxes that decided it, in a few words without commas

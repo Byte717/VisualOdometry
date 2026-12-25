@@ -1,0 +1,23 @@
+e28_without_diode.py:107 uses X=['metric3d_v2'] (plain run): True
+LINES K maker table (final.py), Metric3D line = ['metric3d_v2_vitg_withK']
+LINES stored, 7th line, seven sets, 20,000 draws: 1.5 [1.1, 2.0]   (paper: 1.5 [1.1, 2.0])
+LINES stored (K_corr_maker: without HAMMER, 4,000 draws): 7th line 2.5 [1.9, 3.2]
+LINES stored (K_corr_maker: without DIODE, 4,000 draws): 7th line 1.2 [0.8, 1.7]
+
+(a) ORIGINAL LOGIC (e28 line 107, metric3d_v2), seed 20261223, 10,000 draws
+   gain of the seventh line, six sets: 1.1 [0.7, 1.7]  (1.138 [0.743, 1.705])  stored e28 column: 1.1 [0.7, 1.7]  paper: 1.1 [.7, 1.7]
+   the same without HAMMER, six sets: 2.3 [1.5, 3.2]  (2.300 [1.543, 3.217])  stored e28 column: 2.3 [1.5, 3.2]  paper: 2.3 [1.5, 3.2]
+   seven sets with this run: 1.5 [1.1, 2.0]; without HAMMER 2.5 [1.9, 3.3]  (paper prints LINES' 1.5 [1.1, 2.0] and 2.5 [1.9, 3.2])
+
+(b) FIXED, one run for all four numbers (same e28 code, same seed and draws)
+   metric3d_v2_vitg_withK  : seven 1.5 [1.1, 2.0] | without HAMMER 2.5 [1.9, 3.2] | without DIODE 1.2 [0.8, 1.7] | without DIODE and HAMMER 2.3 [1.6, 3.3]
+                             3 decimals: 1.478 [1.070, 2.023] | 2.504 [1.860, 3.240] | 1.170 [0.777, 1.732] | 2.345 [1.597, 3.250]
+   metric3d_v2             : seven 1.5 [1.1, 2.0] | without HAMMER 2.5 [1.9, 3.3] | without DIODE 1.1 [0.7, 1.7] | without DIODE and HAMMER 2.3 [1.5, 3.2]
+                             3 decimals: 1.482 [1.067, 2.033] | 2.515 [1.862, 3.262] | 1.138 [0.743, 1.705] | 2.300 [1.543, 3.217]
+
+PAPER S1 sentence, printed -> with the LINES run (vitg) throughout:
+   seventh line 1.5 [1.1, 2.0] -> 1.5 [1.1, 2.0] (unchanged); without HAMMER 2.5 [1.9, 3.2] -> 2.5 [1.9, 3.2] (unchanged)
+   without DIODE 1.1 [.7, 1.7] -> 1.2 [0.8, 1.7] (LINES' own extra_leave.json: 1.2 [0.8, 1.7]); without DIODE and HAMMER 2.3 [1.5, 3.2] -> 2.3 [1.6, 3.3]
+PAPER S1 sentence, printed -> with the plain run (metric3d_v2) throughout:
+   seventh line 1.5 [1.1, 2.0] -> 1.5 [1.1, 2.0]; without HAMMER 2.5 [1.9, 3.2] -> 2.5 [1.9, 3.3]; without DIODE 1.1 [0.7, 1.7]; without both 2.3 [1.5, 3.2]
+Either way at least one printed interval end changes; no interval reaches 0, and no upper end crosses the 3% "flat" bar (1.7 stays below, 3.2/3.3 stay above).

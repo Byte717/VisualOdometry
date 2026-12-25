@@ -1,6 +1,6 @@
 import json,gzip,re,hashlib,numpy as np
 from lib import O
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/'
 E4=['metricanything_pointmap','foundationgeo','unidepth_v2','unik3d']
 G={}
 for z,n in(('zedd','ZEDD'),('rellis','RELLIS-3D'),('fiord','FIORD')):

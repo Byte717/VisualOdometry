@@ -1,0 +1,97 @@
+# Review round 2 of RESULT_E7b.md: recompute from the JSONL
+
+## 0. Picks re-derived from tuning rows (val only)
+
+  tie at the best val in ('digits10', 0.1, 1000): [('seed+kfac-dW-q4', 0.003), ('seed+kfac-dW-q4', 0.01)] (picked seed+kfac-dW-q4 0.003)
+  tie at the best val in ('digits10', 0.2, 250): [('seed+kfac-dW-q8', 0.001), ('seed+kfac-dW-q8', 0.003), ('seed+kfac-dW-q8', 0.01)] (picked seed+kfac-dW-q8 0.001)
+- +ft (arm, lr) picks re-derived: 24/24 agree
+- post-hoc-only pick agrees with joint pick: 18/24
+- +ft lr at grid edge: 15/24
+- trained-arm picks re-derived: 33 cells (mismatches reported above if any)
+
+## 1. Row counts and code identities
+
+- e7b_posthoc_tune: 1116 rows, code ['8e9c112297135642'], errors 0
+- e7b_posthoc_final: 1884 rows, code ['8e9c112297135642'], errors 0
+- e7b_small: 1369 rows, code ['d706696faa3d1964'], errors 0
+- e7b_lora: 390 rows, code ['d706696faa3d1964'], errors 3
+- e7b_r1_checks: 39 rows, code ['36f0e4edb2975f0c'], errors 0
+- code identities of the scripts on disk now: {'e7b_posthoc': '8e9c112297135642', 'e7b_small': 'd706696faa3d1964', 'e7b_r1_checks': '36f0e4edb2975f0c'}
+
+## 2. Built-in checks
+
+- post-hoc rows: 1989; bytes recount equal: 1989; fit the budget: 1950; over: 39 {('seed+sign-dW', '1/32', 'digits10', 32): 13, ('seed+sign-dW', '1/32', 'planted', 32): 13, ('seed+sign-dW', '1/32', 'global', 32): 13}
+- trained-arm final rows: bytes, bias bytes, maximal width / rank recount equal: 330/330
+
+## 3. Primary tables
+
+- section 3 primary table: 15 rows checked
+- HB6 table: 3 rows checked
+- HB6 decomposition table: 3 rows checked
+  q4 digits10 beta 0.05 bytes per seed: [4202, 4202, 4202, 4202, 4202, 4202, 4202, 4202, 4202, 4202] (mean 4202.0)
+  HB5 rank ratio q8 / fp32 at 0.05, digits10: 33.3 / 9.0 = 3.70 (RESULT: about 3.8; cost ratio 512/136 = 3.76)
+  HB5 rank ratio q8 / fp32 at 0.05, planted: 29.3 / 8.0 = 3.66 (RESULT: about 3.8; cost ratio 512/136 = 3.76)
+  HB5 rank ratio q8 / fp32 at 0.05, global: 30.8 / 8.0 = 3.85 (RESULT: about 3.8; cost ratio 512/136 = 3.76)
+
+## 4.1 Every arm at every beta
+
+- 4.1: 234 numeric cells checked
+
+## 4.2 HB1-HB5 at beta 0.1
+
+- lg ranks [5.1 3.7 4.5 8.9 6.4 1. ]; greedy [10.4  8.3  5.8  3.7  2.1  1. ]
+
+## 4.3 sparse and 4.5 trained arms
+
+  obs - sparse 1/32: digits10 -11.9 [-16.1, -7.6] 1/10 FAILS; global +8.0 [+3.5, +13.1] 9/10 WORKS
+  obs - sparse 0.05: digits10 -13.4 [-16.7, -10.1] 0/10 FAILS; global +8.1 [+4.0, +13.0] 9/10 WORKS
+  obs - sparse 0.1: digits10 -5.7 [-8.0, -3.8] 0/10 FAILS; global +3.3 [-0.6, +9.1] 7/10 UNCLEAR
+  obs - sparse 0.2: digits10 -0.4 [-0.9, +0.1] 2/10 FAILS; global -0.8 [-2.3, +0.3] 4/10 FAILS
+  sparse vs arm 6 digits10 1/32: WORKS
+  sparse vs arm 6 digits10 0.05: WORKS
+  sparse vs arm 6 digits10 0.1: WORKS
+  sparse vs arm 6 digits10 0.2: WORKS
+  sparse vs arm 6 planted 1/32: UNCLEAR
+  sparse vs arm 6 planted 0.05: UNCLEAR
+  sparse vs arm 6 planted 0.1: FAILS
+  sparse vs arm 6 planted 0.2: FAILS
+  sparse vs arm 6 global 1/32: FAILS
+  sparse vs arm 6 global 0.05: UNCLEAR
+  sparse vs arm 6 global 0.1: FAILS
+  sparse vs arm 6 global 0.2: FAILS
+  q8 / fp32 width ratios: [2.67, 2.44, 2.33, 2.25, 2.0, 2.08, 2.06, 2.0, 2.0, 2.08, 2.06, 2.0] (RESULT: 2 to 2.7)
+
+## 4.4 1-bit deltas
+
+
+## 4.6 Recovery tuning at every beta
+
+  picks R=1000: {('digits10', 0.03125): 'seed+kfac-dW-q4', ('digits10', 0.05): 'seed+kfac-dW-q4', ('digits10', 0.1): 'seed+kfac-dW-q4', ('digits10', 0.2): 'seed+kfac-dW-q8', ('planted', 0.03125): 'seed+kfac-dW-q8', ('planted', 0.05): 'seed+kfac-dW-q8', ('planted', 0.1): 'kfac-W', ('planted', 0.2): 'kfac-W', ('global', 0.03125): 'seed+kfac-dW-q8', ('global', 0.05): 'seed+kfac-dW-q8', ('global', 0.1): 'kfac-W', ('global', 0.2): 'kfac-W'}
+  picks R=250:  {('digits10', 0.03125): 'seed+kfac-dW-q4', ('digits10', 0.05): 'seed+kfac-dW-q4', ('digits10', 0.1): 'seed+kfac-dW-q4', ('digits10', 0.2): 'seed+kfac-dW-q8', ('planted', 0.03125): 'seed+kfac-dW-q8', ('planted', 0.05): 'seed+kfac-dW-q8', ('planted', 0.1): 'kfac-W', ('planted', 0.2): 'kfac-W', ('global', 0.03125): 'seed+kfac-dW-q8', ('global', 0.05): 'seed+kfac-dW-q8', ('global', 0.1): 'kfac-W', ('global', 0.2): 'kfac-W'}
+  other WORKS cells (task, beta, untuned - rival, +ft - rival, mark of untuned): [('planted', '1/32', -5.1, 0.8, 'FAILS'), ('planted', '0.2', -1.2, 2.2, 'FAILS'), ('global', '0.1', -1.4, 2.9, 'FAILS'), ('global', '0.2', -0.8, 1.5, 'FAILS')]
+  bias-incl digits10: ft total bytes per seed [3920, 3947]
+  bias-incl planted: ft total bytes per seed [3413, 3461]
+  bias-incl global: ft total bytes per seed [3457]
+
+## 4.6 repair checks (results/e7b_r1_checks.jsonl)
+
+
+## 4.7 Other paired differences
+
+  q4 - q8 digits10 at 0.1 / 0.2: FAILS / FAILS; planted 1/32: UNCLEAR
+
+## 5. Costs
+
+  sparse leftover: max single row 5, max mean 3.3 (RESULT: at most 3 bytes, mean over seeds)
+  fp32 low-rank mean leftover max: 245.6 (RESULT: up to 246)
+
+## 6. Divergences
+
+
+## 9. Verdicts before -> after
+
+  HB6 digits10 without seed 1: +2.6 [+1.5, +3.5] 8/9 WORKS
+
+## Summary
+
+- checks: 7043; mismatches: 0

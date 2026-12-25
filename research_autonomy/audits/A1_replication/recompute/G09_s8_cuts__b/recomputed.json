@@ -1,0 +1,889 @@
+{
+ "task": "G09_s8_cuts__b",
+ "group": "G09_s8_cuts",
+ "items": [
+  {
+   "id": "L594.1",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: total.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 191,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.2",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: NYUv2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 40,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.4",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: ETH3D (40 drawn, 9 in locked scenes absent from both sources).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 31,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.5",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: DIODE (40 indoor + 40 outdoor).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 80,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.7",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: DIODE. Repeat of L594.5; that the loader changes nothing on these photos is not checkable from raw records here (no per-photo loader geometry is stored).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 80,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.8",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: total (repeat of L594.1).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 191,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.w1",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: number of benchmarks with photos (NYUv2, KITTI, ETH3D, DIODE).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 4,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L596.1",
+   "status": "computed",
+   "method": "Count of photos in the E020 older-run records (191 lines per model, same sample ids for all four models), each matched by source file name to a photo of the published runs in errors_44runs.npz; all 191 matched. Per set: total (repeat of L594.1).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 191,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.w2",
+   "status": "computed",
+   "method": "Ratio of MoGe-2 image tokens: our older runs 1800 (research_reset/experiments/E020_camera_consistency/model_moge2_vitl.json, \"tokens\": 1800) over 3600, the token count of our runs that reproduce the published MoGe-2 errors on loader-cut photos (results/x22/records.jsonl.gz, model moge2 and moge2_normal, frame L, \"tokens\": 3600). 1800/3600 = 0.5.",
+   "ambiguity": "The token count of the published runs of [1] is not stored; 3600 is taken from our runs that reproduce them (X22 frame L).",
+   "cannot_reason": "",
+   "point": 0.5,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L594.9",
+   "status": "computed",
+   "method": "DIODE, 80 photos, unknown camera: median over photos of |e_ours - e_published| (our older uncut run full_U.log_scale minus published e of the same model version). MoGe-2 normals version (moge2_vitl_normal). ln units.",
+   "ambiguity": "\"move the error by .04 (middle photo)\": primary = median of |delta e|; alternatives: |median delta e| and mean |delta e|.",
+   "cannot_reason": "",
+   "point": 0.0412,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "|median of signed delta e|",
+     "point": 0.0163
+    },
+    {
+     "label": "median of signed delta e (ours - published)",
+     "point": 0.0163
+    },
+    {
+     "label": "mean of |delta e|",
+     "point": 0.0471
+    }
+   ]
+  },
+  {
+   "id": "L594.10",
+   "status": "computed",
+   "method": "DIODE, 80 photos, unknown camera: median over photos of |e_ours - e_published| (our older uncut run full_U.log_scale minus published e of the same model version). UniDepthV2-L (unidepth_v2). ln units.",
+   "ambiguity": "\"move the error by .04 (middle photo)\": primary = median of |delta e|; alternatives: |median delta e| and mean |delta e|.",
+   "cannot_reason": "",
+   "point": 0.0901,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "|median of signed delta e|",
+     "point": 0.0622
+    },
+    {
+     "label": "median of signed delta e (ours - published)",
+     "point": -0.0622
+    },
+    {
+     "label": "mean of |delta e|",
+     "point": 0.1237
+    }
+   ]
+  },
+  {
+   "id": "L600.2",
+   "status": "computed",
+   "method": "Table S6, unknown camera, cut (published runs of [1]), 191 photos, four sets: MoGe-2 plus the constant: e + .0407 on every photo. gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 9.3167,
+   "lo": 4.4698,
+   "hi": 13.7627,
+   "lo_sd": 0.1729,
+   "hi_sd": 0.1119,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L600.3",
+   "status": "computed",
+   "method": "Table S6, unknown camera, uncut (our older E020 runs), 191 photos, four sets: MoGe-2 plus the constant: e + .0407 on every photo. gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 12.7157,
+   "lo": 6.7084,
+   "hi": 18.3822,
+   "lo_sd": 0.2096,
+   "hi_sd": 0.2114,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L600.4",
+   "status": "computed",
+   "method": "Table S6, true camera, cut (published runs of [1]), 191 photos, four sets: MoGe-2 plus the constant: e + .0407 on every photo. gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -18.783,
+   "lo": -30.2815,
+   "hi": -8.6576,
+   "lo_sd": 0.357,
+   "hi_sd": 0.3734,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L600.5",
+   "status": "computed",
+   "method": "Table S6, true camera, uncut (our older E020 runs), 191 photos, four sets: MoGe-2 plus the constant: e + .0407 on every photo. gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 2.5138,
+   "lo": -5.5292,
+   "hi": 9.95,
+   "lo_sd": 0.4593,
+   "hi_sd": 0.2244,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L601.1",
+   "status": "computed",
+   "method": "Table S6, unknown camera, cut (published runs of [1]), 191 photos, four sets: gain of MetricAnything (metricanything_pointmap) over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 17.2071,
+   "lo": 7.1103,
+   "hi": 25.9898,
+   "lo_sd": 0.3392,
+   "hi_sd": 0.2624,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L601.2",
+   "status": "computed",
+   "method": "Table S6, unknown camera, uncut (our older E020 runs), 191 photos, four sets: gain of MetricAnything (metricanything_pointmap) over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 3.8261,
+   "lo": -8.1528,
+   "hi": 13.8811,
+   "lo_sd": 0.7426,
+   "hi_sd": 0.2564,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L601.3",
+   "status": "computed",
+   "method": "Table S6, true camera, cut (published runs of [1]), 191 photos, four sets: gain of MetricAnything (metricanything_pointmap) over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -27.9147,
+   "lo": -44.1555,
+   "hi": -13.2021,
+   "lo_sd": 0.4,
+   "hi_sd": 0.3458,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L601.4",
+   "status": "computed",
+   "method": "Table S6, true camera, uncut (our older E020 runs), 191 photos, four sets: gain of MetricAnything (metricanything_pointmap) over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -28.8172,
+   "lo": -43.4679,
+   "hi": -15.6217,
+   "lo_sd": 0.6042,
+   "hi_sd": 0.4972,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L602.1",
+   "status": "computed",
+   "method": "Table S6, unknown camera, cut (published runs of [1]), 191 photos, four sets: gain of FoundationGeo-1.1 over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 18.3699,
+   "lo": 2.7462,
+   "hi": 31.9925,
+   "lo_sd": 1.0422,
+   "hi_sd": 0.5599,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L602.2",
+   "status": "computed",
+   "method": "Table S6, unknown camera, uncut (our older E020 runs), 191 photos, four sets: gain of FoundationGeo-1.1 over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -6.6293,
+   "lo": -25.489,
+   "hi": 9.4987,
+   "lo_sd": 0.8706,
+   "hi_sd": 0.5449,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L602.3",
+   "status": "computed",
+   "method": "Table S6, true camera, cut (published runs of [1]), 191 photos, four sets: gain of FoundationGeo-1.1 over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -30.0232,
+   "lo": -51.2426,
+   "hi": -12.6262,
+   "lo_sd": 1.0594,
+   "hi_sd": 0.4751,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L602.4",
+   "status": "computed",
+   "method": "Table S6, true camera, uncut (our older E020 runs), 191 photos, four sets: gain of FoundationGeo-1.1 over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -3.4319,
+   "lo": -17.8094,
+   "hi": 9.143,
+   "lo_sd": 0.5386,
+   "hi_sd": 0.4727,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L603.1",
+   "status": "computed",
+   "method": "Table S6, unknown camera, cut (published runs of [1]), 191 photos, four sets: gain of UniDepthV2-L over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -3.9928,
+   "lo": -24.827,
+   "hi": 13.0498,
+   "lo_sd": 1.1346,
+   "hi_sd": 0.6009,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L603.2",
+   "status": "computed",
+   "method": "Table S6, unknown camera, uncut (our older E020 runs), 191 photos, four sets: gain of UniDepthV2-L over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -58.3105,
+   "lo": -81.8407,
+   "hi": -38.5928,
+   "lo_sd": 1.8,
+   "hi_sd": 0.9921,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L603.3",
+   "status": "computed",
+   "method": "Table S6, true camera, cut (published runs of [1]), 191 photos, four sets: gain of UniDepthV2-L over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -35.4547,
+   "lo": -74.0032,
+   "hi": -6.1851,
+   "lo_sd": 1.3422,
+   "hi_sd": 1.0396,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L603.4",
+   "status": "computed",
+   "method": "Table S6, true camera, uncut (our older E020 runs), 191 photos, four sets: gain of UniDepthV2-L over MoGe-2 (normals version). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -18.0864,
+   "lo": -46.3726,
+   "hi": 3.9515,
+   "lo_sd": 0.7279,
+   "hi_sd": 0.638,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L604.1",
+   "status": "computed",
+   "method": "Mean signed e of MoGe-2 (normals version), unknown camera, cut (published runs of [1]), 40 KITTI photos; primary: photos equal within a drive, 28 drives equal (the paper's default weighting of section 3.1). ln units.",
+   "ambiguity": "Weighting of the mean signed error not stated; primary drives equal (paper default), alternative photos equal.",
+   "cannot_reason": "",
+   "point": -0.1791,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.1819
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.1721
+    }
+   ]
+  },
+  {
+   "id": "L604.2",
+   "status": "computed",
+   "method": "Mean signed e of MoGe-2 (normals version), unknown camera, uncut (our older E020 runs), 40 KITTI photos; primary: photos equal within a drive, 28 drives equal (the paper's default weighting of section 3.1). ln units.",
+   "ambiguity": "Weighting of the mean signed error not stated; primary drives equal (paper default), alternative photos equal.",
+   "cannot_reason": "",
+   "point": -0.0974,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0966
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0892
+    }
+   ]
+  },
+  {
+   "id": "L604.3",
+   "status": "computed",
+   "method": "Mean signed e of MoGe-2 (normals version), true camera, cut (published runs of [1]), 40 KITTI photos; primary: photos equal within a drive, 28 drives equal (the paper's default weighting of section 3.1). ln units.",
+   "ambiguity": "Weighting of the mean signed error not stated; primary drives equal (paper default), alternative photos equal.",
+   "cannot_reason": "",
+   "point": 0.0045,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0009
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0026
+    }
+   ]
+  },
+  {
+   "id": "L604.4",
+   "status": "computed",
+   "method": "Mean signed e of MoGe-2 (normals version), true camera, uncut (our older E020 runs), 40 KITTI photos; primary: photos equal within a drive, 28 drives equal (the paper's default weighting of section 3.1). ln units.",
+   "ambiguity": "Weighting of the mean signed error not stated; primary drives equal (paper default), alternative photos equal.",
+   "cannot_reason": "",
+   "point": -0.0786,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "photos equal (plain mean over 40 photos)",
+     "point": -0.0798
+    },
+    {
+     "label": "median over 40 photos",
+     "point": -0.0867
+    }
+   ]
+  },
+  {
+   "id": "L607.1",
+   "status": "computed",
+   "method": "True camera, 191 photos: uncut gain minus cut gain of MoGe-2 plus .0407 over MoGe-2 (normals), percentage points, sign uncut - cut, both gains computed on the same place draws. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 21.2968,
+   "lo": 15.0167,
+   "hi": 29.3737,
+   "lo_sd": 0.1658,
+   "hi_sd": 0.3254,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.2",
+   "status": "computed",
+   "method": "KITTI only (40 photos, 28 drives), true camera, cut (published): how much worse MoGe-2 plus .0407 is than MoGe-2, reported in the printed \"worse\" convention = -gain = 100*(M_new/M_ref - 1); interval ends are minus the gain interval ends (swapped). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 50.035,
+   "lo": 20.1541,
+   "hi": 88.2481,
+   "lo_sd": 1.3022,
+   "hi_sd": 1.5597,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "In gain convention: -50.035 [-88.2481, -20.1541]."
+  },
+  {
+   "id": "L607.3",
+   "status": "computed",
+   "method": "KITTI only (40 photos, 28 drives), true camera, uncut (ours): gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 36.4664,
+   "lo": 27.9528,
+   "hi": 44.6342,
+   "lo_sd": 0.3367,
+   "hi_sd": 0.2441,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.4",
+   "status": "computed",
+   "method": "Without KITTI (NYUv2, ETH3D, DIODE; 151 photos; three sets equal), true camera, cut (published): gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -14.0934,
+   "lo": -26.2404,
+   "hi": -3.494,
+   "lo_sd": 0.5296,
+   "hi_sd": 0.4784,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.5",
+   "status": "computed",
+   "method": "Without KITTI (three sets equal), true camera, uncut (ours): gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -9.0503,
+   "lo": -20.8409,
+   "hi": 0.8889,
+   "lo_sd": 0.7073,
+   "hi_sd": 0.2804,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.6",
+   "status": "computed",
+   "method": "NYUv2 only (40 photos in 40 blocks of 8 photo numbers, so blocks and photo-as-place coincide), true camera, uncut (ours): gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -30.4792,
+   "lo": -68.8323,
+   "hi": -0.0966,
+   "lo_sd": 2.2366,
+   "hi_sd": 1.1434,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.7",
+   "status": "computed",
+   "method": "ETH3D only (31 photos, 10 scenes), true camera, uncut (ours): gain of MoGe-2 plus .0407 over MoGe-2. Primary interval by redrawing scenes (the paper does not call this interval exact). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "ETH3D has 10 places; Table 4 uses exact intervals for sets with ten places or fewer, but this interval is not marked exact. Primary = bootstrap; exact enumeration (all 10^10 draws, 92,378 multisets) given as alternative.",
+   "cannot_reason": "",
+   "point": -4.1848,
+   "lo": -26.1305,
+   "hi": 13.2031,
+   "lo_sd": 0.874,
+   "hi_sd": 0.7933,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "exact enumeration of all draws (all five numpy percentile methods give the same ends)",
+     "point": -4.1848,
+     "lo": -26.6459,
+     "hi": 13.5538
+    }
+   ]
+  },
+  {
+   "id": "L607.8",
+   "status": "computed",
+   "method": "DIODE only (80 photos, 19 scans), true camera, uncut (ours): gain of MoGe-2 plus .0407 over MoGe-2. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -6.6149,
+   "lo": -19.318,
+   "hi": 3.3053,
+   "lo_sd": 1.0374,
+   "hi_sd": 0.4362,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.9",
+   "status": "computed",
+   "method": "Unknown camera, cut (published runs of [1]), 191 photos: gain of MetricAnything over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 8.7011,
+   "lo": -2.8052,
+   "hi": 18.7362,
+   "lo_sd": 0.5048,
+   "hi_sd": 0.4906,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.10",
+   "status": "computed",
+   "method": "Unknown camera, uncut (our older E020 runs), 191 photos: gain of MetricAnything over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -10.1846,
+   "lo": -25.5243,
+   "hi": 2.4353,
+   "lo_sd": 0.7189,
+   "hi_sd": 0.4599,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.11",
+   "status": "computed",
+   "method": "Unknown camera, cut (published runs of [1]), 191 photos: gain of FoundationGeo-1.1 over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 9.9833,
+   "lo": -5.7074,
+   "hi": 24.1495,
+   "lo_sd": 0.7958,
+   "hi_sd": 0.398,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.12",
+   "status": "computed",
+   "method": "Unknown camera, uncut (our older E020 runs), 191 photos: gain of FoundationGeo-1.1 over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -22.1632,
+   "lo": -43.6653,
+   "hi": -4.0001,
+   "lo_sd": 1.1268,
+   "hi_sd": 0.4556,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.13",
+   "status": "computed",
+   "method": "Unknown camera, cut (published runs of [1]), 191 photos: gain of UniDepthV2-L over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -14.6769,
+   "lo": -37.8465,
+   "hi": 4.1511,
+   "lo_sd": 1.1496,
+   "hi_sd": 0.7606,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.14",
+   "status": "computed",
+   "method": "Unknown camera, uncut (our older E020 runs), 191 photos: gain of UniDepthV2-L over MoGe-2 (normals) plus .0407. Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": -81.3733,
+   "lo": -108.7859,
+   "hi": -59.606,
+   "lo_sd": 1.3085,
+   "hi_sd": 0.6497,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L607.w1",
+   "status": "computed",
+   "method": "Count of the two ways (L607.4 cut, L607.5 uncut, recomputed) whose point gain of the constant without KITTI, true camera, is below 0.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 2,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L607.w2",
+   "status": "computed",
+   "method": "Count of the six (model, way) true-camera gains over MoGe-2 (recomputed L601.3, L601.4, L602.3, L602.4, L603.3, L603.4) whose recomputed 95% interval lies entirely above 0 (mean-over-seeds lower end > 0).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 0,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L607.w3",
+   "status": "computed",
+   "method": "Count of the six unknown-camera gains over MoGe-2 plus .0407 (recomputed L607.9 to L607.14) whose recomputed interval lies entirely above 0.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 0,
+   "lo": null,
+   "hi": null
+  },
+  {
+   "id": "L607.w4",
+   "status": "computed",
+   "method": "Count of the two ways (recomputed L600.2 cut, L600.3 uncut) with a positive point gain of MoGe-2 plus .0407 over MoGe-2, unknown camera.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "point": 2,
+   "lo": null,
+   "hi": null,
+   "note": "Both of these intervals also lie above 0: 2 of 2."
+  },
+  {
+   "id": "L617.1",
+   "status": "computed",
+   "method": "Correlation across NYUv2 places (40 blocks of 8 photo numbers, one photo each) between the MoGe line error (mean of the signed e of MoGe-2 normals version and MetricAnything at the place) and the signed e of UniDepthV2-L (alone for the Uni line), unknown camera. Primary: Pearson r of the place errors. Interval: redraw NYUv2 places, 10 seeds x B=1000, percentile 2.5/97.5. cut (published runs of [1]).",
+   "ambiguity": "\"correlation\" not defined: primary Pearson r of place errors; alternative c_place (the paper's \"rise and fall together from place to place\" phrase is used for the place part). Camera not stated (default unknown). MoGe line taken as MoGe-2 normals version + MetricAnything in both ways.",
+   "cannot_reason": "",
+   "point": 0.8276,
+   "lo": 0.5786,
+   "hi": 0.9199,
+   "lo_sd": 0.0143,
+   "hi_sd": 0.0018,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L617.2",
+   "status": "computed",
+   "method": "Correlation across NYUv2 places (40 blocks of 8 photo numbers, one photo each) between the MoGe line error (mean of the signed e of MoGe-2 normals version and MetricAnything at the place) and the signed e of UniDepthV2-L (alone for the Uni line), unknown camera. Primary: Pearson r of the place errors. Interval: redraw NYUv2 places, 10 seeds x B=1000, percentile 2.5/97.5. uncut (our older E020 runs).",
+   "ambiguity": "\"correlation\" not defined: primary Pearson r of place errors; alternative c_place (the paper's \"rise and fall together from place to place\" phrase is used for the place part). Camera not stated (default unknown). MoGe line taken as MoGe-2 normals version + MetricAnything in both ways.",
+   "cannot_reason": "",
+   "point": 0.7703,
+   "lo": 0.5499,
+   "hi": 0.8841,
+   "lo_sd": 0.0074,
+   "hi_sd": 0.0033,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L617.w1",
+   "status": "computed",
+   "method": "Sum over KITTI (28 drives), ETH3D (10 scenes), DIODE (19 scans) and both ways (cut published, uncut ours) of cases where the place correlation of L617.1 (Pearson r, unknown camera) has a 95% interval (redrawn places, 10 seeds x B=1000) entirely above 0. Per case: KITTI_pub: r=0.355 [-0.071, 0.666]; KITTI_own: r=0.433 [-0.070, 0.754]; ETH3D_pub: r=0.022 [-0.562, 0.552]; ETH3D_own: r=0.184 [-0.561, 0.895]; DIODE_pub: r=0.078 [-0.214, 0.418]; DIODE_own: r=0.235 [-0.301, 0.648].",
+   "ambiguity": "Same definition ambiguity as L617.1; with c_place instead of r the count is also 0; ETH3D exact enumeration (10 places) also gives lower ends below 0.",
+   "cannot_reason": "",
+   "point": 0,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "count with c_place",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "L617.3",
+   "status": "computed",
+   "method": "unknown camera, cut (published runs of [1]), 191 photos: gain of the average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L over MetricAnything; the average of a photo is the mean of the three signed per-photo e (equal weights in ln). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "Per-pixel averaging of log depth cannot be done from stored per-photo errors (and with own masks the pixel set is undefined); the mean of the signed per-photo e is used.",
+   "cannot_reason": "",
+   "point": 17.5477,
+   "lo": 4.1667,
+   "hi": 28.0805,
+   "lo_sd": 0.5652,
+   "hi_sd": 0.3375,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L617.4",
+   "status": "computed",
+   "method": "unknown camera, uncut (our older E020 runs), 191 photos: gain of the average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L over MetricAnything; the average of a photo is the mean of the three signed per-photo e (equal weights in ln). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "Per-pixel averaging of log depth cannot be done from stored per-photo errors (and with own masks the pixel set is undefined); the mean of the signed per-photo e is used.",
+   "cannot_reason": "",
+   "point": 9.9961,
+   "lo": -0.7717,
+   "hi": 19.7674,
+   "lo_sd": 0.4392,
+   "hi_sd": 0.3236,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L617.5",
+   "status": "computed",
+   "method": "true camera, cut (published runs of [1]), 191 photos: gain of the average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L over MetricAnything; the average of a photo is the mean of the three signed per-photo e (equal weights in ln). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "Per-pixel averaging of log depth cannot be done from stored per-photo errors (and with own masks the pixel set is undefined); the mean of the signed per-photo e is used.",
+   "cannot_reason": "",
+   "point": 27.9723,
+   "lo": 16.718,
+   "hi": 36.7235,
+   "lo_sd": 0.6305,
+   "hi_sd": 0.4529,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L617.6",
+   "status": "computed",
+   "method": "true camera, uncut (our older E020 runs), 191 photos: gain of the average of MetricAnything, FoundationGeo-1.1 and UniDepthV2-L over MetricAnything; the average of a photo is the mean of the three signed per-photo e (equal weights in ln). Per-photo e: published runs of [1] from results/dimed_errors/errors_44runs.npz (loader-cut photos, benchmark masks, median of ln(pred/true)); our older uncut runs from research_reset/experiments/E020_camera_consistency/records_<model>.jsonl, field full_U.log_scale (unknown camera) or full_K.log_scale (true camera) = ln(median pred / median true), own mask; sign checked against the published e (correlation +0.65 to +0.97 on DIODE/NYUv2/ETH3D, i.e. same sign convention). MoGe-2 = moge2_vitl_normal (published) / E020 moge2_vitl, whose weight file hashes to the moge-2-vitl-normal checkpoint. 191 photos matched by source file name via cohort_v1.json. Places: NYUv2 blocks of 8 photo numbers (40 blocks, one photo each), KITTI drives (28), ETH3D scenes (10), DIODE scans (19) from the npz place labels. |e| averaged with photos equal within a place, places equal within a set, sets equal; gain = 100*(1 - M_new/M_ref). Interval: redraw whole places with replacement within each set (sets fixed), the same draws for all quantities of a comparison, percentile 2.5/97.5 (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = s.d. over seeds. ",
+   "ambiguity": "Per-pixel averaging of log depth cannot be done from stored per-photo errors (and with own masks the pixel set is undefined); the mean of the signed per-photo e is used.",
+   "cannot_reason": "",
+   "point": 30.7582,
+   "lo": 23.7861,
+   "hi": 36.754,
+   "lo_sd": 0.3142,
+   "hi_sd": 0.23,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L645.11",
+   "status": "computed",
+   "method": "Reconstruction, NYUv2: every stored photo has the same size (464x624) and camera (cohort_v1.json K_pixels), and every loader-cut frame in results/x22/records.jsonl.gz (33 NYUv2 photos, frame L) has the same size (480x640) and true horizontal field of view (60.594 deg), so all photos, and the middle one, have the same value. Turn = angle between the axis and the ray through the middle of the stored photo (1.56 deg); the centred cut rectangle (square pixels) is mapped back into the stored photo through the minimal rotation, clipped to the frame; share = its pixel area / stored pixel area, %.",
+   "ambiguity": "No raw per-photo loader-geometry records exist (only X16 *.out.txt, forbidden; iLab results/x16 holds only the HAMMER/ETH3D lens files). \"Share of the field\" read as share of the stored photo's pixel area; alternative: share of its solid angle. Pixel-centre convention changes it by <.01.",
+   "cannot_reason": "",
+   "point": 95.48,
+   "lo": null,
+   "hi": null,
+   "alternatives": [
+    {
+     "label": "share of solid angle of the stored photo",
+     "point": 96.37
+    },
+    {
+     "label": "pixel share with middle at ((W-1)/2, (H-1)/2)",
+     "point": 95.48
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/LIST.json (my 57 rows)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-60: How made, Kinds, Tolerances, Blindness, Counts)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 60-130, 150-175, 208-268, 510-530, 570-650; single lines 99, 169, 594-645)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_reset/experiments/E020_camera_consistency/records_moge2_vitl.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_metricanything.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_foundationgeo.jsonl",
+  "research_reset/experiments/E020_camera_consistency/records_unidepthv2.jsonl",
+  "research_reset/experiments/E020_camera_consistency/model_{moge2_vitl,metricanything,foundationgeo,unidepthv2}.json",
+  "research_reset/experiments/E020_camera_consistency/*.jsonl (line counts only, incl. records_da3metric, records_moge2_vitb)",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1_rowmap.json (head only)",
+  "DepthModelMax_Research/.scratch/research_reset_s7/weights/moge-2-vitl-normal/model.pt (sha256 only)",
+  "research_reset/RESEARCH_JOURNAL.md (lines 70-83, E020 protocol paragraph; grep hits on \"E020\" in lines 60, 70, 84 and EXPERIMENTAL_PROTOCOL.md lines 3, 57)",
+  "research_reset/architecture_v1/s9/results/cohort.json (head only)",
+  "research_reset/experiments/E012_screen_vitb/meta_scene5.json (head only)",
+  "research_reset/manifests/real_samples_s3.json (head only)",
+  "research_reset/DATASET_MANIFEST.json (head only)",
+  "research_autonomy/experiments/X16_benchmark_cutouts/lens_eth3d.jsonl.gz (head only)",
+  "research_autonomy/experiments/X16_benchmark_cutouts/lens_hammer.jsonl.gz (head only)",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/moge2_1.jsonl (head only)",
+  "research_autonomy/results/x22/moge2_normal_1.jsonl",
+  "iLab: directory listings of ~, /common/users/$USER/vo, vo/code/x16, vo/results, vo/results/x16 (no content read); first 5 lines of ~/ilab1 (a reviewer script, printed by a cat)",
+  "Directory listings/find/grep -l outputs (file names only) of research_autonomy, research_reset, DepthModelMax_Research; grep -l output listed names of files in other replicators' folders (G05, G06) - not opened"
+ ],
+ "ambiguities": [
+  "L594.w2: published token count inferred from our reproducing runs (X22, 3600 tokens).",
+  "L594.9/L594.10: \"middle photo\" read as the median over the 80 DIODE photos of |e_ours - e_published|; |median of signed difference| given as alternative.",
+  "L604.1-4: weighting of the \"mean signed error on KITTI\" not stated; primary = drives equal (section 3.1 default), alternative = photos equal.",
+  "L607.7 (ETH3D only, 10 scenes): bootstrap primary because the paper does not mark it exact; exact enumeration given as alternative.",
+  "L617.1/L617.2: \"correlation\" read as Pearson r of NYUv2 place errors (MoGe line = mean of MoGe-2 normals and MetricAnything; Uni = UniDepthV2-L); c_place and Spearman given as alternatives; camera unknown by default.",
+  "L617.3-6: average of three models formed as the mean of signed per-photo e (no per-pixel maps stored).",
+  "L645.11: no raw loader-geometry records; reconstructed from camera (cohort_v1.json) and loader-cut frame size/field of view (X22 frame L); share read as pixel area of the stored photo (solid-angle share as alternative)."
+ ],
+ "notes": "All rows recomputed from raw per-photo records: published runs (errors_44runs.npz) and the older uncut runs (research_reset E020_camera_consistency records, 191 photos x 4 models), matched by source file via cohort_v1.json. Place labels from the npz reproduce the Table 4 place counts on the full sets (NYUv2 157 blocks, KITTI 28, ETH3D 10, DIODE 20). Within the 191 photos: NYUv2 40 blocks (one photo each, so the photo-as-place rule of S5 makes no difference), KITTI 28 drives, ETH3D 10 scenes, DIODE 19 scans. E020 log_scale has the same sign convention as e (checked against the published e). L645.11 is a geometric reconstruction (no raw loader-geometry records exist)."
+}

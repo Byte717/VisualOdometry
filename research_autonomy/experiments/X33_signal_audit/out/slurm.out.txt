@@ -1,0 +1,56 @@
+HOST ilab3.cs.rutgers.edu JOB 2109696 2026-12-25T10:50:38-05:00
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+44fcaced3459f2a401227527c300b60d87ed48bc1dee543e0168234b1c312461  x33.py
+a990fc2a18c4b37606474b80cb4b98ccc5d048180d0873e85c416425977ed059  analyze.py
+47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18  sample.json
+6d75a979985df27a19c3b1bb97941b29aa447db83b30df691d9d5fc9d4421251  sample_nyu.json
+X33 start dev=cuda code sha256 44fcaced3459f2a401227527c300b60d87ed48bc1dee543e0168234b1c312461 sample 47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18 nyu 6d75a979985df27a19c3b1bb97941b29aa447db83b30df691d9d5fc9d4421251
+gpu NVIDIA RTX 4500 Ada Generation 22.0 GiB
+G0b taps (5, 11, 17, 23) (expected (5, 11, 17, 23)); register tokens 0; LayerScale True
+G2 SVD arm removes 3149824 of 12598272 block parameters = 25.0020% (must lie in [25.00, 25.10])
+G3 DINOv2 base: median cosine over 96 matrices 0.9941 (needs >= 0.5); delta range 0.0909..0.1261
+photos: calibration 64, held-out 200 (round-robin over 21 drives), indoor 64; 90s
+G1 written-out K depth vs infer: max rel diff 0.00e+00 (limit 1e-4)
+SVD copies of the 24 blocks made; 97s
+G1c replay identity |d absrel| 0.0e+00; G1d skip with/without replay |d absrel| 0.0e+00 (limits 1e-7)
+cal gradient (plain) photo 1/64 loss 0.0152 valid 53694 1.4s
+cal gradient (plain) photo 17/64 loss 0.0033 valid 64388 1.1s
+cal gradient (plain) photo 33/64 loss 0.0156 valid 74070 1.1s
+cal gradient (plain) photo 49/64 loss 0.0032 valid 56510 1.1s
+cal: first photo 5.4s (24 arms); projected end of this phase at 8.6 min (hard stop 40 min)
+cal: photo 17/64 in 5.6s; arm failures so far 0
+cal: photo 33/64 in 5.4s; arm failures so far 0
+cal: photo 49/64 in 5.4s; arm failures so far 0
+phase cal: ground truth on 64/64 photos, gradient 64; 414s; total 8.6 min
+cost_cal.json written (64 photos)
+planted controls: realised Spearman 0.6835 (target .70), 0.3991 (target .40)
+nyu gradient (plain) photo 1/64 loss 0.0022 valid 246740 1.1s
+nyu gradient (plain) photo 17/64 loss 0.0212 valid 180537 1.1s
+nyu gradient (plain) photo 33/64 loss 0.0370 valid 197450 1.1s
+nyu gradient (plain) photo 49/64 loss 0.0009 valid 251697 1.1s
+nyu: first photo 5.7s (24 arms); projected end of this phase at 15.8 min (hard stop 40 min)
+nyu: photo 17/64 in 5.6s; arm failures so far 0
+nyu: photo 33/64 in 5.8s; arm failures so far 0
+nyu: photo 49/64 in 5.7s; arm failures so far 0
+phase nyu: ground truth on 64/64 photos, gradient 64; 436s; total 15.8 min
+cal_svd: first photo 5.6s (24 arms); projected end of this phase at 21.8 min (hard stop 40 min)
+cal_svd: photo 17/64 in 5.6s; arm failures so far 0
+cal_svd: photo 33/64 in 5.7s; arm failures so far 0
+cal_svd: photo 49/64 in 5.6s; arm failures so far 0
+phase cal_svd: ground truth on 64/64 photos, gradient None; 360s; total 21.8 min
+cost_cal_svd.json written (64 photos)
+nyu_svd: first photo 6.1s (24 arms); projected end of this phase at 28.3 min (hard stop 40 min)
+nyu_svd: photo 17/64 in 5.8s; arm failures so far 0
+nyu_svd: photo 33/64 in 5.9s; arm failures so far 0
+nyu_svd: photo 49/64 in 6.0s; arm failures so far 0
+phase nyu_svd: ground truth on 64/64 photos, gradient None; 379s; total 28.1 min
+held: first photo 10.5s (48 arms); projected end of this phase at 63.3 min (hard stop 40 min)
+held: photo 17/200 in 10.5s; arm failures so far 0
+held: photo 33/200 in 10.6s; arm failures so far 0
+held: photo 49/200 in 10.6s; arm failures so far 0
+held: photo 65/200 in 10.5s; arm failures so far 0
+HARD STOP before held photo 67 (elapsed 39.8 min)
+phase held: ground truth on 66/200 photos, gradient None; 699s; total 39.8 min
+X33 end 2387s; {"phases": {"cal": {"photos_gt": 64, "photos_grad": 64, "of": 64, "seconds": 414}, "nyu": {"photos_gt": 64, "photos_grad": 64, "of": 64, "seconds": 436}, "cal_svd": {"photos_gt": 64, "photos_grad": null, "of": 64, "seconds": 360}, "nyu_svd": {"photos_gt": 64, "photos_grad": null, "of": 64, "seconds": 379}, "held": {"photos_gt": 66, "photos_grad": null, "of": 200, "seconds": 699}}, "stopped_before": "held photo 67", "minutes": 39.78}
+EXIT 0 2026-12-25T11:30:30-05:00
+ANALYZE EXIT 0 2026-12-25T11:30:57-05:00

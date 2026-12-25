@@ -1,0 +1,1003 @@
+{
+ "task": "G08b_s8_whole_text__b",
+ "group": "G08b_s8_whole_text",
+ "items": [
+  {
+   "id": "L578.1",
+   "status": "computed",
+   "point": 40,
+   "method": "Distinct photo ids in results/x17/records.jsonl (X17 run, MoGe-2 with normals): 40, all among the 652 KITTI benchmark photos, 28 drives.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L590.4",
+   "status": "computed",
+   "point": 40,
+   "method": "Distinct ids with frame L (loader cut) in results/x17/records.jsonl: 40.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L590.6",
+   "status": "computed",
+   "point": 14,
+   "method": "errors_44runs.npz: published non-MoGe-2 runs that exist with both unknown and true camera = 18 (Table 5 note: 6 rows, 4 large, 8 smaller). Re-run in X22 (present in x22 records): MetricAnything, FoundationGeo-1.1, UniK3D-L, UniDepthV2-L = 4. 18 - 4 = 14.",
+   "ambiguity": "The 18 runs identified as the published non-MoGe-2 runs with both cameras (gives exactly 18).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L594.3",
+   "status": "computed",
+   "point": 40,
+   "method": "Raw file of the older 191-photo runs not located without opening code. From results/x17/records.jsonl: all 40 KITTI photos carry the older run's error (field 'old'), so the older uncut KITTI runs contain these 40 photos.",
+   "ambiguity": "Indirect count through the X17 records, not from a stored file of the 191 photos; further KITTI photos in the older set would not be visible.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L609.1",
+   "status": "computed",
+   "point": 40,
+   "method": "As L578.1: 40 distinct KITTI ids in results/x17/records.jsonl.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L615.4",
+   "status": "computed",
+   "point": 40,
+   "method": "As L578.1: 40 distinct KITTI ids in results/x17/records.jsonl.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.1",
+   "status": "computed",
+   "point": 3554,
+   "method": "Distinct (set,id) with frame W in results/x22/records.jsonl: NYUv2 654, KITTI 652, ETH3D 373, iBims-1 100, DDAD 1000, HAMMER 775 = 3554; every model x camera (U,K) covers all.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.2",
+   "status": "computed",
+   "point": 624,
+   "method": "Field 'fed' (H,W) of frame-W records (identical across models/cameras for every photo): NYUv2 all 654 photos (464, 624) -> width 624.",
+   "ambiguity": "Stored size read from the 'fed' field of whole-photo records (frame W = photo as stored per X22 SPEC); benchmark image files not opened.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.3",
+   "status": "computed",
+   "point": 464,
+   "method": "As L619.2: NYUv2 all 654 photos (464, 624) -> height 464.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.4",
+   "status": "computed",
+   "point": 783,
+   "method": "Frame-W 'fed' rows on DDAD: 1216 -> 217, 973 -> 551, 790 -> 232; 790 or 973 rows: 783.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.5",
+   "status": "computed",
+   "point": 1000,
+   "method": "Distinct DDAD photos with frame W in x22 records (also 1000 in errors_44runs.npz).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.6",
+   "status": "computed",
+   "point": 790,
+   "method": "DDAD row counts present in frame-W 'fed': 790 (232 photos), 973, 1216.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.7",
+   "status": "computed",
+   "point": 973,
+   "method": "DDAD row counts present in frame-W 'fed': 973 (551 photos), 790, 1216.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.8",
+   "status": "computed",
+   "point": 217,
+   "method": "DDAD photos with 1216 rows (frame-W 'fed'): 217.",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.9",
+   "status": "computed",
+   "point": 1216,
+   "method": "The remaining 217 DDAD photos have 1216 rows (1216 x 1936).",
+   "ambiguity": "As L619.2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "Distinct sets with frame-W records: DDAD, ETH3D, HAMMER, KITTI, NYUv2, iBims-1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "Pre-run experiments/X22_table5_uncut/SPEC.md 'Before the run': two fresh agents reviewed rules and programs; a third fresh agent checked the committed version: 3.",
+   "ambiguity": "Procedure count from the project's pre-run record, not per-unit data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "X22 SPEC.md: the third agent found two faults in judge.py, repaired after stage 1 started and before any line was read.",
+   "ambiguity": "Procedure count from the pre-run record; timing not checkable from data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L619.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "results/x22/log.txt: exactly one job per model and stage (x22a, x22b), each EXIT 0; plus one smoke test per model on a made-up picture (not counted).",
+   "ambiguity": "'Read once' not checkable from data; only one run per model and stage verified.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L621.2",
+   "status": "computed",
+   "point": 179,
+   "method": "Distinct (set,id) with frame L in x22 records: 179, the same for all five models and both cameras (NYUv2 33, KITTI 33, ETH3D 19, iBims-1 5, DDAD 50, HAMMER 39).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L621.3",
+   "status": "computed",
+   "point": 0.00051484,
+   "method": "Per model x camera (U,K): median over the 179 pooled photos of |e_L(ours, loader cut) - e_published|; largest of the 10 (MetricAnything U and FoundationGeo-1.1 U, .000515; others .000243-.000470).",
+   "ambiguity": "Bound row. 'Middle photo' read as median over all 179 pooled (as X22 SPEC control C1). Per-set medians would give up to .0021 (iBims-1, 5 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "max over model x camera x set of per-set median |diff|",
+     "point": 0.0021344
+    }
+   ]
+  },
+  {
+   "id": "L621.4",
+   "status": "computed",
+   "point": 0.018049,
+   "method": "Per model x camera (U,K): median over the 179 photos of |e_W(ours, whole) - e_published|; smallest of the 10 (MoGe-2, true camera).",
+   "ambiguity": "Read as median absolute difference on the 179 photos, both cameras. Alternatives: unknown camera only; all 3554 photos; |median signed difference|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera only (min)",
+     "point": 0.022544
+    },
+    {
+     "label": "all 3554 photos, both cameras (min)",
+     "point": 0.018035
+    },
+    {
+     "label": "|median signed difference|, 179 photos (min)",
+     "point": 6.5913e-05
+    }
+   ]
+  },
+  {
+   "id": "L621.5",
+   "status": "computed",
+   "point": 0.039699,
+   "method": "As L621.4; largest of the 10 (FoundationGeo-1.1, unknown camera).",
+   "ambiguity": "As L621.4.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera only (max)",
+     "point": 0.039699
+    },
+    {
+     "label": "all 3554 photos, both cameras (max)",
+     "point": 0.035399
+    },
+    {
+     "label": "|median signed difference|, 179 photos (max)",
+     "point": 0.017702
+    }
+   ]
+  },
+  {
+   "id": "L621.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Count of five models with median |e_L - e_published| over the 179 photos <= .0005 for both cameras; MetricAnything and FoundationGeo-1.1 have .000515 (unknown camera).",
+   "ambiguity": "Strict <= .0005 gives 3; if rounded to the printed four decimals (.000515 -> .0005), 5.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median |diff| rounded to 4 decimals <= .0005",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L643.1",
+   "status": "computed",
+   "point": 5.4238,
+   "lo": 2.3357,
+   "hi": 8.7687,
+   "lo_sd": 0.154,
+   "hi_sd": 0.113,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole (X22 W; DIODE published), sets NYUv2, KITTI, ETH3D, DIODE, HAMMER: harm = -(gain of MoGe-2 + .0407 over MoGe-2), |e| photos=place, places=set, sets equal. Stratified place bootstrap, same draws, numpy linear percentiles.",
+   "ambiguity": "Whole photos and DIODE (published) included as in Table S7 'Whole'.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L643.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "True camera, whole, five sets without DDAD/iBims-1: gains over MoGe-2 MetricAnything -14.5 [-23.0,-8.1], UniK3D-L 3.2 [-14.9,16.7], FoundationGeo-1.1 -7.1 [-24.9,6.8], UniDepthV2-L -36.4 [-59.7,-18.3]; count lo>0 = 0.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.1",
+   "status": "computed",
+   "point": 10.769,
+   "lo": 2.2992,
+   "hi": 19.491,
+   "lo_sd": 0.298,
+   "hi_sd": 0.291,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, NYUv2 only (157 blocks): harm = -(gain of MoGe-2 + .0407 over MoGe-2). Place bootstrap.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.2",
+   "status": "computed",
+   "point": 20.013,
+   "lo": 12.414,
+   "hi": 27.799,
+   "lo_sd": 0.285,
+   "hi_sd": 0.373,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, DDAD only (50 blocks of 80 frames): harm of MoGe-2 + .0407. Place bootstrap.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L645.3",
+   "status": "computed",
+   "point": 20.48,
+   "lo": 12.513,
+   "hi": 48.147,
+   "lo_sd": 0.39,
+   "hi_sd": 1.41,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, HAMMER only (7 scenes): harm of MoGe-2 + .0407. Random place redraws (primary).",
+   "ambiguity": "Not called exact in the text; random draws primary, exact (all 7^7 draws) as alternative.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "exact, all 7^7 draws (all numpy methods agree)",
+     "point": 20.48,
+     "lo": 12.424,
+     "hi": 48.37
+    }
+   ]
+  },
+  {
+   "id": "L645.12",
+   "status": "computed",
+   "point": 0.018216,
+   "method": "NYUv2, unknown camera, per model: shift = place-equal mean signed e whole (X22) minus published cut: MoGe-2 -.0276, MetricAnything -.0334, FoundationGeo-1.1 -.0293, UniK3D-L -.0298, UniDepthV2-L -.0182. Smallest magnitude.",
+   "ambiguity": "Aggregation not stated; read as difference of place-equal set means of signed e, cut = published (654 photos).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photo-equal mean difference",
+     "point": 0.017107
+    },
+    {
+     "label": "median of per-photo differences",
+     "point": 0.01471
+    },
+    {
+     "label": "difference of medians",
+     "point": 0.015045
+    },
+    {
+     "label": "own cut runs (33 photos), median of differences",
+     "point": 0.016612
+    },
+    {
+     "label": "own cut runs (33 photos), mean difference",
+     "point": 0.027031
+    }
+   ]
+  },
+  {
+   "id": "L645.13",
+   "status": "computed",
+   "point": 0.033417,
+   "method": "As L645.12; largest magnitude (MetricAnything).",
+   "ambiguity": "As L645.12.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photo-equal mean difference",
+     "point": 0.033329
+    },
+    {
+     "label": "median of per-photo differences",
+     "point": 0.032461
+    },
+    {
+     "label": "difference of medians",
+     "point": 0.032033
+    },
+    {
+     "label": "own cut runs (33 photos), median of differences",
+     "point": 0.040027
+    },
+    {
+     "label": "own cut runs (33 photos), mean difference",
+     "point": 0.036263
+    }
+   ]
+  },
+  {
+   "id": "L645.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "As L645.12: count of the five models with shift < 0 (whole nearer than cut).",
+   "ambiguity": "As L645.12; all alternative aggregations also give 5.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "any of the alternative aggregations",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L647.1",
+   "status": "computed",
+   "point": 13.86,
+   "lo": 10.316,
+   "hi": 18.14,
+   "lo_sd": 0.0864,
+   "hi_sd": 0.21,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, cut (published), six sets without KITTI (DIODE included): harm of MoGe-2 + .0407 over MoGe-2. Place bootstrap.",
+   "ambiguity": "Camera not named; true camera taken.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L647.2",
+   "status": "computed",
+   "point": 13.341,
+   "lo": 9.7666,
+   "hi": 17.501,
+   "lo_sd": 0.121,
+   "hi_sd": 0.208,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole (X22; DIODE published), six sets without KITTI: harm of MoGe-2 + .0407 over MoGe-2.",
+   "ambiguity": "As L647.1.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L647.3",
+   "status": "computed",
+   "point": 0.60154,
+   "lo": -1.6024,
+   "hi": 3.0093,
+   "lo_sd": 0.0544,
+   "hi_sd": 0.0837,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, six sets without KITTI: gain of FoundationGeo-1.1 over MoGe-2 whole minus cut (published), points; paired draws.",
+   "ambiguity": "Camera not stated; unknown taken.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": -1.9958,
+     "lo": -3.8723,
+     "hi": -0.19786
+    }
+   ]
+  },
+  {
+   "id": "L647.4",
+   "status": "computed",
+   "point": 9.3826,
+   "lo": 3.5671,
+   "hi": 15.528,
+   "lo_sd": 0.132,
+   "hi_sd": 0.224,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Unknown camera, whole: gain of MetricAnything over MoGe-2 with each of the seven sets left out; smallest point (KITTI left out) and its interval. Others 12.0-18.0.",
+   "ambiguity": "Whole photos from context.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "cut (published), min over leave-one-out (KITTI left out)",
+     "point": 10.704
+    }
+   ]
+  },
+  {
+   "id": "L647.5",
+   "status": "computed",
+   "point": 0.11237,
+   "method": "Unknown camera, seven sets: A (mean |e|, photos=place, places=set, sets equal) of MetricAnything on whole (X22; DIODE published) = .11237; on cut (published) = .11220.",
+   "ambiguity": "One printed value for both ways: whole as point, cut as alternative.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "cut photos (published)",
+     "point": 0.1122
+    }
+   ]
+  },
+  {
+   "id": "L647.11",
+   "status": "computed",
+   "point": 0.050936,
+   "method": "Leave-one-set-out constant for MoGe-2, unknown camera, whole (DIODE published): c_s minimises paper average |e+c| over the other six sets (= minus weighted median). NYUv2 .0668, KITTI .0405, ETH3D .0709, iBims-1 .0592, DDAD .0700, DIODE .0509, HAMMER .0564. Smallest non-KITTI (DIODE).",
+   "ambiguity": "Fitting rule not stated; weighted-median minimiser taken; DIODE among fitting and target sets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=weighted mean",
+     "point": 0.034873
+    },
+    {
+     "label": "rule=pooled median",
+     "point": 0.055638
+    },
+    {
+     "label": "median rule, targets only six run sets",
+     "point": 0.056371
+    },
+    {
+     "label": "median rule, DIODE left out of fitting",
+     "point": 0.045138
+    }
+   ]
+  },
+  {
+   "id": "L647.12",
+   "status": "computed",
+   "point": 0.070859,
+   "method": "As L647.11; largest non-KITTI (ETH3D).",
+   "ambiguity": "As L647.11.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=weighted mean",
+     "point": 0.061486
+    },
+    {
+     "label": "rule=pooled median",
+     "point": 0.084843
+    },
+    {
+     "label": "median rule, targets only six run sets",
+     "point": 0.070859
+    },
+    {
+     "label": "median rule, DIODE left out of fitting",
+     "point": 0.060416
+    }
+   ]
+  },
+  {
+   "id": "L647.13",
+   "status": "computed",
+   "point": 0.040503,
+   "method": "As L647.11; KITTI as target.",
+   "ambiguity": "As L647.11.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=weighted mean",
+     "point": 0.035419
+    },
+    {
+     "label": "rule=pooled median",
+     "point": 0.045352
+    },
+    {
+     "label": "median rule, DIODE left out of fitting",
+     "point": 0.030924
+    }
+   ]
+  },
+  {
+   "id": "L647.14",
+   "status": "computed",
+   "point": 17.602,
+   "lo": 13.009,
+   "hi": 22.816,
+   "lo_sd": 0.126,
+   "hi_sd": 0.281,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, seven sets: harm = -(gain of MoGe-2 + c_s over MoGe-2), c_s the leave-that-set-out constants of L647.11-13 (median rule).",
+   "ambiguity": "As L647.11; 'with it' = true camera.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rule=weighted mean",
+     "point": 14.116,
+     "lo": 10.312,
+     "hi": 18.377
+    },
+    {
+     "label": "rule=pooled median",
+     "point": 21.458,
+     "lo": 16.386,
+     "hi": 27.33
+    },
+    {
+     "label": "median rule, DIODE left out of fitting",
+     "point": 13.612,
+     "lo": 9.6664,
+     "hi": 18.029
+    },
+    {
+     "label": "median rule, six run sets only",
+     "point": 19.237,
+     "lo": 13.825,
+     "hi": 25.721
+    }
+   ]
+  },
+  {
+   "id": "L647.15",
+   "status": "computed",
+   "point": 1.7032,
+   "lo": 0.30435,
+   "hi": 3.1082,
+   "lo_sd": 0.0438,
+   "hi_sd": 0.0589,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, seven sets: harm of MoGe-2 + .02 over MoGe-2.",
+   "ambiguity": "Whole photos and true camera inferred from the paragraph.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera",
+     "point": -4.7719,
+     "lo": -6.3342,
+     "hi": -3.3247
+    }
+   ]
+  },
+  {
+   "id": "L647.17",
+   "status": "computed",
+   "point": 14.569,
+   "lo": 10.328,
+   "hi": 19.388,
+   "lo_sd": 0.13,
+   "hi_sd": 0.178,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, whole, seven sets: harm of MoGe-2 + .06 over MoGe-2.",
+   "ambiguity": "As L647.15.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "unknown camera",
+     "point": -8.5634,
+     "lo": -12.794,
+     "hi": -4.5964
+    }
+   ]
+  },
+  {
+   "id": "L647.19",
+   "status": "computed",
+   "point": 0.038124,
+   "method": "KITTI, unknown camera, UniDepthV2-L: median over 652 photos of |e_R - e_W| (R = whole photo made smaller to the cut photo's pixel count, x22 frame R).",
+   "ambiguity": "'Moves the error by (middle photo)' read as median of per-photo |change|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median of signed change",
+     "point": 0.038124
+    },
+    {
+     "label": "median(e_R) - median(e_W)",
+     "point": 0.038539
+    },
+    {
+     "label": "true camera, median |change|",
+     "point": 0.038013
+    }
+   ]
+  },
+  {
+   "id": "L647.20",
+   "status": "computed",
+   "point": 0.016199,
+   "method": "As L647.19 for UniK3D-L.",
+   "ambiguity": "As L647.19.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median of signed change",
+     "point": 0.015047
+    },
+    {
+     "label": "median(e_R) - median(e_W)",
+     "point": 0.016368
+    },
+    {
+     "label": "true camera, median |change|",
+     "point": 0.012742
+    }
+   ]
+  },
+  {
+   "id": "L649.1",
+   "status": "computed",
+   "point": 0.75999,
+   "lo": 0.66133,
+   "hi": 0.83774,
+   "lo_sd": 0.00375,
+   "hi_sd": 0.00322,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place NYUv2 (157 blocks), whole, unknown camera; MoGe line (MoGe-2, MetricAnything) vs Uni line (UniDepthV2-L, UniK3D-L), line error = mean of members' place-mean signed e; place bootstrap.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.2",
+   "status": "computed",
+   "point": 0.49411,
+   "lo": 0.34019,
+   "hi": 0.7088,
+   "lo_sd": 0.00895,
+   "hi_sd": 0.0103,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place KITTI (28 drives), whole, unknown camera; as L649.1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.3",
+   "status": "computed",
+   "point": 0.64631,
+   "lo": 0.47441,
+   "hi": 0.7285,
+   "lo_sd": 0.00718,
+   "hi_sd": 0.00223,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place iBims-1 (100 photos as places), whole, unknown camera; as L649.1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.7",
+   "status": "computed",
+   "point": 0.20408,
+   "lo": 0.030302,
+   "hi": 0.3486,
+   "lo_sd": 0.00865,
+   "hi_sd": 0.00699,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c NYUv2, whole, unknown camera; as L649.1.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.8",
+   "status": "computed",
+   "point": -0.19294,
+   "lo": -0.2534,
+   "hi": -0.12966,
+   "lo_sd": 0.00227,
+   "hi_sd": 0.00247,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Change of c on NYUv2, whole minus cut (published), unknown camera; paired place draws.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.9",
+   "status": "computed",
+   "point": -0.27708,
+   "lo": -0.56383,
+   "hi": -0.0005115,
+   "lo_sd": 0.0141,
+   "hi_sd": 0.0135,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c KITTI, cut (published _withK runs), true camera; place bootstrap.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.10",
+   "status": "computed",
+   "point": 0.7811,
+   "lo": 0.72577,
+   "hi": 0.8289,
+   "lo_sd": 0.00255,
+   "hi_sd": 0.00253,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c KITTI, whole, true camera.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.11",
+   "status": "computed",
+   "point": 1.0582,
+   "lo": 0.78145,
+   "hi": 1.3474,
+   "lo_sd": 0.0139,
+   "hi_sd": 0.0133,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Change of c on KITTI, whole minus cut, true camera; paired draws.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.12",
+   "status": "computed",
+   "point": 0.055778,
+   "lo": 0.019173,
+   "hi": 0.095267,
+   "lo_sd": 0.00161,
+   "hi_sd": 0.00166,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Change of c on NYUv2, whole minus cut, true camera; paired draws.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L649.13",
+   "status": "computed",
+   "point": 11.186,
+   "lo": 3.879,
+   "hi": 17.433,
+   "lo_sd": 0.33,
+   "hi_sd": 0.212,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gain of the average of four (MetricAnything, FoundationGeo-1.1, UniDepthV2-L, UniK3D-L; per photo mean of signed e) over MetricAnything, whole (DIODE published), seven sets, unknown camera, block places.",
+   "ambiguity": "Camera not stated; unknown taken (default; X22 SHARED_RULES main reading). Blocks on NYUv2/DDAD (S5 does not list S8).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 20.977,
+     "lo": 14.874,
+     "hi": 27.593
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 11.362,
+     "lo": 4.1586,
+     "hi": 17.314
+    }
+   ]
+  },
+  {
+   "id": "L649.14",
+   "status": "computed",
+   "point": 11.508,
+   "lo": 4.6113,
+   "hi": 17.36,
+   "lo_sd": 0.339,
+   "hi_sd": 0.198,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L649.13 on cut photos (published errors).",
+   "ambiguity": "As L649.13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 17.285,
+     "lo": 10.424,
+     "hi": 24.439
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 11.815,
+     "lo": 5.0414,
+     "hi": 17.463
+    }
+   ]
+  },
+  {
+   "id": "L649.15",
+   "status": "computed",
+   "point": 13.437,
+   "lo": 8.067,
+   "hi": 18.089,
+   "lo_sd": 0.277,
+   "hi_sd": 0.103,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gain of the average of five (adds MoGe-2) over MetricAnything, whole, seven sets, unknown camera.",
+   "ambiguity": "As L649.13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 21.834,
+     "lo": 16.842,
+     "hi": 27.558
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 13.546,
+     "lo": 8.3363,
+     "hi": 18.059
+    }
+   ]
+  },
+  {
+   "id": "L649.16",
+   "status": "computed",
+   "point": 12.394,
+   "lo": 7.2809,
+   "hi": 16.818,
+   "lo_sd": 0.293,
+   "hi_sd": 0.163,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L649.15 on cut photos (published errors).",
+   "ambiguity": "As L649.13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 19.434,
+     "lo": 13.831,
+     "hi": 25.723
+    },
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 12.595,
+     "lo": 7.5965,
+     "hi": 16.91
+    }
+   ]
+  },
+  {
+   "id": "L649.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "c_place whole, unknown camera: NYUv2 .760 [.661,.838], KITTI .494 [.340,.709], ETH3D .208 [-.494,.681] exact, iBims-1 .646 [.474,.729], DDAD .459 [.253,.616], DIODE .141 [-.202,.469], HAMMER .778 [.119,.938] exact (7^7 draws). lo>0: NYUv2, KITTI, iBims-1, DDAD, HAMMER = 5.",
+   "ambiguity": "Counted over seven benchmarks (DIODE whole = published); six run sets or random draws on HAMMER/ETH3D give the same count.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only",
+     "point": 5
+    },
+    {
+     "label": "random draws on HAMMER and ETH3D",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "L649.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Change of c_place whole minus cut, unknown camera, paired: NYUv2 -.012 [-.048,.023], KITTI -.192 [-.307,.186], ETH3D .011 [-.038,.039] exact, iBims-1 -.084 [-.140,.069], DDAD -.035 [-.160,.099], HAMMER .011 [-.010,.078] exact. None excludes 0.",
+   "ambiguity": "Camera presumed unknown; exact on HAMMER/ETH3D (Table 4 rule). True camera and random draws also give 0.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "true camera",
+     "point": 0
+    },
+    {
+     "label": "random draws on HAMMER and ETH3D",
+     "point": 0
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/reports/PAPER_DRAFT.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/LIST.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/records.jsonl.gz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/log.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/SHA256.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x22/.gitignore",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/dimed_errors/README.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x17/records.jsonl",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/x17/log.txt",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SPEC.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X22_table5_uncut/SHARED_RULES.md",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/odds_exposed_errors.json.gz (top-level keys only)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/X6_claim1/PROTOCOL.md (grep for 'constant' lines only)",
+  "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R4_final/PROTOCOL.md (grep for 'constant' lines only)"
+ ],
+ "ambiguities": [
+  "L594.3: raw file of the older 191-photo runs not located without opening code; KITTI count taken from the X17 records ('old' field).",
+  "L619.2/3 and L619.4-9: stored size read from the 'fed' field of whole-photo (frame W) records, not from the benchmark image files.",
+  "L619.w2-w4: procedure counts from the pre-run X22 SPEC.md and the run log, not from per-unit data.",
+  "L621.3/w1: 'within .0005 (middle photo)' read as median |e_ours,cut - e_published| over the 179 pooled photos; max .000515 (MetricAnything, FoundationGeo-1.1, unknown camera): 3 of 5 strictly, 5 of 5 if rounded to four decimals.",
+  "L621.4/5: 'miss them by' read as median |e_whole - e_published| over the 179 photos, both cameras.",
+  "L645.3: HAMMER interval not called exact in the text; random draws primary, exact as alternative.",
+  "L645.12/13/w1: aggregation of the NYUv2 shift not stated; place-equal mean signed e, whole minus published cut, taken.",
+  "L647.1/2/15/17: camera not named; true camera taken. L647.3: unknown camera taken.",
+  "L647.5: one printed value for two quantities; whole as point, cut as alternative.",
+  "L647.11-14: fitting rule of the leave-one-set-out constants not stated; minimiser of the paper average |e+c| (weighted median) taken, DIODE (published) among fitting and target sets.",
+  "L647.19/20: 'moves the error by (middle photo)' read as median of per-photo |change|.",
+  "L649.13-16: camera not stated; unknown camera taken; block places on NYUv2/DDAD.",
+  "L649.w1/w2: exact intervals (Table 4 rule) on HAMMER and ETH3D; counts unchanged with random draws."
+ ],
+ "notes": "Place labels built from file names (NYUv2 id//8, DDAD frame//80, KITTI drive, ETH3D scene, HAMMER scene, iBims-1 photo, DIODE stored scan) give exactly the Table 4 counts (157, 28, 10, 100, 50, 20, 7) and the same partition as the X22 'place' field. The npz stores NYUv2/DDAD per photo, so I built the blocks myself. All 3554 whole photos have errors for five models x two cameras; no photo lost. DIODE whole = published. Bootstrap: places redrawn within sets (multinomial), the same draws for all quantities and for cut/whole, 10 seeds x B=1000, numpy linear percentiles; lo/hi = mean over seeds, sd = SD over seeds. Exact intervals enumerate compositions with multinomial weights (7^7, 10^10 draws); single-place draws dropped for c_place. Full method texts are in recomputed.json. Outputs and scripts (load.py, counts.py, middle.py, stats.py, assemble.py, counts.json, middle.json, stats.json, recomputed.json, NOTES.md) are in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G08b_s8_whole_text__b/."
+}

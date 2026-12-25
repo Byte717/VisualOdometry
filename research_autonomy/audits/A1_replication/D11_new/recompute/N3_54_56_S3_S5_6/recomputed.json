@@ -1,0 +1,1436 @@
+{
+ "task": "N3_54_56_S3_S5_6",
+ "group": "N3_54_56_S3_S5_6",
+ "items": [
+  {
+   "id": "M273.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The .0469 constant needs MoGe-2 errors at its normal setting on the 165 stop places; the stored stop-place errors (results/r4_C1/runs/b*/gate.jsonl, field e_old) are at the reduced setting, and the paper itself says (S3) that how .0469 was worked out is not on record (ARKitScenes and Argoverse 2 \"by an estimate\"). No other raw file with normal-setting stop errors found."
+  },
+  {
+   "id": "M273.5",
+   "status": "computed",
+   "point": 0.06236830151313655,
+   "method": "constant minimising the family-equal mean |e_old + c| over the 165 stop places (role \"stop\" in results/r4_C1/runs/b0/gate.jsonl; e_old = MoGe-2 at the reduced setting, identical in b0/b1/b2); 165 places = 7 families, places by (family, scene)",
+   "ambiguity": "The paper says only \"fitted ... at 165 places outside the seven benchmarks\"; R4_final/PROTOCOL.md (Amendment 4) adds \"families equal\". Which stored views enter is not said: gate.jsonl holds two views (v=0, v=1) of each stop photo. Primary reading: all stored views, views equal in a place (scene), places equal in a family, the 7 families equal, c = argmin of that mean |e+c| (a weighted median). Using only v=0 views gives .040744 (found while exploring alternatives, after the primary was fixed).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "only stored views v=0 of each stop photo, families equal",
+     "point": 0.040744
+    },
+    {
+     "label": "parts equal (MetricScenes photo and video as two sets)",
+     "point": 0.06690029312445817
+    },
+    {
+     "label": "families equal, CARLA left out",
+     "point": 0.06618394326216342
+    },
+    {
+     "label": "all stop views pooled equally",
+     "point": 0.06507100562829812
+    }
+   ]
+  },
+  {
+   "id": "M273.6",
+   "status": "computed",
+   "point": 0.0624,
+   "method": "M273.5 rounded to four decimals",
+   "ambiguity": "The paper says only \"fitted ... at 165 places outside the seven benchmarks\"; R4_final/PROTOCOL.md (Amendment 4) adds \"families equal\". Which stored views enter is not said: gate.jsonl holds two views (v=0, v=1) of each stop photo. Primary reading: all stored views, views equal in a place (scene), places equal in a family, the 7 families equal, c = argmin of that mean |e+c| (a weighted median). Using only v=0 views gives .040744 (found while exploring alternatives, after the primary was fixed).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "v=0 views only, rounded",
+     "point": 0.0407
+    }
+   ]
+  },
+  {
+   "id": "M273.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "MoGe-2 published run (npz \"moge2\"), own constant refitted in every draw on the other benchmarks of the remaining six (leave-one-set-out within the six) versus plain MoGe-2, U, cut; one set left out at a time; count of sets whose removal makes the 10,000-draw place interval include 0. Not shown without: KITTI, iBims-1, DDAD, DIODE, HAMMER. places as in section 3.1 (NYUv2 157 blocks of 8 photo numbers, DDAD 50 blocks of 80 frame numbers, DIODE 20 scans, HAMMER 7 scenes, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos); photos equal in a place, places in a set, sets equal",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.5",
+   "status": "computed",
+   "point": 6,
+   "method": "families with held-out (\"gate\") places in results/r4_C1/runs/b0/gate.jsonl: 7 (ARKitScenes, Argoverse2, CARLA, Hypersim, MetricScenes, PanoInfinigen, TartanAirV2); CARLA (one gate place) not counted, as S3 says -> 6",
+   "ambiguity": "Depends on S3 statement that CARLA is not counted; the raw file has 7 families with gate places.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "distinct families in gate.jsonl (stop and gate places) and in config.json training dirs (ark, av2, ca, hs, pi, ta, ms1, ms2: MetricScenes in two parts) -> 7",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "Conditions of Table S1 recomputed: (1) network (mean |e| over seeds b0-b2) below MoGe-2 at gate places in 5 of 6 families (not Hypersim) -> met; (2) gain on seven benchmarks 11.10 [7.26, 14.80] >= 8 and above 0 -> met; (3) over MoGe-2 + .04074: 3.77 [-1.18, 8.17], + .0469: 3.31 [-1.91, 7.86] -> not met. Panel = results/r4_C1/runs/b*/panel (the deciding input per R4_final/PROTOCOL.md Amendment 5).",
+   "ambiguity": "Constant values .04074 and .0469 taken as printed (the .0407 fit is not reproduced by the primary reading of M273.5; .0469 has no stored derivation).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M277.3",
+   "status": "computed",
+   "point": 7.145102982555085,
+   "method": "trained network (mean |e| over the three seeds b0-b2, panel files) over our MoGe-2 (e_old) + .04074, six benchmarks without HAMMER, U. places as in section 3.1 (NYUv2 157 blocks of 8 photo numbers, DDAD 50 blocks of 80 frame numbers, DIODE 20 scans, HAMMER 7 scenes, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos); photos equal in a place, places in a set, sets equal. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "Section 5.4 says the network test used .04074; the row text says .0407. Primary .04074; .0407 as alternative (same to two decimals).",
+   "cannot_reason": "",
+   "lo": 1.437344000963556,
+   "hi": 12.176106035014772,
+   "lo_sd": 0.1835548917724609,
+   "hi_sd": 0.26423713785049285,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": 7.148524502464804,
+     "lo": 1.442650366235193,
+     "hi": 12.178344976405112
+    }
+   ]
+  },
+  {
+   "id": "M277.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "distinct place labels (scene) in results/r4_C1/runs/b0/panel/FIORD.jsonl (92 photos)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M277.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "kinds of leak listed in results/r4_C1/leaks.json: ARKitScenes_poster_views, Argoverse2_within_30m",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M297.4",
+   "status": "computed",
+   "point": 0.14576047373914633,
+   "method": "npz published MoGe-2 run (\"moge2\"), U, cut, mean |e| with photos equal within a set and the seven sets equal (places-equal value for comparison: 0.1412)",
+   "ambiguity": "Which MoGe-2 run 5.1 uses is not said; the published run was used (5.1 compares published runs).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M297.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Of the 26 entries of Table 5 columns 1-4, count of those whose 10,000-draw place interval excludes 0 and whose t interval over the seven per-set gains (6 df) excludes 0 in the same direction. Holding: [['const', 'col4']]. Column 3: both sides with own constants fitted on the other six sets (point fits for per-set gains).",
+   "ambiguity": "Per-set \"typical gain\": primary = mean of per-set gains 100(1-M_x/M_ref); with the log-ratio reading the count is also 1 (cols 1, 2, 4 checked).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M299.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "Table 5 columns 1-2 (7 + 6 entries), count excluding 0 on seven sets (10,000 draws) but including 0 on six (without DIODE). Changed: ['unik3d', 'depthpro2', 'unidepth_v2', 'unidepth_v2+c']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M301.3",
+   "status": "computed",
+   "point": 7.692336415137624,
+   "method": "results/x25 records, few tokens (MoGe-like 1,200 tokens; Uni models level \"low\"), cut photos (frame L; DIODE frame W), U: UniK3D-L over MoGe-2 at few tokens, seven sets, DIODE 20 scans, photos missing for any model left out for all (none missing). places as in section 3.1 (NYUv2 157 blocks of 8 photo numbers, DDAD 50 blocks of 80 frame numbers, DIODE 20 scans, HAMMER 7 scenes, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos); photos equal in a place, places in a set, sets equal. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -1.582240758603509,
+   "hi": 15.838966735656545,
+   "lo_sd": 0.35300264823566274,
+   "hi_sd": 0.24932808114519797,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M301.4",
+   "status": "computed",
+   "point": -8.667816208259627,
+   "method": "x25 few tokens, cut photos, true camera (K) for both: FoundationGeo-1.1 over MoGe-2, seven sets. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -23.01068405263842,
+   "hi": 2.8503456046407494,
+   "lo_sd": 0.7425355718349432,
+   "hi_sd": 0.4230098132664853,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M301.5",
+   "status": "computed",
+   "point": 2.0036164857258454,
+   "method": "x25 few tokens, whole photos (frame W), U: MetricAnything over MoGe-2 + .0407, seven sets. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -3.5858204652181143,
+   "hi": 7.360865751957012,
+   "lo_sd": 0.22874897096859254,
+   "hi_sd": 0.14811468763311594,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M301.6",
+   "status": "computed",
+   "point": 6.617016624384142,
+   "method": "x25 few tokens, cut photos, U: FoundationGeo-1.1 over MoGe-2, seven sets, DIODE 20 scans. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "Cut photos read from context (Table 5 is on cut photos); whole photos and DIODE scenes given as alternatives.",
+   "cannot_reason": "",
+   "lo": -4.183866366892012,
+   "hi": 16.322534216988863,
+   "lo_sd": 0.30839635133213045,
+   "hi_sd": 0.36594436011192755,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "DIODE 6 scenes as places",
+     "point": 6.757469677446936,
+     "lo": -6.680134121200075,
+     "hi": 17.974206828427494
+    },
+    {
+     "label": "whole photos",
+     "point": -1.347671333546141,
+     "lo": -13.486315790195004,
+     "hi": 9.336383372639157
+    }
+   ]
+  },
+  {
+   "id": "M301.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "X25 rule (SPEC): 17 verdicts per frame (constant with K; four models U, U+, K, K+), most tokens = published errors (cut) or x22 records (whole; DIODE published), few = x25; firm if in both DIODE countings (scans, scenes) the word changes to the same word, the paired change of gain excludes 0, and both words are steady (>=19 of 20 further 10,000-draw seeds). Firm: [['W', 'metricanything_pointmap U+', 'ahead', 'not shown'], ['L', 'foundationgeo K', 'behind', 'not shown'], ['L', 'unik3d U', 'ahead', 'not shown']]",
+   "ambiguity": "Required the change to be shown in both countings (SPEC wording \"in both countings ... the change of the gain is shown\").",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M301.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "verdicts that go ahead<->behind between most and few tokens, either frame, either DIODE counting. All word changes: [['W', 'metricanything_pointmap U+', 'ahead', 'not shown', 'ahead', 'not shown'], ['W', 'unik3d U', 'ahead', 'not shown', 'ahead', 'not shown'], ['W', 'unik3d K+', 'ahead', 'not shown', 'ahead', 'not shown'], ['W', 'unidepth_v2 K', 'behind', 'behind', 'behind', 'not shown'], ['W', 'unidepth_v2 K+', 'behind', 'not shown', 'behind', 'not shown'], ['L', 'foundationgeo U', 'ahead', 'not shown', 'not shown', 'not shown'], ['L', 'foundationgeo K', 'behind', 'not shown', 'behind', 'not shown'], ['L', 'unik3d U', 'ahead', 'not shown', 'ahead', 'not shown']]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M305.8",
+   "status": "computed",
+   "point": 18,
+   "method": "runs named by the Table 5 note: 6 rows + 4 large left out (moge2_vitl_normal, moge3, moge3_vitg, depth_pro) + 8 smaller sizes, each matched to a stored run in errors_44runs.npz",
+   "ambiguity": "The npz holds 20 unknown-camera runs besides moge2; metric3d_v2 and metricanything_depthmap are not named by the paper and were left out.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "all non-K runs besides moge2 in the npz",
+     "point": 20
+    }
+   ]
+  },
+  {
+   "id": "M305.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "of the 18 runs ahead of plain MoGe-2 (U, cut, seven sets: ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'foundationgeo', 'depthpro2']), those also ahead of MoGe-2 + .0407: ['depthpro2_h', 'metricanything_pointmap']. verdicts from one 10,000-draw place interval (seed 0); the counts were the same for 20 further seeds where checked",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.1",
+   "status": "computed",
+   "point": 6,
+   "method": "distinct scenes in the DIODE place labels of errors_44runs.npz (indoors/scene_*/scan_* -> scene level)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "count of the 18 runs ahead of plain MoGe-2 (U, cut) with DIODE places = 6 scenes: ['depthpro2_h', 'metricanything_pointmap', 'unik3d', 'depthpro2']. verdicts from one 10,000-draw place interval (seed 0); the counts were the same for 20 further seeds where checked",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "count of the 18 runs ahead of MoGe-2 + .0407, U, cut, ETH3D left out: ['depthpro2_h', 'metricanything_pointmap', 'foundationgeo']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "count of the 18 runs (their _withK runs) ahead of moge2_withK, cut, KITTI left out: ['depthpro2_h']; HAMMER left out: ['moge2_vitl_normal']",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "HAMMER left out",
+     "point": 1
+    }
+   ]
+  },
+  {
+   "id": "M306.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The widening \"until chance gave 5.0%\" (S9) is not specified (factor, how it is applied to ETH3D and HAMMER, the calibration runs); it cannot be recomputed from the paper's stated method."
+  },
+  {
+   "id": "M307.1",
+   "status": "computed",
+   "point": -1.1898825609865105,
+   "method": "npz published runs, MetricAnything (pointmap) over MoGe-2 + .0407, U, cut, five sets (no DDAD, KITTI). places as in section 3.1 (NYUv2 157 blocks of 8 photo numbers, DDAD 50 blocks of 80 frame numbers, DIODE 20 scans, HAMMER 7 scenes, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos); photos equal in a place, places in a set, sets equal. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.218569556946587,
+   "hi": 5.493165259004952,
+   "lo_sd": 0.25402519436021176,
+   "hi_sd": 0.30342803709858024,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M308.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "ETH3D scene folders of the MoGe benchmark on iLab (data/moge_eval/ETH3D, 13 scenes) minus the 10 scenes in errors_44runs.npz; the three are delivery_area, pipes, terrace (refused by name in X22 SPEC)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.1",
+   "status": "computed",
+   "point": 18,
+   "method": "same as M305.8",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "all non-K runs besides moge2 in the npz",
+     "point": 20
+    }
+   ]
+  },
+  {
+   "id": "M309.2",
+   "status": "computed",
+   "point": 13.857384931310076,
+   "method": "benchmarks as the sample: per-set gains on the seven sets (npz published runs, cut), mean and t interval (6 df)",
+   "ambiguity": "Primary reading of \"typical gain of a set\": arithmetic mean of the seven per-set gains 100(1-M_x,s/M_ref,s) (places equal in a set), t interval mean +- t(.975, 6) sd/sqrt(7). Alternative (Table S8 note \"their ratios count equally\"): mean of ln(M_x/M_ref) with its t interval, turned into a gain 100(1-exp(.)).",
+   "cannot_reason": "",
+   "lo": -16.29178380312344,
+   "hi": 44.006553665743596,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 19.570350713229256,
+     "lo": -17.852425712654284,
+     "hi": 45.1099250161777
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": 13.400579994030426,
+     "lo": -17.342320574239373,
+     "hi": 44.143480562300226
+    }
+   ]
+  },
+  {
+   "id": "M309.4",
+   "status": "computed",
+   "point": 4.941163073161879,
+   "method": "benchmarks as the sample: per-set gains on the seven sets (npz published runs, cut), mean and t interval (6 df)",
+   "ambiguity": "Primary reading of \"typical gain of a set\": arithmetic mean of the seven per-set gains 100(1-M_x,s/M_ref,s) (places equal in a set), t interval mean +- t(.975, 6) sd/sqrt(7). Alternative (Table S8 note \"their ratios count equally\"): mean of ln(M_x/M_ref) with its t interval, turned into a gain 100(1-exp(.)).",
+   "cannot_reason": "",
+   "lo": -4.753185628875799,
+   "hi": 14.635511775199557,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 5.439028991647321,
+     "lo": -4.776682605150162,
+     "hi": 14.658710166082379
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": 5.817234349613567,
+     "lo": -2.9238429286420233,
+     "hi": 14.558311627869156
+    }
+   ]
+  },
+  {
+   "id": "M309.5",
+   "status": "computed",
+   "point": -17.521358810650664,
+   "method": "benchmarks as the sample: per-set gains on the seven sets (npz published runs, cut), mean and t interval (6 df)",
+   "ambiguity": "Primary reading of \"typical gain of a set\": arithmetic mean of the seven per-set gains 100(1-M_x,s/M_ref,s) (places equal in a set), t interval mean +- t(.975, 6) sd/sqrt(7). Alternative (Table S8 note \"their ratios count equally\"): mean of ln(M_x/M_ref) with its t interval, turned into a gain 100(1-exp(.)).",
+   "cannot_reason": "",
+   "lo": -28.91993208478994,
+   "hi": -6.122785536511385,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": -16.9845181089618,
+     "lo": -28.634198104079324,
+     "hi": -6.389884485562902
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": -15.985386391110056,
+     "lo": -27.526824413312355,
+     "hi": -4.44394836890776
+    }
+   ]
+  },
+  {
+   "id": "M309.6",
+   "status": "computed",
+   "point": 13,
+   "method": "size pairs decided by the benchmarks-as-sample t interval of the larger over the smaller (U, cut)",
+   "ambiguity": "\"Pairs of a larger and a smaller size of one model\": primary = every size pair of one model among the published unknown-camera runs (Depth Pro 2 S/B/L/H: 6, UniDepthV2 S/B/L: 3, UniK3D S/B/L: 3, MoGe-3 two sizes: 1, MoGe-2 S/B/L (moge2): 3) = 16. Without the MoGe-2 pairs (the reference model) it is 13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "without MoGe-2 pairs (13 pairs)",
+     "point": 10
+    }
+   ]
+  },
+  {
+   "id": "M309.7",
+   "status": "computed",
+   "point": 16,
+   "method": "count of size pairs (see ambiguity)",
+   "ambiguity": "\"Pairs of a larger and a smaller size of one model\": primary = every size pair of one model among the published unknown-camera runs (Depth Pro 2 S/B/L/H: 6, UniDepthV2 S/B/L: 3, UniK3D S/B/L: 3, MoGe-3 two sizes: 1, MoGe-2 S/B/L (moge2): 3) = 16. Without the MoGe-2 pairs (the reference model) it is 13.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "without MoGe-2 pairs",
+     "point": 13
+    }
+   ]
+  },
+  {
+   "id": "M309.8",
+   "status": "computed",
+   "point": 21,
+   "method": "7*6/2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "count of the 18 runs whose t interval (mean of per-set gains over MoGe-2, U, cut) lies above 0",
+   "ambiguity": "Primary reading of \"typical gain of a set\": arithmetic mean of the seven per-set gains 100(1-M_x,s/M_ref,s) (places equal in a set), t interval mean +- t(.975, 6) sd/sqrt(7). Alternative (Table S8 note \"their ratios count equally\"): mean of ln(M_x/M_ref) with its t interval, turned into a gain 100(1-exp(.)).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M309.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "per-set gain of moge2_withK + .0407 over moge2_withK (cut, places equal) below 0 on how many of seven sets",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "pairs among seven models decided by the t interval (mean of per-set gains), U, cut",
+   "ambiguity": "The seven models are not named. Primary (fixed first): the six models of Table 5 plus the largest MoGe-3 -> the one decided pair is Depth Pro 2 largest vs Depth Pro 2 L (two sizes of one model). Seven distinct models (MoGe-2, MoGe-3, Depth Pro 2, MetricAnything, FoundationGeo-1.1, UniK3D-L, UniDepthV2-L; largest or L sizes) give 0. The eight own-constant models minus MoGe-2 (with Depth Pro) give 5.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "seven distinct models, largest sizes, incl. MoGe-2",
+     "point": 0
+    },
+    {
+     "label": "seven distinct models, L sizes, incl. MoGe-2",
+     "point": 0
+    },
+    {
+     "label": "Table 5 six + MoGe-3 (moge3)",
+     "point": 1
+    },
+    {
+     "label": "eight of S9 minus MoGe-2",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "M309.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The paper does not name the seven \"newer large models\"; no record defines the set, so the count cannot be derived from data (see M309.w3 for readings)."
+  },
+  {
+   "id": "M311.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "ten exposed sets: seven benchmarks (npz moge2_withK, cut) and ZEDD, RELLIS-3D, FIORD (experiments/R2/gate1_records/*.jsonl.gz, arm moge2/K, e_med); places equal; count of sets where mean |e+.0407| > mean |e|. Per set: {\"NYUv2\": -15.0, \"KITTI\": -38.8, \"ETH3D\": -11.3, \"iBims-1\": -2.6, \"DDAD\": -27.5, \"DIODE\": -8.0, \"HAMMER\": -19.4, \"ZEDD\": -8.0, \"RELLIS-3D\": -8.3, \"FIORD\": -6.1}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M311.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "of those, sets whose 95% place interval of the gain lies below 0 (exact over all redraws for ETH3D, HAMMER, FIORD, linear percentile; 10,000 draws otherwise). Not shown: ['ETH3D', 'iBims-1', 'FIORD']",
+   "ambiguity": "Exact intervals with the linear percentile; their ends (ETH3D upper 2.9, FIORD upper 22.4, HAMMER upper -12.1) are far from 0, so the other percentile definitions cannot change the count.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.1",
+   "status": "computed",
+   "point": 18,
+   "method": "eight models of S9 (moge2, moge3, depth_pro, foundationgeo, metricanything_pointmap, unik3d, unidepth_v2, depthpro2), all ordered pairs, plain (no constants), U, cut, seven sets; count of leads (10,000-draw interval above 0) over models other than MoGe-2",
+   "ambiguity": "Eight models taken from S9 (MoGe-3 and Depth Pro 2 at the non-largest sizes, as S9 implies).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.2",
+   "status": "computed",
+   "point": 4.210359307808176,
+   "method": "MoGe-2 published run with its own constant (fitted on the other six sets for each set, refitted in every draw) over plain MoGe-2, U, cut, seven sets. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.7102197247322525,
+   "hi": 8.575602450304064,
+   "lo_sd": 0.1670131646939991,
+   "hi_sd": 0.22290132266709342,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M312.3",
+   "status": "computed",
+   "point": 5.017207318876293,
+   "method": "same for MoGe-3 (npz \"moge3\"). percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "Which MoGe-3 size: S9 lists the largest sizes separately, so \"moge3\" is primary.",
+   "cannot_reason": "",
+   "lo": 0.771408270374716,
+   "hi": 9.727347043220869,
+   "lo_sd": 0.17675863382418167,
+   "hi_sd": 0.16160501283613707,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "largest MoGe-3 (moge3_vitg)",
+     "point": 6.597826410329299,
+     "lo": 2.4287307731099763,
+     "hi": 11.048889514647438
+    }
+   ]
+  },
+  {
+   "id": "M312.5",
+   "status": "computed",
+   "point": -5.1090912907233665,
+   "method": "same for Depth Pro (npz \"depth_pro\"). percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.2515753141221,
+   "hi": -2.8682874228105786,
+   "lo_sd": 0.1575798326256853,
+   "hi_sd": 0.12560113460692648,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M312.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "leads of the other seven of the eight over plain MoGe-2: ['foundationgeo', 'metricanything_pointmap', 'unik3d', 'depthpro2']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "of those, leads no longer shown when MoGe-2 alone gets its own constant (refitted per draw)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w4",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct older models (not MoGe-2) over which the 18 leads of M312.1 are counted",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w5",
+   "status": "computed",
+   "point": 1,
+   "method": "of the 18 leads, no longer shown when the older model alone gets its own constant: [['metricanything_pointmap', 'unik3d', [-0.6367271596117989, 15.825784845531894]]]",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M315.4",
+   "status": "computed",
+   "point": 23,
+   "method": "stored true-camera runs (_withK) in errors_44runs.npz: count with mean signed e on HAMMER > 0 (places equal, cut)",
+   "ambiguity": "The npz holds 23 true-camera runs, not 25; the count is over the 23 stored (all 23 are too far).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M315.5",
+   "status": "computed",
+   "point": 23,
+   "method": "count of _withK runs stored in errors_44runs.npz",
+   "ambiguity": "The paper counts 25 true-camera runs of [1]; only 23 are in the stored file.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M316.4",
+   "status": "computed",
+   "point": -3.0406585344156634,
+   "method": "whole photos: results/x22 frame W (most tokens) for NYUv2, ETH3D, iBims-1, HAMMER, DIODE published (npz); MetricAnything over MoGe-2 + .0407, U, without DDAD and KITTI. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.536874960877887,
+   "hi": 2.8970720784293844,
+   "lo_sd": 0.2719036426042096,
+   "hi_sd": 0.2597302449842989,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M316.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "of the four rerun models (MetricAnything, FoundationGeo-1.1, UniK3D-L, UniDepthV2-L), count ahead of MoGe-2 + .0407 on whole photos, U, seven sets (10,000 draws): {\"metricanything_pointmap\": [2.9, 12.4], \"foundationgeo\": [-16.9, 7.1], \"unik3d\": [-8.3, 10.7], \"unidepth_v2\": [-44.1, -17.3]}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M317.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "count of the four ahead of MoGe-2 with the true camera on whole photos, seven sets: {\"metricanything_pointmap\": [-18.6, -6.7], \"foundationgeo\": [-17.7, 7.0], \"unik3d\": [-5.3, 19.4], \"unidepth_v2\": [-45.8, -13.8]}",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M320.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "A count of other published evaluations read by the authors (literature survey); no raw stored per-unit record; no internet in this audit."
+  },
+  {
+   "id": "M330.8",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the 33 tested ideas with their written rules and outcomes, judged again by the rules alone; no raw per-idea outcome file in the allowed set (EXPERIMENT_LEDGER.jsonl holds 41 summary lines, not the per-idea rule checks); the judging records are verdict files."
+  },
+  {
+   "id": "M330.9",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the 33 tested ideas with their written rules and outcomes, judged again by the rules alone; no raw per-idea outcome file in the allowed set (EXPERIMENT_LEDGER.jsonl holds 41 summary lines, not the per-idea rule checks); the judging records are verdict files."
+  },
+  {
+   "id": "M330.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the 33 tested ideas with their written rules and outcomes, judged again by the rules alone; no raw per-idea outcome file in the allowed set (EXPERIMENT_LEDGER.jsonl holds 41 summary lines, not the per-idea rule checks); the judging records are verdict files."
+  },
+  {
+   "id": "M332.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sharing test (one size over all views): only aggregate tables (experiments/R2/gate2_{eth3d,av2,arkv}.json, top-level \"table\") were found; no per-photo raw records to count its ETH3D scenes."
+  },
+  {
+   "id": "M332.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sharing test on Argoverse 2: no per-photo raw records in the checkout (only aggregate tables)."
+  },
+  {
+   "id": "M333.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Small size network (849 places): no training-place manifest found in the allowed raw files."
+  },
+  {
+   "id": "M334.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "three conditions of Table S1 recomputed (see M275.w3); failed: condition 3",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M335.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test (half view angle): only an aggregate result (experiments/R4_final/A_lens/result.json) exists; no per-photo raw records of the cut and uncut runs in the checkout. Not recomputed."
+  },
+  {
+   "id": "M335.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test (half view angle): only an aggregate result (experiments/R4_final/A_lens/result.json) exists; no per-photo raw records of the cut and uncut runs in the checkout. Not recomputed."
+  },
+  {
+   "id": "M335.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test (half view angle): only an aggregate result (experiments/R4_final/A_lens/result.json) exists; no per-photo raw records of the cut and uncut runs in the checkout. Not recomputed."
+  },
+  {
+   "id": "M335.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test (half view angle): only an aggregate result (experiments/R4_final/A_lens/result.json) exists; no per-photo raw records of the cut and uncut runs in the checkout. Not recomputed."
+  },
+  {
+   "id": "M335.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test (half view angle): only an aggregate result (experiments/R4_final/A_lens/result.json) exists; no per-photo raw records of the cut and uncut runs in the checkout. Not recomputed."
+  },
+  {
+   "id": "M339.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Five corrections of the focal guess were calculated on stored predictions; no raw record of them identified."
+  },
+  {
+   "id": "M341.5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The Argoverse 2 comparison is not identified in the paper; no raw records of the half-cell-offset tests found."
+  },
+  {
+   "id": "M341.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M341.5."
+  },
+  {
+   "id": "M341.10",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Audit of 43 tests by another agent: needs per-test intervals and bars from audit records, which blindness forbids opening; no raw per-test file in the allowed set."
+  },
+  {
+   "id": "M341.11",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Audit of 43 tests by another agent: needs per-test intervals and bars from audit records, which blindness forbids opening; no raw per-test file in the allowed set."
+  },
+  {
+   "id": "M341.13",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Audit of 43 tests by another agent: needs per-test intervals and bars from audit records, which blindness forbids opening; no raw per-test file in the allowed set."
+  },
+  {
+   "id": "M341.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Which of the 33 tests used the shared program with the offset is recorded only in audit findings (audits/A3_claims), which are out of bounds."
+  },
+  {
+   "id": "M345.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of further looks named by records but not in the log; needs the look log and records, not raw per-unit data."
+  },
+  {
+   "id": "M347.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "distinct sources in results/r4_B: b1 (painted person/door), b2 and b2_qwen (same two-photo question to two language models = one source), b3 (real objects)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M361.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the painted figures' heights computed with the true depth and focal length; results/r4_B/b1_stage1.jsonl holds heights under the ensemble geometry (H, c = ln(true height/H)), not under the truth. No raw file with true-depth heights found."
+  },
+  {
+   "id": "M361.2",
+   "status": "computed",
+   "point": 0.1361821458704485,
+   "method": "four-model average (MetricAnything, FoundationGeo-1.1, UniDepthV2-L, UniK3D-L; mean of signed errors, U) on the 100 photos of results/r4_B/b1_stage1.jsonl (all photos equal; seven benchmarks from the npz, ZEDD/RELLIS-3D/FIORD from experiments/R2 gate1 records); mean |e|",
+   "ambiguity": "Whether \"off by .16\" is a mean |e|, an RMS or an SD is not said. Primary mean |e|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "RMS of e",
+     "point": 0.21759743038566104
+    },
+    {
+     "label": "SD of e",
+     "point": 0.21868155490029986
+    },
+    {
+     "label": "median |e|",
+     "point": 0.08482931585147468
+    },
+    {
+     "label": "mean |e| with the averaged-map arm on the later sets",
+     "point": 0.136032031510851
+    }
+   ]
+  },
+  {
+   "id": "M361.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Spread and correlation of a source's errors against the four-model average are not defined precisely enough in the paper to recompute from the raw b*_stage1.jsonl fields; the replicator also saw the first lines of results/r4_B/score/*.json (aggregates) before identifying them, so it does not report this row."
+  },
+  {
+   "id": "M369.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "two main results tested with the benchmarks as the sample: harm of .0407 with true camera on cut photos, t interval -17.5 [-28.9, -6.1] (holds); place part c_place averaged over the seven sets (U, cut, lines MoGe-2+MetricAnything and UniDepthV2-L+UniK3D-L from the npz) 0.54 [0.29, 0.79] (holds)",
+   "ambiguity": "Which results count as \"main\" is from section 6; both hold also under the log-ratio reading of the first.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M370.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The \"model of chance shared by neighbours\" and how the effective number of places is derived from it are not specified in the paper."
+  },
+  {
+   "id": "M370.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M370.1."
+  },
+  {
+   "id": "M370.5",
+   "status": "computed",
+   "point": 8.479166666666666,
+   "method": "simulation: 400 cases; in each, for every run and place an independent coin swaps the place's errors of the run and of MoGe-2 (no run truly ahead); 18 runs over MoGe-2 (U, cut, seven sets), single 95% place intervals from B=10,000 redraws; share of the 7,200 comparisons whose interval excludes 0; mean of 2 independent repetitions",
+   "ambiguity": "Swap unit (place vs photo), coin per run or shared, and B are not stated. Monte Carlo spread between repetitions about 0.2-0.3 points.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "B=1000, mean of 5 x 400 cases",
+     "point": 8.163888888888888
+    },
+    {
+     "label": "B=4000, 400 cases",
+     "point": 7.861111111111112
+    }
+   ]
+  },
+  {
+   "id": "M370.6",
+   "status": "computed",
+   "point": 18,
+   "method": "same as M305.8",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M370.7",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The construction of the \"common band\" over the 18 runs is not specified (simultaneous percentile, max-statistic, etc.)."
+  },
+  {
+   "id": "M371.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "HAMMER depth test (X28): the paper does not state how \"agrees to within 3%\" is computed from its step records; not recomputed."
+  },
+  {
+   "id": "M371.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of checks of the DDAD laser against car motion; no raw per-check record identified."
+  },
+  {
+   "id": "M372.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "DIODE focal length from rotation pairs (X15): no per-pair raw fits in the checkout (only aggregate result files)."
+  },
+  {
+   "id": "M373.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "c_place per set with unknown camera, lines = mean of member errors per place (MoGe line: MoGe-2, MetricAnything; Uni line: UniDepthV2-L, UniK3D-L), each line's set mean removed (recomputed in each draw); cut = npz published runs, whole = x22 frame W (DIODE published); 10,000 place redraws, exact for ETH3D and HAMMER; shown on cut: ['NYUv2', 'KITTI', 'iBims-1', 'DDAD', 'HAMMER']; on whole: ['NYUv2', 'KITTI', 'iBims-1', 'DDAD', 'HAMMER']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M374.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct drive prefixes of the 20 RELLIS-3D place labels (e.g. 00000_b0) in results/r4_C1 panel and R2 records",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M374.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Number of readers in a later check; not a quantity in raw per-unit data."
+  },
+  {
+   "id": "M375.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Which runs of the trained network were run a second time on 120 photos is not in the raw files found."
+  },
+  {
+   "id": "M375.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "run folders results/r4_C1/runs/b0, b1, b2 (seeds 0-2 in config.json)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M377.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sightings of averages that hold locked photos are project-record events, not raw per-unit data."
+  },
+  {
+   "id": "M377.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M377.w1."
+  },
+  {
+   "id": "M379.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Not a quantity in stored data (mission set by one person)."
+  },
+  {
+   "id": "M379.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Not a quantity in stored data (outside review)."
+  },
+  {
+   "id": "M500.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "families with gate places in gate.jsonl minus CARLA (see M275.5)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "distinct gate (check) places of CARLA in results/r4_C1/runs/b0/gate.jsonl",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "run folders b0, b1, b2 (see M375.w2)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "kinds of leak in results/r4_C1/leaks.json (see M277.w2)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M511.1",
+   "status": "computed",
+   "point": 4,
+   "method": "see M277.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M511.2",
+   "status": "computed",
+   "point": 5,
+   "method": "see M374.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M522.2",
+   "status": "computed",
+   "point": null,
+   "method": "best constant in hindsight: constant minimising the mean |e+c| of our MoGe-2 (panel e_old) on the seven benchmarks, refitted in every draw; gain over plain MoGe-2 (U); point 8.50 (c = 0.0612); fixed-constant interval 4.69 to 12.54. places as in section 3.1 (NYUv2 157 blocks of 8 photo numbers, DDAD 50 blocks of 80 frame numbers, DIODE 20 scans, HAMMER 7 scenes, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos); photos equal in a place, places in a set, sets equal. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "Fitted on the seven benchmarks with our own MoGe-2 run (Table S2 context); point not printed in this row.",
+   "cannot_reason": "",
+   "lo": 5.07992136135164,
+   "hi": 12.979992628007674,
+   "lo_sd": 0.11424429982906725,
+   "hi_sd": 0.19046517735831706,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "point 8.499"
+  },
+  {
+   "id": "M527.2",
+   "status": "computed",
+   "point": 81,
+   "method": "photo folders in the three locked ETH3D scenes of the MoGe benchmark on iLab (delivery_area 44, pipes 14, terrace 23)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.6",
+   "status": "computed",
+   "point": 454,
+   "method": "photo folders in all 13 ETH3D scenes of the MoGe benchmark on iLab (373 unlocked, as in the npz, plus 81 locked)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "see M308.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of baseline checks (project records of sightings), not raw per-unit data."
+  },
+  {
+   "id": "M527.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Number of models in that baseline check: project record, not found as raw data."
+  },
+  {
+   "id": "M527.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Small trials using locked photos: project record, not raw per-unit data."
+  },
+  {
+   "id": "M527.w5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sightings of averages with locked photos: project record, not raw per-unit data."
+  },
+  {
+   "id": "M528.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "When the winning setting was chosen relative to the run starts is not recorded in the raw run files (log.jsonl/config.json hold no decision time)."
+  },
+  {
+   "id": "M531.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Simulation of the ruler-error limit on made-up on-foot data (X6 ruler check): no per-trial raw records identified; method not stated in the paper."
+  },
+  {
+   "id": "M531.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Trial laser drawings (nine photos): project record of the stopped test; no raw per-photo file identified."
+  },
+  {
+   "id": "M531.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M531.w1."
+  },
+  {
+   "id": "M531.w6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Withdrawn choice of scenes: project record, not raw data."
+  },
+  {
+   "id": "M532.w3",
+   "status": "computed",
+   "point": 7,
+   "method": "10 exposed sets minus KITTI, DDAD, RELLIS-3D",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M533.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The audit of 43 tests is an audit record (out of bounds by the blindness rules)."
+  },
+  {
+   "id": "M533.w1",
+   "status": "computed",
+   "point": 9,
+   "method": "alternatives listed in the WHY slot of reports/PAPER_ENDINGS.md (pre-written endings), separated by \"/\": ruler bound over .025; bound not readable; too few places for the ruler check; good enough at no distance; only beyond 40 m; distances cover too few depths; too many scenes missing; too few groups after depth checks; files missing",
+   "ambiguity": "Counted from the pre-written endings file; assumes the WHY slot is the list meant.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M534.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Number of fresh checking agents: project record, not raw data."
+  },
+  {
+   "id": "M534.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct models in results/x22/records.jsonl.gz other than the control moge2_normal: ['foundationgeo', 'metricanything_pointmap', 'moge2', 'moge2_normal', 'unidepth_v2', 'unik3d']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M534.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct models in results/x25/records.jsonl.gz: ['foundationgeo', 'metricanything_pointmap', 'moge2', 'unidepth_v2', 'unik3d']",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M535.2",
+   "status": "computed",
+   "point": 10.005406047798271,
+   "method": "average of five models (mean of signed errors of MoGe-2, FoundationGeo, Depth Pro 2 L, UniDepthV2-L, UniK3D-L; _withK runs) over moge2_withK, cut, photos equal within a set (S5 exception), sets equal",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "places equal in a set",
+     "point": 10.518653011507407
+    }
+   ]
+  },
+  {
+   "id": "M538.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Number of corrected wrong statements: project record, not raw data."
+  },
+  {
+   "id": "M546.3",
+   "status": "computed",
+   "point": 6.09993360109371,
+   "method": "npz published runs, MetricAnything over MoGe-2 + .0407, U, cut, six sets without KITTI. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.2188035637571651,
+   "hi": 11.86035727470784,
+   "lo_sd": 0.17477340879983835,
+   "hi_sd": 0.24462982288048846,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M546.4",
+   "status": "computed",
+   "point": 10.680330707509434,
+   "method": "npz published runs, largest Depth Pro 2 (depthpro2_h) over MoGe-2 + .0407, U, cut, without KITTI. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.22577171863794682,
+   "hi": 19.63561777018041,
+   "lo_sd": 0.268980537498812,
+   "hi_sd": 0.4229015293452867,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M546.7",
+   "status": "computed",
+   "point": 7.145102982555085,
+   "method": "same computation as M277.3",
+   "ambiguity": "Section 5.4 says the network test used .04074; the row text says .0407. Primary .04074; .0407 as alternative (same to two decimals).",
+   "cannot_reason": "",
+   "lo": 1.437344000963556,
+   "hi": 12.176106035014772,
+   "lo_sd": 0.1835548917724609,
+   "hi_sd": 0.26423713785049285,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": 7.148524502464804,
+     "lo": 1.442650366235193,
+     "hi": 12.178344976405112
+    }
+   ]
+  },
+  {
+   "id": "M546.8",
+   "status": "computed",
+   "point": 6.734632742484781,
+   "method": "trained network over our MoGe-2 + .0469, without HAMMER, U. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.8052075569530668,
+   "hi": 11.922411067524717,
+   "lo_sd": 0.23775856992183775,
+   "hi_sd": 0.25387477275301046,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M546.9",
+   "status": "computed",
+   "point": -1.198276046690916,
+   "method": "trained network over our MoGe-2 + .04074, without KITTI, U. percentile 95% interval, whole places redrawn with replacement within each set, same draws for both sides; 10 seeds x B=1000, mean and SD over seeds",
+   "ambiguity": "Constant .04074 (network test) primary; .0407 alternative.",
+   "cannot_reason": "",
+   "lo": -6.8194630832678245,
+   "hi": 3.8374309883855124,
+   "lo_sd": 0.16418433826304596,
+   "hi_sd": 0.21094617913219205,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": -1.1985602567353038,
+     "lo": -6.818228394831519,
+     "hi": 3.8361170888500746
+    }
+   ]
+  },
+  {
+   "id": "M548.1",
+   "status": "computed",
+   "point": -1.1898825609865105,
+   "method": "same computation as M307.1",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.218569556946587,
+   "hi": 5.493165259004952,
+   "lo_sd": 0.25402519436021176,
+   "hi_sd": 0.30342803709858024,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M548.2",
+   "status": "computed",
+   "point": -3.0406585344156634,
+   "method": "same computation as M316.4",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.536874960877887,
+   "hi": 2.8970720784293844,
+   "lo_sd": 0.2719036426042096,
+   "hi_sd": 0.2597302449842989,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  }
+ ],
+ "files_read": [
+  "audits/A1_replication/D11_new/recompute/TASKS.json (my key)",
+  "audits/A1_replication/D11_new/LIST_D11NEW.json (my 131 rows)",
+  "audits/A1_replication/D11_new/PAPER_d11b.md (lines 67-125, 158 by grep, 235-246, 271-382, 485-555, 691-770; greps for headings)",
+  "audits/A1_replication/LIST.md (lines 10-35: Kinds, Tolerances, Blindness)",
+  "results/dimed_errors/README.md",
+  "results/dimed_errors/errors_44runs.npz",
+  "results/r4_C1/runs/b0,b1,b2/gate.jsonl",
+  "results/r4_C1/runs/b0,b1,b2/panel/*.jsonl",
+  "results/r4_C1/runs/b0/panel_orig/NYUv2.jsonl (head)",
+  "results/r4_C1/runs/b0/config.json",
+  "results/r4_C1/runs/b0/best.json (head: holds two aggregate numbers, not used)",
+  "results/r4_C1/leaks.json (keys)",
+  "results/x22/records.jsonl.gz",
+  "results/x22/moge2_1.jsonl (head)",
+  "results/x25/records.jsonl.gz",
+  "experiments/X22_table5_uncut/SPEC.md",
+  "experiments/X22_table5_uncut/SHARED_RULES.md",
+  "experiments/X25_tokens/SPEC.md (lines 1-82)",
+  "experiments/R4_final/PROTOCOL.md (greps; lines 75-118)",
+  "experiments/R2/gate1_records/{fiord,rellis,zedd,rellis_nocomp}.jsonl.gz",
+  "experiments/R2/gate2_{eth3d,av2,arkv}.json (top-level structure only; aggregate, not used)",
+  "experiments/R4_final/A_lens/result.json (first 700 bytes; aggregate, not used)",
+  "results/r4_B/b1_stage1.jsonl, b2_stage1.jsonl, b2_qwen_stage1.jsonl, b3_stage1.jsonl (keys, ids)",
+  "results/r4_B/score/*.json (first 300 bytes each, opened before seeing they are aggregates; not used)",
+  "experiments/X15_benchmark_check/pairs.csv (head 5 lines; not DIODE pairs, not used)",
+  "EXPERIMENT_LEDGER.jsonl (first 600 bytes; summary values, not used)",
+  "reports/PAPER_ENDINGS.md (grep \"reason\"; lines 55-62)",
+  "iLab ilab1: listing of /common/users/$USER/vo/data/moge_eval and its ETH3D scene folders (entry counts)",
+  "/Users/<owner>/.local/bin/ilab (usage lines)"
+ ],
+ "ambiguities": [
+  "M273.5/M273.6: which stored stop views fit the constant (gate.jsonl has v=0 and v=1 per photo); primary all views gives .0624, v=0 only gives .04074.",
+  "M309.2/4/5 and t-interval counts: \"typical gain of a set\" read as mean of per-set gains (primary); the log-ratio reading (\"their ratios count equally\") is given as alternative.",
+  "M309.6/M309.7: which size pairs; primary all 16 published size pairs incl. MoGe-2 (13 decided); without MoGe-2 13 pairs (10 decided).",
+  "M309.w3: the seven newer large models are not named; primary Table 5 six + largest MoGe-3 (1 decided, a two-size pair of Depth Pro 2); seven distinct models give 0.",
+  "M277.3/M546.7/M546.9: constant .04074 (network test, section 5.4) vs .0407 (row text); differences < .01 points.",
+  "M301.6: cut photos read from context; whole photos and DIODE scenes as alternatives.",
+  "M301.w1: firm change requires the paired change shown in both DIODE countings.",
+  "M315.4/M315.5: the stored npz holds 23 true-camera runs, the paper counts 25.",
+  "M305.8/M309.1/M370.6: 18 runs as enumerated in the Table 5 note; the npz has 20 non-K runs besides moge2.",
+  "M361.2: \"off by .16\" read as mean |e| over the 100 photos; RMS/SD/median as alternatives.",
+  "M370.5: swap unit (place), independent coin per run, B not stated; Monte Carlo result.",
+  "M522.2: hindsight constant fitted on the seven benchmarks with our own MoGe-2 run (panel e_old)."
+ ],
+ "notes": "Place labels: errors_44runs.npz stores NYUv2 and DDAD photos as their own places (654 and 1000 labels), not the 157/50 blocks of Table 4; the r4_C1 panel labels also differ (DDAD 905 scenes, DIODE 6 scenes, HAMMER 29 trajectories). Blocks were rebuilt by the rule of section 3.1 (photo number // 8, frame number // 80) and agree with every place label in results/x22 and results/x25; all seven place counts then match Table 4. Panel = results/r4_C1/runs/b*/panel (deciding input per PROTOCOL Amendment 5). Scrub note: the task's sed pattern with \\b does not match on macOS BSD sed; one iLab path line showed the login name in this session only (not written to any file); later commands used s/va[0-9]{3}/$USER/g. Blindness note: heads of results/r4_B/score/*.json, EXPERIMENT_LEDGER.jsonl line 1 and r4_C1 best.json (aggregates) were seen; none was used, and M361.w1 was returned as cannot for this reason."
+}

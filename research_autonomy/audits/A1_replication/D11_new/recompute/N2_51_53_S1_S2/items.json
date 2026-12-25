@@ -1,0 +1,702 @@
+[
+ {
+  "id": "M158.w3",
+  "status": "computed",
+  "point": 6,
+  "method": "Leave-one-set-out: for each of the 7 benchmarks, the model of the fixed list of eight (moge2, moge3, metricanything_pointmap, unidepth_v2, unik3d, foundationgeo, depth_pro, depthpro2; published unknown-camera runs, errors_44runs.npz) with the smallest mean |e| over the other six sets, photos equal within a set (as 5.1 says), sets equal. Choices: {\"NYUv2\": \"metricanything_pointmap\", \"KITTI\": \"metricanything_pointmap\", \"ETH3D\": \"metricanything_pointmap\", \"iBims-1\": \"metricanything_pointmap\", \"DDAD\": \"foundationgeo\", \"DIODE\": \"metricanything_pointmap\", \"HAMMER\": \"metricanything_pointmap\"}",
+  "ambiguity": "Weighting: 5.1 says \"with photos equal within a set\"; with Table 4 places instead, DDAD also gets MetricAnything (7). Which checkpoint stands for MoGe-3 and Depth Pro 2 in the list: default names moge3, depthpro2 taken.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "places equal within set (Table 4 places)",
+    "point": 7
+   }
+  ]
+ },
+ {
+  "id": "M160.w2",
+  "status": "computed",
+  "point": 3,
+  "method": "Count of data sets in experiments/R2/gate1_records with the fixed average (arm ensemble/U) scored: ZEDD, RELLIS-3D, FIORD (rellis_nocomp is a second file of the same set).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M175.5",
+  "status": "computed",
+  "point": 11.5082,
+  "method": "Seven benchmarks, published unknown-camera runs (cut). Average = mean of signed e of metricanything_pointmap, foundationgeo, unidepth_v2, unik3d per photo; gain = 100(1 - M_avg/M_MA), M = mean over sets of mean over places of mean over photos of |e|; places as in Table 4 (NYUv2 index//8 = 157, DDAD frame//80 = 50, KITTI 28 drives, ETH3D 10 scenes, iBims-1 100 photos, DIODE 20 scans, HAMMER 7 scenes, ZEDD 46, RELLIS-3D 20 blocks, FIORD 4 scenes; counts checked against the stored labels); stratified place bootstrap, same draws for both, percentile.",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 4.6558,
+  "hi": 17.3911,
+  "lo_sd": 0.2258,
+  "hi_sd": 0.22,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M175.6",
+  "status": "computed",
+  "point": 11.1863,
+  "method": "As M175.5 on whole photos: results/x22/records.jsonl.gz frame W, cam U for NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER (3,554 photos); DIODE keeps its published errors (S8: not run again, loader changes nothing). Places as Table 4 (x22 place labels agree with index//8 and frame//80).",
+  "ambiguity": "KITTI also has frame R (resized whole photos) for the Uni models in x22; frame W used.",
+  "cannot_reason": "",
+  "lo": 3.9132,
+  "hi": 17.3789,
+  "lo_sd": 0.1775,
+  "hi_sd": 0.1501,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M175.8",
+  "status": "computed",
+  "point": 29.4281,
+  "method": "TUM-Ref whole (uncut) photos: our runs read from iLab results/tumref/*.jsonl (fov_gt 61.73 deg = native TUM fr3 camera, hence uncut; results/tumref_eval has the loader-cut photos), reg U, e_med; average = mean of signed e of the four models; gain = 100(1 - mean|avg|/mean|MA|) over 215 photos of one scene, photos equal.",
+  "ambiguity": "Which iLab folder holds the uncut photos was inferred from the stored field of view (61.73 deg = 2 atan(320/535.4)); the other folder has 61.05 deg.",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M175.w1",
+  "status": "computed",
+  "point": 1,
+  "method": "Distinct scene field in the TUM-Ref records (iLab results/tumref): fr3_long_office only.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M177.w2",
+  "status": "computed",
+  "point": 5,
+  "method": "Single-model arms with unknown camera in the gate1 records of ZEDD, RELLIS-3D, FIORD: foundationgeo/U, metricanything_pointmap/U, moge2/U, unidepth_v2/U, unik3d/U. Mean |e| (places equal, sets equal): {\"foundationgeo/U\": 0.1982, \"metricanything_pointmap/U\": 0.1963, \"moge2/U\": 0.2351, \"unidepth_v2/U\": 0.2255, \"unik3d/U\": 0.1784} (UniK3D-L smallest).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M179.5",
+  "status": "computed",
+  "point": null,
+  "method": "RELLIS-3D gate1 records (rellis.jsonl.gz), arms ensemble/U (log-depth average of four) and unik3d/U; excess = 100(M_avg/M_UniK3D - 1), M = mean over the 20 blocks of block mean |e|; whole drives (scene prefix 00000..00004, 4 blocks each) redrawn with replacement, 10 seeds x 1000, percentile. Point (not printed in this row) = 23.47.",
+  "ambiguity": "The text does not call this interval exact; with 5 drives an exact enumeration (5^5 draws) is possible and is given as alternative. RELLIS file: rellis.jsonl.gz taken as primary; rellis_nocomp.jsonl.gz differs on 193 of 200 photos (paper does not name either).",
+  "cannot_reason": "",
+  "lo": 2.2311,
+  "hi": 51.55,
+  "lo_sd": 0.6312,
+  "hi_sd": 1.288,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false,
+  "alternatives": [
+   {
+    "label": "exact, all 5^5 drive draws",
+    "lo": 1.7829,
+    "hi": 52.3164
+   },
+   {
+    "label": "rellis_nocomp.jsonl.gz, exact",
+    "point": 20.4087,
+    "lo": -2.5856,
+    "hi": 49.4481
+   }
+  ]
+ },
+ {
+  "id": "M227.3",
+  "status": "computed",
+  "point": 6.4769,
+  "method": "Seven benchmarks, published unknown-camera runs; line error per photo = mean of members (MoGe: moge2, moge3, metricanything_pointmap; Uni: unidepth_v2, unik3d; FoundationGeo: foundationgeo; Depth Pro: depth_pro, depthpro2); four-line average = mean of the four line errors (signed); gain = 100(1 - M_avg/M_ref) with ref = depthpro2_h; places = stored labels (every photo of NYUv2, DDAD, iBims-1 a place; KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes); stratified place bootstrap. M_avg = 0.1012, M_ref = 0.1082.",
+  "ambiguity": "\"Largest Depth Pro 2\" read as run depthpro2_h (sizes s, b, default L, h; the default depthpro2 is the L of the five-model average and of Table 3s lines). Four-line average read as mean of line means, not of all eight models.",
+  "cannot_reason": "",
+  "lo": -3.892,
+  "hi": 15.8021,
+  "lo_sd": 0.4978,
+  "hi_sd": 0.209,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false,
+  "alternatives": [
+   {
+    "label": "ref = depthpro2 (L)",
+    "point": 21.3464,
+    "lo": 14.6515,
+    "hi": 27.3902
+   },
+   {
+    "label": "average of all eight member models equally",
+    "point": 4.3044,
+    "lo": -6.9728,
+    "hi": 14.3173
+   }
+  ]
+ },
+ {
+  "id": "M235.1",
+  "status": "computed",
+  "point": 23,
+  "method": "DDAD: per-scene start/end times in experiments/X20_ddad_second_truth/scene_drives.json (scenes list); scenes sorted by start, a new drive begins when a scene starts more than 60 s after the end of all earlier scenes; all 50 scenes of our 1,000 photos (scene_list.json step map reproduces our_photos for every scene) fall in 23 drives.",
+  "ambiguity": "The file also states a group count in its header, which I saw when inspecting its structure; my count is from the per-scene times.",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M235.2",
+  "status": "computed",
+  "point": 5,
+  "method": "Distinct drive prefixes (00000..00004) of the 20 RELLIS-3D block labels in gate1 records.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M235.3",
+  "status": "computed",
+  "point": 20.61,
+  "method": "Daggered sets recomputed (needed truth scatter sqrt(cov(a,b)) of centred place means > sqrt of the smaller line variance): ['KITTI', 'iBims-1', 'FIORD']. Share of place redraws with cov(a,b) <= min(var a, var b) (a wrong truth could give all of c_place), unknown camera, cut, Table 4 places: {\"KITTI\": 29.52, \"iBims-1\": 20.61, \"FIORD\": 26.56} (KITTI, iBims-1: 10 seeds x 1000; FIORD exact over all 4^4 draws, degenerate draws counted as feasible). Low end = min over the three.",
+  "ambiguity": "Degenerate redraws (one place drawn 4 times on FIORD; zero variance) counted as \"could give all of it\"; excluding them FIORD gives 25.4%. FIORD by bootstrap instead of exact: 27.6%.",
+  "cannot_reason": "",
+  "note": "sd over seeds: KITTI 1.43, iBims-1 0.99 percentage points"
+ },
+ {
+  "id": "M235.4",
+  "status": "computed",
+  "point": 29.52,
+  "method": "Daggered sets recomputed (needed truth scatter sqrt(cov(a,b)) of centred place means > sqrt of the smaller line variance): ['KITTI', 'iBims-1', 'FIORD']. Share of place redraws with cov(a,b) <= min(var a, var b) (a wrong truth could give all of c_place), unknown camera, cut, Table 4 places: {\"KITTI\": 29.52, \"iBims-1\": 20.61, \"FIORD\": 26.56} (KITTI, iBims-1: 10 seeds x 1000; FIORD exact over all 4^4 draws, degenerate draws counted as feasible). High end = max over the three.",
+  "ambiguity": "Degenerate redraws (one place drawn 4 times on FIORD; zero variance) counted as \"could give all of it\"; excluding them FIORD gives 25.4%. FIORD by bootstrap instead of exact: 27.6%.",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M235.w1",
+  "status": "computed",
+  "point": 10,
+  "method": "Sets with per-photo errors of both lines and Table 4 place labels: 7 benchmarks (errors_44runs.npz) + ZEDD, RELLIS-3D, FIORD (gate1 records) = 10.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M251.1",
+  "status": "computed",
+  "point": 0.5411,
+  "method": "c_place = 2 cov(a,b)/(var a + var b) over places (each line's set mean removed), MoGe line = mean(moge2, metricanything_pointmap), Uni line = mean(unidepth_v2, unik3d) per photo, then place means (photos equal); unknown camera; cut photos (published runs), Table 4 places. Mean over the 7 benchmarks, t interval (6 df). Set values {\"NYUv2\": 0.7723, \"KITTI\": 0.6859, \"ETH3D\": 0.1975, \"iBims-1\": 0.7299, \"DDAD\": 0.4945, \"DIODE\": 0.1406, \"HAMMER\": 0.767}",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 0.2902,
+  "hi": 0.792,
+  "exact_interval": false
+ },
+ {
+  "id": "M251.2",
+  "status": "computed",
+  "point": 0.4981,
+  "method": "c_place = 2 cov(a,b)/(var a + var b) over places (each line's set mean removed), MoGe line = mean(moge2, metricanything_pointmap), Uni line = mean(unidepth_v2, unik3d) per photo, then place means (photos equal); unknown camera; whole photos (x22 frame W, cam U; DIODE published), Table 4 places. Mean over the 7 benchmarks, t interval (6 df). Set values {\"NYUv2\": 0.76, \"KITTI\": 0.4941, \"ETH3D\": 0.2082, \"iBims-1\": 0.6463, \"DDAD\": 0.4593, \"DIODE\": 0.1406, \"HAMMER\": 0.7781}",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 0.2646,
+  "hi": 0.7315,
+  "exact_interval": false
+ },
+ {
+  "id": "M251.4",
+  "status": "computed",
+  "point": 0.5505,
+  "method": "c_place = 2 cov(a,b)/(var a + var b) over places (each line's set mean removed), MoGe line = mean(moge2, metricanything_pointmap), Uni line = mean(unidepth_v2, unik3d) per photo, then place means (photos equal); unknown camera; cut photos, places = 215 NYU rooms (scenes field of the official labelled file via PU1 private room-id table), 23 DDAD drives (scene_list + scene_drives start/end rule), 6 DIODE scenes; other sets as Table 4. Mean over the 7 benchmarks, t interval (6 df). Set values {\"NYUv2\": 0.7567, \"KITTI\": 0.6859, \"ETH3D\": 0.1975, \"iBims-1\": 0.7299, \"DDAD\": 0.5708, \"DIODE\": 0.1459, \"HAMMER\": 0.767}",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 0.3034,
+  "hi": 0.7977,
+  "exact_interval": false
+ },
+ {
+  "id": "M251.5",
+  "status": "computed",
+  "point": 0.509,
+  "method": "c_place = 2 cov(a,b)/(var a + var b) over places (each line's set mean removed), MoGe line = mean(moge2, metricanything_pointmap), Uni line = mean(unidepth_v2, unik3d) per photo, then place means (photos equal); unknown camera; whole photos, places as M251.4. Mean over the 7 benchmarks, t interval (6 df). Set values {\"NYUv2\": 0.7436, \"KITTI\": 0.4941, \"ETH3D\": 0.2082, \"iBims-1\": 0.6463, \"DDAD\": 0.5468, \"DIODE\": 0.1459, \"HAMMER\": 0.7781}",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 0.2793,
+  "hi": 0.7388,
+  "exact_interval": false
+ },
+ {
+  "id": "M251.6",
+  "status": "computed",
+  "point": -0.1686,
+  "method": "Lower end of the 95% prediction interval for one further benchmark from the 7 set values of c_place (unknown camera, cut, Table 4 places): mean - t(.975,6) * s * sqrt(1 + 1/7).",
+  "ambiguity": "Cut photos, Table 4 places assumed (text does not say). Plain t prediction interval mean +- t(.975,6) s sqrt(1+1/7) on the raw values; its upper end exceeds 1, which c_place cannot reach. Alternative found AFTER comparing with the printed row (not a primary reading): the same prediction interval on Fisher z = atanh(c_place), back-transformed.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "Fisher z prediction interval (found after comparison)",
+    "point": -0.3078
+   },
+   {
+    "label": "whole photos, plain t",
+    "point": -0.1622
+   }
+  ]
+ },
+ {
+  "id": "M251.7",
+  "status": "computed",
+  "point": 1.2508,
+  "method": "Upper end of the same prediction interval: mean + t(.975,6) * s * sqrt(1 + 1/7).",
+  "ambiguity": "Cut photos, Table 4 places assumed (text does not say). Plain t prediction interval mean +- t(.975,6) s sqrt(1+1/7) on the raw values; its upper end exceeds 1, which c_place cannot reach. Alternative found AFTER comparing with the printed row (not a primary reading): the same prediction interval on Fisher z = atanh(c_place), back-transformed.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "Fisher z prediction interval (found after comparison)",
+    "point": 0.93
+   },
+   {
+    "label": "whole photos, plain t",
+    "point": 1.1584
+   }
+  ]
+ },
+ {
+  "id": "M251.w1",
+  "status": "computed",
+  "point": 7,
+  "method": "Count of the 7 benchmarks with point c_place > 0, unknown camera, cut, Table 4 places (also 7 on whole photos: 7).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M251.w2",
+  "status": "computed",
+  "point": 0,
+  "method": "Leave one benchmark out: t interval (5 df) of the mean c_place over the other six; count of removals whose lower end is <= 0 (cut, Table 4 places; whole photos: 0).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M253.1",
+  "status": "computed",
+  "point": 20,
+  "method": "Max of the place counts of DIODE, ETH3D, RELLIS-3D, FIORD in the stored labels: {\"DIODE\": 20, \"ETH3D\": 10, \"RELLIS-3D\": 20, \"FIORD\": 4}",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M253.w1",
+  "status": "computed",
+  "point": 5,
+  "method": "Count of the 7 benchmarks whose c_place interval over places lies above 0 (unknown camera, cut, Table 4 places; bootstrap 10 seeds x 1000 mean lower end, exact for HAMMER/ETH3D): {\"NYUv2\": true, \"KITTI\": true, \"ETH3D\": false, \"iBims-1\": true, \"DDAD\": true, \"DIODE\": false, \"HAMMER\": true}",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M253.w2",
+  "status": "computed",
+  "point": 5,
+  "method": "Same on whole photos (x22 W; DIODE published): {\"NYUv2\": true, \"KITTI\": true, \"ETH3D\": false, \"iBims-1\": true, \"DDAD\": true, \"DIODE\": false, \"HAMMER\": true}; same five sets as cut: True",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M259.14",
+  "status": "computed",
+  "point": 2.9881,
+  "method": "X28 step 2a records (experiments/X28_hammer_ruler/step2/step2_2a.jsonl), run main, all matches: ln s_pair = ln(|t_PnP|/|t_robot|) for pairs with |t_robot| >= 2 cm (ln_s not null); per scene the median; largest |median| over the 7 scenes, x100 (ln units ~ %%). Per scene: {\"scene10\": [44, -0.0072], \"scene2\": [38, -0.0066], \"scene3\": [24, -0.0299], \"scene4\": [22, -0.0192], \"scene5\": [37, -0.0006], \"scene8\": [33, -0.0104], \"scene9\": [35, -0.001]}",
+  "ambiguity": "Read as the largest per-scene disagreement of the global (all-matches) reading; the \"table\" reading gives 3.39.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "table (dominant-plane) reading, no normal filter",
+    "point": 3.3919
+   }
+  ]
+ },
+ {
+  "id": "M259.15",
+  "status": "computed",
+  "point": 1.3587,
+  "method": "X28 step 2b records (step2_2b.jsonl): per frame ln = median ln(copy truth / L515 D-ToF); per scene the median over its frames (objects and empty-table recordings together, as the benchmark holds both); scenes where the models are farthest off = ['scene10', 'scene5'] (largest mean e of the four line members, published unknown-camera runs); largest |median| x100. Per scene: {\"scene10\": {\"objects\": [60, -0.011969235653603423], \"naked\": [60, -0.015462653873817081], \"all\": [120, -0.013586856046752319]}, \"scene2\": {\"objects\": [55, -0.010509900448584596], \"naked\": [55, -0.010789316789486272], \"all\": [110, -0.01063189105494189]}, \"scene5\": {\"objects\": [61, -6.857008887204868e-05], \"naked\": [61, 0.00039343252172728413], \"all\": [122, 6.397433021636957e-05]}}",
+  "ambiguity": "Whether objects and empty-table frames are pooled per scene: pooled is primary (benchmark frames, X28 rules 3.2); taken separately the largest is 1.55 (scene10 empty table).",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "objects and empty-table frames as separate readings, largest",
+    "point": 1.5463
+   }
+  ]
+ },
+ {
+  "id": "M259.w1",
+  "status": "computed",
+  "point": 6,
+  "method": "Count of the 10 sets of Table 4 whose c_place interval lies above 0 (unknown camera, cut): {\"NYUv2\": true, \"KITTI\": true, \"ETH3D\": false, \"iBims-1\": true, \"DDAD\": true, \"DIODE\": false, \"HAMMER\": true, \"ZEDD\": true, \"RELLIS-3D\": false, \"FIORD\": false}",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M259.w2",
+  "status": "computed",
+  "point": 2,
+  "method": "Scenes of the depth-sensor comparison (2b records hold ['scene10', 'scene2', 'scene5']) that are the two scenes where the models are farthest off (['scene10', 'scene5']).",
+  "ambiguity": "The 2b records hold 3 scenes (scene2, scene5, scene10); the paper reports the two where the models are farthest off.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "all scenes with sensor comparison records",
+    "point": 3
+   }
+  ]
+ },
+ {
+  "id": "M261.w6",
+  "status": "computed",
+  "point": 2,
+  "method": "Folder structure of experiments/X20_ddad_second_truth: a first pilot (SPEC.md, run.py) and a last pilot (pilot2/SPEC2.md: \"Approved ... as the final try. The first pilot ... gave no verdict\"). Count = 2 attempts. Outcomes not read (RESULT files closed to me).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M263.1",
+  "status": "computed",
+  "point": 0.0901,
+  "method": "NYUv2, Table 4 places (157), set centring (one calibration group on NYUv2: 1). Lines as Table 4 with U (no camera) and K (_withK / x22 cam K); centred place means x = U, K, guess part c = U - K; N = mean(x_a x_b), Ncc = mean(c_a c_b); F_pure = Ncc/N. Range over the two feedings (cut published, whole x22): {\"cut\": 0.0974, \"whole\": 0.0901}",
+  "ambiguity": "What the range .09 to .10 runs over is not stated; read as the two feedings (cut, whole), following experiments/LS2_truthfree_channel/RULES.md (read for the decomposition: F_pure = Ncc/N, F_id = (Ncc+Nx)/N).",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M263.2",
+  "status": "computed",
+  "point": 0.0974,
+  "method": "NYUv2, Table 4 places (157), set centring (one calibration group on NYUv2: 1). Lines as Table 4 with U (no camera) and K (_withK / x22 cam K); centred place means x = U, K, guess part c = U - K; N = mean(x_a x_b), Ncc = mean(c_a c_b); F_pure = Ncc/N. Range over the two feedings (cut published, whole x22): {\"cut\": 0.0974, \"whole\": 0.0901}",
+  "ambiguity": "What the range .09 to .10 runs over is not stated; read as the two feedings (cut, whole), following experiments/LS2_truthfree_channel/RULES.md (read for the decomposition: F_pure = Ncc/N, F_id = (Ncc+Nx)/N).",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M263.3",
+  "status": "computed",
+  "point": 0.3091,
+  "method": "NYUv2 as M263.1: F_id = (Ncc + Nx)/N with Nx = mean(c_a K_b) + mean(K_a c_b); cut photos (primary).",
+  "ambiguity": "\"about .30\" not tied to a feeding; whole photos give 0.2978.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "whole photos",
+    "point": 0.2978
+   }
+  ]
+ },
+ {
+  "id": "M263.4",
+  "status": "computed",
+  "point": 0.7,
+  "method": "Arithmetic from the paper: 1 - .30.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M263.5",
+  "status": "computed",
+  "point": 0.9,
+  "method": "Arithmetic from the paper: 1 - .10 (1 - .09 = .91).",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "1 - .09",
+    "point": 0.91
+   }
+  ]
+ },
+ {
+  "id": "M263.6",
+  "status": "computed",
+  "point": 0.0593,
+  "method": "NYUv2 F_pure (as M263.1), low end over other place groupings. Other groupings = PU1 units for NYUv2 (reasonedIdeas/.../place_units/RULES.md): 215 real rooms, index//16, index//32, and B* (my implementation of its eta^2 permutation rule on cut U line errors gives B* = 256, 6 units), both feedings. Values: {\"cut/real\": 0.0667, \"cut/nyublk16\": 0.0704, \"cut/nyublk32\": 0.0746, \"cut/nyublk256\": 0.0774, \"whole/real\": 0.0744, \"whole/nyublk16\": 0.0593, \"whole/nyublk32\": 0.0726, \"whole/nyublk256\": 0.0955}",
+  "ambiguity": "Which other groupings the paper used is not stated; PU1 units assumed. B* = 256 has only 6 units (\"too few units\" by PU1); without B* the ranges are F_pure 0.0593 to 0.0746 and F_id 0.2094 to 0.3486.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "without B*",
+    "point": 0.0593
+   },
+   {
+    "label": "photos as places, cut/whole",
+    "point": 0.1342
+   }
+  ]
+ },
+ {
+  "id": "M263.7",
+  "status": "computed",
+  "point": 0.0955,
+  "method": "High end of the same range.",
+  "ambiguity": "Which other groupings the paper used is not stated; PU1 units assumed. B* = 256 has only 6 units (\"too few units\" by PU1); without B* the ranges are F_pure 0.0593 to 0.0746 and F_id 0.2094 to 0.3486.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "without B*",
+    "point": 0.0746
+   }
+  ]
+ },
+ {
+  "id": "M263.9",
+  "status": "computed",
+  "point": 0.2094,
+  "method": "NYUv2 F_id (as M263.3), low end over other place groupings. Values: {\"cut/real\": 0.2094, \"cut/nyublk16\": 0.3444, \"cut/nyublk32\": 0.3486, \"cut/nyublk256\": 0.4351, \"whole/real\": 0.2128, \"whole/nyublk16\": 0.3123, \"whole/nyublk32\": 0.3287, \"whole/nyublk256\": 0.4302}",
+  "ambiguity": "Which other groupings the paper used is not stated; PU1 units assumed. B* = 256 has only 6 units (\"too few units\" by PU1); without B* the ranges are F_pure 0.0593 to 0.0746 and F_id 0.2094 to 0.3486.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "without B*",
+    "point": 0.2094
+   }
+  ]
+ },
+ {
+  "id": "M263.10",
+  "status": "computed",
+  "point": 0.4351,
+  "method": "High end of the same range.",
+  "ambiguity": "Which other groupings the paper used is not stated; PU1 units assumed. B* = 256 has only 6 units (\"too few units\" by PU1); without B* the ranges are F_pure 0.0593 to 0.0746 and F_id 0.2094 to 0.3486.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "without B*",
+    "point": 0.3486
+   }
+  ]
+ },
+ {
+  "id": "M267.10",
+  "status": "computed",
+  "point": -0.5228,
+  "method": "DIODE, true camera (_withK published runs, cut = loader, which changes nothing on DIODE), c_place of the two lines over 20 scans; place bootstrap 10 x 1000.",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": -0.7827,
+  "hi": -0.1442,
+  "lo_sd": 0.013,
+  "hi_sd": 0.0215,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M267.11",
+  "status": "computed",
+  "point": 0.5185,
+  "method": "Mean over the 7 benchmarks of c_place with true camera (cut, Table 4 places), t interval (6 df). Values {\"NYUv2\": 0.7779, \"KITTI\": 0.6577, \"ETH3D\": 0.5111, \"iBims-1\": 0.8395, \"DDAD\": 0.5585, \"DIODE\": -0.5228, \"HAMMER\": 0.8073}",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 0.0783,
+  "hi": 0.9586,
+  "exact_interval": false
+ },
+ {
+  "id": "M267.w1",
+  "status": "computed",
+  "point": 1,
+  "method": "True camera, cut: leave one benchmark out, t interval (5 df) of the mean c_place; count of removals after which it stays above 0: {\"NYUv2\": false, \"KITTI\": false, \"ETH3D\": false, \"iBims-1\": false, \"DDAD\": false, \"DIODE\": true, \"HAMMER\": false} (non-DIODE removals that stay shown: 0 of 6).",
+  "ambiguity": "Row point \"1\" read as the number of single-set removals that keep the interval above 0 (only DIODE); alternative reading = non-DIODE removals keeping it shown.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "non-DIODE removals that keep it shown",
+    "point": 0
+   }
+  ]
+ },
+ {
+  "id": "M269.6",
+  "status": "computed",
+  "point": 23.2393,
+  "method": "NYUv2: cut in RMSE of the two-line average against the better line, 100(1 - RMSE((a+b)/2)/min(RMSE a, RMSE b)), RMSE over places (no centring), better line chosen again in every draw; true camera, cut photos, Table 4 places; bootstrap 10 x 1000",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 14.3232,
+  "hi": 28.9984,
+  "lo_sd": 0.3836,
+  "hi_sd": 0.1954,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M269.7",
+  "status": "computed",
+  "point": 37.8803,
+  "method": "KITTI: cut in RMSE of the two-line average against the better line, 100(1 - RMSE((a+b)/2)/min(RMSE a, RMSE b)), RMSE over places (no centring), better line chosen again in every draw; true camera, cut photos, Table 4 places; bootstrap 10 x 1000",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 18.1131,
+  "hi": 50.9925,
+  "lo_sd": 1.3224,
+  "hi_sd": 0.6961,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M269.8",
+  "status": "computed",
+  "point": 11.6603,
+  "method": "iBims-1: minus the cut in RMSE of the two-line average against the better line, 100(1 - RMSE((a+b)/2)/min(RMSE a, RMSE b)), RMSE over places (no centring), better line chosen again in every draw; true camera, cut photos, Table 4 places; bootstrap 10 x 1000 (amount worse, positive).",
+  "ambiguity": "",
+  "cannot_reason": "",
+  "lo": 6.425,
+  "hi": 21.6622,
+  "lo_sd": 0.1767,
+  "hi_sd": 0.616,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M269.9",
+  "status": "computed",
+  "point": 63.317,
+  "method": "RELLIS-3D (gate1 rellis.jsonl.gz, arms /K): minus the cut in RMSE of the two-line average against the better line, 100(1 - RMSE((a+b)/2)/min(RMSE a, RMSE b)), RMSE over places (no centring), better line chosen again in every draw; true camera, cut photos, Table 4 places; bootstrap 10 x 1000 (amount worse).",
+  "ambiguity": "RELLIS file choice as M179.5; rellis_nocomp gives 63.02.",
+  "cannot_reason": "",
+  "lo": 55.7968,
+  "hi": 72.8835,
+  "lo_sd": 0.2894,
+  "hi_sd": 0.4837,
+  "n_seeds": 10,
+  "B": 1000,
+  "exact_interval": false
+ },
+ {
+  "id": "M269.w1",
+  "status": "computed",
+  "point": 6,
+  "method": "Unknown camera, cut, Table 4 places: count of the 10 sets with RMSE(MoGe line) < RMSE(average of the two lines): {\"NYUv2\": true, \"KITTI\": false, \"ETH3D\": true, \"iBims-1\": false, \"DDAD\": true, \"DIODE\": false, \"HAMMER\": true, \"ZEDD\": false, \"RELLIS-3D\": true, \"FIORD\": true}",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M269.w2",
+  "status": "computed",
+  "point": 0,
+  "method": "Count of the 10 sets whose interval of the RMSE cut against the better line lies above 0 (unknown camera, cut): {\"NYUv2\": false, \"KITTI\": false, \"ETH3D\": false, \"iBims-1\": false, \"DDAD\": false, \"DIODE\": false, \"HAMMER\": false, \"ZEDD\": false, \"RELLIS-3D\": false, \"FIORD\": false}",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M475.w1",
+  "status": "computed",
+  "point": 7,
+  "method": "True-camera runs in errors_44runs.npz grouped into lines with FoundationGeo its own line: MoGe (moge2*, moge3*, metricanything pointmap and depthmap), Uni (unidepth_v2*, unik3d*), FoundationGeo, Depth Pro (depth_pro, depthpro2*), Metric3D (metric3d_v2*), Depth Anything 3 (da3_metric_withK), DepthVLM (depthvlm_withK) = 7.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M475.w2",
+  "status": "computed",
+  "point": 4,
+  "method": "Of those 7 lines, the four of Table 3 (MoGe, Uni, FoundationGeo, Depth Pro).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M475.w3",
+  "status": "computed",
+  "point": 7,
+  "method": "Distinct HAMMER place labels (scenes) in errors_44runs.npz.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M477.1",
+  "status": "computed",
+  "point": 171,
+  "method": "Arithmetic: 19*18/2.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M477.2",
+  "status": "computed",
+  "point": 19,
+  "method": "errors_44runs.npz holds 21 runs without the _withK suffix; metric3d_v2 and metricanything_depthmap are true-camera runs (S8: six runs of four models we have only with the true camera = da3, depthvlm, metric3d_v2 (3 runs), metricanything_depthmap), leaving 19 unknown-camera runs.",
+  "ambiguity": "Identification of the two suffix-less true-camera runs rests on the paper (S8, 25 true-camera runs) not on a field in the store.",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "all suffix-less runs",
+    "point": 21
+   }
+  ]
+ },
+ {
+  "id": "M477.w2",
+  "status": "cannot",
+  "point": null,
+  "method": "",
+  "ambiguity": "",
+  "cannot_reason": "The pair regression needs the exact run list, the three family labellings, the regressors (correlation of errors and ratio/sum/difference computed how, set by set or pooled, photo or place weights), the scaling \"points per standard deviation of the label\", and the models-redrawn resampling (S5; R2 PROTOCOL A3: resample checkpoints, 2,000 draws). The paper and the protocol leave the regressor definitions and the \"ratio over all sets\" variant unspecified; I did not attempt a guessed re-implementation."
+ },
+ {
+  "id": "M479.w1",
+  "status": "cannot",
+  "point": null,
+  "method": "",
+  "ambiguity": "",
+  "cannot_reason": "The training-source lists of the four averaged models and of the small SigLIP 2 network are not in any raw per-unit store; they are in code/train_overlap.md (closed to me). The paper itself states none of them is listed; that is not a recomputation."
+ },
+ {
+  "id": "M479.w2",
+  "status": "computed",
+  "point": 0,
+  "method": "Arithmetic on the interval as printed, .63 [.25, .97]: lower end >= .50? no; upper end <= .625? no. 0 of 2. The share and its interval were not recomputed (K50 network outputs not located among raw stores).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M479.w3",
+  "status": "cannot",
+  "point": null,
+  "method": "",
+  "ambiguity": "",
+  "cannot_reason": "No raw store listing the small networks with another image encoder was found without opening result/ruling files (experiments/X6_claim1 holds K46 and others only as reports)."
+ },
+ {
+  "id": "M485.w1",
+  "status": "computed",
+  "point": 5,
+  "method": "Members of the average of section 5.1 as defined in the paper (MoGe-2, FoundationGeo, Depth Pro 2 L, UniDepthV2-L, UniK3D-L); all five present as published runs.",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M485.w2",
+  "status": "computed",
+  "point": 10,
+  "method": "Distinct ETH3D scenes in the gate 2 ETH3D records on iLab (results/g2/eth3d/*.jsonl): courtyard, electro, facade, kicker, meadow, office, playground, relief, relief_2, terrains (also 10 in x22 frame W).",
+  "ambiguity": "",
+  "cannot_reason": ""
+ },
+ {
+  "id": "M485.w3",
+  "status": "cannot",
+  "point": null,
+  "method": "",
+  "ambiguity": "",
+  "cannot_reason": "Which of ETH3D, ARKitScenes, Argoverse 2 are training data of all four models is recorded only in code/train_overlap.md (closed to me); no raw store. Section 4.2 of the paper states that all five models list ARKitScenes and Argoverse 2 (that would give 2), but that is the paper's statement, not a recomputation."
+ },
+ {
+  "id": "M485.w4",
+  "status": "computed",
+  "point": 1.4997,
+  "method": "gate1 records, arm ensemble/K vs ensemble/U, places equal within set: per-set change in mean |e| {\"ZEDD\": -0.0455, \"RELLIS-3D\": 0.207, \"FIORD\": -0.0235}; overall worsening with sets equal 28.07%. Share = change on RELLIS-3D / sum of the three changes.",
+  "ambiguity": "If the share counts only sets that worsen, it is 1.0 (ZEDD and FIORD improve, so RELLIS-3D carries 150% of the net change).",
+  "cannot_reason": "",
+  "alternatives": [
+   {
+    "label": "share of the worsening sets only",
+    "point": 1.0
+   },
+   {
+    "label": "rellis_nocomp file",
+    "point": 1.51
+   }
+  ]
+ }
+]

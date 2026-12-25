@@ -1,0 +1,10 @@
+(a) own run (panel e_old), constant 0.040744
+    all seven [7.6, 5.0, 10.4] | verdict.json shift_alone [7.6, 5.0, 10.4] | equal: True
+    per set {'NYUv2': -8.1, 'KITTI': 19.7, 'ETH3D': -8.6, 'iBims-1': 12.3, 'DDAD': -0.4, 'DIODE': 11.4, 'HAMMER': 6.3} | c1_sets.json equal: True
+    own minus published e per photo: mean / max|d| {'NYUv2': (-0.0, 0.008), 'KITTI': (-0.0, 0.01), 'ETH3D': (0.0073, 0.073), 'iBims-1': (-0.0001, 0.007), 'DDAD': (-0.0011, 0.042), 'DIODE': (-0.0002, 0.037), 'HAMMER': (0.0014, 0.103)}
+(b) published run, same scorer: all seven [7.9, 5.2, 10.6] per set {'NYUv2': -8.3, 'KITTI': 19.7, 'ETH3D': -6.7, 'iBims-1': 12.5, 'DDAD': -0.7, 'DIODE': 11.4, 'HAMMER': 6.6}
+    abstract / Table 5 print 7.9 [5.4, 10.7] from another scorer (N372, X6_claim1/CLAIM2_RULING.md); point 7.9 agrees
+(c) paper labels:
+    PAPER_DRAFT.md:141: "...and our own runs where we trained a model..."
+    PAPER_DRAFT.md:261: "...on the published run of MoGe-2, where .0407 brings..."
+    PAPER_DRAFT.md:285: "...Section 5.4 uses our own run of MoGe-2 unless it says otherwise..."

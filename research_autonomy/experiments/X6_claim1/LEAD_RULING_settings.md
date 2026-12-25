@@ -17,3 +17,6 @@
 **Second blocking point (laser point just under 80 m):** the reviewer's cure is right: make z float32 before the range test in `x6_truth.py`, `cells()`, and add the point 79.999998 m to the self test. No limit changes.
 
 **Also open for section 5:** a wrong or empty depth map halts the run, nothing is scored, the owner is asked (so far only in `RUNBOOK.md`).
+
+## Correction, 19:07 EST
+The errors of seven of the ten exposed sets (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER) are published ones (DIMED), not our runs. "Same settings as on the exposed sets" is therefore proven only for ZEDD, RELLIS-3D and FIORD. One comparison on 215 TUM photos (median difference up to .0007) speaks for equal settings in DIMED. The plan now says this. The ruling itself stays.

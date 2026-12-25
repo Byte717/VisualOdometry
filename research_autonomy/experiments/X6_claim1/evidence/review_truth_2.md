@@ -2,7 +2,7 @@
 Filed by the lead 2026-12-23 14:05 EST. Made-up data only.
 
 ## blocking
-- **Motorway scenes can enter the bound without any warning** (`make_ruler()` and `verdict()`, `/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/x6_truth.py`). This is not one of the three old faults; it was there before the repair.
+- **Motorway scenes can enter the bound without any warning** (`make_ruler()` and `verdict()`, `/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/x6_truth.py`). This is not one of the three old faults; it was there before the repair.
 - **Cause:** a scene stays out of the bound only if the hand-made `places.txt` says exactly `motorway`. The project's own scripts call this area `highway` (`experiments/X6_claim1/evidence/ruler_judge/facts.py`, and this file's own made-up scene). The committed list marks these scenes in another column, `use`, which this file never reads. No step that turns the list into `places.txt` exists. I did not check which area word the list uses for motorway rows.
 - **No check on the counts:** the plan fixes 125 scenes in 26 places, 40 motorway scenes, and 40 Wanderland scenes in 26 groups. The code never compares with these numbers. Missing scenes are only named in the output file.
 - **Made-up set, 125 scenes plus 40 calmer motorway scenes:** with the word `motorway`, n = 26 and tau_total = .0195. With `highway`, n = 66 and tau_total = .0126, and the run is allowed. With worse motorway scenes, all bands are cut and the run stops for the wrong reason.

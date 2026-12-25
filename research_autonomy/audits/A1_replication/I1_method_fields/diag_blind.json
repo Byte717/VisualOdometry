@@ -1,0 +1,303 @@
+[
+{
+"row": "L279.3",
+"line": 279,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The printed value equals its source. The replicator's primary reading O fitted each constant once and held it fixed in the draws, which gives narrower ends (#, #). The source refits the constants in every draw. The paper says only 'Own constants are fitted on the other six benchmarks' and never says whether the fit is repeated in the draws. Refitting is the standard bootstrap of the full procedure, but the text admits both readings. The replicator flagged this before comparing, and its 'refit in every draw' alternative (#, #) is within tolerance. The point agrees (#), so the criterion (weighted median) and the data are the same.",
+"source_method": "code/paper_numbers_2.py:#-178 (fitted/own/B5): for each held-out set, k = -(weighted median of e over the other six sets), with photos equal within a place, places within a set and sets equal, i.e. the k that minimises the paper's weighted mean |e+k|. k is fitted again inside every one of # paired place redraws (sets fixed); the gain is #*(#-E_model/E_MoGe2) with percentile ends."
+},
+{
+"row": "L287.11",
+"line": 287,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The printed value equals its source. The source refits the constants in every draw, while the replicator's primary reading O held them fixed, which gives a narrower interval [#, #]. The paper says only 'with constants from the other five benchmarks' and does not say whether the fit is repeated in the draws. The replicator's refit alternative [#, #] is within tolerance of the printed ends. Same data, places and fitting criterion (the point agrees: #).",
+"source_method": "code/x12/e28_without_diode_2.py:# #-35, #-56 (own_constant, part #): k per held-out set = weighted median of -e on the other five non-DIODE sets (places equal, sets equal), refitted in every one of # draws. The draws are the per-set seeded multinomials of e28_without_diode.means, shared by model and MoGe-2; the MoGe-2 base uses the first # rows of #."
+},
+{
+"row": "L287.13",
+"line": 287,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The printed value equals its source. The source refits the constants per draw, while the replicator's primary O held them fixed [#, #], so its hi end falls # short (tolerance #). The paper's text does not say whether the constants are refitted in the draws. The replicator's refit alternative [#, #] is within tolerance. Same data and criterion (point # agrees).",
+"source_method": "Same as L287.11: code/x12/e28_without_diode_2.py own_constant (lines #-35, part # at #-56). Weighted-median constants on the other five non-DIODE sets are refitted in every one of # paired place redraws; gain = #*(#-E_DP2L/E_MoGe2), both with own constants; percentile ends."
+},
+{
+"row": "L291.w6",
+"line": 291,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper's 'two' counts clear leads and names UniK3D-L separately as 'on the edge' (#% [#, #]). The replicator counted mechanically: lower end # > # so #. Elsewhere the paper uses 'clear' to mean an interval that excludes # (S6), and the paper's own printed [#, #] excludes # so it admits # as well. The source itself gives # at # draws and an interval above # at # draws. Neither number is wrong.",
+"source_method": "Each model and MoGe-2 get their own constant k minimising the mean |e+k| on the other six benchmarks (weighted median of -e, places then sets equal), refitted in every draw. The gain is taken of model+k over MoGe-2+k, with counting P and place redraws. PN2 B5 counts intervals above # at # draws; B5b reruns UniK3D-L at #."
+},
+{
+"row": "L374.w9",
+"line": 374,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "'The same two stayed clearly ahead' is true. However, UniK3D-L's printed interval [#, #] also lies above # and line # unlike line # does not name it. So a mechanical count gives #.",
+"source_method": "As L291.w6: own constants fitted on the other six benchmarks, refitted in every draw; intervals from place redraws (# draws in B5, # for UniK3D-L in B5b)."
+},
+{
+"row": "L351.7",
+"line": 351,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "'# to #%' is a rounded bracket that contains every measure, including the source's #% (median) and #% (mean). It is not a computed minimum. The replicator read the '#' as the smallest computed variant, #%, and that variant also lies inside the bracket.",
+"source_method": "sqrt(# + (u/#)^# + (v/#)^#) on a #-pixel grid of pixel centres over # x #; the source prints the median and the mean."
+},
+{
+"row": "L536.7",
+"line": 536,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The source lets each model have its own share. The minimum, #, is at a=# b=#: MoGe-2 does not follow and the other four follow fully. The replicator's primary reading used one common share for all models (the diagonal a=b), which gives #. The text 'every model follow it by some share from # to # the same on all photos of DIODE' admits both readings. The replicator's own alternative 'one share per model' gives #.",
+"source_method": "last_checks.py part A. DIODE e is shifted by share*ln(#/#). MoGe-2 has share a; the other four have mean share b; each runs over {#,#,#,#}. The average moves by (a+#b)/# which is consistent with MoGe-2 inside it. Counting F, S5 places, true camera, seven sets, # seeds x # draws; the minimum is taken over the #x5 grid."
+},
+{
+"row": "L536.8",
+"line": 536,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The maximum, #, is at a=# b=#: MoGe-2 follows fully and the others do not. With one common share the maximum is #, at share #. The replicator's per-model alternative gives #.",
+"source_method": "As L536.7: per-model shares on the #x5 grid of (MoGe-2's share, the other four's mean share); the maximum is taken over the grid."
+},
+{
+"row": "L536.9",
+"line": 536,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The minimum is at a=# b=# (#). With one common share the minimum is # on the source's draws, and # on the replicator's # x # draws. The replicator's per-model alternative, #, matches within draw noise.",
+"source_method": "As L536.7. The #th percentile is taken over the ten seeds' # pooled draws in each grid cell, then the minimum over cells."
+},
+{
+"row": "L536.10",
+"line": 536,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The maximum is at a=# b=# (#). With one common share it is # on the source's draws and # on the replicator's. The replicator's per-model alternative, #, matches within draw noise (# vs # draws per run).",
+"source_method": "As L536.9: maximum over the grid of the pooled lower end."
+},
+{
+"row": "L536.14",
+"line": 536,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The # comes from seed # at a=# b=# where MoGe-2 moved fully while the average containing it stood still. The paper describes the first count only as 'MoGe-2 stand still while the average ... moved fully'. Under that description the source's own draws give at most #. The text is therefore incomplete. The replicator's # adds noise from runs of # draws on top of that.",
+"source_method": "As L536.13: an independent #-D grid of MoGe-2's share and the average's share, with # seeds x # draws; the maximum over cells and seeds."
+},
+{
+"row": "L225.1",
+"line": 225,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper's sentence does not say how the five same-line pairs are combined. The source averages the per-pair gains; the replicator's primary reading pooled the errors (#*(# - mean M_pair / mean of member means)). Pooling gives more weight to the Depth Pro pair, which has larger errors and the largest per-pair gain (#). Per-pair gains are #, #, #, # and #, which average to #; pooling gives #. The replicator flagged this ambiguity in advance, and its own alternative (# [#, #]) matches the paper. Paper and source agree; neither reading is wrong.",
+"source_method": "Mean |e| for each of the # models and the # pair averages: photos within place, places within set (stored labels, so every NYUv2/DDAD/iBims-1 photo is its own place), sets equal. Per-pair gain #*(# - M_pair/((M_a+M_b)/#)), then the MEAN OF THE PER-PAIR GAINS over the # same-line pairs. Interval from # redraws of places within sets (rng #). Lines are U_corr: MoGe{MoGe-2, MoGe-3, MA}, Uni, Depth Pro{DP, DP2 L}, FoundationGeo."
+},
+{
+"row": "L455.1",
+"line": 455,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The paper only says the label effect is measured 'once the correlation of two models' errors is known'. It does not give: (a) the three accuracy covariates, which carry real weight in the result; (b) the # checkpoints including smaller sizes; (c) that photos, not # places, are equal within a set; (d) that Depth Pro and Depth Pro # are separate families. Its wording ('UniDepthV2, UniK3D and FoundationGeo are three families of their own') suggests the Depth Pro line stays together. The replicator filled the gaps from R2 PROTOCOL A3 in reasonable ways that differ from the code: ratio = overall worse/better, Depth Pro #+# one family, block places. That is not a replicator error. Stepping from the source: #; merge Depth Pro #+# -> #; overall-ratio term -> #; block places -> #, which is the replicator's #. The ratio term alone moves the value to #.",
+"source_method": "OLS over the # pairs of # unknown-camera checkpoints (all sizes), with standardized predictors. The response is the pair's gain vs the better member per set (photos equal within set), averaged over # sets. Predictors: three accuracy terms (mean over sets of the per-set worse/better ratio, sum of overall errors, absolute difference of overall errors), the same-family label, and rho (per-set Pearson correlation of photo e, averaged over sets). The value is the standardized label coefficient. Interval: # redraws of checkpoints (rng # after the A1 bootstrap). Families: moge{MoGe-2 x4, MoGe-3 x2, MA}, FG, UniDepthV2, UniK3D, Depth Pro and Depth Pro # all separate."
+},
+{
+"row": "L455.2",
+"line": 455,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "Same omissions as L455.1: accuracy covariates, checkpoint list, photo weighting, and Depth Pro and Depth Pro # being separate families, none of which the paper states. Stepping from the source: #; Depth Pro #+# merged -> #; overall-ratio term -> #; block places -> #, which is the replicator's #. Here the Depth Pro labelling and the ratio term contribute about equally. The ratio term mainly moves the upper interval end: with the source's choices and only that term changed, the interval is # [#, #], so it no longer excludes #. Not a replicator error: R2 PROTOCOL A3 says only 'both members' |e| ratio' and is silent on Depth Pro.",
+"source_method": "Same regression as L455.1 (three accuracy terms + label + rho, standardized OLS over # pairs of # checkpoints, photos equal within set, # checkpoint redraws continuing rng #). FoundationGeo is moved into the MoGe family; UniDepthV2, UniK3D, Depth Pro and Depth Pro # stay separate families."
+},
+{
+"row": "L455.3",
+"line": 455,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The family labels here are the same as the replicator's. The whole difference comes from regression details the paper does not give. The main one is the ratio covariate: the source uses the mean over sets of the per-set worse/better ratio, and the replicator the ratio of overall errors. That moves the value from # to #. Section # block places instead of photos-equal then gives #, which is the replicator's #. The paper describes a regression on correlation plus label only; run that way on the source's data, the result is #, so the text is incomplete rather than merely ambiguous. The replicator's reading of R2 PROTOCOL A3 was reasonable, not an error.",
+"source_method": "Agent C's own re-implementation of the R2 A3 regression: the same response, three accuracy terms, label and rho, standardized OLS over # pairs of # checkpoints, photos equal within set. Labels follow LINES_SPEC: FoundationGeo in MoGe, UniDepthV2+UniK3D one family, Depth Pro+Depth Pro # one family. Interval: # checkpoint redraws, rng # after the earlier tests in the file."
+},
+{
+"row": "L257.1",
+"line": 257,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper says 'Over the ten sets ... root mean square error (#)' and does not say how sets are combined. Line #'s 'data sets equally' fits both the mean of per-set RMSEs (source) and the root of the mean per-set MSE (replicator's primary). The replicator's alternative reading reproduces # exactly. The source reading is the closer analogue of the paper's gain, which takes a per-set error and then the mean over sets.",
+"source_method": "code/paper_numbers.py:# and paper_numbers_2.py B6 (lines #-190) compute each set's RMSE over places of the uncentred place error of (a+b)/# with places equal. They then take the equal-weight mean of the ten per-set RMSEs."
+},
+{
+"row": "L257.2",
+"line": 257,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The same aggregation ambiguity as L257.1. The source takes the mean of per-set RMSEs (#). The replicator's primary takes the root of the mean per-set MSE (#). Its own alternative matches the source exactly.",
+"source_method": "Mean over the ten sets (equal weights) of each set's RMSE over places of the MoGe line's uncentred place error a (mean of MoGe-2 and MetricAnything)."
+},
+{
+"row": "L257.3",
+"line": 257,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The same aggregation ambiguity as L257.1. Source: mean of per-set RMSEs, #. Replicator's primary: root of the mean MSE, #, which makes the two lines nearly equal (# vs #) because ZEDD dominates the pooled squares.",
+"source_method": "Mean over the ten sets (equal weights) of each set's RMSE over places of the Uni line's uncentred place error b (mean of UniDepthV2-L and UniK3D-L)."
+},
+{
+"row": "L257.4",
+"line": 257,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The lead inherits the aggregation ambiguity of L257.1-3. Under the source's reading, the replicator's own alternative gives # [#, #] (hi sd #), which agrees with # [#, #] within the redraw tolerance. The source's earlier check line '# [#, #]' shows the upper end moves by about # between draw sets. The replicator's primary # [#, #] is the other reading, not noise.",
+"source_method": "paper_numbers_2.py B6 (lines #-191): lead = #(# - mean over sets of per-set RMSE(avg) / mean over sets of per-set RMSE(MoGe line)). The interval comes from # multinomial redraws of places within each set with the sets fixed (seed #), taking the #/# percentiles."
+},
+{
+"row": "L169.7",
+"line": 169,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "Section # (line #) defines the average of four as 'equal weights on log depth'. Table # scores the error of the pixelwise mean ln-depth map (code/arms.py:# arm ensemble/U), and line # sets the TUM-Ref gain beside the Table # gain. The source instead averages the members' per-photo median errors, which is not the same, because e is a median over pixels and each model has its own mask. The TUM-Ref text never says which quantity is used. The paper does flag the distinction elsewhere: S8 line # says 'An average is here the mean of the signed errors ... not the same', but only for X22. The source's choice is deliberate and consistent, since no maps exist for the uncut photos and uncut vs cut stays like-for-like, so it is not a bug. The replicators followed the paper's definition and got # from the stored map arm. Their alternative, the mean of signed e, gives # and matches the source. The paper copies its source correctly. Earlier audit A2 (L02_weighting_4) had bounded this effect at about # points; on TUM-Ref it is # points.",
+"source_method": "For each photo, tumref_two_ways.py:# takes the mean of the four members' signed per-photo errors e_med (np.mean over FOUR), takes |.|, averages over the # photos (photos equal, one scene) and computes #·(# − mean|ē|/mean|e_MA|) on the cut records (results/tumref_eval). It never builds an averaged ln-depth map."
+},
+{
+"row": "L592.5",
+"line": 592,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "S8 line # says 'The average of four gains ... #% on the cut ones' and gives no method. The only definition of 'the average of four' in the paper is #'s 'equal weights on log depth', the averaged map of Table # and the replicator took that as primary (#). The source uses the mean of the members' signed per-photo errors. The paper adds that note for its X22 runs (line #) but not here. The replicator made no error: its alternative (#) equals the source. This is not a transcription error: the paper equals its source, and the source rerun reproduces it byte-for-byte.",
+"source_method": "Same as L169.7. On the # loader-cut photos (unknown camera), the per-photo mean of the four members' signed e_med is scored as |.|, photos equal, against MetricAnything: gain = #·(# − mean|ē|/mean|e_MA|)."
+},
+{
+"row": "L478.4",
+"line": 478,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The paper and the protocol attribute the share to the held-out places. The figure matches family-wide shares, which are mostly training places. At the check places (full views, the views scored) the shares are PanoInfinigen #, MetricScenes #, TartanAir V2 # and CARLA # (# of #). With all views they are #/#/#/#. Check and stop places together give #/#/#. No held-out reading reaches # to #% in three families. The replicator's # comes from counting CARLA, but even with CARLA set aside the literal lower end is #, not #.",
+"source_method": "Hand-written by the independent review of the scoring code. No script or output is stored. The only reading that reproduces both ends with exactly three families is the share of each family's full views dropped by the Amendment # rule over all places, training included: MetricScenes #% (#/#), TartanAir V2 #%, PanoInfinigen #%."
+},
+{
+"row": "L478.5",
+"line": 478,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The upper end # is a family-wide share. At the check places the largest share is #% (PanoInfinigen, full views), or #% with all views. So under the paper's held-out wording the upper end is #.",
+"source_method": "As L478.4: hand-written with no stored computation. It is reproduced only by the family-wide full-view drop share, where PanoInfinigen is #% (all views: TartanAir V2 #%)."
+},
+{
+"row": "L478.w2",
+"line": 478,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "'Three' holds under the source's family-wide reading. It also holds at the check places if CARLA is set aside, as S3 does for the check condition ('has one check place and was not counted'): MetricScenes, PanoInfinigen and TartanAir V2. The replicator's # counts CARLA, which loses # of # full views at its single check place, and that is also a literal reading. Neither is wrong. The root cause of the attached percentages is the same as L478.4.",
+"source_method": "Hand-written. It counts the three families with a large drop share (MetricScenes, PanoInfinigen, TartanAir V2 at # to #% family-wide). All other families are at #% or less."
+},
+{
+"row": "L604.1",
+"line": 604,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "Section # (line #) states that photos count equally within a place and places within a set, and that 'exceptions are named'. Table S6 names no exception. Section S8 itself ('What does it', line #) reports the same quantity with 'drives counted equally': 'whole difference of # ... #', from X17 (N569 'published feeding #'). Drives equal gives # and photos equal gives #. The table (cut minus uncut, photos equal: # and #) is therefore inconsistent with the # and # given two paragraphs later (drives equal). The replicator followed the stated rule. Its photos-equal alternative (#) reproduces the paper. Neither side made a numerical error. The row borders on AMBIGUOUS_TEXT, because the # rule is stated under 'Gain'.",
+"source_method": "same_photos.py:# prints e['moge2_vitl',c,#][s=='KITTI'].mean(). That is a plain mean of the per-photo published e (moge2_vitl_normal) over the # KITTI photos: photos are counted equally and drives are not."
+},
+{
+"row": "L604.3",
+"line": 604,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The cause is the same as L604.1: a photos-equal mean in a paper whose stated rule (section #) and nearby text (line # X17 'published feeding #', drives equal) count drives equally. Drives equal gives # and photos equal gives #. The replicator's photos-equal alternative reproduces #.",
+"source_method": "A plain mean over the # KITTI photos of the published moge2_vitl_normal_withK e (true camera, loader-cut photos), with photos counted equally."
+},
+{
+"row": "L604.4",
+"line": 604,
+"cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+"explanation": "The cause is the same as L604.1. Drives equal gives # and photos equal gives #. X17's drives-equal 'old feeding #' (judge.out.txt) matches the drives-equal value.",
+"source_method": "A plain mean over the # KITTI photos of E020 records_moge2_vitl full_K.log_scale (uncut, ours, true camera), with photos counted equally."
+},
+{
+"row": "L611.11",
+"line": 611,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper defines 'mean of four comparisons' only for the cut. 'The other steps ... # instead of # tokens give #' does not say which comparison is meant. The replicator, by analogy with the cut, took the mean of W/T/C/L #−# (#). The source takes the chain step W36−W18. Both readings fit the text; the replicator's own 'SPEC chain' alternative (#) equals the source.",
+"source_method": "One step of the SPEC chain from the old to the published feeding: W36 new − W18 new (whole photo, no turn, score of section #), unknown camera, drives counted equally. It is a single comparison, not a mean of four."
+},
+{
+"row": "L611.12",
+"line": 611,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "As for L611.11. The replicator's mean of four is #. Its 'SPEC chain' alternative (#) equals the source. The text hides a nuance: with the true camera, more tokens lower the error only on whole photos (W #, T #). On cut photos the change is about # or slightly positive (C #, L #).",
+"source_method": "Chain step W36 new − W18 new, true camera, drives counted equally (single comparison on the whole photo, no turn)."
+},
+{
+"row": "L611.13",
+"line": 611,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper does not define the comparison for the turn. The replicator took the mean of T18−W18, T36−W36, L18−C18 and L36−C36 (#). The source takes L36−C36. The replicator's 'SPEC chain' alternative (#) equals the source.",
+"source_method": "Last chain step: L36 new − C36 new (cut photo at # tokens, turned by the loader against not turned), unknown camera, drives counted equally."
+},
+{
+"row": "L611.14",
+"line": 611,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "As for L611.13. The replicator's mean of four is #; its 'SPEC chain' alternative (#, which rounds to #) equals the source. The two readings differ in sign, but both values are within noise of #: the source interval is [#, #].",
+"source_method": "Chain step L36 new − C36 new, true camera, drives counted equally."
+},
+{
+"row": "L613.22",
+"line": 613,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Read as a summary of the source's bands, # m is the edge between the harmed bands (#–# #–#) and the neutral band (#–#). Read as a threshold, as the replicator did, the crossover of the drives-equal harm |e+c|−|e| in #-m bins is # m. The text does not name the bands. Its claim 'harms points nearer than # m' is true under both readings: every #-m bin below # m is harmed. But # is not tight, because points at #–# m are still mildly harmed (#, #).",
+"source_method": "after.py uses fixed post-hoc bands of true depth: #–# #–# #–# #–# and beyond # m. Per photo it takes the median ln(d̂/d) over the band's points on C36 with the true camera. It counts the photos where |med+#| < |med|. The # m is a band edge, not an estimated crossover."
+},
+{
+"row": "L613.23",
+"line": 613,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper's # is a band edge and does not claim to be the smallest such depth. The replicator took the smallest D whose cumulative band 'beyond D' is helped on more than #/# photos, which gives # m (#/#). The statement 'helps on most photos beyond # m' is true under every reading tried: the source bands (# and # of #), #-m bins (every bin from # m on is helped on #–# of #), and cumulative bands (#/# at D = #). The replicator's note '#/#' should read #/# at D = #. The cumulative reading at # m mixes harmed #–# m points into a band dominated by far points, so it does not contradict the claim.",
+"source_method": "Same fixed bands and per-photo criterion as L613.22. # m is the lower edge of the first source band where the constant helps on more than half of the photos."
+},
+{
+"row": "L560.9",
+"line": 560,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Paper equals source. The only difference is the interpolation rule, which the paper does not state. Unlike the other sets, ETH3D's curve is concave in the bracket (ratio # over # to # px). There the source's semi-log rule overpredicts at # px by #% but is right at # px (#%), while the replicator's linear rule underpredicts by # to #%. Smooth curves through all points put the crossing at # to #. The printed # (#) is about # px low and the replicator's # about # px high. Both are admissible readings of an unstated rule, and the gap is interpolation uncertainty. The 'other photos' question raised by the replicator is not a cause.",
+"source_method": "cross() on the size.json curve 'turn push'/'up_down' with target matters=#, drawing a straight line in log px between # and # px. The # photos are photos outside the S7 sample (sample.left_out), which on ETH3D come from the same places."
+},
+{
+"row": "L509.6",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The paper says only 'redrawing the places of the old sets as if they were the new ones'. The replicator's primary R1 pooled all places of a kind and used the mean over all photos of a place. Each choice alone gives about #: only DDAD can pass among the truck sets. With all photos averaged, DDAD's centred place scatter is # (tau/sigma_p = #) and M1 fails. With # photos per place it is # and M1 is about #. Pooling the truck places gives c < # or wide bounds. Neither the source nor the replicator has a bug.",
+"source_method": "x6_odds.py lets each old set in turn stand for the new set of its kind (trucks: KITTI, DDAD, RELLIS-3D; on foot: the other six plus FIORD). It redraws # places in # map cells with # random photos each, or # groups with up to # random photos each (# levelled). It applies x6_score.verdict with # redraws and tau_total = tau_place = #, and runs # times per old set. P(both hold) = (mean over truck sets) x (mean over foot sets)."
+},
+{
+"row": "L509.7",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "In the source, KITTI and RELLIS-3D are always refuted and DDAD never, so R_trucks = #/#. On foot, R is # (ETH3D #, DIODE #). The total is #. The replicator's R1 pooled the truck places (pooled c = #) and used all-photo place means without map cells, which makes the trucks refuted in nearly every trial (#). Its R2 (one set at a time, all photos) gives #. The difference from # there comes from the photo count: with all photos, ETH3D and DIODE are refuted more often. Neither reading is excluded by the paper's text.",
+"source_method": "Same simulation as L509.6 (code/x6_odds.py). Refuted means that the upper #% bound of c or c_place, without correction, is below #. P = # - (# - R_trucks)(# - R_foot), with R the mean over the old sets of a kind."
+},
+{
+"row": "L509.9",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Same as L509.6. At #, DDAD holds in # of runs and the truck mean is #. The foot mean is #, so the product is #. Under the replicator's R1 (pooled, all photos), or with all photos averaged one set at a time, DDAD never passes and the product is #.",
+"source_method": "Same as L509.6 with tau_total = tau_place = #. The same draw of places serves every tau."
+},
+{
+"row": "L509.10",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Same as L509.7. The replicator's # comes from its R1 (pooled places and all-photo means). The source does one set at a time with # or # photos per place.",
+"source_method": "As L509.7. Refutation uses the uncorrected bounds, so it does not depend on tau; the value at # equals the value at #."
+},
+{
+"row": "L509.1",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The row inherits L509.6. The replicator's #P = # comes from its R1 value P = #. With the source's P = #, #P = #, within the tolerance of #.",
+"source_method": "A rounded form of P(both hold) = # at # from code/x6_odds.py (see L509.6): # is about #/#, so 'about # chance in #'."
+},
+{
+"row": "L509.3",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The row inherits L509.7. The replicator's #Q = # comes from its R1 value Q = #. With the source's Q = #, #Q = #.",
+"source_method": "A rounded form of P(refuted on at least one) = # from code/x6_odds.py (see L509.7)."
+},
+{
+"row": "L509.4",
+"line": 509,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "The row inherits L509.7. The replicator's #/Q = # comes from its R1 value Q = #. With the source's Q = #, #/Q = #.",
+"source_method": "A rounded form of P(refuted on at least one) = # from code/x6_odds.py (see L509.7)."
+},
+{
+"row": "L524.5",
+"line": 524,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Same data, same place means, same SD; the only material difference is the reference of the #%. The source divides by the average's mean error (a #% gain over the average of four). The replicator divided by the single model's mean (a #% gain of the average over MetricAnything/UniK3D, as gains are stated elsewhere in the paper, e.g. Table #). The paper defines a gain as against a named model (line #) but names none for this #%, so both readings fit. Because UniK3D has less error than the average on RELLIS-3D (ratio #) and MetricAnything has more (#), the minimum moves from RELLIS vs UniK3D (# source) to RELLIS vs MetricAnything (#, replicator). The # shortcut and the ceil are immaterial (exact z: #).",
+"source_method": "experiments/R4_final/power.py:#-19: per data set, |e_med| per photo with unknown camera, photos equal within a place; sd = SD(ddof #) over places of (single - average of four), divided by the AVERAGE OF FOUR's mean |e| over places; n = ceil((#*sd/#)^#) (paired test, two-sided at #%, #% power). The paper prints the minimum over the # values (# sets x # models); the docstring frames it as a gain over the frozen ensemble."
+},
+{
+"row": "L524.6",
+"line": 524,
+"cause": "AMBIGUOUS_TEXT",
+"explanation": "Same comparison (ZEDD vs UniK3D) and the same SD in source and replicator. The source divides by the average's mean error; the replicator divides by UniK3D's, which is # times larger, so cv falls from # to # and n from # to # (ratio #^# = #). The paper does not name the model against which the #% is measured, so both readings fit; neither is wrong. The # shortcut and the ceil make # instead of # (exact z), a #% difference covered by 'about'.",
+"source_method": "experiments/R4_final/power.py:#-19: same as L524.5. ZEDD (# places, one photo each): SD(ddof #) over places of (UniK3D - average of four) |e|, divided by the average of four's mean |e|; n = ceil((#*sd/#)^#); the paper prints the maximum over the # set-by-model values."
+}
+]

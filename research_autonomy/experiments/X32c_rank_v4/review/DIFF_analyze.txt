@@ -1,0 +1,14 @@
+1c1
+< """X32b marks (RULES.md section 5) from records.jsonl and plan.json. CPU only. The drive-clustered interval is X32's rule (10,000 redraws of
+---
+> """X32c marks (RULES.md section 5) from records.jsonl and plan.json. CPU only. The drive-clustered interval is X32's rule (10,000 redraws of
+139c139
+<         for a in ARMS:
+---
+>         for a in ARMS+('A_iii',):
+141,142c141,142
+<                 print(f"probe {a}: {tr[a]['train']['probe']}; steps run {tr[a]['train']['steps_run']}; skipped {tr[a]['train']['skipped']}, "
+<                       f"non-finite {tr[a]['train']['nonfinite']}, one head {tr[a]['train']['one_head']}")
+---
+>                 print(f"probe {a}{' (post hoc, description only)' if a not in ARMS else ''}: {tr[a]['train']['probe']}; steps run {tr[a]['train']['steps_run']}; "
+>                       f"skipped {tr[a]['train']['skipped']}, non-finite {tr[a]['train']['nonfinite']}, one head {tr[a]['train']['one_head']}")

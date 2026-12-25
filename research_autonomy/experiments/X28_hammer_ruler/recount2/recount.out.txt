@@ -1,0 +1,76 @@
+C4: 775 of 775 compared (1.0000)
+C4 mechanics max |plant95-ln.95| = 2.15e-16 ok=True
+C4 overall median 0.000008  share|med|<=.01 1.0000  median spread 0.000015  max|med| 0.000012
+   median within 1.0000 min within 1.0000  median ray_slope -7.32e-08 max|ray_slope| 6.52e-06
+   shift_up median 5.34e-06   shift_down median 1.10e-05   shift_left median 8.38e-06   shift_right median 7.86e-06
+  scene2   n= 110 med=+0.000006 share=1.0000 spread=0.000011
+  scene3   n= 126 med=+0.000007 share=1.0000 spread=0.000013
+  scene4   n=  33 med=+0.000009 share=1.0000 spread=0.000016
+  scene5   n= 122 med=+0.000010 share=1.0000 spread=0.000019
+  scene8   n= 122 med=+0.000009 share=1.0000 spread=0.000017
+  scene9   n= 142 med=+0.000009 share=1.0000 spread=0.000017
+  scene10  n= 120 med=+0.000007 share=1.0000 spread=0.000012
+C4 MARK: SAME METRES
+C4 neighbour control: n=75 median within 0.1718 (main 1.0000); median |med| 5.47e-03; median spread 0.1098
+
+2a FB check: per scene (n, median fb.all):
+  scene2   n= 50 med=-0.00022
+  scene3   n= 35 med=+0.00020
+  scene4   n= 32 med=-0.00058
+  scene5   n= 52 med=-0.00022
+  scene8   n= 59 med=+0.00041
+  scene9   n= 49 med=-0.00074
+  scene10  n= 65 med=-0.00032
+  scenes passing 7/7 -> PASS
+  fb_planted - fb.all - ln.9: max |dev| 2.34e-02
+  mech_all: within -.105+-.02: 340/342 (0.994); median -0.1054
+  mech_table: within -.105+-.02: 340/342 (0.994); median -0.1054
+  table_plant_seen_globally: within -.105+-.02: 55/342 (0.161); median -0.1183
+
+2a run: main 342 records; max |fb run - fb control| 0.00e+00
+  main with t_robot>=.02 but ln_s.all null: 0; t_robot<.02 with ln_s non-null: 0
+  GLOBAL (ln_s.all):
+    scene2   n= 38 med=-0.0066 SE=0.0010 share=+0.219
+    scene3   n= 24 med=-0.0299 SE=0.0011 share=+0.107
+    scene4   n= 22 med=-0.0192 SE=0.0009 share=+0.355
+    scene5   n= 37 med=-0.0006 SE=0.0003 share=+0.001
+    scene8   n= 33 med=-0.0104 SE=0.0010 share=+0.079
+    scene9   n= 35 med=-0.0010 SE=0.0005 share=+0.009
+    scene10  n= 44 med=-0.0072 SE=0.0008 share=+0.018
+  GLOBAL word: AGREE
+  TABLE [median over all_main, signed angle]:
+    scene2   n= 36 med=-0.0035 SE=0.0022 share=+0.118 medAngle=2.44 medN=(-0.961,+0.262,+0.056)
+    scene3   n= 19 med=-0.0363 SE=0.0015 share=+0.130 medAngle=4.69 medN=(+0.082,-0.097,+0.987)
+    scene4   n= 22 med=-0.0204 SE=0.0008 share=+0.378 medAngle=2.42 medN=(-0.941,-0.338,+0.033)
+    scene5   n= 18 med=-0.0214 SE=0.0047 share=+0.051 medAngle=27.04 medN=(-0.446,-0.455,+0.453)
+    scene8   n= 21 med=+0.0082 SE=0.0009 share=-0.062 medAngle=8.21 medN=(+0.067,-0.018,+0.991)
+    scene9   n= 35 med=-0.0027 SE=0.0005 share=+0.024 medAngle=4.50 medN=(-0.159,-0.107,+0.977)
+    scene10  n= 17 med=-0.0086 SE=0.0006 share=+0.021 medAngle=41.56 medN=(+0.046,+0.139,+0.567)
+  TABLE word: CANNOT SAY (agree-precise ['scene2', 'scene4', 'scene8', 'scene9']; too-near-precise [])
+  TABLE [median over all_main, unsigned angle]: identical to primary = True
+  TABLE [median over eligible, signed angle]: identical to primary = False -> word CANNOT SAY (agree-precise ['scene2', 'scene4', 'scene8', 'scene9']; too-near-precise []); {'scene2': (36, -0.0035, 0.0022), 'scene3': (19, -0.0363, 0.0015), 'scene4': (22, -0.0204, 0.0008), 'scene5': (6, 0.0406, 0.0024), 'scene8': (29, 0.0106, 0.0007), 'scene9': (35, -0.0027, 0.0005), 'scene10': (17, -0.0086, 0.0006)}
+  TABLE [median over eligible, unsigned angle]: identical to primary = False -> word CANNOT SAY (agree-precise ['scene2', 'scene4', 'scene8', 'scene9']; too-near-precise []); {'scene2': (36, -0.0035, 0.0022), 'scene3': (19, -0.0363, 0.0015), 'scene4': (22, -0.0204, 0.0008), 'scene5': (6, 0.0406, 0.0024), 'scene8': (29, 0.0106, 0.0007), 'scene9': (35, -0.0027, 0.0005), 'scene10': (17, -0.0086, 0.0006)}
+  TABLE without 30deg filter (reference): {'scene2': (38, -0.0035, 0.0021), 'scene3': (24, -0.0339, 0.0014), 'scene4': (22, -0.0204, 0.0008), 'scene5': (37, 0.0003, 0.0008), 'scene8': (33, 0.0139, 0.0009), 'scene9': (35, -0.0027, 0.0005), 'scene10': (44, -0.0022, 0.0008)}
+  OFF-PLANE (description):
+    scene2   n= 38 med=-0.0102 SE=0.0012 share=+0.341
+    scene3   n= 24 med=-0.0398 SE=0.0016 share=+0.142
+    scene4   n= 22 med=-0.0158 SE=0.0005 share=+0.292
+    scene5   n= 37 med=-0.0013 SE=0.0004 share=+0.003
+    scene8   n= 33 med=-0.0193 SE=0.0009 share=+0.146
+    scene9   n= 35 med=-0.0016 SE=0.0007 share=+0.015
+    scene10  n= 44 med=-0.0047 SE=0.0009 share=+0.012
+  OFF word (description only): AGREE
+  focal run global (description): {'scene3': (24, -0.042, 0.0018), 'scene4': (22, -0.0231, 0.0009), 'scene8': (33, -0.022, 0.001)}
+  desc run global (description): {'scene2': (14, -0.0162, 0.0026), 'scene3': (48, -0.011, 0.0015), 'scene4': (18, -0.0185, 0.0013), 'scene5': (27, 0.0017, 0.0007), 'scene8': (20, -0.0169, 0.0009), 'scene9': (48, -0.0012, 0.0008), 'scene10': (21, 0.0047, 0.0011)}
+  main pairs t_robot>=.02 per scene: {'scene2': 38, 'scene3': 24, 'scene4': 22, 'scene5': 37, 'scene8': 33, 'scene9': 35, 'scene10': 44}
+
+2b: 352 frames; codes seen: {'0': 289696, '4': 3, '20': 9081936, '40': 1898737, '60': 5500710, '80': 9001054, '120': 8173196, '140': 2676726, '160': 14068643, '180': 184172514, '200': 303478717, '220': 5213652}
+  frames with n<1000 or ln null: 0
+  scene2   n=110 med=-0.0106 SE(block5)=0.0007 same_view med=-0.0103 share=+0.354
+  scene5   n=122 med=+0.0001 SE(block5)=0.0003 same_view med=+0.0000 share=-0.000
+  scene10  n=120 med=-0.0136 SE(block5)=0.0007 same_view med=-0.0104 share=+0.033
+  2b word (two-scene mode; description only, not shown independent): AGREE (fetched scenes only)
+  effective 2a words: {'global': 'CANNOT SAY (AGREE void: may share truth scale)', 'table': "CANNOT SAY (agree-precise ['scene2', 'scene4', 'scene8', 'scene9']; too-near-precise [])"}
+
+STEP 2 MARK (shares_scale=yes): CANNOT SAY
+  (with shares_scale=no it would be: CANNOT SAY )

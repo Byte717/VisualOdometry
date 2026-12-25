@@ -1,0 +1,591 @@
+Input: the stored, exposed records of SPEC.md
+
+E020 input: short side 384 px, FP32 on a Mac; 1,800 tokens of 14 px (MoGe-2 ViT-B, ViT-L, MetricAnything), 1,378 tokens of 16 px (FoundationGeo, same area). Coverage: not stored. This input holds for every E12 table. Mean over five families, 95% interval of rule 5. Raw.
+model                          size error U                size error K              beta (no unit)           zoom error 1.5x U           zoom error 1.5x K
+moge2_vitl          0.1263 [0.1096, 0.1431]     0.0925 [0.0667, 0.1184]     0.7936 [0.7407, 0.8465]     0.1034 [0.0833, 0.1236]     0.0637 [0.0539, 0.0734]
+moge2_vitb          0.1367 [0.1072, 0.1661]     0.1113 [0.0615, 0.1612]     0.7500 [0.7066, 0.7935]     0.1243 [0.1007, 0.1478]     0.0707 [0.0554, 0.0859]
+metricanything      0.1199 [0.0882, 0.1516]     0.1154 [0.0855, 0.1452]     0.8418 [0.7877, 0.8958]     0.1052 [0.0890, 0.1214]     0.0746 [0.0651, 0.0840]
+foundationgeo       0.1363 [0.1057, 0.1669]     0.0936 [0.0766, 0.1106]     0.6732 [0.6490, 0.6973]     0.1500 [0.1355, 0.1645]     0.0852 [0.0743, 0.0960]
+
+beta per family [95%] {99%}; then beta at 1.5x alone, count of images
+moge2_vitl      nyu              1.074 [1.049, 1.098] {1.041, 1.107}   1.117 [1.083, 1.152] 40
+moge2_vitl      kitti            0.656 [0.614, 0.697] {0.599, 0.712}   0.669 [0.629, 0.709] 40
+moge2_vitl      eth3d            0.832 [0.765, 0.900] {0.736, 0.929}   0.846 [0.794, 0.898] 31
+moge2_vitl      diode_indoor     0.586 [0.258, 0.913] {-0.169, 1.340}   0.616 [0.243, 0.988] 40
+moge2_vitl      diode_outdoor    0.821 [0.572, 1.069] {0.247, 1.394}   0.888 [0.780, 0.997] 40
+moge2_vitl      DIODE + ETH3D (no crop enlarged): beta 0.746 [0.657, 0.835], zoom error U 0.1142 [0.0793, 0.1491], K 0.0859 [0.0699, 0.1019]
+moge2_vitb      nyu              1.078 [1.043, 1.112] {1.031, 1.124}   1.146 [1.096, 1.197] 40
+moge2_vitb      kitti            0.639 [0.603, 0.676] {0.590, 0.688}   0.680 [0.645, 0.716] 40
+moge2_vitb      eth3d            0.772 [0.669, 0.874] {0.625, 0.919}   0.832 [0.746, 0.919] 31
+moge2_vitb      diode_indoor     0.556 [0.274, 0.839] {-0.096, 1.208}   0.562 [0.246, 0.878] 40
+moge2_vitb      diode_outdoor    0.705 [0.564, 0.847] {0.378, 1.033}   0.829 [0.666, 0.991] 40
+moge2_vitb      DIODE + ETH3D (no crop enlarged): beta 0.678 [0.605, 0.750], zoom error U 0.1344 [0.0936, 0.1753], K 0.0878 [0.0617, 0.1140]
+metricanything  nyu              1.110 [1.079, 1.140] {1.069, 1.150}   1.142 [1.105, 1.180] 40
+metricanything  kitti            0.879 [0.838, 0.920] {0.824, 0.934}   0.890 [0.847, 0.934] 40
+metricanything  eth3d            0.830 [0.757, 0.904] {0.725, 0.936}   0.870 [0.807, 0.933] 31
+metricanything  diode_indoor     0.509 [0.259, 0.760] {-0.068, 1.087}   0.553 [0.172, 0.934] 40
+metricanything  diode_outdoor    0.881 [0.544, 1.217] {0.105, 1.656}   0.989 [0.778, 1.201] 40
+metricanything  DIODE + ETH3D (no crop enlarged): beta 0.740 [0.649, 0.831], zoom error U 0.1169 [0.0894, 0.1443], K 0.0851 [0.0702, 0.1001]
+foundationgeo   nyu              1.094 [1.061, 1.127] {1.049, 1.138}   1.175 [1.140, 1.210] 40
+foundationgeo   kitti            0.515 [0.491, 0.539] {0.482, 0.547}   0.516 [0.488, 0.544] 40
+foundationgeo   eth3d            0.725 [0.647, 0.804] {0.612, 0.839}   0.775 [0.673, 0.877] 31
+foundationgeo   diode_indoor     0.575 [0.436, 0.714] {0.255, 0.895}   0.616 [0.405, 0.827] 40
+foundationgeo   diode_outdoor    0.457 [0.370, 0.544] {0.257, 0.657}   0.523 [0.410, 0.635] 40
+foundationgeo   DIODE + ETH3D (no crop enlarged): beta 0.586 [0.547, 0.625], zoom error U 0.1688 [0.1455, 0.1922], K 0.1113 [0.0937, 0.1288]
+
+Fixes, held-out families only, U, raw, calculated and not run. H in % (above +1 trips), Z (below 0.02 trips)
+model           fix                        nyu         kitti         eth3d  diode_indoor diode_outdoor                           Z                      mean D  verdict
+moge2_vitl      A(0.25)                  -1.04         +4.05         +5.51         -5.78         -4.87  -0.0025 [-0.0049, -0.0001]  -0.0031 [-0.0062, -0.0001]  TRIPPED, SHOWN
+moge2_vitl      A(0.5)                   -1.38         +8.10        +12.58        -10.94         -8.48  -0.0069 [-0.0115, -0.0024]  -0.0039 [-0.0106, +0.0027]  TRIPPED, SHOWN
+moge2_vitl      A(0.75)                  +0.76        +12.16        +21.43        -16.09        -11.22  -0.0128 [-0.0198, -0.0059]  -0.0038 [-0.0147, +0.0071]  TRIPPED, SHOWN
+moge2_vitl      A(1)                     +4.24        +16.21        +31.38        -20.67        -12.96  -0.0199 [-0.0290, -0.0107]  -0.0027 [-0.0176, +0.0122]  TRIPPED, SHOWN
+moge2_vitl      B                       +58.95        -36.70         +9.27        -16.59        -12.86  -0.0060 [-0.0107, -0.0014]  -0.0111 [-0.0244, +0.0023]  TRIPPED, SHOWN
+moge2_vitl      B(886.81)                -8.96        -40.04        +30.51        -16.59        -12.86  -0.0155 [-0.0263, -0.0047]  -0.0138 [-0.0337, +0.0061]  second run of B
+moge2_vitl      control                 +77.16        -39.10         +9.66        -20.21        -14.55  +0.0053 [+0.0021, +0.0085]  -0.0116 [-0.0271, +0.0039]  no verdict
+moge2_vitl      control(886.81)          -7.21        +17.25         +1.61        -20.21        -14.55  -0.0002 [-0.0022, +0.0018]  -0.0111 [-0.0242, +0.0020]  no verdict
+moge2_vitb      A(0.25)                  -1.62         +6.10         +0.62         -5.97         -2.23  -0.0011 [-0.0035, +0.0013]  -0.0025 [-0.0076, +0.0026]  TRIPPED, SHOWN
+moge2_vitb      A(0.5)                   -2.58        +12.20         +3.87        -10.45         -3.63  -0.0053 [-0.0101, -0.0005]  -0.0020 [-0.0121, +0.0081]  TRIPPED, SHOWN
+moge2_vitb      A(0.75)                  -3.03        +18.31         +9.05        -14.04         -2.68  -0.0118 [-0.0199, -0.0038]  +0.0002 [-0.0139, +0.0142]  TRIPPED, SHOWN
+moge2_vitb      A(1)                     -0.91        +24.41        +16.26        -14.94         +0.66  -0.0198 [-0.0318, -0.0078]  +0.0049 [-0.0125, +0.0224]  TRIPPED, SHOWN
+moge2_vitb      B                       +49.72        -36.85        +38.75        -19.55         -7.51  -0.0094 [-0.0158, -0.0030]  -0.0025 [-0.0210, +0.0161]  TRIPPED, SHOWN
+moge2_vitb      B(886.81)               -21.12        -39.64        +56.82        -19.55         -7.51  -0.0154 [-0.0260, -0.0048]  -0.0089 [-0.0303, +0.0126]  second run of B
+moge2_vitb      control                 +59.89        -37.83        +22.89        -21.32         -5.30  +0.0092 [+0.0054, +0.0129]  -0.0055 [-0.0232, +0.0122]  no verdict
+moge2_vitb      control(886.81)         -16.89        +10.25         +0.84        -21.32         -5.30  +0.0013 [-0.0014, +0.0040]  -0.0098 [-0.0276, +0.0080]  no verdict
+metricanything  A(0.25)                  +1.32         +2.16         +3.21         -1.91         -0.30  -0.0039 [-0.0052, -0.0026]  -0.0007 [-0.0019, +0.0006]  TRIPPED, SHOWN
+metricanything  A(0.5)                   +2.86         +4.31         +6.42         -3.68         -0.48  -0.0080 [-0.0107, -0.0052]  -0.0000 [-0.0025, +0.0025]  TRIPPED, SHOWN
+metricanything  A(0.75)                  +4.74         +6.47         +9.69         -5.41         -0.39  -0.0123 [-0.0166, -0.0080]  +0.0008 [-0.0030, +0.0045]  TRIPPED, SHOWN
+metricanything  A(1)                     +6.69         +8.63        +13.68         -7.10         -0.14  -0.0169 [-0.0231, -0.0107]  +0.0018 [-0.0031, +0.0068]  TRIPPED, SHOWN
+metricanything  B                        +1.12         -1.39         +3.53        +24.08        +11.70  -0.0131 [-0.0198, -0.0063]  +0.0121 [-0.0028, +0.0269]  TRIPPED, SHOWN
+metricanything  B(886.81)                +7.40        -11.00         -5.78        +24.08        +11.70  -0.0069 [-0.0146, +0.0008]  +0.0093 [-0.0047, +0.0234]  second run of B
+metricanything  control                  -1.52         -2.13         +1.65        +19.85         +7.88  -0.0012 [-0.0020, -0.0005]  +0.0084 [+0.0004, +0.0165]  no verdict
+metricanything  control(886.81)         +38.06        +58.65        +42.85        +19.85         +7.88  -0.0037 [-0.0064, -0.0010]  +0.0335 [+0.0218, +0.0451]  no verdict
+foundationgeo   A(0.25)                  +5.74         -2.13         +7.87         -4.51         -6.25  -0.0034 [-0.0065, -0.0002]  -0.0031 [-0.0071, +0.0010]  TRIPPED, SHOWN
+foundationgeo   A(0.5)                  +12.41         -4.22        +20.52         -8.05        -11.14  -0.0088 [-0.0144, -0.0032]  -0.0024 [-0.0103, +0.0055]  TRIPPED, SHOWN
+foundationgeo   A(0.75)                 +19.23         -6.32        +37.84        -10.95        -15.02  -0.0163 [-0.0242, -0.0085]  +0.0001 [-0.0122, +0.0125]  TRIPPED, SHOWN
+foundationgeo   A(1)                    +27.07         -8.41        +55.92        -12.30        -18.39  -0.0254 [-0.0355, -0.0152]  +0.0038 [-0.0137, +0.0214]  TRIPPED, SHOWN
+foundationgeo   B                       +30.92        +73.63         +3.57         -2.32         -0.39  -0.0286 [-0.0346, -0.0225]  +0.0140 [+0.0064, +0.0217]  TRIPPED, SHOWN
+foundationgeo   B(886.81)                -2.54        +18.49         +1.84         -2.32         -0.39  -0.0090 [-0.0125, -0.0055]  +0.0004 [-0.0024, +0.0031]  second run of B
+foundationgeo   control                 +49.40        +90.55        +18.99         -2.69         -2.53  +0.0054 [+0.0028, +0.0080]  +0.0224 [+0.0146, +0.0301]  no verdict
+foundationgeo   control(886.81)          -0.17        -16.19         +2.77         -2.69         -2.53  -0.0019 [-0.0039, -0.0000]  -0.0050 [-0.0081, -0.0019]  no verdict
+
+D_h with its 99% interval (above 0: more than 1% worse), and the AbsRel estimate in % where usable
+moge2_vitl      A(0.25)          nyu            -0.0011 [-0.0038, +0.0017]  -0.24%
+moge2_vitl      A(0.25)          kitti          +0.0031 [+0.0006, +0.0055]  +2.79%
+moge2_vitl      A(0.25)          eth3d          +0.0054 [-0.0118, +0.0226]  not usable
+moge2_vitl      A(0.25)          diode_indoor   -0.0147 [-0.0203, -0.0090]  not usable
+moge2_vitl      A(0.25)          diode_outdoor  -0.0084 [-0.0497, +0.0329]  not usable
+moge2_vitl      A(0.5)           nyu            -0.0013 [-0.0066, +0.0041]  +0.28%
+moge2_vitl      A(0.5)           kitti          +0.0071 [+0.0022, +0.0120]  +5.62%
+moge2_vitl      A(0.5)           eth3d          +0.0138 [-0.0187, +0.0463]  not usable
+moge2_vitl      A(0.5)           diode_indoor   -0.0259 [-0.0365, -0.0152]  not usable
+moge2_vitl      A(0.5)           diode_outdoor  -0.0136 [-0.1111, +0.0839]  not usable
+moge2_vitl      A(0.75)          nyu            -0.0001 [-0.0076, +0.0074]  +1.65%
+moge2_vitl      A(0.75)          kitti          +0.0112 [+0.0038, +0.0186]  +8.49%
+moge2_vitl      A(0.75)          eth3d          +0.0244 [-0.0217, +0.0705]  not usable
+moge2_vitl      A(0.75)          diode_indoor   -0.0370 [-0.0533, -0.0208]  not usable
+moge2_vitl      A(0.75)          diode_outdoor  -0.0175 [-0.1814, +0.1465]  not usable
+moge2_vitl      A(1)             nyu            +0.0017 [-0.0079, +0.0113]  +3.87%
+moge2_vitl      A(1)             kitti          +0.0152 [+0.0054, +0.0251]  +11.39%
+moge2_vitl      A(1)             eth3d          +0.0362 [-0.0233, +0.0957]  not usable
+moge2_vitl      A(1)             diode_indoor   -0.0469 [-0.0708, -0.0230]  not usable
+moge2_vitl      A(1)             diode_outdoor  -0.0200 [-0.2448, +0.2049]  not usable
+moge2_vitl      B                nyu            +0.0305 [-0.0121, +0.0731]  +51.63%
+moge2_vitl      B                kitti          -0.0378 [-0.0655, -0.0101]  -26.54%
+moge2_vitl      B                eth3d          +0.0099 [-0.0722, +0.0919]  not usable
+moge2_vitl      B                diode_indoor   -0.0381 [-0.0633, -0.0129]  not usable
+moge2_vitl      B                diode_outdoor  -0.0198 [-0.1248, +0.0851]  not usable
+moge2_vitl      B(886.81)        nyu            -0.0052 [-0.0282, +0.0177]  -1.48%
+moge2_vitl      B(886.81)        kitti          -0.0411 [-0.0680, -0.0142]  -29.10%
+moge2_vitl      B(886.81)        eth3d          +0.0352 [-0.0911, +0.1616]  not usable
+moge2_vitl      B(886.81)        diode_indoor   -0.0381 [-0.0633, -0.0129]  not usable
+moge2_vitl      B(886.81)        diode_outdoor  -0.0198 [-0.1248, +0.0851]  not usable
+moge2_vitl      control          nyu            +0.0401 [-0.0030, +0.0833]  +66.34%
+moge2_vitl      control          kitti          -0.0402 [-0.0678, -0.0126]  -28.18%
+moge2_vitl      control          eth3d          +0.0103 [-0.0727, +0.0934]  not usable
+moge2_vitl      control          diode_indoor   -0.0459 [-0.0638, -0.0280]  not usable
+moge2_vitl      control          diode_outdoor  -0.0222 [-0.1880, +0.1435]  not usable
+moge2_vitl      control(886.81)  nyu            -0.0043 [-0.0144, +0.0058]  -3.62%
+moge2_vitl      control(886.81)  kitti          +0.0163 [-0.0204, +0.0530]  +12.05%
+moge2_vitl      control(886.81)  eth3d          +0.0007 [-0.0110, +0.0125]  not usable
+moge2_vitl      control(886.81)  diode_indoor   -0.0459 [-0.0638, -0.0280]  not usable
+moge2_vitl      control(886.81)  diode_outdoor  -0.0222 [-0.1880, +0.1435]  not usable
+moge2_vitb      A(0.25)          nyu            -0.0020 [-0.0073, +0.0033]  not usable
+moge2_vitb      A(0.25)          kitti          +0.0071 [+0.0038, +0.0104]  +4.54%
+moge2_vitb      A(0.25)          eth3d          -0.0005 [-0.0183, +0.0173]  -1.30%
+moge2_vitb      A(0.25)          diode_indoor   -0.0119 [-0.0288, +0.0051]  not usable
+moge2_vitb      A(0.25)          diode_outdoor  -0.0051 [-0.0804, +0.0701]  not usable
+moge2_vitb      A(0.5)           nyu            -0.0027 [-0.0133, +0.0079]  not usable
+moge2_vitb      A(0.5)           kitti          +0.0156 [+0.0089, +0.0223]  +9.18%
+moge2_vitb      A(0.5)           eth3d          +0.0040 [-0.0299, +0.0379]  -0.90%
+moge2_vitb      A(0.5)           diode_indoor   -0.0195 [-0.0780, +0.0390]  not usable
+moge2_vitb      A(0.5)           diode_outdoor  -0.0074 [-0.1563, +0.1415]  not usable
+moge2_vitb      A(0.75)          nyu            -0.0030 [-0.0187, +0.0127]  not usable
+moge2_vitb      A(0.75)          kitti          +0.0241 [+0.0141, +0.0342]  +13.90%
+moge2_vitb      A(0.75)          eth3d          +0.0112 [-0.0370, +0.0594]  +1.26%
+moge2_vitb      A(0.75)          diode_indoor   -0.0256 [-0.1249, +0.0736]  not usable
+moge2_vitb      A(0.75)          diode_outdoor  -0.0059 [-0.2076, +0.1959]  not usable
+moge2_vitb      A(1)             nyu            -0.0014 [-0.0218, +0.0189]  not usable
+moge2_vitb      A(1)             kitti          +0.0326 [+0.0192, +0.0460]  +18.65%
+moge2_vitb      A(1)             eth3d          +0.0212 [-0.0405, +0.0829]  +4.86%
+moge2_vitb      A(1)             diode_indoor   -0.0272 [-0.1771, +0.1227]  not usable
+moge2_vitb      A(1)             diode_outdoor  -0.0005 [-0.2284, +0.2273]  not usable
+moge2_vitb      B                nyu            +0.0366 [-0.0112, +0.0845]  not usable
+moge2_vitb      B                kitti          -0.0528 [-0.0831, -0.0225]  -28.68%
+moge2_vitb      B                eth3d          +0.0524 [-0.0663, +0.1712]  +58.22%
+moge2_vitb      B                diode_indoor   -0.0350 [-0.1497, +0.0796]  not usable
+moge2_vitb      B                diode_outdoor  -0.0136 [-0.1602, +0.1331]  not usable
+moge2_vitb      B(886.81)        nyu            -0.0166 [-0.0440, +0.0107]  not usable
+moge2_vitb      B(886.81)        kitti          -0.0566 [-0.0868, -0.0265]  -30.76%
+moge2_vitb      B(886.81)        eth3d          +0.0776 [-0.0608, +0.2159]  +81.53%
+moge2_vitb      B(886.81)        diode_indoor   -0.0350 [-0.1497, +0.0796]  not usable
+moge2_vitb      B(886.81)        diode_outdoor  -0.0136 [-0.1602, +0.1331]  not usable
+moge2_vitb      control          nyu            +0.0443 [-0.0060, +0.0945]  not usable
+moge2_vitb      control          kitti          -0.0541 [-0.0819, -0.0263]  -29.40%
+moge2_vitb      control          eth3d          +0.0304 [-0.0584, +0.1192]  +35.82%
+moge2_vitb      control          diode_indoor   -0.0381 [-0.1826, +0.1065]  not usable
+moge2_vitb      control          diode_outdoor  -0.0100 [-0.2319, +0.2119]  not usable
+moge2_vitb      control(886.81)  nyu            -0.0135 [-0.0309, +0.0040]  not usable
+moge2_vitb      control(886.81)  kitti          +0.0129 [-0.0354, +0.0612]  +7.80%
+moge2_vitb      control(886.81)  eth3d          -0.0002 [-0.0126, +0.0122]  +1.98%
+moge2_vitb      control(886.81)  diode_indoor   -0.0381 [-0.1826, +0.1065]  not usable
+moge2_vitb      control(886.81)  diode_outdoor  -0.0100 [-0.2319, +0.2119]  not usable
+metricanything  A(0.25)          nyu            +0.0003 [-0.0022, +0.0027]  not usable
+metricanything  A(0.25)          kitti          +0.0008 [-0.0006, +0.0021]  not usable
+metricanything  A(0.25)          eth3d          +0.0029 [-0.0042, +0.0101]  +1.48%
+metricanything  A(0.25)          diode_indoor   -0.0056 [-0.0090, -0.0022]  not usable
+metricanything  A(0.25)          diode_outdoor  -0.0017 [-0.0203, +0.0169]  +0.50%
+metricanything  A(0.5)           nyu            +0.0015 [-0.0035, +0.0064]  not usable
+metricanything  A(0.5)           kitti          +0.0022 [-0.0006, +0.0049]  not usable
+metricanything  A(0.5)           eth3d          +0.0072 [-0.0070, +0.0214]  +3.32%
+metricanything  A(0.5)           diode_indoor   -0.0090 [-0.0146, -0.0034]  not usable
+metricanything  A(0.5)           diode_outdoor  -0.0019 [-0.0415, +0.0376]  +1.11%
+metricanything  A(0.75)          nyu            +0.0029 [-0.0045, +0.0104]  not usable
+metricanything  A(0.75)          kitti          +0.0036 [-0.0006, +0.0078]  not usable
+metricanything  A(0.75)          eth3d          +0.0115 [-0.0099, +0.0329]  +5.45%
+metricanything  A(0.75)          diode_indoor   -0.0123 [-0.0205, -0.0042]  not usable
+metricanything  A(0.75)          diode_outdoor  -0.0018 [-0.0614, +0.0577]  +1.83%
+metricanything  A(1)             nyu            +0.0045 [-0.0054, +0.0144]  not usable
+metricanything  A(1)             kitti          +0.0050 [-0.0007, +0.0106]  not usable
+metricanything  A(1)             eth3d          +0.0168 [-0.0124, +0.0461]  +7.97%
+metricanything  A(1)             diode_indoor   -0.0156 [-0.0260, -0.0052]  not usable
+metricanything  A(1)             diode_outdoor  -0.0015 [-0.0791, +0.0761]  +2.68%
+metricanything  B                nyu            +0.0001 [-0.0094, +0.0095]  not usable
+metricanything  B                kitti          -0.0016 [-0.0127, +0.0096]  not usable
+metricanything  B                eth3d          +0.0033 [-0.0431, +0.0498]  +1.53%
+metricanything  B                diode_indoor   +0.0445 [+0.0205, +0.0684]  not usable
+metricanything  B                diode_outdoor  +0.0140 [-0.1807, +0.2086]  +2.74%
+metricanything  B(886.81)        nyu            +0.0050 [-0.0133, +0.0233]  not usable
+metricanything  B(886.81)        kitti          -0.0078 [-0.0138, -0.0019]  not usable
+metricanything  B(886.81)        eth3d          -0.0090 [-0.0296, +0.0117]  -2.69%
+metricanything  B(886.81)        diode_indoor   +0.0445 [+0.0205, +0.0684]  not usable
+metricanything  B(886.81)        diode_outdoor  +0.0140 [-0.1807, +0.2086]  +2.74%
+metricanything  control          nyu            -0.0020 [-0.0155, +0.0115]  not usable
+metricanything  control          kitti          -0.0020 [-0.0097, +0.0056]  not usable
+metricanything  control          eth3d          +0.0009 [-0.0091, +0.0109]  +0.61%
+metricanything  control          diode_indoor   +0.0363 [+0.0211, +0.0515]  not usable
+metricanything  control          diode_outdoor  +0.0090 [-0.1062, +0.1242]  +1.20%
+metricanything  control(886.81)  nyu            +0.0290 [+0.0011, +0.0570]  not usable
+metricanything  control(886.81)  kitti          +0.0376 [+0.0103, +0.0648]  not usable
+metricanything  control(886.81)  eth3d          +0.0555 [-0.0178, +0.1288]  +27.02%
+metricanything  control(886.81)  diode_indoor   +0.0363 [+0.0211, +0.0515]  not usable
+metricanything  control(886.81)  diode_outdoor  +0.0090 [-0.1062, +0.1242]  +1.20%
+foundationgeo   A(0.25)          nyu            +0.0039 [-0.0021, +0.0098]  +6.01%
+foundationgeo   A(0.25)          kitti          -0.0022 [-0.0039, -0.0005]  not usable
+foundationgeo   A(0.25)          eth3d          +0.0090 [-0.0121, +0.0301]  +2.81%
+foundationgeo   A(0.25)          diode_indoor   -0.0091 [-0.0367, +0.0185]  not usable
+foundationgeo   A(0.25)          diode_outdoor  -0.0169 [-0.0657, +0.0318]  not usable
+foundationgeo   A(0.5)           nyu            +0.0093 [-0.0024, +0.0210]  +12.99%
+foundationgeo   A(0.5)           kitti          -0.0037 [-0.0071, -0.0003]  not usable
+foundationgeo   A(0.5)           eth3d          +0.0255 [-0.0143, +0.0653]  +10.18%
+foundationgeo   A(0.5)           diode_indoor   -0.0150 [-0.0846, +0.0546]  not usable
+foundationgeo   A(0.5)           diode_outdoor  -0.0283 [-0.1185, +0.0619]  not usable
+foundationgeo   A(0.75)          nyu            +0.0149 [-0.0027, +0.0325]  +20.84%
+foundationgeo   A(0.75)          kitti          -0.0052 [-0.0103, -0.0000]  not usable
+foundationgeo   A(0.75)          eth3d          +0.0481 [-0.0084, +0.1047]  +19.60%
+foundationgeo   A(0.75)          diode_indoor   -0.0198 [-0.1420, +0.1024]  not usable
+foundationgeo   A(0.75)          diode_outdoor  -0.0374 [-0.1833, +0.1086]  not usable
+foundationgeo   A(1)             nyu            +0.0213 [-0.0020, +0.0446]  +29.55%
+foundationgeo   A(1)             kitti          -0.0066 [-0.0134, +0.0002]  not usable
+foundationgeo   A(1)             eth3d          +0.0718 [-0.0034, +0.1469]  +30.29%
+foundationgeo   A(1)             diode_indoor   -0.0220 [-0.2192, +0.1752]  not usable
+foundationgeo   A(1)             diode_outdoor  -0.0452 [-0.2501, +0.1596]  not usable
+foundationgeo   B                nyu            +0.0244 [-0.0100, +0.0589]  +34.82%
+foundationgeo   B                kitti          +0.0511 [+0.0095, +0.0928]  not usable
+foundationgeo   B                eth3d          +0.0034 [-0.0087, +0.0155]  +5.57%
+foundationgeo   B                diode_indoor   -0.0055 [-0.0256, +0.0146]  not usable
+foundationgeo   B                diode_outdoor  -0.0032 [-0.0154, +0.0089]  not usable
+foundationgeo   B(886.81)        nyu            -0.0029 [-0.0112, +0.0054]  -0.53%
+foundationgeo   B(886.81)        kitti          +0.0123 [-0.0163, +0.0409]  not usable
+foundationgeo   B(886.81)        eth3d          +0.0011 [-0.0119, +0.0141]  +4.41%
+foundationgeo   B(886.81)        diode_indoor   -0.0055 [-0.0256, +0.0146]  not usable
+foundationgeo   B(886.81)        diode_outdoor  -0.0032 [-0.0154, +0.0089]  not usable
+foundationgeo   control          nyu            +0.0396 [-0.0007, +0.0798]  +51.34%
+foundationgeo   control          kitti          +0.0631 [+0.0378, +0.0883]  not usable
+foundationgeo   control          eth3d          +0.0235 [-0.0009, +0.0479]  +25.24%
+foundationgeo   control          diode_indoor   -0.0061 [-0.0192, +0.0070]  not usable
+foundationgeo   control          diode_outdoor  -0.0082 [-0.0257, +0.0092]  not usable
+foundationgeo   control(886.81)  nyu            -0.0010 [-0.0059, +0.0040]  +0.77%
+foundationgeo   control(886.81)  kitti          -0.0121 [-0.0282, +0.0040]  not usable
+foundationgeo   control(886.81)  eth3d          +0.0023 [-0.0120, +0.0166]  -0.57%
+foundationgeo   control(886.81)  diode_indoor   -0.0061 [-0.0192, +0.0070]  not usable
+foundationgeo   control(886.81)  diode_outdoor  -0.0082 [-0.0257, +0.0092]  not usable
+
+Check of the AbsRel estimate with the known-camera point: estimated / stored - 1 in % (usable up to 1)
+moge2_vitl      nyu +0.26 kitti +0.91 eth3d -2.83 diode_indoor +4.12 diode_outdoor -3.86
+moge2_vitb      nyu -3.22 kitti -0.77 eth3d -0.23 diode_indoor +5.75 diode_outdoor -1.00
+metricanything  nyu -7.79 kitti -10.58 eth3d -0.44 diode_indoor +2.61 diode_outdoor -0.26
+foundationgeo   nyu -0.24 kitti +3.45 eth3d +0.94 diode_indoor +2.40 diode_outdoor +3.26
+
+Stand-in slopes: images per family, for eta_i0 / eta_w_i1.5 / eta_i1.5
+moge2_vitl      nyu 3/3/4 kitti 2/2/1 eth3d 0/0/0 diode_indoor 0/0/0 diode_outdoor 0/0/1
+moge2_vitb      nyu 1/1/2 kitti 1/1/0 eth3d 2/2/0 diode_indoor 1/1/1 diode_outdoor 0/0/1
+metricanything  nyu 0/0/0 kitti 1/1/1 eth3d 1/1/4 diode_indoor 0/0/0 diode_outdoor 3/3/3
+foundationgeo   nyu 1/1/1 kitti 0/0/1 eth3d 1/1/2 diode_indoor 1/1/0 diode_outdoor 0/0/0
+
+Images whose corrected guess lies outside the stretch between guess and true focal, whole photo / crop at 1.5x
+moge2_vitl      A(0.25)          nyu 14/32 kitti 25/5 eth3d 24/31 diode_indoor 1/0 diode_outdoor 7/8
+moge2_vitl      A(0.5)           nyu 19/37 kitti 25/6 eth3d 28/31 diode_indoor 2/0 diode_outdoor 12/11
+moge2_vitl      A(0.75)          nyu 21/38 kitti 26/6 eth3d 28/31 diode_indoor 5/3 diode_outdoor 18/17
+moge2_vitl      A(1)             nyu 25/40 kitti 28/7 eth3d 30/31 diode_indoor 9/6 diode_outdoor 20/21
+moge2_vitl      B                nyu 38/40 kitti 35/11 eth3d 27/21 diode_indoor 2/0 diode_outdoor 9/3
+moge2_vitl      B(886.81)        nyu 34/36 kitti 36/10 eth3d 31/20 diode_indoor 2/0 diode_outdoor 9/3
+moge2_vitl      control          nyu 38/40 kitti 37/11 eth3d 27/21 diode_indoor 4/0 diode_outdoor 18/8
+moge2_vitl      control(886.81)  nyu 14/28 kitti 28/39 eth3d 19/27 diode_indoor 4/0 diode_outdoor 18/8
+moge2_vitb      A(0.25)          nyu 22/39 kitti 36/10 eth3d 25/30 diode_indoor 8/5 diode_outdoor 6/6
+moge2_vitb      A(0.5)           nyu 27/40 kitti 38/10 eth3d 27/30 diode_indoor 10/6 diode_outdoor 10/8
+moge2_vitb      A(0.75)          nyu 34/40 kitti 39/10 eth3d 29/30 diode_indoor 12/7 diode_outdoor 13/15
+moge2_vitb      A(1)             nyu 35/40 kitti 39/10 eth3d 30/30 diode_indoor 14/8 diode_outdoor 14/18
+moge2_vitb      B                nyu 38/40 kitti 26/2 eth3d 31/24 diode_indoor 8/10 diode_outdoor 6/17
+moge2_vitb      B(886.81)        nyu 37/20 kitti 26/1 eth3d 31/23 diode_indoor 8/10 diode_outdoor 6/17
+moge2_vitb      control          nyu 40/40 kitti 26/2 eth3d 30/23 diode_indoor 12/6 diode_outdoor 13/7
+moge2_vitb      control(886.81)  nyu 32/39 kitti 39/40 eth3d 16/7 diode_indoor 12/6 diode_outdoor 13/7
+metricanything  A(0.25)          nyu 40/40 kitti 9/29 eth3d 14/25 diode_indoor 0/0 diode_outdoor 15/22
+metricanything  A(0.5)           nyu 40/40 kitti 9/31 eth3d 16/25 diode_indoor 1/1 diode_outdoor 19/23
+metricanything  A(0.75)          nyu 40/40 kitti 9/33 eth3d 17/25 diode_indoor 1/1 diode_outdoor 23/24
+metricanything  A(1)             nyu 40/40 kitti 11/35 eth3d 20/26 diode_indoor 1/1 diode_outdoor 24/24
+metricanything  B                nyu 39/40 kitti 39/35 eth3d 15/23 diode_indoor 40/40 diode_outdoor 38/38
+metricanything  B(886.81)        nyu 6/29 kitti 15/27 eth3d 28/27 diode_indoor 40/40 diode_outdoor 38/38
+metricanything  control          nyu 39/40 kitti 37/35 eth3d 13/22 diode_indoor 40/40 diode_outdoor 36/29
+metricanything  control(886.81)  nyu 23/10 kitti 17/26 eth3d 31/31 diode_indoor 40/40 diode_outdoor 36/29
+foundationgeo   A(0.25)          nyu 31/40 kitti 8/4 eth3d 17/29 diode_indoor 4/0 diode_outdoor 1/0
+foundationgeo   A(0.5)           nyu 32/40 kitti 8/4 eth3d 22/29 diode_indoor 7/1 diode_outdoor 2/0
+foundationgeo   A(0.75)          nyu 35/40 kitti 8/8 eth3d 25/29 diode_indoor 9/3 diode_outdoor 5/1
+foundationgeo   A(1)             nyu 37/40 kitti 8/9 eth3d 27/29 diode_indoor 14/8 diode_outdoor 13/4
+foundationgeo   B                nyu 38/40 kitti 40/24 eth3d 20/19 diode_indoor 21/37 diode_outdoor 24/38
+foundationgeo   B(886.81)        nyu 35/3 kitti 40/37 eth3d 24/1 diode_indoor 21/37 diode_outdoor 24/38
+foundationgeo   control          nyu 40/40 kitti 40/26 eth3d 28/21 diode_indoor 2/0 diode_outdoor 0/0
+foundationgeo   control(886.81)  nyu 30/39 kitti 0/40 eth3d 15/28 diode_indoor 2/0 diode_outdoor 0/0
+
+N3, unzoomed photos, four cameras with equal weight (no DIODE: described only, no vote)
+moge2_vitl      1321      beta1 0.859 beta2 0.777 beta3 0.836 T -0.059 [-0.125, +0.007] B 0.037 [0.011, 0.062] tau 0.227 mu -0.093 (82.6 deg)
+moge2_vitl      886.81    beta1 0.170 beta2 2.590 beta3 1.413 T +1.177 [+0.812, +1.542] B 0.066 [0.003, 0.128] no prior fits
+moge2_vitl      no DIODE  beta1 0.779 beta2 1.151 beta3 0.980 T +0.171 [-0.056, +0.399] B 0.030 [-0.016, 0.075] tau 0.476 mu -1.204 (138.9 deg)
+moge2_vitl      described only: beta3 at 1321 0.836 beside the zoom beta 0.816 [0.782, 0.851]
+moge2_vitb      1321      beta1 0.820 beta2 0.824 beta3 0.852 T -0.028 [-0.097, +0.041] B 0.060 [0.022, 0.097] tau 0.266 mu -0.238 (90.8 deg)
+moge2_vitb      886.81    beta1 0.116 beta2 2.746 beta3 1.444 T +1.302 [+0.805, +1.799] B 0.025 [-0.021, 0.071] no prior fits
+moge2_vitb      no DIODE  beta1 0.696 beta2 1.242 beta3 1.010 T +0.231 [+0.128, +0.334] B 0.083 [0.031, 0.136] no prior fits
+moge2_vitb      described only: beta3 at 1321 0.852 beside the zoom beta 0.780 [0.746, 0.814]
+metricanything  1321      beta1 0.851 beta2 0.764 beta3 0.814 T -0.050 [-0.087, -0.013] B 0.013 [0.003, 0.022] tau 0.246 mu 0.441 (54.5 deg)
+metricanything  886.81    beta1 -0.279 beta2 2.546 beta3 1.463 T +1.084 [+0.917, +1.250] B 0.659 [0.535, 0.782] no prior fits
+metricanything  no DIODE  beta1 0.516 beta2 1.566 beta3 1.164 T +0.402 [+0.237, +0.567] B 0.247 [0.153, 0.340] no prior fits
+metricanything  described only: beta3 at 1321 0.814 beside the zoom beta 0.878 [0.843, 0.914]
+foundationgeo   1321      beta1 0.787 beta2 0.577 beta3 0.682 T -0.105 [-0.152, -0.058] B 0.000 [-0.002, 0.003] tau 0.216 mu 0.240 (64.3 deg)
+foundationgeo   886.81    beta1 0.243 beta2 1.923 beta3 1.246 T +0.677 [+0.421, +0.932] B 0.327 [0.197, 0.457] no prior fits
+foundationgeo   no DIODE  beta1 0.594 beta2 1.318 beta3 1.025 T +0.293 [+0.077, +0.509] B 0.138 [0.045, 0.231] no prior fits
+foundationgeo   described only: beta3 at 1321 0.682 beside the zoom beta 0.712 [0.689, 0.736]
+
+E76, camera unknown (U): raw size error, natural log. S12 input: short side 384 px, tokens in the first column. Only the row E76.Booster decides
+1,728 E76.Booster                 24 scenes 24 images  size_error_0 +0.1913 [+0.1303, +0.2523]  size_error_1 +0.1738 [+0.1106, +0.2371]  G +0.0174 [-0.0004, +0.0353]  O +0.0162 [+0.0004, +0.0321]  P +0.0012 [-0.0125, +0.0149]  O-P +0.0150 [-0.0086, +0.0387]
+1,728 E76.Booster_confirm         10 scenes 10 images  size_error_0 +0.1389 [+0.0678, +0.2099]  size_error_1 +0.1043 [+0.0399, +0.1687]  G +0.0346 [+0.0034, +0.0658]  O +0.0427 [+0.0177, +0.0677]  P -0.0081 [-0.0307, +0.0145]  O-P +0.0508 [+0.0147, +0.0869]
+1,728 E76.Booster_final           14 scenes 14 images  size_error_0 +0.2288 [+0.1347, +0.3228]  size_error_1 +0.2235 [+0.1273, +0.3198]  G +0.0052 [-0.0165, +0.0269]  O +0.0045 [-0.0075, +0.0165]  P +0.0007 [-0.0214, +0.0229]  O-P +0.0038 [-0.0245, +0.0321]
+1,728 E76.SPECTRA                  2 scenes 17 images  size_error_0 +0.2844  size_error_1 +0.2630  G +0.0214  O +0.0213  P +0.0001  O-P +0.0211
+1,728 E76.TUM                      3 scenes  9 images  size_error_0 +0.1781 [+0.0744, +0.2818]  size_error_1 +0.1303 [+0.0110, +0.2496]  G +0.0478 [+0.0005, +0.0950]  O +0.0478  P +0.0000  O-P +0.0478
+1,728 E76.DSEC                     3 scenes  9 images  size_error_0 +0.0485 [-0.0274, +0.1243]  size_error_1 +0.0492 [-0.0013, +0.0998]  G -0.0008 [-0.0649, +0.0634]  O +0.0013  P -0.0020  O-P +0.0033
+3,600 E76.Booster(3600,U)         24 scenes 24 images  size_error_0 +0.2014 [+0.1335, +0.2693]  size_error_1 +0.1950 [+0.1292, +0.2608]  G +0.0064 [-0.0134, +0.0262]  O +0.0139 [-0.0003, +0.0280]  P -0.0074 [-0.0209, +0.0061]  O-P +0.0213 [+0.0020, +0.0406]
+3,600 E76.Booster_confirm(3600,U) 10 scenes 10 images  size_error_0 +0.1468 [+0.0708, +0.2228]  size_error_1 +0.1245 [+0.0651, +0.1840]  G +0.0223 [-0.0134, +0.0580]  O +0.0306 [-0.0090, +0.0702]  P -0.0084 [-0.0358, +0.0191]  O-P +0.0390 [-0.0191, +0.0970]
+3,600 E76.Booster_final(3600,U)   14 scenes 14 images  size_error_0 +0.2404 [+0.1338, +0.3470]  size_error_1 +0.2453 [+0.1424, +0.3483]  G -0.0049 [-0.0289, +0.0191]  O +0.0064 [-0.0055, +0.0183]  P -0.0113 [-0.0340, +0.0114]  O-P +0.0177 [-0.0095, +0.0448]
+3,600 E76.SPECTRA(3600,U)          2 scenes 17 images  size_error_0 +0.3202  size_error_1 +0.2985  G +0.0217  O +0.0203  P +0.0014  O-P +0.0189
+3,600 E76.TUM(3600,U)              3 scenes  9 images  size_error_0 +0.1818 [+0.0722, +0.2915]  size_error_1 +0.1374 [+0.0093, +0.2656]  G +0.0444 [-0.0019, +0.0906]  O +0.0444  P +0.0000  O-P +0.0444
+3,600 E76.DSEC(3600,U)             3 scenes  9 images  size_error_0 +0.0594 [-0.0297, +0.1485]  size_error_1 +0.0343 [-0.0202, +0.0887]  G +0.0251 [-0.0446, +0.0949]  O +0.0248  P +0.0003  O-P +0.0246
+
+E76, camera unknown (U): the one constant c, mean over the scenes. S12 input: short side 384 px, tokens in the first column. Only the row E76.Booster decides
+1,728 E76.Booster                 24 scenes 24 images  offset_mean +0.0280 [+0.0084, +0.0476]
+1,728 E76.Booster_confirm         10 scenes 10 images  offset_mean +0.0461 [+0.0076, +0.0846]
+1,728 E76.Booster_final           14 scenes 14 images  offset_mean +0.0151 [-0.0035, +0.0336]
+1,728 E76.SPECTRA                  2 scenes 17 images  offset_mean +0.0232
+1,728 E76.TUM                      3 scenes  9 images  offset_mean +0.0478
+1,728 E76.DSEC                     3 scenes  9 images  offset_mean +0.0563
+3,600 E76.Booster(3600,U)         24 scenes 24 images  offset_mean +0.0274 [+0.0030, +0.0518]
+3,600 E76.Booster_confirm(3600,U) 10 scenes 10 images  offset_mean +0.0507 [+0.0022, +0.0993]
+3,600 E76.Booster_final(3600,U)   14 scenes 14 images  offset_mean +0.0107 [-0.0114, +0.0328]
+3,600 E76.SPECTRA(3600,U)          2 scenes 17 images  offset_mean +0.0230
+3,600 E76.TUM(3600,U)              3 scenes  9 images  offset_mean +0.0444
+3,600 E76.DSEC(3600,U)             3 scenes  9 images  offset_mean +0.0592
+
+E76, camera unknown (U): diagnosis with true depth (P*, a0 and a1 as means over the scenes, upper limit). S12 input: short side 384 px, tokens in the first column. Only the row E76.Booster decides
+1,728 E76.Booster                 24 scenes 24 images  P* -0.0055 [-0.0414, +0.0304]  a0 +0.1220 [+0.0314, +0.2126]  a1 +0.0691 [-0.0253, +0.1635]  upper_limit +0.0406 [-0.0049, +0.0861]
+1,728 E76.Booster_confirm         10 scenes 10 images  P* +0.0139 [-0.0494, +0.0772]  a0 +0.1087 [+0.0067, +0.2107]  a1 +0.0691 [-0.0241, +0.1623]  upper_limit +0.0566 [+0.0023, +0.1109]
+1,728 E76.Booster_final           14 scenes 14 images  P* -0.0261 [-0.0726, +0.0205]  a0 +0.1353 [-0.0177, +0.2884]  a1 +0.0982 [-0.0612, +0.2575]  upper_limit +0.0292 [-0.0489, +0.1073]
+1,728 E76.SPECTRA                  2 scenes 17 images  P* -0.0005  a0 +0.2460  a1 +0.2226  upper_limit +0.1843
+1,728 E76.TUM                      3 scenes  9 images  P* -0.0038  a0 +0.1687  a1 +0.1313  upper_limit +0.1112 [+0.0792, +0.1433]
+1,728 E76.DSEC                     3 scenes  9 images  P* -0.0026  a0 +0.0289  a1 -0.0330  upper_limit +0.0112 [-0.0320, +0.0544]
+3,600 E76.Booster(3600,U)         24 scenes 24 images  P* +0.0110 [-0.0307, +0.0528]  a0 +0.1263 [+0.0210, +0.2315]  a1 +0.0843 [-0.0028, +0.1715]  upper_limit +0.0335 [-0.0148, +0.0818]
+3,600 E76.Booster_confirm(3600,U) 10 scenes 10 images  P* -0.0010 [-0.0784, +0.0764]  a0 +0.1263 [+0.0143, +0.2382]  a1 +0.0844 [-0.0217, +0.1905]  upper_limit +0.0496 [-0.0292, +0.1284]
+3,600 E76.Booster_final(3600,U)   14 scenes 14 images  P* +0.0310 [-0.0276, +0.0896]  a0 +0.1170 [-0.0477, +0.2818]  a1 +0.0843 [-0.0758, +0.2445]  upper_limit +0.0221 [-0.0519, +0.0960]
+3,600 E76.SPECTRA(3600,U)          2 scenes 17 images  P* +0.0024  a0 +0.3124  a1 +0.2853  upper_limit +0.2197
+3,600 E76.TUM(3600,U)              3 scenes  9 images  P* -0.0102  a0 +0.1842  a1 +0.1408  upper_limit +0.1182 [+0.0728, +0.1637]
+3,600 E76.DSEC(3600,U)             3 scenes  9 images  P* +0.0013  a0 +0.0516  a1 -0.0093  upper_limit +0.0248 [-0.0425, +0.0922]
+
+E76, camera unknown (U): aligned AbsRel, change R158 - untouched (shape, not size). S12 input: short side 384 px, tokens in the first column. Only the row E76.Booster decides
+1,728 E76.Booster                 24 scenes 24 images  aligned_AbsRel_change -0.0007 [-0.0028, +0.0013]
+1,728 E76.Booster_confirm         10 scenes 10 images  aligned_AbsRel_change -0.0014 [-0.0052, +0.0025]
+1,728 E76.Booster_final           14 scenes 14 images  aligned_AbsRel_change -0.0003 [-0.0029, +0.0023]
+1,728 E76.SPECTRA                  2 scenes 17 images  aligned_AbsRel_change -0.0084
+1,728 E76.TUM                      3 scenes  9 images  aligned_AbsRel_change -0.0067 [-0.0230, +0.0096]
+1,728 E76.DSEC                     3 scenes  9 images  aligned_AbsRel_change +0.0011 [-0.0036, +0.0059]
+3,600 E76.Booster(3600,U)         24 scenes 24 images  aligned_AbsRel_change -0.0007 [-0.0028, +0.0014]
+3,600 E76.Booster_confirm(3600,U) 10 scenes 10 images  aligned_AbsRel_change -0.0017 [-0.0054, +0.0020]
+3,600 E76.Booster_final(3600,U)   14 scenes 14 images  aligned_AbsRel_change +0.0000 [-0.0029, +0.0029]
+3,600 E76.SPECTRA(3600,U)          2 scenes 17 images  aligned_AbsRel_change -0.0064
+3,600 E76.TUM(3600,U)              3 scenes  9 images  aligned_AbsRel_change -0.0065 [-0.0221, +0.0090]
+3,600 E76.DSEC(3600,U)             3 scenes  9 images  aligned_AbsRel_change -0.0002 [-0.0033, +0.0030]
+
+E76, camera known (K), described only: raw size error, natural log. S12 input: short side 384 px, tokens in the first column
+1,728 E76.Booster(1728,K)         24 scenes 24 images  size_error_0 +0.1699 [+0.0904, +0.2495]  size_error_1 +0.1523 [+0.0778, +0.2267]  G +0.0176 [+0.0048, +0.0304]  O +0.0193 [+0.0073, +0.0314]  P -0.0017 [-0.0065, +0.0031]  O-P +0.0210 [+0.0079, +0.0342]
+1,728 E76.Booster_confirm(1728,K) 10 scenes 10 images  size_error_0 +0.1117 [+0.0394, +0.1840]  size_error_1 +0.0946 [+0.0309, +0.1582]  G +0.0172 [-0.0033, +0.0376]  O +0.0161 [-0.0037, +0.0360]  P +0.0010 [-0.0041, +0.0061]  O-P +0.0151 [-0.0054, +0.0357]
+1,728 E76.Booster_final(1728,K)   14 scenes 14 images  size_error_0 +0.2115 [+0.0778, +0.3452]  size_error_1 +0.1935 [+0.0684, +0.3186]  G +0.0180 [-0.0010, +0.0370]  O +0.0219 [+0.0047, +0.0391]  P -0.0039 [-0.0120, +0.0042]  O-P +0.0257 [+0.0067, +0.0447]
+1,728 E76.SPECTRA(1728,K)          2 scenes 17 images  size_error_0 +0.0780  size_error_1 +0.0854  G -0.0074  O -0.0133  P +0.0059  O-P -0.0192
+1,728 E76.TUM(1728,K)              3 scenes  9 images  size_error_0 +0.0644 [+0.0341, +0.0947]  size_error_1 +0.0799 [+0.0440, +0.1158]  G -0.0155 [-0.0216, -0.0094]  O -0.0155  P -0.0000  O-P -0.0155
+1,728 E76.DSEC(1728,K)             3 scenes  9 images  size_error_0 +0.0419 [-0.0253, +0.1092]  size_error_1 +0.0462 [-0.0061, +0.0986]  G -0.0043 [-0.0201, +0.0115]  O -0.0045  P +0.0002  O-P -0.0047
+3,600 E76.Booster(3600,K)         24 scenes 24 images  size_error_0 +0.1970 [+0.1047, +0.2893]  size_error_1 +0.1695 [+0.0801, +0.2588]  G +0.0275 [+0.0184, +0.0367]  O +0.0261 [+0.0162, +0.0360]  P +0.0015 [-0.0023, +0.0052]  O-P +0.0246 [+0.0127, +0.0365]
+3,600 E76.Booster_confirm(3600,K) 10 scenes 10 images  size_error_0 +0.1266 [+0.0272, +0.2259]  size_error_1 +0.1023 [+0.0094, +0.1952]  G +0.0243 [+0.0087, +0.0399]  O +0.0199 [+0.0035, +0.0363]  P +0.0044 [-0.0023, +0.0112]  O-P +0.0154 [-0.0043, +0.0351]
+3,600 E76.Booster_final(3600,K)   14 scenes 14 images  size_error_0 +0.2473 [+0.0973, +0.3973]  size_error_1 +0.2175 [+0.0711, +0.3638]  G +0.0299 [+0.0172, +0.0425]  O +0.0308 [+0.0178, +0.0437]  P -0.0009 [-0.0052, +0.0034]  O-P +0.0317 [+0.0171, +0.0463]
+3,600 E76.SPECTRA(3600,K)          2 scenes 17 images  size_error_0 +0.0778  size_error_1 +0.0884  G -0.0106  O -0.0185  P +0.0080  O-P -0.0265
+3,600 E76.TUM(3600,K)              3 scenes  9 images  size_error_0 +0.0657 [+0.0468, +0.0845]  size_error_1 +0.0787 [+0.0568, +0.1005]  G -0.0130 [-0.0243, -0.0017]  O -0.0130  P +0.0000  O-P -0.0130
+3,600 E76.DSEC(3600,K)             3 scenes  9 images  size_error_0 +0.0339 [-0.0210, +0.0887]  size_error_1 +0.0391 [-0.0077, +0.0860]  G -0.0052 [-0.0249, +0.0144]  O -0.0028  P -0.0024  O-P -0.0004
+
+E76, camera known (K), described only: the one constant c, mean over the scenes. S12 input: short side 384 px, tokens in the first column
+1,728 E76.Booster(1728,K)         24 scenes 24 images  offset_mean -0.0375 [-0.0417, -0.0332]
+1,728 E76.Booster_confirm(1728,K) 10 scenes 10 images  offset_mean -0.0332 [-0.0384, -0.0279]
+1,728 E76.Booster_final(1728,K)   14 scenes 14 images  offset_mean -0.0405 [-0.0465, -0.0345]
+1,728 E76.SPECTRA(1728,K)          2 scenes 17 images  offset_mean -0.0608
+1,728 E76.TUM(1728,K)              3 scenes  9 images  offset_mean -0.0155
+1,728 E76.DSEC(1728,K)             3 scenes  9 images  offset_mean +0.0136
+3,600 E76.Booster(3600,K)         24 scenes 24 images  offset_mean -0.0359 [-0.0401, -0.0316]
+3,600 E76.Booster_confirm(3600,K) 10 scenes 10 images  offset_mean -0.0315 [-0.0373, -0.0257]
+3,600 E76.Booster_final(3600,K)   14 scenes 14 images  offset_mean -0.0390 [-0.0448, -0.0332]
+3,600 E76.SPECTRA(3600,K)          2 scenes 17 images  offset_mean -0.0598
+3,600 E76.TUM(3600,K)              3 scenes  9 images  offset_mean -0.0130
+3,600 E76.DSEC(3600,K)             3 scenes  9 images  offset_mean +0.0179
+
+E76, camera known (K), described only: diagnosis with true depth (P*, a0 and a1 as means over the scenes, upper limit). S12 input: short side 384 px, tokens in the first column
+1,728 E76.Booster(1728,K)         24 scenes 24 images  P* -0.0064 [-0.0213, +0.0085]  a0 -0.0825 [-0.1663, +0.0013]  a1 -0.0561 [-0.1405, +0.0284]  upper_limit +0.0288 [-0.0072, +0.0649]
+1,728 E76.Booster_confirm(1728,K) 10 scenes 10 images  P* -0.0063 [-0.0250, +0.0125]  a0 -0.0750 [-0.1622, +0.0121]  a1 -0.0373 [-0.1220, +0.0474]  upper_limit +0.0243 [-0.0236, +0.0721]
+1,728 E76.Booster_final(1728,K)   14 scenes 14 images  P* -0.0101 [-0.0252, +0.0050]  a0 -0.1437 [-0.2768, -0.0105]  a1 -0.1058 [-0.2469, +0.0353]  upper_limit +0.0391 [-0.0324, +0.1105]
+1,728 E76.SPECTRA(1728,K)          2 scenes 17 images  P* +0.0161  a0 -0.0089  a1 +0.0488  upper_limit +0.0000
+1,728 E76.TUM(1728,K)              3 scenes  9 images  P* -0.0033  a0 +0.0628  a1 +0.0761  upper_limit +0.0369 [+0.0072, +0.0665]
+1,728 E76.DSEC(1728,K)             3 scenes  9 images  P* +0.0070  a0 -0.0062  a1 -0.0254  upper_limit +0.0006 [-0.0251, +0.0263]
+3,600 E76.Booster(3600,K)         24 scenes 24 images  P* -0.0018 [-0.0139, +0.0102]  a0 -0.0796 [-0.2067, +0.0476]  a1 -0.0502 [-0.1787, +0.0782]  upper_limit +0.0374 [-0.0057, +0.0805]
+3,600 E76.Booster_confirm(3600,K) 10 scenes 10 images  P* -0.0111 [-0.0307, +0.0085]  a0 -0.0666 [-0.1749, +0.0418]  a1 -0.0357 [-0.1414, +0.0700]  upper_limit +0.0301 [-0.0181, +0.0784]
+3,600 E76.Booster_final(3600,K)   14 scenes 14 images  P* -0.0051 [-0.0190, +0.0089]  a0 -0.2177 [-0.3611, -0.0742]  a1 -0.1780 [-0.3298, -0.0261]  upper_limit +0.0638 [-0.0243, +0.1520]
+3,600 E76.SPECTRA(3600,K)          2 scenes 17 images  P* +0.0172  a0 -0.0026  a1 +0.0546  upper_limit -0.0005
+3,600 E76.TUM(3600,K)              3 scenes  9 images  P* +0.0009  a0 +0.0594  a1 +0.0680  upper_limit +0.0385 [+0.0092, +0.0678]
+3,600 E76.DSEC(3600,K)             3 scenes  9 images  P* +0.0053  a0 +0.0025  a1 -0.0176  upper_limit +0.0001 [-0.0220, +0.0222]
+
+E76, camera known (K), described only: aligned AbsRel, change R158 - untouched (shape, not size). S12 input: short side 384 px, tokens in the first column
+1,728 E76.Booster(1728,K)         24 scenes 24 images  aligned_AbsRel_change -0.0019 [-0.0047, +0.0009]
+1,728 E76.Booster_confirm(1728,K) 10 scenes 10 images  aligned_AbsRel_change -0.0022 [-0.0053, +0.0010]
+1,728 E76.Booster_final(1728,K)   14 scenes 14 images  aligned_AbsRel_change -0.0017 [-0.0063, +0.0029]
+1,728 E76.SPECTRA(1728,K)          2 scenes 17 images  aligned_AbsRel_change -0.0191
+1,728 E76.TUM(1728,K)              3 scenes  9 images  aligned_AbsRel_change -0.0004 [-0.0080, +0.0072]
+1,728 E76.DSEC(1728,K)             3 scenes  9 images  aligned_AbsRel_change -0.0034 [-0.0089, +0.0021]
+3,600 E76.Booster(3600,K)         24 scenes 24 images  aligned_AbsRel_change -0.0022 [-0.0047, +0.0003]
+3,600 E76.Booster_confirm(3600,K) 10 scenes 10 images  aligned_AbsRel_change -0.0027 [-0.0056, +0.0002]
+3,600 E76.Booster_final(3600,K)   14 scenes 14 images  aligned_AbsRel_change -0.0019 [-0.0060, +0.0023]
+3,600 E76.SPECTRA(3600,K)          2 scenes 17 images  aligned_AbsRel_change -0.0179
+3,600 E76.TUM(3600,K)              3 scenes  9 images  aligned_AbsRel_change -0.0016 [-0.0102, +0.0070]
+3,600 E76.DSEC(3600,K)             3 scenes  9 images  aligned_AbsRel_change -0.0048 [-0.0085, -0.0012]
+
+E76: coverage and common coverage, mean over images (smallest), untouched / R158
+E76.Booster                 coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_confirm         coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_final           coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.SPECTRA                 coverage 0.9983 (0.9918) / 1.0000 (0.9999); common_coverage 0.9981 (0.9908) / 0.9981 (0.9908)
+E76.TUM                     coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.DSEC                    coverage 0.9919 (0.9806) / 1.0000 (1.0000); common_coverage 0.9910 (0.9774) / 0.9910 (0.9774)
+E76.Booster(1728,K)         coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_confirm(1728,K) coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_final(1728,K)   coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.SPECTRA(1728,K)         coverage 0.9983 (0.9918) / 1.0000 (0.9999); common_coverage 0.9981 (0.9908) / 0.9981 (0.9908)
+E76.TUM(1728,K)             coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.DSEC(1728,K)            coverage 0.9919 (0.9806) / 1.0000 (1.0000); common_coverage 0.9910 (0.9774) / 0.9910 (0.9774)
+E76.Booster(3600,U)         coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_confirm(3600,U) coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_final(3600,U)   coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.SPECTRA(3600,U)         coverage 0.9985 (0.9913) / 1.0000 (0.9999); common_coverage 0.9981 (0.9908) / 0.9981 (0.9908)
+E76.TUM(3600,U)             coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.DSEC(3600,U)            coverage 0.9915 (0.9786) / 1.0000 (1.0000); common_coverage 0.9910 (0.9774) / 0.9910 (0.9774)
+E76.Booster(3600,K)         coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_confirm(3600,K) coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.Booster_final(3600,K)   coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.SPECTRA(3600,K)         coverage 0.9985 (0.9913) / 1.0000 (0.9999); common_coverage 0.9981 (0.9908) / 0.9981 (0.9908)
+E76.TUM(3600,K)             coverage 1.0000 (1.0000) / 1.0000 (1.0000); common_coverage 1.0000 (1.0000) / 1.0000 (1.0000)
+E76.DSEC(3600,K)            coverage 0.9915 (0.9786) / 1.0000 (1.0000); common_coverage 0.9910 (0.9774) / 0.9910 (0.9774)
+
+E76, 1,728 tokens, U, raw: share and the described-only variant
+one offset for both families, described only, Booster: G +0.0174, O +0.0150, P +0.0025
+one offset for both families, described only, SPECTRA: G +0.0214, O +0.0234, P -0.0020
+one offset for both families, described only, arithmetic mean of the two: G +0.0194, O +0.0192, P +0.0003
+
+Plain percentile intervals (rule 5): they decide nothing. Interval of rule 5 | percentiles
+moge2_vitl      A(0.25)          Z -0.0025 [-0.0049, -0.0001] | [-0.0047, -0.0005]  mean D -0.0031 [-0.0062, -0.0001] | [-0.0054, -0.0007]
+                                 D, 99%: nyu -0.0011 [-0.0038, +0.0017] | [-0.0038, +0.0016]; kitti +0.0031 [+0.0006, +0.0055] | [+0.0015, +0.0052]; eth3d +0.0054 [-0.0118, +0.0226] | [-0.0078, +0.0189]; diode_indoor -0.0147 [-0.0203, -0.0090] | [-0.0189, -0.0108]; diode_outdoor -0.0084 [-0.0497, +0.0329] | [-0.0157, +0.0006]
+moge2_vitl      A(0.5)           Z -0.0069 [-0.0115, -0.0024] | [-0.0111, -0.0032]  mean D -0.0039 [-0.0106, +0.0027] | [-0.0084, +0.0012]
+                                 D, 99%: nyu -0.0013 [-0.0066, +0.0041] | [-0.0066, +0.0041]; kitti +0.0071 [+0.0022, +0.0120] | [+0.0039, +0.0115]; eth3d +0.0138 [-0.0187, +0.0463] | [-0.0111, +0.0396]; diode_indoor -0.0259 [-0.0365, -0.0152] | [-0.0342, -0.0191]; diode_outdoor -0.0136 [-0.1111, +0.0839] | [-0.0291, +0.0085]
+moge2_vitl      A(0.75)          Z -0.0128 [-0.0198, -0.0059] | [-0.0192, -0.0073]  mean D -0.0038 [-0.0147, +0.0071] | [-0.0107, +0.0042]
+                                 D, 99%: nyu -0.0001 [-0.0076, +0.0074] | [-0.0072, +0.0078]; kitti +0.0112 [+0.0038, +0.0186] | [+0.0063, +0.0178]; eth3d +0.0244 [-0.0217, +0.0705] | [-0.0120, +0.0612]; diode_indoor -0.0370 [-0.0533, -0.0208] | [-0.0493, -0.0269]; diode_outdoor -0.0175 [-0.1814, +0.1465] | [-0.0417, +0.0190]
+moge2_vitl      A(1)             Z -0.0199 [-0.0290, -0.0107] | [-0.0282, -0.0124]  mean D -0.0027 [-0.0176, +0.0122] | [-0.0120, +0.0082]
+                                 D, 99%: nyu +0.0017 [-0.0079, +0.0113] | [-0.0073, +0.0120]; kitti +0.0152 [+0.0054, +0.0251] | [+0.0087, +0.0242]; eth3d +0.0362 [-0.0233, +0.0957] | [-0.0111, +0.0841]; diode_indoor -0.0469 [-0.0708, -0.0230] | [-0.0612, -0.0347]; diode_outdoor -0.0200 [-0.2448, +0.2049] | [-0.0497, +0.0295]
+moge2_vitl      B                Z -0.0060 [-0.0107, -0.0014] | [-0.0104, -0.0021]  mean D -0.0111 [-0.0244, +0.0023] | [-0.0227, +0.0009]
+                                 D, 99%: nyu +0.0305 [-0.0121, +0.0731] | [-0.0039, +0.0731]; kitti -0.0378 [-0.0655, -0.0101] | [-0.0660, -0.0123]; eth3d +0.0099 [-0.0722, +0.0919] | [-0.0527, +0.0769]; diode_indoor -0.0381 [-0.0633, -0.0129] | [-0.0551, -0.0238]; diode_outdoor -0.0198 [-0.1248, +0.0851] | [-0.0435, +0.0043]
+moge2_vitl      B(886.81)        Z -0.0155 [-0.0263, -0.0047] | [-0.0249, -0.0063]  mean D -0.0138 [-0.0337, +0.0061] | [-0.0306, +0.0025]
+                                 D, 99%: nyu -0.0052 [-0.0282, +0.0177] | [-0.0238, +0.0190]; kitti -0.0411 [-0.0680, -0.0142] | [-0.0669, -0.0173]; eth3d +0.0352 [-0.0911, +0.1616] | [-0.0655, +0.1262]; diode_indoor -0.0381 [-0.0633, -0.0129] | [-0.0551, -0.0238]; diode_outdoor -0.0198 [-0.1248, +0.0851] | [-0.0435, +0.0043]
+moge2_vitl      control          Z +0.0053 [+0.0021, +0.0085] | [+0.0026, +0.0082]  mean D -0.0116 [-0.0271, +0.0039] | [-0.0248, +0.0014]
+                                 D, 99%: nyu +0.0401 [-0.0030, +0.0833] | [+0.0025, +0.0817]; kitti -0.0402 [-0.0678, -0.0126] | [-0.0659, -0.0130]; eth3d +0.0103 [-0.0727, +0.0934] | [-0.0537, +0.0733]; diode_indoor -0.0459 [-0.0638, -0.0280] | [-0.0617, -0.0305]; diode_outdoor -0.0222 [-0.1880, +0.1435] | [-0.0520, +0.0165]
+moge2_vitl      control(886.81)  Z -0.0002 [-0.0022, +0.0018] | [-0.0017, +0.0015]  mean D -0.0111 [-0.0242, +0.0020] | [-0.0207, -0.0015]
+                                 D, 99%: nyu -0.0043 [-0.0144, +0.0058] | [-0.0138, +0.0077]; kitti +0.0163 [-0.0204, +0.0530] | [-0.0060, +0.0388]; eth3d +0.0007 [-0.0110, +0.0125] | [-0.0076, +0.0163]; diode_indoor -0.0459 [-0.0638, -0.0280] | [-0.0617, -0.0305]; diode_outdoor -0.0222 [-0.1880, +0.1435] | [-0.0520, +0.0165]
+moge2_vitl      N3(1321) T -0.0592 [-0.1253, +0.0069] | [-0.1084, +0.0006]  B +0.0365 [+0.0106, +0.0625] | [+0.0190, +0.0615]
+moge2_vitl      N3(886.81) T +1.1770 [+0.8124, +1.5416] | [+0.9124, +1.4761]  B +0.0656 [+0.0028, +0.1283] | [+0.0234, +0.1247]
+moge2_vitl      N3(no DIODE) T +0.1712 [-0.0564, +0.3988] | [+0.0167, +0.3829]  B +0.0298 [-0.0159, +0.0754] | [+0.0047, +0.0843]
+moge2_vitl      beta, 99%: nyu +1.0736 [+1.0405, +1.1067] | [+1.0412, +1.1034]; kitti +0.6556 [+0.5991, +0.7121] | [+0.6060, +0.7083]; eth3d +0.8324 [+0.7357, +0.9292] | [+0.7626, +0.9042]; diode_indoor +0.5857 [-0.1691, +1.3404] | [+0.4536, +0.7188]; diode_outdoor +0.8206 [+0.2473, +1.3938] | [+0.7149, +0.9141]
+moge2_vitb      A(0.25)          Z -0.0011 [-0.0035, +0.0013] | [-0.0034, +0.0012]  mean D -0.0025 [-0.0076, +0.0026] | [-0.0057, +0.0011]
+                                 D, 99%: nyu -0.0020 [-0.0073, +0.0033] | [-0.0072, +0.0031]; kitti +0.0071 [+0.0038, +0.0104] | [+0.0045, +0.0103]; eth3d -0.0005 [-0.0183, +0.0173] | [-0.0135, +0.0129]; diode_indoor -0.0119 [-0.0288, +0.0051] | [-0.0182, -0.0066]; diode_outdoor -0.0051 [-0.0804, +0.0701] | [-0.0157, +0.0118]
+moge2_vitb      A(0.5)           Z -0.0053 [-0.0101, -0.0005] | [-0.0099, -0.0010]  mean D -0.0020 [-0.0121, +0.0081] | [-0.0083, +0.0051]
+                                 D, 99%: nyu -0.0027 [-0.0133, +0.0079] | [-0.0131, +0.0075]; kitti +0.0156 [+0.0089, +0.0223] | [+0.0103, +0.0221]; eth3d +0.0040 [-0.0299, +0.0379] | [-0.0203, +0.0295]; diode_indoor -0.0195 [-0.0780, +0.0390] | [-0.0329, -0.0054]; diode_outdoor -0.0074 [-0.1563, +0.1415] | [-0.0256, +0.0260]
+moge2_vitb      A(0.75)          Z -0.0118 [-0.0199, -0.0038] | [-0.0195, -0.0050]  mean D +0.0002 [-0.0139, +0.0142] | [-0.0087, +0.0107]
+                                 D, 99%: nyu -0.0030 [-0.0187, +0.0127] | [-0.0176, +0.0125]; kitti +0.0241 [+0.0141, +0.0342] | [+0.0160, +0.0339]; eth3d +0.0112 [-0.0370, +0.0594] | [-0.0236, +0.0473]; diode_indoor -0.0256 [-0.1249, +0.0736] | [-0.0429, -0.0022]; diode_outdoor -0.0059 [-0.2076, +0.1959] | [-0.0291, +0.0403]
+moge2_vitb      A(1)             Z -0.0198 [-0.0318, -0.0078] | [-0.0308, -0.0101]  mean D +0.0049 [-0.0125, +0.0224] | [-0.0067, +0.0192]
+                                 D, 99%: nyu -0.0014 [-0.0218, +0.0189] | [-0.0191, +0.0194]; kitti +0.0326 [+0.0192, +0.0460] | [+0.0218, +0.0457]; eth3d +0.0212 [-0.0405, +0.0829] | [-0.0242, +0.0675]; diode_indoor -0.0272 [-0.1771, +0.1227] | [-0.0461, +0.0117]; diode_outdoor -0.0005 [-0.2284, +0.2273] | [-0.0288, +0.0546]
+moge2_vitb      B                Z -0.0094 [-0.0158, -0.0030] | [-0.0153, -0.0046]  mean D -0.0025 [-0.0210, +0.0161] | [-0.0189, +0.0130]
+                                 D, 99%: nyu +0.0366 [-0.0112, +0.0845] | [-0.0052, +0.0810]; kitti -0.0528 [-0.0831, -0.0225] | [-0.0804, -0.0249]; eth3d +0.0524 [-0.0663, +0.1712] | [-0.0451, +0.1306]; diode_indoor -0.0350 [-0.1497, +0.0796] | [-0.0582, -0.0093]; diode_outdoor -0.0136 [-0.1602, +0.1331] | [-0.0370, +0.0181]
+moge2_vitb      B(886.81)        Z -0.0154 [-0.0260, -0.0048] | [-0.0244, -0.0073]  mean D -0.0089 [-0.0303, +0.0126] | [-0.0278, +0.0081]
+                                 D, 99%: nyu -0.0166 [-0.0440, +0.0107] | [-0.0399, +0.0109]; kitti -0.0566 [-0.0868, -0.0265] | [-0.0835, -0.0281]; eth3d +0.0776 [-0.0608, +0.2159] | [-0.0392, +0.1625]; diode_indoor -0.0350 [-0.1497, +0.0796] | [-0.0582, -0.0093]; diode_outdoor -0.0136 [-0.1602, +0.1331] | [-0.0370, +0.0181]
+moge2_vitb      control          Z +0.0092 [+0.0054, +0.0129] | [+0.0059, +0.0125]  mean D -0.0055 [-0.0232, +0.0122] | [-0.0197, +0.0090]
+                                 D, 99%: nyu +0.0443 [-0.0060, +0.0945] | [+0.0022, +0.0891]; kitti -0.0541 [-0.0819, -0.0263] | [-0.0789, -0.0278]; eth3d +0.0304 [-0.0584, +0.1192] | [-0.0408, +0.0911]; diode_indoor -0.0381 [-0.1826, +0.1065] | [-0.0640, -0.0058]; diode_outdoor -0.0100 [-0.2319, +0.2119] | [-0.0368, +0.0390]
+moge2_vitb      control(886.81)  Z +0.0013 [-0.0014, +0.0040] | [-0.0007, +0.0034]  mean D -0.0098 [-0.0276, +0.0080] | [-0.0206, +0.0018]
+                                 D, 99%: nyu -0.0135 [-0.0309, +0.0040] | [-0.0312, +0.0044]; kitti +0.0129 [-0.0354, +0.0612] | [-0.0095, +0.0388]; eth3d -0.0002 [-0.0126, +0.0122] | [-0.0121, +0.0143]; diode_indoor -0.0381 [-0.1826, +0.1065] | [-0.0640, -0.0058]; diode_outdoor -0.0100 [-0.2319, +0.2119] | [-0.0368, +0.0390]
+moge2_vitb      N3(1321) T -0.0277 [-0.0968, +0.0414] | [-0.0713, +0.0188]  B +0.0597 [+0.0224, +0.0969] | [+0.0370, +0.0868]
+moge2_vitb      N3(886.81) T +1.3023 [+0.8054, +1.7991] | [+1.0417, +1.5929]  B +0.0253 [-0.0209, +0.0714] | [+0.0045, +0.0642]
+moge2_vitb      N3(no DIODE) T +0.2312 [+0.1280, +0.3344] | [+0.1332, +0.3262]  B +0.0833 [+0.0306, +0.1359] | [+0.0413, +0.1407]
+moge2_vitb      beta, 99%: nyu +1.0777 [+1.0311, +1.1242] | [+1.0316, +1.1191]; kitti +0.6392 [+0.5900, +0.6884] | [+0.5936, +0.6833]; eth3d +0.7718 [+0.6245, +0.9191] | [+0.6610, +0.8777]; diode_indoor +0.5561 [-0.0956, +1.2078] | [+0.4549, +0.6808]; diode_outdoor +0.7054 [+0.3780, +1.0328] | [+0.6644, +0.7705]
+metricanything  A(0.25)          Z -0.0039 [-0.0052, -0.0026] | [-0.0051, -0.0029]  mean D -0.0007 [-0.0019, +0.0006] | [-0.0017, +0.0004]
+                                 D, 99%: nyu +0.0003 [-0.0022, +0.0027] | [-0.0019, +0.0028]; kitti +0.0008 [-0.0006, +0.0021] | [-0.0003, +0.0022]; eth3d +0.0029 [-0.0042, +0.0101] | [-0.0028, +0.0089]; diode_indoor -0.0056 [-0.0090, -0.0022] | [-0.0084, -0.0032]; diode_outdoor -0.0017 [-0.0203, +0.0169] | [-0.0055, +0.0027]
+metricanything  A(0.5)           Z -0.0080 [-0.0107, -0.0052] | [-0.0105, -0.0059]  mean D -0.0000 [-0.0025, +0.0025] | [-0.0021, +0.0021]
+                                 D, 99%: nyu +0.0015 [-0.0035, +0.0064] | [-0.0030, +0.0067]; kitti +0.0022 [-0.0006, +0.0049] | [-0.0000, +0.0052]; eth3d +0.0072 [-0.0070, +0.0214] | [-0.0041, +0.0191]; diode_indoor -0.0090 [-0.0146, -0.0034] | [-0.0140, -0.0048]; diode_outdoor -0.0019 [-0.0415, +0.0376] | [-0.0097, +0.0073]
+metricanything  A(0.75)          Z -0.0123 [-0.0166, -0.0080] | [-0.0162, -0.0092]  mean D +0.0008 [-0.0030, +0.0045] | [-0.0023, +0.0040]
+                                 D, 99%: nyu +0.0029 [-0.0045, +0.0104] | [-0.0037, +0.0108]; kitti +0.0036 [-0.0006, +0.0078] | [+0.0003, +0.0081]; eth3d +0.0115 [-0.0099, +0.0329] | [-0.0054, +0.0305]; diode_indoor -0.0123 [-0.0205, -0.0042] | [-0.0196, -0.0063]; diode_outdoor -0.0018 [-0.0614, +0.0577] | [-0.0133, +0.0120]
+metricanything  A(1)             Z -0.0169 [-0.0231, -0.0107] | [-0.0223, -0.0126]  mean D +0.0018 [-0.0031, +0.0068] | [-0.0022, +0.0063]
+                                 D, 99%: nyu +0.0045 [-0.0054, +0.0144] | [-0.0045, +0.0149]; kitti +0.0050 [-0.0007, +0.0106] | [+0.0005, +0.0110]; eth3d +0.0168 [-0.0124, +0.0461] | [-0.0063, +0.0427]; diode_indoor -0.0156 [-0.0260, -0.0052] | [-0.0251, -0.0077]; diode_outdoor -0.0015 [-0.0791, +0.0761] | [-0.0166, +0.0168]
+metricanything  B                Z -0.0131 [-0.0198, -0.0063] | [-0.0173, -0.0094]  mean D +0.0121 [-0.0028, +0.0269] | [+0.0030, +0.0223]
+                                 D, 99%: nyu +0.0001 [-0.0094, +0.0095] | [-0.0107, +0.0111]; kitti -0.0016 [-0.0127, +0.0096] | [-0.0128, +0.0116]; eth3d +0.0033 [-0.0431, +0.0498] | [-0.0162, +0.0346]; diode_indoor +0.0445 [+0.0205, +0.0684] | [+0.0287, +0.0605]; diode_outdoor +0.0140 [-0.1807, +0.2086] | [-0.0252, +0.0516]
+metricanything  B(886.81)        Z -0.0069 [-0.0146, +0.0008] | [-0.0140, -0.0001]  mean D +0.0093 [-0.0047, +0.0234] | [+0.0002, +0.0185]
+                                 D, 99%: nyu +0.0050 [-0.0133, +0.0233] | [-0.0112, +0.0236]; kitti -0.0078 [-0.0138, -0.0019] | [-0.0142, +0.0005]; eth3d -0.0090 [-0.0296, +0.0117] | [-0.0284, +0.0110]; diode_indoor +0.0445 [+0.0205, +0.0684] | [+0.0287, +0.0605]; diode_outdoor +0.0140 [-0.1807, +0.2086] | [-0.0252, +0.0516]
+metricanything  control          Z -0.0012 [-0.0020, -0.0005] | [-0.0020, -0.0005]  mean D +0.0084 [+0.0004, +0.0165] | [+0.0026, +0.0147]
+                                 D, 99%: nyu -0.0020 [-0.0155, +0.0115] | [-0.0148, +0.0129]; kitti -0.0020 [-0.0097, +0.0056] | [-0.0092, +0.0069]; eth3d +0.0009 [-0.0091, +0.0109] | [-0.0057, +0.0109]; diode_indoor +0.0363 [+0.0211, +0.0515] | [+0.0224, +0.0506]; diode_outdoor +0.0090 [-0.1062, +0.1242] | [-0.0166, +0.0318]
+metricanything  control(886.81)  Z -0.0037 [-0.0064, -0.0010] | [-0.0061, -0.0013]  mean D +0.0335 [+0.0218, +0.0451] | [+0.0237, +0.0433]
+                                 D, 99%: nyu +0.0290 [+0.0011, +0.0570] | [+0.0045, +0.0559]; kitti +0.0376 [+0.0103, +0.0648] | [+0.0143, +0.0623]; eth3d +0.0555 [-0.0178, +0.1288] | [-0.0089, +0.1041]; diode_indoor +0.0363 [+0.0211, +0.0515] | [+0.0224, +0.0506]; diode_outdoor +0.0090 [-0.1062, +0.1242] | [-0.0166, +0.0318]
+metricanything  N3(1321) T -0.0499 [-0.0867, -0.0131] | [-0.0806, -0.0164]  B +0.0128 [+0.0033, +0.0223] | [+0.0056, +0.0229]
+metricanything  N3(886.81) T +1.0835 [+0.9174, +1.2497] | [+0.9494, +1.2290]  B +0.6588 [+0.5351, +0.7824] | [+0.5509, +0.7763]
+metricanything  N3(no DIODE) T +0.4018 [+0.2366, +0.5670] | [+0.2600, +0.5578]  B +0.2468 [+0.1534, +0.3402] | [+0.1648, +0.3430]
+metricanything  beta, 99%: nyu +1.1097 [+1.0690, +1.1504] | [+1.0713, +1.1473]; kitti +0.8788 [+0.8236, +0.9341] | [+0.8268, +0.9290]; eth3d +0.8304 [+0.7250, +0.9358] | [+0.7546, +0.9077]; diode_indoor +0.5091 [-0.0684, +1.0867] | [+0.4094, +0.6123]; diode_outdoor +0.8807 [+0.1051, +1.6562] | [+0.7238, +0.9600]
+foundationgeo   A(0.25)          Z -0.0034 [-0.0065, -0.0002] | [-0.0061, -0.0004]  mean D -0.0031 [-0.0071, +0.0010] | [-0.0063, +0.0002]
+                                 D, 99%: nyu +0.0039 [-0.0021, +0.0098] | [-0.0017, +0.0096]; kitti -0.0022 [-0.0039, -0.0005] | [-0.0040, -0.0009]; eth3d +0.0090 [-0.0121, +0.0301] | [-0.0069, +0.0242]; diode_indoor -0.0091 [-0.0367, +0.0185] | [-0.0137, -0.0029]; diode_outdoor -0.0169 [-0.0657, +0.0318] | [-0.0246, -0.0059]
+foundationgeo   A(0.5)           Z -0.0088 [-0.0144, -0.0032] | [-0.0138, -0.0038]  mean D -0.0024 [-0.0103, +0.0055] | [-0.0087, +0.0039]
+                                 D, 99%: nyu +0.0093 [-0.0024, +0.0210] | [-0.0014, +0.0207]; kitti -0.0037 [-0.0071, -0.0003] | [-0.0072, -0.0011]; eth3d +0.0255 [-0.0143, +0.0653] | [-0.0056, +0.0550]; diode_indoor -0.0150 [-0.0846, +0.0546] | [-0.0254, +0.0004]; diode_outdoor -0.0283 [-0.1185, +0.0619] | [-0.0450, -0.0094]
+foundationgeo   A(0.75)          Z -0.0163 [-0.0242, -0.0085] | [-0.0232, -0.0096]  mean D +0.0001 [-0.0122, +0.0125] | [-0.0096, +0.0099]
+                                 D, 99%: nyu +0.0149 [-0.0027, +0.0325] | [-0.0010, +0.0322]; kitti -0.0052 [-0.0103, -0.0000] | [-0.0105, -0.0012]; eth3d +0.0481 [-0.0084, +0.1047] | [+0.0011, +0.0892]; diode_indoor -0.0198 [-0.1420, +0.1024] | [-0.0371, +0.0077]; diode_outdoor -0.0374 [-0.1833, +0.1086] | [-0.0635, -0.0078]
+foundationgeo   A(1)             Z -0.0254 [-0.0355, -0.0152] | [-0.0343, -0.0169]  mean D +0.0038 [-0.0137, +0.0214] | [-0.0096, +0.0176]
+                                 D, 99%: nyu +0.0213 [-0.0020, +0.0446] | [+0.0007, +0.0445]; kitti -0.0066 [-0.0134, +0.0002] | [-0.0135, -0.0014]; eth3d +0.0718 [-0.0034, +0.1469] | [+0.0086, +0.1245]; diode_indoor -0.0220 [-0.2192, +0.1752] | [-0.0468, +0.0225]; diode_outdoor -0.0452 [-0.2501, +0.1596] | [-0.0794, -0.0031]
+foundationgeo   B                Z -0.0286 [-0.0346, -0.0225] | [-0.0344, -0.0233]  mean D +0.0140 [+0.0064, +0.0217] | [+0.0077, +0.0220]
+                                 D, 99%: nyu +0.0244 [-0.0100, +0.0589] | [-0.0037, +0.0619]; kitti +0.0511 [+0.0095, +0.0928] | [+0.0191, +0.0839]; eth3d +0.0034 [-0.0087, +0.0155] | [-0.0043, +0.0213]; diode_indoor -0.0055 [-0.0256, +0.0146] | [-0.0214, +0.0069]; diode_outdoor -0.0032 [-0.0154, +0.0089] | [-0.0155, +0.0078]
+foundationgeo   B(886.81)        Z -0.0090 [-0.0125, -0.0055] | [-0.0123, -0.0058]  mean D +0.0004 [-0.0024, +0.0031] | [-0.0022, +0.0032]
+                                 D, 99%: nyu -0.0029 [-0.0112, +0.0054] | [-0.0125, +0.0071]; kitti +0.0123 [-0.0163, +0.0409] | [-0.0084, +0.0360]; eth3d +0.0011 [-0.0119, +0.0141] | [-0.0080, +0.0137]; diode_indoor -0.0055 [-0.0256, +0.0146] | [-0.0214, +0.0069]; diode_outdoor -0.0032 [-0.0154, +0.0089] | [-0.0155, +0.0078]
+foundationgeo   control          Z +0.0054 [+0.0028, +0.0080] | [+0.0031, +0.0079]  mean D +0.0224 [+0.0146, +0.0301] | [+0.0154, +0.0295]
+                                 D, 99%: nyu +0.0396 [-0.0007, +0.0798] | [+0.0024, +0.0779]; kitti +0.0631 [+0.0378, +0.0883] | [+0.0416, +0.0848]; eth3d +0.0235 [-0.0009, +0.0479] | [+0.0069, +0.0460]; diode_indoor -0.0061 [-0.0192, +0.0070] | [-0.0195, +0.0048]; diode_outdoor -0.0082 [-0.0257, +0.0092] | [-0.0251, +0.0047]
+foundationgeo   control(886.81)  Z -0.0019 [-0.0039, -0.0000] | [-0.0036, -0.0003]  mean D -0.0050 [-0.0081, -0.0019] | [-0.0080, -0.0019]
+                                 D, 99%: nyu -0.0010 [-0.0059, +0.0040] | [-0.0078, +0.0066]; kitti -0.0121 [-0.0282, +0.0040] | [-0.0233, +0.0012]; eth3d +0.0023 [-0.0120, +0.0166] | [-0.0087, +0.0152]; diode_indoor -0.0061 [-0.0192, +0.0070] | [-0.0195, +0.0048]; diode_outdoor -0.0082 [-0.0257, +0.0092] | [-0.0251, +0.0047]
+foundationgeo   N3(1321) T -0.1049 [-0.1521, -0.0577] | [-0.1440, -0.0642]  B +0.0003 [-0.0022, +0.0028] | [+0.0000, +0.0049]
+foundationgeo   N3(886.81) T +0.6768 [+0.4214, +0.9322] | [+0.4767, +0.8866]  B +0.3267 [+0.1966, +0.4568] | [+0.2287, +0.4416]
+foundationgeo   N3(no DIODE) T +0.2929 [+0.0769, +0.5089] | [+0.1141, +0.4796]  B +0.1379 [+0.0448, +0.2310] | [+0.0693, +0.2330]
+foundationgeo   beta, 99%: nyu +1.0939 [+1.0494, +1.1383] | [+1.0492, +1.1332]; kitti +0.5146 [+0.4824, +0.5469] | [+0.4864, +0.5454]; eth3d +0.7254 [+0.6121, +0.8388] | [+0.6460, +0.8131]; diode_indoor +0.5750 [+0.2553, +0.8947] | [+0.5285, +0.6366]; diode_outdoor +0.4570 [+0.2570, +0.6569] | [+0.4188, +0.4877]
+E76.Booster     G +0.0174 [-0.0004, +0.0353] | [+0.0014, +0.0346]; O +0.0162 [+0.0004, +0.0321] | [+0.0039, +0.0325]; P +0.0012 [-0.0125, +0.0149] | [-0.0109, +0.0146]; O-P +0.0150 [-0.0086, +0.0387] | [-0.0064, +0.0372]; P* -0.0055 [-0.0414, +0.0304] | [-0.0447, +0.0254]
+
+Check that the files are read as before: means over all images with equal weight at 1.5x (section 5 has 0.335, 0.105, 0.063 for ViT-L)
+moge2_vitl      guess follows 0.335 of 0.405, zoom error U 0.105, zoom error K 0.063; section 5: (0.335, 0.105, 0.063)
+moge2_vitb      guess follows 0.327 of 0.405, zoom error U 0.126, zoom error K 0.070; section 5: (0.327, 0.126, 0.07)
+metricanything  guess follows 0.361 of 0.405, zoom error U 0.107, zoom error K 0.075; section 5: (0.361, 0.107, 0.075)
+foundationgeo   guess follows 0.290 of 0.405, zoom error U 0.149, zoom error K 0.083; section 5: (0.29, 0.149, 0.083)
+
+Made-up data, not measurements of a model (2.8 v, 3.4)
+response 0.82: all five fixes trip in 98.5% of 200 sets in which the fix is right; all five TRIPPED, SHOWN in 2%. In the sentence of 2.6: 100.0%, from the sets of program A
+response 0.70: all five fixes trip in 90% of 200 sets in which the fix is right; all five TRIPPED, SHOWN in 0%. In the sentence of 2.6: 90.5%, from the sets of program A
+E76 world a, 100 sets: NO GAIN SHOWN, UNCLEAR 0%, MOSTLY ONE OFFSET 0%, BOTH 21%, MOSTLY PER IMAGE 0%, UNCLEAR 79%
+E76 world b, 100 sets: NO GAIN SHOWN, UNCLEAR 3%, MOSTLY ONE OFFSET 95%, BOTH 0%, MOSTLY PER IMAGE 0%, UNCLEAR 2%
+E76 world c, 100 sets: NO GAIN SHOWN, UNCLEAR 33%, MOSTLY ONE OFFSET 30%, BOTH 0%, MOSTLY PER IMAGE 0%, UNCLEAR 37%
+
+Failures (rule 7)
+E020 moge2_vitl: 0 of 191 photos failed []
+E020 moge2_vitb: 0 of 191 photos failed []
+E020 metricanything: 0 of 191 photos failed []
+E020 foundationgeo: 0 of 191 photos failed []
+S12, left out of every set: ['2024-11-29-11-13-51_1732875313566951675 / autumn_corridor / missing_reference']
+
+E12.moge2_vitl.N3: The answer changes with the DIODE focal, which E28 has to settle; N3 decides nothing. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitl.N3.closes: Nothing. Above 1 closes only the use of one fixed beta as a Bayes weight in nyu.
+
+E12.moge2_vitl.N3.if_1321_is_settled: For MoGe-2 ViT-L no disagreement beyond sampling error was shown (T = -0.059 [-0.125, 0.007], B = 0.037 [0.011, 0.062] with DIODE at 1321); this is not proof of shrinkage. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitl.N3.if_886.81_is_settled: On these four cameras the three estimates disagree by more than their joint sampling error; MoGe-2 ViT-L's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 886.81 no Gaussian prior with fixed noise fits (beta3 = 1.413). In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitb.N3: The answer changes with the DIODE focal, which E28 has to settle; N3 decides nothing. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitb.N3.closes: Nothing. Above 1 closes only the use of one fixed beta as a Bayes weight in nyu.
+
+E12.moge2_vitb.N3.if_1321_is_settled: For MoGe-2 ViT-B no disagreement beyond sampling error was shown (T = -0.028 [-0.097, 0.041], B = 0.060 [0.022, 0.097] with DIODE at 1321); this is not proof of shrinkage. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitb.N3.if_886.81_is_settled: On these four cameras the three estimates disagree by more than their joint sampling error; MoGe-2 ViT-B's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 886.81 no Gaussian prior with fixed noise fits (beta3 = 1.444). In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.moge2_vitb: MoGe-2 ViT-B (not our base, no vote): A(0.25) TRIPPED, SHOWN; A(0.5) TRIPPED, SHOWN; A(0.75) TRIPPED, SHOWN; A(1) TRIPPED, SHOWN; B TRIPPED, SHOWN. Calculated, not run.
+
+E12.metricanything.N3: The answer changes with the DIODE focal, which E28 has to settle; N3 decides nothing. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.metricanything.N3.closes: Nothing. Above 1 closes only the use of one fixed beta as a Bayes weight in nyu.
+
+E12.metricanything.N3.if_1321_is_settled: For MetricAnything no disagreement beyond sampling error was shown (T = -0.050 [-0.087, -0.013], B = 0.013 [0.003, 0.022] with DIODE at 1321); this is not proof of shrinkage. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.metricanything.N3.if_886.81_is_settled: On these four cameras the three estimates disagree by more than their joint sampling error; MetricAnything's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 886.81 no Gaussian prior with fixed noise fits (beta3 = 1.463). In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.metricanything: MetricAnything (not our base, no vote): A(0.25) TRIPPED, SHOWN; A(0.5) TRIPPED, SHOWN; A(0.75) TRIPPED, SHOWN; A(1) TRIPPED, SHOWN; B TRIPPED, SHOWN. Calculated, not run.
+
+E12.foundationgeo.N3: On these four cameras the three estimates disagree by more than their joint sampling error; FoundationGeo's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 1321: another prior (tau = 0.216, mu = 0.240) would still fit. With DIODE at 886.81 no Gaussian prior with fixed noise fits (beta3 = 1.246). In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.foundationgeo.N3.closes: Closes "the model's prior is this mix of cameras" and the use of beta1 and beta2 as a Bayes weight. It does not close shrinkage towards another prior (DIODE at 1321). This is narrower than the owner's sentence ("then the explanation is wrong"): with an unknown prior any beta3 between 0 and 1 is fitted exactly, so a disagreement rejects only shrinkage towards this mix. Above 1 closes only the use of one fixed beta as a Bayes weight in nyu.
+
+E12.foundationgeo.N3.if_1321_is_settled: On these four cameras the three estimates disagree by more than their joint sampling error; FoundationGeo's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 1321: another prior (tau = 0.216, mu = 0.240) would still fit. In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.foundationgeo.N3.if_886.81_is_settled: On these four cameras the three estimates disagree by more than their joint sampling error; FoundationGeo's guess is not Bayes shrinkage towards this mix of cameras. With DIODE at 886.81 no Gaussian prior with fixed noise fits (beta3 = 1.246). In nyu the guess follows a zoom by more than 100%. Gaussian shrinkage with the same noise at every zoom cannot do this; shrinkage whose noise changes with the zoom could. Their crops were enlarged, so blur is a second possible cause.
+
+E12.foundationgeo: FoundationGeo (not our base, no vote): A(0.25) TRIPPED, SHOWN; A(0.5) TRIPPED, SHOWN; A(0.75) TRIPPED, SHOWN; A(1) TRIPPED, SHOWN; B TRIPPED, SHOWN. Calculated, not run.
+
+E12: On stored, exposed records none of the five tested straight-line corrections of the focal guess passes the owner's marks for MoGe-2 ViT-L, and each failure is larger than chance; calculated, not run. Fix A(0.25) can hardly reach 0.02 for ViT-L, by arithmetic from section 5 (about 0.25 x 0.17 x 0.405 = 0.017, times a slope near 1). Its trip is not evidence.
+
+E12.closes: Closes these slope fixes, focal de-shrinkage (E45, already eliminated in the file) and E18 for our base. The rank-1 edit of the size head is not tested by this; it has lost its gate and stays unopened.
+
+E76: On Booster's 24 scenes R158 has no proven gain in size error, so there is nothing to divide.
+
+E76.closes: E76 cannot be settled from these records. R158 may not be cited as proof of per-image learning, nor against it.
+
+E12: All five tripped, all five SHOWN
+E76: NO GAIN SHOWN, UNCLEAR
+written: stage_a_b.json, 7273 numbers, 9.7 s

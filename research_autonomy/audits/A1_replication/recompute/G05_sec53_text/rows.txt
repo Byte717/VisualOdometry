@@ -1,0 +1,159 @@
+== L16.w4 line 16 kind R point 5 lo None hi None unit  dup  about False bound 
+  desc: Count of the seven benchmarks on which c_place of the MoGe line vs the Uni line (unknown camera) has a 95% interval wholly above 0 in both feedings. Cut photos use the published runs (Table 4); whole photos use our runs (S8; DIODE was not rerun, and cut = whole there). Intervals redraw places, exactly for sets with ten places or fewer. The five are NYUv2, KITTI, iBims-1, DDAD and HAMMER.
+  note: Derived from the Table 4 c_place intervals (L233 to L242) and line 649. Line 245 states the same count for whole photos as 'the same five benchmarks'. The conclusion (line 368) repeats it.
+== L16.w5 line 16 kind R point 2 lo None hi None unit  dup  about False bound 
+  desc: Count of the seven benchmarks on which that c_place interval includes 0: DIODE (.14 [-.20, .46]) and ETH3D (.20 [-.51, .67]) in Table 4.
+  note: For whole photos the paper does not print ETH3D's c_place; line 649 only says the place part is shown on the same five.
+== L16.w6 line 16 kind C point 7 lo None hi None unit  dup L253.w1 about False bound 
+  desc: Number of the ten sets of Table 4 on which the later check of S7 gave the outcome 'cannot be judged': KITTI, DDAD, RELLIS-3D, ETH3D, HAMMER, ZEDD, FIORD. In that check, two readers judged measured depth drawn onto photos with planted faults, and the outcome per set followed the fixed rule of S7. The outcome was 'fits' on NYUv2, iBims-1 and DIODE (Table S4, Outcome column).
+  note: The canonical occurrence is the word 'seven' in 'On seven of the ten sets it could not decide' on line 253; its id L253.w1 is assumed and may differ in that chunk. The count is derived from readers' calls by a rule, so it could also be filed as R.
+== L245.1 line 245 kind R point 42 lo None hi None unit % dup  about False bound 
+  desc: Cut on KITTI, Table 4 setting (unknown camera; photos turned and cut by the MoGe loader; per-photo errors from the published runs of [1]; 28 places). Per photo e = median over pixels of ln(pred/true). A model's place error is the mean of e over the place's photos, photos counted equally. MoGe line a = mean of the MoGe-2 and MetricAnything place errors; Uni line b = mean of the UniDepthV2-L and UniK3D-L place errors. Cut = 1 − sqrt(mean_places(((a+b)/2)^2)) / R, with R = sqrt((mean(a^2)+mean(b^2))/2), using uncentred errors and places counted equally. Equivalently cut = 1 − sqrt((1+c)/2). Printed in %; positive means the average of the two lines has a lower RMS than the pooled error.
+  note: The arithmetic agrees with the printed c on KITTI (L242.4, −.32): 1 − sqrt(.34) = .417, which rounds to 42%. With c rounded to −.32 the result could be 41.5 to 41.9%, so 42 is consistent.
+== L245.w1 line 245 kind R point 4 lo None hi None unit  dup  about False bound 
+  desc: Number of the ten Table 4 sets whose 95% c_place interval includes 0. Setting: unknown camera, loader-cut photos, places redrawn, exact enumeration for HAMMER, ETH3D and FIORD. c_place = 2·mean(a'b')/(mean(a'^2)+mean(b'^2)), where a' and b' are the place errors of the MoGe and Uni lines minus each line's set average over places. The paper names DIODE, ETH3D, RELLIS-3D and FIORD.
+  note: This agrees with the Table 4 c_place intervals: DIODE [−.20,.46], ETH3D [−.51,.67], RELLIS-3D [−.15,.84] and FIORD [−.85,.98] include 0. The other six lie above 0.
+== L245.w2 line 245 kind R point 5 lo None hi None unit  dup  about False bound 
+  desc: Number of benchmarks, among the six rerun on whole uncut photos (NYUv2, KITTI, ETH3D, iBims-1, DDAD, HAMMER; own run, unknown camera), whose 95% c_place interval lies above 0. The text says these are the same five benchmarks as on cut photos: NYUv2, KITTI, iBims-1, DDAD and HAMMER, so ETH3D is not shown.
+  note: S8 (L649) lists exactly these five sets with intervals above 0.
+== L247.w1 line 247 kind C point 0 lo None hi None unit  dup  about False bound 
+  desc: Number of the training-data lists that the authors could read which name ZEDD, RELLIS-3D or FIORD. 'None' = 0.
+  note: The text does not say whose lists are meant: presumably the five public models of section 3.2. Section 4.1 notes that some lists were read only through summaries.
+== L247.w2 line 247 kind R point 1 lo None hi None unit  dup  about False bound 
+  desc: Number of the three unlisted sets (ZEDD, RELLIS-3D, FIORD) whose 95% c_place interval lies above 0 in the Table 4 setting. Only ZEDD.
+== L247.w3 line 247 kind R point 2 lo None hi None unit  dup  about False bound 
+  desc: Number of the three unlisted sets whose 95% c_place interval includes 0 in the Table 4 setting: RELLIS-3D and FIORD.
+== L251.2 line 251 kind R point .034 lo .022 hi .043 unit  dup  about False bound 
+  desc: Truth scatter needed on DDAD (50 places = blocks of 80 frame numbers; Table 4 setting, unknown camera, published runs of [1], loader-cut photos). This is the RMS, in ln units, of a place-to-place error of the measured depth, unrelated to the models, that would alone produce the observed c_place. By section 3.4: s = sqrt(c_place · V'), with V' = (mean(a'^2)+mean(b'^2))/2. Equivalently s = sqrt(mean over places of a'·b'), where a' and b' are the MoGe-line and Uni-line place errors minus each line's set average. The 95% interval comes from redrawing the 50 places.
+  note: The point value equals Table 4 cell L234.6 (.034), but the interval is printed only here, so it needs its own recomputation. The paper gives no explicit formula for the truth scatter; the one above is derived from section 3.4 and the column description. Not stated: how redraws with mean(a'b') < 0 are handled, and whether set averages are subtracted again in each redraw.
+== L251.3 line 251 kind R point .053 lo .044 hi .061 unit  dup  about False bound 
+  desc: Truth scatter needed on NYUv2 (157 places = blocks of 8 photo numbers; Table 4 setting). s = sqrt(mean over places of a'·b') = sqrt(c_place · (mean(a'^2)+mean(b'^2))/2), in ln units, where a' and b' are the centred place errors of the two lines. The 95% interval comes from redrawing the 157 places.
+  note: The point value equals Table 4 cell L238.6 (.053); the interval is printed only here. The formula ambiguity is the same as for L251.2.
+== L251.4 line 251 kind A point 3 lo None hi None unit  dup  about False bound 
+  desc: The DDAD truth scatter of .034 ln units expressed as a percent depth error: exp(.034) − 1 ≈ 3.5% (about 3.4% if read linearly). Printed as 'about 3' %.
+  note: 3.4–3.5% rounds to 3. Section 6 (L352.1) repeats 'about 3'.
+== L251.5 line 251 kind A point 5 lo None hi None unit % dup  about False bound 
+  desc: The NYUv2 truth scatter of .053 ln units expressed as a percent depth error: exp(.053) − 1 ≈ 5.4%. Printed as 'about 5%'.
+  note: Section 6 (L352.2) repeats it.
+== L251.6 line 251 kind R point .041 lo None hi None unit  dup  about False bound 
+  desc: Largest truth scatter possible on KITTI (28 places; Table 4 setting): the scatter of the steadier line, min(sqrt(mean(a'^2)), sqrt(mean(b'^2))). Here a' and b' are the MoGe-line and Uni-line place errors minus each line's set average, places counted equally. ln units.
+  note: KITTI is marked † in Table 4: the needed scatter (.046, L242.6) exceeds this limit. Section 6 (L352.3) restates it as 'one of 4%'. The paper does not say whether the line scatter is centred, though place-to-place scatter implies it.
+== L251.7 line 251 kind R point .56 lo None hi None unit  dup  about False bound 
+  desc: Part of KITTI's c_place that a truth error of the largest possible scatter would produce alone: s_max^2 / V', where s_max is from L251.6 and V' = (mean(a'^2)+mean(b'^2))/2. Expressed in c_place units, out of the .69 total.
+  note: Arithmetic check from printed values: (.041/.046)^2 × .69 = .548, printed .56. Given the rounding of .041, .046 and .69 the plausible range is about .52–.58, so this is consistent but slightly high.
+== L251.9 line 251 kind R point .113 lo None hi None unit  dup  about False bound 
+  desc: Largest truth scatter possible on iBims-1 (100 places, every photo its own place; Table 4 setting): min over the two lines of the RMS of the place errors minus that line's set average. ln units.
+  note: iBims-1 is marked †: the needed scatter is .129 (L233.6).
+== L251.10 line 251 kind R point .56 lo None hi None unit  dup  about False bound 
+  desc: Part of iBims-1's c_place that a truth error of the largest possible scatter (.113) would produce alone: s_max^2 / ((mean(a'^2)+mean(b'^2))/2), out of the .73 total.
+  note: Arithmetic check: (.113/.129)^2 × .73 = .560, consistent. Restated later at L568.6.
+== L251.16 line 251 kind R point .22 lo None hi None unit  dup  about False bound 
+  desc: Part of FIORD's c_place (4 places; Table 4 setting) that a truth error of the largest possible scatter would produce alone: s_max^2 / ((mean(a'^2)+mean(b'^2))/2), with s_max = min of the two lines' centred RMS over places. Out of the .41 total.
+  note: FIORD's largest possible scatter is not printed. Implied: s_max = .076 × sqrt(.22/.41) ≈ .056.
+== L251.18 line 251 kind R point 21 lo None hi None unit  dup  about False bound 
+  desc: Lowest, over the three † sets (iBims-1, KITTI, FIORD), of the share of place redraws in which a wrong truth could give all of c_place. Places are redrawn with replacement within the set; c_place quantities are recomputed in each draw, and a draw counts when the needed scatter is no larger than the largest possible one, i.e. mean(a'b') ≤ min(mean(a'^2), mean(b'^2)). In %.
+  note: The paper does not say which set gives 21 and which gives 30. For FIORD (4 places) it does not say whether the share comes from exact enumeration (as for its Table 4 interval) or from random draws. Degenerate draws (one distinct place, so c_place is 0/0) are not addressed.
+== L251.19 line 251 kind R point 30 lo None hi None unit % dup  about False bound 
+  desc: Highest, over the three † sets (iBims-1, KITTI, FIORD), of the share of place redraws in which the needed truth scatter does not exceed the largest possible one. In %.
+  note: See L251.18.
+== L251.w1 line 251 kind R point 6 lo None hi None unit  dup  about False bound 
+  desc: Number of the ten Table 4 sets (unknown camera, loader-cut photos) whose 95% c_place interval lies entirely above 0: iBims-1, DDAD, HAMMER, ZEDD, NYUv2 and KITTI.
+  note: This is the complement of L245.w1 (4 sets include 0).
+== L251.w2 line 251 kind R point 4 lo None hi None unit  dup L245.w1 about False bound 
+  desc: Number of the ten Table 4 sets whose 95% c_place interval includes 0: DIODE, ETH3D, RELLIS-3D and FIORD.
+== L251.w3 line 251 kind R point 3 lo None hi None unit  dup  about False bound 
+  desc: Number of the ten Table 4 sets where the needed truth scatter exceeds the largest possible one (marked † in Table 4): iBims-1, KITTI and FIORD.
+  note: Same count as 'the three sets with †' in the Table 4 caption (L229).
+== L251.w4 line 251 kind C point 0 lo None hi None unit  dup  about False bound 
+  desc: Number of published figures the authors found for a place-to-place error in the distance of the measured depth of these sets. 'None' = 0.
+  note: This is the result of the authors' own literature search.
+== L251.w6 line 251 kind C point 0 lo None hi None unit  dup  about False bound 
+  desc: Number of the cited papers on calibration doubts ([58], [59], [60]) that test the distances of the laser. 'None' = 0, by the authors' reading.
+== L253.1 line 253 kind C point 6 lo None hi None unit pixels dup  about True bound 
+  desc: Misfit that matters on KITTI and DDAD: an up/down misfit of the measured depth, in pixels of the photos as used, different from place to place, that would alone give the Table 4 truth scatter (worked out on 24 other photos per set). Table S4 gives 5.9 px for KITTI (750 px wide) and 5.5 px for DDAD; 'about 6' covers both.
+  note: This approximately restates Table S4 cells L557.9 (5.9) and L558.9 (5.5). On KITTI (†) such a misfit gives only 'most' of c_place.
+== L253.4 line 253 kind C point 5 lo None hi None unit  dup  about False bound 
+  desc: Number of photos without a planted fault that both readers called right on each of NYUv2, iBims-1 and DIODE: 5 of 5 on each set.
+  note: Equals three Table S4 cells: L554.2, L555.2 and L556.2.
+== L253.w1 line 253 kind C point 7 lo None hi None unit  dup  about False bound 
+  desc: Number of the ten Table 4 sets on which the later check of S7 gave the outcome 'cannot be judged'. In that check two agent readers judged measured depth drawn on photos, with up/down faults planted under S7's outcome rule. The sets are KITTI, DDAD, RELLIS-3D, ETH3D, HAMMER, ZEDD and FIORD (Table S4 Outcome column).
+  note: Repeated in section 6 (L352) and S7 (L566).
+== L253.w2 line 253 kind C point 1 lo None hi None unit  dup  about False bound 
+  desc: Number of the two size-1 planted faults (about 6 px) that each reader missed, per set, on KITTI and DDAD. A fault counts as found if the reader calls the photo wrong and names the right side within 45°.
+  note: Table S4 shows only the totals: 2 of 4 size-1 readings found on KITTI (L557.6) and on DDAD (L558.6). The per-reader split of 1 + 1 is not shown in the table.
+== L253.w4 line 253 kind C point 1 lo None hi None unit  dup  about False bound 
+  desc: Number of the four planted faults on RELLIS-3D that each reader found (called wrong with the right side within 45°).
+  note: Table S4 gives 0 of 4 readings at size 1 (L559.6) and 2 of 4 at double size (L559.7), so 2 of 8 readings in total. The per-reader split is not tabulated.
+== L253.w6 line 253 kind C point 4 lo None hi None unit  dup  about False bound 
+  desc: On each of NYUv2, iBims-1 and DIODE, the number of the 4 planted faults that both readers found: all of them, i.e. 4 of 4 readings at size 1 and 4 of 4 at double size.
+  note: The point is my numeral for 'all'. It equals Table S4 cells L554.6/7, L555.6/7 and L556.6/7.
+== L255.2 line 255 kind R point .90 lo .76 hi .98 unit  dup  about False bound 
+  desc: c on RELLIS-3D (20 places; our own runs, unknown camera, loader-cut photos) without MoGe-2. The MoGe line is MetricAnything alone; the Uni line is the mean of the UniDepthV2-L and UniK3D-L place errors. c = 2·mean(ab)/(mean(a^2)+mean(b^2)) over places, uncentred. The 95% interval comes from redrawing the 20 places.
+== L255.3 line 255 kind R point −.78 lo −.89 hi −.65 unit  dup  about False bound 
+  desc: c on RELLIS-3D (20 places) without MetricAnything. The MoGe line is MoGe-2 alone; the Uni line is the mean of UniDepthV2-L and UniK3D-L. Same setting and interval method as L255.2.
+== L255.5 line 255 kind R point .35 lo None hi None unit  dup  about False bound 
+  desc: c_place on RELLIS-3D (20 places) without MoGe-2: MoGe line = MetricAnything alone, Uni line = mean of UniDepthV2-L and UniK3D-L, each centred on its set average over places.
+  note: The interval is not printed; the text only says it includes 0.
+== L255.6 line 255 kind R point .34 lo None hi None unit  dup  about False bound 
+  desc: c_place on RELLIS-3D without MetricAnything: MoGe line = MoGe-2 alone, Uni line = mean of the two Uni models.
+  note: The interval is not printed; it includes 0.
+== L255.7 line 255 kind R point .42 lo None hi None unit  dup  about False bound 
+  desc: c_place on RELLIS-3D without UniDepthV2-L: Uni line = UniK3D-L alone, MoGe line = mean of MoGe-2 and MetricAnything.
+  note: The interval is not printed; it includes 0.
+== L255.8 line 255 kind R point .23 lo None hi None unit  dup  about False bound 
+  desc: c_place on RELLIS-3D without UniK3D-L: Uni line = UniDepthV2-L alone, MoGe line = mean of MoGe-2 and MetricAnything.
+  note: The interval is not printed; it includes 0.
+== L255.11 line 255 kind R point .29 lo −.07 hi .56 unit  dup  about False bound 
+  desc: c_place on DDAD (50 places = blocks of 80 frame numbers; published runs of [1], unknown camera, loader-cut photos) without UniDepthV2-L. Uni line = UniK3D-L alone; MoGe line = mean of MoGe-2 and MetricAnything; both centred on their set averages. The 95% interval comes from redrawing the 50 places.
+== L255.w1 line 255 kind R point 5 lo None hi None unit  dup  about False bound 
+  desc: Number of the five RELLIS-3D c_place values (all four models, and without each of MoGe-2, MetricAnything, UniDepthV2-L and UniK3D-L) whose 95% place-redraw interval includes 0. All five do.
+  note: Only the all-four interval is printed ([−.15, .84], L241.5).
+== L255.w2 line 255 kind R point 7 lo None hi None unit  dup  about False bound 
+  desc: With the true camera (models given the true focal length; published true-camera runs of [1] for the seven benchmarks and our own runs for ZEDD, RELLIS-3D and FIORD; loader-cut photos; DIODE at 1,321 px), the number of the ten Table 4 sets whose 95% c_place interval lies above 0. The exceptions are ETH3D and FIORD (interval includes 0) and DIODE (interval below 0).
+  note: 7 + ETH3D + FIORD + DIODE = 10, which is consistent.
+== L255.w3 line 255 kind R point 4 lo None hi None unit  dup  about False bound 
+  desc: With the true camera, the number of the ten Table 4 sets whose 95% interval of c (uncentred) lies above 0: iBims-1, HAMMER, ZEDD and RELLIS-3D.
+  note: The added remark that on whole photos c is also clearly above 0 on KITTI matches S8 (L649.10: .78 [.73, .83]).
+== L257.1 line 257 kind R point .131 lo None hi None unit  dup  about False bound 
+  desc: Root mean square error over places of the average of the two lines, (a+b)/2, where a and b are the signed, uncentred place errors of the MoGe and Uni lines. Table 4 setting (unknown camera, loader-cut photos, places as in Table 4), aggregated over the ten sets with sets counted equally. ln units.
+  note: The aggregation over sets is not stated: it could be the mean of per-set RMSEs or the root of the mean of per-set mean squares. 'The average' here is the mean of the signed line errors, not the error of an averaged depth map (section 3.3 uses a and b).
+== L257.2 line 257 kind R point .145 lo None hi None unit  dup  about False bound 
+  desc: RMSE over places of the MoGe line's signed place error a (mean of MoGe-2 and MetricAnything), aggregated over the ten Table 4 sets with sets equal. Unknown camera, ln units.
+  note: Same aggregation ambiguity as L257.1.
+== L257.3 line 257 kind R point .163 lo None hi None unit  dup  about False bound 
+  desc: RMSE over places of the Uni line's signed place error b (mean of UniDepthV2-L and UniK3D-L), aggregated over the ten Table 4 sets with sets equal. Unknown camera, ln units.
+  note: Same aggregation ambiguity as L257.1.
+== L257.4 line 257 kind R point 9.8 lo 2.0 hi 18.9 unit % dup  about False bound 
+  desc: Lead of the average of the two lines over the MoGe line across the ten Table 4 sets (unknown camera): 1 − RMSE(avg)/RMSE(MoGe line) in %, positive meaning the average has less error. The 95% interval comes from redrawing places within each set with the sets fixed.
+  note: 1 − .131/.145 = 9.66%; the rounding range of the printed inputs is about 9.0–10.3%, so 9.8 is consistent if the lead is the ratio of the two aggregates. The paper does not say whether it is that ratio or the mean of per-set leads, nor whether HAMMER, ETH3D and FIORD are enumerated exactly inside this pooled interval.
+== L257.w1 line 257 kind R point 6 lo None hi None unit  dup  about False bound 
+  desc: Number of the ten Table 4 sets (unknown camera) on which the MoGe line alone has a lower RMSE over places than the average of the two lines (a+b)/2.
+  note: 'The MoGe line alone was better' most likely means better than the average. It could also be read as better than the Uni line. With L257.w2 the split is 6 sets where the MoGe line beats the average, 3 where the Uni line does, and DIODE.
+== L257.w2 line 257 kind R point 0 lo None hi None unit  dup  about False bound 
+  desc: Number of the nine Table 4 sets other than DIODE on which the average (a+b)/2 has a lower RMSE over places (point value) than the better of the two lines. 'None' = 0.
+  note: This agrees with the Table 4 'Against the better line' column: every set except DIODE (+13.1 [−7.4, 27.6]) is negative.
+== L352.1 line 352 kind R point 3 lo None hi None unit  dup L251.4 about True bound 
+  desc: DDAD, unknown camera, photos cut by the MoGe loader, MoGe line (mean of MoGe-2 and MetricAnything) vs Uni line (mean of UniDepthV2-L and UniK3D-L), errors per place (DDAD photos as places per S5?). The truth scatter that alone would give the whole c_place is .034 ln units (Table 4), printed as an error of 'about 3%'. Truth scatter = RMS over places of a model-unrelated truth error. By the algebra of section 3.4 it equals sqrt(mean over places of a'b'), where a', b' are each line's place errors minus its set average (our reading; the paper gives no explicit formula).
+  note: .034 in ln units is about 3.5%, printed as 'about 3'. Table 4 DDAD truth scatter is L234.6. S5 does not list Table 4 among the cases where DDAD photos count as places, so DDAD places are presumably the 80-frame blocks (50 places).
+== L352.2 line 352 kind R point 5 lo None hi None unit % dup L251.5 about False bound 
+  desc: NYUv2, as for L352.1: the truth scatter that alone would give the whole c_place = .053 ln units (Table 4), printed as 'about 5%'. Places are blocks of 8 photo numbers (157 places).
+  note: Table 4 cell L238.6.
+== L352.3 line 352 kind R point 4 lo None hi None unit % dup L251.6 about False bound 
+  desc: KITTI, unknown camera, cut photos, MoGe line vs Uni line by place (28 places): the largest truth scatter possible, .041 ln units, printed as 'one of 4%'. This is bounded by the scatter of the steadier line's place errors and would give most (.56 of the .69) of c_place.
+  note: Table 4 lists .046 (dagger) for KITTI, the scatter needed for the whole c_place, which exceeds the possible maximum. The 4% is the maximum .041 (L251.6), about 4.2%.
+== L368.w1 line 368 kind R point 5 lo None hi None unit  dup  about False bound 
+  desc: Seven benchmarks, unknown camera, photos cut by the MoGe loader: the number on which c_place between the MoGe line and the Uni line (place errors, set averages removed) has a 95% interval wholly above 0 = five (NYUv2, KITTI, iBims-1, DDAD, HAMMER; Table 4).
+  note: The abstract says the same in words ('on five of seven benchmarks', other chunk). It follows from the Table 4 c_place column.
+== L368.w2 line 368 kind R point 2 lo None hi None unit  dup  about False bound 
+  desc: Of the seven benchmarks, the number on which the c_place interval includes 0 ('not clearly') = two (DIODE .14 [-.20, .46], ETH3D .20 [-.51, .67]).
+== L374.w1 line 374 kind R point 0 lo None hi None unit  dup  about False bound 
+  desc: Ten exposed sets of Table 4, unknown camera, cut photos: the number of sets on which the average of the two lines has a cut in root mean square error over places, against the better line, whose 95% interval lies wholly above 0 = none (0). The average of the two lines is the mean of the MoGe-line and Uni-line errors per place.
+  note: From the Table 4 last column: only DIODE is positive, 13.1 [-7.4, 27.6]. Line 257 says the same. The better line is chosen per set afterwards.
+== L568.6 line 568 kind R point .56 lo None hi None unit  dup L251.10 about False bound le
+  desc: iBims-1: c_place that the largest possible truth scatter (.113 ln units, the scatter of the steadier line) would give by itself, against the observed c_place of .73 (Table 4, unknown camera).
+== L649.4 line 649 kind R point .46 lo .26 hi .61 unit  dup L245.4 about False bound 
+  desc: c_place of the MoGe line vs the Uni line on DDAD (places = blocks of 80 frame numbers), whole photos, unknown camera. Defined as in L649.1. Interval: 95%, from redrawing places.
+  note: 5.3 (L245.4) and the abstract (L16.13) print .46 as the low end of the range '.46 to .78'. This item is that low end.
+== L649.5 line 649 kind R point .78 lo .12 hi .94 unit  dup L245.5 about False bound 
+  desc: c_place of the MoGe line vs the Uni line on HAMMER (7 places = scenes), whole photos, unknown camera. Defined as in L649.1. Interval: exact 95%, from all possible redraws of the 7 places (7^7), as in Table 4.
+  note: The high end of '.46 to .78' in 5.3 (L245.5) and the abstract (L16.14).

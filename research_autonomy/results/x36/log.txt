@@ -1,0 +1,41 @@
+== x36s_2109994.log
+HOST ilab3.cs.rutgers.edu JOB 2109994 2026-12-25T12:09:58-05:00 CMD python ../x36/run.py --smoke
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+Loading weights from local directory
+depthpro2_h runs code/ml-depth-pro-2/src/depth_pro_2/model.py aa389cbb 895.6 M parameters with the focal estimator
+375 x 1242: 0.11 s, middle depth {'U': 2.1071, 'K': 0.7913, 'X': 0.8704} angle {'U': 35.9, 'K': 81.5, 'X': 76.2} against the makers' infer(), largest relative difference {'U': 1.1920928955078125e-07, 'K': 1.1920928955078125e-07, 'X': 1.1920928955078125e-07} memory 4.5 GB
+  planted error +.1: {'e': 0.10000000000000007, 'n': 23419, 'n_truth': 23419, 'q': [0.1, 0.1, 0.1, 0.1]}
+1366 x 2048: 0.79 s, middle depth {'U': 1.8818, 'K': 0.4856, 'X': 0.5342} angle {'U': 25.1, 'K': 81.5, 'X': 76.2} against the makers' infer(), largest relative difference {'U': 1.1920928955078125e-07, 'K': 1.1920928955078125e-07, 'X': 1.1920928955078125e-07} memory 8.7 GB
+  planted error +.1: {'e': 0.10000000000000007, 'n': 140095, 'n_truth': 140095, 'q': [0.1, 0.1, 0.1, 0.1]}
+1216 x 1936: 0.63 s, middle depth {'U': 1.7676, 'K': 0.4784, 'X': 0.5262} angle {'U': 26.3, 'K': 81.5, 'X': 76.2} against the makers' infer(), largest relative difference {'U': 1.1920928955078125e-07, 'K': 1.1920928955078125e-07, 'X': 1.1920928955078125e-07} memory 8.7 GB
+  planted error +.1: {'e': 0.10000000000000007, 'n': 117097, 'n_truth': 117097, 'q': [0.1, 0.1, 0.1, 0.1]}
+EXIT 0 2026-12-25T12:10:36-05:00
+== x36a_2110004.log
+HOST ilab3.cs.rutgers.edu JOB 2110004 2026-12-25T12:10:37-05:00 CMD python ../x36/run.py /common/users/$USER/vo/code/x22/list.json /common/users/$USER/vo/results/x36 1
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+Loading weights from local directory
+depthpro2_h runs code/ml-depth-pro-2/src/depth_pro_2/model.py aa389cbb 895.6 M parameters with the focal estimator
+DONE depthpro2_h 1 798 photos 218 s memory 8.7 GB
+EXIT 0 2026-12-25T12:14:38-05:00
+== x36d_2110046.log
+HOST ilab3.cs.rutgers.edu JOB 2110046 2026-12-25T12:19:38-05:00 CMD python ../x36/diag_c1.py /common/users/$USER/vo/code/x22/list.json /common/users/$USER/vo/results/x36d/diag.jsonl
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+Loading weights from local directory
+depthpro2_h runs code/ml-depth-pro-2/src/depth_pro_2/model.py aa389cbb 895.6 M parameters with the focal estimator
+DONE
+EXIT 0 2026-12-25T12:27:04-05:00
+== x36e_2110079.log
+HOST rlab3.cs.rutgers.edu JOB 2110079 2026-12-25T12:29:22-05:00 CMD python ../x36/diag_c1b.py /common/users/$USER/vo/code/x22/list.json /common/users/$USER/vo/results/x36d/diag_b.jsonl /common/users/$USER/vo/weights/apple/DepthPro2-focal/depthpro2-fov-ew55zg4kq7.pt
+NVIDIA RTX A4000, 15352 MiB
+Loading weights from local directory
+depthpro2_h runs code/ml-depth-pro-2/src/depth_pro_2/model.py aa389cbb 895.6 M parameters with the focal estimator
+WEIGHTS: names equal True ; tensors that differ 0 of 200
+DONE
+EXIT 0 2026-12-25T12:31:22-05:00
+== x36b_2110092.log
+HOST rlab3.cs.rutgers.edu JOB 2110092 2026-12-25T12:33:10-05:00 CMD python ../x36/run.py /common/users/$USER/vo/code/x22/list.json /common/users/$USER/vo/results/x36 2
+NVIDIA RTX A4000, 15352 MiB
+Loading weights from local directory
+depthpro2_h runs code/ml-depth-pro-2/src/depth_pro_2/model.py aa389cbb 895.6 M parameters with the focal estimator
+DONE depthpro2_h 2 2756 photos 1823 s memory 8.7 GB
+EXIT 0 2026-12-25T13:04:01-05:00

@@ -1,0 +1,301 @@
+[
+ {
+  "id": "B01_hammer_all_too_far",
+  "records": [
+   {
+    "src": "L05_index_names",
+    "title": "HAMMER 'all true-camera runs come out too far' picks runs by the '_withK' suffix, so it misses metric3d_v2 and metricanything_depthmap; metricanything_depthmap comes out too near",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/same_photos.py:43 (also research_autonomy/code/x16/beside_constant.py:35)",
+    "affected_printed": "Two places in PAPER_DRAFT.md. (1) S8, 'The camera of HAMMER' (line 651): 'All 23 published runs with the true camera (MoGe-2, the 18 of section 5.5 and four that we have only with the true camera) come out too far on HAMMER (the mean signed error is +.104 at least and +.242 for the middle run)'. Sources: N558 = '23; 23; +0.104' (experiments/X16_benchmark_cutouts/same_photos.out.txt) and N566 = 23 (beside_constant.out.txt). (2) Section 5.5 bullet 'The constant with the true camera' (line 297): 'HAMMER, a set with seven places where all runs with the true camera come out too far ... (S8)'. The same claim also appears in X16 RESULT.md item 4 and SPEC_hammer.md line 2, which are not in the paper.",
+    "reasoning": "Refutation attempts failed. (1) The code does what the finder says. Line 43 is `h = {r: E[r][ds == 'HAMMER'] for r in E if r.endswith('_withK')}` and beside_constant (e) is `sorted(x for x in E if x.endswith('_withK'))`. (2) Several project records, each on its own evidence, say that `metric3d_v2` and `metricanything_depthmap` got the true camera even though their names lack the suffix: code/x4_constant.py:20 HAD_CAMERA; LINES_RESULT.md 'Folder trap' (from DIMED eval/run.sh and load_results.py); depthvlm/RECOUNT.md:50 (dataset card); X4/K42/AMENDMENT_1.md:17 (their published averages equal the with-camera figures). (3) The paper treats them as true-camera runs too. In section 3.2 (line 93), 'Four more models that we have only with the true camera' come from paper_numbers.py:79-80: metricanything_depthmap, metric3d_v2, da3_metric and depthvlm, the first two loaded without the suffix in arm K. S1 (line 453) puts MetricAnything's depth-map model in the true-camera line count. So S8's 'four that we have only with the true camera' (da3_metric, depthvlm, metric3d_v2_vitg, metric3d_v2_vits) is a different four from section 3.2's, and the count of 23 is short by two. (4) Nothing in X16, its code, DECISIONS.md (D149) or the paper says the two runs were left out on purpose. The S8 count simply followed the suffix. Reproduction: repro/L05_index_names_1.py reruns the original same_photos.main and beside_constant.main on the stored npz. Both give back the stored HAMMER and (e) lines exactly ('23, too far on average 23; ... smallest +0.104, middle +0.242'; '(e) ... 23'). With line 43 changed to `r.endswith('_withK') or r in x4_constant.HAD_CAMERA`, the result is '25, too far on average 24; smallest -0.144, middle +0.242'. metricanything_depthmap is below 0 on all 7 HAMMER scenes (scene10 -.074, scene2 -.214, scene3 -.027, scene4 -.224, scene5 -.074, scene8 -.160, scene9 -.235; places equal -.144). metric3d_v2 is +.270. These lines use place means only, so no random draws are involved.",
+    "impact": "verdict",
+    "original_value": "N558: 23 runs, 23 too far, smallest +0.104, middle +0.242. N566: 23 published runs with the true camera, 4 of them without an unknown-camera run.",
+    "corrected_value": "25 runs, 24 too far, smallest -0.144 (metricanything_depthmap), middle +0.242 (unchanged). 25 published runs with the true camera, 6 of them without an unknown-camera run (da3_metric, depthvlm, metric3d_v2, metric3d_v2_vitg, metric3d_v2_vits, metricanything_depthmap).",
+    "verdict_change": "Yes. 'All 23 ... come out too far' becomes 24 of 25 too far. The smallest mean signed error changes sign (+.104 becomes -.144). The 5.5 bullet's 'all runs with the true camera come out too far' on HAMMER is false. S8's '23' and 'four that we have only with the true camera' should read 25 and six, which also removes the conflict with section 3.2's four. The middle value +.242 and the HAMMER focal-length check (N555 to N557: 158/9/100, 1463/342/7/89, +0.00 to +0.02) do not change.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L05_index_names_1.py"
+   },
+   {
+    "src": "L03_log_sign_masks",
+    "title": "HAMMER 'all true-camera runs come out too far' picks runs by the _withK suffix and leaves out metric3d_v2 and metricanything_depthmap, one of which comes out too near (-.144)",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/same_photos.py:43 (also research_autonomy/code/x16/beside_constant.py:35)",
+    "affected_printed": "Two places in the paper. (1) S8 'The camera of HAMMER' (PAPER_DRAFT.md:651): 'All 23 published runs with the true camera (MoGe-2, the 18 of section 5.5 and four that we have only with the true camera) come out too far on HAMMER (+.104 at least and +.242 for the middle run)'. This is N558 (23; 23; +0.104), experiments/X16_benchmark_cutouts/same_photos.out.txt:71, and N566 (23), beside_constant.out.txt part (e). (2) Section 5.5, bullet 'The constant with the true camera' (PAPER_DRAFT.md:297): 'HAMMER, a set with seven places where all runs with the true camera come out too far'. This sentence has no N id; it cites S8.",
+    "original_value": "23 true-camera runs, 23 too far, smallest +0.104, middle +0.242. The original source lines of same_photos.py:43 and beside_constant.py:35 were executed on e28_without_diode.read_public(). Both outputs are byte-equal to the stored lines behind N558 and N566.",
+    "corrected_value": "25 true-camera runs (the 23 with the suffix plus metric3d_v2 and metricanything_depthmap). 24 of 25 come out too far. The smallest is -0.144 (metricanything_depthmap); the middle stays +0.242. metric3d_v2 is +0.270.",
+    "reasoning": "The refutation attempt failed. (a) The code does select by `r.endswith('_withK')`, so it finds 23 runs. (b) The project treats both runs without the suffix as true-camera runs everywhere else, with documented evidence: code/x4_constant.py:20 HAD_CAMERA ('got the true camera although the name does not say so'); LINES_RESULT.md:200 and :286 ('folder trap', confirmed in DIMED eval/run.sh, load_results.py and the README); depthvlm/RECOUNT.md:50 (dataset card); K42/AMENDMENT_1.md:17 (their published averages .126/.846 equal the with-camera figures, also in literature/topic_reviews_raw.md:264). paper_numbers.py:79-80 and e28_without_diode.py:107 use them as K runs. (c) The paper's section 3.2 'Four more models that we have only with the true camera' means metricanything_depthmap, metric3d_v2, da3_metric and depthvlm. S1 puts MetricAnything's depth-map model into the true-camera MoGe line. So by the paper's own definition there are 25 published true-camera runs, not 23, and 'all come out too far' is false: metricanything_depthmap has -0.144 on HAMMER (places equal). It is also below 0 on 5 of the 6 other sets (NYUv2 -.045, KITTI -.021, ETH3D -.044, iBims-1 -.050, DDAD -.093; DIODE +.084). S8's parenthetical 'four that we have only with the true camera' is in fact the four suffixed runs (DA3, DepthVLM, Metric3D v2 ViT-g, ViT-s). That differs from the 'four' of section 3.2 and silently leaves out two true-camera runs. The behaviour is undocumented in the paper, so this is not intended. The HAMMER focal-length check itself (N555 to N557) is not affected. The motivation for it stands, but is weaker: 24 of 25 runs, middle +.242. This duplicates L05_index_names_1 (CONFIRMED in live/CONFIRMED_L05_index_names.md), found independently; one fix covers both.",
+    "impact": "verdict",
+    "verdict_change": "The count changes from 'all 23 published true-camera runs too far' to '24 of 25 too far'. The sign of the smallest HAMMER mean signed error flips from +.104 to -.144. The 5.5 sentence 'all runs with the true camera come out too far' on HAMMER becomes false: one run, MetricAnything depth map, is too near. N558: 23; 23; +0.104 becomes 25; 24; -0.144 (middle +0.242 unchanged). N566: 23 becomes 25. No interval, shown/not-shown or pass/fail verdict of the experiments changes.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L03_log_sign_masks_1.py"
+   }
+  ]
+ },
+ {
+  "id": "B02_table6_eth3d_indoor_seed",
+  "records": [
+   {
+    "src": "L01_resample_units",
+    "title": "Table 6 'both halves of ETH3D reached it, a pass by the letter': ETH3D-indoor's lower end of .6 comes from seed 0 of 2,000 random draws of 5 scenes; the exact bootstrap includes 0",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/experiments/R2/gates.py:22-26 (table(): rng(0).integers, 2,000 draws); output experiments/R2/gate2_eth3d.json; paper PAPER_DRAFT.md:313 (Table 6 row 2)",
+    "affected_printed": "Table 6 row 2 (PAPER_DRAFT.md:313): 'Both halves of ETH3D, ten scenes, reached it, a pass by the letter' (source N059-N073). N061 ETH3D-indoor L3 gain 30.8 [0.6, 49.5], also printed in FINAL_REPORT.md:243 and PROGRESS_REPORT.md:327.",
+    "original_value": "Original gates.table on the per-image Gate 2 labels: L3 ETH3D-indoor 30.84 [0.60, 49.47]; outdoor 46.57 [25.82, 58.52]; L4 indoor 31.34 [0.67, 50.23]. Equals gate2_eth3d.json exactly.",
+    "corrected_value": "Exact over all 126 multisets of the 5 indoor scenes: 30.8 [-3.0, 49.5]; 2.78% of the bootstrap mass is at or below 0. L4 31.3 [-2.8, 50.2]. Outdoor 46.6 [25.5, 58.8], unchanged in verdict. The same 2,000-draw procedure with seeds 1-200 puts the indoor lower end between -3.13 and .75; it is at or below 0 for 140 of 200 seeds.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L01_resample_units_6.py",
+    "verdict_change": "Yes, the literal pass of the bar flips for the indoor half. The bar is 15% with an interval above 0, in one indoor and one outdoor family. Under the exact bootstrap ETH3D-indoor's interval includes 0. The sentence becomes 'only the outdoor half reached it', and by the letter Gate 2 fails, since ARKitScenes, the other indoor family, also misses. The final ruling (not passed) is unchanged.",
+    "reasoning": "The finder said the per-scene inputs were not on disk. They are: the predecessor session's scratch folder holds the Gate 2 per-image labels (pack/devpack/records/eth3d/labels.jsonl, 5+5 unlocked scenes, none of the three locked ones). The original gates.table reproduces the stored 30.84 [0.60, 49.47] exactly. The registered rule says 'Scene bootstrap, 2,000 draws' and does not fix the seed. With 5 scenes the 2.5% tail is set by a few multisets, and seed 0's .60 sits near the top of the range across seeds. The bootstrap percentile itself, computed exactly as the paper does for sets of 10 or fewer places in Table 4, is -3.0. So 'a pass by the letter' depends on Monte Carlo luck. Defence considered: seed 0 with 2,000 draws is the literal registered procedure. Still, the paper's statement is about the interval, and that interval includes 0. Separately, R3's gpu-sweep check notes that relief and relief_2 show the same corridor, so the indoor half is effectively 4 places, which would make it weaker still.",
+    "impact": "verdict"
+   }
+  ]
+ },
+ {
+  "id": "B03_s8_nyuv2_uncut_harm_seed",
+  "records": [
+   {
+    "src": "L08_intervals_seeds",
+    "title": "S8: 'the constant is shown to do harm on NYUv2 (uncut, true camera)' comes from one lucky seed; with the draw noise removed, the interval includes 0",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/beside_constant.py:21 (W = default_rng([20261224, i]).multinomial(..., P.DRAWS=10,000)); read at :30-31, part (b); output experiments/X16_benchmark_cutouts/beside_constant.out.txt line 24",
+    "affected_printed": "PAPER_DRAFT.md S8, 'What this shows' (line 607): 'on the uncut photos it is shown to do harm on NYUv2 (-30.5% [-69.9, -.3])'. Source N563, second value -30.5 [-69.9, -0.3].",
+    "original_value": "-30.5 [-69.9, -0.3] (rebuilt -30.55 [-69.91, -0.26]). It equals the printed value, and beside_constant.main run as it is prints the same line. Only 2.35% of that seed's 10,000 draws are >= 0.",
+    "corrected_value": "-30.5 [-69.2, 0.3] from 2,000,000 draws of the same 40 places (40 photos). 2.644% +- 0.011% of draws are >= 0, which is 12.7 s.e. above the 2.5% line, so the upper end is above 0.",
+    "verdict_change": "Yes. 'shown to do harm on NYUv2' becomes 'not shown (on the border)': the point value is a loss, like the ETH3D and DIODE values in the same sentence. No other S8 number moves. Cut NYUv2 and the uncut 'without KITTI' value (-9.1 [-20.4, .9]) stay on the same side of 0 in 20 of 20 seeds.",
+    "reasoning": "The code does what the finder says. The paper defines brackets as 95% intervals from redrawing whole places (section 4, line 79). The printed upper end is a 10,000-draw estimate of that interval end, and its spread from seed to seed is far wider than the printed precision: across 20 other seeds of 10,000 draws the end runs from -0.44 to 1.52 (sd 0.56) and falls below 0 in only 6 of 20. With 2M draws the bootstrap's own upper end is +0.35, decisively above 0. X16 was run after the fact with no frozen rule (beside_constant.py docstring: 'after the fact, no marks'; D144), so no registered verdict depends on the seed. Elsewhere the paper flags such cases as 'on the edge' (Table 5 caption, S6); this one is stated as shown. The cause is Monte Carlo noise read as a verdict, not a logic error in the counting. The verdict still flips by a wide margin. Entry appended to live/CONFIRMED_L08_intervals_seeds.md.",
+    "impact": "verdict",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L08_intervals_seeds_1.py"
+   }
+  ]
+ },
+ {
+  "id": "B04_s5_eth3d_leaveout_seed",
+  "records": [
+   {
+    "src": "C09_x12_x14_x15",
+    "title": "S5 leave-one-out and DIODE-scene verdicts come from one seed of 10,000 draws; the 'average of five over the largest Depth Pro 2, without ETH3D' verdict flips under negligible-noise draws",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x12/last_checks.py:36-41 (part_b) and 52-61 (part_c); seed fixed at research_autonomy/code/x12/e28_without_diode.py:18 (SEED=20261223), used in means() at :49",
+    "affected_printed": "PAPER_DRAFT.md S5 'One benchmark left out': 'The average of five over the largest Depth Pro 2 is not shown without KITTI, iBims-1 or DIODE' (N517; last_checks_B.out.txt 'without ETH3D 11.9 [0.2, 22.8]'). Not printed (HTML comment of S5 'DIODE's places'): 'true camera: MoGe-2 ViT-B also from clearly behind to open, -11.86 [-25.70, 0.02]'.",
+    "original_value": "Without ETH3D: 11.86 [0.24, 22.79]. This is 'shown', so ETH3D is absent from the list (stored seed 20261223).",
+    "corrected_value": "Same bootstrap with the draw noise made small. 40 seeds x 10,000 put together: 11.86 [-0.04, 22.84]. 2,000,000 fresh draws: lower end -0.009. Both give 'not shown'. Only 17 of 40 seeds give the stored verdict. Combined share of draws <= 0: about 2.512% against the 2.5% border (about +1.2 s.e.). So the lower end is 0.0 to within the noise: not shown / on the edge. The comment item (ViT-B, true camera, DIODE scenes): 400k gives upper end -0.03, and 2M gives -0.051 (4.6 s.e.). It stays clearly behind, not 'open'.",
+    "verdict_change": "ETH3D should join 'not shown without KITTI, iBims-1 or DIODE' for the average of five over the largest Depth Pro 2, or be called 'on the edge'. The S5 comment's 'from clearly behind to open' for MoGe-2 ViT-B with the true camera is wrong, but it is not printed.",
+    "impact": "verdict",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C09_x12_x14_x15_1.py (+ C09_x12_x14_x15_1.out.txt)",
+    "reasoning": "Refutation attempt: the code does what it says, a 95% percentile interval from 10,000 place draws with a fixed seed. But part A of the same script pools ten seeds because the lower end 'moves by about .6 between seeds'. Parts B and C print crisp verdicts from one seed, although their ends lie within .3 of 0. The S6 text treats such a case as 'on the edge'. (a) The repro reruns last_checks part_b and part_c unchanged: the output is byte-identical to the stored .out.txt. (b) It pools 40 seeds (400k draws) with the original means(), and (c) draws 2M fresh draws for the items near the border. Results for the printed items: average of five over MoGe-2, true camera, without NYUv2 (N515/N525) stays shown (pooled 10.34 [0.19, 18.27], +7.1 s.e.). Largest Depth Pro 2 over MoGe-2+.0407 without KITTI ('always do') stays shown (+7.5 s.e.). Normals over MoGe-2, true camera, without iBims-1 stays open (11 s.e.), so 'one run ahead without KITTI and one without HAMMER' stands. N526, MoGe-2 ViT-B camera unknown with DIODE scenes ('no longer clearly trail', printed -10.3 [-21.3, .1]), sits on the border itself: 400k gives holds (+.03), 2M gives below (-.013). It is undecidable, so it is not counted as a change; its printed ends would read about -21.5 / .0 with negligible noise. Only N517 flips its printed verdict under both high-precision estimates, so the candidate is confirmed for that item only. The flip is by a hair (about 1.2 s.e.). The robust fix is to pool seeds, as part A does, or to mark ETH3D as on the edge. The abstract's 5/2/0 counts and 'five become four' are unaffected."
+   }
+  ]
+ },
+ {
+  "id": "B05_s8_x22_after_constants_fixed",
+  "records": [
+   {
+    "src": "L01_resample_units",
+    "title": "S8: the constants fitted on whole photos of the other sets are fitted once and then held fixed in every draw; the paper's other leave-one-set-out constants are fitted again in every draw",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x22/after.py:31-34",
+    "affected_printed": "S8, PAPER_DRAFT.md:647: '... do more harm with it (17.6% [13.0, 22.7])' = N627, experiments/X22_table5_uncut/after.out.txt part 4 'fitted on whole photos, camera K: -17.6 [-22.7, -13.0]'",
+    "original_value": "-17.6 [-22.7, -13.0], from the original after.py part 4 lines; equals after.out.txt. The other unprinted lines also equal it: whole U 5.3 [1.3, 9.5], cut K -21.2 [-27.0, -16.1], cut U 4.3 [0.1, 8.7].",
+    "corrected_value": "-17.6 [-26.3, -11.5] (printed as 17.6% [11.5, 26.3]) with each set's constant fitted again in every draw on the same D.means draws (seed [SEED, i], 10,000). Unprinted: whole U 5.3 [1.2, 9.6], cut K -21.2 [-31.4, -13.9], cut U 4.3 [0.6, 8.6].",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L01_resample_units_2.py",
+    "verdict_change": "None: the harm stays shown. The printed interval ends change from 13.0 / 22.7 to 11.5 / 26.3, about 40% wider.",
+    "reasoning": "after.py fits k[s] = D.best_const(eU, other six sets) once on the data. It then redraws places with k held fixed, so the uncertainty of the fit is missing from the interval. Each constant comes from the same places that are redrawn. Section 5.4 reports the same procedure, 'Fitted on the other six benchmarks instead, a constant brings 4.2% [.6, 8.5]'. That number comes from PN2 B4 and e28_without_diode_2.own_constant, which fit the constant again in every draw (the B4 output says so). Table 5's own constants (PN2 B5) are also fitted again. So the paper reports one procedure with two interval methods and does not say so. The repro rebuilds the per-photo draw weights of D.means and refits the weighted median per draw. Row 0 matches best_const exactly (asserted).",
+    "impact": "minor_number"
+   },
+   {
+    "src": "L04_leakage",
+    "title": "S8: whole-photo constants 'fitted on the other sets' stay fixed in the place redraws, so the printed interval is narrower than with the refit used everywhere else",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x22/after.py:31-34 (part 4: k = D.best_const(...) fitted once on row 0; a = np.array([k[s] for s in ds]) reused unchanged in every redraw of D.means/D.gain)",
+    "affected_printed": "PAPER_DRAFT.md S8, paragraph 'What the averages hang on' (line 647): 'do more harm with it (17.6% [13.0, 22.7])' = N627 = experiments/X22_table5_uncut/after.out.txt part 4, 'fitted on whole photos, camera K: -17.6 [-22.7, -13.0]'. The same interval is in experiments/X22_table5_uncut/RESULT.md:32. No other printed number uses this path. The cut-fitted rows and the camera-U row of part 4 are not printed, and Table S7 has no own-constant column.",
+    "original_value": "17.6 [13.0, 22.7] (harm; gain -17.6 [-22.7, -13.0]). Reproduced by running the unchanged after.main() on results/x22. Its part 4 is identical to the stored after.out.txt.",
+    "corrected_value": "17.6 [11.5, 26.3] (harm; gain -17.6 [-26.3, -11.5]). Here each left-out set's constant is fitted again in every draw on U errors of the other six sets and scored on K errors of the left-out set. Same seed 20261223 and the same 10,000 place draws as D.means; places, then sets, count equally.",
+    "verdict_change": "None. The harm is still shown: the lower end is 11.5 > 0. The point value 17.6 does not change. The harm is still larger than the 6.7 of .0407 on whole photos: 0.00% of the refitted draws are at or below 6.7. So the claim 'the harm does not come from .0407 having been fitted on cut photos' still holds. Only the interval ends move, by 1.5 (lower) and 3.6 (upper) points, far more than draw noise.",
+    "reasoning": "Refutation attempt. (1) No leakage of the left-out set: best_const is called on [q for q in SEVEN if q != s], so a set's own data never enter its constant. (2) Fitting on U errors and scoring on K errors is what the paper says ('fitted ... without the camera'). (3) The paper never says how this interval was drawn, and after.py calls part 4 'description; no rule was fixed for it'. One could read the sentence as being about the named constants (.051 to .071) held fixed, like .0407 or the .02/.06 values. But these constants were fitted on the same benchmark places that are redrawn. The project's written convention is that a constant fitted on the other benchmarks is fitted again in every draw: see the e28_without_diode_2.py docstring and paper_numbers_2 B4/B5. Every parallel printed number follows that convention: 5.4's 4.2% [.6, 8.5], Table 5 column 3, ND2 part 3. Section 5.1 even prints both intervals where a choice made on the same data is held fixed. Paper line 79 also says intervals come from redrawing whole places. So this one sentence breaks the paper's own method without saying so, and the defect is real.\n\nReproduction: repro/L04_leakage_1.py first runs the original after.main() and gets the printed -17.6 [-22.7, -13.0]. It then recomputes with my own implementation of the per-draw weights, which I checked three ways. (a) With the constant held fixed it gives D.means/D.gain back in every one of the 10,000 draws (largest difference about 7e-14), and its row-0 constants equal D.best_const. (b) Refit row 0 equals fixed row 0. (c) For camera U fitted on whole photos, the refit equals e28_without_diode_2.own_constant in every draw. The refit gives -17.6 [-26.3, -11.5], which matches the finder's scratch result. With the camera the interval widens a lot, because the constant's own spread (about \u00b1.02 per left-out set) passes straight into |e+k| once e is centred near 0. Without the camera it barely moves (5.3 [1.3, 9.5] fixed vs 5.3 [1.2, 9.6] refit). The printed interval ends change at the shown precision, so the verdict is CONFIRMED. The impact is a minor number, since S8 is supplementary and the conclusion does not change. Suggested fix: print [11.5, 26.3], or say in S8 that the constants are held fixed in the draws. Entry added to audits/A2_code_audit/live/CONFIRMED_L04_leakage.md.",
+    "impact": "minor_number",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L04_leakage_1.py (output: research_autonomy/audits/A2_code_audit/repro/L04_leakage_1.out.txt)"
+   },
+   {
+    "src": "L10_constants_fit",
+    "title": "X22 after.py part 4: the leave-one-set-out constants are fitted once and held fixed in every draw (N627); all other 'fitted on the other benchmarks' intervals refit them in every draw",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x22/after.py:33-34",
+    "affected_printed": "PAPER_DRAFT.md:647 (S8, 'What the averages hang on'): 'do more harm with it (17.6% [13.0, 22.7])', N627, from experiments/X22_table5_uncut/after.out.txt part 4 'fitted on whole photos, camera K: -17.6 [-22.7, -13.0]'.",
+    "original_value": "-17.6 [-22.7, -13.0]. The paper prints the harm as 17.6% [13.0, 22.7]. Reproduced exactly with the original lines (D.best_const once, then D.means/D.gain, seed [20261223,i], 10,000 draws). The other three lines of part 4 also match after.out.txt exactly: 4.3 [0.1, 8.7]; -21.2 [-27.0, -16.1]; 5.3 [1.3, 9.5].",
+    "corrected_value": "-17.6 [-26.3, -11.5], printed as harm 17.6% [11.5, 26.3]. Same draws, constants refitted per draw on the drawn places of the other six sets. Not printed in the paper: cut-fitted K [-31.4, -13.9]; cut-fitted U 4.3 [0.6, 8.6]; whole-fitted U 5.3 [1.2, 9.6].",
+    "verdict_change": "None. The harm stays clearly above 0 (lower end 11.5) and larger than .0407's 6.7% [4.0, 9.7] on whole photos. The point value 17.6 and the fitted constants (.051 to .071, KITTI .041) are unchanged.",
+    "reasoning": "Checked against the code. after.py part 4 computes k = {s: D.best_const(z['moge2','U'], ds, pl, other six)} once on all places. It then redraws only the scoring through D.means, so each constant is a fixed number in all 10,000 draws. But each constant depends on the same places that are redrawn: it is the weighted median over the other six sets. The repo defines this kind of quantity, and computes it everywhere else, with the constant fitted again in every draw. paper_numbers_2.py fitted()/own() for B4 ('fitted again in every draw', the 4.2 [.6, 8.5] of 5.4) and B5/B5b (Table 5's own constants) do this. So does e28_without_diode_2.own_constant, whose docstring reads 'An own constant = ... fitted again in every draw, as in ... B4 and B5'; it produces ND2 parts 2 and 3. x4_constant.seven() does it for K42. The paper's interval rule (line 79) is 'redrawing whole places'. The 17.6 is presented as the same kind of quantity as the Table 5 own constants and the 4.2 of 5.4, and nothing tells the reader its interval is conditional on fixed constants. When the paper keeps a data-made choice fixed in an interval, it says so (5.1: 'if the choice is repeated in every draw, the interval is [10.1, 33.2]'). Repro L10_constants_fit_1.py: part (a) runs the original part-4 lines and matches after.out.txt exactly. Part (b) uses a copy of own_constant that keeps the fitted errors (unknown camera) apart from the scored errors (camera U or K). On the case where both are the same it equals e28_2.own_constant exactly (max diff 0). Its row-0 constants equal best_const. The refitted interval is wider and shifted: [11.5, 26.3] instead of [13.0, 22.7]. Logged in live/CONFIRMED_L10_constants_fit.md.",
+    "impact": "minor_number",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L10_constants_fit_1.py"
+   }
+  ]
+ },
+ {
+  "id": "B06_s3_hindsight_constant_fixed",
+  "records": [
+   {
+    "src": "L01_resample_units",
+    "title": "S3: the 'best constant in hindsight' interval holds the hindsight constant fixed across draws (c1_score); K42's hindsight column fits it again in every draw",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/c1_score.py:75",
+    "affected_printed": "S3, PAPER_DRAFT.md:500: 'The best constant in hindsight would bring 8.5% [4.6, 12.5]' = N230, results/r4_C1/verdict.json best_constant_alone",
+    "original_value": "Hindsight constant .0612; gain 8.50 [4.61, 12.48], printed as 8.5 [4.6, 12.5]. Equals verdict.json exactly, both from c1.compare and from the rebuilt draws.",
+    "corrected_value": "8.50 [5.07, 12.94], printed as 8.5 [5.1, 12.9], with the weighted-median constant fitted again in every draw on the same rng(0) site draws of compare(). The constant ranges from .045 to .077 across the draws.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L01_resample_units_4.py",
+    "verdict_change": "None: the interval is above 0 either way. The printed ends change from 4.6 / 12.5 to 5.1 / 12.9.",
+    "reasoning": "The sentence reports a hindsight statistic, the gain of the best constant on the scored data, which is a maximum over k. A bootstrap of that statistic has to find the best constant again in every redraw. Holding k at its full-data value instead gives the interval of a fixed constant .0612. The repo's other hindsight computation, code/x4_constant.py (K42, D_hindsight), fits it again per draw: K[m] = fit(e, W). The paper's constants fitted on the scored benchmarks (PN2 B4, B5) are also fitted again. The refitted gain is in-sample optimal in every draw, so its interval moves up. The repro matches compare()'s draws exactly, because it uses the same generator sequence, the same family order and sorted sites. The change is small and the verdict holds, but the printed interval changes at its shown precision.",
+    "impact": "minor_number"
+   },
+   {
+    "src": "L10_constants_fit",
+    "title": "Hindsight constant: N230 holds q = .0612 fixed in every draw (c1_score.compare); K42's hindsight column refits it",
+    "verdict": "FALSE_ALARM",
+    "file_line": "research_autonomy/code/c1_score.py:75",
+    "affected_printed": "PAPER_DRAFT.md:500 (S3): 'The best constant in hindsight would bring 8.5% [4.6, 12.5]' (N230, results/r4_C1/verdict.json best_constant_alone > gain, own run).",
+    "original_value": "8.5 [4.6, 12.5]. Reproduced exactly with c1_score.rows/shift/compare on results/r4_C1/runs/b*/panel; q = 0.061218 = verdict.json best_constant.",
+    "corrected_value": "For the record only, not a correction: q refitted in every draw on the identical draws of compare() (default_rng(0), N = 10,000, same set and site order; the fixed-q values on these draws match compare() to 1e-14) gives 8.5 [5.1, 12.9]. The refitted q spans [.0447, .0772] across the draws.",
+    "verdict_change": "None either way. The interval is above 0 in both versions.",
+    "reasoning": "The code does what it documents: best_constant_alone is 'reported only' and scores the fixed constant q = shift(B) on redrawn sites. The paper does not say the hindsight constant is refitted per draw. 'The best constant in hindsight would bring 8.5%' reads naturally as what this in-sample constant (.0612) brings, and a fixed-q interval is a valid interval for that. For data-made choices the paper's own practice prints the fixed-choice interval as the main one and gives the repeated one separately (5.1: 22.7 [17.6, 27.1], 'if the choice is repeated in every draw ... [10.1, 33.2]'). K42's refitted hindsight column (x4_constant.seven D_hindsight) is not printed in the paper, so the two printed numbers are not inconsistent. Refitting would also not remove the in-sample optimism of a hindsight maximum; it only bootstraps a different statistic (the maximum). So this is a methodological choice, not a defect. The 'hindsight' label already tells the reader the number is in-sample. Values in repro L10_constants_fit_2.py (.out.txt).",
+    "impact": "none",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L10_constants_fit_2.py"
+   }
+  ]
+ },
+ {
+  "id": "B07_tableS5_share_kept_planes",
+  "records": [
+   {
+    "src": "C10_x16_x17",
+    "title": "cutouts.py 'share kept' puts the cut's area (turned camera plane) over the photo's area (original plane), so turned sets come out too low",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/cutouts.py:26 (return ..., w*h/(H*V)); docstring line 3",
+    "affected_printed": "Table S5 'What is left, %': iBims-1 90 and DDAD 81 (N535, N536); section 3.2 line 99 '81% on DDAD'",
+    "reasoning": "First I checked that view() builds the same target rectangle as the loader (dataloader.py:150-177): same turn, same corner projection, same diagonal intersections and same min logic. It does. It then returns w*h/(H*V). w*h is measured on the depth-1 plane of the TURNED camera and H*V on the plane of the ORIGINAL camera, so the ratio is not a share of any one thing. The script's own docstring says 'kept: share of the photo's area that is left'. Section 3.2 says 'The cut leaves ... 81% on DDAD'. Every measure that uses one plane for both areas gives more. On iBims-1 the camera with fx 559.6 holds 61 of the 100 photos (X22 records), so it is the middle photo under any per-photo measure. For that camera the code gives .9027, which prints 90 as in the paper. The pixel share is .9136, both as a polygon and by counting pixels with the authors' own code/x22/run.py inside(); this matches CHECKS.md:182's real-loader value of .9137. The turned-plane share is .9071 and the solid-angle share .9241. All of these print 91 or 92. For DDAD the authors' own stored real-loader check (CHECKS.md:182) gives a median share of raw pixels kept of .8397, which prints 84, against the code's .8072, which prints 81. The per-photo DDAD cameras are not on this Mac, so that value is taken from the stored record, not recomputed. No other set changes at 2 decimals: KITTI .5883 still prints 59, and '87% or more' (line 99) and '97% or more' (line 169) still hold. One could argue that 'field at depth 1' (the CHECKS.md (b) label) is intended. But the docstring and line 99 both describe a share of the photo, and the authors' own real-loader record shows a different value.",
+    "impact": "minor_number",
+    "original_value": "iBims-1 90 (code .9027); DDAD 81 (code median .8072)",
+    "corrected_value": "iBims-1 91 (pixel share .9136; turned plane .9071; solid angle .9241); DDAD about 84 (stored real-loader median .8397, CHECKS.md:182, not recomputed)",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C10_x16_x17_1.py (output C10_x16_x17_1.out.txt)",
+    "verdict_change": "None. These are descriptive numbers: KITTI stays 59, and '87% or more' and '97% or more' still hold. The alternative fix is wording: call it the ratio of the depth-1 fields of the two cameras."
+   }
+  ]
+ },
+ {
+  "id": "B08_tableS6_kitti_photos_equal",
+  "records": [
+   {
+    "src": "L02_weighting",
+    "title": "Table S6 'MoGe-2, mean signed error on KITTI' counts photos equally; the rest of the table, and S8's X17 numbers for the same 40 KITTI photos, count drives equally",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/same_photos.py:27",
+    "affected_printed": "Table S6, last row 'MoGe-2, mean signed error on KITTI': \u2212.182 | \u2212.097 | \u2212.001 | \u2212.080 (N543, N544; experiments/X16_benchmark_cutouts/same_photos.out.txt, 'mean signed error' lines). The row conflicts with S8 'What does it', where the whole difference of \u2212.082 and +.083 comes from X17 judge.out.txt with drives equal.",
+    "original_value": "same_photos.main rerun unchanged (its output equals the stored file): KITTI 40 photos in 28 places. Cut (published) \u22120.182 and uncut \u22120.097 without the camera; \u22120.001 and \u22120.080 with it. This equals the printed row. The gaps it implies are \u2212.085 and +.079.",
+    "corrected_value": "Places (KITTI drives, pl from e28.read_public) equal, same matched photos: \u22120.179 | \u22120.097 | +0.005 | \u22120.079. The implied gaps are \u22120.082 and +0.083, identical to X17's printed \u2212.082 and +.083 (X17 judge.out.txt: old \u22120.097, published \u22120.179; old \u22120.079, published +0.005).",
+    "verdict_change": "No gain or interval in Table S6 changes, because the gains already count places equally. The true-camera cut value changes sign (\u2212.001 -> +.005), but the paper draws no claim from that sign. The table's implied cut-minus-uncut gap then matches S8's X17 figures, where now it does not (\u2212.085/+.079 against \u2212.082/+.083).",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L02_weighting_2.py",
+    "reasoning": "Section 3.1 states the counting: photos count equally within a place, places within a data set, data sets equally, and 'exceptions are named'. The rule sits in the definition of gain, so it could be read as covering gains only. That is the one argument for a false alarm. Four points weigh against it. (1) same_photos.py's own docstring says 'Counting: places equal in a set', and line 43 of the same script computes HAMMER's mean signed error with places equal. (2) Every other cell of Table S6 counts places equally, and the caption names no exception for this row. (3) S8 'What does it', right under the table, reports the same quantity on the same 40 photos from X17 with 'drives counted equally': uncut \u2212.097/\u2212.079 and cut \u2212.179/+.005. These are the place-weighted values of this row, and with the fix the two parts of S8 agree exactly. (4) The KITTI photos are unevenly spread (40 photos in 28 drives, several drives with 2 or more). The repro runs same_photos.main unchanged, extracts the printed row exactly, and recomputes place means on the same arrays. Three of four printed values change at 3-decimal precision, one with a sign flip. Impact is small (a supplementary table) and no verdict changes. The alternative fix is to name the exception in the caption. Entry appended to live/CONFIRMED_L02_weighting.md.",
+    "impact": "minor_number"
+   },
+   {
+    "src": "C10_x16_x17",
+    "title": "Table S6's last row (MoGe-2 mean signed error on KITTI) has photos equal, not the places-equal counting in the docstring and the paper",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x16/same_photos.py:27 (e[...][s == q].mean())",
+    "affected_printed": "PAPER_DRAFT.md Table S6 last row '\u2212.182 | \u2212.097 | \u2212.001 | \u2212.080' (N543, N544)",
+    "reasoning": "same_photos.py:27 takes a plain mean over the 40 KITTI photos, so photos count equally. Section 3.1 (line 79) says photos count equally within a place and places within a data set, and that 'exceptions are named'. Elsewhere the paper names photos-equal counting explicitly (lines 152, 285, 463). Table S6 names no exception, and the S8 text beside it (X17) counts drives equally. The repro replays lines 20-27 with the module's own keys and records and matches the stored line exactly. With photos equal within a drive and the 28 drives equal it gets \u2212.179 | \u2212.097 | +.005 | \u2212.079. These values equal X17 judge.out.txt (\u2212.179/\u2212.097, +.005/\u2212.079). Read with photos equal, the row gives cut-minus-uncut gaps of \u2212.085 and +.079, while the S8 text says \u2212.082 and +.083, so the paper is inconsistent with itself. The +.087 median (N543) is unchanged. The X17 SPEC knew the difference ('Photos equal, as in X16; with drives equal ... .082 and .083'), but the paper does not say it.",
+    "impact": "minor_number",
+    "original_value": "\u2212.182 | \u2212.097 | \u2212.001 | \u2212.080",
+    "corrected_value": "\u2212.179 | \u2212.097 | +.005 | \u2212.079 (drives equal); or keep the values and label the row 'photos equal'",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C10_x16_x17_2.py (output C10_x16_x17_2.out.txt)",
+    "verdict_change": "The true-camera cut value changes sign (\u2212.001 to +.005). No sentence in the paper reads this sign, so no conclusion changes."
+   }
+  ]
+ },
+ {
+  "id": "B09_s1_metric3d_run_mismatch",
+  "records": [
+   {
+    "src": "L02_weighting",
+    "title": "S1 seventh-line gain: the 'without DIODE' values come from a different Metric3D v2 run than the 'with DIODE' values",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x12/e28_without_diode.py:107 (X=['metric3d_v2']) vs research_autonomy/experiments/X6_claim1/lines/D/final.py:12 ('Metric3D': ['metric3d_v2_vitg_withK'])",
+    "affected_printed": "S1 (PAPER_DRAFT.md line 453): 'The seventh adds 1.5% [1.1, 2.0]; without HAMMER ... 2.5% [1.9, 3.2]. Without DIODE (section 6) these two become 1.1% [.7, 1.7] and 2.3% [1.5, 3.2].' The first pair comes from N320/LINES_RESULT tables 3 and 7a (lines/D/final_K_corr_maker.json, extra_leave.json). The second pair is N403 (code/x12/e28_without_diode.out.txt lines 21-22, six-set column).",
+    "original_value": "Original e28 logic (LK of line 107 with metric3d_v2; seed 20261223, 10,000 draws): without DIODE 1.1 [0.7, 1.7] (1.138 [0.743, 1.705]); without DIODE and HAMMER 2.3 [1.5, 3.2] (2.300 [1.543, 3.217]). Equal to the stored e28 output and to the paper. With-DIODE pair from LINES (vitg): 1.5 [1.1, 2.0] and 2.5 [1.9, 3.2], equal to the paper.",
+    "corrected_value": "With the LINES run (metric3d_v2_vitg_withK) throughout, same e28 code and draws: seven sets 1.5 [1.1, 2.0] (unchanged); without HAMMER 2.5 [1.9, 3.2] (unchanged); without DIODE 1.2 [0.8, 1.7] (1.170 [0.777, 1.732]); without DIODE and HAMMER 2.3 [1.6, 3.3] (2.345 [1.597, 3.250]). LINES' own stored extra_leave.json ('K_corr_maker: without DIODE') already gives 1.2 [0.8, 1.7]. With the plain run throughout instead: 1.5 [1.1, 2.0]; 2.5 [1.9, 3.3]; 1.1 [0.7, 1.7]; 2.3 [1.5, 3.2]. Either way, at least one printed interval end changes.",
+    "verdict_change": "None. All intervals stay above 0. No upper end crosses the 3% 'flat' bar: 1.7 stays below 3, and 3.2 or 3.3 stays above.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L02_weighting_1.py",
+    "reasoning": "Refutation attempt failed. The sentence says 'these two become', so it claims the same two quantities without DIODE. The with-DIODE pair comes from the LINES 'K maker' table. Its stored JSON (final_K_corr_maker.json, key 'lines') sets Metric3D = metric3d_v2_vitg_withK, and lines/A and lines/B also map Metric3D to vitg. A's run_lines.py keeps the plain metric3d_v2 run only as an extra version, 'K_metric3d_plain_run_vitl'. e28_without_diode.py:107, the source of the without-DIODE pair, uses the plain metric3d_v2 run, which is a different network size (ViT-L against ViT-g). Section 3.2's encoder count also uses the plain run (paper_numbers.py), so the paper never fixes which run 'Metric3D v2 [28]' means. The repro imports e28's by_lines/line_table and rebuilds line 107's LK, after asserting the source line. It gives back the stored e28 column and the printed 1.1 [.7, 1.7] and 2.3 [1.5, 3.2] exactly. With one run for all four numbers, the printed values change at the shown precision: with vitg, 1.1 [.7, 1.7] -> 1.2 [.8, 1.7] and 2.3 [1.5, 3.2] -> 2.3 [1.6, 3.3]. The vitg without-DIODE value 1.2 [0.8, 1.7] is also stored independently in LINES' extra_leave.json (4,000 draws, other seed). The draws differ too: the LINES pair used 20,000 or 4,000 draws with other seeds, and e28 used 10,000 with seed 20261223. Applying e28's draws to the vitg run still reproduces the printed with-DIODE pair. Entry appended to live/CONFIRMED_L02_weighting.md.",
+    "impact": "minor_number"
+   }
+  ]
+ },
+ {
+  "id": "B10_s1_depthpro_two_families",
+  "records": [
+   {
+    "src": "C08_r1_r2_gate1",
+    "title": "Common-origin label test: Depth Pro and Depth Pro 2 counted as two families, which the paper does not say",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/experiments/R2/a_dimed.py:14-16 (FAM: 'depthpro': ['depth_pro'], 'depthpro2': [...]), used at :52-53",
+    "affected_printed": "PAPER_DRAFT.md S1 line 455: '-1.1 [-3.6, .8] if UniDepthV2, UniK3D and FoundationGeo are three families of their own' (N025) and '-2.3 [-4.5, -.3] if FoundationGeo is counted with MoGe' (N189)",
+    "original_value": "N025 -1.1 [-3.6, .8]; N189 -2.3 [-4.5, -.3] (raw -1.0977 [-3.6131, .7767]; -2.2521 [-4.4960, -.3276]; 33 and 40 same-family pairs of 171)",
+    "corrected_value": "With only the two Depth Pro families merged, the Uni split and the FoundationGeo handling unchanged: N025 -1.5 [-3.6, .5]; N189 -2.5 [-4.5, -.8] (raw -1.4573 [-3.6497, .4748]; -2.5238 [-4.5465, -.7807]; 37 and 44 same-family pairs)",
+    "verdict_change": "none: the first interval still includes 0 and the second still excludes it. The paper draws no conclusion here.",
+    "reasoning": "I checked the code myself. FAM in a_dimed.py puts depth_pro and the four depthpro2 runs in two families, so the 4 Depth Pro x Depth Pro 2 pairs are labelled as being of different origin. The paper defines a line as models that share the weights of a depth model or a maker (section 3.2), and Table 3 lists 'Depth Pro (Depth Pro, Depth Pro 2)' as one line. S1 names the first two variants only by how they differ from the line table: UniDepthV2, UniK3D and FoundationGeo apart, or FoundationGeo counted with MoGe. The Depth Pro split is never mentioned. The registered R2 protocol only says that MoGe-2, MoGe-3 and MetricAnything are one family and that FoundationGeo is apart, so the split is not documented anywhere a reader could see. The X6 recount (lines/C/nums2.py) uses the same split for its first two rows and merges Depth Pro only for the LINES_SPEC row, so the split is deliberate in the code but missing from the paper. Repro part (a) imports a_dimed read-only and reproduces the lineage blocks of the stored experiments/R2/a_dimed.json exactly. Part (b) changes only FAM, keeping the same run order, the same pairs and the same seed-0 draws. Fixing the code moves four printed digits. Fixing the wording instead would mean adding 'and Depth Pro and Depth Pro 2 two'. Side note, not a defect: a_dimed with the full line table gives -4.2 [-5.7, -2.3], against N305's -4.2 [-5.6, -2.3]. N305 comes from X6_claim1/lines/C/nums2.py, which uses 1,500 draws with seed 1, so the gap is draw noise.",
+    "impact": "minor_number",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C08_r1_r2_gate1_1.py (output C08_r1_r2_gate1_1.out.txt). Run: py.sh C08_r1_r2_gate1_1.py /private/tmp/claude-501/s/696709316433/scratchpad/dimed <scratch dir>, about 6 s. Logged in live/CONFIRMED_C08_r1_r2_gate1.md."
+   }
+  ]
+ },
+ {
+  "id": "B11_fiord_022_montecarlo",
+  "records": [
+   {
+    "src": "C04_pn3_truth",
+    "title": "FIORD 'at most' c_place from a truth error alone is a Monte Carlo estimate of a closed-form value: printed .22, exact .2254 (prints .23)",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/paper_numbers_3.py:37-38",
+    "affected_printed": "PAPER_DRAFT.md section 5.3 'and FIORD with .22 of its .41' (N436 '.56, .22, .56'; PN3 part A, FIORD row column 'at most' and the 'short' line 'FIORD, .22, 27%')",
+    "original_value": ".22 (seeded 400k-draw MC: .22473)",
+    "corrected_value": ".23 (closed form 2 r^2/(var a + var b) = .22543)",
+    "verdict_change": "none (the 27% comes from the bootstrap and is unchanged; iBims-1 .56 and KITTI .56 unchanged)",
+    "reasoning": "I re-ran the original truth() (same seed and draws) and it matches the stored out.txt. For the made-up lines u = z + n_u, v = z + n_v with var z = r^2, var n_u = var a - r^2 and var n_v = var b - r^2, all with mean 0, c_of(u, v) = 2E[uv]/(E[u^2]+E[v^2]) has the population value 2 r^2/(var a + var b). That value is exactly the maximum the paper describes. The 400k simulation only estimates it, with sd about .001. FIORD's exact value .22543 is .0004 above the rounding edge, and the seeded draw .22473 falls below it. Only 69% of fresh 400k runs print .23. For every set that is not capped, the exact value equals c_place, so nothing else moves. The number is in section 5.3, not a headline table, so the impact is a minor number.",
+    "impact": "minor_number",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C04_pn3_truth_1.py (output C04_pn3_truth_1.out.txt)"
+   }
+  ]
+ },
+ {
+  "id": "B12_table2_016_stable",
+  "records": [
+   {
+    "src": "C04_pn3_truth",
+    "title": "Table 2 walk, single photos 'to .16 too near' leaves out stable.md's 10%-scatter reading of photo 1 (-.14 to -.17)",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/paper_numbers_3.py:52-54 (list `one`)",
+    "affected_printed": "PAPER_DRAFT.md Table 2, Wanderland row: 'Single photos run from .015 too far to .16 too near' (N438 third value '.015, .160'; PN3 part B line 22 '.160 too near')",
+    "original_value": ".16 (max(one) = .16, taken from stable's perfect-model column via review_numbers.md's summary)",
+    "corrected_value": ".17 (with stable.md's 10%-scatter column for Foot 1: -.14 to -.17)",
+    "verdict_change": "none",
+    "reasoning": "The Table 2 caption, checked verbatim, says ranges run over two measures: the middle value of a photo and the pull on a model that scatters by 10%. The docstring says 'single photos, all notes'. `one`, read from the original source, includes push values from size.md (.086), review_numbers.md (.089, and the far end -.015, itself a push) and ways.md (.131). For stable.md it includes only .13 and .16, which come from review_numbers' summary '.13 to .16 (`stable`)', and that summary carries only the perfect-model column. stable.md section 5 reads '| Foot 1 | -.13 to -.16 | -.14 to -.17 |' (verified verbatim), and its 10%-scatter column is the same 'push' quantity (rule.soft in stable's scripts). No consistent rule gives .16: leaving stable out entirely gives .131, and counting both of its measures gives .17. Stable's second reading (.52) is defensibly excluded, because its own note calls it 'sign sure, size not'. The far end .015 is unchanged.",
+    "impact": "minor_number",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/C04_pn3_truth_2.py (output C04_pn3_truth_2.out.txt)"
+   }
+  ]
+ },
+ {
+  "id": "B13_const_unrounded_040744",
+  "records": [
+   {
+    "src": "L09_whole_photo_x22",
+    "title": "Split-off of L09 candidate 1: e28 (Table 5 last column) and X16 (Table S6 and S8 text) add the unrounded .04074357 in rows the paper, NUMBERS.md and the frozen protocol call \".0407\"",
+    "verdict": "CONFIRMED",
+    "file_line": "research_autonomy/code/x12/e28_without_diode.py:20 (CONST = verdict.json shift, used at :89); research_autonomy/code/x16/same_photos.py:38 and beside_constant.py:28,31 (D.CONST, the same value; the output line reads \"constant .0407:\")",
+    "affected_printed": "Table 5, row \"MoGe-2 plus one constant\", last column without DIODE: N381 \u221217.2 [\u221223.0, \u221212.8] (code/x12/e28_without_diode.out.txt). Table S6, row \"MoGe-2 plus the constant .0407\": N545 12.7 [6.6, 18.5], N546 \u221218.8 [\u221230.3, \u22128.6]. S8 \"What this shows\" (PAPER_DRAFT line 607): N548/N563 KITTI 50.1% [20.4, 88.2] and 36.5% [27.9, 44.7]; NYUv2 \u221230.5% [\u221269.9, \u2212.3]; ETH3D \u22124.2% [\u221226.5, 14.0]; DIODE \u22126.6% [\u221219.4, 3.3]; N561 FoundationGeo-1.1 10.0% [\u22126.3, 23.9] and \u221222.2% [\u221244.2, \u22124.2]. Sources: experiments/X16_benchmark_cutouts/{same_photos,beside_constant}.out.txt.",
+    "original_value": "With the code's own .04074357, e28_without_diode.out.txt, the first 71 lines of same_photos.out.txt (the rest is the results/mb part, which has no constant) and beside_constant.out.txt come back byte for byte. That reproduces every printed value listed.",
+    "corrected_value": "With .0407 and the same seeds and draws: N381 \u221217.2 [\u221222.9, \u221212.7]. Table S6: 12.7 [6.6, 18.4] and \u221218.8 [\u221230.2, \u22128.6]; 9.3 [4.5, 13.7] and 2.5 [\u22125.4, 10.0] stay. S8: KITTI 50.0% [20.4, 88.0] and 36.5% [27.9, 44.6]; NYUv2 \u221230.5% [\u221269.8, \u2212.2]; ETH3D \u22124.2% [\u221226.5, 13.9]; DIODE \u22126.6% [\u221219.3, 3.3]; FoundationGeo-1.1 10.0% [\u22126.3, 24.0] and \u221222.2% [\u221244.2, \u22124.1]. Not printed: N409 20.1 \u2192 20.2.",
+    "verdict_change": "None. Every interval keeps its side of 0. The NYUv2 uncut harm is still shown, with an upper end of \u2212.2. No count changes, and Table S7 is unaffected.",
+    "impact": "headline_number",
+    "reasoning": "The paper names the constant .0407 throughout: section 5.4 says \"We fitted one number, .0407\", the Table S6 row label says \".0407\", and NUMBERS N381 says \"MoGe-2 plus .0407\". The frozen X6 protocol (PROTOCOL.md:172) fixes +.0407 for Table 5. The producers of Table 5's first four columns (recount.py:11) and of PN2 (paper_numbers_2.py:20) add .0407 itself. e28, whose docstring promises the \"same definitions, one set left out\", instead loads verdict.json's shift, .04074357, and X16 inherits that value through D.CONST. So the first row of Table 5 uses .0407 in column 4 and .040744 in column 5. Table S6 prints \".0407\" for a row computed with .040744. In the repro, each original module is run with its own constant (byte-identical to the stored outputs) and then with only the constant swapped, keeping seed 20261223 and 10,000 draws. Several printed interval ends then move by .1 at their shown precision, and one point value moves too (KITTI cut 50.1 \u2192 50.0). The effect is tiny (4.4e-5 ln) and changes no verdict, but it meets the audit's test: what the paper says the code does differs from what it does, and printed digits change. One fix is to set CONST = .0407 in e28 (or in the X16 scripts), rerun, and reprint the listed cells. The other is to state in the paper that the last column of Table 5 and Table S6 use the unrounded fit. Entry appended to research_autonomy/audits/A2_code_audit/live/CONFIRMED_L09_whole_photo_x22.md.",
+    "repro_script": "research_autonomy/audits/A2_code_audit/repro/L09_whole_photo_x22_1.py"
+   }
+  ]
+ }
+]

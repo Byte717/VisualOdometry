@@ -1,0 +1,196 @@
+runs in the file of published errors: da3_metric_withK, depth_pro, depth_pro_withK, depthpro2, depthpro2_b, depthpro2_b_withK, depthpro2_h, depthpro2_h_withK, depthpro2_s, depthpro2_s_withK, depthpro2_withK, depthvlm_withK, foundationgeo, foundationgeo_withK, metric3d_v2, metric3d_v2_vitg_withK, metric3d_v2_vits_withK, metricanything_depthmap, metricanything_pointmap, metricanything_pointmap_withK, moge2, moge2_vitb, moge2_vitb_withK, moge2_vitl_normal, moge2_vitl_normal_withK, moge2_vits, moge2_vits_withK, moge2_withK, moge3, moge3_vitg, moge3_vitg_withK, moge3_withK, unidepth_v2, unidepth_v2_vitb, unidepth_v2_vitb_withK, unidepth_v2_vits, unidepth_v2_vits_withK, unidepth_v2_withK, unik3d, unik3d_vitb, unik3d_vitb_withK, unik3d_vits, unik3d_vits_withK, unik3d_withK
+taken: moge2 U = moge2, moge2 K = moge2_withK, metricanything_pointmap U = metricanything_pointmap, metricanything_pointmap K = metricanything_pointmap_withK, foundationgeo U = foundationgeo, foundationgeo K = foundationgeo_withK, unik3d U = unik3d, unik3d K = unik3d_withK, unidepth_v2 U = unidepth_v2, unidepth_v2 K = unidepth_v2_withK
+photos: NYUv2 654, KITTI 652, ETH3D 373, iBims-1 100, DDAD 1000, DIODE 771, HAMMER 775
+10 files, 90975 lines, 0 lines twice (the first is kept); lines whose place is not mine: 0
+photos in the records that are not in the list of Table 5: 0
+
+CONTROLS on 7 sets (NYUv2, KITTI, ETH3D, iBims-1, DDAD, DIODE, HAMMER)
+ T1 most tokens against the published errors, cut photos (DIODE: its one frame): middle |difference|, all sets / worst set
+    MoGe-2            U  0.00060 / 0.00181 DIODE    n=218  ok
+    MoGe-2            K  0.00038 / 0.00103 DIODE    n=218  ok
+    MetricAnything    U  0.00062 / 0.00244 DIODE    n=218  ok
+    MetricAnything    K  0.00042 / 0.00212 DIODE    n=218  ok
+    FoundationGeo-1.1 U  0.00061 / 0.00264 DIODE    n=218  ok
+    FoundationGeo-1.1 K  0.00040 / 0.00219 DIODE    n=218  ok
+    UniK3D-L          U  0.00058 / 0.00185 DIODE    n=218  ok
+    UniK3D-L          K  0.00031 / 0.00071 DIODE    n=218  ok
+    UniDepthV2-L      U  0.00058 / 0.00198 DIODE    n=218  ok
+    UniDepthV2-L      K  0.00030 / 0.00125 DIODE    n=218  ok
+ T2 most tokens against X22's lines, whole photos (DIODE is not in X22): middle |difference|, all sets / worst set
+    MoGe-2            U  0.00004 / 0.00009 iBims-1  n=179  ok
+    MoGe-2            K  0.00005 / 0.00009 HAMMER   n=179  ok
+    MetricAnything    U  0.00011 / 0.00027 iBims-1  n=179  ok
+    MetricAnything    K  0.00005 / 0.00007 KITTI    n=179  ok
+    FoundationGeo-1.1 U  0.00001 / 0.00002 DDAD     n=179  ok
+    FoundationGeo-1.1 K  0.00001 / 0.00002 DDAD     n=179  ok
+    UniK3D-L          U  0.00017 / 0.00024 ETH3D    n=179  ok
+    UniK3D-L          K  0.00009 / 0.00017 ETH3D    n=179  ok
+    UniDepthV2-L      U  0.00019 / 0.00026 DDAD     n=179  ok
+    UniDepthV2-L      K  0.00010 / 0.00017 iBims-1  n=179  ok
+ T3 tokens asked for: every line carries them
+    few against most tokens, middle |difference| on the control photos, both frames (whole alone, cut alone); must be above .001
+    MoGe-2            U  0.0299 (0.0349, 0.0260)  ok
+    MoGe-2            K  0.0201 (0.0216, 0.0174)  ok
+    MetricAnything    U  0.0409 (0.0436, 0.0351)  ok
+    MetricAnything    K  0.0233 (0.0258, 0.0215)  ok
+    FoundationGeo-1.1 U  0.0180 (0.0211, 0.0164)  ok
+    FoundationGeo-1.1 K  0.0175 (0.0188, 0.0159)  ok
+    UniK3D-L          U  0.0387 (0.0407, 0.0361)  ok
+    UniK3D-L          K  0.0199 (0.0219, 0.0173)  ok
+    UniDepthV2-L      U  0.0219 (0.0267, 0.0194)  ok
+    UniDepthV2-L      K  0.0194 (0.0220, 0.0170)  ok
+ T4 lines missing: 0 of 90975; lines beyond the list: 0 (not a fault); lines twice: 0
+    photos lost in at least one line: NYUv2 0 of 654, KITTI 0 of 652, ETH3D 0 of 373, iBims-1 0 of 100, DDAD 0 of 1000, DIODE 0 of 771, HAMMER 0 of 775
+ T1 holds, T2 holds, T3 holds, T4 holds -> ALL HOLD
+
+left out for all: 0 lost photos, 0 photos with a missing line
+places: NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, HAMMER 7, DIODE 20 scans or 6 scenes
+
+WHOLE photos, seven sets, DIODE by scans
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K              -6.71 [ -9.80,  -3.90]  behind     20/20   -6.80 [ -9.82,  -4.01]  behind     20/20   -0.08 [ -1.01,  +0.84]  no    20/20
+  MetricAnything, U       +14.91 [ +9.54, +20.37]  ahead      20/20   +7.45 [ +1.22, +13.70]  ahead      20/20   -7.46 [-10.59,  -4.76]  yes   20/20
+  MetricAnything, U+       +7.75 [ +3.10, +12.53]  ahead      20/20   +2.00 [ -3.79,  +7.44]  not shown  20/20   -5.74 [ -8.47,  -3.31]  yes   20/20  WORD CHANGES
+  MetricAnything, K       -12.10 [-18.53,  -6.66]  behind     20/20  -12.45 [-20.25,  -5.85]  behind     20/20   -0.35 [ -2.78,  +1.62]  no    20/20
+  MetricAnything, K+       -5.05 [-11.73,  +0.76]  not shown  20/20   -5.30 [-13.13,  +1.37]  not shown  20/20   -0.25 [ -2.65,  +1.73]  no    20/20
+  FoundationGeo-1.1, U     +4.17 [ -6.54, +13.64]  not shown  20/20   -1.35 [-13.15,  +9.36]  not shown  20/20   -5.52 [-10.27,  -1.15]  yes   20/20
+  FoundationGeo-1.1, U+    -3.89 [-16.36,  +6.94]  not shown  20/20   -7.31 [-20.80,  +4.78]  not shown  20/20   -3.42 [ -8.53,  +1.17]  no    20/20
+  FoundationGeo-1.1, K     -4.26 [-17.58,  +7.09]  not shown  20/20   -0.17 [-12.22, +10.16]  not shown  20/20   +4.09 [ +0.74,  +7.54]  yes   20/20
+  FoundationGeo-1.1, K+    +2.30 [ -9.73, +13.04]  not shown  20/20   +6.21 [ -4.38, +15.75]  not shown  20/20   +3.91 [ +0.61,  +7.36]  yes   20/20
+  UniK3D-L, U              +9.54 [ -0.07, +17.96]  not shown   3/20   +8.95 [ -0.36, +16.74]  not shown  20/20   -0.60 [ -5.17,  +3.79]  no    20/20  not steady: most
+  UniK3D-L, U+             +1.93 [ -8.57, +10.77]  not shown  20/20   +3.58 [ -6.57, +12.13]  not shown  20/20   +1.65 [ -3.30,  +6.32]  no    20/20
+  UniK3D-L, K              +8.21 [ -5.29, +19.09]  not shown  20/20   +5.55 [ -7.89, +16.38]  not shown  20/20   -2.66 [ -6.26,  +0.30]  no    20/20
+  UniK3D-L, K+            +13.99 [ +1.46, +24.29]  ahead      20/20  +11.56 [ -0.55, +21.49]  not shown  20/20   -2.42 [ -5.85,  +0.51]  no    20/20  WORD CHANGES
+  UniDepthV2-L, U         -19.58 [-32.61,  -8.12]  behind     20/20  -24.22 [-38.45, -11.88]  behind     20/20   -4.64 [ -9.58,  -0.14]  yes   20/20
+  UniDepthV2-L, U+        -29.64 [-43.86, -17.20]  behind     20/20  -31.53 [-46.88, -18.25]  behind     20/20   -1.89 [ -7.03,  +2.74]  no    20/20
+  UniDepthV2-L, K         -28.13 [-45.33, -13.61]  behind     20/20  -20.03 [-36.39,  -6.15]  behind     20/20   +8.10 [ +3.46, +12.70]  yes   20/20
+  UniDepthV2-L, K+        -20.07 [-36.60,  -5.80]  behind     20/20  -12.39 [-27.74,  +0.80]  not shown  20/20   +7.68 [ +3.33, +12.05]  yes   20/20  WORD CHANGES
+  marks: 3 of 17 change their word; 2 of these with a shown change of the gain; 0 turn round
+
+WHOLE photos, seven sets, DIODE by scenes
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K              -6.09 [ -9.49,  -2.93]  behind     20/20   -6.10 [ -9.46,  -3.00]  behind     20/20   -0.01 [ -0.94,  +0.89]  no    20/20
+  MetricAnything, U       +14.11 [ +8.67, +19.79]  ahead      20/20   +6.76 [ +0.62, +12.99]  ahead      20/20   -7.35 [-10.62,  -4.58]  yes   20/20
+  MetricAnything, U+       +6.77 [ +1.75, +11.88]  ahead      20/20   +1.17 [ -4.76,  +6.81]  not shown  20/20   -5.60 [ -8.60,  -3.03]  yes   20/20  WORD CHANGES
+  MetricAnything, K       -11.98 [-18.76,  -6.48]  behind     20/20  -12.12 [-20.05,  -5.58]  behind     20/20   -0.14 [ -2.51,  +1.78]  no    20/20
+  MetricAnything, K+       -5.55 [-12.72,  +0.36]  not shown  20/20   -5.68 [-13.63,  +0.98]  not shown  20/20   -0.13 [ -2.49,  +1.84]  no    20/20
+  FoundationGeo-1.1, U     +4.20 [ -9.47, +15.98]  not shown  20/20   -1.09 [-15.75, +11.41]  not shown  20/20   -5.29 [-10.10,  -0.97]  yes   20/20
+  FoundationGeo-1.1, U+    -3.99 [-20.08,  +9.11]  not shown  20/20   -7.15 [-23.95,  +6.87]  not shown  20/20   -3.16 [ -8.45,  +1.46]  no    20/20
+  FoundationGeo-1.1, K     -3.91 [-18.41,  +8.32]  not shown  20/20   +1.12 [-11.99, +12.35]  not shown  20/20   +5.04 [ +1.43,  +8.79]  yes   20/20
+  FoundationGeo-1.1, K+    +2.05 [-11.38, +13.68]  not shown  20/20   +6.81 [ -4.77, +17.10]  not shown  20/20   +4.75 [ +1.23,  +8.53]  yes   20/20
+  UniK3D-L, U             +10.52 [ -0.04, +19.93]  not shown   7/20   +9.62 [ -0.52, +18.55]  not shown  20/20   -0.90 [ -5.58,  +3.61]  no    20/20  not steady: most
+  UniK3D-L, U+             +2.87 [ -8.71, +12.82]  not shown  20/20   +4.20 [ -6.93, +13.76]  not shown  20/20   +1.33 [ -3.81,  +6.11]  no    20/20
+  UniK3D-L, K              +8.92 [ -4.93, +20.19]  not shown  20/20   +6.97 [ -7.34, +18.39]  not shown  20/20   -1.96 [ -5.72,  +1.18]  no    20/20
+  UniK3D-L, K+            +14.15 [ +1.30, +24.75]  ahead      20/20  +12.31 [ -0.41, +22.76]  not shown  18/20   -1.84 [ -5.38,  +1.28]  no    20/20  WORD CHANGES  not steady: few
+  UniDepthV2-L, U         -18.84 [-37.15,  -2.76]  behind     20/20  -23.78 [-43.87,  -6.84]  behind     20/20   -4.94 [-10.29,  -0.08]  yes   19/20
+  UniDepthV2-L, U+        -29.00 [-49.71, -11.58]  behind     20/20  -31.20 [-53.22, -13.18]  behind     20/20   -2.20 [ -7.69,  +2.77]  no    20/20
+  UniDepthV2-L, K         -27.36 [-53.35,  -6.59]  behind     20/20  -18.28 [-42.08,  +1.68]  not shown  20/20   +9.07 [ +3.82, +14.38]  yes   20/20  WORD CHANGES
+  UniDepthV2-L, K+        -20.05 [-45.91,  -0.06]  behind     13/20  -11.49 [-35.09,  +7.22]  not shown  20/20   +8.56 [ +3.69, +13.71]  yes   20/20  WORD CHANGES  not steady: most
+  marks: 4 of 17 change their word; 3 of these with a shown change of the gain; 0 turn round
+
+WHOLE photos, six sets without DIODE
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K              -6.39 [ -9.89,  -3.28]  behind     20/20   -6.98 [-10.50,  -3.84]  behind     20/20   -0.59 [ -1.68,  +0.49]  no    20/20
+  MetricAnything, U       +15.43 [ +8.95, +22.09]  ahead      20/20   +6.34 [ -1.29, +13.92]  not shown  20/20   -9.09 [-13.17,  -5.78]  yes   20/20  WORD CHANGES
+  MetricAnything, U+       +9.18 [ +3.50, +14.92]  ahead      20/20   +2.08 [ -4.95,  +8.64]  not shown  20/20   -7.10 [-10.56,  -4.14]  yes   20/20  WORD CHANGES
+  MetricAnything, K       -15.44 [-23.85,  -8.65]  behind     20/20  -15.64 [-25.73,  -7.42]  behind     20/20   -0.19 [ -3.22,  +2.13]  no    20/20
+  MetricAnything, K+       -8.51 [-17.40,  -1.28]  behind     20/20   -8.09 [-18.18,  +0.10]  not shown  14/20   +0.41 [ -2.54,  +2.73]  no    20/20  WORD CHANGES  not steady: few
+  FoundationGeo-1.1, U     +7.49 [ -5.20, +18.39]  not shown  20/20   +2.34 [-11.36, +14.53]  not shown  20/20   -5.16 [-10.73,  -0.28]  yes   20/20
+  FoundationGeo-1.1, U+    +0.66 [-13.48, +12.64]  not shown  20/20   -2.11 [-17.69, +11.22]  not shown  20/20   -2.77 [ -8.70,  +2.26]  no    20/20
+  FoundationGeo-1.1, K     -4.63 [-20.87,  +8.95]  not shown  20/20   +0.09 [-14.56, +12.15]  not shown  20/20   +4.72 [ +0.78,  +8.80]  yes   20/20
+  FoundationGeo-1.1, K+    +1.66 [-12.84, +14.64]  not shown  20/20   +6.61 [ -6.14, +17.71]  not shown  20/20   +4.95 [ +1.04,  +9.08]  yes   20/20
+  UniK3D-L, U              +8.59 [ -2.70, +18.53]  not shown  20/20   +6.49 [ -4.72, +15.94]  not shown  20/20   -2.10 [ -7.88,  +3.21]  no    20/20
+  UniK3D-L, U+             +1.84 [-10.37, +12.10]  not shown  20/20   +2.24 [ -9.80, +12.18]  not shown  20/20   +0.40 [ -5.73,  +5.88]  no    20/20
+  UniK3D-L, K              +8.22 [ -8.40, +21.45]  not shown  20/20   +5.69 [-10.58, +18.45]  not shown  20/20   -2.52 [ -6.65,  +0.82]  no    20/20
+  UniK3D-L, K+            +13.73 [ -1.73, +26.24]  not shown  20/20  +11.84 [ -2.88, +23.56]  not shown  20/20   -1.89 [ -5.87,  +1.51]  no    20/20
+  UniDepthV2-L, U         -10.57 [-23.18,  +1.04]  not shown  20/20  -20.40 [-34.71,  -7.96]  behind     20/20   -9.83 [-15.91,  -4.47]  yes   20/20  WORD CHANGES
+  UniDepthV2-L, U+        -18.73 [-32.34,  -7.10]  behind     20/20  -25.87 [-41.57, -13.13]  behind     20/20   -7.14 [-13.35,  -1.85]  yes   20/20
+  UniDepthV2-L, K         -18.11 [-34.27,  -5.39]  behind     20/20   -8.16 [-24.09,  +4.35]  not shown  20/20   +9.95 [ +5.14, +14.84]  yes   20/20  WORD CHANGES
+  UniDepthV2-L, K+        -11.01 [-26.41,  +1.15]  not shown  20/20   -1.11 [-15.41, +10.47]  not shown  20/20   +9.91 [ +5.40, +14.61]  yes   20/20
+  marks: 5 of 17 change their word; 4 of these with a shown change of the gain; 0 turn round
+
+CUT photos, seven sets, DIODE by scans
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K             -15.25 [-19.69, -11.59]  behind     20/20  -15.53 [-20.00, -11.82]  behind     20/20   -0.28 [ -1.39,  +0.80]  no    20/20
+  MetricAnything, U       +20.56 [+14.64, +26.50]  ahead      20/20  +15.01 [ +8.40, +21.47]  ahead      20/20   -5.55 [ -7.98,  -3.41]  yes   20/20
+  MetricAnything, U+      +13.76 [ +8.54, +19.12]  ahead      20/20   +8.47 [ +2.51, +14.34]  ahead      20/20   -5.29 [ -7.69,  -3.13]  yes   20/20
+  MetricAnything, K       -12.02 [-19.66,  -5.68]  behind     20/20  -11.14 [-19.64,  -4.02]  behind     20/20   +0.88 [ -1.42,  +2.74]  no    20/20
+  MetricAnything, K+       +2.80 [ -3.85,  +8.74]  not shown  20/20   +3.80 [ -3.38, +10.07]  not shown  20/20   +1.00 [ -1.12,  +2.76]  no    20/20
+  FoundationGeo-1.1, U    +11.30 [ +1.42, +20.12]  ahead      20/20   +6.62 [ -4.05, +16.37]  not shown  20/20   -4.68 [ -8.44,  -1.13]  yes   20/20  WORD CHANGES
+  FoundationGeo-1.1, U+    +3.71 [ -7.63, +13.60]  not shown  20/20   -0.56 [-13.16, +10.52]  not shown  20/20   -4.27 [ -8.58,  -0.38]  yes   20/20
+  FoundationGeo-1.1, K    -15.04 [-30.91,  -2.12]  behind     20/20   -8.67 [-22.57,  +3.14]  not shown  20/20   +6.37 [ +2.37, +10.71]  yes   20/20  WORD CHANGES
+  FoundationGeo-1.1, K+    +0.18 [-12.16, +10.94]  not shown  20/20   +5.94 [ -4.67, +15.64]  not shown  20/20   +5.76 [ +2.38,  +9.37]  yes   20/20
+  UniK3D-L, U             +11.89 [ +2.12, +20.71]  ahead      20/20   +7.69 [ -1.63, +15.80]  not shown  20/20   -4.20 [ -8.42,  -0.19]  yes   20/20  WORD CHANGES
+  UniK3D-L, U+             +4.35 [ -6.12, +13.41]  not shown  20/20   +0.59 [ -9.62,  +9.42]  not shown  20/20   -3.75 [ -8.55,  +0.57]  no    20/20
+  UniK3D-L, K              -2.44 [-19.40, +10.67]  not shown  20/20   -1.72 [-18.01, +11.46]  not shown  20/20   +0.72 [ -2.86,  +4.06]  no    20/20
+  UniK3D-L, K+            +11.11 [ -2.49, +22.18]  not shown  20/20  +11.95 [ -0.93, +22.68]  not shown  20/20   +0.83 [ -2.23,  +3.74]  no    20/20
+  UniDepthV2-L, U         -11.90 [-24.23,  -0.84]  behind     20/20  -12.49 [-24.99,  -1.04]  behind     20/20   -0.59 [ -4.46,  +3.15]  no    20/20
+  UniDepthV2-L, U+        -21.48 [-34.79,  -9.94]  behind     20/20  -21.14 [-34.82,  -9.13]  behind     20/20   +0.33 [ -3.97,  +4.38]  no    20/20
+  UniDepthV2-L, K         -33.91 [-53.90, -17.51]  behind     20/20  -31.19 [-50.47, -15.32]  behind     20/20   +2.72 [ -2.24,  +7.60]  no    20/20
+  UniDepthV2-L, K+        -16.19 [-32.90,  -2.00]  behind     20/20  -13.56 [-29.00,  -0.21]  behind     15/20   +2.63 [ -1.43,  +6.72]  no    20/20  not steady: few
+  marks: 3 of 17 change their word; 3 of these with a shown change of the gain; 0 turn round
+
+CUT photos, seven sets, DIODE by scenes
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K             -14.47 [-19.26, -10.55]  behind     20/20  -14.61 [-19.55, -10.57]  behind     20/20   -0.14 [ -1.23,  +0.89]  no    20/20
+  MetricAnything, U       +19.74 [+13.74, +26.03]  ahead      20/20  +14.26 [ +7.74, +20.76]  ahead      20/20   -5.48 [ -8.06,  -3.28]  yes   20/20
+  MetricAnything, U+      +12.77 [ +7.26, +18.53]  ahead      20/20   +7.60 [ +1.55, +13.62]  ahead      20/20   -5.18 [ -7.80,  -2.94]  yes   20/20
+  MetricAnything, K       -11.89 [-19.79,  -5.50]  behind     20/20  -10.81 [-19.35,  -3.77]  behind     20/20   +1.08 [ -1.17,  +2.91]  no    20/20
+  MetricAnything, K+       +2.26 [ -4.70,  +8.36]  not shown  20/20   +3.32 [ -4.08,  +9.68]  not shown  20/20   +1.06 [ -1.03,  +2.80]  no    20/20
+  FoundationGeo-1.1, U    +11.24 [ -1.38, +21.97]  not shown  20/20   +6.76 [ -6.40, +18.16]  not shown  20/20   -4.48 [ -8.33,  -0.98]  yes   20/20
+  FoundationGeo-1.1, U+    +3.53 [-11.01, +15.54]  not shown  20/20   -0.49 [-15.74, +12.42]  not shown  20/20   -4.02 [ -8.45,  -0.14]  yes   20/20
+  FoundationGeo-1.1, K    -14.52 [-31.66,  -0.64]  behind     20/20   -7.12 [-21.96,  +5.71]  not shown  20/20   +7.40 [ +3.17, +12.05]  yes   20/20  WORD CHANGES
+  FoundationGeo-1.1, K+    -0.04 [-14.05, +11.71]  not shown  20/20   +6.53 [ -5.29, +16.96]  not shown  20/20   +6.58 [ +2.97, +10.52]  yes   20/20
+  UniK3D-L, U             +12.77 [ +2.06, +22.45]  ahead      20/20   +8.34 [ -1.82, +17.33]  not shown  20/20   -4.44 [ -8.88,  -0.33]  yes   20/20  WORD CHANGES
+  UniK3D-L, U+             +5.20 [ -6.31, +15.24]  not shown  20/20   +1.21 [-10.08, +11.01]  not shown  20/20   -3.98 [ -8.99,  +0.47]  no    20/20
+  UniK3D-L, K              -1.54 [-18.90, +12.00]  not shown  20/20   -0.08 [-17.22, +13.66]  not shown  20/20   +1.46 [ -2.38,  +5.04]  no    20/20
+  UniK3D-L, K+            +11.30 [ -2.57, +22.51]  not shown  20/20  +12.68 [ -0.67, +23.66]  not shown  20/20   +1.39 [ -1.88,  +4.52]  no    20/20
+  UniDepthV2-L, U         -11.31 [-28.55,  +3.74]  not shown  20/20  -12.24 [-30.55,  +3.30]  not shown  20/20   -0.93 [ -5.15,  +3.18]  no    20/20
+  UniDepthV2-L, U+        -20.98 [-40.13,  -5.02]  behind     20/20  -20.96 [-40.96,  -4.42]  behind     20/20   +0.01 [ -4.65,  +4.44]  no    20/20
+  UniDepthV2-L, K         -33.01 [-62.04, -10.15]  behind     20/20  -29.11 [-56.03,  -6.79]  behind     20/20   +3.90 [ -1.82,  +9.61]  no    20/20
+  UniDepthV2-L, K+        -16.20 [-42.07,  +3.64]  not shown  20/20  -12.66 [-36.22,  +6.10]  not shown  20/20   +3.54 [ -1.06,  +8.43]  no    20/20
+  marks: 2 of 17 change their word; 2 of these with a shown change of the gain; 0 turn round
+
+CUT photos, six sets without DIODE
+                              gain at most tokens  word      seeds        gain at few tokens  word      seeds                    change  shown seeds
+  constant, K             -17.16 [-23.03, -12.79]  behind     20/20  -17.91 [-23.78, -13.44]  behind     20/20   -0.75 [ -2.11,  +0.52]  no    20/20
+  MetricAnything, U       +22.32 [+15.16, +29.69]  ahead      20/20  +15.66 [ +7.73, +23.49]  ahead      20/20   -6.66 [ -9.71,  -4.14]  yes   20/20
+  MetricAnything, U+      +16.38 [+10.07, +23.02]  ahead      20/20   +9.91 [ +2.73, +17.05]  ahead      20/20   -6.47 [ -9.47,  -3.93]  yes   20/20
+  MetricAnything, K       -15.61 [-25.85,  -7.58]  behind     20/20  -14.26 [-25.45,  -5.32]  behind     20/20   +1.35 [ -1.54,  +3.70]  no    20/20
+  MetricAnything, K+       +1.32 [ -7.17,  +8.58]  not shown  20/20   +3.10 [ -5.86, +10.64]  not shown  20/20   +1.77 [ -0.79,  +3.90]  no    20/20
+  FoundationGeo-1.1, U    +15.98 [ +4.53, +25.62]  ahead      20/20  +11.77 [ -0.39, +22.54]  not shown  20/20   -4.20 [ -8.36,  -0.42]  yes   20/20  WORD CHANGES
+  FoundationGeo-1.1, U+    +9.55 [ -3.17, +20.32]  not shown  20/20   +5.76 [ -8.22, +17.78]  not shown  20/20   -3.80 [ -8.57,  +0.35]  no    20/20
+  FoundationGeo-1.1, K    -18.29 [-39.02,  -2.45]  behind     20/20  -10.51 [-28.27,  +3.74]  not shown  20/20   +7.78 [ +2.93, +13.32]  yes   20/20  WORD CHANGES
+  FoundationGeo-1.1, K+    -0.96 [-16.27, +11.98]  not shown  20/20   +6.27 [ -6.57, +17.65]  not shown  20/20   +7.24 [ +3.20, +11.75]  yes   20/20
+  UniK3D-L, U             +11.55 [ -0.12, +21.94]  not shown  14/20   +5.16 [ -5.83, +14.88]  not shown  20/20   -6.39 [-11.64,  -1.52]  yes   20/20  not steady: most
+  UniK3D-L, U+             +4.79 [ -7.36, +15.31]  not shown  20/20   -1.31 [-13.45,  +9.10]  not shown  20/20   -6.09 [-12.01,  -0.96]  yes   20/20
+  UniK3D-L, K              -5.26 [-27.10, +10.84]  not shown  20/20   -3.40 [-24.03, +12.23]  not shown  20/20   +1.86 [ -2.23,  +5.90]  no    20/20
+  UniK3D-L, K+            +10.16 [ -6.86, +23.32]  not shown  20/20  +12.31 [ -3.46, +24.90]  not shown  20/20   +2.15 [ -1.40,  +5.66]  no    20/20
+  UniDepthV2-L, U          -1.87 [-13.94,  +9.03]  not shown  20/20   -6.39 [-18.61,  +4.71]  not shown  20/20   -4.52 [ -8.92,  -0.37]  yes   20/20
+  UniDepthV2-L, U+         -9.65 [-22.22,  +1.31]  not shown  20/20  -13.63 [-26.71,  -2.14]  behind     20/20   -3.98 [ -8.88,  +0.35]  no    20/20  WORD CHANGES
+  UniDepthV2-L, K         -24.59 [-44.98,  -9.62]  behind     20/20  -21.13 [-40.87,  -6.08]  behind     20/20   +3.46 [ -1.79,  +8.69]  no    20/20
+  UniDepthV2-L, K+         -6.34 [-21.99,  +6.05]  not shown  20/20   -2.73 [-17.62,  +9.34]  not shown  20/20   +3.61 [ -0.57,  +7.88]  no    20/20
+  marks: 3 of 17 change their word; 2 of these with a shown change of the gain; 0 turn round
+
+SUMMARY
+
+=== WHOLE photos
+  changed words, DIODE by scans: 3: MetricAnything, U+ (ahead -> not shown); UniK3D-L, K+ (ahead -> not shown); UniDepthV2-L, K+ (behind -> not shown)
+  changed words, DIODE by scenes: 4: MetricAnything, U+ (ahead -> not shown); UniK3D-L, K+ (ahead -> not shown); UniDepthV2-L, K (behind -> not shown); UniDepthV2-L, K+ (behind -> not shown)
+  changed words, six sets without DIODE: 5: MetricAnything, U (ahead -> not shown); MetricAnything, U+ (ahead -> not shown); MetricAnything, K+ (behind -> not shown); UniDepthV2-L, U (not shown -> behind); UniDepthV2-L, K (behind -> not shown)
+  firm changes: 1
+    MetricAnything, U+: ahead -> not shown, change of the gain -5.7 [-8.5, -3.3], -5.6 [-8.6, -3.0]
+    not firm: UniK3D-L, K+: change of the gain not shown with DIODE by scans; change of the gain not shown with DIODE by scenes; a word not steady with DIODE by scenes (most 20/20, few 18/20)
+    not firm: UniDepthV2-L, K: no change of the word with DIODE by scans; ends at different words
+    not firm: UniDepthV2-L, K+: a word not steady with DIODE by scenes (most 13/20, few 20/20)
+  SENTENCE WHOLE: The tokens change verdicts: MetricAnything, U+ (ahead -> not shown, change of the gain -5.7 [-8.5, -3.3], -5.6 [-8.6, -3.0]). [3 of 17 words change, 2 of them with a shown change of the gain (DIODE by scans); 4 of 17 words change, 3 of them with a shown change of the gain (DIODE by scenes)] Lists of changed words: DIODE by scans: MetricAnything, U+ (ahead -> not shown); UniK3D-L, K+ (ahead -> not shown); UniDepthV2-L, K+ (behind -> not shown) | DIODE by scenes: MetricAnything, U+ (ahead -> not shown); UniK3D-L, K+ (ahead -> not shown); UniDepthV2-L, K (behind -> not shown); UniDepthV2-L, K+ (behind -> not shown) | six sets without DIODE: MetricAnything, U (ahead -> not shown); MetricAnything, U+ (ahead -> not shown); MetricAnything, K+ (behind -> not shown); UniDepthV2-L, U (not shown -> behind); UniDepthV2-L, K (behind -> not shown).
+
+=== CUT photos
+  changed words, DIODE by scans: 3: FoundationGeo-1.1, U (ahead -> not shown); FoundationGeo-1.1, K (behind -> not shown); UniK3D-L, U (ahead -> not shown)
+  changed words, DIODE by scenes: 2: FoundationGeo-1.1, K (behind -> not shown); UniK3D-L, U (ahead -> not shown)
+  changed words, six sets without DIODE: 3: FoundationGeo-1.1, U (ahead -> not shown); FoundationGeo-1.1, K (behind -> not shown); UniDepthV2-L, U+ (not shown -> behind)
+  firm changes: 2
+    FoundationGeo-1.1, K: behind -> not shown, change of the gain +6.4 [+2.4, +10.7], +7.4 [+3.2, +12.1]
+    UniK3D-L, U: ahead -> not shown, change of the gain -4.2 [-8.4, -0.2], -4.4 [-8.9, -0.3]
+    not firm: FoundationGeo-1.1, U: no change of the word with DIODE by scenes
+  SENTENCE CUT: The tokens change verdicts: FoundationGeo-1.1, K (behind -> not shown, change of the gain +6.4 [+2.4, +10.7], +7.4 [+3.2, +12.1]); UniK3D-L, U (ahead -> not shown, change of the gain -4.2 [-8.4, -0.2], -4.4 [-8.9, -0.3]). [3 of 17 words change, 3 of them with a shown change of the gain (DIODE by scans); 2 of 17 words change, 2 of them with a shown change of the gain (DIODE by scenes)] Lists of changed words: DIODE by scans: FoundationGeo-1.1, U (ahead -> not shown); FoundationGeo-1.1, K (behind -> not shown); UniK3D-L, U (ahead -> not shown) | DIODE by scenes: FoundationGeo-1.1, K (behind -> not shown); UniK3D-L, U (ahead -> not shown) | six sets without DIODE: FoundationGeo-1.1, U (ahead -> not shown); FoundationGeo-1.1, K (behind -> not shown); UniDepthV2-L, U+ (not shown -> behind).

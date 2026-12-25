@@ -1,0 +1,109 @@
+{
+ "rows": [
+  {
+   "id": "M622.1",
+   "numbers_row": "N945",
+   "source_value": "0.00051484 (largest median |ours - published|, MetricAnything, unknown camera); printed as the bound 'within .0006'",
+   "source_where": "research_autonomy/audits/A1_replication/verify/V3_within_0005/v3_check.out.txt:15",
+   "cause": "LIST_ERROR",
+   "explanation": "The paper prints a bound ('to within .0006'), not a point value. The frozen list compared .0006 as a point with tolerance .000055. The blind value .00051 and the source .00051484 both lie under the bound. .0006 is the shortest one-digit bound that holds: '.0005' would be false, because two cells are .000515.",
+   "verification": "Reran the source check v3_check.py on the stored records. Its output is byte-identical to v3_check.out.txt and gives largest median 0.00051484.",
+   "verified_value": 0.00051484,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/verify/V3_within_0005/v3_check.py \"$PWD\" | grep -m1 largest",
+   "correction": "",
+   "matters": "No; the bound holds."
+  },
+  {
+   "id": "M639.8",
+   "numbers_row": "N940",
+   "source_value": "6 of 20 seeds (10,000 draws each, seeds 20261224+1..20, constant .040744)",
+   "source_where": "research_autonomy/audits/A2_code_audit/repro/L08_intervals_seeds_1.out.txt:3",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The count over 20 seeds is itself random. The source's 20 seeds give 6, reproduced exactly with constant .040744 and also with .0407. Over 2,000 further seeds of 10,000 draws, the share with the upper end below 0 is .176 (.040744) or .155 (.0407). That is 3.5 or 3.1 expected out of 20; the blind 3.4 is this expectation. The chance of 6 or more is .12 or .08, so the source's seeds came out high but plausible. The verdict 'not shown' (upper end +.38 with 10 million draws, N946) does not depend on this.",
+   "verification": "diagnose/N5/m639_seeds.py rebuilds L08's per-place means and draws from the same files. It prints 'below 0 in 6 of 20' for the source seeds with both constants, and p = .1755 / .1550 over 2,000 seeds (m639_seeds.out.txt).",
+   "verified_value": 6,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/D11_new/diagnose/N5/m639_seeds.py",
+   "correction": "Optional: 'the interval lies below 0 in 6 of 20 seeds' -> 'the interval of 10,000 draws lies below 0 in 6 of our 20 seeds, in about one seed of six over 2,000'",
+   "matters": "No; 'on the edge, not shown' stands. '6 of 20' overstates the long-run share (about 16-18%)."
+  },
+  {
+   "id": "M685.6",
+   "numbers_row": "N954",
+   "source_value": "+.689 (scene5, empty table, median over the five X22 models of each model's mean e, whole photos, true camera)",
+   "source_where": "research_autonomy/experiments/X28_hammer_ruler/RESULT.md:43 (step1.out.txt:81; code/step1_join.py:306)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper says only 'the models read the empty table +.69'. It names neither the five models of Table S7 on whole photos, nor the true camera, nor that the value is the middle (median) of the five. The paragraph before speaks of 25 published runs. The replicator took the mean of the five (.7005); the source takes the median (.688514).",
+   "verification": "diagnose/N5/m685_hammer.py, on the same input file as X28 (results/x22/records.jsonl.gz, sha256 ea51f2...), gives K scene5 naked: median of five +.688514, mean of five +.700490.",
+   "verified_value": 0.688514,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/D11_new/diagnose/N5/m685_hammer.py",
+   "correction": "'In one of these scenes the models read the empty table +.69 too far, but +.07 with objects on it, from the same places; in the other +.51 and +.31.' -> 'In one of these scenes the five models of Table S7 (whole photos, true camera; middle of the five) read the empty table +.69 too far, but +.07 with objects on it, from the same places; in the other +.51 and +.30.'",
+   "matters": "No claim changes; the text should define the aggregate."
+  },
+  {
+   "id": "M685.7",
+   "numbers_row": "N954",
+   "source_value": "+.069 (scene5, with objects, median of five, K, whole photos)",
+   "source_where": "research_autonomy/experiments/X28_hammer_ruler/RESULT.md:43 (step1.out.txt:82)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as M685.6. The median of five gives +.069455, which prints as +.07. The mean of five, the replicator's reading, gives +.103.",
+   "verification": "m685_hammer.py: K scene5 with objects, median +.069455, mean +.103278.",
+   "verified_value": 0.069455,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/D11_new/diagnose/N5/m685_hammer.py",
+   "correction": "See M685.6 (one combined rewrite of line 685).",
+   "matters": "No."
+  },
+  {
+   "id": "M685.8",
+   "numbers_row": "N994",
+   "source_value": "+.508 (scene10, empty table, median of five, K, whole photos)",
+   "source_where": "research_autonomy/experiments/X28_hammer_ruler/RESULT.md:44 (step1.out.txt:81)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "Same as M685.6. The median of five gives +.508282, which prints as +.51; the mean of five gives +.498. NUMBERS N994 also mislabels the value as a 'mean signed error of the models'.",
+   "verification": "m685_hammer.py: K scene10 naked, median +.508282, mean +.497813.",
+   "verified_value": 0.508282,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/D11_new/diagnose/N5/m685_hammer.py",
+   "correction": "See M685.6. In NUMBERS N994, 'mean signed error of the models' -> 'median over the five models of their mean signed error'.",
+   "matters": "No."
+  },
+  {
+   "id": "M685.9",
+   "numbers_row": "N994",
+   "source_value": "+.305 in RESULT.md; full value +.304732 (scene10, with objects, median of five, K)",
+   "source_where": "research_autonomy/experiments/X28_hammer_ruler/RESULT.md:44 (step1.out.txt:82)",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The DIFFERS comes from reading the mean of five (.2705) where the source takes the median (.304732). Separately, the paper's +.31 is a double rounding: .304732 was printed as .305 in RESULT.md and then rounded again to .31. The correct two-digit value is +.30.",
+   "verification": "m685_hammer.py: K scene10 with objects, median +.304732 (2 dp +.30), mean +.270501.",
+   "verified_value": 0.304732,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B audits/A1_replication/D11_new/diagnose/N5/m685_hammer.py",
+   "correction": "'in the other +.51 and +.31.' -> 'in the other +.51 and +.30.' (together with the rewrite given for M685.6); NUMBERS N994 value '+.508; +.305' -> '+.508; +.3047'",
+   "matters": "One printed digit is wrong (.31 -> .30); no claim changes."
+  },
+  {
+   "id": "M687.4",
+   "numbers_row": "N939",
+   "source_value": "3 of 17 verdicts change on whole photos (main seed)",
+   "source_where": "research_autonomy/experiments/X25_tokens/judge.out.txt:50 (UniK3D-L U at line 34: 'same words with other seeds 2, 19 of 20')",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The pre-registered rule (X25 SPEC line 35) takes each word from one fixed seed. It names UniK3D-L over MoGe-2 without the camera, whole photos, most tokens, as not steady before the run: 'not shown' with our seed, 9.5 [-.0, 18.1], 'ahead' with most others. With the main seed the count is 3. In 17 of the judge's 20 other seeds the count is 4, because this verdict then changes from 'ahead' to 'not shown'; its change of gain, -.6 [-5.2, 3.9], is not shown. The blind 4 is that modal count. The firm list is unaffected.",
+   "verification": "Reran code/x25/judge.py on results/x25; the output is identical to judge.out.txt (3 of 17). diagnose/N5/m687_per_seed.py counts per seed: whole photos, seven sets, counts over the 20 other seeds [3,3,3,4 x17]; UniK3D-L U changes in 17 of 20.",
+   "verified_value": 3,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B code/x25/judge.py results/x25 | sed -n '50p'",
+   "correction": "Optional: 'Of 17 verdicts 3 change on whole and 3 on cut photos' -> 'Of 17 verdicts 3 change on whole and 3 on cut photos with our draws (on whole photos 4 with most other draws: UniK3D-L over MoGe-2 without the camera is on the border from the start)'",
+   "matters": "No firm verdict changes; the count 3 rests on the main seed (4 in 17 of 20 other seeds)."
+  },
+  {
+   "id": "M687.14",
+   "numbers_row": "N944",
+   "source_value": "4 verdicts change on cut photos without DIODE (main seed)",
+   "source_where": "research_autonomy/experiments/X25_tokens/judge.out.txt:154 (UniK3D-L U at line 138: 'same words with other seeds 7, 20 of 20 ... ON THE BORDER')",
+   "cause": "REDRAW_NOISE",
+   "explanation": "On six cut sets, UniK3D-L over MoGe-2 without the camera at most tokens is 11.5 [0.0, 22.1], 'ahead' with the main seed but in only 7 of 20 other seeds. The SPEC (line 77) named it on the border before the run. With the main seed the count is 4. In 13 of 20 other seeds it is 3, which equals the blind value (UniK3D-L 'ahead' in 5 of 20 of the replicator's seeds).",
+   "verification": "judge.py rerun identical to the source (4 of 17 at line 154). m687_per_seed.py: six sets, cut photos, counts over the 20 other seeds [3 x13, 4 x7]; UniK3D-L U changes in 7 of 20.",
+   "verified_value": 4,
+   "command": "cd research_autonomy && OMP_NUM_THREADS=1 nice -n 15 ~/.venvs/orin/bin/python -I -B code/x25/judge.py results/x25 | sed -n '154p'",
+   "correction": "Optional: '(5 on whole, 4 on cut photos)' -> '(5 on whole, 4 on cut photos; 3 on cut photos with most other draws)'",
+   "matters": "No firm verdict changes; the count 4 rests on the main seed (3 in 13 of 20 other seeds)."
+  }
+ ],
+ "notes": "I found a cause for all 8 DIFFERS rows; the blind classes are unchanged, and no verdict or claim changes.\n\n- **One digit is wrong in the paper (M685.9):** line 685 prints +.31, but the value is +.304732. RESULT.md printed it as .305 and the paper rounded that again; the correct value is +.30.\n- **M622.1 is a list error:** the paper's \".0006\" is a bound (\"to within .0006\"), and the source value .00051484 lies under it.\n- **M685.6 to M685.9 are ambiguous text:** the four values are the median over the five Table S7 models (whole photos, true camera). The paper names neither the models nor that average. The replicator took the mean of the five, which explains all four DIFFERS. NUMBERS N994 also calls the value a \"mean\".\n- **M639.8, M687.4 and M687.14 are redraw noise:** each paper value is true for the source's own draws, but the count changes with other seeds.\n  - M639.8: the source's 20 seeds give 6 of 20; over 2,000 further seeds about 3.1 to 3.5 of 20 is expected.\n  - M687.4 and M687.14 depend on UniK3D-L verdicts that the X25 rules named as border cases before the run. With the main seed the counts are 3 and 4. Most of the 20 other seeds give 4 and 3, the replicator's values.\n\nI gave exact paper-text corrections for line 685 (name the models and the median; +.31 -> +.30) and for the wording of NUMBERS N994. The corrections for lines 639 and 687 are optional wording.\n\nAll runs were CPU only, with `-I -B` so that no bytecode caches were written, and I wrote only under diagnose/N5/. Reruns of v3_check.py and code/x25/judge.py gave output identical to the stored files. Everything is in research_autonomy/audits/A1_replication/D11_new/diagnose/N5/:\n- DIAGNOSIS.md\n- m639_seeds.py and m639_seeds.out.txt\n- m685_hammer.py and m685_hammer.out.txt\n- m687_per_seed.py and m687_per_seed.out.txt\n- v3_check_rerun.out.txt\n- x25_judge_rerun.out.txt"
+}

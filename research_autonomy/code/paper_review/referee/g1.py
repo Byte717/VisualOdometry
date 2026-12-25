@@ -1,6 +1,6 @@
 # stored per-photo errors of the spent fresh-data test only; no photo, no depth file
 import gzip,json,numpy as np
-B='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
+B='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/experiments/R2/gate1_records/'
 T={}
 for z in('zedd','rellis','fiord'):
     R={}

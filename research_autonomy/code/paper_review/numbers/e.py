@@ -1,5 +1,5 @@
 import json,re,hashlib,numpy as np,collections
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/r4_C1/runs/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/r4_C1/runs/'
 S=['NYUv2','KITTI','ETH3D','iBims-1','DDAD','DIODE','HAMMER']
 lk=lambda s:int(hashlib.sha256(('v6split1:eth3d:'+s).encode()).hexdigest(),16)%100>=80
 def pl(s,i,sc):

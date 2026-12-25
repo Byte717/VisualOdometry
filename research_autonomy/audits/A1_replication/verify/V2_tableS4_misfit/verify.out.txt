@@ -1,0 +1,26 @@
+1. crossings of turn-push up_down with matters (px)
+NYUv2      matters 0.053 printed   55 units.json  55.3 | semilog 55.319 linear 57.271 loglog 57.294 localpow 55.116 | (y2/y1)/(x2/x1) [np.float64(0.965), np.float64(0.996), np.float64(1.029), np.float64(1.004), np.float64(1.006), np.float64(1.01), np.float64(1.117)]
+KITTI      matters 0.046 printed  5.9 units.json   5.9 | semilog 5.913 linear 6.256 loglog 6.259 localpow 6.252 | (y2/y1)/(x2/x1) [np.float64(1.002), np.float64(1.001), np.float64(1.007), np.float64(1.007), np.float64(1.03), np.float64(1.07), np.float64(1.034)]
+DDAD       matters 0.034 printed  5.5 units.json   5.5 | semilog 5.474 linear 5.810 loglog 5.827 localpow 5.752 | (y2/y1)/(x2/x1) [np.float64(1.017), np.float64(1.02), np.float64(1.035), np.float64(1.076), np.float64(1.156), np.float64(1.261), np.float64(1.061)]
+RELLIS-3D  matters 0.039 printed  8.5 units.json   8.5 | semilog 8.480 linear 8.672 loglog 8.669 localpow 8.629 | (y2/y1)/(x2/x1) [np.float64(1.067), np.float64(1.042), np.float64(0.975), np.float64(0.991), np.float64(0.981), np.float64(0.992), np.float64(0.99)]
+ETH3D      matters 0.041 printed   36 units.json  36.3 | semilog 36.265 linear 37.776 loglog 37.262 localpow 39.763 | (y2/y1)/(x2/x1) [np.float64(0.995), np.float64(1.02), np.float64(1.004), np.float64(0.961), np.float64(0.898), np.float64(0.808), np.float64(0.824)]
+FIORD      matters 0.076 printed   50 units.json  49.7 | semilog 49.727 linear 52.351 loglog 52.452 localpow 52.076 | (y2/y1)/(x2/x1) [np.float64(1.01), np.float64(1.008), np.float64(0.997), np.float64(0.982), np.float64(0.994), np.float64(1.029), np.float64(1.025)]
+
+2. leave-one-out: predict interior grid value from its two neighbours (all ten sets, turn push up_down)
+semilog  n=60 median |err| 0.251  mean err +0.245  share >0 1.00
+linear   n=60 median |err| 0.012  mean err +0.010  share >0 0.68
+loglog   n=60 median |err| 0.012  mean err +0.006  share >0 0.63
+
+3. RELLIS-3D: photos both readers call wrong on the same side: [('rellis_00004_000053', ('up-left', '6'), ('left', '5')), ('rellis_00000_001095', ('down', '13'), ('down', '20')), ('rellis_00002_001169', ('up-left', '7'), ('up-left', '6'))]
+semilog  first count 1.862  second count (without rellis_00000_001095, the ~19 px photo) 0.306
+linear   first count 1.689  second count (without rellis_00000_001095, the ~19 px photo) 0.275
+loglog   first count 1.693  second count (without rellis_00000_001095, the ~19 px photo) 0.276
+localpow first count 1.687  second count (without rellis_00000_001095, the ~19 px photo) 0.268
+
+4. share of the place part given by the planted size 1 (turn, up_down) under each rule
+KITTI      size 1   5.9 units.json share 1.0 | semilog 0.996 linear 0.889 loglog 0.888 localpow 0.890
+DDAD       size 1   5.5 units.json share 1.0 | semilog 1.010 linear 0.891 loglog 0.886 localpow 0.909
+RELLIS-3D  size 1   8.5 units.json share 1.0 | semilog 1.006 linear 0.961 loglog 0.962 localpow 0.971
+NYUv2      size 1   9.6 units.json share 0.03 | semilog 0.030 linear 0.027 loglog 0.027 localpow 0.027
+ETH3D      size 1  15.4 units.json share 0.237 | semilog 0.238 linear 0.234 loglog 0.234 localpow 0.220
+FIORD      size 1  15.4 units.json share 0.085 | semilog 0.086 linear 0.084 loglog 0.084 localpow 0.084

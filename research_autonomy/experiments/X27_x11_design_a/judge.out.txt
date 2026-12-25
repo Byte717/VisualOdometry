@@ -1,0 +1,30 @@
+rows: {'save': 12, 'reference': 12, 'groups': 36, 'arm': 114, 'void': 9} (want {'void': 9, 'save': 12, 'reference': 12, 'groups': 36, 'arm': 114}); duplicates 0; end row True; checks passed True: COMPLETE
+C = 151 cycles; e = (n* - 200 - 604) / 4832; a yardstick is readable if its cut lies at n >= 2060 (real bed, e = 0.26) or 3220 (planted bed, e = 0.5) on all 3 seeds
+real, point 0.2: yardstick probe loss (dev-A loss: cut at n = {1: 80, 2: 512, 3: 272}; probe loss: cut at n = {1: 5968, 2: 5744, 3: 5952})
+real, point 0.5: yardstick probe loss (dev-A loss: cut at n = {1: 112, 2: 64, 3: 560}; probe loss: cut at n = {1: 5792, 2: 5824, 3: 6000})
+planted, point 0.2: yardstick probe loss (dev-A loss: cut at n = {201: 144, 202: 624, 203: 1392}; probe loss: cut at n = {201: 5952, 202: 6000, 203: 5616})
+planted, point 0.5: yardstick probe loss (dev-A loss: cut at n = {201: 288, 202: 112, 203: 256}; probe loss: cut at n = {201: 6000, 202: 5008, 203: 5904})
+
+best narrow rate per grouping, median of 3 seeds (marked yardstick first):
+  planted 0.2 probe loss coupling: e* 0.406 at rate 0.001; per rate 0.00025: 0.220, 0.001: 0.406, 0.004: -0.049
+  planted 0.2 probe loss random: e* 0.009 at rate 0.001; per rate 0.00025: 0.007, 0.001: 0.009, 0.004: 0.009
+  planted 0.2 probe loss similar: e* 0.404 at rate 0.001; per rate 0.00025: 0.216, 0.001: 0.404, 0.004: 0.007
+  planted 0.5 probe loss coupling: e* 0.506 at rate 0.001; per rate 0.00025: 0.051, 0.001: 0.506, 0.004: 0.043
+  planted 0.5 probe loss random: e* 0.051 at rate 0.00025; per rate 0.00025: 0.051, 0.001: -0.039, 0.004: -0.039
+  planted 0.5 probe loss similar: e* 0.487 at rate 0.001; per rate 0.00025: 0.146, 0.001: 0.487, 0.004: -0.039
+  real 0.2 probe loss coupling: e* 0.012 at rate 0.00025; per rate 0.00025: 0.012, 0.001: -0.029, 0.004: -0.029
+  real 0.2 probe loss random: e* -0.010 at rate 0.00025; per rate 0.00025: -0.010, 0.001: -0.029, 0.004: -0.029
+  real 0.2 probe loss similar: e* -0.007 at rate 0.00025; per rate 0.00025: -0.007, 0.001: -0.029, 0.004: -0.029
+  real 0.5 probe loss coupling: e* 0.102 at rate 0.00025; per rate 0.00025: 0.102, 0.001: -0.031, 0.004: -0.031
+  real 0.5 probe loss random: e* -0.031 at rate 0.00025; per rate 0.00025: -0.031, 0.001: -0.031, 0.004: -0.031
+  real 0.5 probe loss similar: e* 0.103 at rate 0.00025; per rate 0.00025: 0.103, 0.001: -0.031, 0.004: -0.031
+controls: {"null 0.2": {"median": -0.029334932956881825, "seeds": {"1": -0.029334932956881825, "2": 0.0447761082292327, "3": -0.07388030352085907}, "spread": 0.11865641175009177}, "null 0.5": {"median": -0.03144806283521496, "seeds": {"1": 0.10300269972706469, "2": -0.10455378597810015, "3": -0.03144806283521496}, "spread": 0.20755648570516483}, "PC1 planted, the measure can see a saving": {"0.2": false, "0.5": true}, "PC2 planted, the measure can see a better grouping": {"0.2": true, "0.5": true}, "null control": true, "void check": {"void": true, "hits of 3 per setting": {"rate 0.00025 tau 30": 0, "rate 0.00025 tau 100": 1, "rate 0.00025 tau 300": 1, "rate 0.0005 tau 30": 2, "rate 0.0005 tau 100": 2, "rate 0.0005 tau 300": 1, "rate 0.001 tau 30": 0, "rate 0.001 tau 100": 0, "rate 0.001 tau 300": 0}, "best accuracy per setting": {"rate 0.00025 tau 30": 0.9086, "rate 0.00025 tau 100": 0.909, "rate 0.00025 tau 300": 0.9086, "rate 0.0005 tau 30": 0.9106, "rate 0.0005 tau 100": 0.9108, "rate 0.0005 tau 300": 0.9106, "rate 0.001 tau 30": 0.9086, "rate 0.001 tau 100": 0.9086, "rate 0.001 tau 300": 0.9074}}}
+notes:
+  real 0.2: best cell coupling at rate 0.00025, e* 0.012 (exact), seeds [(1, -0.007, 'exact'), (2, 0.0448, 'exact'), (3, 0.0125, 'exact')]; null median -0.029, spread 0.119
+  real 0.2: the best rate of coupling lies at the bottom edge of the narrow-rate grid; a FAILS there is weaker (RULES 5)
+  real 0.2: e of the best cell minus the same seed's null e: median 0.022
+  real 0.5: best cell similar at rate 0.00025, e* 0.103 (exact), seeds [(1, 0.1027, 'exact'), (2, 0.1128, 'exact'), (3, 0.0633, 'exact')]; null median -0.031, spread 0.208
+  real 0.5: the best rate of similar lies at the bottom edge of the narrow-rate grid; a FAILS there is weaker (RULES 5)
+  real 0.5: e of the best cell minus the same seed's null e: median 0.095
+MARKS: {"design (Mark 1)": "UNCLEAR", "coupling (Mark 2)": "UNCLEAR", "bed void": true, "one GPU seconds, e* >= .26 (reported only)": {"0.2": false, "0.5": false}}
+VERDICT: VOID (the narrow net alone reaches the target; Design A cannot be judged on this bed) design UNCLEAR ("not killed, screen" if WORKS), coupling UNCLEAR

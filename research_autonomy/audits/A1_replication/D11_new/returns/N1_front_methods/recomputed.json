@@ -1,0 +1,780 @@
+{
+ "group": "N1_front_methods",
+ "task": "D11_new blind recomputation, front matter and methods (abstract, sections 1, 2, 3, 4, 7): 77 rows",
+ "items": [
+  {
+   "id": "M16.5",
+   "status": "computed",
+   "point": 4,
+   "method": "npz published MoGe-2 (unknown camera, cut): per set, mean |e+.0407| vs mean |e| (photos equal within place, places equal); count of sets with gain > 0. Per set %: NYUv2 -8.23, KITTI 19.73, ETH3D -6.69, iBims-1 12.48, DDAD -0.67, DIODE 11.34, HAMMER 6.62",
+   "ambiguity": "Row text says the constant is fitted on the other benchmarks; the abstract ties 'on 4 of 7' to .0407 (7.9%). Primary: .0407.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "LOSO constant fitted on the other six benchmarks",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "M16.8",
+   "status": "computed",
+   "point": 7,
+   "method": "npz moge2_withK + .0407 vs moge2_withK, per-set gain; count of sets with gain < 0. Per set %: NYUv2 -14.98, KITTI -38.79, ETH3D -11.33, iBims-1 -2.65, DDAD -27.48, DIODE -8.03, HAMMER -19.40",
+   "ambiguity": "Constant read as .0407 (paper 5.5, S9 row 3).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.12",
+   "status": "computed",
+   "point": 0.541102,
+   "lo": 0.290178,
+   "hi": 0.792026,
+   "lo_sd": 0,
+   "hi_sd": 0,
+   "n_seeds": null,
+   "B": null,
+   "exact_interval": false,
+   "method": "c_place per benchmark from npz (unknown camera, cut). A line's error at a place = mean of its members' place-mean signed e (MoGe-2 + metricanything_pointmap; unidepth_v2 + unik3d). Each line's set mean is subtracted; c = 2 mean(ab)/(mean a^2 + mean b^2). Mean over 7 sets with a 95% t interval (6 df). Per set: NYUv2 .772, KITTI .686, ETH3D .198, iBims-1 .730, DDAD .495, DIODE .141, HAMMER .767",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.14",
+   "status": "computed",
+   "point": 0.498088,
+   "method": "As M16.12 on whole photos: x22 frame W, cam U (own runs) for 6 sets, with the record's place field; DIODE from npz (the loader changes nothing there). t interval [.2646, .7315]. Per set: NYUv2 .760, KITTI .494, ETH3D .208, iBims-1 .646, DDAD .459, DIODE .141, HAMMER .778",
+   "ambiguity": "DIODE taken from the published cut run.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "18 published runs, *_withK vs moge2_withK, gain in mean |e| with sets equal; stratified place redraw, same draws for all models, 20 seeds x B=10000 (B=1000 gives the same count); count with mean lower end > 0",
+   "ambiguity": "18 runs = Table 5 rows + note (moge2_vitl_normal, moge3, moge3_vitg, depth_pro, 8 smaller sizes).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Per-set gains of the 18 runs over MoGe-2 (unknown camera, cut); 95% t interval over the 7 values (6 df); count with lower end > 0",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "gate1_records families ZEDD, RELLIS-3D, FIORD; 338 photos (46+200+92)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.w5",
+   "status": "computed",
+   "point": 5,
+   "method": "Distinct single models with arms in the gate1 records: foundationgeo, metricanything_pointmap, moge2, unidepth_v2, unik3d",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M16.w6",
+   "status": "computed",
+   "point": 7,
+   "method": "X14 reader answers (a*.csv, b*.csv) joined to result/key.json; the S7/SPEC 5 words applied per set. NYUv2, iBims-1 and DIODE fit; the other 7 cannot be judged",
+   "ambiguity": "Key directions 90/270 read as image convention (90 = down); under 90 = up no reader finds any planted fault. The SPEC 6 program check (can only remove 'fits') was not applied, so 7 is a lower bound.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "key direction 90 = up",
+     "point": 10
+    }
+   ]
+  },
+  {
+   "id": "M16.w7",
+   "status": "computed",
+   "point": 0,
+   "method": "Check design (X14 READER.txt): readers judge only position in the photo ('Bad distance. You judge only the place'); no answer judges distance, so 0 of 10 sets",
+   "ambiguity": "A design property, not a measured count.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M26.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs Table F.1 of [1]; no stored copy and no internet. The npz holds size factors only (no delta1/AbsRel per photo)."
+  },
+  {
+   "id": "M38.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "18 runs vs MoGe-2, unknown camera, cut; place redraw 20 seeds x B=10000; count with interval above 0. B=1000: 5; edge rule: 5",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M38.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "18 runs vs MoGe-2 + .0407, unknown camera, cut; 20 seeds x B=10000; count with interval above 0 (depthpro2_h, metricanything_pointmap). B=1000: 2",
+   "ambiguity": "The own-constant count is M394.w2 (2 clear).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M38.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "t interval over the 7 per-set gains for all 18 runs in each of three comparisons (over MoGe-2; over MoGe-2 + .0407; true camera); count with lower end > 0: 0, 0, 0",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M38.w4",
+   "status": "computed",
+   "point": 3,
+   "method": "Leave one benchmark out (six sets equal, same draws, 20 seeds x B=10000). Ahead of MoGe-2 (5): KITTI->2, iBims-1->3, DIODE->3, HAMMER->4. Ahead of MoGe-2 + .0407 (2): ETH3D->3. True camera (0): KITTI->1, HAMMER->1. All three counts change",
+   "ambiguity": "A count is taken to change when its number of leads changes.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M38.w5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The eight 'older' models of S9 are listed only in A3 CV1 code/result files (no pre-run SPEC or RULES file); no raw record."
+  },
+  {
+   "id": "M39.4",
+   "status": "computed",
+   "point": 14.837094,
+   "lo": -0.634055,
+   "hi": 29.220797,
+   "lo_sd": 0.681404,
+   "hi_sd": 0.339783,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "gate1 zedd + fiord, ensemble/U vs metricanything_pointmap/U; |e_med| per place (ZEDD 46, FIORD 4), places equal, two sets equal; stratified place redraw, same draw for both arms",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M39.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "gate1 rellis place labels <drive>_b<k>: 5 drive prefixes",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M39.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "As M16.w5",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M40.2",
+   "status": "computed",
+   "point": 0.541102,
+   "lo": 0.290178,
+   "hi": 0.792026,
+   "lo_sd": 0,
+   "hi_sd": 0,
+   "n_seeds": null,
+   "B": null,
+   "exact_interval": false,
+   "method": "As M16.12",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M40.4",
+   "status": "computed",
+   "point": null,
+   "lo": -0.168617,
+   "hi": 1.250821,
+   "lo_sd": 0,
+   "hi_sd": 0,
+   "exact_interval": false,
+   "method": "95% t prediction interval from the seven c_place values: mean +- t(.975,6)*sd*sqrt(1+1/7), raw scale",
+   "ambiguity": "Formula and level not stated. Primary is the raw-scale t prediction interval, chosen before computing; its upper end exceeds the c_place bound of 1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "t prediction interval on Fisher z (atanh), back-transformed",
+     "lo": -0.307816,
+     "hi": 0.930015
+    }
+   ]
+  },
+  {
+   "id": "M40.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Number of the seven per-benchmark c_place values (M16.12) above 0",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M42.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "X6_claim1/PROTOCOL.md (pre-run plan) names two sets: Wanderland and MAN TruckScenes",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M42.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No raw record of checks by people exists."
+  },
+  {
+   "id": "M48.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrative from the project log (N115); no raw per-idea record identified."
+  },
+  {
+   "id": "M48.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "'Led to a method' is a judgement, not a field of any record; the 51/33 ideas are not in the ledger."
+  },
+  {
+   "id": "M48.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "EXPERIMENT_LEDGER.jsonl (id/registered fields only): 23 later-search entries (ids starting with X); registered=false: X7.CAMERA",
+   "ambiguity": "Later search taken as the X-prefixed entries; 'rules fixed first' read as registered=true.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M48.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "'Led to a method' is a judgement, not a ledger field."
+  },
+  {
+   "id": "M55.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs Table 5 of [1] or per-photo failure flags of its 12 known-camera models; not stored, the npz has no delta1, and the 12 runs cannot be identified."
+  },
+  {
+   "id": "M63.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Literature-survey count; no internet, no raw data."
+  },
+  {
+   "id": "M63.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Literature-survey count; no internet, no raw data."
+  },
+  {
+   "id": "M63.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Literature-survey count; no internet, no raw data."
+  },
+  {
+   "id": "M65.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Literature-search count; no internet, no raw data."
+  },
+  {
+   "id": "M79.1",
+   "status": "computed",
+   "point": 157,
+   "method": "npz NYUv2 photos, blocks int(photo number)//8; equals the x22 place labels",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.3",
+   "status": "computed",
+   "point": 215,
+   "method": "iLab pu1/nyu_room_ids.json (per-photo room ids of our 654 photos): unique ids",
+   "ambiguity": "The project derived this file from NYU's labelled .mat, which is not stored, so the mapping was not re-derived.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.4",
+   "status": "computed",
+   "point": 50,
+   "method": "npz DDAD photos, blocks int(time step)//80; equals the x22 place labels",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.6",
+   "status": "computed",
+   "point": 37,
+   "method": "X20 ddad_val_scene_map.csv (scene_list.json gives the same): blocks containing >= 2 scenes; histogram 1:13, 2:31, 3:6",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.7",
+   "status": "computed",
+   "point": 50,
+   "method": "Distinct scene ids of the 1,000 DDAD photos",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.8",
+   "status": "computed",
+   "point": 23,
+   "method": "X20 scene_drives.json per-scene start/end: sorted by start, a new drive when a scene starts > 60 s after the end of all earlier scenes",
+   "ambiguity": "I saw the file's header group count when opening it. Gaps between consecutive starts give 25.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "consecutive starts <= 60 s apart",
+     "point": 25
+    }
+   ]
+  },
+  {
+   "id": "M79.9",
+   "status": "computed",
+   "point": 20,
+   "method": "gate1 rellis distinct place labels",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.10",
+   "status": "computed",
+   "point": 5,
+   "method": "gate1 rellis drive prefixes 00000-00004",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.13",
+   "status": "computed",
+   "point": 7,
+   "method": "npz HAMMER place labels",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M79.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Maximum number of scenes in one DDAD block",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M99.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "npz runs with no partner for the other camera setting: da3_metric_withK, depthvlm_withK, metric3d_v2, metric3d_v2_vitg_withK, metric3d_v2_vits_withK, metricanything_depthmap; 4 models",
+   "ambiguity": "Assumes the unsuffixed metric3d_v2 and metricanything_depthmap are true-camera runs.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "only *_withK names",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "M99.w2",
+   "status": "computed",
+   "point": 6,
+   "method": "Same list: six unpaired runs",
+   "ambiguity": "As M99.w1",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "only *_withK names",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "M101.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Encoders come from the model papers; no stored papers found locally or on iLab; code/train_overlap.md is off limits."
+  },
+  {
+   "id": "M101.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "Arithmetic: 8 - 3",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M103.5",
+   "status": "computed",
+   "point": 640,
+   "method": "Widths after the loader (x22 frame L fed sizes): NYUv2 640, iBims-1 640, KITTI 750, DDAD 1400, HAMMER 1664, ETH3D 2048, DIODE 1024 (unchanged)",
+   "ambiguity": "Read as the photos on which the published errors were computed (after the loader). Stored photos (iLab moge_eval) are 624 (NYUv2) to 2048 wide.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "stored benchmark photos",
+     "point": 624
+    }
+   ]
+  },
+  {
+   "id": "M103.6",
+   "status": "computed",
+   "point": 2048,
+   "method": "As M103.5 (ETH3D 2048)",
+   "ambiguity": "As M103.5",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "stored benchmark photos",
+     "point": 2048
+    }
+   ]
+  },
+  {
+   "id": "M103.7",
+   "status": "computed",
+   "point": 0.000515,
+   "method": "x22 frame L (own loader runs, 179 photos per model, no DIODE) vs npz published e: per-model median |diff|, max over the 5 models (unknown camera). moge2 .000443, MA .000515, FG .000515, UniV2 .000425, UniK3D .000470; true camera max .000355",
+   "ambiguity": "The paper's check (D97) may have used other photos; x22 L is the only stored per-photo pairing. Read as max over models of the median |diff| in ln units.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "max over models and both camera settings",
+     "point": 0.000515
+    }
+   ]
+  },
+  {
+   "id": "M105.w2",
+   "status": "computed",
+   "point": 10,
+   "method": "iLab data/mb/ETH3D (own photos prepared without the loader, NOTE: prep_video eth()): 10 scenes, 373 photos",
+   "ambiguity": "Assumes mb/ETH3D is the ETH3D input of 5.6/S2.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M139.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Stored texts of the papers [10]-[14] not found locally (literature/, context/) or on iLab."
+  },
+  {
+   "id": "M147.6",
+   "status": "computed",
+   "point": 10,
+   "method": "npz ETH3D scenes (= iLab mb/ETH3D)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.7",
+   "status": "computed",
+   "point": 13,
+   "method": "iLab data/moge_eval/ETH3D scene folders",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.8",
+   "status": "computed",
+   "point": 373,
+   "method": "npz ETH3D photos",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.9",
+   "status": "computed",
+   "point": 454,
+   "method": "iLab moge_eval/ETH3D photos over all 13 scenes",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Distinct sets in the npz",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "moge_eval scenes not in the npz: delivery_area, pipes, terrace",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "iLab moge_eval/DDAD md5 of all 1,000 image.jpg: byte-identical images under two ids, each pair with two different depth md5s: val/002506 & val/001705 (CAMERA_05); val/001879 & val/000148 (CAMERA_05). All four ids are in the npz, with slightly different e",
+   "ambiguity": "Read as photos whose image occurs twice with different depth files.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M147.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "Distinct depth-file md5s per duplicated image (2 in each pair)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M148.5",
+   "status": "computed",
+   "point": 5,
+   "method": "As M79.10",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M148.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Later sets in gate1_records",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M148.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No stored record gives the location (campus) of the RELLIS-3D drives."
+  },
+  {
+   "id": "M149.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "reports/c1_training_data.csv: of the size-network/constant families, ARKitScenes and Argoverse 2 are the ones the paper also scores (others: CARLA, Hypersim, PanoInfinigen, TartanAir V2, MetricScenes)",
+   "ambiguity": "Count of a list; the file has 7 families in all.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M149.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Training lists come from the model papers or code/train_overlap.md (off limits)."
+  },
+  {
+   "id": "M150.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Check-only set TUM-Ref (iLab data/TUM-Ref, one sequence)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M386.1",
+   "status": "computed",
+   "point": 0.541102,
+   "lo": 0.290178,
+   "hi": 0.792026,
+   "lo_sd": 0,
+   "hi_sd": 0,
+   "n_seeds": null,
+   "B": null,
+   "exact_interval": false,
+   "method": "As M16.12",
+   "ambiguity": "Interval kind is not stated at line 386; taken as the t interval of 5.3.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M386.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "As M16.w6",
+   "ambiguity": "As M16.w6",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "key direction 90 = up",
+     "point": 10
+    }
+   ]
+  },
+  {
+   "id": "M390.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "As M16.w5",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M392.1",
+   "status": "computed",
+   "point": 23.239296,
+   "lo": 14.620228,
+   "hi": 29.062905,
+   "lo_sd": 0.643887,
+   "hi_sd": 0.307379,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "True camera, npz *_withK; line place error = mean of members' place means of signed e; average = (a+b)/2; gain = 100(1 - RMSE(avg)/min(RMSE a, RMSE b)) over 157 redrawn places, better line chosen again in each draw",
+   "ambiguity": "Gain over the better line read as the cut in RMSE (Table 4 last column).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M392.2",
+   "status": "computed",
+   "point": 37.880339,
+   "lo": 17.74014,
+   "hi": 50.895716,
+   "lo_sd": 1.153507,
+   "hi_sd": 0.553451,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As M392.1 on KITTI (28 places)",
+   "ambiguity": "As M392.1",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M392.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "M392.1 statistic on the ten sets (ZEDD/RELLIS/FIORD from gate1 /K arms); exact intervals (all n^n draws) for HAMMER, ETH3D, FIORD. Lower end > 0 on NYUv2 and KITTI only (HAMMER hi .98, lo -45.4)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M394.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "As M38.w2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M394.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Own constants: for each benchmark k = -(weighted median of e on the other six; photos equal within place, places within set, sets equal), refitted in every draw, for all 18 runs and MoGe-2; 20 seeds x B=5000. DP2-h 19.65 [10.65, 27.26] 20/20; MA 17.48 [10.93, 24.09] 20/20; UniK3D-L 10.23 [0.10 sd .23, 18.95] 13/20 seeds, so on the edge",
+   "ambiguity": "'Lead clearly' read with the edge rule of 3.1 (>= 19 of 20 seeds).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "count of mean lower end > 0 (no edge rule)",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "M394.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "As M16.w2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M396.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "As M16.8",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M396.w3",
+   "status": "computed",
+   "point": 2.044175,
+   "method": "gate1 rellis.jsonl.gz (motion-compensated, the scored file): MoGe-2 mean |e_med| over 20 places, true camera .4787 / unknown .2342",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "kind A, .479/.234",
+     "point": 2.047009
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/D11_new/LIST_D11NEW.json (my 77 rows)",
+  "research_autonomy/audits/A1_replication/D11_new/PAPER_d11b.md (lines 1-181, 214-323, 383-402, 542, 572-590, 691-774; grep hits incl. 683)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-35)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz, rellis.jsonl.gz, fiord.jsonl.gz, rellis_nocomp.jsonl.gz",
+  "research_autonomy/results/x22/records.jsonl.gz; results/x22/log.txt (first 30 lines)",
+  "research_autonomy/experiments/R2/PROTOCOL.md (grep, no hit)",
+  "research_autonomy/experiments/R2/PANEL.md (INADVERTENT: 3 lines printed by a grep for 'nocomp'; method information only)",
+  "research_autonomy/experiments/R2/parity.json (head and structure: aggregates, NOT used)",
+  "research_autonomy/experiments/R2/gate2_eth3d.json (structure only: aggregates, NOT used)",
+  "research_autonomy/experiments/X20_ddad_second_truth/ddad_val_scene_map.csv, scene_list.json, scene_drives.json",
+  "reasonedIdeas/other_directions_checks/place_units/RULES.md (grep lines on rooms/scenes)",
+  "research_autonomy/experiments/X14_old_truth/SPEC.md (lines 28-56), READER.txt (lines 1-40), CHANGES.md (grep), answers/a1-a5.csv, b1-b5.csv, result/key.json",
+  "research_autonomy/EXPERIMENT_LEDGER.jsonl (fields id, date, status prefix, registered only)",
+  "research_autonomy/reports/c1_training_data.csv",
+  "research_autonomy/experiments/X6_claim1/PROTOCOL.md (grep count of set names)",
+  "iLab read-only: /common/users/$USER/vo/data/moge_eval/* (listing, image sizes, DDAD md5), data/mb/ETH3D (listing, index head, NOTE), data/TUM-Ref (listing), pu1/nyu_room_ids.json",
+  "directory listings only: research_autonomy/literature, context, context/online, X14_old_truth, place_units, X6_claim1, audits/A3_claims/followups/CV1",
+  "~/.claude memory ilab-access.md"
+ ],
+ "ambiguities": [
+  "Place units: NYUv2 blocks int(id)//8 (157) and DDAD int(step)//80 (50) match the x22 labels. All stored labels give the Table 4 counts; no S5 exception applies.",
+  "The 18 runs: Table 5 rows plus its note. metric3d_v2 and metricanything_depthmap are excluded (no unknown-camera partner).",
+  "Lead counts use the mean lower end over 20 seeds x B=10000. M394.w2 'clearly' uses the edge rule: UniK3D-L is shown in 13/20 seeds, so it is on the edge.",
+  "M16.5/M16.8: the constant is .0407. The LOSO reading gives the same count for M16.5.",
+  "M40.4: method not stated. Primary is the raw-scale 95% t prediction interval [-.169, 1.251]; the Fisher-z alternative gives [-.308, .930].",
+  "M392.1/2: gain over the better line read as the RMSE cut, better line chosen again in each draw.",
+  "M103.5/6: widths read as after the loader (640-2048); stored photos are 624-2048.",
+  "M103.7: only 179 x22 frame-L photos are stored per-photo own loader runs.",
+  "M147.w3: by image hash, two DDAD images occur twice, each with two different depth files.",
+  "M16.w6/M386.w1: key direction convention inferred as 90 = down. The SPEC 6 program check was not applied, so 7 is a lower bound.",
+  "M99.w1/w2: the unsuffixed metric3d_v2 and metricanything_depthmap are taken as true-camera runs.",
+  "M79.8: drive rule read as 'more than 60 s after the end of all earlier scenes' (23); consecutive starts give 25."
+ ],
+ "notes": "Scripts and outputs are in research_autonomy/audits/A1_replication/D11_new/recompute/N1_front_methods/, with the full return in recomputed.json and the method write-up in NOTES.md. Of 77 rows, 62 are computed and 15 cannot be. Place intervals redraw whole places within each set, with the same draws for every model in a comparison; lo/hi are means over seeds with their sd. One forbidden file was touched by accident: a grep printed 3 lines of R2/PANEL.md, which held method information only. parity.json and gate2_eth3d.json were opened only far enough to see they hold aggregates, and were not used. The first 'ilab status' call printed the login name to tool output only (BSD sed lacks \\b); nothing containing the name was written to any file."
+}

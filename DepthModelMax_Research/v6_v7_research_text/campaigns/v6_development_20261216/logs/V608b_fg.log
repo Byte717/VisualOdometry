@@ -1,0 +1,52 @@
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/scale.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  tl += float(l) * len(idx)
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: divide by zero encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: overflow encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:53: RuntimeWarning: invalid value encountered in matmul
+  G = Z @ Z.T
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: divide by zero encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: overflow encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:43: RuntimeWarning: invalid value encountered in matmul
+  Uty = U.T @ y
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: divide by zero encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: overflow encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:44: RuntimeWarning: invalid value encountered in matmul
+  return {a: U @ (Uty / (lam + a)) for a in alphas}
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: divide by zero encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: overflow encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:62: RuntimeWarning: invalid value encountered in matmul
+  pred = G[np.ix_(va, tr)] @ c + m
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: divide by zero encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: overflow encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:67: RuntimeWarning: invalid value encountered in matmul
+  self.w = Z.T @ c
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: divide by zero encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: overflow encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+/Users/Shared/Code/Projects/VisualOdometry/depthModelMax/v6/heads.py:71: RuntimeWarning: invalid value encountered in matmul
+  return self.b + self.std(np.asarray(X, np.float64)) @ self.w
+          camera            scale  composite_absrel  rel_vs_unknown_baseline                                               ci_vs_unknown_baseline  composite_known_baseline  worst_domain_rel_vs_unknown  heldout_camera_rel  rmse_logf
+0         solver         no_scale            0.1004                   0.0000                                                      [0.0, 0.0, 0.0]                    0.0902                       0.0000              0.0000     0.0623
+1         solver   train_constant            0.1005                   0.0004  [0.0004035452592485722, -0.007849933392726707, 0.00873371151391153]                    0.0902                       0.0275             -0.0098     0.0623
+2         solver  mlp_GP_seedmean            0.0893                  -0.1112     [-0.11121937919228253, -0.162397136508029, -0.07051662784419989]                    0.0902                      -0.0245              0.0695     0.0623
+3       B_pooled         no_scale            0.0892                  -0.1115   [-0.11153656017840863, -0.19026971273729495, -0.04467756239117087]                    0.0902                      -0.0313             -0.0133     0.0343
+4       B_pooled   train_constant            0.0892                  -0.1117   [-0.11172553321428724, -0.19005582491971967, -0.04482353275568212]                    0.0902                      -0.0316             -0.0135     0.0343
+5       B_pooled  mlp_GP_seedmean            0.0864                  -0.1397   [-0.13970270088578274, -0.19580317482170184, -0.09172140996292098]                    0.0902                      -0.0241              0.0406     0.0343
+6   E_A+D+pooled         no_scale            0.0909                  -0.0948     [-0.09484219678502559, -0.15266331710335318, -0.045592704349031]                    0.0902                      -0.0314             -0.0084     0.0322
+7   E_A+D+pooled   train_constant            0.0909                  -0.0948  [-0.09480141654956553, -0.15260995560472204, -0.045547615872690524]                    0.0902                      -0.0313             -0.0084     0.0322
+8   E_A+D+pooled  mlp_GP_seedmean            0.0884                  -0.1196     [-0.1196226666381256, -0.1622704077745415, -0.07863225723318466]                    0.0902                      -0.0122              0.0819     0.0322
+9         F_true         no_scale            0.0902                  -0.1020  [-0.10203299204840477, -0.14646823277695847, -0.042887810946349685]                    0.0902                       0.1571             -0.0137     0.0000
+10        F_true   train_constant            0.0901                  -0.1032   [-0.10322456730043861, -0.1478024385546596, -0.044118921347062245]                    0.0902                       0.1446             -0.0135     0.0000
+11        F_true  mlp_GP_seedmean            0.0836                  -0.1676    [-0.1676375280245359, -0.22432485416482603, -0.11015627458861031]                    0.0902                       0.0043              0.0710     0.0000

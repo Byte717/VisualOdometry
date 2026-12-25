@@ -1,0 +1,30 @@
+{
+ "group": "G11_cameras",
+ "rows": [
+  {
+   "id": "L651.3",
+   "source_value": "+0.104 (23 of 23 too far)",
+   "source_where": "code/x16/same_photos.py:43 (h = {r: ... for r in E if r.endswith('_withK')}); N558; experiments/X16_benchmark_cutouts/same_photos.out.txt",
+   "source_method": "min over runs selected by r.endswith('_withK') of the place-equal mean signed e on HAMMER",
+   "cause": "SOURCE_ERROR",
+   "explanation": "The source selects true-camera runs by the '_withK' suffix (the same trap as A2 #2). In the DIMED npz two runs that exist only with the true camera carry no suffix: metric3d_v2 and metricanything_depthmap (the paper's sections 3.2 and S1 count Metric3D v2 and MetricAnything's depth-map model as true-camera models). The source's 23 are MoGe-2, the 18 and da3, depthvlm, metric3d_v2_vitg, metric3d_v2_vits; the paper's text names 'four that we have only with the true camera', i.e. the four models. With the paper's set (19 + metric3d_v2, da3, depthvlm, metricanything_depthmap) 22 of 23 come out too far on HAMMER: MetricAnything's depth-map model is too near (-.144, places equal); the middle run is +.210. With all 25 true-camera runs: 24 of 25 too far, smallest -.144, middle +.242. The A1 replicator's first version made the same suffix error and agreed with the printed values; it was rerun after the team lead pointed out the trap (method information).",
+   "verification": "recompute/G11_cameras/fix_selector/hammer_runs_fixed.py on errors_44runs.npz: set A n=23, 22 positive, min -0.1439 (metricanything_depthmap), median +0.2096; set B n=25, 24 positive, min -0.1439, median +0.2418; suffix set reproduces +0.1044/+0.2418.",
+   "verified_value": -0.1439,
+   "correction": "Line 651: 'All 23 published runs with the true camera (MoGe-2, the 18 of section 5.5 and four that we have only with the true camera) come out too far on HAMMER (the mean signed error is +.104 at least and +.242 for the middle run)' -> 'Of the 23 published runs with the true camera (MoGe-2, the 18 of section 5.5 and four models that we have only with the true camera), 22 come out too far on HAMMER (the mean signed error is +.104 at least among them and +.210 for the middle run of all 23); MetricAnything's depth-map model comes out too near (-.144)'. Line 297 ('a set with seven places where all runs with the true camera come out too far'): 'where all runs with the true camera but one come out too far'. Recount N558 with the section 3.2 set.",
+   "matters": "yes for the wording of a claim ('all ... too far' on HAMMER, lines 297 and 651): one true-camera run is too near; the HAMMER caveat itself (most runs too far, cause unknown) stands."
+  },
+  {
+   "id": "L651.4",
+   "source_value": "+0.242",
+   "source_where": "code/x16/same_photos.py:43 (h = {r: ... for r in E if r.endswith('_withK')}); N558; experiments/X16_benchmark_cutouts/same_photos.out.txt",
+   "source_method": "median over the same suffix-selected 23 runs",
+   "cause": "SOURCE_ERROR",
+   "explanation": "Same cause as L651.3. Median over the paper's 23 runs is +.210; over all 25 true-camera runs +.242 (the printed value equals the median of the suffix set only).",
+   "verification": "as L651.3",
+   "verified_value": 0.2096,
+   "correction": "As L651.3 (+.242 -> +.210 for the middle of the 23).",
+   "matters": "no verdict; wording of line 651"
+  }
+ ],
+ "notes": "Written by the A1 lead after the team lead flagged the suffix trap; source code read after the blind phase."
+}

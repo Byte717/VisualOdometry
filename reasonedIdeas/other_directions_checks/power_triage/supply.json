@@ -1,0 +1,144 @@
+{
+ "R4.C1": {
+  "unit": "site, within 7 benchmark sets (sets equal; 3 seeds averaged)",
+  "n_used": 372,
+  "supply_max": 442,
+  "design_effect": null,
+  "design": "Add the already-scored ZEDD (46), RELLIS-3D (20) and FIORD (4) sites to condition 3 (this changes the registered 7-set estimand; the 7 sets have no unused sites); no design effect is named for condition 3.",
+  "cost": "CPU under 0.1 h, 0 GPU h, 0 GB (saved predictions); not costed by the archive. Full-recipe retrain instead: about 23 GPU h a run.",
+  "citations": [
+   "research_autonomy/results/r4_C1/verdict.json:6-200 (sites 157,28,10,100,50,20,7)",
+   "research_autonomy/results/r4_C1/audit.txt:19-21 (46,20,4)",
+   "research_autonomy/results/r4_C1/runs/b0/panel/ (ZEDD, RELLIS-3D, FIORD files)",
+   "research_autonomy/code/c1_score.py:48-53",
+   "research_autonomy/experiments/R4_final/PROTOCOL.md:86",
+   "research_autonomy/context/driver/R4_rulings.md:55",
+   "research_autonomy/reports/FINAL_REPORT.md:669"
+  ],
+  "same_estimand": false,
+  "within_limits": true,
+  "flag_note": "adds the three Gate 1 sets to a set-equal seven-set macro: another estimand"
+ },
+ "K44": {
+  "unit": "site (family-equal; 90% interval over site draws)",
+  "n_used": 147,
+  "supply_max": 437,
+  "design_effect": null,
+  "design": "Refit b_lens on C1 saved corrections over all stop sites (163) plus the gate sites (274, held out from training and selection), adding MoGe-2 true-focal errors where missing; no X5.2 run. X26 retested K44 and was stopped by its own positive control (43% at size rise .20, needed 80%), 0 GPU h.",
+  "cost": "About 0.2 GPU h or less, CPU minutes, under 1 GB (estimate; archive gives about 12 min GPU for the 1,129 stop-photo check step, none for gate views). design_effect .5 is the lens repair planted in the self-test, not a registered mark.",
+  "citations": [
+   "research_autonomy/experiments/X5/K44/RESULT.md:6",
+   "research_autonomy/experiments/X5/K44/AMENDMENT_1.md:11,16",
+   "research_autonomy/experiments/X5/K44/NOTES.md:7,87,116",
+   "research_autonomy/code/x5_lens.py:381-383",
+   "research_autonomy/experiments/X26_k44_retest/RESULT.md:10-22,56",
+   "research_autonomy/results/r4_C1/verdict.json (gate sites 45,40,1,21,78,83,6)"
+  ],
+  "same_estimand": false,
+  "within_limits": true,
+  "flag_note": "adds C1's 274 gate sites, which K44 and X26 never opened: another estimand; K44 is closed by X26",
+  "design_effect_note": "none named by K44; .5 was a self-test plant (x5_lens.py:381-383), reported only as a sensitivity"
+ },
+ "R3.cam1A": {
+  "unit": "scene (ETH3D and ARKit judge half; the rule should also resample cameras, only 3 camera types)",
+  "n_used": 14,
+  "supply_max": 30,
+  "design_effect": null,
+  "design": "Use all ETH3D and ARKit pack scenes (10 + 20), resampling cameras and scenes; the 16 added dev scenes were already seen (post hoc all-scene figure 8.8 [-5.9, 18.6]), so it is not a clean retest.",
+  "cost": "CPU under 0.1 h on stored records, 0 GPU h, 0 GB. K53-style real run about 0.2 GPU h.",
+  "citations": [
+   "research_autonomy/experiments/R3_explore/same-camera/RESULT.md:4,44",
+   "research_autonomy/experiments/R3_explore/same-camera/CHECK.md:17",
+   "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:2",
+   "research_autonomy/experiments/X10/K53/SPEC.md:12",
+   "research_autonomy/experiments/X10/K53/RESULT.md:2"
+  ],
+  "same_estimand": true,
+  "within_limits": false,
+  "flag_note": "the 16 added dev scenes were already seen (post-hoc all-scene figure exists)"
+ },
+ "R3.d11": {
+  "unit": "scene/site (judge half)",
+  "n_used": 24,
+  "supply_max": 386,
+  "design_effect": null,
+  "design": "Run MetricAnything plus the four consensus members on the exposed benchmark sites not in the pack (362 = 372 less 10 ETH3D) and apply the frozen prior weight offline.",
+  "cost": "Inference on one 24 GB GPU (tier T1) plus CPU re-solve; hours and GB not estimated by the archive.",
+  "citations": [
+   "research_autonomy/experiments/R3_explore/observability/RESULT.md:6",
+   "research_autonomy/experiments/R3_explore/observability/CHECK.md:14-17",
+   "research_autonomy/results/r4_C1/verdict.json:6-200",
+   "research_autonomy/context/driver/R3_ideas_driver.md:104-105"
+  ],
+  "same_estimand": false,
+  "within_limits": true,
+  "flag_note": "swaps judge-half scenes for one-image exposed benchmark sites: another estimand; needs GPU inference"
+ },
+ "R3.d15": {
+  "unit": "scene (4 video families, judge half)",
+  "n_used": 24,
+  "supply_max": 386,
+  "design_effect": null,
+  "design": "Apply the factor-1 readout (nothing fitted) to per-pixel four-member maps of the exposed benchmark sites (362 new), at full resolution.",
+  "cost": "Member inference on one 24 GB GPU (tier T0-T1); hours and GB not estimated by the archive.",
+  "citations": [
+   "research_autonomy/experiments/R3_explore/per-pixel-size/RESULT.md:42",
+   "research_autonomy/experiments/R3_explore/per-pixel-size/CHECK.md:13-22",
+   "research_autonomy/experiments/R3_explore/per-pixel-size/PLAN.md:16",
+   "research_autonomy/results/r4_C1/verdict.json:6-200",
+   "research_autonomy/context/driver/R3_ideas_driver.md:129"
+  ],
+  "same_estimand": false,
+  "within_limits": true,
+  "flag_note": "swaps judge-half scenes for exposed benchmark sites: another estimand; needs GPU inference"
+ },
+ "R3.sweep.4": {
+  "unit": "scene (judge half)",
+  "n_used": 24,
+  "supply_max": 386,
+  "design_effect": null,
+  "design": "Run the fixed stability-weight rule on one image per new exposed benchmark site (362), nothing refitted.",
+  "cost": "At most about 3.1 GPU h (the whole six-idea sweep on 400 images took 3.09); GB not estimated.",
+  "citations": [
+   "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:2",
+   "research_autonomy/experiments/R3_explore/gpu-sweep/PLAN.md:2",
+   "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_A.md:22-24",
+   "research_autonomy/reports/FINAL_REPORT.md:664",
+   "research_autonomy/results/r4_C1/verdict.json:6-200"
+  ],
+  "same_estimand": false,
+  "within_limits": true,
+  "flag_note": "swaps judge-half scenes for exposed benchmark sites: another estimand; gain SE driven by one outlier scene"
+ },
+ "K7": {
+  "unit": "ZEDD scene (usable)",
+  "n_used": 18,
+  "supply_max": 18,
+  "design_effect": null,
+  "design": "No added units without opening the closed ZEDD judge half and downloading its F2.8 frames; with both (not allowed here) the other 23 scenes could be run unchanged.",
+  "cost": "Within limits: none available. If opened: about 2 CPU min, 23 frames (about 33 MB), 0 GPU h. n_used is 18 usable of 23; supply_max counts the 23 open scenes.",
+  "citations": [
+   "research_autonomy/experiments/X1/K7/RESULT.md:2,13,18",
+   "research_autonomy/experiments/X1/K7/NOTES.md:13,55"
+  ],
+  "same_estimand": true,
+  "within_limits": true,
+  "flag_note": "no added unit within limits: the other ZEDD scenes are the closed judge half (and a download)"
+ },
+ "K13": {
+  "unit": "usable stop sign",
+  "n_used": 71,
+  "supply_max": 77,
+  "design_effect": null,
+  "design": "Without a download only the 16 pilot spare backs are on the cluster (about 6 usable, and they were used to check the mask rule); the 85 spare back signs (about 34 usable, total about 105) need new photos and sweeps.",
+  "cost": "With download: about 0.1 GPU h, about 300 MB, stop at 500 MB (archive, part B). supply_max 77 is estimated at the 71/176 usable rate and assumes the pilot files still exist.",
+  "citations": [
+   "research_autonomy/experiments/X2/K13/RESULT.md:6,8,20-21",
+   "research_autonomy/experiments/X2/K13/NOTES.md:9,84-90,121",
+   "research_autonomy/experiments/X2/K13/AMENDMENT_1.md:17,38"
+  ],
+  "same_estimand": true,
+  "within_limits": true,
+  "flag_note": "about 6 usable spare signs on the cluster without a download"
+ }
+}

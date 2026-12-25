@@ -1,0 +1,28 @@
+(a) which stored outputs print .234 or .479 (as a value token)
+  code/paper_numbers.out.txt: 0 lines []
+  code/paper_numbers_2.out.txt: 0 lines []
+  code/paper_numbers_3.out.txt: 0 lines []
+  code/x12/e28_without_diode.out.txt: 0 lines []
+  code/x12/e28_without_diode_2.out.txt: 0 lines []
+  reports/NUMBERS.md rows whose Value holds .234 or .479: []
+  PN part 2 has 12 lines; mentions of "moge2 error"/"own error": False
+  experiments/X6_claim1/CLAIM2_RULING.md: lines with both .234 and .479: [117, 240]
+  experiments/X18_information_ladder/RESULT.md: lines with both .234 and .479: [84]
+  experiments/X6_claim1/LINES_RESULT.md: lines with both .234 and .479: []
+
+(b) MoGe-2 mean |e| on the Gate 1 sets, ORIGINAL paper_numbers.table() (as in part 2: names, seven=False)
+  U ZEDD: 46 photos, 46 places | places equal .388 | photos equal .388
+  U RELLIS-3D: 200 photos, 20 places | places equal .234 | photos equal .234
+  U FIORD: 92 photos, 4 places | places equal .083 | photos equal .082
+  K ZEDD: 46 photos, 46 places | places equal .254 | photos equal .254
+  K RELLIS-3D: 200 photos, 20 places | places equal .479 | photos equal .479
+  K FIORD: 92 photos, 4 places | places equal .063 | photos equal .061
+  moge2 alone (no intersection), U RELLIS-3D: places equal .234
+  moge2 alone (no intersection), K RELLIS-3D: places equal .479
+
+(c) part 2 point gains over MoGe-2 from the same table (ORIGINAL gain(), point value only; printed: UniK3D K 23.7, UniDepthV2 K 37.5, without RELLIS-3D -17.2 / -2.4)
+  unik3d: K 23.7; K without RELLIS-3D -17.2
+  unidepth_v2: K 37.5; K without RELLIS-3D -2.4
+
+verdict input: the values .234 / .479 are reproduced from the stored records with the original code; no PN/PN2/PN3/ND/ND2 output and no NUMBERS row prints them,
+so "PN part 2" is not their source; their printed source is CLAIM2_RULING.md table 1 (and X18 RESULT.md:84).

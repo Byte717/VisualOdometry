@@ -1,0 +1,54 @@
+TB1 out.txt sha256 f4d2744c7c495f969556fc7be04911ee15d79c196d225aa83098c4433fbb0687
+TB1 per_run_sd.csv sha256 bd87c05e91eab5e696aafa375ebaeb4e06be67d5fccf8cd74b859c7060b99339
+TB1 controls.csv sha256 581b9a3315649b52e6a6e0d356ce79f60b1e73c283e5dcbd61b2dba89ba938f0
+TB1 truth_bound.py sha256 20c2dfeec744cc8a3239d2f791a4cd5808ef912a1508056fcbff14beb6984aa7
+
+1. Per predictor (368 TB1 rows): SD identical at 5 decimals in 368; eligibility identical in 368; camera group identical in 368; "verified five" flag identical in 368
+
+2. Per set and group (30 TB1 lines; mine from recount_per_run_sd.csv)
+set | group | R TB1/mine | B TB1/mine (run) | second TB1/mine (run) | U TB1/mine (run) | |dU| | mark TB1/mine
+DDAD | camera unknown | 19/19 | 0.038/0.038 (depthpro2_h/depthpro2_h) | 0.048/0.048 (foundationgeo/foundationgeo) | 0.050/0.050 (depthpro2_h/depthpro2_h) | 0.000 | no pass/no pass
+DDAD | true camera | 18/18 | 0.025/0.025 (unik3d_withK/unik3d_withK) | 0.028/0.028 (unidepth_v2_withK/unidepth_v2_withK) | 0.031/0.031 (unik3d_withK/unik3d_withK) | 0.000 | PASS/PASS
+DDAD | verified five, camera unknown | 12/12 | 0.048/0.048 (foundationgeo/foundationgeo) | 0.050/0.050 (unik3d_vitb/unik3d_vitb) | 0.058/0.058 (foundationgeo/foundationgeo) | 0.000 | no pass/no pass
+KITTI | camera unknown | 19/19 | 0.034/0.034 (unidepth_v2_vitb/unidepth_v2_vitb) | 0.036/0.036 (depthpro2_h/depthpro2_h) | 0.043/0.044 (unidepth_v2_vitb/unidepth_v2_vitb) | 0.001 | PASS/PASS
+KITTI | true camera | 23/23 | 0.018/0.018 (unidepth_v2_vits_withK/unidepth_v2_vits_withK) | 0.019/0.019 (unik3d_withK/unik3d_withK) | 0.024/0.024 (unik3d_withK/unik3d_withK) | 0.000 | PASS/PASS
+KITTI | verified five, camera unknown | 12/12 | 0.034/0.034 (unidepth_v2_vitb/unidepth_v2_vitb) | 0.039/0.039 (unik3d_vitb/unik3d_vitb) | 0.043/0.043 (unidepth_v2_vitb/unidepth_v2_vitb) | 0.000 | PASS/PASS
+NYUv2 | camera unknown | 22/22 | 0.051/0.051 (moge2_vitl_normal/moge2_vitl_normal) | 0.051/0.051 (moge3/moge3) | 0.062/0.063 (moge2_vitl_normal/moge2_vitl_normal) | 0.001 | no pass/no pass
+NYUv2 | true camera | 25/25 | 0.040/0.040 (depthvlm_withK/depthvlm_withK) | 0.043/0.043 (moge2_vitl_normal_withK/moge2_vitl_normal_withK) | 0.046/0.046 (depthvlm_withK/depthvlm_withK) | 0.000 | PASS/PASS
+NYUv2 | verified five, camera unknown | 15/15 | 0.051/0.051 (moge2_vitl_normal/moge2_vitl_normal) | 0.057/0.057 (four-model average/four-model average) | 0.062/0.062 (moge2_vitl_normal/moge2_vitl_normal) | 0.000 | no pass/no pass
+iBims-1 | camera unknown | 22/22 | 0.096/0.096 (foundationgeo/foundationgeo) | 0.113/0.113 (Uni line/Uni line) | 0.114/0.114 (foundationgeo/foundationgeo) | 0.000 | PASS/PASS
+iBims-1 | true camera | 25/25 | 0.078/0.078 (da3_metric_withK/da3_metric_withK) | 0.078/0.078 (foundationgeo_withK/foundationgeo_withK) | 0.095/0.095 (da3_metric_withK/da3_metric_withK) | 0.000 | PASS/PASS
+iBims-1 | verified five, camera unknown | 15/15 | 0.096/0.096 (foundationgeo/foundationgeo) | 0.113/0.113 (Uni line/Uni line) | 0.113/0.113 (foundationgeo/foundationgeo) | 0.000 | PASS/PASS
+HAMMER | camera unknown | 22/22 | 0.077/0.077 (depthpro2_h/depthpro2_h) | 0.134/0.134 (foundationgeo/foundationgeo) | 0.114/0.115 (depthpro2_h/depthpro2_h) | 0.001 | too few places/too few places to read
+HAMMER | true camera | 25/25 | 0.066/0.066 (depthpro2_h_withK/depthpro2_h_withK) | 0.079/0.079 (metricanything_depthmap/metricanything_depthmap) | 0.095/0.095 (depthpro2_h_withK/depthpro2_h_withK) | 0.000 | too few places/too few places to read
+HAMMER | verified five, camera unknown | 15/15 | 0.134/0.134 (foundationgeo/foundationgeo) | 0.149/0.149 (moge2_vitb/moge2_vitb) | 0.186/0.185 (foundationgeo/foundationgeo) | 0.001 | too few places/too few places to read
+ZEDD | camera unknown | 8/8 | 0.212/0.212 (foundationgeo/U/foundationgeo/U) | 0.314/0.314 (four-model average/four-model average) | 0.271/0.273 (foundationgeo/U/foundationgeo/U) | 0.002 | PASS/PASS
+ZEDD | true camera | 5/5 | 0.240/0.240 (foundationgeo/K/foundationgeo/K) | 0.291/0.291 (unidepth_v2/K/unidepth_v2/K) | 0.346/0.346 (foundationgeo/K/foundationgeo/K) | 0.000 | no pass/no pass
+ZEDD | verified five, camera unknown | 8/8 | 0.212/0.212 (foundationgeo/U/foundationgeo/U) | 0.314/0.314 (four-model average/four-model average) | 0.271/0.273 (foundationgeo/U/foundationgeo/U) | 0.002 | PASS/PASS
+DIODE | camera unknown | 22/22 | 0.074/0.074 (moge2/moge2) | 0.076/0.076 (moge3/moge3) | 0.094/0.094 (moge3/moge3) | 0.000 | no pass/no pass
+DIODE | true camera | 25/25 | 0.024/0.024 (metric3d_v2_vitg_withK/metric3d_v2_vitg_withK) | 0.027/0.027 (metric3d_v2/metric3d_v2) | 0.036/0.036 (metric3d_v2_vitg_withK/metric3d_v2_vitg_withK) | 0.000 | PASS/PASS
+DIODE | verified five, camera unknown | 15/15 | 0.074/0.074 (moge2/moge2) | 0.077/0.077 (moge2_vitl_normal/moge2_vitl_normal) | 0.098/0.098 (moge2/moge2_vitl_normal) | 0.000 | no pass/no pass  <- U from another run (not a mark)
+ETH3D | camera unknown | 17/17 | 0.074/0.074 (metricanything_pointmap/metricanything_pointmap) | 0.075/0.075 (MoGe line/MoGe line) | 0.106/0.106 (moge2_vitb/moge2_vitb) | 0.000 | no pass/no pass
+ETH3D | true camera | 22/22 | 0.020/0.020 (depthvlm_withK/depthvlm_withK) | 0.062/0.062 (moge3_withK/moge3_withK) | 0.030/0.030 (depthvlm_withK/depthvlm_withK) | 0.000 | PASS/PASS
+ETH3D | verified five, camera unknown | 10/10 | 0.074/0.074 (metricanything_pointmap/metricanything_pointmap) | 0.075/0.075 (MoGe line/MoGe line) | 0.104/0.104 (moge2_vitb/moge2_vitb) | 0.000 | no pass/no pass
+RELLIS-3D | camera unknown | 8/8 | 0.052/0.052 (MoGe line/MoGe line) | 0.053/0.053 (metricanything_pointmap/U/metricanything_pointmap/U) | 0.064/0.065 (MoGe line/MoGe line) | 0.001 | no pass/no pass
+RELLIS-3D | true camera | 5/5 | 0.039/0.039 (unidepth_v2/K/unidepth_v2/K) | 0.058/0.058 (unik3d/K/unik3d/K) | 0.052/0.052 (unidepth_v2/K/unidepth_v2/K) | 0.000 | no pass/no pass
+RELLIS-3D | verified five, camera unknown | 8/8 | 0.052/0.052 (MoGe line/MoGe line) | 0.053/0.053 (metricanything_pointmap/U/metricanything_pointmap/U) | 0.064/0.065 (MoGe line/MoGe line) | 0.001 | no pass/no pass
+FIORD | camera unknown | 8/8 | 0.054/0.054 (moge2/U/moge2/U) | 0.056/0.056 (MoGe line/MoGe line) | 0.071/0.071 (MoGe line/MoGe line) | 0.000 | too few places/too few places to read
+FIORD | true camera | 5/5 | 0.052/0.052 (moge2/K/moge2/K) | 0.068/0.068 (metricanything_pointmap/K/metricanything_pointmap/K) | 0.069/0.069 (moge2/K/moge2/K) | 0.000 | too few places/too few places to read
+FIORD | verified five, camera unknown | 8/8 | 0.054/0.054 (moge2/U/moge2/U) | 0.056/0.056 (MoGe line/MoGe line) | 0.071/0.071 (MoGe line/MoGe line) | 0.000 | too few places/too few places to read
+
+3. Headline marks: TB1 {'DDAD': 'no pass', 'KITTI': 'PASS', 'NYUv2': 'no pass', 'iBims-1': 'PASS', 'HAMMER': 'too few places to read', 'ZEDD': 'PASS'}
+   mine {'DDAD': 'no pass', 'KITTI': 'PASS', 'NYUv2': 'no pass', 'iBims-1': 'PASS', 'HAMMER': 'too few places to read', 'ZEDD': 'PASS'}
+   identical
+   KILL line: TB1 YES, mine YES: identical
+
+4. Plants passed of 200, TB1 / mine / difference (allowed +-3):
+   DDAD: 200 / 200 / +0
+   KITTI: 200 / 200 / +0
+   NYUv2: 200 / 200 / +0
+   iBims-1: 200 / 200 / +0
+   HAMMER: 184 / 187 / +3
+   ZEDD: 200 / 200 / +0
+
+VERDICT: PASS, TB1 confirmed; mismatches against the marks: 0

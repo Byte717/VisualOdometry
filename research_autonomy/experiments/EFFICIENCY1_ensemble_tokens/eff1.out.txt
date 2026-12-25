@@ -1,0 +1,34 @@
+EFFICIENCY-1  git HEAD 74931f1f10004be09a9039f0fd3415ea5418d34f
+  sha256 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e  research_autonomy/results/dimed_errors/errors_44runs.npz
+  sha256 78971d7f3d0463b3c822427b6459b8921c803e604d7a1c55ce05d4e4a57064e1  research_autonomy/results/x25/records.jsonl.gz
+  sha256 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d  research_autonomy/results/x22/records.jsonl.gz
+  sha256 850286a30f9c6fa23a1a50f902b986675c0f486fe15c5696edf14601be4b60ba  research_autonomy/code/x12/e28_without_diode.py
+  sha256 9b925f074d5000af4e962c5db6f66985bf8338755b035bd9a118ebb1b3b28549  research_ideas/efficiency1_ensemble_tokens/eff1.py
+  sha256 ccd5a5ddbcba574a641672dc866320cec3805d96ba14af9d1f8fb200c90a0e8f  research_ideas/efficiency1_ensemble_tokens/RULES.md
+  published rows kept 4325 (read_public drops 0)
+
+[L] photos 4325 (lost per set {'NYUv2': 0, 'KITTI': 0, 'ETH3D': 0, 'iBims-1': 0, 'DDAD': 0, 'DIODE': 0, 'HAMMER': 0})
+  P1 gate: most-token cut ensemble A 0.0993 (R2.A .101), gain over MoGe-2 29.70 (R2.A 12.3) -> FAILS
+  negative control (few := most): R 1.000000 [1.000000, 1.000000] -> holds
+  power P2: 5% planted rise (noise sd 0.0384) detected in 200 of 200 -> holds
+  R = A(ens few)/A(ens most): 0.9966 [0.9772, 1.0184]
+  R with cross-fitted offsets: 0.9969 [0.9769, 1.0195]
+  G = gain of the few-token ensemble over MetricAnything at most: 11.81 [4.71, 17.89]
+  description, per set: R NYUv2 0.937, KITTI 1.134, ETH3D 1.112, iBims-1 1.008, DDAD 0.974, DIODE 0.880, HAMMER 1.016
+  description, per set: G NYUv2 18.10, KITTI 35.86, ETH3D -26.82, iBims-1 37.10, DDAD -26.33, DIODE 18.51, HAMMER 9.55
+  description: hybrid (MA most, others few) / ens most: 0.9888; members few/most: metricanything_pointmap 1.018, foundationgeo 1.002, unidepth_v2 0.956, unik3d 0.997
+  description P3: MoGe-2, cut KITTI, mean e few - most +0.0401 (X17: more tokens lower e by .028, so expect > 0)
+
+[W] photos 4325 (lost per set {'NYUv2': 0, 'KITTI': 0, 'ETH3D': 0, 'iBims-1': 0, 'DDAD': 0, 'DIODE': 0, 'HAMMER': 0})
+  negative control (few := most): R 1.000000 [1.000000, 1.000000] -> holds
+  power P2: 5% planted rise (noise sd 0.0356) detected in 200 of 200 -> holds
+  R = A(ens few)/A(ens most): 0.9997 [0.9795, 1.0223]
+  R with cross-fitted offsets: 0.9910 [0.9705, 1.0148]
+  G = gain of the few-token ensemble over MetricAnything at most: 11.21 [3.48, 17.60]  (description)
+  description, per set: R NYUv2 0.975, KITTI 1.117, ETH3D 1.096, iBims-1 1.057, DDAD 0.987, DIODE 0.880, HAMMER 1.004
+  description, per set: G NYUv2 34.37, KITTI 41.56, ETH3D -28.87, iBims-1 33.71, DDAD -25.98, DIODE 18.51, HAMMER 5.10
+  description: hybrid (MA most, others few) / ens most: 0.9748; members few/most: metricanything_pointmap 1.034, foundationgeo 1.005, unidepth_v2 0.987, unik3d 0.957
+
+cost (X25 A4000 table, whole list, without reading photos): ensemble few 1.90 h, most 4.34 h, MetricAnything most 1.64 h: 1.16x and 2.65x
+
+MARK: NO MARK (gate P1 fails)

@@ -1,0 +1,32 @@
+picks recomputed: 78; final rows agree with the pick (lr, steps, tune_val): 78/78
+tuning rows carry no test field: ok
+HC2 picks at beta 0.05: ['lora-ginit', 'lora-galloc', 'warm-proj']
+record-count cells checked: 22
+warm-proj digits10 beta 0.05: grid points tied at the max val 0.1049: [(0.003, 4000), (0.003, 8000), (0.01, 4000), (0.01, 8000), (0.03, 4000), (0.03, 8000)]
+warm-proj digits10 beta 0.1: grid points tied at the max val 0.1049: [(0.003, 4000), (0.003, 8000), (0.01, 4000), (0.01, 8000), (0.03, 4000), (0.03, 8000)]
+tie: ('digits10', 0.05, 'warm-proj') 6
+tie: ('digits10', 0.1, 'warm-proj') 6
+picks with a tie at the top: 2
+built-in check rows: {('checkpoint_equals_short_run', True): 4, ('ref_full_equals_e6c', True): 60, ('ref_greedy_equals_e6d', True): 120}
+warm-proj digits10 beta 0.1 tuning diverged per lr: {0.003: 6, 0.01: 6, 0.03: 6, 0.1: 4} non-diverged rows: [(0.1, 4000, 100, 0.12), (0.1, 8000, 100, 0.072)]
+lora-u-beta collapsed finals (task, beta, seed, val loss): [('digits10', 0.05, 0, 2.3041), ('digits10', 0.1, 0, 2.3042), ('planted', 0.05, 2, 0.6933), ('planted', 0.05, 9, 0.6931), ('planted', 0.1, 8, 0.6932)] ln10 2.3026 ln2 0.6931
+ref - small-dense marks: ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS']
+ref - lora-u marks/means: [('FAILS', -41.9), ('FAILS', -28.5), ('FAILS', -14.0), ('FAILS', -29.6), ('FAILS', -6.1), ('WORKS', 5.6)]
+gradient arms vs small-dense, cells that are not FAILS: [('lora-gboth', 'digits10', 0.1, '-0.1 [-0.9, +0.7] 4/10 UNCLEAR'), ('warm-proj', 'global', 0.1, '+0.7 [+0.3, +1.1] 8/10 WORKS')]
+compute ratios LoRA / small-dense: [21.33, 10.51, 21.41, 10.59] ("about 10-21")
+error rows (task, beta, arm, lr, steps, seed): [('digits10', 0.05, 'warm-proj', 0.1, 4000, 102), ('digits10', 0.05, 'warm-proj', 0.1, 8000, 102), ('digits10', 0.05, 'warm-proj-bal', 0.1, 4000, 102), ('digits10', 0.05, 'warm-proj-bal', 0.1, 8000, 102), ('digits10', 0.1, 'warm-proj', 0.1, 4000, 102), ('digits10', 0.1, 'warm-proj', 0.1, 8000, 102), ('digits10', 0.1, 'warm-proj-bal', 0.1, 4000, 102), ('digits10', 0.1, 'warm-proj-bal', 0.1, 8000, 102), ('planted', 0.05, 'warm-proj', 0.1, 4000, 102), ('planted', 0.05, 'warm-proj', 0.1, 8000, 102), ('planted', 0.05, 'warm-proj-bal', 0.1, 4000, 102), ('planted', 0.05, 'warm-proj-bal', 0.1, 8000, 102), ('planted', 0.1, 'warm-proj', 0.1, 4000, 102), ('planted', 0.1, 'warm-proj', 0.1, 8000, 102), ('planted', 0.1, 'warm-proj-bal', 0.1, 4000, 102), ('planted', 0.1, 'warm-proj-bal', 0.1, 8000, 102)]
+HC2-style picks with exploratory arms: ['warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'warm-proj'] ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'WORKS']
+small-dense-ext picks: {('digits10', 0.05): (0.03, 8000), ('digits10', 0.1): (0.03, 2000), ('planted', 0.05): (0.003, 16000), ('planted', 0.1): (0.003, 16000), ('global', 0.05): (0.03, 16000), ('global', 0.1): (0.01, 8000)} small-dense picks: {('digits10', 0.05): (0.03, 8000), ('digits10', 0.1): (0.03, 2000), ('planted', 0.05): (0.03, 8000), ('planted', 0.1): (0.01, 4000), ('global', 0.05): (0.03, 8000), ('global', 0.1): (0.01, 8000)}
+E6f budgets from its records: {'digits10': 3914, 'planted': 3304, 'global': 3304} ; E6d formula gives {'digits10': 3914, 'planted': 3305}
+E6f share planted: 18.64
+figures/e7c_fill_decomp.csv rows checked: 56
+conf_extra kinds: Counter({('sd_loragrid', 'small-dense', 'digits10', 0.1): 10, ('fresh_hc1', 'lora-u', 'digits10', 0.1): 10, ('fresh_hc1', 'lora-gboth', 'digits10', 0.1): 10, ('fresh_hc1', 'lora-u', 'planted', 0.1): 10, ('fresh_hc1', 'lora-gboth', 'planted', 0.1): 10, ('fresh_hc1', 'lora-u', 'global', 0.1): 10, ('fresh_hc1', 'lora-gboth', 'global', 0.1): 10, ('fresh_hc1', 'lora-ufill', 'planted', 0.1): 10, ('fresh_hc1', 'lora-ufill', 'global', 0.1): 10})
+  words sec4 b0.05 control marks: ['UNCLEAR', 'UNCLEAR', 'FAILS']
+  words sec4 lora-u - sd marks: ['FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS', 'FAILS']
+  words sec7 expl picks: ['warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'lora-galloc', 'warm-proj-bal', 'warm-proj']
+kf4 marks (galloc - ufill, beta 0.1): ['UNCLEAR', 'UNCLEAR', 'UNCLEAR']
+
+bootstrap re-implementation identical to common.paired_ci: 366/366
+tables parsed: 21; cells compared: 273; numbers compared: 1616; words: 204
+MISMATCHES beyond rounding: 0
+EXIT 0

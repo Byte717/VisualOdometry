@@ -1,0 +1,1415 @@
+{
+ "group": "N3_54_56_S3_S5_6",
+ "task": "N3_54_56_S3_S5_6",
+ "items": [
+  {
+   "id": "M273.3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The .0469 constant needs MoGe-2 errors at its normal setting on the 165 stop places; stored stop errors (r4_C1 gate.jsonl e_old) are at the reduced setting, and S3 says its derivation is not on record."
+  },
+  {
+   "id": "M273.5",
+   "status": "computed",
+   "point": 0.062368,
+   "method": "constant minimising the family-equal mean |e_old + c| over the 165 stop places (role stop in results/r4_C1/runs/b0/gate.jsonl), all stored views",
+   "ambiguity": "Paper: fitted at 165 places; PROTOCOL Amendment 4: families equal. Which stored views (v=0, v=1) enter is not said; v=0 only gives .040744 (found after the primary was fixed).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "only stored views v=0 of each stop photo, families equal",
+     "point": 0.040744
+    },
+    {
+     "label": "parts equal (MetricScenes photo and video as two sets)",
+     "point": 0.0669
+    },
+    {
+     "label": "families equal, CARLA left out",
+     "point": 0.066184
+    },
+    {
+     "label": "all stop views pooled equally",
+     "point": 0.065071
+    }
+   ]
+  },
+  {
+   "id": "M273.6",
+   "status": "computed",
+   "point": 0.0624,
+   "method": "M273.5 rounded to four decimals",
+   "ambiguity": "As M273.5 (which stored stop views).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "v=0 views only, rounded",
+     "point": 0.0407
+    }
+   ]
+  },
+  {
+   "id": "M273.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "MoGe-2 published run, own constant refitted per draw on the other sets of the remaining six vs plain MoGe-2, U, cut; sets whose removal makes the 10,000-draw interval include 0: KITTI, iBims-1, DDAD, DIODE, HAMMER",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.5",
+   "status": "computed",
+   "point": 6,
+   "method": "families with gate places in r4_C1 gate.jsonl: 7; CARLA (one gate place) not counted as S3 says",
+   "ambiguity": "Depends on S3 statement that CARLA is not counted; the raw file has 7 families with gate places.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "distinct families in gate.jsonl and in config.json training dirs (MetricScenes in two parts)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M275.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "Table S1 recomputed: (1) 5 of 6 families better (met); (2) 11.10 [7.26, 14.80] (met); (3) over MoGe-2+.04074 3.77 [-1.18, 8.17], +.0469 3.31 [-1.91, 7.86] (not met); panel = deciding input",
+   "ambiguity": "Constant values .04074 and .0469 taken as printed.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M277.3",
+   "status": "computed",
+   "point": 7.145,
+   "method": "trained network (mean |e| over seeds b0-b2, r4_C1 panel) over our MoGe-2 (e_old) + .04074, six benchmarks without HAMMER, U; place bootstrap 10 seeds x 1000",
+   "ambiguity": "Section 5.4 says the network test used .04074; the row text says .0407. Primary .04074.",
+   "cannot_reason": "",
+   "lo": 1.437,
+   "hi": 12.176,
+   "lo_sd": 0.184,
+   "hi_sd": 0.264,
+   "n_seeds": 10,
+   "B": 1000,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": 7.149,
+     "lo": 1.443,
+     "hi": 12.178
+    }
+   ]
+  },
+  {
+   "id": "M277.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "distinct place labels in r4_C1 panel/FIORD.jsonl (92 photos)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M277.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "kinds of leak in results/r4_C1/leaks.json: ARKitScenes_poster_views, Argoverse2_within_30m",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M297.4",
+   "status": "computed",
+   "point": 0.14576,
+   "method": "npz published MoGe-2 run, U, cut, mean |e| with photos equal within a set, sets equal (places-equal value .1412)",
+   "ambiguity": "Which MoGe-2 run 5.1 uses is not said; published run used.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M297.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "of 26 entries of Table 5 cols 1-4, count whose place interval (10,000 draws) and t interval over seven per-set gains both exclude 0 in the same direction: const col4",
+   "ambiguity": "Typical gain read as mean of per-set gains; the log-ratio reading also gives 1.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M299.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "Table 5 cols 1-2 (13 entries): exclude 0 on seven sets but include 0 without DIODE (10,000 draws)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M301.3",
+   "status": "computed",
+   "point": 7.692,
+   "method": "results/x25 few tokens (1,200; Uni level low), cut (frame L; DIODE frame W), U: UniK3D-L over MoGe-2, seven sets, DIODE 20 scans; place bootstrap 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -1.582,
+   "hi": 15.839,
+   "lo_sd": 0.353,
+   "hi_sd": 0.249,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M301.4",
+   "status": "computed",
+   "point": -8.668,
+   "method": "x25 few tokens, cut, true camera both: FoundationGeo-1.1 over MoGe-2, seven sets; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -23.011,
+   "hi": 2.85,
+   "lo_sd": 0.743,
+   "hi_sd": 0.423,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M301.5",
+   "status": "computed",
+   "point": 2.004,
+   "method": "x25 few tokens, whole photos, U: MetricAnything over MoGe-2 + .0407, seven sets; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -3.586,
+   "hi": 7.361,
+   "lo_sd": 0.229,
+   "hi_sd": 0.148,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M301.6",
+   "status": "computed",
+   "point": 6.617,
+   "method": "x25 few tokens, cut, U: FoundationGeo-1.1 over MoGe-2, seven sets, DIODE 20 scans; 10x1000",
+   "ambiguity": "Cut photos read from context; whole photos and DIODE scenes as alternatives.",
+   "cannot_reason": "",
+   "lo": -4.184,
+   "hi": 16.323,
+   "lo_sd": 0.308,
+   "hi_sd": 0.366,
+   "n_seeds": 10,
+   "B": 1000,
+   "alternatives": [
+    {
+     "label": "DIODE 6 scenes as places",
+     "point": 6.757,
+     "lo": -6.68,
+     "hi": 17.974
+    },
+    {
+     "label": "whole photos",
+     "point": -1.348,
+     "lo": -13.486,
+     "hi": 9.336
+    }
+   ]
+  },
+  {
+   "id": "M301.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "X25 SPEC rule over 17 verdicts x 2 frames: firm = word changes to the same word in both DIODE countings, paired change shown, both words steady (>=19/20 seeds). Firm: whole MA U+, cut FG K, cut UniK3D U",
+   "ambiguity": "Required the change to be shown in both countings.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M301.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "verdicts going ahead<->behind between most and few tokens, any frame or DIODE counting",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M305.8",
+   "status": "computed",
+   "point": 18,
+   "method": "runs named by the Table 5 note (6 rows + 4 large left out + 8 smaller sizes), each matched to a stored npz run",
+   "ambiguity": "npz holds 20 unknown-camera runs besides moge2; metric3d_v2 and metricanything_depthmap are not named by the paper.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "all non-K runs besides moge2 in the npz",
+     "point": 20
+    }
+   ]
+  },
+  {
+   "id": "M305.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "of the 5 runs ahead of plain MoGe-2 (U, cut, seven sets), those also ahead of MoGe-2+.0407: depthpro2_h, metricanything_pointmap",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.1",
+   "status": "computed",
+   "point": 6,
+   "method": "distinct scenes in DIODE place labels of errors_44runs.npz",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "18 runs ahead of plain MoGe-2 (U, cut) with DIODE places = 6 scenes (10,000 draws)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "18 runs ahead of MoGe-2+.0407, U, cut, ETH3D left out (DP2 largest, MA, FG)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M306.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "18 runs (withK) ahead of moge2_withK, cut: KITTI left out -> depthpro2_h; HAMMER left out -> moge2_vitl_normal",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "HAMMER left out",
+     "point": 1
+    }
+   ]
+  },
+  {
+   "id": "M306.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The widening until chance gives 5% (S9) is not specified (factor, application to ETH3D and HAMMER, calibration runs)."
+  },
+  {
+   "id": "M307.1",
+   "status": "computed",
+   "point": -1.19,
+   "method": "npz published, MetricAnything over MoGe-2+.0407, U, cut, five sets (no DDAD, KITTI); 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.219,
+   "hi": 5.493,
+   "lo_sd": 0.254,
+   "hi_sd": 0.303,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M308.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "ETH3D scene folders of the MoGe benchmark on iLab (13) minus the 10 in the npz (delivery_area, pipes, terrace)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.1",
+   "status": "computed",
+   "point": 18,
+   "method": "same as M305.8",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "all non-K runs besides moge2 in the npz",
+     "point": 20
+    }
+   ]
+  },
+  {
+   "id": "M309.2",
+   "status": "computed",
+   "point": 13.857,
+   "method": "benchmarks as sample: mean of seven per-set gains (npz, cut, places equal) and t interval (6 df), DP2 largest over MoGe-2, U",
+   "ambiguity": "Primary: arithmetic mean of per-set gains. Alternative: mean of ln ratios (Table S8: ratios count equally).",
+   "cannot_reason": "",
+   "lo": -16.292,
+   "hi": 44.007,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 19.57,
+     "lo": -17.852,
+     "hi": 45.11
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": 13.401,
+     "lo": -17.342,
+     "hi": 44.143
+    }
+   ]
+  },
+  {
+   "id": "M309.4",
+   "status": "computed",
+   "point": 4.941,
+   "method": "as M309.2 for MoGe-2+.0407 over MoGe-2, U, cut",
+   "ambiguity": "As M309.2.",
+   "cannot_reason": "",
+   "lo": -4.753,
+   "hi": 14.636,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 5.439,
+     "lo": -4.777,
+     "hi": 14.659
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": 5.817,
+     "lo": -2.924,
+     "hi": 14.558
+    }
+   ]
+  },
+  {
+   "id": "M309.5",
+   "status": "computed",
+   "point": -17.521,
+   "method": "as M309.2 for moge2_withK+.0407 over moge2_withK, cut",
+   "ambiguity": "As M309.2.",
+   "cannot_reason": "",
+   "lo": -28.92,
+   "hi": -6.123,
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": -16.985,
+     "lo": -28.634,
+     "hi": -6.39
+    },
+    {
+     "label": "mean of per-set gains, photos equal in a set",
+     "point": -15.985,
+     "lo": -27.527,
+     "hi": -4.444
+    }
+   ]
+  },
+  {
+   "id": "M309.6",
+   "status": "computed",
+   "point": 13,
+   "method": "size pairs decided by the benchmarks-as-sample t interval, larger over smaller, U, cut",
+   "ambiguity": "Primary: all 16 size pairs of one model among published U runs incl. MoGe-2 S/B/L. Without MoGe-2: 13 pairs.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "without MoGe-2 pairs (13 pairs)",
+     "point": 10
+    }
+   ]
+  },
+  {
+   "id": "M309.7",
+   "status": "computed",
+   "point": 16,
+   "method": "count of size pairs (DP2 6, UniDepthV2 3, UniK3D 3, MoGe-3 1, MoGe-2 3)",
+   "ambiguity": "As M309.6.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "without MoGe-2 pairs",
+     "point": 13
+    }
+   ]
+  },
+  {
+   "id": "M309.8",
+   "status": "computed",
+   "point": 21,
+   "method": "7*6/2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "18 runs whose t interval over MoGe-2 (U, cut) lies above 0",
+   "ambiguity": "As M309.2.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "log-ratio reading",
+     "point": 0
+    }
+   ]
+  },
+  {
+   "id": "M309.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "sets where moge2_withK+.0407 has larger mean |e| than moge2_withK (cut, places equal)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M309.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "pairs among seven models decided by t interval, U, cut",
+   "ambiguity": "Seven models not named. Primary (fixed first): Table 5 six + largest MoGe-3; the decided pair is DP2 H vs L (two sizes of one model). Seven distinct models give 0.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "seven distinct models, largest sizes, incl. MoGe-2",
+     "point": 0
+    },
+    {
+     "label": "seven distinct models, L sizes, incl. MoGe-2",
+     "point": 0
+    },
+    {
+     "label": "Table 5 six + MoGe-3 (moge3)",
+     "point": 1
+    },
+    {
+     "label": "eight of S9 minus MoGe-2",
+     "point": 5
+    }
+   ]
+  },
+  {
+   "id": "M309.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The paper does not name the seven newer large models; no record defines the set."
+  },
+  {
+   "id": "M311.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "ten sets: seven benchmarks (npz moge2_withK, cut) + ZEDD, RELLIS-3D, FIORD (R2 gate1 records, moge2/K); sets where .0407 raises mean |e| (places equal)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M311.w2",
+   "status": "computed",
+   "point": 7,
+   "method": "of those, sets with 95% place interval below 0 (exact for ETH3D, HAMMER, FIORD; 10,000 draws else); not shown: ETH3D, iBims-1, FIORD",
+   "ambiguity": "Exact intervals with linear percentile; ends far from 0, other definitions cannot change the count.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.1",
+   "status": "computed",
+   "point": 18,
+   "method": "eight models of S9 (moge2, moge3, depth_pro, FG, MA, UniK3D-L, UniDepthV2-L, DP2 L), plain, U, cut; leads (10,000-draw interval above 0) over models other than MoGe-2",
+   "ambiguity": "Eight models taken from S9 (non-largest MoGe-3 and Depth Pro 2).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.2",
+   "status": "computed",
+   "point": 4.21,
+   "method": "MoGe-2 published with own constant (fitted on other six sets per set, refitted per draw) over plain MoGe-2, U, cut; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.71,
+   "hi": 8.576,
+   "lo_sd": 0.167,
+   "hi_sd": 0.223,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M312.3",
+   "status": "computed",
+   "point": 5.017,
+   "method": "same for MoGe-3 (npz moge3); 10x1000",
+   "ambiguity": "Which MoGe-3 size; S9 lists largest separately, so moge3 primary.",
+   "cannot_reason": "",
+   "lo": 0.771,
+   "hi": 9.727,
+   "lo_sd": 0.177,
+   "hi_sd": 0.162,
+   "n_seeds": 10,
+   "B": 1000,
+   "alternatives": [
+    {
+     "label": "largest MoGe-3 (moge3_vitg)",
+     "point": 6.598,
+     "lo": 2.429,
+     "hi": 11.049
+    }
+   ]
+  },
+  {
+   "id": "M312.5",
+   "status": "computed",
+   "point": -5.109,
+   "method": "same for Depth Pro (npz depth_pro); 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.252,
+   "hi": -2.868,
+   "lo_sd": 0.158,
+   "hi_sd": 0.126,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M312.w2",
+   "status": "computed",
+   "point": 4,
+   "method": "leads of the other seven of the eight over plain MoGe-2: FG, MA, UniK3D-L, DP2 L",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "of those, not shown once MoGe-2 alone gets its own constant (refitted per draw)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w4",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct older models (not MoGe-2) over which the 18 leads are counted",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M312.w5",
+   "status": "computed",
+   "point": 1,
+   "method": "of the 18 leads, not shown when the older model alone gets its own constant: MetricAnything over UniK3D-L",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M315.4",
+   "status": "computed",
+   "point": 23,
+   "method": "stored _withK runs in errors_44runs.npz with mean signed e on HAMMER > 0 (places equal, cut)",
+   "ambiguity": "The npz holds 23 true-camera runs, not 25; all 23 are too far.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M315.5",
+   "status": "computed",
+   "point": 23,
+   "method": "count of _withK runs stored in errors_44runs.npz",
+   "ambiguity": "Paper counts 25; only 23 are in the stored file.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M316.4",
+   "status": "computed",
+   "point": -3.041,
+   "method": "whole photos: x22 frame W for NYUv2, ETH3D, iBims-1, HAMMER + DIODE published; MA over MoGe-2+.0407, U, no DDAD/KITTI; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.537,
+   "hi": 2.897,
+   "lo_sd": 0.272,
+   "hi_sd": 0.26,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M316.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "of four rerun models, ahead of MoGe-2+.0407 on whole photos, U, seven sets (10,000 draws): MetricAnything only",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M317.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "of four rerun models, ahead of MoGe-2 with true camera on whole photos, seven sets",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M320.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of other published evaluations read (literature); no raw stored record; no internet."
+  },
+  {
+   "id": "M330.8",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Needs the 33 tested ideas with written rules and outcomes judged again; no raw per-idea file in the allowed set."
+  },
+  {
+   "id": "M330.9",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M330.8."
+  },
+  {
+   "id": "M330.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M330.8."
+  },
+  {
+   "id": "M332.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sharing test: only aggregate tables (R2 gate2_*.json); no per-photo raw records."
+  },
+  {
+   "id": "M332.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sharing test on Argoverse 2: no per-photo raw records (aggregate tables only)."
+  },
+  {
+   "id": "M333.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Small size network: no training-place manifest found in allowed raw files."
+  },
+  {
+   "id": "M334.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "three conditions of Table S1 recomputed (M275.w3); failed: condition 3",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M335.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Narrow-lens test: only aggregate R4_final/A_lens/result.json; no per-photo raw records."
+  },
+  {
+   "id": "M335.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M335.1."
+  },
+  {
+   "id": "M335.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M335.1."
+  },
+  {
+   "id": "M335.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M335.1."
+  },
+  {
+   "id": "M335.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M335.1."
+  },
+  {
+   "id": "M339.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No raw record of the five calculated focal corrections identified."
+  },
+  {
+   "id": "M341.5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The Argoverse 2 comparison is not identified; no raw records of the half-cell-offset tests."
+  },
+  {
+   "id": "M341.6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M341.5."
+  },
+  {
+   "id": "M341.10",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Audit of 43 tests: per-test intervals and bars are in audit records, out of bounds."
+  },
+  {
+   "id": "M341.11",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M341.10."
+  },
+  {
+   "id": "M341.13",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M341.10."
+  },
+  {
+   "id": "M341.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Which tests used the offset program is only in audit findings (out of bounds)."
+  },
+  {
+   "id": "M345.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Count of looks named by records but not in the log; not raw per-unit data."
+  },
+  {
+   "id": "M347.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "distinct sources in results/r4_B: b1 (painted figure), b2 + b2_qwen (same question, two language models), b3 (real objects)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M361.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "b1_stage1.jsonl holds figure heights under the ensemble geometry, not under true depth and focal length."
+  },
+  {
+   "id": "M361.2",
+   "status": "computed",
+   "point": 0.136182,
+   "method": "four-model average (MA, FG, UniDepthV2-L, UniK3D-L; mean of signed errors, U) on the 100 photos of r4_B b1_stage1.jsonl, all photos equal, mean |e|",
+   "ambiguity": "Whether off by .16 is a mean |e|, RMS or SD is not said; primary mean |e|.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "RMS of e",
+     "point": 0.217597
+    },
+    {
+     "label": "SD of e",
+     "point": 0.218682
+    },
+    {
+     "label": "median |e|",
+     "point": 0.084829
+    },
+    {
+     "label": "mean |e| with averaged-map arm on later sets",
+     "point": 0.136032
+    }
+   ]
+  },
+  {
+   "id": "M361.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Spread/correlation definitions not precise enough; replicator also glimpsed aggregate r4_B score files, so not reported."
+  },
+  {
+   "id": "M369.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "benchmarks as sample: harm of .0407 with K on cut, -17.5 [-28.9, -6.1] holds; place part averaged over seven sets (U, cut), .54 [.29, .79] holds",
+   "ambiguity": "Main results taken from section 6; both hold under the log-ratio reading too.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M370.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The neighbour chance model and how effective places are derived are not specified."
+  },
+  {
+   "id": "M370.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M370.1."
+  },
+  {
+   "id": "M370.5",
+   "status": "computed",
+   "point": 8.479,
+   "method": "simulation: 400 cases, independent coin per run and place swaps run and MoGe-2 errors; 18 runs over MoGe-2 (U, cut, seven sets), single 95% intervals B=10,000; mean of 2 repetitions",
+   "ambiguity": "Swap unit, coin sharing and B not stated; Monte Carlo spread about 0.2-0.3 points.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "B=1000, mean of 5 x 400 cases",
+     "point": 8.164
+    },
+    {
+     "label": "B=4000, 400 cases",
+     "point": 7.861
+    }
+   ]
+  },
+  {
+   "id": "M370.6",
+   "status": "computed",
+   "point": 18,
+   "method": "same as M305.8",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M370.7",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Construction of the common band over 18 runs not specified."
+  },
+  {
+   "id": "M371.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "How agrees within 3% is computed from the X28 step records is not stated."
+  },
+  {
+   "id": "M371.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No raw per-check record of the DDAD laser checks identified."
+  },
+  {
+   "id": "M372.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No per-pair raw focal fits of X15 in the checkout (aggregate files only)."
+  },
+  {
+   "id": "M373.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "c_place per set, U, lines MoGe(MoGe-2, MA) and Uni(UniDepthV2-L, UniK3D-L); cut npz, whole x22 W; 10,000 draws, exact for ETH3D/HAMMER; shown on both: NYUv2, KITTI, iBims-1, DDAD, HAMMER",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M374.w1",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct drive prefixes of the 20 RELLIS-3D place labels (r4_C1 panel, R2 records)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M374.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Number of readers is not in raw per-unit data."
+  },
+  {
+   "id": "M375.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Which network runs were rerun on 120 photos is not in the raw files found."
+  },
+  {
+   "id": "M375.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "run folders results/r4_C1/runs/b0, b1, b2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M377.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Sightings of locked-photo averages are project-record events, not raw data."
+  },
+  {
+   "id": "M377.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M377.w1."
+  },
+  {
+   "id": "M379.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Not a quantity in stored data."
+  },
+  {
+   "id": "M379.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Not a quantity in stored data."
+  },
+  {
+   "id": "M500.w1",
+   "status": "computed",
+   "point": 6,
+   "method": "families with gate places minus CARLA (see M275.5)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "distinct gate places of CARLA in r4_C1 gate.jsonl",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w3",
+   "status": "computed",
+   "point": 3,
+   "method": "run folders b0, b1, b2",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M500.w4",
+   "status": "computed",
+   "point": 2,
+   "method": "kinds of leak in r4_C1 leaks.json",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M511.1",
+   "status": "computed",
+   "point": 4,
+   "method": "see M277.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M511.2",
+   "status": "computed",
+   "point": 5,
+   "method": "see M374.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M522.2",
+   "status": "computed",
+   "point": null,
+   "method": "best constant in hindsight on our MoGe-2 (panel e_old), seven benchmarks, refitted per draw; gain over MoGe-2 U; point 8.50 (c=.0612); fixed-c interval [4.69, 12.54]; 10x1000",
+   "ambiguity": "Fitted on the seven benchmarks with our own MoGe-2 run; point not printed in this row.",
+   "cannot_reason": "",
+   "lo": 5.08,
+   "hi": 12.98,
+   "lo_sd": 0.114,
+   "hi_sd": 0.19,
+   "n_seeds": 10,
+   "B": 1000,
+   "note": "point 8.499"
+  },
+  {
+   "id": "M527.2",
+   "status": "computed",
+   "point": 81,
+   "method": "photo folders in the three locked ETH3D scenes of the MoGe benchmark on iLab (44 + 14 + 23)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.6",
+   "status": "computed",
+   "point": 454,
+   "method": "photo folders in all 13 ETH3D scenes on iLab (373 unlocked as in npz + 81 locked)",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "see M308.w1",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M527.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record of sightings, not raw data."
+  },
+  {
+   "id": "M527.w3",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M527.w4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M527.w5",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M528.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Decision time of the winning setting is not in the raw run files."
+  },
+  {
+   "id": "M531.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "No per-trial raw records of the ruler-limit simulation identified; method not stated."
+  },
+  {
+   "id": "M531.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record of the stopped test; no raw per-photo file identified."
+  },
+  {
+   "id": "M531.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As M531.w1."
+  },
+  {
+   "id": "M531.w6",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M532.w3",
+   "status": "computed",
+   "point": 7,
+   "method": "10 exposed sets minus KITTI, DDAD, RELLIS-3D",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M533.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The 43-test audit is an audit record (out of bounds)."
+  },
+  {
+   "id": "M533.w1",
+   "status": "computed",
+   "point": 9,
+   "method": "alternatives in the WHY slot of reports/PAPER_ENDINGS.md (pre-written endings), separated by /",
+   "ambiguity": "Assumes the WHY slot is the list meant.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M534.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M534.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct models in results/x22/records.jsonl.gz other than control moge2_normal",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M534.w3",
+   "status": "computed",
+   "point": 5,
+   "method": "distinct models in results/x25/records.jsonl.gz",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M535.2",
+   "status": "computed",
+   "point": 10.005,
+   "method": "average of five (MoGe-2, FG, DP2 L, UniDepthV2-L, UniK3D-L; mean signed errors of _withK runs) over moge2_withK, cut, photos equal in a set, sets equal",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "places equal in a set",
+     "point": 10.519
+    }
+   ]
+  },
+  {
+   "id": "M538.w1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "Project record, not raw data."
+  },
+  {
+   "id": "M546.3",
+   "status": "computed",
+   "point": 6.1,
+   "method": "npz published, MA over MoGe-2+.0407, U, cut, without KITTI; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.219,
+   "hi": 11.86,
+   "lo_sd": 0.175,
+   "hi_sd": 0.245,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M546.4",
+   "status": "computed",
+   "point": 10.68,
+   "method": "npz published, depthpro2_h over MoGe-2+.0407, U, cut, without KITTI; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.226,
+   "hi": 19.636,
+   "lo_sd": 0.269,
+   "hi_sd": 0.423,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M546.7",
+   "status": "computed",
+   "point": 7.145,
+   "method": "same computation as M277.3",
+   "ambiguity": "Network test used .04074 (5.4); row says .0407; primary .04074.",
+   "cannot_reason": "",
+   "lo": 1.437,
+   "hi": 12.176,
+   "lo_sd": 0.184,
+   "hi_sd": 0.264,
+   "n_seeds": 10,
+   "B": 1000,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": 7.149,
+     "lo": 1.443,
+     "hi": 12.178
+    }
+   ]
+  },
+  {
+   "id": "M546.8",
+   "status": "computed",
+   "point": 6.735,
+   "method": "trained network over our MoGe-2 + .0469, without HAMMER, U; 10x1000",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 0.805,
+   "hi": 11.922,
+   "lo_sd": 0.238,
+   "hi_sd": 0.254,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M546.9",
+   "status": "computed",
+   "point": -1.198,
+   "method": "trained network over our MoGe-2 + .04074, without KITTI, U; 10x1000",
+   "ambiguity": "Constant .04074 primary; .0407 alternative.",
+   "cannot_reason": "",
+   "lo": -6.819,
+   "hi": 3.837,
+   "lo_sd": 0.164,
+   "hi_sd": 0.211,
+   "n_seeds": 10,
+   "B": 1000,
+   "alternatives": [
+    {
+     "label": "constant .0407",
+     "point": -1.199,
+     "lo": -6.818,
+     "hi": 3.836
+    }
+   ]
+  },
+  {
+   "id": "M548.1",
+   "status": "computed",
+   "point": -1.19,
+   "method": "same computation as M307.1",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -8.219,
+   "hi": 5.493,
+   "lo_sd": 0.254,
+   "hi_sd": 0.303,
+   "n_seeds": 10,
+   "B": 1000
+  },
+  {
+   "id": "M548.2",
+   "status": "computed",
+   "point": -3.041,
+   "method": "same computation as M316.4",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -9.537,
+   "hi": 2.897,
+   "lo_sd": 0.272,
+   "hi_sd": 0.26,
+   "n_seeds": 10,
+   "B": 1000
+  }
+ ],
+ "files_read": [
+  "audits/A1_replication/D11_new/recompute/TASKS.json (my key)",
+  "audits/A1_replication/D11_new/LIST_D11NEW.json (my 131 rows)",
+  "audits/A1_replication/D11_new/PAPER_d11b.md (lines 67-125, 158 by grep, 235-246, 271-382, 485-555, 691-770; heading greps)",
+  "audits/A1_replication/LIST.md (lines 10-35)",
+  "results/dimed_errors/README.md",
+  "results/dimed_errors/errors_44runs.npz",
+  "results/r4_C1/runs/b0,b1,b2/gate.jsonl",
+  "results/r4_C1/runs/b0,b1,b2/panel/*.jsonl",
+  "results/r4_C1/runs/b0/panel_orig/NYUv2.jsonl (head)",
+  "results/r4_C1/runs/b0/config.json",
+  "results/r4_C1/runs/b0/best.json (head; two aggregate numbers, not used)",
+  "results/r4_C1/leaks.json (keys)",
+  "results/x22/records.jsonl.gz",
+  "results/x22/moge2_1.jsonl (head)",
+  "results/x25/records.jsonl.gz",
+  "experiments/X22_table5_uncut/SPEC.md",
+  "experiments/X22_table5_uncut/SHARED_RULES.md",
+  "experiments/X25_tokens/SPEC.md",
+  "experiments/R4_final/PROTOCOL.md (greps; lines 75-118)",
+  "experiments/R2/gate1_records/{fiord,rellis,zedd,rellis_nocomp}.jsonl.gz",
+  "experiments/R2/gate2_{eth3d,av2,arkv}.json (top-level structure only; aggregate, not used)",
+  "experiments/R4_final/A_lens/result.json (first 700 bytes; aggregate, not used)",
+  "results/r4_B/b1_stage1.jsonl, b2_stage1.jsonl, b2_qwen_stage1.jsonl, b3_stage1.jsonl (keys, ids)",
+  "results/r4_B/score/*.json (first 300 bytes each, seen before recognising them as aggregates; not used)",
+  "experiments/X15_benchmark_check/pairs.csv (head; not used)",
+  "EXPERIMENT_LEDGER.jsonl (first 600 bytes; summary values, not used)",
+  "reports/PAPER_ENDINGS.md (grep reason; lines 55-62)",
+  "iLab ilab1: listing of /common/users/$USER/vo/data/moge_eval and ETH3D scene folders",
+  "/Users/<owner>/.local/bin/ilab (usage lines)"
+ ],
+ "ambiguities": [
+  "M273.5/M273.6: which stored stop views fit the constant (gate.jsonl has v=0 and v=1); primary all views gives .0624, v=0 only gives .04074 (found after fixing the primary).",
+  "M309.2/4/5 and t-interval counts: typical gain read as mean of per-set gains (primary); log-ratio reading (Table S8: ratios count equally) as alternative, which gives 19.6 [-17.9, 45.1], 5.4 [-4.8, 14.7], -17.0 [-28.6, -6.4].",
+  "M309.6/M309.7: primary all 16 size pairs incl. MoGe-2 (13 decided); without MoGe-2 13 pairs (10 decided).",
+  "M309.w3: seven newer large models not named; primary Table 5 six + largest MoGe-3 gives 1 (a DP2 H vs L pair); seven distinct models give 0.",
+  "M277.3/M546.7/M546.9: constant .04074 (network test) vs .0407 (row text); differences < .01 points.",
+  "M301.6: cut photos read from context; whole and DIODE-scenes alternatives given.",
+  "M301.w1: firm change requires the paired change shown in both DIODE countings.",
+  "M315.4/M315.5: stored npz holds 23 true-camera runs, the paper counts 25.",
+  "M305.8/M309.1/M370.6: 18 runs as enumerated in the Table 5 note; npz has 20 non-K runs besides moge2.",
+  "M361.2: off by .16 read as mean |e| over the 100 photos; RMS/SD/median as alternatives.",
+  "M370.5: swap unit (place), independent coin per run, B not stated; Monte Carlo result.",
+  "M522.2: hindsight constant fitted on the seven benchmarks with our own MoGe-2 run (panel e_old)."
+ ],
+ "notes": "82 of 131 rows computed, 49 cannot. Files: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N3_54_56_S3_S5_6/recomputed.json (full method text) and NOTES.md; scripts lib.py, t5.py, t5b.py, net.py, wt.py, ten.py, sim.py, talt.py, tcounts_log.py, newer.py, assemble.py with out_*.json. Place labels: errors_44runs.npz stores NYUv2 and DDAD photos as their own places (654 and 1000 labels), not the 157/50 blocks of Table 4; r4_C1 panel labels also differ (DDAD 905 scenes, DIODE 6 scenes, HAMMER 29 trajectories). Blocks rebuilt by the rule of section 3.1 (photo number // 8, frame number // 80) agree with every place label in results/x22 and x25; all seven place counts then match Table 4. Panel = results/r4_C1/runs/b*/panel (deciding input per PROTOCOL Amendment 5). Scrub: the task's sed pattern with \\b does not work in macOS BSD sed, so one iLab path line showed the login name in this session only (not written to any file); later commands used a pattern without \\b. Blindness: heads of results/r4_B/score/*.json, EXPERIMENT_LEDGER.jsonl line 1 and r4_C1 best.json (aggregates) were seen; none was used, and M361.w1 is returned as cannot for this reason."
+}

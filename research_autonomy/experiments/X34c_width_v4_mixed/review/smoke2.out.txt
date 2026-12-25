@@ -1,0 +1,45 @@
+X34c start smoke=True hard stop 45 min from job start (4s elapsed); x34c.py d21ee40cc10d01fdb075cdfbf1d72b7a260837d062df77dff636942c090d26e0; sample_b b4acc0c22ea1c3f5614e5f0cf685fb71bcdeeb708469ff6fb3cc9316e2b766f9; mask c26a1c894a810753a8a7e7a1f521ad0ead3872c343364b065d3744aaecdc1db3; X34b records cae86263a762ea826234288a8c4b4869472679f0787ac6493d72989ed692e5bf; x32b.py 06a95678 x34b.py efd01d47 x32.py 377f11dd x32_copy.py 377f11dd x34_copy.py 812e4867 x35.py 7552274f
+gpu NVIDIA RTX A4000 14.6 GiB, compute capability (8, 6)
+G1 W-F rebuilt: zeroed entries 75589656 (X34: 75589656); heads kept 288, units kept 73704
+G2 full and untrained W-F against X34b's records on 6 test photos (one per set): 24 values, max |d AbsRel| 0.0e+00 (limit 1e-04)
+pool 48 photos {'KITTI': 16, 'NYUv2': 16, 'DDAD': 16}; probe 20 {'KITTI': 7, 'NYUv2': 7, 'DDAD': 6}; sizes [(370, 1224), (370, 1226), (374, 1238), (376, 1241), (464, 624), (790, 1936), (973, 1936), (1216, 1936)]; 23s
+G1k written-out depth vs infer on probe photo 1, max rel diff: K 4.07e-07, U 0.00e+00 (limit 1e-4)
+teacher targets: 20 probe photos, 48 pool photos x 2; 76s
+G1b dense student with zero residual vs its plain model, max rel diff of K and U depth: F 0.0e+00, W-F 0.0e+00 (limit 1e-5)
+distil F: 50 of 1300 steps in 39s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'old': 240, 'n_old': 240, 'new_with_grad': 0}; residual frozen and zero True; peak 10.30 GiB
+time guard: 2.7 min elapsed; projected training plus half of pass 1 11.7 min (step 0.50s, probe 14.3s); hard stop 45 min
+distil W-F+v4: 20 of 20 steps in 10s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'old': 240, 'n_old': 240, 'new_with_grad': 0}; residual frozen and zero True; peak 10.30 GiB
+G4 trained W-F: zeroed entries 75589656 (limit 75589656, every removed entry 0); residual frozen and zero True; exported plain model vs student, max rel diff of K and U depth 0.0e+00 (limit 1e-5)
+pass 1 (full, W-F+v4): 8/18 photos, 11s
+pass 1 done: 18/18 photos in 25s; X34c end 212s
+===
+HOST rlab3.cs.rutgers.edu JOB 2112108 2026-12-25T16:56:42-05:00
+NVIDIA RTX A4000, 15352 MiB
+x34c.py: OK
+analyze_c.py: OK
+x32b.py: OK
+x34b.py: OK
+x32.py: OK
+x32_copy.py: OK
+x34_copy.py: OK
+x35.py: OK
+analyze_b.py: OK
+sample_b.json: OK
+wf_mask.npz: OK
+x34b_records.jsonl: OK
+X34c start smoke=True hard stop 45 min from job start (4s elapsed); x34c.py d21ee40cc10d01fdb075cdfbf1d72b7a260837d062df77dff636942c090d26e0; sample_b b4acc0c22ea1c3f5614e5f0cf685fb71bcdeeb708469ff6fb3cc9316e2b766f9; mask c26a1c894a810753a8a7e7a1f521ad0ead3872c343364b065d3744aaecdc1db3; X34b records cae86263a762ea826234288a8c4b4869472679f0787ac6493d72989ed692e5bf; x32b.py 06a95678 x34b.py efd01d47 x32.py 377f11dd x32_copy.py 377f11dd x34_copy.py 812e4867 x35.py 7552274f
+gpu NVIDIA RTX A4000 14.6 GiB, compute capability (8, 6)
+G1 W-F rebuilt: zeroed entries 75589656 (X34: 75589656); heads kept 288, units kept 73704
+G2 full and untrained W-F against X34b's records on 6 test photos (one per set): 24 values, max |d AbsRel| 0.0e+00 (limit 1e-04)
+pool 48 photos {'KITTI': 16, 'NYUv2': 16, 'DDAD': 16}; probe 20 {'KITTI': 7, 'NYUv2': 7, 'DDAD': 6}; sizes [(370, 1224), (370, 1226), (374, 1238), (376, 1241), (464, 624), (790, 1936), (973, 1936), (1216, 1936)]; 23s
+G1k written-out depth vs infer on probe photo 1, max rel diff: K 4.07e-07, U 0.00e+00 (limit 1e-4)
+teacher targets: 20 probe photos, 48 pool photos x 2; 76s
+G1b dense student with zero residual vs its plain model, max rel diff of K and U depth: F 0.0e+00, W-F 0.0e+00 (limit 1e-5)
+distil F: 50 of 1300 steps in 39s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'old': 240, 'n_old': 240, 'new_with_grad': 0}; residual frozen and zero True; peak 10.30 GiB
+time guard: 2.7 min elapsed; projected training plus half of pass 1 11.7 min (step 0.50s, probe 14.3s); hard stop 45 min
+distil W-F+v4: 20 of 20 steps in 10s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'old': 240, 'n_old': 240, 'new_with_grad': 0}; residual frozen and zero True; peak 10.30 GiB
+G4 trained W-F: zeroed entries 75589656 (limit 75589656, every removed entry 0); residual frozen and zero True; exported plain model vs student, max rel diff of K and U depth 0.0e+00 (limit 1e-5)
+pass 1 (full, W-F+v4): 8/18 photos, 11s
+pass 1 done: 18/18 photos in 25s; X34c end 212s
+EXIT 0 2026-12-25T17:00:15-05:00
+smoke: no analysis

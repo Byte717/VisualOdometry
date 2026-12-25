@@ -1,7 +1,7 @@
 """Planning only: how wide is the interval of share(L)/share(S)? Only Depth Pro 2, whose shares are already printed in X8 (.88, .79, giant .54).
 share = slope of the model's error on the four-model average inside sets, sets equal."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code/driver_x8')
 import x8_recount as Q
 def main(argc,*argv):
     N=['depthpro2_s','depthpro2_b','depthpro2','depthpro2_h']; E4=['metricanything_pointmap','foundationgeo','unidepth_v2','unik3d']

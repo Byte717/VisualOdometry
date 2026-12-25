@@ -1,0 +1,69 @@
+HOST ilab3.cs.rutgers.edu JOB 2112113 2026-12-25T17:37:32-05:00
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+x32c.py: OK
+x32.py: OK
+x35.py: OK
+analyze.py: OK
+sample.json: OK
+X32c start dev=cuda smoke=False sample 47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18 x32c.py f7debd8c3d41fe457f1f77eca41034d21af3de7a5c2c93c53e3e660316548a2a x32.py 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28 x35.py 7552274f13c29a9547723de5cc8a7d3c57225490cf93c9f22dbecbadf0fab439 fisher b8caf9fd16f52bbc7a21b85ca7836b826ed121736d44b2521f92089c88ff1404
+gpu NVIDIA RTX 4500 Ada Generation 22.0 GiB
+G0b taps (5, 11, 17, 23) (expected (5, 11, 17, 23))
+params: backbone 304368640, encoder module 308567040, whole model 326209221, block 12598272; P* 227226880 (encoder module -25.000%, backbone -25.345%, whole model -23.648%); non-matrix 2378752; residuals 0 (q=0); matrix budget 224848128
+photos: training pool 165 from 7 drives; probe 20; held-out 200; 71s
+G1 written-out depth vs infer, max rel diff: K 0.00e+00, U 0.00e+00 (limit 1e-4)
+SVD done in 7s
+G2 C: params counted 227226624 formula 227226624 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.745 max 0.745; dense blocks []; taps' fracs [0.745, 0.745, 0.745, 0.745]
+G2 A: params counted 227225600 formula 227225600 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.083 max 1.000; dense blocks [9, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]; taps' fracs [0.14, 0.754, 1.0, 1.0]
+G2 D: params counted 227225600 formula 227225600 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.083 max 1.000; dense blocks [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]; taps' fracs [1.0, 1.0, 0.277, 0.083]
+G2 E0: params counted 227225600 formula 227225600 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.083 max 1.000; dense blocks [6, 7, 8, 9, 10, 12, 15, 16, 17, 18, 20, 21, 23]; taps' fracs [0.277, 0.996, 1.0, 1.0]
+G2 E1: params counted 227225600 formula 227225600 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.083 max 1.000; dense blocks [0, 1, 4, 5, 6, 7, 8, 10, 11, 13, 14, 18, 19]; taps' fracs [1.0, 1.0, 0.083, 0.14]
+G2 E2: params counted 227225600 formula 227225600 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.083 max 1.000; dense blocks [1, 3, 6, 8, 9, 10, 11, 12, 14, 17, 18, 19, 22]; taps' fracs [0.428, 1.0, 1.0, 0.485]
+G2 F: params counted 304368640 formula 304368640
+G2 A_iii: params counted 227226624 formula 227226624 cut: encoder module 25.000%, backbone 25.345%, whole model 23.648%; fracs min 0.070 max 1.000; dense blocks [9, 15, 16, 17, 18, 19, 20, 21, 22, 23]; taps' fracs [0.119, 0.643, 1.0, 1.0]
+teacher targets: 20 probe photos, 165 pool photos x 2; 110s
+G1b dense student with zero residual vs full: max rel diff of K and U depth 0.0e+00 (limit 1e-5)
+full model evaluated on 200 held-out photos in 66s
+gate F: do-no-harm PASSES (probe step 0 0.000000, step 50 0.000013, limit 0.001)
+distil F: 50 of 1300 steps in 22s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 0.0, '50': 1.2570836463510205e-05}; |sum BA|_F 0.0000
+gate C: do-no-harm PASSES (probe step 0 1.697477, step 50 0.894297, limit step 0)
+distil C: 1300 of 1300 steps in 367s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 1.6974774777889252, '50': 0.8942965030670166, 'end': 0.04721863064914942}; |sum BA|_F 0.0000
+arm C: done in 443s (gate passes)
+gate A: do-no-harm PASSES (probe step 0 2.769627, step 50 0.292747, limit step 0)
+distil A: 1300 of 1300 steps in 360s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 2.769626945257187, '50': 0.2927469119429588, 'end': 0.027060504397377373}; |sum BA|_F 0.0000
+arm A: done in 434s (gate passes)
+gate D: do-no-harm PASSES (probe step 0 2.788835, step 50 2.108874, limit step 0)
+distil D: 1300 of 1300 steps in 366s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 2.788835072517395, '50': 2.1088737547397614, 'end': 0.30707903280854226}; |sum BA|_F 0.0000
+arm D: done in 442s (gate passes)
+gate E0: do-no-harm PASSES (probe step 0 3.089043, step 50 0.819438, limit step 0)
+distil E0: 1300 of 1300 steps in 385s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 3.0890433311462404, '50': 0.819437925517559, 'end': 0.02208455456420779}; |sum BA|_F 0.0000
+arm E0: done in 461s (gate passes)
+gate E1: do-no-harm PASSES (probe step 0 1.951934, step 50 1.222344, limit step 0)
+distil E1: 1300 of 1300 steps in 382s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 1.9519336342811584, '50': 1.2223439365625381, 'end': 0.038555138371884824}; |sum BA|_F 0.0000
+arm E1: done in 457s (gate passes)
+gate E2: do-no-harm PASSES (probe step 0 0.808713, step 50 0.169820, limit step 0)
+distil E2: 1300 of 1300 steps in 377s; skipped 0, non-finite 0, one head 0; nonzero grads at step 1 {'B': 0, 'A': 0, 'old': 240, 'n_res': 96, 'n_old': 240}; probe {'0': 0.8087132751941681, '50': 0.16982006393373011, 'end': 0.018658917979337275}; |sum BA|_F 0.0000
+arm E2: done in 451s (gate passes)
+untrained C: evaluated in 70s
+untrained A: evaluated in 69s
+untrained D: evaluated in 68s
+HARD STOP before the untrained E0 (elapsed 53.1 min)
+HARD STOP before the post-hoc arm A_iii (elapsed 53.1 min, longest arm 7.7 min)
+X32c end 3185s
+EXIT 0 2026-12-25T18:30:43-05:00
+ANALYZE EXIT 0
+--- sacct
+2112113       COMPLETED   00:53:14           ilab3 
+--- sha256 on the cluster
+4766d13334f37388dff3aaeaaa354c8340e8ba2f14d01d0f655cc1d2cd884f74  analyze.out.txt
+2cce97d54ab480e5fe0f1689d95e5d2143654894ca751ccf94332706ec7aaa78  marks.json
+3a7cc5218678d8be3c5035d9db8ad9021d72af1a8d6d8a97593bef7feefed532  plan.json
+4d81113dbc9f69219039ad2c857348bb1a8a6ea09674f7fbc93debd931bf8cbb  records.jsonl
+85f30fb911aee4023c43ebf25a89de853fe5341bf34f7466ffb6fa3d785344e1  run.out.txt
+4cad850304ac69f81b0541a6985833feb86442d7906427c31b13de1cdb9f4a55  train.jsonl
+e4c4c64bf42aeb8195f9e9ce2bdf86c5b4fea9df232179eac87b81762569f58b  trained_A.pt
+0fbca51d09f31ff8e91910a37740585740f37223fcd7ebc93500238da4e9735c  trained_C.pt
+5975d5909447b1c48961e93041e325be21cf40587d015b5a0830f6836130502b  trained_D.pt
+9bb46ac781062a49cf8b509867297c697ded057a6cc4ef9070cc0dbdf93dfdb4  trained_E0.pt
+cdb19c89c27bc4249e4eead4611954ef5b02c0a206feab150ec7e8ef601a1992  trained_E1.pt
+90c995016f2bad7ec44d2f435723ef056e0c203c5a6a257d049ac6d5cdbc05d5  trained_E2.pt
+9.3M	.

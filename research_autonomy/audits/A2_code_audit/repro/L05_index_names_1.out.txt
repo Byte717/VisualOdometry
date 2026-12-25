@@ -1,0 +1,17 @@
+(a) same_photos.main exit 0
+    rerun : HAMMER, published runs with the true camera: 23, too far on average 23; mean signed error, places equal, smallest +0.104, middle +0.242
+    stored: HAMMER, published runs with the true camera: 23, too far on average 23; mean signed error, places equal, smallest +0.104, middle +0.242
+    equal : True
+(a) beside_constant.main exit 0
+    rerun : (e) published runs with the true camera: 23; of these without a run for unknown camera: ['da3_metric_withK', 'depthvlm_withK', 'metric3d_v2_vitg_withK', 'metric3d_v2_vits_withK']; MoGe-2 itself among them: True
+    stored: (e) published runs with the true camera: 23; of these without a run for unknown camera: ['da3_metric_withK', 'depthvlm_withK', 'metric3d_v2_vitg_withK', 'metric3d_v2_vits_withK']; MoGe-2 itself among them: True
+    equal : True
+
+(a') line 43, suffix only (original)          : 23, too far on average 23; mean signed error, places equal, smallest +0.104, middle +0.242
+(b)  line 43, suffix or x4_constant.HAD_CAMERA: 25, too far on average 24; mean signed error, places equal, smallest -0.144, middle +0.242
+     runs added: ['metric3d_v2', 'metricanything_depthmap']; too near among all true-camera runs: [('metricanything_depthmap', -0.144)]
+     smallest of the 23 suffixed runs: depthpro2_h_withK +0.104
+     metric3d_v2: per HAMMER place scene10 +0.414 (120), scene2 +0.138 (110), scene3 +0.430 (126), scene4 +0.185 (33), scene5 +0.294 (122), scene8 +0.173 (122), scene9 +0.257 (142); places equal +0.270
+     metricanything_depthmap: per HAMMER place scene10 -0.074 (120), scene2 -0.214 (110), scene3 -0.027 (126), scene4 -0.224 (33), scene5 -0.074 (122), scene8 -0.160 (122), scene9 -0.235 (142); places equal -0.144
+
+(b)  beside_constant (e) with the fix: published runs with the true camera: 25 (original 23); of these without a run for unknown camera: ['da3_metric_withK', 'depthvlm_withK', 'metric3d_v2', 'metric3d_v2_vitg_withK', 'metric3d_v2_vits_withK', 'metricanything_depthmap']

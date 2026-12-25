@@ -1,0 +1,2085 @@
+{
+  "summary": "A2 audit: map every printed number of paper draft 10 to its source file and producing script",
+  "agentCount": 8,
+  "logs": [],
+  "result": [
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p01.md",
+      "rows": 72,
+      "scripts": [
+        {
+          "script": "code/paper_numbers.py",
+          "numbers": 23,
+          "verdict_bearing": 8,
+          "helpers": "place(), published() (locked ETH3D dropped by hash split), table(), gain() (multinomial place redraws, 10,000, rng 20261223), two_lines() (c, c_place, rank corr, cut); part 1 uses 4,000 g.integers place redraws; part 3 per-set np.corrcoef with enc/line dicts, no redraws; part 5 formula and worked example",
+          "inputs": "IN-PUB (DIMED per-photo published results unpacked from results/dimed_errors/errors_44runs.npz), experiments/R2/gate1_records/*.jsonl.gz, experiments/X4/K42/result.json"
+        },
+        {
+          "script": "code/paper_numbers_2.py",
+          "numbers": 18,
+          "verdict_bearing": 12,
+          "helpers": "P.table/P.place/P.published, errors()/draw()/ends()/cut(), every() (exact draws, A17), own()/fitted() (constant refitted on the other six sets in every draw, weighted median), B10: 5,000 place redraws + 4,000 model redraws, A13 ledger count; c1_score.rows/shift for the .0407 provenance",
+          "inputs": "IN-PUB, experiments/R2/gate1_records, EXPERIMENT_LEDGER.jsonl, results/r4_C1 (verdict.json, runs/b*/gate.jsonl), reports/c1_training_data.csv"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py",
+          "numbers": 7,
+          "verdict_bearing": 6,
+          "helpers": "read_public() (places: NYUv2 //8, DDAD //80, else stored place; sha check), means() (multinomial place redraws in each set, rng [20261223, set], 10,000), gain(), best_const() (weighted median); CONST = verdict.json shift (.0407)",
+          "inputs": "results/dimed_errors/errors_44runs.npz (local, sha256 3a4c1fb53e95c176...), experiments/R2/gate1_records, results/r4_C1/verdict.json and runs"
+        },
+        {
+          "script": "code/x12/e28_without_diode_2.py",
+          "numbers": 4,
+          "verdict_bearing": 1,
+          "helpers": "imports e28_without_diode (means, gain, draws); own_constant(); alike() for section 3.2 correlations; part 5 typed-in tables of [1]",
+          "inputs": "results/dimed_errors/errors_44runs.npz; numbers typed in from [1] Tables 5, F.1, Appendix G"
+        },
+        {
+          "script": "code/x16/cutouts.py",
+          "numbers": 7,
+          "verdict_bearing": 0,
+          "helpers": "view() (loader geometry: offset of centre ray, share kept)",
+          "inputs": "camera files of the MoGe benchmark sets (cluster vo folder)"
+        },
+        {
+          "script": "code/x22/judge.py",
+          "numbers": 6,
+          "verdict_bearing": 4,
+          "helpers": "table() via e28_without_diode.means/gain, side() (shown if lower end > 0), value() (map must cover 99% of measured points), controls()",
+          "inputs": "results/x22/*.jsonl (own runs, whole photos), X17 records, errors_44runs.npz (cut columns, DIODE), constant .0407"
+        },
+        {
+          "script": "experiments/R2/gates.py",
+          "numbers": 4,
+          "verdict_bearing": 2,
+          "helpers": "load(), table() (sites redrawn within family, 2,000 draws, seed 0; sites then families equal)",
+          "inputs": "experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz (arms of code/arms.py)"
+        },
+        {
+          "script": "code/x22/shared.py",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "helpers": "share() (c, c_place) on e28_without_diode.means draws",
+          "inputs": "results/x22/*.jsonl, errors_44runs.npz"
+        },
+        {
+          "script": "code/paper_numbers_3.py",
+          "numbers": 3,
+          "verdict_bearing": 1,
+          "helpers": "stands() (text must stand in record), faults() reads readers.json, search() counts ideas and ledger tests",
+          "inputs": "experiments/X6_claim1/fault_hunt/readers.json, context/driver/X1..X10 ideas files, DECISIONS.md, EXPERIMENT_LEDGER.jsonl, repair_trial/JUDGE.md (echo)"
+        },
+        {
+          "script": "code/c1_score.py",
+          "numbers": 3,
+          "verdict_bearing": 1,
+          "helpers": "site() (NYUv2 //8, DDAD //80, DIODE scan, HAMMER scene), compare() (site redraws, seed 0), shift() (weighted-median constant on stop sites = .0407)",
+          "inputs": "results/r4_C1/runs/b{0,1,2}/gate.jsonl and panel/*.jsonl"
+        },
+        {
+          "script": "experiments/X15_benchmark_check/lens.py",
+          "numbers": 3,
+          "verdict_bearing": 0,
+          "helpers": "pairwise focal fit; RESULT.md written by hand",
+          "inputs": "DIODE photo pairs (X15)"
+        },
+        {
+          "script": "/private/tmp/claude-501/s/926784174036/scratchpad/recount_x7/recount.py (outside repo, temporary; behind CLAIM2_RULING.md)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "helpers": "own place redraws (2,000, seed 0), places of c1_score.site, constant .0407",
+          "inputs": "DIMED published per-photo MoGe-2 errors (U and _withK)"
+        },
+        {
+          "script": "code/x22/after.py",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "helpers": "judge.table counting, leave-one-set-out",
+          "inputs": "results/x22/*.jsonl"
+        },
+        {
+          "script": "experiments/R2/g1_post.py",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "helpers": "gates.load, gates.table (2,000 draws, seed 0)",
+          "inputs": "experiments/R2/gate1_records"
+        },
+        {
+          "script": "code/x12/last_checks.py (part_b)",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "helpers": "e28_without_diode.means/gain, e28_without_diode_2.own_constant",
+          "inputs": "errors_44runs.npz"
+        },
+        {
+          "script": "code/x22/shared_after.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "helpers": "exact 7^7 draws for HAMMER",
+          "inputs": "results/x22/*.jsonl"
+        },
+        {
+          "script": "experiments/X14_old_truth/table.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "helpers": "counts of reader verdicts",
+          "inputs": "experiments/X14_old_truth/result/*.json, answers/"
+        },
+        {
+          "script": "experiments/X6_claim1/repair_trial/judge_checks/chance.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "helpers": "made-up worlds (needs g2.py sizes.npy); echoed by paper_numbers_3.py faults()",
+          "inputs": "made-up data; adviser pickles pool.pkl, lb.pkl, hs.pkl"
+        },
+        {
+          "script": "code/x12/diode_width.py",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "helpers": "-",
+          "inputs": "errors_44runs.npz"
+        },
+        {
+          "script": "code/x16/same_photos.py",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "helpers": "e28_without_diode functions, 10,000 place draws",
+          "inputs": "results/dimed_errors, own runs on cut photos (results/mb)"
+        },
+        {
+          "script": "none: reading of other authors ([1], [3], [4], [20], [21], [23], [55])",
+          "numbers": 43,
+          "verdict_bearing": 0,
+          "helpers": "-",
+          "inputs": "literature/topic_reviews_raw.md, literature/adversarial_reviews.json, reports/draft_check/review_facts.md, related.md, reports/PAPER_DRAFT_REVIEW.md, context/online/ANSWERS.md, context/driver/X6_ideas.md"
+        },
+        {
+          "script": "none: hand-kept records",
+          "numbers": 6,
+          "verdict_bearing": 0,
+          "helpers": "-",
+          "inputs": "CURRENT_STATE.md (N115), DECISIONS.md (N336, D79), experiments/R4_final/PROTOCOL.md (N375)"
+        },
+        {
+          "script": "none: definition or worked arithmetic",
+          "numbers": 5,
+          "verdict_bearing": 0,
+          "helpers": "-",
+          "inputs": "e = -.10 example; section 3.3 example means"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "Abstract L16 (and 1 L38 'five')",
+          "printed": "5 of 18 published runs ... interval above 0 (U, cut, seven sets)",
+          "source": "N393",
+          "source_value": "3 (N393 is the six-set, without-DIODE list: depthpro2_h, metricanything_pointmap, foundationgeo)",
+          "note": "Printed 5 is right: ND part 2 line 'seven sets: runs of the 18 with an interval above 0 over MoGe-2: [depthpro2_h, metricanything_pointmap, unik3d, foundationgeo, depthpro2]'. No NUMBERS row holds the seven-set 5, so check_numbers.py never checks it. 'two' and 'none' are equal on six and seven sets."
+        },
+        {
+          "paper_loc": "Abstract L16",
+          "printed": "whole photos 6.7% [4.0, 9.7]",
+          "source": "none (abstract comment L18 names no source)",
+          "source_value": "N593: X22 judge.out.txt 'K const ... | -6.7 [-9.7, -4.0]'",
+          "note": "Value matches; source tag missing."
+        },
+        {
+          "paper_loc": "Abstract L16",
+          "printed": "hanging on one set (claim)",
+          "source": "none",
+          "source_value": "N594: after.out.txt without HAMMER -1.9 [-5.4, 1.7]",
+          "note": "Supported; tag missing."
+        },
+        {
+          "paper_loc": "Abstract L16",
+          "printed": "uncropped, 1 of 3 rerun leads is clear",
+          "source": "none",
+          "source_value": "X22 judge.out.txt VERDICTS 2: MetricAnything ahead 14.9 [9.5, 20.2] (N595); UniK3D not shown 9.5 [-0.0, 18.1] (N600); FoundationGeo not shown 4.2 [-6.8, 13.7] (N598) = 1 of 3",
+          "note": "Tag missing. Verdict-fragile: UniK3D lower end is above 0 in 18 of 20 seeds (N641, after.out.txt), so most seeds give 2 of 3; section 5.5 discloses this, the abstract and section 1 do not."
+        },
+        {
+          "paper_loc": "Abstract L16",
+          "printed": "place part .46 to .78 (five of seven benchmarks, cropped or not)",
+          "source": "Table 4 (N321-N330, PN part 1; N342-N344, PN2 A17)",
+          "source_value": "Table 4 (cut) gives .49 to .77 for NYUv2, KITTI, iBims-1, DDAD, HAMMER",
+          "note": "Printed ends come from whole photos: .46 = DDAD whole (N633), .78 = HAMMER whole (N634/N645, X22 shared.out.txt / shared_after.out.txt), cited only in 5.3. Values correct, tag incomplete."
+        },
+        {
+          "paper_loc": "Abstract L16",
+          "printed": "could not decide on seven of ten sets",
+          "source": "none",
+          "source_value": "experiments/X14_old_truth/result/table.txt: 7 'cannot be judged' (N467-N473)",
+          "note": "Count right; tag missing."
+        },
+        {
+          "paper_loc": "1 L38",
+          "printed": "with unknown camera only MetricAnything is shown ahead; with the true camera none (whole photos)",
+          "source": "none (comment cites only N393, N388)",
+          "source_value": "X22 judge.out.txt VERDICTS 2 and 3 (N595, N598, N600; K: MA -12.1, UK 8.2 [-5.2, 19.3], FG -4.3)",
+          "note": "Values right; tags missing; same UniK3D seed fragility (N641)."
+        },
+        {
+          "paper_loc": "2 L55",
+          "printed": "three of their four MoGe-type models still fail often on HAMMER",
+          "source": "N374, N402 (comment)",
+          "source_value": "neither row holds it",
+          "note": "Text stands in reports/draft_check/review_facts.md item 6 and related.md item 7; no NUMBERS row."
+        },
+        {
+          "paper_loc": "1 L30 and 2 L55",
+          "printed": "eight laboratory sequences; 84%, 7%, 10%",
+          "source": "none (comment: read again on arxiv)",
+          "source_value": "no NUMBERS row; reports/PAPER_DRAFT_REVIEW.md point 26 '84 / 7 / 10%'",
+          "note": "Literature numbers outside check_numbers.py."
+        },
+        {
+          "paper_loc": "2 L57",
+          "printed": "about 20% [21]; 69 models [23]; 17 models vote like about three [4]; .77 or more, about .3 with 16 frames, .54 with 2 [3]",
+          "source": "none",
+          "source_value": "PAPER_DRAFT_REVIEW.md point 26 and l.220; context/driver/X6_ideas.md l.52; N502 (.54, 16, 2) exists but is not cited",
+          "note": "Literature values; tags missing."
+        },
+        {
+          "paper_loc": "2 L61",
+          "printed": "62.6 to 48.7%; 63.5% [20]",
+          "source": "none",
+          "source_value": "PAPER_DRAFT_REVIEW.md point 26: 62.63, 48.70, 63.47",
+          "note": "Literature values; tag missing; rounding right."
+        },
+        {
+          "paper_loc": "3.1 L75",
+          "printed": "1,321 pixels; fits the photos to about 1%",
+          "source": "none at L75",
+          "source_value": "N507 (1,321 in height), N511 (.0112 = 1.1%), N514 (1.2%), N506",
+          "note": "Values right; tags only in S6."
+        },
+        {
+          "paper_loc": "3.2 L99",
+          "printed": "for five models our own runs show it",
+          "source": "N532 to N542",
+          "source_value": "N542 covers MoGe-2 only",
+          "note": "The other four models come from X22 judge.out.txt C1 controls (179 photos, six sets, no DIODE), not cited here."
+        },
+        {
+          "paper_loc": "3.3 L113",
+          "printed": "mean(ab) = .0123, mean(a^2) = .0175, mean(b^2) = .0098",
+          "source": "N309, PN part 5",
+          "source_value": "not printed by PN part 5",
+          "note": "Recomputed by hand: .01233, .01750, .00977; arithmetic right."
+        },
+        {
+          "paper_loc": "1 L26",
+          "printed": "fewer than half of its pixels within a factor of 1.25",
+          "source": "N373",
+          "source_value": "N373 key text holds only 'at least 90% of the pixels'",
+          "note": "Minor: definitions of [1]; 'half' in no NUMBERS row."
+        },
+        {
+          "paper_loc": "3.1 L77",
+          "printed": "its 20 scans come from 6 scenes",
+          "source": "code/c1_score.py site()",
+          "source_value": "site() holds no counts",
+          "note": "Minor: 20 places in ND header / PN part 1; 6 scenes in N505."
+        },
+        {
+          "paper_loc": "3.2 L97",
+          "printed": "No photo of the seven benchmarks or of Table 1 had such a size",
+          "source": "N336 (comment D79, point 1)",
+          "source_value": "N336 key holds only the 5%",
+          "note": "Minor: the 0 count stands in DECISIONS.md D79 only."
+        },
+        {
+          "paper_loc": "Comment L18 (not printed)",
+          "printed": "'without DIODE 7.1 and 17.2, N381'",
+          "source": "N381",
+          "source_value": "-17.2 only",
+          "note": "The 7.1 is N407. Comment-only tag error."
+        }
+      ],
+      "unresolved": [
+        "N372 (abstract 7.9% [5.4, 10.7] and 15.3% [11.7, 19.7]): the file CLAIM2_RULING.md was made by a temporary script of another session, /private/tmp/claude-501/s/926784174036/scratchpad/recount_x7/recount.py (out0.txt 'mean7 U +7.9 [+5.4, +10.7] K -15.3 [-19.7, -11.7]'), which is not in the repo. Every in-repo recount (ND part 1/2, PN2 B4, x22 judge) gives 7.9 [5.2, 10.7] and -15.3 [-19.6 or -19.7, -11.7 or -11.6]. Point values agree; only the interval ends differ, by random draws.",
+        "Literature numbers in sections 1 and 2 (N001, N185, N186, N373, N374, N402, N527, and the untagged 84/7/10, 20%, 69, 17/three, .77, .3, .54, 62.6/48.7/63.5) have no producing script by nature: they are readings of other papers.",
+        "Hand-kept records with no producing script: N115 (CURRENT_STATE.md, 51 ideas / 33 tested), N336 (DECISIONS.md, 5% of photo sizes), N375 (R4_final/PROTOCOL.md, batch and tokens), N041 text in GATE1_RESULT.md (its values equal gate1.json from experiments/R2/gates.py).",
+        "N443 (1.5%, behind 'rarely met our limit'): paper_numbers_3.py only re-prints text from repair_trial/JUDGE.md; the number comes from repair_trial/judge_checks/chance.py, which needs adviser pickles (pool.pkl, lb.pkl, hs.pkl) kept outside the repo, per its README.",
+        "N507 (1,321 px): RESULT.md of X15 was written by hand. The 1321.38 constant stands in experiments/X15_benchmark_check/lens.py LENS; which X15 script printed '1321 px in height' (lens.py, after.py or compare.py) was not traced to a line."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p02.md",
+      "rows": 80,
+      "scripts": [
+        {
+          "script": "code/paper_numbers_3.py faults() (part B)",
+          "numbers": 58,
+          "verdict_bearing": 14,
+          "inputs": "experiments/X6_claim1/fault_hunt/readers.json (reader counts computed); all other values typed in from agents' notes (fault_hunt/walk_judge.md, after_misfit/size.md, ways.md, selfcal.md, review_numbers.md, repair_trial/trucks.md, JUDGE.md, trucks_judge.md, trucks_eyes.md, DECISIONS.md), guarded by stands() text checks",
+          "helpers": "stands(); math.hypot for 55/68 mm; min/max over typed lists; seen() for scene counts"
+        },
+        {
+          "script": "experiments/R2/gates.py gate1 table() (gate1.json) + hand table GATE1_RESULT.md",
+          "numbers": 38,
+          "verdict_bearing": 17,
+          "inputs": "arms.jsonl per family from code/arms.py gate1 = experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz",
+          "helpers": "gates.load (site = record scene); table(): sites redrawn within family, 2,000 draws, seed 0; Gate 1 rule coded in main"
+        },
+        {
+          "script": "code/paper_numbers.py main part 2",
+          "numbers": 12,
+          "verdict_bearing": 11,
+          "inputs": "gate1 records (U and K arms); constant .0265 from experiments/X4/K42/result.json (code/x4_constant.py score, DIMED)",
+          "helpers": "table() (place = record scene), gain() places redrawn 10,000 draws rng 20261223, shift for the constant"
+        },
+        {
+          "script": "code/paper_numbers_2.py B7",
+          "numbers": 10,
+          "verdict_bearing": 8,
+          "inputs": "gate1 records (rellis.jsonl.gz for blocks and drives) via P.table; DIMED path argument",
+          "helpers": "errors()/draw() 10,000 draws rng 20261223, cut(), ends(); every() exact enumeration over 5 drives with weighted ends()"
+        },
+        {
+          "script": "experiments/R1/r10_dimed.py main",
+          "numbers": 9,
+          "verdict_bearing": 3,
+          "inputs": "DIMED published per-photo results (results/main), 8 U runs",
+          "helpers": "load(), locked() ETH3D hash; lodo argmin choice; macro(); bootstrap 1,000 draws seed 0 over group() places (KITTI/ETH3D drive, DIODE scan, HAMMER scene, else photo)"
+        },
+        {
+          "script": "code/driver_x8/x8_recount.py part 1",
+          "numbers": 8,
+          "verdict_bearing": 8,
+          "inputs": "DIMED results/main via hard-coded path of another session",
+          "helpers": "boot() 1,000 draws seed 5; place() (photo = place for NYUv2, iBims-1, DDAD); best() choice repeated per draw"
+        },
+        {
+          "script": "PROTOCOL.md (experiments/X6_claim1, hand-written plan; groups by code/x6_lists.py)",
+          "numbers": 7,
+          "verdict_bearing": 5,
+          "inputs": "plan text; groups/wanderland_scored166.json for the 104 groups",
+          "helpers": "60-minute capture-group rule"
+        },
+        {
+          "script": "experiments/R2/g1_side.py main",
+          "numbers": 6,
+          "verdict_bearing": 0,
+          "inputs": "gate1 records (arms.jsonl per family)",
+          "helpers": "gates.load/table"
+        },
+        {
+          "script": "code/x16/cutouts.py line()/view()",
+          "numbers": 4,
+          "verdict_bearing": 0,
+          "inputs": "cluster camera files data/{set}/panel/index.jsonl, meta.json intrinsics, image sizes",
+          "helpers": "view() loader geometry"
+        },
+        {
+          "script": "code/x16/tumref_two_ways.py main",
+          "numbers": 4,
+          "verdict_bearing": 0,
+          "inputs": "cluster results/tumref/*.jsonl and results/tumref_eval/*.jsonl",
+          "helpers": "photos equal, one scene so no interval"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py main part 2",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "results/dimed_errors/errors_44runs.npz (local, sha256 prefix 3a4c1fb53e95c176)",
+          "helpers": "means() places redrawn multinomial seed [20261223,i] 10,000 draws (NYUv2 blocks of 8, DDAD blocks of 80), gain(), chosen(); also backs the verdict words 'stay' (N396, N405)"
+        },
+        {
+          "script": "experiments/R2/g1_post.py main",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "gate1 records",
+          "helpers": "gates.table base unik3d/U, 2,000 draws seed 0"
+        },
+        {
+          "script": "code/paper_numbers_3.py lists() (part D)",
+          "numbers": 3,
+          "verdict_bearing": 0,
+          "inputs": "typed constants code/x6_odds.py CELLS, RECORDINGS; stands() on PROTOCOL.md",
+          "helpers": "x6_odds.sizes"
+        },
+        {
+          "script": "code/paper_numbers_3.py drives() (part E)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "gate1 records",
+          "helpers": "200,000 multinomial draws rng 20261224; drive = mean of its block means"
+        },
+        {
+          "script": "experiments/X6_claim1/repair_trial/judge_checks/chance.py (upstream of PN3 1.5% line)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "made-up worlds; judge_checks/sizes.npy from g2.py",
+          "helpers": "g1.py bounds(), L; 1,200 worlds x 2 seeds"
+        },
+        {
+          "script": "fault_hunt/readers.json reader notes (agent reading, no script)",
+          "numbers": 3,
+          "verdict_bearing": 1,
+          "inputs": "drawings of the trial photos",
+          "helpers": "none"
+        },
+        {
+          "script": "experiments/R1/r10c_camera_size.py main",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "inputs": "DIMED, 5 DISTINCT runs U and _withK",
+          "helpers": "mae(); r10_dimed.load/locked"
+        },
+        {
+          "script": "code/x12/last_checks.py part_b()",
+          "numbers": 0,
+          "verdict_bearing": 1,
+          "inputs": "errors_44runs.npz",
+          "helpers": "e28 D.means/D.gain; backs 'not shown without KITTI or iBims-1' (N517)"
+        },
+        {
+          "script": "code/x12/e28_without_diode_2.py main",
+          "numbers": 0,
+          "verdict_bearing": 1,
+          "inputs": "errors_44runs.npz",
+          "helpers": "e28 helpers; backs 'stay' with the choice repeated in every draw (N427)"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "4.1 L135",
+          "printed": "95%, .15, .25, .025 (plan rules)",
+          "source": "none cited",
+          "source_value": "PROTOCOL.md sections 5-7: 95%, >= .15, below .25, tau_total <= .025",
+          "note": "No source comment in the paragraph. The values match the plan."
+        },
+        {
+          "paper_loc": "4.2 L142",
+          "printed": "46 scenes, 20 blocks, 4 scenes",
+          "source": "N041 (GATE1_RESULT.md)",
+          "source_value": "N041 holds only 338 / 70; gate1.json sites are 46, 20, 4 (N029, N033, N037)",
+          "note": "Values are right, but the cited row does not hold them."
+        },
+        {
+          "paper_loc": "4.2 L144",
+          "printed": "215 photos (TUM-Ref)",
+          "source": "none cited",
+          "source_value": "tumref_two_ways.out.txt: 215 photos",
+          "note": "No source comment. The value matches."
+        },
+        {
+          "paper_loc": "5.1 L152",
+          "printed": "MetricAnything for six sets, FoundationGeo for DDAD",
+          "source": "none cited",
+          "source_value": "r10_dimed.json lodo best: MA x6, foundationgeo for DDAD; x8_recount.out.txt 'choice fixed'",
+          "note": "No source comment. The value matches."
+        },
+        {
+          "paper_loc": "5.1 L152",
+          "printed": "those over the chosen models and over MetricAnything stay",
+          "source": "N396, N427, N405 (without DIODE only)",
+          "source_value": "Without DIODE: 28.5 [22.8, 35.2], 28.5 [10.7, 34.4], 14.7 [8.9, 19.6]. Without KITTI or iBims-1: no output holds the chosen-model gain. The MetricAnything gain is in last_checks_B, uncited: 13.4 [7.0, 18.9] and 10.7 [3.6, 16.5].",
+          "note": "Sourced only if 'stay' means without DIODE. If it also covers KITTI and iBims-1, the chosen-model part has no source."
+        },
+        {
+          "paper_loc": "5.1 L152",
+          "printed": "12.8% [2.9, 22.7] next to 11.2% [-1.2, 22.4] without DIODE",
+          "source": "N303 (x8_recount.py) and N395 (e28_without_diode.py)",
+          "source_value": "e28's own seven-set value is 12.8 [2.4, 22.2]",
+          "note": "Both are copied correctly, but they use different counting: 1,000 draws with each photo as a place vs 10,000 draws with blocks. It is a comparability note, not a value error."
+        },
+        {
+          "paper_loc": "5.1 L171",
+          "printed": "UniK3D, the best of the five models that we ran",
+          "source": "none cited (N051 covers the gain only)",
+          "source_value": "gate1.json ALL abs_e, U: unik3d .178 < MA .196 < FG .198 < UD .226 < MoGe-2 .235",
+          "note": "No source comment. The claim matches."
+        },
+        {
+          "paper_loc": "5.2 L182",
+          "printed": "3 of 4 scenes",
+          "source": "none cited",
+          "source_value": "N442 / PN3 part B: 'from 3 of 4 scenes'",
+          "note": "No source comment in this paragraph. The value matches."
+        },
+        {
+          "paper_loc": "Table 2 caption",
+          "printed": "a model that scatters by 10%",
+          "source": "none cited",
+          "source_value": "after_misfit/review_numbers.md line 3: 'if the models scatter by 10%'",
+          "note": "No tag. The value matches."
+        },
+        {
+          "paper_loc": "Table 2, TruckScenes row",
+          "printed": "one photo speaks against a height",
+          "source": "none (not in PN3 or NUMBERS)",
+          "source_value": "repair_trial/JUDGE.md line 34: 'one picture contradicts it'",
+          "note": "The comment does not cite this. The claim matches the file."
+        }
+      ],
+      "unresolved": [
+        "Table 2 walk readings (lens 55/68 mm, depth .027-.037, .045-.058, .016-.027, .015/.160) and truck paint/motion readings: paper_numbers_3.py faults() only re-types values from agents' notes (stands() checks the text). The measuring programs behind walk_judge.md, size.md, ways.md, selfcal.md and stable.md are not identified in the repo. code/x6_height_lead_check.py covers only 4.39 [3.84, 4.97]. repair_trial/trucks_proto.py was not verified as the paint/motion source.",
+        "5.1 L152: no output was found for 'stay' over the chosen models when KITTI or iBims-1 is left out.",
+        "GATE1_RESULT.md (338 / 70 and the Gate 1 rule text) and X6_claim1/PROTOCOL.md (104, 65 degrees, .15, .25, .025, 95%) are hand-written. No script prints them. 338/70 equals the sums in gate1.json, and the rule is coded in gates.py main.",
+        "These numbers cannot be re-run locally. gate1.json came from code/arms.py gate1 then gates.py gate1 (per FINAL_REPORT.md section 717). cutouts.py and tumref_two_ways.py read cluster files that are not in the repo (data/*/panel, results/tumref*). x8_recount.py and paper_numbers.py hard-code the DIMED path of another session. e28 needs the local results/dimed_errors/errors_44runs.npz."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p03.md",
+      "rows": 70,
+      "scripts": [
+        {
+          "script": "code/paper_numbers.py main() part 1 (two lines, ten sets, U and K) and part 4 (Table 3 counting)",
+          "numbers": 61,
+          "verdict_bearing": 28,
+          "helpers": "published(), place() (NYUv2 8-frame blocks, DDAD 80-frame blocks), table(), two_lines(), rms(); bootstrap of 4,000 place redraws, default_rng(20261223), nanpercentile; part 4: own-photo places for NYUv2/DDAD",
+          "inputs": "DIMED published per-photo results (runs moge2, metricanything_pointmap, unidepth_v2, unik3d, plus _withK for K; depthpro2_h for part 4); experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz (e_med, scene)"
+        },
+        {
+          "script": "code/paper_numbers_2.py A17 (exact intervals for ETH3D/HAMMER/FIORD, plus the A9 line)",
+          "numbers": 13,
+          "verdict_bearing": 12,
+          "helpers": "pair(), two(exact=True), every(n) (full enumeration of draws: 92378/1716/35), lines(), ends(v,p) weighted by chance; P.table",
+          "inputs": "same as paper_numbers.py part 1"
+        },
+        {
+          "script": "code/paper_numbers_2.py B6 (average against one line)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "helpers": "pair(), draw() (10,000 multinomial redraws, seed 20261223), ends(); RMS per set within each draw, then sets averaged; leave-one-set-out",
+          "inputs": "same as paper_numbers.py part 1 (U)"
+        },
+        {
+          "script": "code/paper_numbers_2.py B9 (one member left out)",
+          "numbers": 11,
+          "verdict_bearing": 5,
+          "helpers": "pair(T,a,b), two() (10,000 draws, seed 20261223; exact for FEW), lines(), ends()",
+          "inputs": "DIMED published (DDAD) + gate1_records rellis (U)"
+        },
+        {
+          "script": "code/paper_numbers_2.py B12 (Table 3 counting)",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "helpers": "P.table with counting T (NYUv2/DDAD photos split), errors() 4,000 draws, ends(); also cross-checks the Table 3 size errors and .112",
+          "inputs": "DIMED published runs moge2, moge3, metricanything_pointmap, unidepth_v2, unik3d, foundationgeo, depth_pro, depthpro2, depthpro2_h"
+        },
+        {
+          "script": "code/paper_numbers_3.py truth() (part A, what a wrong truth could explain)",
+          "numbers": 26,
+          "verdict_bearing": 13,
+          "helpers": "alone()=sqrt(max(cov,0)), calm()=min std, c_of(); 10,000 place redraws, default_rng(20261224); Monte Carlo limit with 400,000 normal draws; stands() check on code/train_overlap.md; asserts that the file reproduces Table 4's n, c and c_place",
+          "inputs": "experiments/X6_claim1/odds_exposed_errors.json.gz (writer not found in repo); code/train_overlap.md"
+        },
+        {
+          "script": "experiments/X6_claim1/lines/D/final.py main('U_corr') + lines/D/tables.py (Table 3, via LINES_RESULT.md tables 3 'U corrected')",
+          "numbers": 7,
+          "verdict_bearing": 1,
+          "helpers": "lines/A/core.py Weights (places redrawn within sets; 10 blocks x 2,000 draws, seeds 5000-5009), analyse(), all_subsets(); final.raw/join (percentiles of 20,000 joined draws); places from lines/A/extract.py place_of (counting T)",
+          "inputs": "e.npz in another session's scratch (/private/tmp/claude-501/s/926784174036/scratchpad/lines_A/e.npz; not in repo), built from the DIMED published jsonl by lines/A/extract.py"
+        },
+        {
+          "script": "experiments/X6_claim1/lines/D/extras.py main('pairs') (LINES_RESULT table 7b)",
+          "numbers": 2,
+          "verdict_bearing": 0,
+          "helpers": "extras.Places (mean, multinomial draws; 2,000 draws, default_rng(33)), show(); final.data/final.T",
+          "inputs": "same e.npz as final.py"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py main() (Table 4 line; also an independent check of Table 3 and of the pair gains)",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "helpers": "read_public() (block places), read_three('U'); RMS per set",
+          "inputs": "results/dimed_errors/errors_44runs.npz (sha prefix checked); experiments/R2/gate1_records/*.jsonl.gz"
+        },
+        {
+          "script": "code/x22/shared.py main() (+ code/x22/shared_after.py part 2 for the exact HAMMER interval)",
+          "numbers": 4,
+          "verdict_bearing": 2,
+          "helpers": "shared.share() (c, c_place), 10,000 draws with default_rng(20261224); the shown test needs a lower 2.5% end > 0; shared_after: all 7^7 HAMMER draws; judge.load; e28_without_diode.read_public",
+          "inputs": "results/x22 (records.jsonl.gz, whole-photo runs); results/dimed_errors/errors_44runs.npz (cut photos)"
+        },
+        {
+          "script": "experiments/X14_old_truth/table.py (result/table.txt) from count.py (result/words.json)",
+          "numbers": 7,
+          "verdict_bearing": 6,
+          "helpers": "count.py word rule; per-reader planted_found",
+          "inputs": "experiments/X14_old_truth/answers/a1-5.csv, b1-5.csv; result/key.json; result/shift.json"
+        },
+        {
+          "script": "experiments/X14_old_truth/SPEC.md (hand-written from size.py outputs size.json/along.json/units.json)",
+          "numbers": 3,
+          "verdict_bearing": 1,
+          "helpers": "size.py (misfit to share of the place part)",
+          "inputs": "depth maps of the left-out photos (X14 data dir)"
+        },
+        {
+          "script": "none: literature readings in context/online/ANSWERS.md (N528-N531)",
+          "numbers": 8,
+          "verdict_bearing": 0,
+          "helpers": "none",
+          "inputs": "context/online/ANSWERS.md"
+        },
+        {
+          "script": "by hand (derived in the paper text)",
+          "numbers": 4,
+          "verdict_bearing": 2,
+          "helpers": "exp conversion of .034 and .053 ln; counts read off Table 4 intervals ('clear on one set and open on two')",
+          "inputs": "PN3 line 16; Table 4 cells"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "5.3, line 251: 'a scatter of only .034 ... and .053 ... that is an error of about 3 and 5%'",
+          "printed": "about 3 and 5%",
+          "source": "none (the paragraph cites N435, N436, N459, PN3 part A; none holds it)",
+          "source_value": "derived: 100*(e^.034-1)=3.46, 100*(e^.053-1)=5.44",
+          "note": "No source holds this number, but the by-hand conversion checks out. Low severity: citation only."
+        },
+        {
+          "paper_loc": "5.3, line 245: 'The average then lies far below the pooled error (42%)'",
+          "printed": "42%",
+          "source": "paragraph comment cites only N630 to N634; the value is in N322 / PN line 4",
+          "source_value": "41.6 [31.0, 61.9]",
+          "note": "The value is correct (41.6 rounds to 42), but this paragraph does not cite its source. N322 is cited only in the Table 4 comment."
+        },
+        {
+          "paper_loc": "5.3, line 255: 'on whole photos it is on KITTI too (S8)' (c clearly above 0, true camera)",
+          "printed": "(claim: KITTI K whole c above 0)",
+          "source": "comment cites N461, PN part 1, true camera (cut photos only); the value is N648, experiments/X22_table5_uncut/shared.out.txt line 11",
+          "source_value": "+0.78 [+0.73, +0.83]",
+          "note": "The claim is correct, but no source is cited at this spot; it should cite N648."
+        },
+        {
+          "paper_loc": "5.3, line 253: 'a misfit of about 6 pixels ... would give most of the place part (KITTI) or all of it (DDAD)'",
+          "printed": "most (KITTI)",
+          "source": "N480, experiments/X14_old_truth/SPEC.md row 'KITTI: laser [K]', column 'share at size 1, each place its own'",
+          "source_value": "all",
+          "note": "The cited SPEC row says 'all' for KITTI. The paper's 'most' matches PN3 part A instead (a truth error can give at most .56 of .69, because the needed scatter .046 is larger than the calmer line's .041). This is a wording/source mismatch, not a wrong number."
+        },
+        {
+          "paper_loc": "5.3, line 255: 'With the true camera the interval of c_place lies above 0 on seven of the ten sets ... c itself is clearly above 0 on only four'",
+          "printed": "seven of ten; four",
+          "source": "N461 (key holds only DIODE: 'DIODE (20) | +.022 | +.084 | -.52 [-.78, -.13]'); PN lines 15-24",
+          "source_value": "recounted from PN K rows: c_place above 0 on NYUv2, KITTI, iBims-1, DDAD, HAMMER, ZEDD, RELLIS-3D (7); c above 0 on iBims-1, HAMMER, ZEDD, RELLIS-3D (4)",
+          "note": "The counts are correct, but the NUMBERS key checks only one of the ten rows. check_numbers.py therefore cannot catch a change in the counts."
+        },
+        {
+          "paper_loc": "5.3, line 253: 'each reader missed one of the two planted faults of about that size in each set' (KITTI, DDAD); RELLIS-3D 'each found only one of four planted faults'",
+          "printed": "one of the two; one of four (per reader)",
+          "source": "N469, N470, N467 (pooled readings: KITTI size 1 2 of 4; DDAD size 1 2 of 4; RELLIS-3D size 1 0, double 2)",
+          "source_value": "per reader (from result/words.json planted_found and answers/*.csv): KITTI a found shift-1 and missed turn-1, b the reverse; DDAD both found turn-1 and missed shift-1; RELLIS-3D planted_found [1,1]",
+          "note": "The per-reader claims are correct, but the cited NUMBERS rows hold only pooled counts. The per-reader split rests on words.json and the raw answer files."
+        }
+      ],
+      "unresolved": [
+        "Writer of experiments/X6_claim1/odds_exposed_errors.json.gz: no repo script writes it (committed in f257998). It is the input of PN3 truth(), which gives the Table 4 truth-scatter column and all of line 251. PN3 checks that it reproduces Table 4's n, c and c_place, but its own provenance is not mapped.",
+        "Table 3 input: lines/D/final.py and extras.py read e.npz from another session's scratch (/private/tmp/claude-501/s/926784174036/scratchpad/lines_A/e.npz, still present, not in the repo), and final.py imports core from that scratch folder. The repo copy is lines/A/core.py, and lines/A/extract.py builds e.npz. Independent recomputations agree: PN2 B12 and ND lines 48-53.",
+        "X14 SPEC.md numbers (about 6 px from N480/N481, 55 px from N477, the 'all' share): hand-written into SPEC.md from size.py's size.json/along.json/units.json. No script prints these SPEC lines directly, so there is no single producing function.",
+        "Literature numbers at line 251 (2 cm, under 1 cm, One Kinect, three others, 1.5 to 3%, two cameras, .12 to .49 degrees, five drives): readings in context/online/ANSWERS.md with no producing script. The text matches the file. ANSWERS.md has uncommitted changes in the working tree."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p04.md",
+      "rows": 126,
+      "scripts": [
+        {
+          "script": "code/c1_score.py main()->score(), show() (results/r4_C1/verdict.json, verdict.txt)",
+          "numbers": 12,
+          "verdict_bearing": 8,
+          "helpers": "compare() (10,000 place draws, default_rng(0), sets equal, ratio of means); sites()/site() place fn; shift() constant fit (weighted median on stop rows, families equal)",
+          "inputs": "results/r4_C1/runs/b{0,1,2}/gate.jsonl + panel/*.jsonl, results/r4_C1/leaks.json, refitted constant .0469"
+        },
+        {
+          "script": "reports/c1_sets.py data() (reports/figures/c1_sets.json)",
+          "numbers": 6,
+          "verdict_bearing": 1,
+          "helpers": "c1_score.compare, rows, sites",
+          "inputs": "verdict.json + C1 panel rows"
+        },
+        {
+          "script": "code/paper_numbers.py main() part 2 (paper_numbers.out.txt)",
+          "numbers": 4,
+          "verdict_bearing": 4,
+          "helpers": "place(), published(), table(), gain() (10,000 multinomial place draws)",
+          "inputs": "DIMED published per-photo folder; experiments/R2/gate1_records/*.jsonl.gz"
+        },
+        {
+          "script": "code/paper_numbers_2.py parts A8, A18, A19, B4, B5, B5b, B11 (paper_numbers_2.out.txt)",
+          "numbers": 15,
+          "verdict_bearing": 15,
+          "helpers": "P.table/P.place, errors()+draw() (10,000 draws, SEED 20261223), cut(), cut_exact()/every()/ends() (FIORD exact), own()+fitted() (own constant refitted per draw; 4,000 in B5, 40,000 in B5b), network()/net_errors(), c1.shift/c1.rows; also 5 sign verdicts in words (A18 x3, A8 x2)",
+          "inputs": "DIMED folder, gate1_records, results/r4_C1/runs, reports/figures/c1_sets.json, reports/c1_training_data.csv"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py main() parts 1-2 (e28_without_diode.out.txt)",
+          "numbers": 30,
+          "verdict_bearing": 25,
+          "helpers": "read_public() (places, NYUv2/DDAD blocks), means() (10,000 place draws, rng [20261223, set]), mean(), gain()",
+          "inputs": "results/dimed_errors/errors_44runs.npz (local, sha256 3a4c1fb5), gate1_records, r4_C1 panel, verdict.json, R2/block_d.json"
+        },
+        {
+          "script": "code/x12/e28_without_diode_2.py parts 1-3 (e28_without_diode_2.out.txt)",
+          "numbers": 8,
+          "verdict_bearing": 8,
+          "helpers": "D.read_public, D.means, D.gain, own_constant() (refit per draw), without()",
+          "inputs": "errors_44runs.npz"
+        },
+        {
+          "script": "code/x12/last_checks.py part_b, part_c (last_checks_B/C.out.txt)",
+          "numbers": 3,
+          "verdict_bearing": 2,
+          "helpers": "D.means, D2.own_constant; DIODE scenes as places",
+          "inputs": "errors_44runs.npz"
+        },
+        {
+          "script": "code/x22/judge.py main() (experiments/X22_table5_uncut/judge.out.txt)",
+          "numbers": 21,
+          "verdict_bearing": 14,
+          "helpers": "D.read_public, D.means, D.gain, table(), side() verdict labels, value() 99% coverage filter, controls(); plus verdict words (row 113)",
+          "inputs": "results/x22/*.jsonl (whole-photo runs), errors_44runs.npz, X17 records"
+        },
+        {
+          "script": "code/x22/after.py main() (experiments/X22_table5_uncut/after.out.txt)",
+          "numbers": 13,
+          "verdict_bearing": 9,
+          "helpers": "J.table, D.means; 20 seeds for the line on zero",
+          "inputs": "as judge.py"
+        },
+        {
+          "script": "recount.py in /private/tmp/claude-501/s/926784174036/scratchpad/recount_x7/ (another session's temporary scratchpad, not in git) -> out0.txt -> experiments/X6_claim1/CLAIM2_RULING.md part 2 tables 1-3",
+          "numbers": 33,
+          "verdict_bearing": 25,
+          "helpers": "place(), read(), gain() (sets averaged first, ratio last; 2,000 place draws, seed 0)",
+          "inputs": "DIMED folder of session 926784174036, gate1 records (rellis.jsonl.gz)"
+        },
+        {
+          "script": "code/x17/judge.py judge() (X17_feeding_steps/judge.out.txt)",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "helpers": "own place draws (10,000, SEED 20261225); one verdict in words (mostly the cut)",
+          "inputs": "results/x17 records, 40 KITTI photos"
+        },
+        {
+          "script": "code/x16/cutouts.py (X16_benchmark_cutouts/cutouts.out.txt, cluster)",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "helpers": "view()",
+          "inputs": "MoGe benchmark camera files"
+        },
+        {
+          "script": "code/x4_constant.py score (experiments/X4/K42/result.json)",
+          "numbers": 3,
+          "verdict_bearing": 0,
+          "helpers": "own 2,000-draw bootstrap; run lists",
+          "inputs": "DIMED folder"
+        },
+        {
+          "script": "by hand / literature / records (N003 LITERATURE_REVIEW.md, N111 c1_training_data.csv, leaks.json, ratios)",
+          "numbers": 10,
+          "verdict_bearing": 0,
+          "helpers": "-",
+          "inputs": "-"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "5.5 l.294, 'What the constant does': NYUv2 cut, camera unknown",
+          "printed": "-8.2% [-15.4, -1.1]",
+          "source": "cited N620 key line in experiments/X22_table5_uncut/judge.out.txt (NYUv2 'U const')",
+          "source_value": "-8.2 [-15.4, -1.2]",
+          "note": "Differs at the printed precision from the cited file. Matches the uncited CLAIM2_RULING.md table 1 / recount out0.txt (2,000 draws). Verdict (hurts) unchanged."
+        },
+        {
+          "paper_loc": "5.5 l.294: ETH3D, camera unknown",
+          "printed": "-6.7% [-22.0, 10.0]",
+          "source": "no source comment (cited N620/N621 do not hold it); X22 judge.out.txt ETH3D 'U const'",
+          "source_value": "cut -6.7 [-22.5, 8.6]; whole -7.1 [-22.9, 8.3]; CLAIM2_RULING.md table 1: -6.7 [-22.0, +10.0]",
+          "note": "Uncited. Matches only CLAIM2 (cut, published run). The sentence sits among whole-photo values."
+        },
+        {
+          "paper_loc": "5.5 l.298: UniDepthV2-L, whole, unknown camera, seven sets",
+          "printed": "-19.6% [-32.6, -8.1]",
+          "source": "no NUMBERS row; cited N595-N601, N640, N641, N652, N653 do not hold it",
+          "source_value": "judge.out.txt 'U unidepth_v2: ... | -19.6 [-32.6, -8.1]'",
+          "note": "Value correct; citation gap, no NUMBERS row; verdict-bearing (behind)."
+        },
+        {
+          "paper_loc": "5.5 l.298: UniDepthV2-L, whole, without DIODE",
+          "printed": "-10.6% [-23.6, 1.2]",
+          "source": "no NUMBERS row; not in the cited rows",
+          "source_value": "judge.out.txt VERDICTS 'six sets really run: not shown -10.6 [-23.6, 1.2]'",
+          "note": "Value correct; citation gap; verdict-bearing (not shown)."
+        },
+        {
+          "paper_loc": "5.5 l.300: change of UniDepthV2-L with all sets",
+          "printed": "-7.7 points",
+          "source": "no NUMBERS row; not in N603-N607, N642",
+          "source_value": "judge.out.txt 'U unidepth_v2: -7.7 [-10.5, -4.9]'",
+          "note": "Value correct, uncited."
+        },
+        {
+          "paper_loc": "5.5 l.293: RELLIS-3D, MoGe-2 error U to K",
+          "printed": ".234 to .479",
+          "source": "cited PN part 2 does not print it",
+          "source_value": "CLAIM2_RULING.md table 1 '.234 / .479'; recount out0.txt 0.2342 / 0.4787",
+          "note": "Value correct, uncited."
+        },
+        {
+          "paper_loc": "5.4 l.261 and 5.5 l.294: constant alone, own run, per set",
+          "printed": "-8.6% ETH3D, 19.7% KITTI; -8.1% NYUv2, -8.6% ETH3D",
+          "source": "no source comment (N239 exists)",
+          "source_value": "reports/figures/c1_sets.json sets>*>constant_alone: ETH3D -8.608, KITTI 19.746, NYUv2 -8.10",
+          "note": "Values correct; N239 not cited."
+        },
+        {
+          "paper_loc": "5.4 l.261: 'four other sets carry it in the same way'",
+          "printed": "four",
+          "source": "cited ND2 part 2 holds only DIODE; N516 not cited",
+          "source_value": "last_checks_B.out.txt: not shown without KITTI 2.8 [-0.3,5.7], iBims-1 1.5 [-2.7,6.1], DDAD 4.6 [-0.2,10.1], HAMMER 2.4 [-1.5,6.2]",
+          "note": "Count correct, uncited."
+        },
+        {
+          "paper_loc": "5.5 l.291: of the 18 runs, five beat MoGe-2; two beat MoGe-2 plus constant (seven sets)",
+          "printed": "five; two",
+          "source": "comment cites N393 (without DIODE) only",
+          "source_value": "e28_without_diode.out.txt part 2 'seven sets: runs of the 18 ... [5 names]; ... plus the constant: [2 names]'; last_checks_C 'scans 5', 'scans 2'",
+          "note": "Counts correct, uncited; verdict-bearing."
+        },
+        {
+          "paper_loc": "5.5 l.300: KITTI cut keeps",
+          "printed": "59%",
+          "source": "no source comment (N533 exists)",
+          "source_value": "X16 cutouts.out.txt 'share of the photo kept, middle 0.59'",
+          "note": "Value correct, uncited."
+        },
+        {
+          "paper_loc": "Table 5 note l.285: MoGe-2 error",
+          "printed": ".146 and .141",
+          "source": "no source comment",
+          "source_value": "e28 part 2 'section 5.1, counting F ... .146'; e28 part 1 '.141'; N007 r10c_camera_size.json .146; N606 .141",
+          "note": "Values correct, uncited."
+        },
+        {
+          "paper_loc": "5.5 l.291: UniK3D-L own constants",
+          "printed": "10.2% [.1, 19.0]",
+          "source": "comment cites N421 (which is the without-DIODE 16.5)",
+          "source_value": "N358 / PN2 B5b 10.23 [0.11, 19.03] (40,000 draws); B5 with 4,000 draws 10.2 [-0.1, 19.0]",
+          "note": "Value correct; wrong row cited. The sign of the lower end depends on the draws, as the table note says."
+        },
+        {
+          "paper_loc": "5.5 l.298-299: verdict words (UniDepthV2-L behind MoGe-2+constant; UniK3D-L/FoundationGeo-1.1 not ahead of it; without DIODE same; with K none of four ahead)",
+          "printed": "words, no numbers",
+          "source": "no source comment",
+          "source_value": "judge.out.txt VERDICTS 2 and 3: -29.6 [-44.2,-17.4]; 1.9 [-8.6,10.8]; -3.9 [-16.6,6.8]; 'none'",
+          "note": "Consistent, uncited."
+        },
+        {
+          "paper_loc": "5.4 l.267",
+          "printed": "three other sources of size",
+          "source": "no source comment in this range",
+          "source_value": "Table 6 row 'Three other sources of size ... (Table 7)'",
+          "note": "Not traced here (outside p04)."
+        }
+      ],
+      "unresolved": [
+        "Row 60 / N394 ('UniK3D-L right on the border', low end between -.24 and +.14 in six more runs of 20,000 draws): only the text in experiments/X12_reasoned_ideas/E28_trace.md exists. No saved script or output for those six runs was found.",
+        "Table 5 columns 1, 2 and 4, plus 7.9%, 8.8%, .234/.479, NYUv2 -8.2 [..,-1.1] and ETH3D -6.7 [-22.0, 10.0]: their producing script is recount.py in another session's temporary scratchpad (/private/tmp/claude-501/s/926784174036/scratchpad/recount_x7/). It is present now, but it is not in git. In the repo, x22/judge.py --table5 (point values only), e28 parts 1-2 (other draws) and K42/x4_constant.py reproduce them.",
+        "Row 30 (l.267, 'three other sources of size'): no source in this range; it points to Table 6/7, which another part maps.",
+        "Row 15 (N003): the label 'MoGe-3' for 14.70% is not in the N003 key text. It is literature (Table S5 of [6]) and cannot be checked from repo files."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p05.md",
+      "rows": 71,
+      "scripts": [
+        {
+          "script": "code/b_score.py stage1",
+          "numbers": 24,
+          "verdict_bearing": 22,
+          "inputs": "results/r4_B/{b1,b2,b2_qwen,b3}_stage1.jsonl; truth.jsonl; index.jsonl (code/b_panel.py); first B1 delivery (first.json). B3 version 1 output not kept",
+          "helpers": "ratio = sd(source)/sd(ensemble) on covered photos; stop rule ratio>1.5, corr>.3, coverage<need (default .5, .3 for B3); photo-level bootstrap 4,000 draws, seed 0 (intervals not printed)"
+        },
+        {
+          "script": "none: hand-kept records (CURRENT_STATE.md N115, DECISIONS.md N450/D65, G2_RESULT.md N072, D_RESULT.md N092, c1_training_data.csv N111 read from cluster log, PANEL.md N489, C1/RESULT.md forecast, X12 RESULTS.md N401 887, N288/N170 81)",
+          "numbers": 23,
+          "verdict_bearing": 8,
+          "inputs": "text only",
+          "helpers": "none"
+        },
+        {
+          "script": "code/paper_numbers_3.py truth() (part A) and search() (part C)",
+          "numbers": 14,
+          "verdict_bearing": 12,
+          "inputs": "experiments/X6_claim1/odds_exposed_errors.json.gz; EXPERIMENT_LEDGER.jsonl; context/driver/X1..X9_ideas.md (+6 typed in)",
+          "helpers": "alone(), calm(), c_of(); places redrawn 10,000, seed 20261224; status-string class map with default 'met at least one mark'; stands() text asserts; 'two of them missed most' is a literal print"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py main parts 1-3",
+          "numbers": 9,
+          "verdict_bearing": 8,
+          "inputs": "results/dimed_errors/errors_44runs.npz (DIMED), experiments/R2/block_d.json, experiments/R4_final/A_lens/result_repaired.json, results/r4_C1/runs/b*/panel, results/r4_C1/verdict.json",
+          "helpers": "read_public, means (counting P), gain(): whole places redrawn 10,000, seed 20261223, sets equal; CONST = verdict.json['shift'] (.0407); part 1 'draft' column is typed-in strings"
+        },
+        {
+          "script": "experiments/R2/gates.py (gate2 and gate1, table())",
+          "numbers": 7,
+          "verdict_bearing": 5,
+          "inputs": "labels.jsonl per set (cluster results/g2, not local); experiments/R2/gate1_records arms.jsonl (code/arms.py)",
+          "helpers": "table(): sites resampled within family, 2,000 draws, seed 0, families equal, percentile interval"
+        },
+        {
+          "script": "code/x22/judge.py",
+          "numbers": 7,
+          "verdict_bearing": 6,
+          "inputs": "results/x22 whole-photo records, X17 records, DIMED via e28_without_diode.read_public",
+          "helpers": "judge.table(), side(), value() (99% coverage rule); e28 means/gain; CONST = .0407 typed in"
+        },
+        {
+          "script": "code/x22/after.py",
+          "numbers": 7,
+          "verdict_bearing": 5,
+          "inputs": "results/x22, DIMED",
+          "helpers": "imports judge.py counting (e28 means/gain)"
+        },
+        {
+          "script": "reasonedIdeas/other_directions_checks/power_audit/classify.py",
+          "numbers": 7,
+          "verdict_bearing": 7,
+          "inputs": "extraction.json, recount.json (rules RULES.md)",
+          "helpers": "cond_class, unit_class"
+        },
+        {
+          "script": "unresolved: reviewer's settings measurement (REVIEW_code.md / LEAD_RULING_settings.md, Slurm job), N379",
+          "numbers": 7,
+          "verdict_bearing": 0,
+          "inputs": "32 exposed photos (16 DDAD, 16 Argoverse 2); per-photo errors not kept",
+          "helpers": "unknown"
+        },
+        {
+          "script": "experiments/X14_old_truth/table.py",
+          "numbers": 4,
+          "verdict_bearing": 2,
+          "inputs": "experiments/X14_old_truth/result/, answers/",
+          "helpers": "count.SIDE, count.near"
+        },
+        {
+          "script": "code/paper_numbers.py main part 1 (+ code/paper_numbers_2.py part A17 exact intervals)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "DIMED per-photo folder",
+          "helpers": "place(), table(), gain() (places redrawn 10,000), two_lines(); PN2 every() for exact draws"
+        },
+        {
+          "script": "unresolved: CLAIM2_RULING.md scripts (other session's temp folder judge_x7, using code/x6_score.py functions)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "DIMED public results",
+          "helpers": "unknown; recounted in repo by e28_without_diode.py, x22/judge.py, paper_numbers_2.py B11"
+        },
+        {
+          "script": "code/x1_swap.py (pilot)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "40 pilot hosts x 2 tile sizes, 2,745 donor photos",
+          "helpers": "border limit .05 loosened to .08"
+        },
+        {
+          "script": "code/x12/diode_width.py",
+          "numbers": 2,
+          "verdict_bearing": 1,
+          "inputs": "DIMED via e28_without_diode",
+          "helpers": "verdict(); e28 means/gain"
+        },
+        {
+          "script": "experiments/R3_explore/relief/check.py (dev)",
+          "numbers": 2,
+          "verdict_bearing": 0,
+          "inputs": "lib.pack packs and saved full-resolution records",
+          "helpers": "lib.pack (the half-cell reader)"
+        },
+        {
+          "script": "experiments/R3_explore/lib.py (judge_log.jsonl writer)",
+          "numbers": 2,
+          "verdict_bearing": 0,
+          "inputs": "judge looks",
+          "helpers": "none"
+        },
+        {
+          "script": "experiments/X15_benchmark_check/lens.py",
+          "numbers": 2,
+          "verdict_bearing": 0,
+          "inputs": "DIODE photos (names.txt)",
+          "helpers": "feature matching, least_squares"
+        },
+        {
+          "script": "experiments/R2/g1_post.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "gate1_records/<family>/arms.jsonl",
+          "helpers": "gates.load, gates.table"
+        },
+        {
+          "script": "experiments/R2/g1_side.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "gate1_records",
+          "helpers": "gates.table"
+        },
+        {
+          "script": "experiments/R2/block_d.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "results/blockD/s{0,1,2}/<set>.jsonl (cluster, not local)",
+          "helpers": "scene bootstrap 2,000, seed 0; seeds averaged; sets equal"
+        },
+        {
+          "script": "code/c1_score.py score()",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "results/r4_C1/runs/b0..b2, DIMED dir, constant .0469",
+          "helpers": "site(), compare(), shift() (constant fitted on stop sites)"
+        },
+        {
+          "script": "experiments/R4_final/A_lens/analyse.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "<model>.jsonl narrow-lens runs",
+          "helpers": "boot(n=2000)"
+        },
+        {
+          "script": "code/x12/stage_a_a.py run",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "E020 records_<model>.jsonl (sha256 pinned), per_image.csv",
+          "helpers": "rule-5 t interval (stdtrit), families equal"
+        },
+        {
+          "script": "code/x12/e28_without_diode_2.py part 1",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED",
+          "helpers": "e28 helpers, without()"
+        },
+        {
+          "script": "code/x12/last_checks.py part_a",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED",
+          "helpers": "e28/e28_2 helpers, ten seeds x 10,000 draws"
+        },
+        {
+          "script": "code/x12/ray_axis_made_up.py",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "inputs": "none (made-up rooms, seed 0)",
+          "helpers": "minimize_scalar"
+        },
+        {
+          "script": "code/x22/shared.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "results/x22",
+          "helpers": "share(), judge.py counting"
+        },
+        {
+          "script": "code/paper_numbers_2.py part B5",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED",
+          "helpers": "own constant refitted in every draw (4,000)"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "7 Conclusion L374",
+          "printed": "Of 18 published runs, five ... two ... none",
+          "source": "none at L374; abstract and 5.5 cite N393, N388",
+          "source_value": "N393/N388 hold only no-DIODE counts (3, 2, 0); with-DIODE 5/2/0 is in ND parts 1-2 'seven sets' lines and CLAIM2_RULING.md text",
+          "note": "No NUMBERS row holds the with-DIODE counts. Value correct."
+        },
+        {
+          "paper_loc": "7 Conclusion L374",
+          "printed": "8.8% [-6.0, 21.0]",
+          "source": "none here; Table 5 cites CLAIM2_RULING.md part 2",
+          "source_value": "CLAIM2_RULING.md '+8.8 [-6.0, +21.0]'; repo recounts ND 8.8 [-5.9, 21.2], PN2 B11 8.8 [-6.3, 21.4]",
+          "note": "Match only to CLAIM2_RULING, whose scripts are not in the repo. N382 holds the value only inside ND's typed-in 'draft' column."
+        },
+        {
+          "paper_loc": "5.6 Table 6 r9 L320",
+          "printed": "two of them missed most of their others",
+          "source": "N444, N445",
+          "source_value": "not in N445; PN3 part C l.43 prints it as a literal",
+          "note": "Typed in, not counted. stands() checks only two ledger strings."
+        },
+        {
+          "paper_loc": "6 L352",
+          "printed": "about 3 and 5% (DDAD, NYUv2); KITTI 4%",
+          "source": "N464 to N473 (X14 table)",
+          "source_value": "held by N459/PN3 part A: .034 [.022,.043], .053 [.044,.061], KITTI .041 (.56 of .69)",
+          "note": "Cited rows do not hold these values. Value ok (exp: 3.5%, 5.4%, 4.2%)."
+        },
+        {
+          "paper_loc": "6 L354",
+          "printed": ".0005 (middle photo), 179 photos, six of the benchmarks",
+          "source": "N379 only",
+          "source_value": "after.out.txt part 5 'foundationgeo U: 0.0005, 0.0397, 99.4% of 179' (N613); N612",
+          "note": "Untagged here; S8 cites N612/N613. Value ok."
+        },
+        {
+          "paper_loc": "6 L356",
+          "printed": "3 of 13 photos of RELLIS-3D and two more views of FIORD",
+          "source": "N488, N489, PANEL.md",
+          "source_value": "X14 result/table.txt: RELLIS-3D 3 of 13 wrong by both (N467); FIORD 1 filed + 1 planted-up photo called wrong by both (N468 holds only 1)",
+          "note": "Cited sources do not hold it. 'two' combines a filed and a planted photo."
+        },
+        {
+          "paper_loc": "6 L353",
+          "printed": "harm of constant with true camera falls from 15.3 to 6.7%; one of three leads shown, hangs on one set; place part on same five benchmarks",
+          "source": "none",
+          "source_value": "N372 -15.3 [-19.7,-11.7]; N593 -6.7 [-9.7,-4.0]; N594 -1.9 [-5.4,1.7]; N595/N598/N600; N652/N653; N630-N634",
+          "note": "No source comment. Values ok."
+        },
+        {
+          "paper_loc": "6 L351",
+          "printed": "887 pixels; 1,321 for both; missing 1%",
+          "source": "N505 to N510; N520",
+          "source_value": "887 = N401 886.81 (X12 RESULTS.md); 1% = N511 .0112 (1.1%), outside cited range; 1,321 in S6 text",
+          "note": "Not in the cited rows. Values ok."
+        },
+        {
+          "paper_loc": "6 L351",
+          "printed": "none of the 18 runs clearly beats MoGe-2 (K, cut); constant does harm; network fails",
+          "source": "none for this sentence",
+          "source_value": "ND part 1 '0 []' both ways (N388); N372/N381; network over MoGe-2+constant 3.8 [-1.3,8.4] / 3.6 [-2.3,8.7] (N225, ND part 2)",
+          "note": "No source comment. Values ok."
+        },
+        {
+          "paper_loc": "5.6 Table 6 r5 L316",
+          "printed": "2,295 training places; failed one of three conditions",
+          "source": "none in L325 comment",
+          "source_value": "N111 2,295 (c1_training_data.csv); N253 5 of 6, N223 11.1 [7.3,14.9], N225 3.8 [-1.3,8.4]",
+          "note": "Tagged only at L263. Values ok."
+        },
+        {
+          "paper_loc": "5.6 Table 6 r6 L317",
+          "printed": "0 of 5 models (with DIODE)",
+          "source": "N400 (no-DIODE value only)",
+          "source_value": "N081 'claim killed, 0 of 5 models pass'; N079 crop effects .075,.059,.074,.019,.043 < .10",
+          "note": "With-DIODE count not cited. Value ok."
+        },
+        {
+          "paper_loc": "5.6 Table 6 r10 L321",
+          "printed": "Five corrections of the focal guess made MoGe-2 less steady",
+          "source": "none (N450 covers 16/2 only)",
+          "source_value": "stage_a_a.out.txt MoGe-2 ViT-L fixes A(0.25..1), B: Z -.0025 to -.0199, all below 0",
+          "note": "No source comment. Value ok."
+        },
+        {
+          "paper_loc": "5.6 L329 and Table 7 title L331",
+          "printed": "limits 1.5, .3, 50%, 30%; 100 photos from ten data sets",
+          "source": "L340 comment N095-N106, N203, N206, RESULT.md",
+          "source_value": "RESULT.md: limit 1.5, .3, floor .30, '100 development images (10 per family)'; 50% only in R4_final/PROTOCOL.md l.22 and b_score.py default; N107 n=100",
+          "note": "50% is held by no cited source. Values ok."
+        },
+        {
+          "paper_loc": "5.6 L341",
+          "printed": "2.87 / .56 (real objects, first version)",
+          "source": "N206",
+          "source_value": "B_sources/RESULT.md text 'B3 version 1 2.87 / .56'",
+          "note": "Text matches, but no kept score file is behind it."
+        },
+        {
+          "paper_loc": "7 Conclusion L368",
+          "printed": "shared error on five benchmarks, not clearly on two; could not decide on seven of the ten sets",
+          "source": "none",
+          "source_value": "PN part 1 c_place lower ends >0 on NYUv2, KITTI, iBims-1, DDAD, HAMMER (exact .04, PN2 A17); not DIODE, ETH3D (N321-N327, N342, N343); X14 table 7 'cannot be judged' (N464-N473)",
+          "note": "No source comment. Values ok."
+        },
+        {
+          "paper_loc": "7 Conclusion L372",
+          "printed": "16.5% [5.2, 27.6]; 8.1% [-8.2, 21.1]",
+          "source": "none (tagged at L39)",
+          "source_value": "N043 gate1.json [16.481, 5.203, 27.571]; N051 gate1_post.json [8.115, -8.220, 21.099]",
+          "note": "No source comment. Values ok."
+        },
+        {
+          "paper_loc": "7 Conclusion L374",
+          "printed": "none of ten sets: average clearly beats better line; whole photos (only MetricAnything ahead U, smaller leads, no UniK3D change, none K, ETH3D/HAMMER left out); five become three; own constants same two; clearly worse without HAMMER and DIODE",
+          "source": "none",
+          "source_value": "N321-N330/N342-N344; judge.out.txt N595-N601, change MA -5.6 [-6.9,-4.4]; after.out N652, N653, MA 17.0 [11.2,22.9], N602; N393, N388; N356, N357; N417 -12.1 [-22.3,-2.7]",
+          "note": "No source comment. Values ok."
+        },
+        {
+          "paper_loc": "5.6 L327 and L356",
+          "printed": "51 ideas (L327); 92 views (L356)",
+          "source": "N117/N118 (L327); N489 (L356)",
+          "source_value": "51 = N115; 92 = N037 gate1.json FIORD images",
+          "note": "Minor: the local tag does not hold the value. Values ok."
+        }
+      ],
+      "unresolved": [
+        "CLAIM2_RULING.md tables (Table 5 source: 15.3 [11.7, 19.7] harm, 8.8% [-6.0, 21.0], 'Five of 18 / none of 18'): produced by scripts in another session's temporary scratchpad (/private/tmp/claude-501/s/926784174036/scratchpad/judge_x7: load.py, pow.py, ..., using code/x6_score.py functions). They are not in the repo. Repo recounts match the point values (ND, code/x22/judge.py, PN2 B11), but the interval ends differ by draw noise.",
+        "L354 settings numbers (380 px, 32 photos, .086, .035, 816 px .012, 1516 px): a reviewer's Slurm measurement (REVIEW_code.md, LEAD_RULING_settings.md). No script is in the repo and the per-photo errors were not kept. PN2 A22 only reprints the stored words.",
+        "L341 B3 first version 2.87 / .56: the b_score.py stage1 output for it is not kept in results/r4_B/score. Only the RESULT.md text holds it.",
+        "Hand-kept numbers with no producing script: N115 (CURRENT_STATE.md 51/33/26/5/1/1), N450 (DECISIONS.md 16/2), N092 (849), N111 (2,295, read by hand from the cluster log), N072 (15% bar), N489 (8-10 px), N288/N170 (81), D65 (two of three runs, 120 photos; cluster rerun), C1 forecast 15%/35% (PREDICTION_driver.md), N401 (887 from the camera file).",
+        "Inputs not on this Mac: results/g2 (behind gate2_*.json, Table 6 rows 2-3) and results/blockD (behind block_d.json, 40.1% and 20.2%) are cluster folders, so these JSONs cannot be rebuilt locally.",
+        "PN3 part C 'two of them missed most of their others' is printed as a literal in paper_numbers_3.py search(), not counted."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p06.md",
+      "rows": 68,
+      "scripts": [
+        {
+          "script": "code/c1_score.py (score; conditions; stdout = results/r4_C1/verdict.txt)",
+          "numbers": 28,
+          "verdict_bearing": 25,
+          "inputs": "results/r4_C1/runs/b{0,1,2}/gate.jsonl (roles gate, stop) and panel/<set>.jsonl for the 7 benchmarks and ZEDD/RELLIS-3D/FIORD; results/r4_C1/leaks.json; refitted constant .0469 passed as argv; stop-site e_old produced upstream by code/scale_targets.py",
+          "helpers": "site() place fn; rows(); sites(); compare() (10,000 place draws, seed 0, sets equal); shift() (weighted-median constant, gives .0407 and best constant .0612)"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py (part 1: seventh line, MoGe-2 size errors, DIODE alone, avg of five K; part 2: avg of five U; header place counts)",
+          "numbers": 11,
+          "verdict_bearing": 10,
+          "inputs": "results/dimed_errors/errors_44runs.npz (local, sha-checked); results/r4_C1/verdict.json (CONST); R2 gate1_records",
+          "helpers": "read_public; means (counting P/F/T); gain (10,000 place draws, seed 20261223); value; by_lines; line_table"
+        },
+        {
+          "script": "reports/c1_sets.py (data: constant alone per set, without KITTI)",
+          "numbers": 8,
+          "verdict_bearing": 8,
+          "inputs": "results/r4_C1/verdict.json; results/r4_C1/runs/b0-b2/panel",
+          "helpers": "c1_score.rows, c1_score.compare; alone()"
+        },
+        {
+          "script": "code/paper_numbers_2.py part A18 (Table S3 rows 2-3)",
+          "numbers": 6,
+          "verdict_bearing": 6,
+          "inputs": "results/r4_C1/verdict.json (shift); results/r4_C1/runs/b0-b2/panel ZEDD, RELLIS-3D, FIORD",
+          "helpers": "network(), net_errors(), errors()/cut() (10,000 place draws), every()/ends() exact enumeration for FIORD; c1_score.rows; place definitions of code/paper_numbers.py"
+        },
+        {
+          "script": "experiments/X6_claim1/lines/D/final.py (+ D/tables.py; LINES_RESULT.md Tables 1-3; also the 654 NYUv2 count of Table 4)",
+          "numbers": 6,
+          "verdict_bearing": 3,
+          "inputs": "DIMED published per-photo results, locked ETH3D skipped",
+          "helpers": "lines/A/core.py (final.py imports it from another session's /private/tmp scratchpad path; repo copy exists); 10 blocks x 2,000 place draws"
+        },
+        {
+          "script": "experiments/X6_claim1/lines/D/extras.py leave (LINES_RESULT Table 7a)",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED via final.data/final.matrices",
+          "helpers": "Places class; 4,000 draws"
+        },
+        {
+          "script": "experiments/X6_claim1/lines/C/nums2.py (R2 regression, line table of LINES_SPEC)",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED published results",
+          "helpers": "nums.places, nums.cosm; own OLS with bootstrap"
+        },
+        {
+          "script": "experiments/R2/a_dimed.py (lineage_fg_separate / lineage_fg_in_moge coef_pct_per_sd)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "DIMED dir",
+          "helpers": "ols(); coef() with pair bootstrap"
+        },
+        {
+          "script": "code/x8_floor.py (score -> k50(), marks(), SAY; fit for the four heads)",
+          "numbers": 4,
+          "verdict_bearing": 3,
+          "inputs": "K3 cached features on the cluster; dev-half truth; results/x8/K50/k50.json",
+          "helpers": "x1_trunk.py draws/share; numbers(); marks() (.50 lower-end mark, .625 upper-end mark)"
+        },
+        {
+          "script": "code/x22/after.py part 2 (whole-photo size errors)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "results/x22 records (whole photos); results/dimed_errors/errors_44runs.npz",
+          "helpers": "x22/judge.load; e28_without_diode.read_public; D.mean"
+        },
+        {
+          "script": "experiments/R1/r10c_camera_size.py",
+          "numbers": 1,
+          "verdict_bearing": 1,
+          "inputs": "DIMED dir",
+          "helpers": "mae(); bootstrap percentiles 50/2.5/97.5 (gain_avg5_pct)"
+        },
+        {
+          "script": "code/x12/last_checks.py part_b (leave one set out)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "errors_44runs.npz via e28_without_diode",
+          "helpers": "e28_without_diode.means (counting F), gain"
+        },
+        {
+          "script": "experiments/R2/gates.py gate2 (gate2_eth3d/arkv/av2.json)",
+          "numbers": 4,
+          "verdict_bearing": 3,
+          "inputs": "R2 Gate 2 labels jsonl (own runs on uncut photos)",
+          "helpers": "gates.load, gates.table (seed 0, 2,000 draws)"
+        },
+        {
+          "script": "experiments/R2/g1_post.py (gate1_post.json, true focal vs none)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "R2 gate1 arms.jsonl for zedd, rellis, fiord",
+          "helpers": "gates.load, gates.table (seed 0, 2,000 draws)"
+        },
+        {
+          "script": "code/c1_audit.py (audit.json slopes, applied_mean)",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "results/r4_C1/runs gate.jsonl and panel",
+          "helpers": "c1_score.rows; line() weighted slope; audit() 2,000 draws"
+        },
+        {
+          "script": "code/c1_overlap.py (results/r4_C1/leaks.json; text in R4_final/PROTOCOL.md)",
+          "numbers": 2,
+          "verdict_bearing": 0,
+          "inputs": "C1 family dirs, evaluation photos",
+          "helpers": "SIFT and encoder look-alike search"
+        },
+        {
+          "script": "code/driver_x5/x7_k46.py (probable producer of .067/.056; no stored output; RULING says the lead recounted; 7%/6% derived by hand)",
+          "numbers": 4,
+          "verdict_bearing": 0,
+          "inputs": "NYUv2 line errors U/K via x7_why.load (imported from another session's scratchpad path)",
+          "helpers": "per-line set mean removed; root of mean product"
+        },
+        {
+          "script": "experiments/R4_final/PROTOCOL.md text (no script: 1.4%, three families, 7 to 11%, earlier rule 6 of 7 and 8%)",
+          "numbers": 5,
+          "verdict_bearing": 2,
+          "inputs": "hand-written protocol",
+          "helpers": "none"
+        },
+        {
+          "script": "UNRESOLVED: K50 reviewer coverage simulation (78 to 90%)",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "inputs": "made-up worlds",
+          "helpers": "unknown"
+        },
+        {
+          "script": "UNRESOLVED: judge's temporary scripts behind CLAIM2_RULING.md Table 1 (RELLIS-3D .234 -> .479)",
+          "numbers": 2,
+          "verdict_bearing": 2,
+          "inputs": "R2 gate1_records U and K arms",
+          "helpers": "2,000 place draws, seed 0 (per CLAIM2_RULING)"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "S2 p1 (line 461), RELLIS-3D",
+          "printed": ".234 to .479",
+          "source": "none cited (comment: LINES_RESULT.md; PN part 2; N412; N512; E28_trace.md); no NUMBERS row",
+          "source_value": "experiments/X6_claim1/CLAIM2_RULING.md Table 1 row RELLIS-3D '.234 / .479'; .234 also verdict.json fresh>RELLIS-3D>old",
+          "note": "The value matches CLAIM2_RULING but no cited source holds it. The producing scripts are not in the repo."
+        },
+        {
+          "paper_loc": "S2 p1 (line 461), whole photos",
+          "printed": ".132 to .098",
+          "source": "PN part 2 (cited) does not hold it",
+          "source_value": "N606/N607: experiments/X22_table5_uncut/after.out.txt l.186 'moge2 U 0.141 | 0.132 ... moge2 K 0.092 | 0.098'",
+          "note": "The value matches; this is a citation gap."
+        },
+        {
+          "paper_loc": "S2 p1 (line 461) comment",
+          "printed": ".141 to .092",
+          "source": "LINES_RESULT.md and PN part 2 (cited)",
+          "source_value": "Neither holds MoGe-2's .141/.092: LINES_RESULT has .141 only as the U-corrected one-line curve, and PN part 2 holds no number of this sentence. N412 (ND l.15-16) holds 0.141 and 0.092.",
+          "note": "The value is correct by N412. The other two cited sources are wrong."
+        },
+        {
+          "paper_loc": "Table S2, 'All seven' column",
+          "printed": "11.1 (trained network); 7.6 (one constant)",
+          "source": "comment 'N232 to N241'",
+          "source_value": "not in that range; N223 verdict.json macro>gain = 11.10; N228 shift_alone>gain = 7.6",
+          "note": "The values match; this is a citation gap."
+        },
+        {
+          "paper_loc": "S2 p3 (line 465)",
+          "printed": "654 NYUv2 photos",
+          "source": "experiments/X6_claim1/K46/RULING.md (cited)",
+          "source_value": "RULING.md has no 654; LINES_RESULT Table 4 'NYUv2 (654)' and CLAIM2_RULING Table 1 '654 / 157' hold it",
+          "note": "This is a citation gap."
+        },
+        {
+          "paper_loc": "Table S1 rows 1-2 (rule column)",
+          "printed": "at least 5 of 6; at least 8%",
+          "source": "N253, N223 etc. (cited) do not hold the thresholds",
+          "source_value": "N113 '5 of 6', N112 '8%' (experiments/R4_final/PROTOCOL.md); c1_score.py conditions",
+          "note": "This is a citation gap."
+        },
+        {
+          "paper_loc": "S3 p1 (line 478), earlier rule",
+          "printed": "6 of 7 families and 8%",
+          "source": "Table S1 comment names the rule but gives no file or row",
+          "source_value": "N210 '6 of 7', N112 '8%': PROTOCOL.md l.54",
+          "note": "The counterfactual 'would have passed' checks out: CARLA gains 39.1, so 6 of 7, and 11.1 >= 8."
+        },
+        {
+          "paper_loc": "S1 p3 (line 457)",
+          "printed": ".50 and .625 (marks)",
+          "source": "N331, N369 (cited) do not hold them",
+          "source_value": "experiments/X8/K50/RESULT.md l.5-6; N503 holds .50; x8_floor.py marks()",
+          "note": "This is a citation gap."
+        },
+        {
+          "paper_loc": "S2 p2 (line 463)",
+          "printed": "ten ETH3D scenes",
+          "source": "N075 (cited) holds only the gain",
+          "source_value": "gate2_eth3d.json K ensemble ETH3D-indoor sites 5 + ETH3D-outdoor sites 5 (N060/N062/N071)",
+          "note": "This is a citation gap."
+        },
+        {
+          "paper_loc": "S3 p1 (line 478)",
+          "printed": "CARLA has one check place",
+          "source": "no cited row",
+          "source_value": "N246: verdict.json gate>CARLA>sites = 1",
+          "note": "This is a citation gap."
+        },
+        {
+          "paper_loc": "Table S1 row 1 (result)",
+          "printed": "5 of 6",
+          "source": "N253 (its key is the without-leaks text)",
+          "source_value": "verdict.json families_better '5 of 6 (CARLA not counted)'; verdict.txt 'families better 5 of 6'",
+          "note": "The value matches, but the cited NUMBERS row checks only the without-leaks variant."
+        },
+        {
+          "paper_loc": "S3 p1 (line 478), leaks",
+          "printed": "23 of 40 drives within 30 m",
+          "source": "Table S1 comment says 'results/r4_C1/verdict.json'",
+          "source_value": "N258 is experiments/R4_final/PROTOCOL.md text; leaks.json (code/c1_overlap.py) lists 23 gate drives; verdict.json gate Argoverse2 sites 40",
+          "note": "The value matches. Only the file named in the comment is wrong."
+        }
+      ],
+      "unresolved": [
+        "78 to 90% (S1 p3, N369): the coverage of K50's interval in made-up worlds comes from the reviewer's simulation, noted in experiments/X8/K50/NOTES.md l.108. No script in the repo.",
+        "RELLIS-3D .234 -> .479 (S2 p1): the only holder is CLAIM2_RULING.md Table 1, made by the judge's temporary scripts (/private/tmp/.../judge_x7), which are not in the repo.",
+        ".0469 (Table S1, S3 p1, N227): computed by the independent review in Amendment 5, outside the repo. code/c1_score.py only takes it as a command-line argument.",
+        "1.4% input share; three families / 7 to 11% of views (S3 p1, N283/N284): text in R4_final/PROTOCOL.md l.109. No computing script was located.",
+        ".067 / .056 (S2 p3): the value stands in K46/RULING.md as the lead's recount. The probable producer is code/driver_x5/x7_k46.py, which prints the root of the line x line product with set means removed, but no output is stored. The script imports from another session's scratchpad path. The same RULING line also gives .065/.038 'as measured' and .053/.044 per place.",
+        "Notes, not errors (same printed value, different resampling between sources): S1 2.5 [1.9, 3.2] comes from LINES_RESULT 7a, while ND recounts 2.5 [1.9, 3.3]. S2 33.3 [27.2, 38.9] comes from R1 r10c, while ND and last_checks_B recount [27.2, 39.0]. In Table S3, row 1 uses verdict.json (c1_score draws) and rows 2-3 use PN2 A18's own draws (A18's row-1 recount: 28.4 [20.7, 35.3], 2.4 [-6.3, 11.2]). In S1 p2, the first two label effects come from a_dimed.py and the third from lines/C/nums2.py (other code; its own rerun of the first two gives -1.1 [-3.7, 0.7] and -2.3 [-4.6, -0.4]).",
+        "lines/D/final.py and code/driver_x5/x7_k46.py add another session's /private/tmp scratchpad to sys.path for core / x7_c2 / x7_why. Repo copies exist, but the scripts as written do not run from the repo alone."
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p07.md",
+      "rows": 92,
+      "scripts": [
+        {
+          "script": "experiments/X14_old_truth/table.py (prints result/table.txt) over count.py judge()/word()/notes() output result/words.json and words_second_count.json",
+          "numbers": 121,
+          "verdict_bearing": 101,
+          "inputs": "X14/answers/a1-5.csv, b1-5.csv; X14/result/key.json (from sample.py); X14/result/shift.json (shift.py, cluster); X14/units.json",
+          "helpers": "count.word (rule constants), count.near (45-degree side match), count.weigher (share of place part from size.json/along.json), count.notes (median noted/planted)"
+        },
+        {
+          "script": "experiments/X14_old_truth/count.py (word()/near()/ENOUGH constants; 'try' mode -> try.txt; words.json fields not printed in table.txt)",
+          "numbers": 19,
+          "verdict_bearing": 14,
+          "inputs": "units.json, size.json, along.json; answers + key.json for words.json",
+          "helpers": "count.odds (4,000 made-up runs, seed 0, WHO 'careful'), count.word, count.weigher"
+        },
+        {
+          "script": "experiments/X14_old_truth/size.py (size / along / units modes -> size.json, along.json, units.json; values hand-copied into SPEC.md section 1)",
+          "numbers": 31,
+          "verdict_bearing": 14,
+          "inputs": "depth maps of 24 left-out photos per set (cluster data dir)",
+          "helpers": "push/scatter interpolation in log px; limit px = 3% x width / 9"
+        },
+        {
+          "script": "experiments/X14_old_truth/SPEC.md section 8 (hand text from pilot.json; inside.py -> inside.json)",
+          "numbers": 5,
+          "verdict_bearing": 0,
+          "inputs": "pilot.json, inside.json (left-out NYUv2 maps)",
+          "helpers": "none"
+        },
+        {
+          "script": "code/x12/last_checks.py part_a / part_b / part_c (-> last_checks_A/B/C.out.txt)",
+          "numbers": 45,
+          "verdict_bearing": 41,
+          "inputs": "results/dimed_errors/errors_44runs.npz (sha256 3a4c1fb53e95c176); CONST = results/r4_C1/verdict.json shift (.0407, code/scale_targets.py)",
+          "helpers": "e28_without_diode.read_public (blocks NYUv2/8, DDAD/80), means (place bootstrap, seed [20261223,i], 10,000 draws; F photos-equal vs P places-equal; DIODE scenes in part C), mean, gain, t; e28_without_diode_2.own_constant; FULL = ln(1336.3/1321.38) in part A"
+        },
+        {
+          "script": "code/x12/diode_width.py (-> diode_width.out.txt)",
+          "numbers": 5,
+          "verdict_bearing": 3,
+          "inputs": "errors_44runs.npz, CONST",
+          "helpers": "D.means, D.gain; width shift ln(1336.3/1321.38) = .0112; seeds 20261223 and 1-4"
+        },
+        {
+          "script": "experiments/X15_benchmark_check/lens.py run (-> lens_result.json; RESULT.md hand-written from it)",
+          "numbers": 12,
+          "verdict_bearing": 3,
+          "inputs": "DIODE photos as held by the MoGe benchmark, X15/names.txt, pairs.csv",
+          "helpers": "pair matching; candidate lenses L887 / L1321"
+        },
+        {
+          "script": "code/x12/ray_axis_made_up.py (-> ray_axis_made_up.out.txt)",
+          "numbers": 3,
+          "verdict_bearing": 0,
+          "inputs": "made-up rooms only, seed 0",
+          "helpers": "scipy minimize_scalar plane fit"
+        },
+        {
+          "script": "code/x12/e28_without_diode.py and e28_without_diode_2.py (ND, ND2) - S6 'Not shown without DIODE' verdict words",
+          "numbers": 9,
+          "verdict_bearing": 9,
+          "inputs": "errors_44runs.npz, CONST",
+          "helpers": "D.means, D.gain, D2.own_constant"
+        },
+        {
+          "script": "code/paper_numbers_3.py faults() (part B) and truth() (part A); upstream code/x6_odds.py -> ruler_check/ODDS.md (hand table)",
+          "numbers": 14,
+          "verdict_bearing": 1,
+          "inputs": "X6_claim1/fault_hunt/readers.json; X6_claim1/odds_exposed_errors.json.gz; OWNER_PAGE.md and ODDS.md texts (checked by stands())",
+          "helpers": "x6_odds.redraw/runs/end with x6_score (plan's scoring); rng 20261224 place redraws in truth(); odds line is a fixed print guarded by text checks"
+        },
+        {
+          "script": "experiments/R4_final/power.py (-> power.json)",
+          "numbers": 6,
+          "verdict_bearing": 0,
+          "inputs": "experiments/R2 gate1 arms.jsonl for zedd, rellis, fiord (arm /U)",
+          "helpers": "n = ceil((2.8 sd/.05)^2), 2.8 = 1.96 + .84 (80% power)"
+        },
+        {
+          "script": "UNRESOLVED: X11 RESULT.md table (runs by code/x11/stage2.py, counts via code/x11/marks.py; recheck experiments/X11_multilevel/recheck/compare.py)",
+          "numbers": 7,
+          "verdict_bearing": 3,
+          "inputs": "X11 stage-2 Fashion-MNIST runs",
+          "helpers": "marks.missed / rule (not traced)"
+        },
+        {
+          "script": "records / by hand (DECISIONS D47-D152, FINAL_REPORT.md 6.8 and known faults, E28_trace.md, PAPER_ENDINGS.md, N221, N222, N288, N498)",
+          "numbers": 46,
+          "verdict_bearing": 4,
+          "inputs": "text records, git times, C1 panel file",
+          "helpers": "none"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "S5 'One benchmark left out', l.522",
+          "printed": "over MetricAnything at least 10.7% [3.6, 16.5]",
+          "source": "comment lists N515 to N518, N521, N522; code/x12/last_checks_B.out.txt",
+          "source_value": "N524 = 10.7 [3.6, 16.5] (LCB 'without iBims-1 10.7 [3.6, 16.5]')",
+          "note": "value matches; the row that holds it (N524) is not cited"
+        },
+        {
+          "paper_loc": "S4 'Two checks came last', l.512",
+          "printed": "gain of 10.0% with the true camera",
+          "source": "D115; X15 RULES.md A6; D139 (no N tag)",
+          "source_value": "N525 = 10.0 [0.6, 17.4] (last_checks_B.out.txt 'all seven')",
+          "note": "value matches; no NUMBERS tag"
+        },
+        {
+          "paper_loc": "S4 'Conditions chosen after seeing exposed photos', l.507",
+          "printed": "four models; the 8% of Table 1; seven benchmarks; two lines",
+          "source": "no source comment",
+          "source_value": "8% = N049 (experiments/R2/GATE1_RESULT.md); counts definitional",
+          "note": "number without source comment"
+        },
+        {
+          "paper_loc": "S6 first paragraph, l.532",
+          "printed": "886.81; 927.06; 1,024 by 768; about 1,321",
+          "source": "no comment in the paragraph; N401 cited only at l.540",
+          "source_value": "N401 = 886.81; 1321. 927.06 and 1024 x 768 have no NUMBERS row; found in X12_reasoned_ideas/E28_trace.md l.20",
+          "note": "values match; tags absent or remote"
+        },
+        {
+          "paper_loc": "S7 'What it says', l.566",
+          "printed": "RELLIS-3D 3 of 13, about 6 / 7 / 19 px; 8.5 px matters; one of four found each; share .31, border .25; FIORD about 5 px, about 10 px",
+          "source": "N499 (words only); R2/PANEL.md",
+          "source_value": "table.txt l.16-22 (6.3, 18.8, 7.4, 4.8, 10.2; 1.86 / 0.31); N482 8.5; words.json planted_found [1, 1]; N467, N468, N490, N491 are placed in the l.568 comment instead",
+          "note": "values match; the cited sources do not hold these numbers (tags misplaced)"
+        },
+        {
+          "paper_loc": "S7 second paragraph, l.568",
+          "printed": "at most .56 of the .73 on iBims-1; whole place part on NYUv2 and DIODE",
+          "source": "N467, N468, N477 to N479, N490, N491; 'section 5.3'",
+          "source_value": "paper_numbers_3.out.txt part A iBims-1 c_place .73, at most .56 (N436, N459); NYUv2 .77/.77, DIODE .14/.14",
+          "note": "values match; cited rows do not hold them"
+        },
+        {
+          "paper_loc": "S4 'Locked photos', l.505",
+          "printed": "five models",
+          "source": "N288, N498, D104, D111, LOCKED_PARTITION_DISCLOSURE.md, E28_second_draw.md",
+          "source_value": "FINAL_REPORT.md known fault 9: 'published ETH3D results of five models over all 454 photos'",
+          "note": "value matches; holding source not cited"
+        }
+      ],
+      "unresolved": [
+        "S5 l.528 (N449, N462): no script prints the X11 counts '0 of 46 / 0 of 50 / 0 of 50 / 14 of 50'; experiments/X11_multilevel/RESULT.md is hand-entered (runs code/x11/stage2.py, helpers code/x11/marks.py, second program experiments/X11_multilevel/recheck/compare.py), producing line not traced",
+        "S7 l.566/l.574 (.31; 2 not 3; same words): experiments/X14_old_truth/result/words_second_count.json has no recorded producing script or command (D134 gives the rule; presumably count.py on answers with a044 and a069 set to 'cannot say')",
+        "Table S4 size-1 and misfit columns, S7 metres (.16/.17/.33) and SPEC.md section 8 counts: SPEC.md tables are hand copies of experiments/X14_old_truth/size.py outputs (units.json, along.json) and pilot.json; values agree with the JSONs, but the copy step has no script",
+        "S4 l.509 odds (N448): ruler_check/ODDS.md table hand-written from code/x6_odds.py output; code/paper_numbers_3.py faults() prints a fixed string after text checks and does not recompute",
+        "S6 l.534 '20.0 degrees': stated in experiments/X15_benchmark_check/RESULT.md l.20; not located among the lens_result.json keys inspected (judge block); other X15 numbers agree with lens_result.json judge"
+      ]
+    },
+    {
+      "file_written": "/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p08.md",
+      "rows": 120,
+      "scripts": [
+        {
+          "script": "code/x16/cutouts.py main() -> line(), geometry view() (cluster run) -> experiments/X16_benchmark_cutouts/cutouts.out.txt",
+          "numbers": 26,
+          "verdict_bearing": 0,
+          "inputs": "data/moge_eval/<set>/{.index.txt,meta.json,image}; data/{zedd,rellis,fiord}/panel (cluster, absent locally)",
+          "helpers": "no resampling; SIZE dict of loader target sizes (source of 2:1 and of 2,048/1,400/1,664); LOCKED ETH3D scenes skipped. Feeds Table S5 (20 cells), the 95% at l.645 and the derived 70 degrees for FIORD. Not rerun: data absent"
+        },
+        {
+          "script": "code/x16/same_photos.py main() -> experiments/X16_benchmark_cutouts/same_photos.out.txt",
+          "numbers": 47,
+          "verdict_bearing": 31,
+          "inputs": "results/dimed_errors/errors_44runs.npz (via e28 read_public); ../research_reset/experiments/E020_camera_consistency/records_<model>.jsonl; DepthModelMax_Research cohort_v1.json; last block (N542) only with argv results/mb (cluster, absent locally)",
+          "helpers": "e28_without_diode.read_public (places = blocks) and CONST (results/r4_C1/verdict.json shift 0.040744 from code/scale_targets.py); inline place bootstrap: multinomial, seed [20261224, set index], 10,000; inline mean() with places equal within a set and sets equal; t() = full-sample value [2.5, 97.5 pct]. Rerun: lines 1-71 byte-identical"
+        },
+        {
+          "script": "code/x16/beside_constant.py main() (imports same_photos) -> beside_constant.out.txt",
+          "numbers": 13,
+          "verdict_bearing": 9,
+          "inputs": "as same_photos.py (no results/mb)",
+          "helpers": "same bootstrap and seeds as same_photos.py (its own copy), P.D.CONST. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x16/shared_error.py main() -> shared_error.out.txt",
+          "numbers": 3,
+          "verdict_bearing": 3,
+          "inputs": "as same_photos.py, U only",
+          "helpers": "read_public; Pearson r of place means with the set mean removed; rng.integers seed 20261224, 10,000 place resamples. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x16/tumref_two_ways.py main() -> tumref_two_ways.out.txt",
+          "numbers": 6,
+          "verdict_bearing": 0,
+          "inputs": "results/tumref/*.jsonl, results/tumref_eval/*.jsonl (cluster, absent locally)",
+          "helpers": "constant .0407 hard-coded; photos equal; scene multinomial seed 20261224 (one scene, so no interval). Not rerun"
+        },
+        {
+          "script": "experiments/R2/parity.py main() -> experiments/R2/parity.json",
+          "numbers": 4,
+          "verdict_bearing": 1,
+          "inputs": "DIMED results/tum_ref/<run>[_withK]/*.jsonl and our TUM-Ref run folder (absent locally)",
+          "helpers": "median abs difference per run and camera; no resampling. Not rerun"
+        },
+        {
+          "script": "code/x16/hammer_lens.py main(), pair(), load() -> lens_eth3d.out.txt, lens_hammer.out.txt",
+          "numbers": 10,
+          "verdict_bearing": 5,
+          "inputs": "data/moge_eval/{ETH3D,HAMMER} (cluster); moge_pinned read_depth",
+          "helpers": "OpenCV SIFT, MAGSAC fundamental, solvePnPRansac; ln f grid -.60..+.60 step .02; rules SPEC_hammer.md. Not rerun"
+        },
+        {
+          "script": "experiments/X14_old_truth/table.py -> X14_old_truth/result/table.txt (N492)",
+          "numbers": 1,
+          "verdict_bearing": 0,
+          "inputs": "X14 records",
+          "helpers": "none; feeds only the untagged 1,022 to 1,024 px at l.587"
+        },
+        {
+          "script": "code/x17/judge.py judge() via main() -> experiments/X17_feeding_steps/judge.out.txt",
+          "numbers": 27,
+          "verdict_bearing": 15,
+          "inputs": "results/x17/records.jsonl (from code/x17/steps.py); E020 records_moge2_vitl.jsonl; errors_44runs.npz run moge2_vitl_normal; cohort_v1.json",
+          "helpers": "drives equal (matrix A); multinomial drive bootstrap seed 20261225, 10,000; CONST .0407 hard-coded; gates G2/G3/G4; CHAIN and CROP lists. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x17/after.py main() -> experiments/X17_feeding_steps/after.out.txt",
+          "numbers": 24,
+          "verdict_bearing": 1,
+          "inputs": "results/x17/points/NN.npz (absent locally), results/x17/records.jsonl",
+          "helpers": "drives equal; rng.integers seed 20261225, 10,000; BINS 0/8/12/18/30 m; CONST .0407 hard-coded. Not rerun (points absent)"
+        },
+        {
+          "script": "code/x22/judge.py main(), table(), controls(), side(), value() -> experiments/X22_table5_uncut/judge.out.txt",
+          "numbers": 79,
+          "verdict_bearing": 70,
+          "inputs": "results/x22/*.jsonl (from code/x22/run.py); errors_44runs.npz via read_public; results/x17/records.jsonl",
+          "helpers": "e28_without_diode means/mean/gain/t/best_const (place blocks, multinomial seed [20261223, set index], 10,000; table() redraws for each set list); CONST .0407 hard-coded; value() requires >= 99% coverage. Feeds all 56 cells of Table S7. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x22/after.py main() -> experiments/X22_table5_uncut/after.out.txt",
+          "numbers": 19,
+          "verdict_bearing": 7,
+          "inputs": "as code/x22/judge.py",
+          "helpers": "e28 means (draws of all seven sets, then subsets via mean()), t, best_const; part 3 seeds 1000+k. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x22/shared.py main(), share() -> experiments/X22_table5_uncut/shared.out.txt",
+          "numbers": 14,
+          "verdict_bearing": 10,
+          "inputs": "as code/x22/judge.py",
+          "helpers": "share() gives c and c_place; rng.integers seed 20261224, 10,000; e28 gain/means for the averages. Rerun: byte-identical"
+        },
+        {
+          "script": "code/x22/shared_after.py main() -> experiments/X22_table5_uncut/shared_after.out.txt",
+          "numbers": 8,
+          "verdict_bearing": 8,
+          "inputs": "as code/x22/judge.py",
+          "helpers": "shared.share; seed 20261224; exact 7^7 draws for HAMMER; e28 gain/means/best_const. Rerun: byte-identical"
+        },
+        {
+          "script": "by hand (no script)",
+          "numbers": 6,
+          "verdict_bearing": 0,
+          "inputs": "-",
+          "helpers": "1.66 = 1242/750; 14 = 18 - 4; 18 = 23 - 1 - 4; 'up to .7' = largest gap between the Table S7 cut intervals and Table 5; 'eighth set'; 'two parts are later'"
+        },
+        {
+          "script": "record text (X17 SPEC.md, X22 SPEC.md and RESULT.md, SPEC_hammer.md)",
+          "numbers": 5,
+          "verdict_bearing": 0,
+          "inputs": "-",
+          "helpers": "two fresh agents (X17), three fresh agents, two faults, another agent (X22), 582 pairs (HAMMER)"
+        }
+      ],
+      "mismatches": [
+        {
+          "paper_loc": "l.587 S8 note under Table S5",
+          "printed": "FIORD photos were 'views of 70 degrees'",
+          "source": "none (comment N532 to N541 does not hold it)",
+          "source_value": "cutouts.out.txt FIORD camera: 1024 px wide, f 731.2 px, so 2 atan(512/731.2) = 70.0 deg; CHECKS.md l.204",
+          "note": "untagged; value correct"
+        },
+        {
+          "paper_loc": "l.587 S8 note under Table S5",
+          "printed": "older runs 1,022 to 1,024 pixels wide (ETH3D, DDAD, HAMMER)",
+          "source": "none at this note",
+          "source_value": "N492 (X14_old_truth/result/table.txt): ETH3D 1024, DDAD 1022, HAMMER 1022",
+          "note": "untagged; value correct"
+        },
+        {
+          "paper_loc": "l.587 S8 note under Table S5",
+          "printed": "benchmark settings 2,048, 1,400 and 1,664",
+          "source": "none",
+          "source_value": "SIZE constant in code/x16/cutouts.py: ETH3D 2048x1365, DDAD 1400x700, HAMMER 1664x832; CHECKS.md l.218",
+          "note": "untagged code constant; value correct"
+        },
+        {
+          "paper_loc": "l.590 'Were the published runs fed like this?'",
+          "printed": "true camera, 40 cut KITTI photos, published errors to within .0003",
+          "source": "tags N542, N543, R2/parity.json (none holds it)",
+          "source_value": "N568 (X17 judge.out.txt 'G3 to the published run 0.0003')",
+          "note": "wrong or missing tag at this sentence; value correct; N568 is tagged at l.609"
+        },
+        {
+          "paper_loc": "l.590",
+          "printed": "'For four more models our later runs show it'",
+          "source": "none at this sentence",
+          "source_value": "X22 judge.out.txt C1 holds for metricanything, unik3d, foundationgeo and unidepth_v2 (U and K)",
+          "note": "untagged count; correct"
+        },
+        {
+          "paper_loc": "l.590",
+          "printed": "'the 14 other runs of section 5.5'",
+          "source": "none",
+          "source_value": "by hand: 18 runs of section 5.5 (e28 OTHER) minus 4",
+          "note": "untagged derived count"
+        },
+        {
+          "paper_loc": "l.594 'The same photos in two ways'",
+          "printed": "191 photos (40 NYUv2, 40 KITTI, 31 ETH3D, 80 DIODE)",
+          "source": "only N564 is tagged (it holds .04/.09)",
+          "source_value": "same_photos.out.txt '191 photos in both'; NYUv2 (40), KITTI (40), ETH3D (31), DIODE (80)",
+          "note": "untagged counts; correct"
+        },
+        {
+          "paper_loc": "l.594",
+          "printed": "'shorter side 384 pixels, about half the image tokens inside MoGe-2'",
+          "source": "none",
+          "source_value": "same_photos.py docstring 'short side 384, 1,800 tokens' (published runs 3,600)",
+          "note": "untagged; correct"
+        },
+        {
+          "paper_loc": "l.611",
+          "printed": "'Cutting the photo to 2:1'",
+          "source": "none",
+          "source_value": "KITTI cut 750x375 (cutouts.py SIZE; CHECKS.md l.93)",
+          "note": "untagged; correct"
+        },
+        {
+          "paper_loc": "l.611",
+          "printed": "'The error of all 40 photos moves in these directions (counted afterwards)'",
+          "source": "comment lists only X17 judge.out rows (N569 to N573, N577, N578, N583 to N587)",
+          "source_value": "X17 after.out.txt 'photos whose error moves the stated way ... 40 of 40' (U and K)",
+          "note": "untagged verdict-like count; correct"
+        },
+        {
+          "paper_loc": "l.613",
+          "printed": "'harms points nearer than 12 m ... helps on most of the photos beyond 18 m'",
+          "source": "N580, N581, N582 (hold 0 of 40, 36 of 40, share 0.51)",
+          "source_value": "after.out.txt also has 8-12 m: helps in 4 of 40; 18-30 m: 31 of 40 (no N row)",
+          "note": "partly untagged; consistent"
+        },
+        {
+          "paper_loc": "l.615",
+          "printed": "strip = 'only the middle 60% of the height'",
+          "source": "N590 to N592 do not hold it",
+          "source_value": "X17 after.out.txt 'height of the strip 0.60 of the photo'",
+          "note": "untagged; correct"
+        },
+        {
+          "paper_loc": "l.617",
+          "printed": "'On KITTI, ETH3D and DIODE neither way shows it'",
+          "source": "N552 holds only NYUv2",
+          "source_value": "shared_error.out.txt: KITTI [-0.09, +0.67]/[-0.08, +0.75], ETH3D [-0.57, +0.54]/[-0.56, +0.89], DIODE [-0.22, +0.42]/[-0.30, +0.65]",
+          "note": "no N row for the verdict; file supports it"
+        },
+        {
+          "paper_loc": "l.619",
+          "printed": "NYUv2 stored with 624 by 464 pixels",
+          "source": "tags N610, N611 (N611 is DDAD only)",
+          "source_value": "X22 after.out.txt part 8 'NYUv2: 464 x 624: 654'; cutouts.out.txt camera (624, 464)",
+          "note": "untagged; correct"
+        },
+        {
+          "paper_loc": "l.621",
+          "printed": "'every 20th photo (179)'",
+          "source": "N612, N613 (values do not include 179)",
+          "source_value": "X22 judge.out.txt C1 '179 of 179 photos'; after.out.txt part 5 '(179 photos)'",
+          "note": "count not in an N row; correct"
+        },
+        {
+          "paper_loc": "l.623 Table S7 caption",
+          "printed": "intervals differ from those of Table 5 'by up to .7'",
+          "source": "none",
+          "source_value": "by hand: largest gap 0.7 (FoundationGeo-1.1 K, upper end -2.4 in judge.out.txt vs -1.7 in Table 5); others 0.1 to 0.6",
+          "note": "untagged derived; correct"
+        },
+        {
+          "paper_loc": "l.643",
+          "printed": "'none of the four is shown ahead with the true camera' (without DDAD and iBims-1); UniDepthV2-L 'rests on DIODE'",
+          "source": "only N614 is tagged",
+          "source_value": "X22 judge.out.txt VERDICTS 3 'without DDAD and iBims-1: none'; VERDICTS 2 'six sets really run: not shown -10.6 [-23.6, 1.2] -> rests on DIODE'",
+          "note": "untagged verdicts; correct"
+        },
+        {
+          "paper_loc": "l.645",
+          "printed": "'the equal averages of the constant, 7.9 and 7.8%'",
+          "source": "tags N615 to N622 do not hold them",
+          "source_value": "X22 judge.out.txt 'U const: 7.9 [5.2, 10.7] | 7.8 [4.9, 10.8]' (also Table S7)",
+          "note": "untagged here; correct"
+        },
+        {
+          "paper_loc": "l.645",
+          "printed": "'The loader keeps 95% of these photos'",
+          "source": "N615 to N622 (N532 not tagged here)",
+          "source_value": "N532 cutouts.out.txt NYUv2 share kept 0.95",
+          "note": "untagged here; correct"
+        },
+        {
+          "paper_loc": "l.651",
+          "printed": "'the 18 of section 5.5'",
+          "source": "N558, N566 hold 23 and the four",
+          "source_value": "by hand 23 - 1 (MoGe-2) - 4 = 18",
+          "note": "derived; correct"
+        },
+        {
+          "paper_loc": "l.578",
+          "printed": "MoGe-2 on '40 photos of KITTI'",
+          "source": "D144, D145 only",
+          "source_value": "X17 judge.out.txt '40 photos, 28 drives'",
+          "note": "untagged count; correct"
+        }
+      ],
+      "unresolved": [
+        "No printed value differs from its source. All 120 rows match at the printed precision. The only rounding needing a second look is Table S5 ETH3D turn .3 from 0.25; the blind recount in CHECKS.md (b) gives 0.255, so .3 holds.",
+        "Every producing script was found. These could not be rerun here because their inputs are only on the cluster: code/x16/cutouts.py and code/x16/hammer_lens.py (data/moge_eval), code/x16/tumref_two_ways.py and experiments/R2/parity.py (TUM-Ref runs), code/x17/after.py (results/x17/points), and the last block of code/x16/same_photos.py (results/mb, N542). Their stored outputs were checked by reading only.",
+        "l.587 'On KITTI almost all of the loss comes from the shape of the cut, on DDAD and iBims-1 most of it from the turn': no repo script prints the split. It rests only on CHECKS.md part (b), the blind agent's own geometry (centre-cut shares; DDAD axis share 0.1457, iBims-1 0.0948). cutouts.out.txt does not hold it.",
+        "l.647 mixes draws: 13.9 and 13.3 (without KITTI) come from X22 judge.out.txt, which redraws for each set list, while .6 [-1.6, 3.0] and 9.4 [3.6, 15.2] come from after.out.txt, which uses the seven-set draws. after.out.txt gives -13.3 [-17.5, -9.8] for the same constant, against [-17.6, -9.7]. Not a mismatch: each number matches its own source.",
+        "Small gaps in NUMBERS.md (no effect on the paper): the N558 value column omits +0.242 (its key text holds it), and the N622 key omits moge2 U -0.028 (inside the printed .018 to .033).",
+        "Lines 653-667 are Appendix A inside an HTML comment (not printed) and lines 668-700 do not exist, so neither was mapped.",
+        "The 'up to .7' check compares against Table 5 (paper l.277-283). The source of Table 5 (CLAIM2_RULING.md) belongs to another map part and was not re-resolved here."
+      ]
+    }
+  ],
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Map"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "map:p01",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "aed07bb2c24315ef9",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091097,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172838045,
+      "tokens": 306274,
+      "toolCalls": 71,
+      "durationMs": 746947,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p01.md\",\"rows\":72,\"scripts\":[{\"script\":\"code/paper_numbers.py\",\"numbers\":23,\"verdict_bearing\":8,\"helpers\":\"place(), published() (locked ETH3D dropped by hash split), table(), gain() (multinomial place redraws, 10,000, rng 20261223), two_lines() (c, c_place, ran…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "map:p02",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a214d154c1ed7789c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172600619,
+      "tokens": 229148,
+      "toolCalls": 56,
+      "durationMs": 508470,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p02.md\",\"rows\":80,\"scripts\":[{\"script\":\"code/paper_numbers_3.py faults() (part B)\",\"numbers\":58,\"verdict_bearing\":14,\"inputs\":\"experiments/X6_claim1/fault_hunt/readers.json (reader counts computed); all other values typed in from agents' notes (fault_hunt/walk_…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "map:p03",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a7b71507457c13614",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172588628,
+      "tokens": 234770,
+      "toolCalls": 56,
+      "durationMs": 496479,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p03.md\",\"rows\":70,\"scripts\":[{\"script\":\"code/paper_numbers.py main() part 1 (two lines, ten sets, U and K) and part 4 (Table 3 counting)\",\"numbers\":61,\"verdict_bearing\":28,\"helpers\":\"published(), place() (NYUv2 8-frame blocks, DDAD 80-frame blocks), table(), tw…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "map:p04",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "ac13bd624a9f8eb6b",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172697718,
+      "tokens": 265415,
+      "toolCalls": 44,
+      "durationMs": 605569,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p04.md\",\"rows\":126,\"scripts\":[{\"script\":\"code/c1_score.py main()->score(), show() (results/r4_C1/verdict.json, verdict.txt)\",\"numbers\":12,\"verdict_bearing\":8,\"helpers\":\"compare() (10,000 place draws, default_rng(0), sets equal, ratio of means); sites()/site() p…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "map:p05",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "af532a9f168c32f44",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172789100,
+      "tokens": 299240,
+      "toolCalls": 82,
+      "durationMs": 696951,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p05.md\",\"rows\":71,\"scripts\":[{\"script\":\"code/b_score.py stage1\",\"numbers\":24,\"verdict_bearing\":22,\"inputs\":\"results/r4_B/{b1,b2,b2_qwen,b3}_stage1.jsonl; truth.jsonl; index.jsonl (code/b_panel.py); first B1 delivery (first.json). B3 version 1 output not kept\",\"…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "map:p06",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "aee8d48ed43fddad4",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172653346,
+      "tokens": 237077,
+      "toolCalls": 74,
+      "durationMs": 561196,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p06.md\",\"rows\":68,\"scripts\":[{\"script\":\"code/c1_score.py (score; conditions; stdout = results/r4_C1/verdict.txt)\",\"numbers\":28,\"verdict_bearing\":25,\"inputs\":\"results/r4_C1/runs/b{0,1,2}/gate.jsonl (roles gate, stop) and panel/<set>.jsonl for the 7 benchmarks an…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "map:p07",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "a2f22bfd66a8bbe3d",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172715807,
+      "tokens": 246605,
+      "toolCalls": 68,
+      "durationMs": 623657,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p07.md\",\"rows\":92,\"scripts\":[{\"script\":\"experiments/X14_old_truth/table.py (prints result/table.txt) over count.py judge()/word()/notes() output result/words.json and words_second_count.json\",\"numbers\":121,\"verdict_bearing\":101,\"inputs\":\"X14/answers/a1-5.csv, b…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "map:p08",
+      "phaseIndex": 1,
+      "phaseTitle": "Map",
+      "agentId": "acbd47073a08d6b2c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1798172091098,
+      "queuedAt": 1798172091004,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "/Users/<owner>/Programming/collaborations/VisualOdom…",
+      "promptPreview": "You are part of audit A2: a correctness audit of the analysis code behind paper draft 10 of a monocular metric-depth research repo.\nRepo: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry ; work inside research_autonomy/ (call it RA).\n- Paper: RA/reports/PAPER_DRAFT.md (draft 10). Each number's source stands in an HTML comment after it: \"N###\" = a row of RA/reports/NUM…",
+      "promptFramed": true,
+      "lastProgressAt": 1798172718011,
+      "tokens": 283309,
+      "toolCalls": 51,
+      "durationMs": 625861,
+      "resultPreview": "{\"file_written\":\"/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A2_code_audit/map/p08.md\",\"rows\":120,\"scripts\":[{\"script\":\"code/x16/cutouts.py main() -> line(), geometry view() (cluster run) -> experiments/X16_benchmark_cutouts/cutouts.out.txt\",\"numbers\":26,\"verdict_bearing\":0,\"inputs\":\"data/moge_eval/<set>/{.index.txt,meta.json,image}; data…"
+    }
+  ],
+  "totalTokens": 2101838,
+  "totalToolCalls": 502
+}

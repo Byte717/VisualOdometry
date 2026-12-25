@@ -1,0 +1,73 @@
+builder tuning rows reproduced bit for bit (lora-u, lora-gboth, pre-registered grid points): 96/96
+
+## picks (mean tuning val)
+global lora-gboth: pre-registered grid (0.01, 4000) 0.8573; extended grid (0.03, 16000) 0.8607; stored 1641
+global lora-u: pre-registered grid (0.03, 4000) 0.8277; extended grid (0.03, 16000) 0.8398; stored 1173
+global lora-ufill: pre-registered grid (0.03, 8000) 0.8626; extended grid (0.03, 8000) 0.8626; stored 1641
+global lora-ufill3: pre-registered grid (0.03, 4000) 0.8542; extended grid (0.03, 16000) 0.8561; stored 1685
+planted lora-gboth: pre-registered grid (0.003, 8000) 0.8888; extended grid (0.003, 8000) 0.8888; stored 1641
+planted lora-u: pre-registered grid (0.03, 8000) 0.8727; extended grid (0.03, 16000) 0.8891; stored 1173
+planted lora-ufill: pre-registered grid (0.01, 8000) 0.8868; extended grid (0.01, 8000) 0.8868; stored 1641
+planted lora-ufill3: pre-registered grid (0.01, 8000) 0.8892; extended grid (0.01, 8000) 0.8892; stored 1685
+
+## builder finals reproduced (lora-u, lora-gboth, pre-registered pick)
+planted lora-u: 10/10 identical test
+planted lora-gboth: 10/10 identical test
+global lora-u: 10/10 identical test
+global lora-gboth: 10/10 identical test
+
+## mean test (final seeds 0-9)
+planted lora-u: pre 0.877  ext 0.872
+planted lora-ufill: pre 0.885  ext 0.885
+planted lora-ufill3: pre 0.881  ext 0.881
+planted lora-gboth: pre 0.889  ext 0.889
+planted lora-galloc (builder): 0.885
+global lora-u: pre 0.822  ext 0.828
+global lora-ufill: pre 0.860  ext 0.860
+global lora-ufill3: pre 0.847  ext 0.859
+global lora-gboth: pre 0.847  ext 0.869
+global lora-galloc (builder): 0.859
+
+## paired differences (points), pre-registered grid picks unless stated
+planted [pre] lora-gboth - lora-u: +1.1 [+0.1, +2.1] 7/10 WORKS
+planted [pre] lora-gboth - lora-ufill: +0.4 [-0.7, +1.3] 8/10 UNCLEAR
+planted [pre] lora-gboth - lora-ufill3: +0.8 [-0.5, +2.0] 8/10 UNCLEAR
+planted [pre] lora-ufill - lora-u: +0.8 [+0.1, +1.3] 8/10 WORKS
+planted [pre] lora-ufill3 - lora-u: +0.3 [-0.8, +1.4] 6/10 UNCLEAR
+planted [pre] lora-galloc (builder) - lora-ufill: +0.1 [-0.6, +0.8] 5/10 UNCLEAR
+planted [pre] lora-galloc (builder) - lora-ufill3: +0.5 [-0.6, +1.5] 6/10 UNCLEAR
+planted [pre] lora-ginit (builder) - lora-ufill: -1.7 [-3.3, -0.2] 3/10 FAILS
+planted [pre] lora-ginit (builder) - lora-ufill3: -1.3 [-3.3, +0.5] 5/10 UNCLEAR
+planted [ext] lora-gboth - lora-u: +1.6 [+0.4, +2.8] 7/10 WORKS
+planted [ext] lora-gboth - lora-ufill: +0.4 [-0.7, +1.3] 8/10 UNCLEAR
+planted [ext] lora-gboth - lora-ufill3: +0.8 [-0.5, +2.0] 8/10 UNCLEAR
+planted [ext] lora-ufill - lora-u: +1.3 [+0.3, +2.1] 8/10 WORKS
+planted [ext] lora-ufill3 - lora-u: +0.9 [-0.3, +1.9] 8/10 UNCLEAR
+global [pre] lora-gboth - lora-u: +2.5 [+1.5, +3.6] 10/10 WORKS
+global [pre] lora-gboth - lora-ufill: -1.2 [-2.0, -0.4] 2/10 FAILS
+global [pre] lora-gboth - lora-ufill3: -0.0 [-0.7, +0.7] 5/10 UNCLEAR
+global [pre] lora-ufill - lora-u: +3.7 [+3.0, +4.4] 10/10 WORKS
+global [pre] lora-ufill3 - lora-u: +2.5 [+1.5, +3.6] 9/10 WORKS
+global [pre] lora-galloc (builder) - lora-ufill: -0.1 [-0.7, +0.5] 6/10 UNCLEAR
+global [pre] lora-galloc (builder) - lora-ufill3: +1.2 [+0.5, +1.8] 8/10 WORKS
+global [pre] lora-ginit (builder) - lora-ufill: -2.9 [-3.6, -2.2] 0/10 FAILS
+global [pre] lora-ginit (builder) - lora-ufill3: -1.6 [-2.7, -0.6] 2/10 FAILS
+global [ext] lora-gboth - lora-u: +4.1 [+3.0, +5.2] 10/10 WORKS
+global [ext] lora-gboth - lora-ufill: +1.0 [+0.2, +1.7] 8/10 WORKS
+global [ext] lora-gboth - lora-ufill3: +1.0 [+0.5, +1.4] 9/10 WORKS
+global [ext] lora-ufill - lora-u: +3.1 [+2.2, +4.0] 10/10 WORKS
+global [ext] lora-ufill3 - lora-u: +3.1 [+2.2, +4.1] 10/10 WORKS
+
+## conf_extra
+fresh_hc1 80 rows
+sd_loragrid 10 rows
+small-dense digits10 b0.1 at the LoRA-grid pick (lr 0.03, 4000): mean test 0.950; HC2 digits10 (lora-galloc - this small-dense): -1.1 [-2.0, -0.1] 2/10 FAILS
+  lora-gboth - this small-dense: -0.1 [-0.9, +0.7] 4/10 UNCLEAR
+fresh seeds 10-19, beta 0.1 (exploratory):
+  digits10: lora-u 0.943 lora-gboth 0.949 HC1 (gboth - u) +0.6 [-0.2, +1.3] 6/10 UNCLEAR
+  planted: lora-u 0.873 lora-gboth 0.896 HC1 (gboth - u) +2.3 [+0.6, +4.3] 8/10 WORKS
+     lora-ufill 0.888; gboth - ufill +0.8 [-0.0, +1.6] 6/10 UNCLEAR
+     ufill - u +1.5 [-0.5, +3.9] 6/10 UNCLEAR
+  global: lora-u 0.828 lora-gboth 0.858 HC1 (gboth - u) +2.9 [+2.1, +3.8] 10/10 WORKS
+     lora-ufill 0.865; gboth - ufill -0.7 [-1.3, -0.1] 2/10 FAILS
+     ufill - u +3.7 [+2.5, +4.7] 9/10 WORKS

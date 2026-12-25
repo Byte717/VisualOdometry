@@ -1,4 +1,6 @@
 # Handoff
+**OLD, kept for the record. The state is in `CURRENT_STATE.md`. As of 2026-12-24: no job of ours runs; the main test is STOPPED by the owner (D131), and no depth model may see MAN TruckScenes or Wanderland; X11 is closed (D127, D128); nothing is searched online in this chat (D132).**
+
 1. Read `RULES.md`, `CURRENT_STATE.md`, then the newest file in `context/driver/`. **The owner's message of about 16:00 EST rules (`context/driver/OWNER_2026-12-23e.md`, D92): main test first; the method search has one idea, multilevel training by coupled weight groups (`experiments/X11_multilevel/`), and nothing of it runs before the owner has seen the plan. The other points of `OWNER_2026-12-23d.md` (D83) still hold.**
 2. iLab: run `ilab status`. If it says NOT LOGGED IN, the user must run `ilab login` in their own terminal. Never ask for the password.
 3. Remote base: `/common/users/$USER/vo` (env, code, weights, results, logs). Large data: `/freespace/local/$USER` on the node that runs the job.

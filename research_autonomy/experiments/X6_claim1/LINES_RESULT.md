@@ -1,4 +1,6 @@
 # Averaging counted in model lines: result
+
+> **Where the files are (added 2026-12-24, text below unchanged).** The temporary folders named on this page are saved in Git: `judge_x7` and `recount_x7` in `experiments/X6_claim1/evidence/`, `lines_A` to `lines_D` in `experiments/X6_claim1/lines/`. The public per-photo files that the programs read are stored as errors in `results/dimed_errors/errors_44runs.npz`; how to run everything from there: `experiments/X6_claim1/evidence/WHERE.md`.
 2026-12-23, spec `LINES_SPEC.md` (commit 5037f68, before any number). Exposed photos, public results. **Description, no mark, no claim.** Two agents computed it separately; 9,284 numbers agree to 1e-13 once the random seed is the same. Scripts and outputs: `lines/`.
 
 **In short**

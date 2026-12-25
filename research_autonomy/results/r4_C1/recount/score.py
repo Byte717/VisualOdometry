@@ -1,7 +1,7 @@
 """Own recount of the C1 gate. No project scoring code imported."""
 import json,re,sys,collections as C
 import numpy as np
-R='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/r4_C1/runs/'
+R='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/results/r4_C1/runs/'
 S7=['NYUv2','KITTI','ETH3D','iBims-1','DDAD','DIODE','HAMMER']; X=['ZEDD','RELLIS-3D','FIORD']
 L=lambda p:[json.loads(l) for l in open(p)]
 def load(f):

@@ -1,0 +1,24 @@
+iBims-1 in the X22 records: 100 photos; (size, fx px) counts [(((480, 640), 559.6), 61), (((480, 640), 550.4), 24), (((480, 640), 626.2), 14), (((480, 640), 560.8), 1)]
+   -> the camera with fx 559.6 holds more than 50 of 100 photos, so the middle photo of iBims-1 is that camera under any per-photo measure
+
+set      | turn  | (a) code kept -> 2 dec | printed | (b) pixel share (polygon) | pixel count (x22 inside) | turned plane | solid angle | changes at 2 dec?
+NYUv2    |  1.63 | 0.9534 -> 0.95 (stored middle 0.95) |  95 | 0.9549 -> 0.95 | 0.9549 | 0.9543 | 0.9638 | no (middle photo)
+KITTI    |  1.41 | 0.5876 -> 0.59 (stored middle 0.59) |  59 | 0.5883 -> 0.59 | 0.5883 | 0.5879 | 0.6892 | no (most common camera only; set has several cameras)
+ETH3D    |  0.26 | 0.9904 -> 0.99 (stored middle 0.99) |  99 | 0.9905 -> 0.99 | 0.9905 | 0.9904 | 0.9935 | no (most common camera only; set has several cameras)
+DDAD     |  5.56 | 0.8984 -> 0.90 (stored middle 0.81) |  81 | 0.9145 -> 0.91 | 0.9145 | 0.9076 | 0.9337 | YES (most common camera only; set has several cameras)
+DIODE    |  0.00 | 0.9998 -> 1.00 (stored middle 1.00) | 100 | 0.9998 -> 1.00 | 1.0000 | 0.9998 | 0.9998 | no (middle photo)
+HAMMER   |  1.30 | 0.8708 -> 0.87 (stored middle 0.87) |  87 | 0.8717 -> 0.87 | 0.8717 | 0.8711 | 0.9045 | no (middle photo)
+iBims-1  |  4.34 | 0.9027 -> 0.90 (stored middle 0.90) |  90 | 0.9136 -> 0.91 | 0.9136 | 0.9071 | 0.9241 | YES (middle photo)
+zedd     |  0.61 | 0.9888 -> 0.99 (stored middle 0.99) |  99 | 0.9890 -> 0.99 | 0.9891 | 0.9890 | 0.9899 | no (middle photo)
+rellis   |  1.73 | 0.9720 -> 0.97 (stored middle 0.97) |  97 | 0.9736 -> 0.97 | 0.9736 | 0.9732 | 0.9750 | no (middle photo)
+fiord    |  0.06 | 0.9983 -> 1.00 (stored middle 1.00) | 100 | 0.9983 -> 1.00 | 0.9985 | 0.9983 | 0.9988 | no (middle photo)
+
+The authors' own stored check with the real loader (CHECKS.md:182):
+    Share of raw pixels kept with the focal length x.8 / true / x1.25 (medians): DDAD 0.7856 / 0.8397 / 0.8920; iBims-1 0.8738 / 0.9137 / 0.9417; KITTI 0.5798 / 0.5882 / 0.5938; DIODE 0.9997 all three.
+    CHECKS.md (b), field left at depth 1 (= code): KITTI | 652 | 1.420, 1.498 | 0.5876, 0.5859 | 0.6039, 0.6036
+    CHECKS.md (b), field left at depth 1 (= code): iBims-1 | 100 | 4.338, 4.338 | 0.9028, 0.9028 | 0.9973, 0.9963
+    CHECKS.md (b), field left at depth 1 (= code): DDAD | 1000 | 6.844, 8.751 | 0.8072, 0.6785 | 0.9896, 0.7918
+
+Summary: (a) the code gives .9027 on iBims-1 -> 90 (printed 90); every consistent measure gives .907 to .924 -> 91 or 92.
+         DDAD: the code's median .8072 -> 81 (printed 81 in Table S5 and section 3.2); the stored real-loader median share of raw pixels kept is .8397 -> 84
+         (per-photo DDAD cameras are not on this Mac, so that median is taken from CHECKS.md:182, not recomputed). KITTI stays 59 (.5882), others unchanged.

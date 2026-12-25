@@ -1,0 +1,35 @@
+import json, collections
+import numpy as np
+R=json.load(open('diode_pairs_fitted.json'))
+U=[r for r in R if r['usable']]; F=[r for r in R if not r['usable']]
+o={}
+o['pairs']=len(R); o['kinds']=dict(collections.Counter(r['kind'] for r in R))
+o['usable']=len(U); o['usable_kinds']=dict(collections.Counter(r['kind'] for r in U))
+o['failed']=len(F)
+o['usable_scans']=len(set(r['scan'] for r in U)); o['usable_scenes']=len(set(r['scene'] for r in U))
+o['failed_by_type']=dict(collections.Counter(r['typ'] for r in F))
+o['failed_under50']=sum(1 for r in F if r.get('inliers',0)<50)
+o['failed_first_reason']=dict(collections.Counter((r['reasons'][0] if r['reasons'] else 'none') for r in F))
+o['failed_reason_sets']=dict(collections.Counter('+'.join(r['reasons']) for r in F))
+o['usable_alt_ratio_both']=sum(r['usable_alt_ratio_both'] for r in R)
+s1321=np.array([r['cand']['L1321']['s'] for r in U]); s887=np.array([r['cand']['L887']['s'] for r in U])
+o['L1321_s_within5']=int(((s1321>=0.95)&(s1321<=1.05)).sum()); o['L887_s_within5']=int(((s887>=0.95)&(s887<=1.05)).sum())
+ff=np.array([r['free_f'] for r in U]); ft=np.array([r['free_turn'] for r in U])
+kind=np.array([r['kind'] for r in U])
+o['free_f_within5_of_1321.38']=int((np.abs(ff/1321.38-1)<=0.05).sum())
+o['free_f_within5_of_886.81']=int((np.abs(ff/886.81-1)<=0.05).sum())
+o['free_f_within5_of_927.06']=int((np.abs(ff/927.06-1)<=0.05).sum())
+o['fx_free_median_side']=float(np.median(ff[kind=='side'])); o['fy_free_median_tilt']=float(np.median(ff[kind=='tilt']))
+o['fx_s_side_x1321.38']=float(np.median(s1321[kind=='side'])*1321.38); o['fy_s_tilt_x1321.74']=float(np.median(s1321[kind=='tilt'])*1321.74)
+o['free_f_median_all']=float(np.median(ff))
+o['turn_median_all']=float(np.median(ft)); o['turn_median_side']=float(np.median(ft[kind=='side'])); o['turn_median_tilt']=float(np.median(ft[kind=='tilt']))
+o['turn_mean_all']=float(np.mean(ft))
+o['misfit_width_pct_free']=100*(o['fx_free_median_side']/1321.38-1)
+o['misfit_width_pct_s']=100*(o['fx_s_side_x1321.38']/1321.38-1)
+o['misfit_width_pct_free_vs_1321']=100*(o['fx_free_median_side']/1321-1)
+o['median_miss_stated_L1321']={k:float(np.median([r['cand']['L1321']['miss_stated'] for r in U if r['kind']==k])) for k in ['side','tilt']}
+o['median_miss_best_L1321']={k:float(np.median([r['cand']['L1321']['miss_best'] for r in U if r['kind']==k])) for k in ['side','tilt']}
+o['free_start_counts']=dict(collections.Counter(r['free_start'] for r in U))
+o['n_free_none']=sum(1 for r in U if r['free_f'] is None)
+json.dump(o,open('diode_aggregate_out.json','w'),indent=1)
+for k,v in o.items(): print(k,v)

@@ -1,0 +1,127 @@
+recount of X18 on P_whole; git HEAD 80e734c4243af3a37113e06b8a468a7bed876f71 ; program sha256 08c854f1defb42fd19f382beb0c74abea210145ba0c1fa5a4e794ec64de1ceb6
+  sha256 experiments/X18_information_ladder/RULES.md 8e2940af8f233e18a23bb4adfaba4f0353be53a270303b11cedbd86dc1c7f136
+  sha256 results/dimed_errors/errors_44runs.npz 3a4c1fb53e95c1760082815d90206cfbd97475d31f8aa2656ad7504e863ce04e
+  sha256 experiments/X6_claim1/odds_exposed_errors.json.gz 5f013beec5279fd2fbe8bc993be0e916a06bbd754c661ff25d1ec5dc0177d4a0
+  sha256 results/x22/records.jsonl.gz ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d
+  sha256 experiments/X22_table5_uncut/RESULT.md 1a6a7bc6ce14ccdb0f9baf41a8495ed150abf857e5e9faa7855f7beae153f343
+  sha256 results/r4_C1/verdict.json d786a25df1bde92ac215a5925b7064a61d0c997b0de016baf15b1e5bc45239f0
+  X22 RESULT.md last commit 6bd6ef9 ; uncommitted changes to RESULT.md / records: ''
+  places agree with Table 4 place file on all seven sets; largest |error difference| 5.00e-07 (bound 5e-7)
+  places per set: {'NYUv2': 157, 'KITTI': 28, 'ETH3D': 10, 'iBims-1': 100, 'DDAD': 50, 'DIODE': 20, 'HAMMER': 7} ; DIODE scenes 6
+  W records of the five models, U and K: 35540; matching no npz photo: 0
+  photos missing per set [E, P_whole]: {'NYUv2': 0, 'KITTI': 0, 'ETH3D': 0, 'iBims-1': 0, 'DDAD': 0, 'DIODE': 0, 'HAMMER': 0}
+  records whose stored place differs from the npz place (outside NYUv2/DDAD): 0
+Gate L [E, P_cut]: MoGe-2 U photos equal 0.1458 (.146), places equal 0.1412 (.141); +.0407 over MoGe-2 U 7.88 [5.25, 10.66] (7.9), K -15.25 [-19.57, -11.65] (-15.3)
+
+A. Gate W [E, P_whole]: MoGe-2 + .0407 over MoGe-2, true camera -6.71 [-9.71, -3.97] (X22: -6.7); MetricAnything over MoGe-2, camera unknown 14.91 [9.52, 20.23] (X22: 14.9): holds
+  smallest number of eligible label places per set: {'NYUv2': 156, 'KITTI': 27, 'ETH3D': 9, 'iBims-1': 99, 'DDAD': 49, 'DIODE': 15, 'HAMMER': 6}
+  ladder moge2 done, 5 s
+  ladder metricanything_pointmap done, 5 s
+  ladder foundationgeo done, 5 s
+  ladder unidepth_v2 done, 6 s
+  ladder unik3d done, 6 s
+
+B. R4c-LOSO constant k (true camera), moge2, per set [E, P_whole]: NYUv2 -0.0065; KITTI -0.0200; ETH3D +0.0022; iBims-1 -0.0037; DDAD -0.0004; DIODE +0.0015; HAMMER +0.0159
+
+  KITTI: 652 photos, 28 drives, 21 of 2011_09_26, 7 other days
+  R6 g=100 n=1: 20 drives kept; dropped: [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0013'), np.str_('2011_09_26_drive_0020'), np.str_('2011_09_26_drive_0027'), np.str_('2011_09_26_drive_0046'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052'), np.str_('2011_09_28_drive_0002')]; exact frames 482 of 482
+  R6 g=100 n=3: 19 drives kept; dropped: [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0013'), np.str_('2011_09_26_drive_0020'), np.str_('2011_09_26_drive_0027'), np.str_('2011_09_26_drive_0046'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052'), np.str_('2011_09_26_drive_0106'), np.str_('2011_09_28_drive_0002')]; exact frames 457 of 457
+  R6 g=100 n=10: 16 drives kept; dropped: [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0013'), np.str_('2011_09_26_drive_0020'), np.str_('2011_09_26_drive_0027'), np.str_('2011_09_26_drive_0046'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052'), np.str_('2011_09_26_drive_0056'), np.str_('2011_09_26_drive_0059'), np.str_('2011_09_26_drive_0106'), np.str_('2011_09_28_drive_0002'), np.str_('2011_09_30_drive_0016')]; exact frames 126 of 386
+  R6 g=30 n=1: 26 drives kept; dropped: [np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052')]; exact frames 618 of 618
+  R6 g=30 n=3: 25 drives kept; dropped: [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052')]; exact frames 597 of 597
+  R6 g=30 n=10: 23 drives kept; dropped: [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0020'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052'), np.str_('2011_09_28_drive_0002')]; exact frames 43 of 552
+
+C. Test A [E, P_whole]: drives kept for R6(3), g=100: 19; dropped [np.str_('2011_09_26_drive_0002'), np.str_('2011_09_26_drive_0013'), np.str_('2011_09_26_drive_0020'), np.str_('2011_09_26_drive_0027'), np.str_('2011_09_26_drive_0046'), np.str_('2011_09_26_drive_0048'), np.str_('2011_09_26_drive_0052'), np.str_('2011_09_26_drive_0106'), np.str_('2011_09_28_drive_0002')]
+ run moge2_withK, 19 drives: mean |e| R4 0.0838, R4c-LOSO 0.1026, R4c-LODO 0.0363, R6(3) 0.0395, R6n(3) 0.0371, R7 0.0302, other-day 0.0410, placebo 0.0429
+   R6(3) over R4c-LODO: G -8.98 [-23.34, 4.20], D -0.0033 [-0.0082, 0.0016]; brief pass False, decisive non-pass True
+   R6n(3) over R4c-LODO: G -2.41 [-16.63, 10.27], D -0.0009 [-0.0056, 0.0040]; brief pass False, decisive non-pass True
+   R6(3) over R4: G 52.85 [41.45, 62.44], D 0.0443 [0.0320, 0.0570], marks True; over R4c-LOSO (k=-0.0200): G 61.46 [52.34, 69.09], D 0.0630 [0.0499, 0.0763], marks True
+   R7 over R4c-LODO: G 16.87 [8.77, 25.38], D 0.0061 [0.0029, 0.0100]
+   brief negative control (other-day anchors) over R6(3): -3.80 [-17.02, 7.06] -> fails False
+   day-group placebo over R4c-LODO: G -18.17 [-25.07, -12.87], D -0.0066 [-0.0080, -0.0052] -> raised False
+   by day group: 2011_09_26 (13) G -15.59 [-31.32, 0.05] D -0.0056 [-0.0112, 0.0000]; other days (6) G 4.69 [-20.89, 22.49] D 0.0018 [-0.0063, 0.0107]; g=30 (25 drives) G 3.10 [-12.27, 18.87] D 0.0011 [-0.0040, 0.0081]
+   8 s
+ run unidepth_v2_withK, 19 drives: mean |e| R4 0.0676, R4c-LOSO 0.0918, R4c-LODO 0.0256, R6(3) 0.0277, R6n(3) 0.0260, R7 0.0213, other-day 0.0297, placebo 0.0306
+   R6(3) over R4c-LODO: G -8.03 [-19.06, 1.47], D -0.0021 [-0.0047, 0.0004]; brief pass False, decisive non-pass True
+   R6n(3) over R4c-LODO: G -1.28 [-13.26, 8.83], D -0.0003 [-0.0032, 0.0024]; brief pass False, decisive non-pass True
+   R6(3) over R4: G 59.03 [48.62, 67.29], D 0.0399 [0.0305, 0.0488], marks True; over R4c-LOSO (k=-0.0251): G 69.84 [62.29, 75.80], D 0.0641 [0.0537, 0.0736], marks True
+   R7 over R4c-LODO: G 17.13 [11.11, 23.80], D 0.0044 [0.0026, 0.0064]
+   brief negative control (other-day anchors) over R6(3): -7.20 [-18.01, 2.10] -> fails False
+   day-group placebo over R4c-LODO: G -19.29 [-25.97, -14.27], D -0.0049 [-0.0056, -0.0044] -> raised False
+   by day group: 2011_09_26 (13) G -11.86 [-25.88, -1.19] D -0.0030 [-0.0062, -0.0003]; other days (6) G 0.08 [-16.48, 18.57] D 0.0000 [-0.0043, 0.0047]; g=30 (25 drives) G -0.44 [-11.60, 11.82] D -0.0001 [-0.0027, 0.0032]
+   8 s
+ run unik3d_withK, 19 drives: mean |e| R4 0.0410, R4c-LOSO 0.0548, R4c-LODO 0.0271, R6(3) 0.0262, R6n(3) 0.0259, R7 0.0207, other-day 0.0311, placebo 0.0316
+   R6(3) over R4c-LODO: G 3.19 [-7.64, 14.10], D 0.0009 [-0.0020, 0.0040]; brief pass False, decisive non-pass True
+   R6n(3) over R4c-LODO: G 4.22 [-7.11, 14.91], D 0.0011 [-0.0019, 0.0041]; brief pass False, decisive non-pass True
+   R6(3) over R4: G 36.14 [21.21, 49.03], D 0.0148 [0.0078, 0.0222], marks True; over R4c-LOSO (k=-0.0175): G 52.16 [40.29, 62.11], D 0.0286 [0.0196, 0.0377], marks True
+   R7 over R4c-LODO: G 23.58 [16.66, 31.30], D 0.0064 [0.0043, 0.0090]
+   brief negative control (other-day anchors) over R6(3): -18.83 [-32.80, -8.06] -> fails False
+   day-group placebo over R4c-LODO: G -16.70 [-23.84, -11.30], D -0.0045 [-0.0056, -0.0035] -> raised False
+   by day group: 2011_09_26 (13) G 0.31 [-14.93, 14.95] D 0.0001 [-0.0036, 0.0044]; other days (6) G 9.13 [-3.99, 26.44] D 0.0026 [-0.0012, 0.0066]; g=30 (25 drives) G 3.26 [-7.23, 13.21] D 0.0008 [-0.0018, 0.0035]
+   8 s
+
+D. plants d=0.04 [E, P_whole]: mean added error 0.00408; share of plants passing 0.000; implementation share 1.0000; literal ratio mean of per-plant -0.009, ratio of sums 0.202; plants adding 0: 0; largest |carried| 0.00e+00
+
+D. plants d=0.06 [E, P_whole]: mean added error 0.00902; share of plants passing 0.075; implementation share 1.0000; literal ratio mean of per-plant 0.578, ratio of sums 0.639; plants adding 0: 0; largest |carried| 0.00e+00
+
+D. plants d=0.08 [E, P_whole]: mean added error 0.01492; share of plants passing 0.655; implementation share 1.0000; literal ratio mean of per-plant 0.763, ratio of sums 0.782; plants adding 0: 0; largest |carried| 0.00e+00
+
+D. plants d=0.10 [E, P_whole]: mean added error 0.02317; share of plants passing 0.995; implementation share 1.0000; literal ratio mean of per-plant 0.854, ratio of sums 0.859; plants adding 0: 0; largest |carried| 0.00e+00
+
+Test A verdicts [E, P_whole]: (i) brief's marks: KILL (0 of 3 runs pass); (ii) literal: KILL (literal positive control 0.854 >= .80: True; negative control fails: []); (iii) qualified: KILL, decisive (implementation True, power True); X = 0.0040
+
+E. Test B [E, P_whole], moge2_withK, n=5, seven sets: mean |e| R4 0.0980, R4c 0.1029, R5 shrunk 0.1005, R5 raw 0.1024, R5* 0.0851; better baseline R4
+   shrunk_over_R4: -2.54 [-9.93, 3.35]
+   shrunk_over_R4c: 2.36 [-3.93, 7.52]
+   raw_over_R4: -4.44 [-13.28, 2.58]
+   raw_over_R4c: 0.56 [-7.20, 6.79]
+   without NYUv2: shrunk_over_R4 -2.6, shrunk_over_R4c 2.6, raw_over_R4 -4.0, raw_over_R4c 1.2
+   without KITTI: shrunk_over_R4 -7.6, shrunk_over_R4c -4.9, raw_over_R4 -13.0, raw_over_R4c -10.1
+   without ETH3D: shrunk_over_R4 -2.6, shrunk_over_R4c 3.0, raw_over_R4 -3.8, raw_over_R4c 1.8
+   without iBims-1: shrunk_over_R4 -2.4, shrunk_over_R4c 3.0, raw_over_R4 -3.2, raw_over_R4c 2.3
+   without DDAD: shrunk_over_R4 -2.8, shrunk_over_R4c 2.6, raw_over_R4 -3.9, raw_over_R4c 1.5
+   without DIODE: shrunk_over_R4 -1.3, shrunk_over_R4c 4.6, raw_over_R4 -2.2, raw_over_R4c 3.8
+   without HAMMER: shrunk_over_R4 2.3, shrunk_over_R4c 6.1, raw_over_R4 -0.3, raw_over_R4c 3.7
+   NYUv2 alone: shrunk over R4 -2.36 [-3.73, -0.97], mean shrink weight 0.006; shrunk over R4c -0.18 [-0.25, -0.10]; raw over R4 -9.94 [-12.34, -7.87]; c0 +0.0065, s2 0.02436
+   KITTI alone: shrunk over R4 31.52 [27.74, 35.05], mean shrink weight 0.515; shrunk over R4c 43.60 [39.78, 47.18]; raw over R4 53.59 [45.18, 60.53]; c0 +0.0200, s2 0.02468
+   ETH3D alone: shrunk over R4 -2.14 [-5.07, -0.02], mean shrink weight 0.084; shrunk over R4c -1.69 [-5.40, 1.04]; raw over R4 -8.30 [-19.93, 0.39]; c0 -0.0022, s2 0.02292
+   iBims-1 alone: shrunk over R4 -3.49 [-5.76, -1.67], mean shrink weight 0.060; shrunk over R4c -3.13 [-4.62, -2.01]; raw over R4 -14.23 [-20.44, -9.77]; c0 +0.0037, s2 0.02299
+   DDAD alone: shrunk over R4 -0.35 [-0.58, -0.13], mean shrink weight 0.013; shrunk over R4c -0.40 [-0.57, -0.24]; raw over R4 -9.97 [-12.45, -7.75]; c0 +0.0004, s2 0.02408
+   DIODE alone: shrunk over R4 -7.52 [-10.36, -5.24], mean shrink weight 0.249; shrunk over R4c -7.34 [-10.26, -4.99]; raw over R4 -13.77 [-18.92, -9.64]; c0 -0.0015, s2 0.01928
+   HAMMER alone: shrunk over R4 -16.20 [-91.49, 5.42], mean shrink weight 0.805; shrunk over R4c -8.01 [-62.33, 10.13]; raw over R4 -16.27 [-98.11, 7.57]; c0 -0.0159, s2 0.01215
+   without DDAD and iBims-1: shrunk_over_R4 -2.65 [-12.31, 4.57]; shrunk_over_R4c 3.40 [-4.52, 9.47]; raw_over_R4 -2.40 [-13.52, 5.79]; raw_over_R4c 3.64 [-5.74, 10.75] -> mark KILL
+   without HAMMER: shrunk_over_R4 2.27 [1.18, 3.25]; shrunk_over_R4c 6.14 [5.00, 7.19]; raw_over_R4 -0.26 [-3.33, 2.52]; raw_over_R4c 3.70 [0.71, 6.45] -> mark KILL
+   without KITTI (removal lowers most): -7.58 [-17.19, -0.19] mark KILL; without HAMMER (raises most): 2.27 [1.18, 3.25] mark KILL
+   primary by halves of the label draws: -2.42 [-9.75, 3.45]; -2.66 [-10.04, 3.28]
+   DIODE with its 6 scenes as places (min eligible 5): seven sets shrunk_over_R4 -3.27 [-10.66, 2.69]; shrunk_over_R4c 1.59 [-4.77, 6.78]; raw_over_R4 -5.35 [-14.33, 1.79]; raw_over_R4c -0.40 [-8.25, 5.94]; DIODE alone shrunk over R4 -10.73 [-18.15, -5.84] (scan places: -7.52 [-10.36, -5.24])
+   centred positive control d=-.080: share recovered, seven sets: shrunk 0.136, raw 0.414; KITTI alone: shrunk 0.407, raw 0.895
+   leakage check d=0 (centred): shrunk over R4 seven sets -12.45 [-21.18, -5.43], KITTI -10.37 [-21.59, 0.38]; raw seven -20.24 [-31.60, -11.23]; largest |own constant| after centring 0.00e+00
+   brief's literal KITTI controls (uncentred): recovery at -.080 0.909 (>= .70: True); gain at 0 31.52 [27.74, 35.05] (<= +0.5: False)
+
+Test B verdicts [E, P_whole]: (i) brief's marks: KILL (-2.54 [-9.93, 3.35]); (ii) literal: NO VERDICT; (iii) qualified: not shown (positive control fails)
+   conditions: R4c passes False; every LOSO gain (shrunk, R4 and R4c) >= 10 False; leakage holds True; positive control holds False; KILL conditions over R4 True
+
+F. MoGe-2 ladder, seven sets [E, P_whole]: R1 0.1321 [0.1183, 0.1469]; R2 0.1218 [0.1074, 0.1380]; R4 0.0980 [0.0823, 0.1165]; R4c 0.1029 [0.0872, 0.1214]; R5s 0.0851 [0.0702, 0.1028]; R7 0.0610 [0.0479, 0.0771]
+   R4 over R2: 19.54 [13.13, 26.51]
+   R5(1, shrunk) over R4, seven sets: -22.05 [-31.69, -13.93]
+   R5(3, shrunk) over R4, seven sets: -8.67 [-16.62, -2.27]
+   R5(5, shrunk) over R4, seven sets: -2.54 [-9.93, 3.35]
+   sets of n=10: ['NYUv2', 'KITTI', 'iBims-1', 'DDAD', 'DIODE']
+   R5(1, shrunk) over R4, five sets: -15.26 [-17.23, -13.59]
+   R5(3, shrunk) over R4, five sets: -2.96 [-4.03, -2.00]
+   R5(5, shrunk) over R4, five sets: 3.27 [2.05, 4.38]
+   R5(10, shrunk) over R4, five sets: 8.42 [6.56, 10.13]
+   moge2: R5(5, shrunk) over R4 -2.54 [-9.93, 3.35], over R4c 2.36 [-3.93, 7.52]; raw over R4 -4.44 [-13.28, 2.58], over R4c 0.56 [-7.20, 6.79]; R4 over R2 19.54 [13.13, 26.51]; R5* over R4 13.14 [10.12, 16.49]; means R1 0.1321, R2 0.1218, R4 0.0980, R4c 0.1029, R5s 0.0851, R7 0.0610, R5_5_shrunk 0.1005, R5_5_raw 0.1024
+   metricanything_pointmap: R5(5, shrunk) over R4 4.63 [-2.78, 10.54], over R4c 9.94 [3.55, 15.24]; raw over R4 6.69 [-1.41, 13.08], over R4c 11.89 [4.69, 17.76]; R4 over R2 1.98 [-2.25, 6.42]; R5* over R4 21.35 [17.40, 25.72]; means R1 0.1124, R2 0.1121, R4 0.1099, R4c 0.1164, R5s 0.0864, R7 0.0595, R5_5_shrunk 0.1048, R5_5_raw 0.1025
+   foundationgeo: R5(5, shrunk) over R4 -5.05 [-18.05, 4.02], over R4c -4.39 [-17.06, 4.41]; raw over R4 -8.48 [-24.06, 2.36], over R4c -7.80 [-22.92, 2.79]; R4 over R2 22.89 [13.86, 32.42]; R5* over R4 7.89 [-2.87, 15.89]; means R1 0.1265, R2 0.1325, R4 0.1022, R4c 0.1028, R5s 0.0941, R7 0.0678, R5_5_shrunk 0.1073, R5_5_raw 0.1109
+   unidepth_v2: R5(5, shrunk) over R4 -1.56 [-15.54, 8.06], over R4c 6.23 [-5.50, 14.39]; raw over R4 6.69 [-7.88, 16.94], over R4c 13.84 [1.46, 22.75]; R4 over R2 19.93 [14.95, 25.62]; R5* over R4 23.30 [15.28, 29.54]; means R1 0.1579, R2 0.1568, R4 0.1256, R4c 0.1360, R5s 0.0963, R7 0.0682, R5_5_shrunk 0.1275, R5_5_raw 0.1172
+   unik3d: R5(5, shrunk) over R4 -2.04 [-22.07, 10.93], over R4c 2.32 [-16.27, 14.45]; raw over R4 0.70 [-20.13, 14.31], over R4c 4.95 [-14.39, 17.73]; R4 over R2 23.59 [17.68, 30.68]; R5* over R4 14.38 [2.59, 22.90]; means R1 0.1195, R2 0.1177, R4 0.0900, R4c 0.0940, R5s 0.0770, R7 0.0527, R5_5_shrunk 0.0918, R5_5_raw 0.0893
+   moge2 set by set: NYUv2: signed U -0.0316 K -0.0058, R4 0.0499, R4c 0.0510, R5(5,sh) 0.0511, R5* 0.0491 (k_s +0.0108), R7 0.0284; KITTI: signed U -0.1418 K -0.0859, R4 0.0883, R4c 0.1072, R5(5,sh) 0.0605, R5* 0.0363 (k_s +0.0884), R7 0.0270; ETH3D: signed U +0.0017 K +0.0250, R4 0.0940, R4c 0.0944, R5(5,sh) 0.0960, R5* 0.0912 (k_s -0.0279), R7 0.0685; iBims-1: signed U -0.0452 K +0.0098, R4 0.0795, R4c 0.0798, R5(5,sh) 0.0823, R5* 0.0790 (k_s +0.0101), R7 0.0000; DDAD: signed U -0.0069 K +0.0088, R4 0.0606, R4c 0.0606, R5(5,sh) 0.0609, R5* 0.0603 (k_s -0.0074), R7 0.0530; DIODE: signed U -0.1451 K +0.0224, R4 0.1348, R4c 0.1351, R5(5,sh) 0.1450, R5* 0.1333 (k_s -0.0239), R7 0.1171; HAMMER: signed U +0.0146 K +0.1736, R4 0.1788, R4c 0.1924, R5(5,sh) 0.2078, R5* 0.1467 (k_s -0.0725), R7 0.1329
+G. KITTI [E, P_whole] moge2_withK R6(1) g=100: 20 drives, mean |e| 0.0455
+G. KITTI [E, P_whole] moge2_withK R6(3) g=100: 19 drives, mean |e| 0.0395
+G. KITTI [E, P_whole] moge2_withK R6(10) g=100: 16 drives, mean |e| 0.0384
+G. KITTI [E, P_whole] moge2_withK R6(1) g=30: 26 drives, mean |e| 0.0437
+G. KITTI [E, P_whole] moge2_withK R6(3) g=30: 25 drives, mean |e| 0.0357
+G. KITTI [E, P_whole] moge2_withK R6(10) g=30: 23 drives, mean |e| 0.0335
+
+runtime 9.8 s

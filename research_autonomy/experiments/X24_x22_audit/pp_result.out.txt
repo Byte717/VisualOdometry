@@ -1,0 +1,10 @@
+X24 follow-up, principal point (FOLLOWUP_PP.md, committed 38e96b2 before the run)
+sha256 pp.jsonl 4a38c6be0699113a48298e4e9119ea4d09b12f9c8b3f87a10ead27ba9c4efc88
+ run {'run': 'start', 'time': '2026-12-25T00:04:00-0500', 'host': 'crayon.cs.rutgers.edu', 'gpu': 'NVIDIA GeForce RTX 4060', 'torch': '2.11.0+cu128', 'load_s': 5.2}
+ run {'run': 'end', 'seconds': 53.9}
+photos: X24 56 A 56 B 56 X22 56 lost 0
+control B vs X24: middle |d| 0.00008 largest 0.00037 -> holds (limit .0005)
+1. A vs X22: middle |d| 0.00009  mean d +0.00000  largest 0.00036  photos >.02 0  n_truth equal True -> same
+2. paired mean e_A - e_B +0.00150 (middle +0.00207, sd 0.00132); window [+.00098, +.00198] -> inside
+also: B vs X22 (X24 convention on this GPU), middle |d| 0.00208
+MARK: PASS: the principal-point convention explains the KITTI cell

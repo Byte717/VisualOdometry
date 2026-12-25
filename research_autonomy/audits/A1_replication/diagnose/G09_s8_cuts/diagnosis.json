@@ -1,0 +1,90 @@
+{
+ "group": "G09_s8_cuts",
+ "rows": [
+  {
+   "id": "L99.5",
+   "source_value": "0.81 (printed 81%)",
+   "source_where": "reports/NUMBERS.md:700 (N536) <- experiments/X16_benchmark_cutouts/cutouts.out.txt:4 ('share of the photo kept, middle 0.81'); computed by code/x16/cutouts.py:16-26 (view)",
+   "source_method": "view() follows the loader's turn and cut correctly, then returns kept = w*h/(H*V). That is the cut's width x height at depth 1 in the TURNED camera, divided by the stored photo's width x height at depth 1 in its OWN camera (1/(fx*fy)). The value is the median over the 1000 DDAD photos.",
+   "cause": "SOURCE_ERROR",
+   "explanation": "The numerator and denominator are areas in two different image planes. On a turned photo (6.84 degrees on DDAD), the foreshortening between the planes is counted as lost field (about cos^3, .979). So the number is not what the program's own docstring says ('share of the photo's area that is left'). It is not what the paper says either ('share of the field of the stored photo'; '59% of a photo'). Every consistent reading is higher: 83.97 of the stored pixels inside the cut, 82.51 in the turned plane, 87.24 in solid angle. Only the mixed-plane ratio gives 81. The project's own check (experiments/X16_benchmark_cutouts/CHECKS.md:182) ran the real loader and found 'Share of raw pixels kept ... DDAD 0.8397'. The replicator's primary reading is right.",
+   "verification": "check_shares.py (diagnose/G09_s8_cuts) ran the source's own view() unchanged on the stored meta.json intrinsics (1000 DDAD photos, 16 cameras). The median is 80.72, which reproduces 0.81. A 1500x1500 grid of stored pixels was pushed through the loader's turn and tested against the source's own cut (w,h). The median pixel share is 83.97, the same as the replicator's 83.968 and as CHECKS.md:182.",
+   "verified_value": 83.97,
+   "correction": "L99: 'The cut leaves 59% of a photo of KITTI, 81% on DDAD and 87% or more elsewhere.' -> 'The cut leaves 59% of a photo of KITTI, 84% on DDAD and 87% or more elsewhere.' Also NUMBERS.md N536: 0.81 -> 0.84 (pixel share).",
+   "matters": "no: DDAD still loses the most after KITTI, and still mostly to the turn; no verdict uses the cell."
+  },
+  {
+   "id": "L585.4",
+   "source_value": "0.90 (printed 90)",
+   "source_where": "reports/NUMBERS.md:699 (N535) <- experiments/X16_benchmark_cutouts/cutouts.out.txt:7 ('share of the photo kept, middle 0.90'); code/x16/cutouts.py:26",
+   "source_method": "The same as L99.5: kept = (cut area in the turned plane at depth 1) / (stored photo area in its own plane at depth 1), median over the 100 iBims-1 photos (4 cameras, turn 4.34 degrees).",
+   "cause": "SOURCE_ERROR",
+   "explanation": "The ratio mixes two image planes, so the foreshortening of a 4.34-degree turn (about .991) is counted as lost field. The share of the stored photo's pixels inside the cut is 91.37; the turned-plane share is 90.72 and the solid-angle share 92.41. All of these round to 91 or 92; only the source's mixed-plane 90.28 gives 90. CHECKS.md:182 (real loader) has 'iBims-1 0.9137'. The pixel reading reproduces every other cell of Table S5 (95, 59, 99, 100, 87, 99, 97, 100), so it is the reading consistent with the table.",
+   "verification": "check_shares.py: the source's view() on 100 iBims-1 intrinsics gives a median of 90.28, which reproduces the source. The grid of pixels pushed through the turn, against the source's own cut, gives 91.37, the same as the replicator's 91.367.",
+   "verified_value": 91.37,
+   "correction": "Table S5 (L585): '| What is left, % | 95 | 59 | 99 | 90 | 81 | 100 | 87 | 99 | 97 | 100 |' -> '| What is left, % | 95 | 59 | 99 | 91 | 84 | 100 | 87 | 99 | 97 | 100 |'. Optionally, in the caption, 'share of the field of the stored photo, after turn and cut' -> 'share of the stored photo's pixels that lie inside the cut'. Also NUMBERS.md N535: 0.90 -> 0.91.",
+   "matters": "no: '87% or more elsewhere' and 'on iBims-1 most of the loss from the turn' still hold."
+  },
+  {
+   "id": "L585.5",
+   "source_value": "0.81 (printed 81)",
+   "source_where": "reports/NUMBERS.md:700 (N536) <- experiments/X16_benchmark_cutouts/cutouts.out.txt:4; code/x16/cutouts.py:26",
+   "source_method": "The same as L99.5: kept = w*h/(H*V), the cut area in the turned plane over the stored area in its own plane, median over the 1000 DDAD photos.",
+   "cause": "SOURCE_ERROR",
+   "explanation": "This is the same quantity as L99.5, here in the Table S5 cell. The mixed-plane ratio gives 80.72. The true share of the stored pixels inside the cut is 83.97 (82.51 in the turned plane, 87.24 in solid angle). The real loader check in CHECKS.md:182 gives 0.8397.",
+   "verification": "check_shares.py: the source's view() gives 80.72; the pixel grid gives 83.97, the same as the replicator.",
+   "verified_value": 83.97,
+   "correction": "Table S5 DDAD cell 81 -> 84 (the same row replacement as in L585.4).",
+   "matters": "no: the qualitative note under Table S5 is unchanged."
+  },
+  {
+   "id": "L604.1",
+   "source_value": "-0.182",
+   "source_where": "reports/NUMBERS.md:707 (N543) <- experiments/X16_benchmark_cutouts/same_photos.out.txt:4 ('KITTI (40 photos, 28 places) -0.182 | -0.097'); code/x16/same_photos.py:27",
+   "source_method": "same_photos.py:27 prints e['moge2_vitl',c,1][s=='KITTI'].mean(). That is a plain mean of the per-photo published e (moge2_vitl_normal) over the 40 KITTI photos: photos are counted equally and drives are not.",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "Section 3.1 (line 79) states that photos count equally within a place and places within a set, and that 'exceptions are named'. Table S6 names no exception. Section S8 itself ('What does it', line 611) reports the same quantity with 'drives counted equally': 'whole difference of -.082 ... +.083', from X17 (N569 'published feeding -0.179'). Drives equal gives -.1791 and photos equal gives -.1819. The table (cut minus uncut, photos equal: -.085 and +.079) is therefore inconsistent with the -.082 and +.083 given two paragraphs later (drives equal). The replicator followed the stated rule. Its photos-equal alternative (-.1819) reproduces the paper. Neither side made a numerical error. The row borders on AMBIGUOUS_TEXT, because the 3.1 rule is stated under 'Gain'.",
+   "verification": "A fresh run of code/x16/same_photos.py reproduces the stored out.txt lines 1-71 byte for byte. check_s6.py loads the data exactly as the source does (40 KITTI photos, 28 drives): photos equal -0.1819, drives equal -0.1791. The drives-equal differences, cut minus uncut, are -0.0816 and +0.0831, matching line 611's -.082 and +.083.",
+   "verified_value": -0.1791,
+   "correction": "Table S6 (L604): '| *MoGe-2, mean signed error on KITTI* | −.182 | −.097 | −.001 | −.080 |' -> '| *MoGe-2, mean signed error on KITTI* | −.179 | −.097 | +.005 | −.079 |' (drives counted equally, as in section 3.1 and 'What does it'). Alternative: keep the values and add '(photos counted equally)' to the row label.",
+   "matters": "no: it shifts by .003 and the cut-vs-uncut contrast (-.18 vs -.10) is unchanged."
+  },
+  {
+   "id": "L604.3",
+   "source_value": "-0.001",
+   "source_where": "reports/NUMBERS.md:708 (N544) <- experiments/X16_benchmark_cutouts/same_photos.out.txt:5 ('KITTI (40 photos, 28 places) -0.001 | -0.080'); code/x16/same_photos.py:27",
+   "source_method": "A plain mean over the 40 KITTI photos of the published moge2_vitl_normal_withK e (true camera, loader-cut photos), with photos counted equally.",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "The cause is the same as L604.1: a photos-equal mean in a paper whose stated rule (section 3.1) and nearby text (line 611, X17 'published feeding +0.005', drives equal) count drives equally. Drives equal gives +.0045 and photos equal gives -.0009. The replicator's photos-equal alternative reproduces -.001.",
+   "verification": "check_s6.py: photos equal -0.0009, drives equal +0.0045 (40 photos, 28 drives). The drives-equal value equals X17 judge.out.txt 'published feeding +0.005'.",
+   "verified_value": 0.0045,
+   "correction": "In the same Table S6 row replacement as L604.1, the true-camera cut cell '−.001' -> '+.005'.",
+   "matters": "no: it is about 0 either way; the sign flips, but no sentence uses it."
+  },
+  {
+   "id": "L604.4",
+   "source_value": "-0.080",
+   "source_where": "reports/NUMBERS.md:708 (N544) <- experiments/X16_benchmark_cutouts/same_photos.out.txt:5; code/x16/same_photos.py:27",
+   "source_method": "A plain mean over the 40 KITTI photos of E020 records_moge2_vitl full_K.log_scale (uncut, ours, true camera), with photos counted equally.",
+   "cause": "SOURCE_METHOD_DIFFERS_FROM_PAPER",
+   "explanation": "The cause is the same as L604.1. Drives equal gives -.0786 and photos equal gives -.0798. X17's drives-equal 'old feeding -0.079' (judge.out.txt) matches the drives-equal value.",
+   "verification": "check_s6.py: photos equal -0.0798, drives equal -0.0786.",
+   "verified_value": -0.0786,
+   "correction": "In the same Table S6 row replacement as L604.1, the true-camera uncut cell '−.080' -> '−.079'.",
+   "matters": "no: it shifts by .001."
+  },
+  {
+   "id": "L607.2",
+   "source_value": "-50.1 [-88.2, -20.4] (printed as '50.1% [20.4, 88.2] worse')",
+   "source_where": "reports/NUMBERS.md:712 (N548) and :727 (N563) <- experiments/X16_benchmark_cutouts/same_photos.out.txt:57 ('constant .0407: -50.1 [-88.2, -20.4]'); constant at code/x12/e28_without_diode.py:20",
+   "source_method": "gain = 100*(1 - M(e+CONST)/M(e)), where M is the mean |e| with photos equal within a drive and drives equal within KITTI. The interval comes from 10,000 redraws of whole drives. CONST is the stored fitted shift, results/r4_C1/verdict.json 'shift' = 0.0407435742, not the rounded .0407.",
+   "cause": "REPLICATOR_ERROR",
+   "explanation": "The cause is the precision of an input. The replicator used the rounded printed constant (recompute/G09_s8_cuts__b/compute.py:18, C = 0.0407). MoGe-2's mean |e| here is only .036, so the gain moves about 22.8 points per .01 of the constant, and the 0.0000436 rounding shifts it by 0.099 points. The paper and the source agree. The interval ends were within redraw noise.",
+   "verification": "check_s6.py on the source's data: with the stored constant 0.04074357 the gain is -50.134 (printed 50.1 worse); with .0407 it is -50.035, which reproduces the replicator's value. The rerun of same_photos.py reproduces line 57 byte for byte.",
+   "verified_value": -50.134,
+   "correction": "",
+   "matters": "no: the point changes by .1 and the paper's value is right. Optionally, give the constant as .04074 in section 5.4."
+  }
+ ],
+ "notes": "I traced all 7 DIFFERS rows to a cause. The full write-up is diagnose/G09_s8_cuts/DIAGNOSIS.md. The checks are check_shares.py, check_s6.py and their .out.txt/.json files, plus same_photos_rerun.out.txt; all ran on CPU only. I wrote nothing outside that folder.\n\n(1) Table S5 (L99.5, L585.4, L585.5) is a SOURCE_ERROR. code/x16/cutouts.py:26 divides the cut's area in the turned image plane by the stored photo's area in its own plane. That counts foreshortening as lost field. The true share of stored pixels inside the cut is 91.37 for iBims-1 and 83.97 for DDAD. This matches the replicator and the project's own real-loader check in CHECKS.md:182. The cells should read 91 and 84, and line 99 should say 84% on DDAD. All other cells of Table S5 are unchanged.\n\n(2) The Table S6 last row (L604.1, L604.3, L604.4) is SOURCE_METHOD_DIFFERS_FROM_PAPER. same_photos.py averages over photos equally. Section 3.1 and the X17 paragraph on line 611 count drives equally. The drives-equal values are −.179, −.097, +.005 and −.079. These match line 611's −.082 and +.083, which the printed row does not.\n\n(3) L607.2 is a REPLICATOR_ERROR from input precision. The replicator used .0407 where the source uses the stored 0.0407436. With the stored constant the gain is −50.134, as printed.\n\nNone of the 7 rows changes a verdict. A fresh run of same_photos.py reproduces the stored output (lines 1–71) byte for byte, so DATA_DIFFERS is ruled out for the Table S6 rows."
+}

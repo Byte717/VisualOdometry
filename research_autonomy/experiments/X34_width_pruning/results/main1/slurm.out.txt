@@ -1,0 +1,65 @@
+HOST ilab3.cs.rutgers.edu JOB 2109710 2026-12-25T10:52:52-05:00
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+812e486758cd483bf894d30d89c88e52843490c940d313018cfdc7760aa74591  x34.py
+377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28  x32_copy.py
+234b005c497243702160d022e81d0c02151ad53bd2acf63d7d16305decbca57b  analyze.py
+353dcff9bc036a9788437b2d88a4341be58f78140b14254e1762aa3c484a0514  x32_analyze_copy.py
+ad60010a892f296b5ef8db7d117301a461a59568c637f600c8293038839c2902  compare_x32.py
+47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18  sample.json
+X34 start dev=cuda smoke=False sample sha256 47679ab07683e25a80208e8a2c9e38f09ceac4c99fb8161d8710e6dd53dcfd18 code sha256 x34 812e486758cd483bf894d30d89c88e52843490c940d313018cfdc7760aa74591 x32_copy 377f11dd06c504a2c252078290c23bab1b0328b3fb5c929cd3c8113750d48f28
+gpu NVIDIA RTX 4500 Ada Generation 22.0 GiB
+G0b taps (5, 11, 17, 23) (expected (5, 11, 17, 23)); width 1024, heads 16 x 64, MLP hidden 4096
+params: backbone 304368640, encoder module 308567040, whole model 326209221, block 12598272; head 262336, MLP unit 2049; removed 96 heads (25.00%) + 24600 MLP units (25.024%) = 75589656 (X32 cut 75589620); arm size 228778984: backbone -24.835%, encoder module -24.497%, whole model -23.172%; vs X32 P* -36 (-0.00001% of backbone)
+photos: calibration 64, evaluation 200; 49s
+G1 written-out K depth vs infer: max rel diff 0.00e+00 (limit 1e-4)
+G1c head/unit layout and compensation (gate vs prune on a copy of block 0): max rel diff 1.12e-07 (limit 1e-5)
+/common/users/$USER/vo/code/x34/x34.py:315: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  loss = ((torch.log(d[v])-torch.log(g[v]))**2).mean(); loss.backward(); losses.append(float(loss))
+fisher (plain) photo 1/64 loss 0.0152 valid 53694
+fisher (plain) photo 17/64 loss 0.0033 valid 64388
+fisher (plain) photo 33/64 loss 0.0156 valid 74070
+fisher (plain) photo 49/64 loss 0.0032 valid 56510
+block Fisher ranking (block: score), highest first: 23: 3.310e-08, 22: 3.220e-08, 9: 3.032e-08, 17: 2.898e-08, 18: 2.680e-08, 19: 2.677e-08, 20: 2.474e-08, 21: 2.357e-08, 16: 2.292e-08, 15: 1.936e-08, 14: 1.653e-08, 12: 1.517e-08, 10: 1.454e-08, 13: 1.428e-08, 8: 1.392e-08, 11: 1.082e-08, 6: 6.956e-09, 4: 6.140e-09, 3: 4.561e-09, 7: 4.461e-09, 1: 3.969e-09, 5: 2.010e-09, 0: 1.537e-09, 2: 1.183e-09
+split-half Spearman: block scores 0.975; unit saliency within block median 0.848, heads median 0.803; unit saliency vs magnitude median -0.111; 113s
+planted (plain) photo 1/16 loss 0.0152 valid 53694
+planted (plain) photo 1/16 loss 1.6062 valid 53694
+planted (plain) photo 1/16 loss 1.5035 valid 53694
+planted control: units [457, 515, 1125, 1370, 1429, 1582, 1627, 2132, 2483, 2724, 2957, 3233, 3465, 3716, 3955, 3978] kappa [662.6, 647.1, 629.0, 829.6, 842.3, 889.0, 775.7, 697.6, 578.0, 661.1, 750.7, 650.1, 768.9, 905.2, 893.6, 660.4] ranks [9, 17, 12, 5, 18, 4, 2, 8, 11, 15, 7, 10, 6, 1, 16, 19] (limit 82); heads [0, 15] kappa [36.5, 36.8] ranks [2, 1] (must be 1, 2): PASSED; 141s
+second moments of fc2 inputs over 64 calibration photos; W-C removes 36891 MLP units (37.53%) and no head = 75589659 parameters (X32 cut 75589620, +39); 171s
+G2 W-F: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [2, 5, 1, 5, 7, 2, 8, 5, 16, 16, 16, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; units per block min 349 max 4096; taps' (heads, units) [(2, 592), (13, 3187), (16, 4096), (16, 4096)]
+G2 W-U: kept heads 288/384, units 73704/98304, rank mag, repair mean; heads per block [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]; units per block min 3071 max 3071; taps' (heads, units) [(12, 3071), (12, 3071), (12, 3071), (12, 3071)]
+G2 W-S: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]; units per block min 3071 max 3071; taps' (heads, units) [(12, 3071), (12, 3071), (12, 3071), (12, 3071)]
+G2 W-F0: kept heads 288/384, units 73704/98304, rank sal_p, repair none; heads per block [2, 5, 1, 5, 7, 2, 8, 5, 16, 16, 16, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; units per block min 349 max 4096; taps' (heads, units) [(2, 592), (13, 3187), (16, 4096), (16, 4096)]
+G2 W-U0: kept heads 288/384, units 73704/98304, rank mag, repair none; heads per block [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]; units per block min 3071 max 3071; taps' (heads, units) [(12, 3071), (12, 3071), (12, 3071), (12, 3071)]
+G2 W-D: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [16, 16, 16, 16, 16, 16, 16, 16, 16, 2, 16, 16, 16, 16, 16, 16, 13, 5, 5, 5, 7, 8, 2, 1]; units per block min 349 max 4096; taps' (heads, units) [(16, 4096), (16, 4096), (5, 1169), (1, 349)]
+G2 W-R0: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [7, 8, 5, 2, 13, 5, 16, 16, 16, 16, 16, 16, 16, 5, 2, 16, 16, 16, 16, 1, 16, 16, 16, 16]; units per block min 349 max 4096; taps' (heads, units) [(5, 1169), (16, 4096), (16, 4096), (16, 4096)]
+G2 W-R1: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [16, 16, 7, 13, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 8, 5, 1, 16, 16, 5, 2, 5, 2]; units per block min 349 max 4096; taps' (heads, units) [(16, 4096), (16, 4096), (1, 349), (2, 592)]
+G2 W-R2: kept heads 288/384, units 73704/98304, rank sal_c, repair mean; heads per block [2, 16, 1, 16, 2, 7, 16, 16, 16, 16, 16, 16, 16, 5, 16, 5, 5, 16, 16, 16, 16, 13, 16, 8]; units per block min 349 max 4096; taps' (heads, units) [(7, 1808), (16, 4096), (16, 4096), (8, 2049)]
+G2 W-G: kept heads 288/384, units 73704/98304, rank sal_c global, repair mean; heads per block [1, 10, 3, 1, 7, 2, 8, 4, 14, 16, 16, 15, 15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; units per block min 384 max 4015; taps' (heads, units) [(2, 1688), (15, 3476), (16, 3989), (16, 3290)]
+G2 W-C: kept heads 384/384, units 61413/98304, rank CORP MLP energy, repair corp; heads per block [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]; units per block min 2558 max 2559; taps' (heads, units) [(16, 2559), (16, 2559), (16, 2559), (16, 2558)]
+W-C repair solved for 24 blocks; 175s
+arm full: 200 photos in 66s
+ViT-B (moge-2-vitb-normal, sha256 16b8110e86d5dc5a...): backbone 86580480, whole model 104743592 parameters; 200 photos in 39s
+ViT-S (moge-2-vits-normal, sha256 79a16621928c2bf0...): backbone 22056576, whole model 35103656 parameters; 200 photos in 29s
+arm W-F: 200 photos in 66s
+arm W-U: 200 photos in 65s
+arm W-D: 200 photos in 66s
+arm W-R0: 200 photos in 65s
+arm W-R1: 200 photos in 66s
+arm W-R2: 200 photos in 66s
+arm W-C: 200 photos in 66s
+arm W-S: 200 photos in 66s
+distillation pool: 165 photos x 2 (mirror) from the 7 calibration drives; teacher cached; 1300 steps per arm; 965s
+arm W-F+KD: 1300 steps (skipped 0, non-finite 0) in 444s, evaluated; 1475s
+arm W-U+KD: 1300 steps (skipped 0, non-finite 0) in 444s, evaluated; 1985s
+arm W-R0+KD: 1300 steps (skipped 0, non-finite 0) in 444s, evaluated; 2494s
+arm W-D+KD: 1300 steps (skipped 0, non-finite 0) in 444s, evaluated; 3003s
+arm W-C+KD: 1300 steps (skipped 0, non-finite 0) in 443s, evaluated; 3511s
+arm W-G: 200 photos in 65s
+arm W-F0: 200 photos in 65s
+arm W-U0: 200 photos in 65s
+HARD STOP before W-R1+KD (elapsed 61.8 min, projected 9.7 min)
+X34 end 3706s; arms done ['full', 'ViT-B', 'ViT-S', 'W-F', 'W-U', 'W-D', 'W-R0', 'W-R1', 'W-R2', 'W-C', 'W-S', 'W-F+KD', 'W-U+KD', 'W-R0+KD', 'W-D+KD', 'W-C+KD', 'W-G', 'W-F0', 'W-U0']
+EXIT 0 2026-12-25T11:54:44-05:00
+ANALYZE EXIT 0

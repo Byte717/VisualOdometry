@@ -1,0 +1,15 @@
+ORIGINAL (halves ORed):
+  N637 n=43; N638 31; 8; 4 (inconsistent 0); N650 72.1% -> prints 72% -> KILL; N639 stand-in 17; N651 not stand-in 14; 'other' 12
+Evidence:
+    ideas_agents shared-bias-3 kill_threshold: 'Kill if either holds:\n- The within-image sd of log scale across the 8 variants has a median below .03.\n- Averaging over variants cuts mean |e| by less than 3%, and no variant moves any family mean by at least .03 toward zero bias.'
+    research_autonomy/experiments/R3_explore/gpu-sweep/PLAN.md:7: - **shared-bias-3:** spread = sd of dl over the 8 pipeline variants, median over images. Average = mean dl over the 8. Decided on the ensemble; single models reported.
+    result.json ENSEMBLE: median_sd 0.0316 (clause 1 needs < .03: not fired); best_move ['ETH3D-indoor/sharpen', 0.017157390771171774]; gain [-23.5, -29.7, -17.9]
+    research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:15: - Averaging also fails without ETH3D: -25.3% [-42.1, -11.3].
+    research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:16: - The clause "no family mean moves .03 toward zero" depends on 2 to 5 outdoor scenes. The ensemble's largest move is .017 on judge, .053 on dev and .035 [-.025, .066] on all scenes. Taking ETH3D as on
+    reasonedIdeas/other_directions_checks/power_audit/RULES.md:57: - **Informative** if at least one failed condition is informative, since that condition alone settles the kill.
+  halves: [('Averaging over variants cuts mean |e| by', 3, -29.7, -17.9), ('No variant moves any family mean by at l', 0.03, None, None)] -> ['informative', 'unreadable']
+  unit class: original informative; clause as a conjunction unreadable
+FIXED (AND clause classed by its weaker half):
+  N637 n=43; N638 30; 8; 5 (inconsistent 0); N650 69.8% -> prints 70% -> KILL; N639 stand-in 17; N651 not stand-in 13; 'other' 13
+ALSO (move half given the checker's all-scene interval .035 [-.025, .066], CHECK_B.md:16):
+  N637 n=43; N638 30; 9; 4 (inconsistent 0); N650 69.8% -> prints 70% -> KILL; N639 stand-in 17; N651 not stand-in 13; 'other' 13

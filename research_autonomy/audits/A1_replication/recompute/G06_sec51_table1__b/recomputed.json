@@ -1,0 +1,742 @@
+{
+ "group": "G06_sec51_table1__b",
+ "items": [
+  {
+   "id": "L372.1",
+   "status": "computed",
+   "point": 16.4807,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms ensemble/U (stored averaged-map arm: geometric mean of the four members' depths, equal weights on log depth) and metricanything_pointmap/U, unknown camera. |e| averaged with photos equal within a place (place = record field scene: ZEDD 46 scenes, RELLIS-3D 20 blocks of time, FIORD 4 scenes), places equal within a set, sets equal. Gain = 100(1 - M_avg/M_MetricAnything); M_avg=0.1639, M_ref=0.1963. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 4.91816,
+   "hi": 27.14905,
+   "lo_sd": 0.6404,
+   "hi_sd": 0.53705,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "RELLIS-3D truth without motion correction (rellis_nocomp)",
+     "point": 16.25168,
+     "lo": 4.80201,
+     "hi": 26.88064
+    },
+    {
+     "label": "RELLIS-3D whole drives (5) as places for the point and the redraw",
+     "point": 16.4807,
+     "lo": 4.60123,
+     "hi": 28.49402
+    }
+   ]
+  },
+  {
+   "id": "L372.2",
+   "status": "computed",
+   "point": 8.11479,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms ensemble/U (stored averaged-map arm: geometric mean of the four members' depths, equal weights on log depth) and unik3d/U, unknown camera. |e| averaged with photos equal within a place (place = record field scene: ZEDD 46 scenes, RELLIS-3D 20 blocks of time, FIORD 4 scenes), places equal within a set, sets equal. Gain = 100(1 - M_avg/M_UniK3D-L); M_avg=0.1639, M_ref=0.1784. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -7.67492,
+   "hi": 20.25227,
+   "lo_sd": 0.60094,
+   "hi_sd": 0.43785,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "RELLIS-3D truth without motion correction (rellis_nocomp)",
+     "point": 8.5237,
+     "lo": -7.11594,
+     "hi": 20.65464
+    },
+    {
+     "label": "RELLIS-3D whole drives (5) as places for the point and the redraw",
+     "point": 8.11479,
+     "lo": -8.19258,
+     "hi": 20.36071
+    }
+   ]
+  },
+  {
+   "id": "L293.1",
+   "status": "computed",
+   "point": 23.72247,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms UniK3D-L (unik3d/K) vs moge2/K, both true camera. |e| averaged with photos equal within a place (place = record field scene: ZEDD 46 scenes, RELLIS-3D 20 blocks of time, FIORD 4 scenes), places equal within a set, sets equal. Gain = 100(1 - M_model/M_MoGe2); M_model=0.2022, M_MoGe2=0.2651. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 12.94872,
+   "hi": 34.73465,
+   "lo_sd": 0.40585,
+   "hi_sd": 0.33887,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 23.52542,
+     "lo": 12.71862,
+     "hi": 34.57947
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 23.72247,
+     "lo": 12.78406,
+     "hi": 35.01153
+    }
+   ],
+   "note": "Printed name UniK3D / UniDepthV2 read as the L members (the only sizes stored in the Gate 1 records)."
+  },
+  {
+   "id": "L293.2",
+   "status": "computed",
+   "point": 37.51263,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms UniDepthV2-L (unidepth_v2/K) vs moge2/K, both true camera. |e| averaged with photos equal within a place (place = record field scene: ZEDD 46 scenes, RELLIS-3D 20 blocks of time, FIORD 4 scenes), places equal within a set, sets equal. Gain = 100(1 - M_model/M_MoGe2); M_model=0.1657, M_MoGe2=0.2651. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 27.82941,
+   "hi": 46.64726,
+   "lo_sd": 0.62048,
+   "hi_sd": 0.41397,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 37.40162,
+     "lo": 27.6573,
+     "hi": 46.60396
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 37.51263,
+     "lo": 27.85686,
+     "hi": 46.77905
+    }
+   ],
+   "note": "Printed name UniK3D / UniDepthV2 read as the L members (the only sizes stored in the Gate 1 records)."
+  },
+  {
+   "id": "L293.3",
+   "status": "computed",
+   "point": 0.23419,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arm moge2/U on RELLIS-3D, mean |e| with photos equal within each of the 20 blocks, blocks equal (all blocks hold 10 photos, so photos-equal gives the same). RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.23572
+    }
+   ]
+  },
+  {
+   "id": "L461.9",
+   "status": "computed",
+   "point": 0.23419,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arm moge2/U on RELLIS-3D, mean |e| with photos equal within each of the 20 blocks, blocks equal (all blocks hold 10 photos, so photos-equal gives the same). RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.23572
+    }
+   ],
+   "note": "Same quantity as L293.3."
+  },
+  {
+   "id": "L293.4",
+   "status": "computed",
+   "point": 0.47872,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arm moge2/K (true focal length) on RELLIS-3D, 20 blocks equal. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.47636
+    }
+   ]
+  },
+  {
+   "id": "L461.10",
+   "status": "computed",
+   "point": 0.47872,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arm moge2/K (true focal length) on RELLIS-3D, 20 blocks equal. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.47636
+    }
+   ],
+   "note": "Same quantity as L293.4."
+  },
+  {
+   "id": "L293.5",
+   "status": "computed",
+   "point": -17.17085,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms unik3d/K vs moge2/K on ZEDD and FIORD only, two sets equal, places equal within set. M_model=0.1855, M_MoGe2=0.1583. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -46.87961,
+   "hi": 11.51781,
+   "lo_sd": 1.21532,
+   "hi_sd": 0.74218,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L293.6",
+   "status": "computed",
+   "point": -2.35823,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms unidepth_v2/K vs moge2/K on ZEDD and FIORD only, two sets equal, places equal within set. M_model=0.1620, M_MoGe2=0.1583. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -29.01487,
+   "hi": 20.6432,
+   "lo_sd": 0.89771,
+   "hi_sd": 1.06569,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "L293.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of L293.5 and L293.6 whose recomputed interval lies entirely above 0 (UniK3D-L [-46.9, 11.5], UniDepthV2-L [-29.0, 20.6]).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L293.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. FIORD alone (4 scenes as places, photos equal within scene), true camera: gain over moge2/K of unik3d/K = -82.9% and of unidepth_v2/K = -54.1%; count of point gains below 0. Exact intervals over all 4^4 = 256 draws: UniK3D-L [-140.3, -15.5], UniDepthV2-L [-95.0, -0.8] (all five percentile methods equal).",
+   "ambiguity": "'behind' not defined: primary = point gain below 0; alternative = exact interval entirely below 0 (same count).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "count with exact interval entirely below 0",
+     "point": 2
+    },
+    {
+     "label": "count with bootstrap interval (10 seeds x 1000) entirely below 0",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L356.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The four FIORD views with an 8-10 px photo-to-laser offset are not identified in any raw record I may open. Looked at: gate1 records (no offset field), iLab data/fiord/report.json (per-scene median offsets only, and the four dropped views: Building_In_00, Hall_In_14, Hall_In_22 at 16.8 px, Hall_In_23), data/fiord/align/*.json (per-scene fits), data/fiord/panel/index.jsonl and the npz keys (rgb, depth, K), the FIORD prediction logs. The paper cites R2/PANEL.md for them, which the blindness rules forbid; X14 SPEC.md line 9 only repeats \"four borderline FIORD views have 8 to 10 px offsets\" with the same pointer."
+  },
+  {
+   "id": "L356.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The four FIORD views with an 8-10 px photo-to-laser offset are not identified in any raw record I may open. Looked at: gate1 records (no offset field), iLab data/fiord/report.json (per-scene median offsets only, and the four dropped views: Building_In_00, Hall_In_14, Hall_In_22 at 16.8 px, Hall_In_23), data/fiord/align/*.json (per-scene fits), data/fiord/panel/index.jsonl and the npz keys (rgb, depth, K), the FIORD prediction logs. The paper cites R2/PANEL.md for them, which the blindness rules forbid; X14 SPEC.md line 9 only repeats \"four borderline FIORD views have 8 to 10 px offsets\" with the same pointer."
+  },
+  {
+   "id": "L356.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The four FIORD views with an 8-10 px photo-to-laser offset are not identified in any raw record I may open. Looked at: gate1 records (no offset field), iLab data/fiord/report.json (per-scene median offsets only, and the four dropped views: Building_In_00, Hall_In_14, Hall_In_22 at 16.8 px, Hall_In_23), data/fiord/align/*.json (per-scene fits), data/fiord/panel/index.jsonl and the npz keys (rgb, depth, K), the FIORD prediction logs. The paper cites R2/PANEL.md for them, which the blindness rules forbid; X14 SPEC.md line 9 only repeats \"four borderline FIORD views have 8 to 10 px offsets\" with the same pointer."
+  },
+  {
+   "id": "L356.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The four FIORD views with an 8-10 px photo-to-laser offset are not identified in any raw record I may open. Looked at: gate1 records (no offset field), iLab data/fiord/report.json (per-scene median offsets only, and the four dropped views: Building_In_00, Hall_In_14, Hall_In_22 at 16.8 px, Hall_In_23), data/fiord/align/*.json (per-scene fits), data/fiord/panel/index.jsonl and the npz keys (rgb, depth, K), the FIORD prediction logs. The paper cites R2/PANEL.md for them, which the blindness rules forbid; X14 SPEC.md line 9 only repeats \"four borderline FIORD views have 8 to 10 px offsets\" with the same pointer. Without their identity the gain of Table 1 without them cannot be recomputed."
+  },
+  {
+   "id": "L356.3",
+   "status": "computed",
+   "point": 92,
+   "method": "Count of distinct FIORD photo ids in experiments/R2/gate1_records/fiord.jsonl.gz (every arm has all 92); also 24+23+21+24 views in iLab data/fiord/report.json.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "Not in any per-unit record (no location field). RELLIS-3D: all 200 photos come from 5 drives (sequences 00000 to 00004) of the one RELLIS-3D release, recorded on one campus (the dataset's own description, general knowledge). FIORD: the project's DATASET_CANDIDATES.md (line 391) places FIORD on the Tampere University Hervanta campus; its 4 scenes are in the records.",
+   "ambiguity": "Count rests on dataset documentation, not on a raw record; for RELLIS-3D on general knowledge of the dataset.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "S7 reader answers experiments/X14_old_truth/answers/{a1..a5,b1..b5}.csv joined to result/key.json (r1 -> reader a, r2 -> reader b). FIORD has 8 drawings (4 without fault, 4 planted). Counted drawings that both readers called wrong, excluding planted drawings where the side named is within 45 degrees of the planted direction (direction 90 = down, 270 = up in image coordinates; this mapping reproduces the found counts of the planted faults). Result: Building_In_08 (no fault; both: left, 4.5 and 4 px) and Building_In_01 (planted move up, both: left, 9 px) = 2.",
+   "ambiguity": "Whether these two are outside the four misaligned views cannot be checked: those views are not identified in any file I may open.",
+   "cannot_reason": "",
+   "note": "Other FIORD drawings: Bridge_Out_21, Kitchen_In_03, Hall_In_10 right by both; planted Bridge_Out_05 (down), Kitchen_In_14 (up), Hall_In_04 (down) found by both."
+  },
+  {
+   "id": "L461.2",
+   "status": "computed",
+   "point": 0.09197,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2_withK, seven benchmarks. Places as in section 3.1 and Table 4: NYUv2 blocks of 8 photo numbers (157), DDAD blocks of 80 frame numbers (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7); stored labels and my blocks agree with the place labels of results/x22/records.jsonl.gz on every photo. Photos equal within place, places equal, sets equal. ",
+   "ambiguity": "S5 lets NYUv2/DDAD photos count as places in some sections; not stated for this sentence. Primary: section 3.1 places.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.09206
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.09498
+    }
+   ]
+  },
+  {
+   "id": "L647.9",
+   "status": "computed",
+   "point": 0.09197,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2_withK, seven benchmarks. Places as in section 3.1 and Table 4: NYUv2 blocks of 8 photo numbers (157), DDAD blocks of 80 frame numbers (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7); stored labels and my blocks agree with the place labels of results/x22/records.jsonl.gz on every photo. Photos equal within place, places equal, sets equal. ",
+   "ambiguity": "S5 lets NYUv2/DDAD photos count as places in some sections; not stated for this sentence. Primary: section 3.1 places.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.09206
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.09498
+    }
+   ],
+   "note": "Same quantity as L461.2."
+  },
+  {
+   "id": "L461.5",
+   "status": "computed",
+   "point": 0.13428,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2, six benchmarks without DIODE. Places as in section 3.1 and Table 4: NYUv2 blocks of 8 photo numbers (157), DDAD blocks of 80 frame numbers (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7); stored labels and my blocks agree with the place labels of results/x22/records.jsonl.gz on every photo. Photos equal within place, places equal, sets equal. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.13456
+    }
+   ]
+  },
+  {
+   "id": "L461.6",
+   "status": "computed",
+   "point": 0.08483,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2_withK, six benchmarks without DIODE. Places as in section 3.1 and Table 4: NYUv2 blocks of 8 photo numbers (157), DDAD blocks of 80 frame numbers (50), KITTI drives (28), ETH3D scenes (10), iBims-1 photos (100), DIODE scans (20), HAMMER scenes (7); stored labels and my blocks agree with the place labels of results/x22/records.jsonl.gz on every photo. Photos equal within place, places equal, sets equal. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.08493
+    }
+   ]
+  },
+  {
+   "id": "L461.7",
+   "status": "computed",
+   "point": 0.18292,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2 on DIODE alone: photos equal within each of the 20 scans, scans equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 0.18621
+    }
+   ]
+  },
+  {
+   "id": "L461.8",
+   "status": "computed",
+   "point": 0.13484,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Run moge2_withK on DIODE alone: photos equal within each of the 20 scans, scans equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 0.14286
+    }
+   ]
+  },
+  {
+   "id": "L461.3",
+   "status": "computed",
+   "point": 0.13206,
+   "method": "Own MoGe-2 run on whole photos: results/x22/records.jsonl.gz, model moge2, frame W, cam U (unknown camera), field e, six benchmarks (3,554 photos, place field: 157/28/10/100/50/7 places); DIODE from the published run moge2 in errors_44runs.npz (20 scans). Photos equal within place, places within set, seven sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.12358
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.13613
+    }
+   ]
+  },
+  {
+   "id": "L647.6",
+   "status": "computed",
+   "point": 0.13206,
+   "method": "Own MoGe-2 run on whole photos: results/x22/records.jsonl.gz, model moge2, frame W, cam U (unknown camera), field e, six benchmarks (3,554 photos, place field: 157/28/10/100/50/7 places); DIODE from the published run moge2 in errors_44runs.npz (20 scans). Photos equal within place, places within set, seven sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.12358
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.13613
+    }
+   ],
+   "note": "Same quantity as L461.3."
+  },
+  {
+   "id": "L461.4",
+   "status": "computed",
+   "point": 0.09801,
+   "method": "Own MoGe-2 run on whole photos: results/x22/records.jsonl.gz, model moge2, frame W, cam K (true camera), field e, six benchmarks (3,554 photos, place field: 157/28/10/100/50/7 places); DIODE from the published run moge2_withK in errors_44runs.npz (20 scans). Photos equal within place, places within set, seven sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.09187
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.10089
+    }
+   ]
+  },
+  {
+   "id": "L647.8",
+   "status": "computed",
+   "point": 0.09801,
+   "method": "Own MoGe-2 run on whole photos: results/x22/records.jsonl.gz, model moge2, frame W, cam K (true camera), field e, six benchmarks (3,554 photos, place field: 157/28/10/100/50/7 places); DIODE from the published run moge2_withK in errors_44runs.npz (20 scans). Photos equal within place, places within set, seven sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.09187
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.10089
+    }
+   ],
+   "note": "Same quantity as L461.4."
+  },
+  {
+   "id": "L463.1",
+   "status": "computed",
+   "point": 33.25063,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Average of five = per-photo mean of the signed e of moge2, foundationgeo, depthpro2 (read as Depth Pro 2 L; depthpro2_b/_s/_h are the other sizes), unidepth_v2, unik3d (the _withK runs for the true camera); per-photo maps are not published, so the averaged map cannot be formed. Mean |e| with photos equal within a set (as 5.1), sets equal. Interval: places redrawn within each set with every photo of NYUv2, DDAD and iBims-1 its own place (S5), KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; same draw for both; 10 seeds x B=1000, percentile (linear). Camera U, seven benchmarks. M_avg5=0.0973, M_MoGe2=0.1458.",
+   "ambiguity": "Averaging mode for published runs: only the mean of signed per-photo e is computable.",
+   "cannot_reason": "",
+   "lo": 27.15468,
+   "hi": 38.94266,
+   "lo_sd": 0.34589,
+   "hi_sd": 0.25849,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places (iBims-1 photos)",
+     "point": null,
+     "lo": 27.19991,
+     "hi": 38.99904
+    },
+    {
+     "label": "point with places equal within set (section 3.1 places)",
+     "point": 31.8787
+    }
+   ]
+  },
+  {
+   "id": "L463.2",
+   "status": "computed",
+   "point": 10.00541,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Average of five = per-photo mean of the signed e of moge2, foundationgeo, depthpro2 (read as Depth Pro 2 L; depthpro2_b/_s/_h are the other sizes), unidepth_v2, unik3d (the _withK runs for the true camera); per-photo maps are not published, so the averaged map cannot be formed. Mean |e| with photos equal within a set (as 5.1), sets equal. Interval: places redrawn within each set with every photo of NYUv2, DDAD and iBims-1 its own place (S5), KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; same draw for both; 10 seeds x B=1000, percentile (linear). Camera K, seven benchmarks. M_avg5=0.0855, M_MoGe2=0.0950.",
+   "ambiguity": "Averaging mode for published runs: only the mean of signed per-photo e is computable.",
+   "cannot_reason": "",
+   "lo": 0.75177,
+   "hi": 17.35568,
+   "lo_sd": 0.46556,
+   "hi_sd": 0.27682,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places (iBims-1 photos)",
+     "point": null,
+     "lo": 0.73947,
+     "hi": 17.33479
+    },
+    {
+     "label": "point with places equal within set (section 3.1 places)",
+     "point": 10.51865
+    }
+   ]
+  },
+  {
+   "id": "L463.3",
+   "status": "computed",
+   "point": 5.93621,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Average of five = per-photo mean of the signed e of moge2, foundationgeo, depthpro2 (read as Depth Pro 2 L; depthpro2_b/_s/_h are the other sizes), unidepth_v2, unik3d (the _withK runs for the true camera); per-photo maps are not published, so the averaged map cannot be formed. Mean |e| with photos equal within a set (as 5.1), sets equal. Interval: places redrawn within each set with every photo of NYUv2, DDAD and iBims-1 its own place (S5), KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; same draw for both; 10 seeds x B=1000, percentile (linear). Camera K, six (without DIODE) benchmarks. M_avg5=0.0818, M_MoGe2=0.0870.",
+   "ambiguity": "Averaging mode for published runs: only the mean of signed per-photo e is computable.",
+   "cannot_reason": "",
+   "lo": -5.85249,
+   "hi": 14.73039,
+   "lo_sd": 0.70844,
+   "hi_sd": 0.30484,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places (iBims-1 photos)",
+     "point": null,
+     "lo": -6.09866,
+     "hi": 14.59618
+    },
+    {
+     "label": "point with places equal within set (section 3.1 places)",
+     "point": 7.22374
+    }
+   ]
+  },
+  {
+   "id": "L463.4",
+   "status": "computed",
+   "point": 34.42001,
+   "method": "results/dimed_errors/errors_44runs.npz (published per-photo e). Average of five = per-photo mean of the signed e of moge2, foundationgeo, depthpro2 (read as Depth Pro 2 L; depthpro2_b/_s/_h are the other sizes), unidepth_v2, unik3d (the _withK runs for the true camera); per-photo maps are not published, so the averaged map cannot be formed. Mean |e| with photos equal within a set (as 5.1), sets equal. Interval: places redrawn within each set with every photo of NYUv2, DDAD and iBims-1 its own place (S5), KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; same draw for both; 10 seeds x B=1000, percentile (linear). Camera U, six (without DIODE) benchmarks. M_avg5=0.0912, M_MoGe2=0.1390.",
+   "ambiguity": "Averaging mode for published runs: only the mean of signed per-photo e is computable.",
+   "cannot_reason": "",
+   "lo": 27.44707,
+   "hi": 41.08928,
+   "lo_sd": 0.26779,
+   "hi_sd": 0.41647,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places (iBims-1 photos)",
+     "point": null,
+     "lo": 27.42305,
+     "hi": 41.09036
+    },
+    {
+     "label": "point with places equal within set (section 3.1 places)",
+     "point": 33.24243
+    }
+   ]
+  },
+  {
+   "id": "L512.1",
+   "status": "computed",
+   "point": 10.00541,
+   "method": "Same quantity as L463.2 (point only). results/dimed_errors/errors_44runs.npz (published per-photo e). Average of five = per-photo mean of the signed e of moge2, foundationgeo, depthpro2 (read as Depth Pro 2 L; depthpro2_b/_s/_h are the other sizes), unidepth_v2, unik3d (the _withK runs for the true camera); per-photo maps are not published, so the averaged map cannot be formed. Mean |e| with photos equal within a set (as 5.1), sets equal. Interval: places redrawn within each set with every photo of NYUv2, DDAD and iBims-1 its own place (S5), KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; same draw for both; 10 seeds x B=1000, percentile (linear). ",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L463.5",
+   "status": "computed",
+   "point": 25.29983,
+   "method": "Gate 2 per-photo label records copied read-only from iLab results/g2/eth3d/labels.jsonl: arm \"K ensemble\" (every member run with the true focal, averaged map) vs arm \"L1\" (frozen averaged map, no camera), uncut photos. ETH3D, 10 scenes, 373 photos; places = scene field, photos equal within place, places equal. Gain = 100(1 - M_K/M_U); M_K=0.0854, M_U=0.1143. 95% interval: places redrawn with replacement within the set, the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. ",
+   "ambiguity": "Whether the 10-place interval is exact is not stated; primary: random redraws (Gate 2 protocol: scene bootstrap); exact given as alternative.",
+   "cannot_reason": "",
+   "lo": 7.89394,
+   "hi": 38.43446,
+   "lo_sd": 0.47756,
+   "hi_sd": 0.49799,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "exact interval over all 10^10 draws (all five percentile methods equal)",
+     "point": 25.29983,
+     "lo": 8.19451,
+     "hi": 38.55806
+    },
+    {
+     "label": "indoor and outdoor as two sets, equal",
+     "point": 25.29983,
+     "lo": 8.58742,
+     "hi": 37.80216
+    },
+    {
+     "label": "photos equal",
+     "point": 22.92903
+    }
+   ]
+  },
+  {
+   "id": "L463.6",
+   "status": "computed",
+   "point": 20.98886,
+   "method": "Gate 2 per-photo label records copied read-only from iLab results/g2/arkv/labels.jsonl: arm \"K ensemble\" (every member run with the true focal, averaged map) vs arm \"L1\" (frozen averaged map, no camera), uncut photos. ARKitScenes video, 20 visits, 800 photos; places = scene field, photos equal within place, places equal. Gain = 100(1 - M_K/M_U); M_K=0.0859, M_U=0.1088. 95% interval: places redrawn with replacement within the set, the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. ",
+   "ambiguity": "Place = record field scene (visit / log / scene); not defined in the paper for these sets.",
+   "cannot_reason": "",
+   "lo": 15.31459,
+   "hi": 26.55252,
+   "lo_sd": 0.37076,
+   "hi_sd": 0.19552,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 20.98886
+    }
+   ]
+  },
+  {
+   "id": "L463.7",
+   "status": "computed",
+   "point": 11.16163,
+   "method": "Gate 2 per-photo label records copied read-only from iLab results/g2/av2/labels.jsonl: arm \"K ensemble\" (every member run with the true focal, averaged map) vs arm \"L1\" (frozen averaged map, no camera), uncut photos. Argoverse 2, 20 logs, 799 photos; places = scene field, photos equal within place, places equal. Gain = 100(1 - M_K/M_U); M_K=0.0233, M_U=0.0262. 95% interval: places redrawn with replacement within the set, the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. ",
+   "ambiguity": "Place = record field scene (visit / log / scene); not defined in the paper for these sets.",
+   "cannot_reason": "",
+   "lo": 4.23766,
+   "hi": 18.62357,
+   "lo_sd": 0.27597,
+   "hi_sd": 0.39941,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 11.12378
+    }
+   ]
+  },
+  {
+   "id": "L463.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "Distinct scene field in iLab results/g2/eth3d/labels.jsonl: courtyard, electro, facade, kicker, meadow, office, playground, relief, relief_2, terrains.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L463.8",
+   "status": "computed",
+   "point": 28.07243,
+   "method": "Gate 1 per-photo records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, field e_med (median over pixels of ln(pred/true)), photos cut by the MoGe loader. Arms ensemble/K vs ensemble/U, three sets. |e| averaged with photos equal within a place (place = record field scene: ZEDD 46 scenes, RELLIS-3D 20 blocks of time, FIORD 4 scenes), places equal within a set, sets equal. Printed as % worse: 100(M_K/M_U - 1); M_K=0.2099, M_U=0.1639. Per set: ZEDD -18.1, RELLIS-3D +152.2, FIORD -22.5 % worse. 95% interval: places redrawn with replacement within each set (stratified), the same draw applied to both models, percentile method (numpy linear), 10 seeds x B=1000; lo/hi = mean over seeds, lo_sd/hi_sd = sd over seeds. RELLIS-3D truth from rellis.jsonl.gz (laser corrected for vehicle motion, as in S7); rellis_nocomp.jsonl.gz and whole drives as bootstrap units are given as alternatives. ",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 10.7231,
+   "hi": 50.17831,
+   "lo_sd": 0.42998,
+   "hi_sd": 1.48572,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 27.41578,
+     "lo": 10.29284,
+     "hi": 49.30946
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 28.07243,
+     "lo": 10.75877,
+     "hi": 50.13245
+    }
+   ],
+   "note": "Values in the printed convention (% worse, positive = more error with the true camera)."
+  },
+  {
+   "id": "L590.7",
+   "status": "computed",
+   "point": 215,
+   "method": "Distinct photo ids (camera U) in our TUM-Ref records copied from iLab results/tumref/*.jsonl (same 215 in results/tumref_eval and results/dry/tumref/arms.jsonl; data/TUM-Ref/manifest.json: kept 215).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L592.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Paper does not say whether the average here is the averaged map (5.1) or the mean of signed member errors (as in the X22 part of S8).",
+   "cannot_reason": "Primary reading: \"average of four\" as defined in 5.1 (equal weights on log depth, i.e. the averaged map). Its per-photo error on the uncut TUM-Ref photos is not stored: results/tumref/*.jsonl (uncut, field fov_gt 61.73 = original camera) hold only the five members, and the only stored averaged-map arm (results/dry/tumref/arms.jsonl, ensemble/U) is on the cut photos. No maps are stored for the uncut run.",
+   "alternatives": [
+    {
+     "label": "mean of the four members' signed e per photo (results/tumref, uncut), photos equal",
+     "point": 29.42815
+    }
+   ]
+  },
+  {
+   "id": "L592.5",
+   "status": "computed",
+   "point": 24.64771,
+   "method": "Averaged-map reading (5.1): arm ensemble/U vs metricanything_pointmap/U of the Gate 1 pipeline dry run on the loader-cut TUM-Ref photos (iLab results/dry/tumref/arms.jsonl; its member errors equal results/tumref_eval to 1e-4), 215 photos equal (one room). M_avg=0.0637, M_MA=0.0846, gain = 100(1 - M_avg/M_MA).",
+   "ambiguity": "Paper does not say whether the average here is the averaged map (5.1) or the mean of signed member errors (S8, X22 part). Primary: averaged map, as defined in 5.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of the four members' signed e (our cut run, results/tumref_eval)",
+     "point": 25.23736
+    },
+    {
+     "label": "mean of signed e of the members in the dry-run arms",
+     "point": 25.23836
+    }
+   ]
+  }
+ ],
+ "ambiguities": [
+  "RELLIS-3D truth: two record files exist (rellis = laser corrected for motion, rellis_nocomp = without); primary rellis (S7 says we corrected for motion; X18 RULES calls nocomp a sensitivity line).",
+  "RELLIS drives derived from scene labels \"0000k_bj\" (drive = 0000k; ids rellis_0000k_frame): 5 drives x 4 blocks x 10 photos. Used only for alternatives.",
+  "L293.w2 'behind' undefined: point below 0 (primary) vs interval below 0; both give 2.",
+  "S2 average of five for published runs: only mean of signed per-photo e is possible (maps not published).",
+  "TUM-Ref average of four (L592.4/.5): averaged map (5.1) vs mean of signed member e (S8 X22 part); primary averaged map; for uncut photos the averaged map is not stored (L592.4 cannot under primary).",
+  "L463.5 ETH3D 10 places: bootstrap (primary) vs exact enumeration (alternative).",
+  "L463.5-.7: place = scene field of Gate 2 records (ETH3D scene, ARKitScenes visit, Argoverse 2 log); the paper does not define places for these sets.",
+  "L461.2/.5/.6: places of section 3.1 (NYUv2/DDAD blocks) vs NYUv2/DDAD photos as places; both given.",
+  "L356.w1 rests on dataset documentation, not on records.",
+  "Depth Pro 2 L read as DIMED run name depthpro2."
+ ]
+}

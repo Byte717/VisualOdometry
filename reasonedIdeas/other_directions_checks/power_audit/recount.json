@@ -1,0 +1,2446 @@
+{
+ "units": [
+  {
+   "id": "R3.sb1-em1",
+   "idea": "Give the small sibling checkpoint a negative weight, new = base + k*(large - small), to cancel the shared pull in the frozen ensemble's scale",
+   "verdict": "killed (shared-bias-1 and error-model-1)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:6; research_autonomy/experiments/R3_explore/capacity/RESULT.md:40-41",
+   "conditions": [
+    {
+     "name": "shared-bias-1: kill if ensemble gain < 5%",
+     "bar": 5,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:20 (idea text research_autonomy/experiments/R3_explore/ideas_agents.json:49)",
+     "estimate": 0.75,
+     "ci_low": 0.2,
+     "ci_high": 1.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/CHECK.md:4 (also RESULTS.md:6; tester RESULT.md:11 prints 0.8 [0.2, 1.2])",
+     "note": "Judge half, k fixed. Dev -0.7 [-3.4, 1.1]. CHECK.md:25: the judge interval holds k fixed and dev has the opposite sign."
+    },
+    {
+     "name": "shared-bias-1: kill if slope at w=0 favours extrapolation in fewer than 5 of 7 sets",
+     "bar": 5,
+     "bar_units": "sets out of 7",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:20",
+     "estimate": 4,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/RESULT.md:40",
+     "note": "4 of 7 on judge, 3 on dev; a count, no interval."
+    },
+    {
+     "name": "error-model-1: kill unless ensemble gain >= 4% with interval above 0",
+     "bar": 4,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:21 (ideas_agents.json:88)",
+     "estimate": 0.75,
+     "ci_low": 0.2,
+     "ci_high": 1.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/CHECK.md:4",
+     "note": "Same arm as shared-bias-1 (same method logged twice). The interval-above-0 clause passed."
+    },
+    {
+     "name": "error-model-1: kill unless gain is at least twice that of the best control",
+     "bar": null,
+     "bar_units": "relative: 2 x best control gain",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:21",
+     "estimate": 0.75,
+     "ci_low": 0.2,
+     "ci_high": 1.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/CHECK.md:4",
+     "note": "No fixed number in the rule. Best control (Depth Pro 2 S in place of each sibling) gains 1.9 [0.5, 3.6], more than the method (capacity/RESULT.md:21, :41)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "stand-in for depth maps",
+     "quote": "Published per-image scale errors stand in for maps (idea texts assumed this).",
+     "source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:25"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Summary row and CHECK print 0.75%; tester RESULT prints 0.8 with the same interval. The clauses 'drop the shrinkage explanation' and 'drop the capacity explanation (0 of 4 lineages reach 3%)' are explanation drops, not kill conditions, so not listed."
+  },
+  {
+   "id": "R3.of3",
+   "idea": "Extrapolate across model size: subtract the small sibling from the three-lineage large-model average",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:7; research_autonomy/experiments/R3_explore/capacity/RESULT.md:42",
+   "conditions": [
+    {
+     "name": "kill if extrapolated three-lineage ensemble gains less than 6% over its large members",
+     "bar": 6,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:22 (ideas_agents.json:374)",
+     "estimate": 0.7,
+     "ci_low": -0.4,
+     "ci_high": 1.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/RESULT.md:12 (RESULTS.md:7; CHECK.md:4 prints 0.69%)",
+     "note": "Judge half; dev -1.5 [-4.3, 0.7]."
+    },
+    {
+     "name": "kill if scene-bootstrap interval includes 0",
+     "bar": 0,
+     "bar_units": "lower end of gain interval, %",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:22",
+     "estimate": 0.7,
+     "ci_low": -0.4,
+     "ci_high": 1.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/RESULT.md:12",
+     "note": "Interval-end condition."
+    },
+    {
+     "name": "trained form killed unless at least 2 of 4 lineages gain 5% on their own",
+     "bar": 2,
+     "bar_units": "lineages out of 4",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:22",
+     "estimate": 0,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/capacity/RESULT.md:42 (per-lineage gains at :15)",
+     "note": "Kills only the trained form; count, no interval."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "stand-in for depth maps",
+     "quote": "Published per-image scale errors stand in for maps (idea texts assumed this).",
+     "source": "research_autonomy/experiments/R3_explore/capacity/PLAN.md:25"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Gain-below-6% condition is informative on its own; the interval-includes-0 condition is borderline by construction."
+  },
+  {
+   "id": "R3.em2",
+   "idea": "De-shrink the consensus: push the ensemble away from a typical distance by an amount set by member disagreement",
+   "verdict": "killed (at step 1 and step 3)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:8; research_autonomy/experiments/R3_explore/deshrink/RESULT.md:53",
+   "conditions": [
+    {
+     "name": "step 1: kill if pooled slope interval includes 1",
+     "bar": 1,
+     "bar_units": "slope (lower end must exceed 1)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:26 (ideas_agents.json:101)",
+     "estimate": 1.026,
+     "ci_low": 0.9,
+     "ci_high": 1.08,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:48",
+     "note": "Judge, computed once; dev 1.008 [0.92, 1.07]."
+    },
+    {
+     "name": "step 3: kill if macro gain < 5%",
+     "bar": 5,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:26",
+     "estimate": 0.6,
+     "ci_low": -3,
+     "ci_high": 3.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:7 (RESULTS.md:8)",
+     "note": "Tester's RESULT.md:10 prints +0.6 [-2.8, +3.5]."
+    },
+    {
+     "name": "step 3: kill if interval includes 0",
+     "bar": 0,
+     "bar_units": "lower end of gain interval, %",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:26",
+     "estimate": 0.6,
+     "ci_low": -3,
+     "ci_high": 3.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:7",
+     "note": "Interval-end condition."
+    },
+    {
+     "name": "step 3: kill if any family worse by more than max(.005, 5%)",
+     "bar": -5,
+     "bar_units": "% gain per family (5% worse = -5)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:26",
+     "estimate": -13.4,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:34",
+     "note": "DIODE -13.4; iBims-1 -8.4 (RESULT.md:32). No per-family interval printed."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "public-set base is mean of member errors, not per-pixel ensemble",
+     "quote": "Public-row base is the mean of member errors, not a per-pixel ensemble.",
+     "source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:64"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Tester and checker intervals for the macro gain differ slightly ([-2.8, 3.5] vs [-3.0, 3.6]); same class either way."
+  },
+  {
+   "id": "R3.c1",
+   "idea": "Treat unseen families as label shift: undo each image's pull toward the training scale prior (clip .4 form)",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:9; research_autonomy/experiments/R3_explore/deshrink/RESULT.md:54",
+   "conditions": [
+    {
+     "name": "kill if leave-one-family-out macro gain < 4%",
+     "bar": 4,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:27 (ideas_agents.json:400)",
+     "estimate": -1.1,
+     "ci_low": -6.4,
+     "ci_high": 3.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:8 (RESULTS.md:9)",
+     "note": "Tester RESULT.md:11 prints -1.1 [-6.3, +3.2]."
+    },
+    {
+     "name": "kill if interval includes 0",
+     "bar": 0,
+     "bar_units": "lower end of gain interval, %",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:27",
+     "estimate": -1.1,
+     "ci_low": -6.4,
+     "ci_high": 3.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:8",
+     "note": "Interval-end condition."
+    },
+    {
+     "name": "kill if gain without HAMMER < 1.5%",
+     "bar": 1.5,
+     "bar_units": "% gain",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:27",
+     "estimate": -4,
+     "ci_low": -6.6,
+     "ci_high": -1.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:16",
+     "note": "Judge half."
+    },
+    {
+     "name": "kill if any family > 3% worse",
+     "bar": -3,
+     "bar_units": "% gain per family (3% worse = -3)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:27",
+     "estimate": -16.1,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:34",
+     "note": "DIODE -16.1; ETH3D -3.5 (RESULT.md:27). No per-family interval."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "public-set base is mean of member errors, not per-pixel ensemble",
+     "quote": "Public-row base is the mean of member errors, not a per-pixel ensemble.",
+     "source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:64"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "RESULT.md:66 says em2 and contrarian-1 are nearly the same method and should not be counted as two independent failures. Trained logit-adjusted version untested (CHECK.md:30)."
+  },
+  {
+   "id": "R3.d16",
+   "idea": "Stretch the ensemble's log depth away from the shared prior (extremizing), per scene type",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:10; research_autonomy/experiments/R3_explore/deshrink/RESULT.md:55",
+   "conditions": [
+    {
+     "name": "kill if slope interval includes 1 (indoor)",
+     "bar": 1,
+     "bar_units": "slope (lower end must exceed 1)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:28 (research_autonomy/context/driver/R3_ideas_driver.md:134)",
+     "estimate": 1.044,
+     "ci_low": 0.99,
+     "ci_high": 1.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:49",
+     "note": "Judge; with family intercepts 0.936 [0.86, 0.97]."
+    },
+    {
+     "name": "kill if slope interval includes 1 (outdoor)",
+     "bar": 1,
+     "bar_units": "slope (lower end must exceed 1)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:28",
+     "estimate": 1.016,
+     "ci_low": 0.98,
+     "ci_high": 1.03,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:50",
+     "note": "Judge."
+    },
+    {
+     "name": "kill if gain < 3%",
+     "bar": 3,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:28",
+     "estimate": -2.7,
+     "ci_low": -8.7,
+     "ci_high": 1.5,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:9 (RESULTS.md:10)",
+     "note": "Tester RESULT.md:18 prints -3.0 [-7.9, +0.6]."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Slope conditions are interval-end conditions and borderline by construction; the gain condition alone is informative."
+  },
+  {
+   "id": "R3.ws3",
+   "idea": "Near-range calibration curve (three-number fix to the ensemble) measured from focus metadata",
+   "verdict": "killed (on one registered rule: onset ratio)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:11; research_autonomy/experiments/R3_explore/deshrink/RESULT.md:56",
+   "conditions": [
+    {
+     "name": "kill if fitted onset distance differs by more than a factor of 2 between the two fits",
+     "bar": 2,
+     "bar_units": "ratio of fitted onsets",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/deshrink/PLAN.md:29 (ideas_agents.json:218)",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/RESULT.md:56",
+     "note": "Onsets 16.3 m (ETH3D+AV2) vs 0.37 m (ARKit+AV2); no ratio or interval printed. Checker: onset not identified, rule fires as written but does not show instability (deshrink/CHECK.md:13)."
+    },
+    {
+     "name": "checker's reason, no registered bar: pack-fitted curve scored on six public sets",
+     "bar": null,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "no",
+     "failing_side": "unknown",
+     "bar_source": "none (post hoc, deshrink/CHECK.md:28)",
+     "estimate": -5.8,
+     "ci_low": -20.8,
+     "ci_high": 5.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/deshrink/CHECK.md:14 (RESULTS.md:11)",
+     "note": "The RESULTS.md row quotes this number; it is not a pre-registered condition."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "All other registered conditions were met on judge (deshrink/RESULT.md:56); the kill rests on an unidentified onset parameter. No interval anywhere for the failing condition."
+  },
+  {
+   "id": "R3.cam2",
+   "idea": "Closed-form focal observability score O used to weight members' focal estimates per image",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:12; research_autonomy/experiments/R3_explore/observability/RESULT.md:31; observability/CHECK.md:3",
+   "conditions": [
+    {
+     "name": "Spearman(|ln f_hat/f|, 1/O) < .25, MetricAnything, ETH3D",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11 (ideas_agents.json:23)",
+     "estimate": -0.1,
+     "ci_low": -0.39,
+     "ci_high": 0.15,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:12",
+     "note": "Dev half. Rule: below .25 in two or more of three datasets for both MetricAnything and FoundationGeo. Checker judge range -.19 to +.20, no intervals (CHECK.md:9)."
+    },
+    {
+     "name": "Spearman < .25, MetricAnything, ARKit",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": 0.01,
+     "ci_low": -0.15,
+     "ci_high": 0.17,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:12",
+     "note": "Dev half."
+    },
+    {
+     "name": "Spearman < .25, MetricAnything, AV2",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": 0.05,
+     "ci_low": -0.13,
+     "ci_high": 0.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:12",
+     "note": "Dev half."
+    },
+    {
+     "name": "Spearman < .25, FoundationGeo, ETH3D",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": -0.05,
+     "ci_low": -0.21,
+     "ci_high": 0.12,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:13",
+     "note": "Dev half."
+    },
+    {
+     "name": "Spearman < .25, FoundationGeo, ARKit",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": 0.09,
+     "ci_low": -0.11,
+     "ci_high": 0.3,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:13",
+     "note": "Dev half; interval contains .25."
+    },
+    {
+     "name": "Spearman < .25, FoundationGeo, AV2",
+     "bar": 0.25,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": 0,
+     "ci_low": -0.28,
+     "ci_high": 0.31,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:13",
+     "note": "Dev half; printed -0.00; interval contains .25."
+    },
+    {
+     "name": "kill if mean held-out gain < 5%",
+     "bar": 5,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": -14.9,
+     "ci_low": -18.9,
+     "ci_high": -10.9,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/CHECK.md:11 (RESULTS.md:12)",
+     "note": "Checker's judge half, tester's parameters. Tester dev: -35.6 [-42.9, -28.2] (RESULT.md:23)."
+    },
+    {
+     "name": "kill if any family worse by more than 3%",
+     "bar": -3,
+     "bar_units": "% gain per family (3% worse = -3)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:11",
+     "estimate": -26.6,
+     "ci_low": -35.8,
+     "ci_high": -19.3,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/RESULT.md:23",
+     "note": "ARKit, dev half; every family worse on dev. Judge: ARKit -42%, Argoverse -57%, no intervals (CHECK.md:11)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Spearman condition is a compound (>=2 of 3 datasets, both models): FoundationGeo has only one dataset whose interval lies wholly below .25, so that compound is not informatively established; the gain condition is. Spearman intervals are dev only."
+  },
+  {
+   "id": "R3.d11",
+   "idea": "Regularised focal/shift solve with a consensus focal prior weighted by observability (MetricAnything)",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:13; research_autonomy/experiments/R3_explore/observability/CHECK.md:3",
+   "conditions": [
+    {
+     "name": "kill if MetricAnything gains under 5%",
+     "bar": 5,
+     "bar_units": "% gain in raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/observability/PLAN.md:17 (research_autonomy/context/driver/R3_ideas_driver.md:104)",
+     "estimate": -0.1,
+     "ci_low": -7.8,
+     "ci_high": 5,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/observability/CHECK.md:15 (RESULTS.md:13)",
+     "note": "Checker's real regularised solve, judge half. Upper end equals the bar. Tester's offline proxy (dev): -26.4 [-43.5, -14.5] (RESULT.md:25); checker dev -17.4 [-26.8, -7.9]."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Tester ran a proxy and called the solver blocked; the checker ran the real solve, which is what the summary row reports. Checker: the consensus focal is the weak part, not the solve (CHECK.md:17)."
+  },
+  {
+   "id": "R3.cam3",
+   "idea": "Measured focal gain g per model: how far depth should move when a better focal arrives",
+   "verdict": "killed (all three kill conditions fire)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:14; research_autonomy/experiments/R3_explore/focal-gain/RESULT.md:27, :49",
+   "conditions": [
+    {
+     "name": "kill if a member's g differs by more than .5 between sources (dev fit)",
+     "bar": 0.5,
+     "bar_units": "difference in g",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/focal-gain/PLAN.md:12 (ideas_agents.json:36)",
+     "estimate": 1.1,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/focal-gain/RESULT.md:49",
+     "note": "UniDepthV2 1.10, FoundationGeo 1.06; no interval."
+    },
+    {
+     "name": "kill if, with true focal, gain rule beats the better of rerun and g=1 by less than 3%",
+     "bar": 3,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/focal-gain/PLAN.md:12",
+     "estimate": 0.3,
+     "ci_low": -0.8,
+     "ci_high": 1.5,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/focal-gain/RESULT.md:43",
+     "note": "Checker vs plain g=1: +0.1 [-0.9, 1.1] (CHECK.md:9)."
+    },
+    {
+     "name": "kill if, with consensus focal, gain rule beats the frozen ensemble by less than 3%",
+     "bar": 3,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/focal-gain/PLAN.md:12",
+     "estimate": 1.7,
+     "ci_low": 1.1,
+     "ci_high": 2.3,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/focal-gain/CHECK.md:9 (RESULTS.md:14)",
+     "note": "Tester RESULT.md:44 prints 2.1 [1.3, 2.8]."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Tester and checker numbers differ for condition 3 (2.1 vs 1.7); both intervals lie below 3."
+  },
+  {
+   "id": "R3.d5",
+   "idea": "Partial camera correction: apply only a fitted fraction of the depth change a better focal implies",
+   "verdict": "killed (checker); tester: written kill rule not triggered, idea refuted",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:15; research_autonomy/experiments/R3_explore/focal-gain/CHECK.md:10; focal-gain/RESULT.md:53",
+   "conditions": [
+    {
+     "name": "added reading: partial correction must beat full correction",
+     "bar": 0,
+     "bar_units": "% gain of partial over full",
+     "bar_fixed_before_result": "unknown",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/focal-gain/PLAN.md:20",
+     "estimate": -1.4,
+     "ci_low": -2.5,
+     "ci_high": -0.3,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/focal-gain/CHECK.md:10 (RESULTS.md:15 prints 'full correction is better by 1.4% [0.3, 2.5]')",
+     "note": "Tester RESULT.md:61: -1.4 [-2.5, -0.4]. This reading was added in PLAN.md after dev already showed partial < full (PLAN.md:6), before the judge look. The written kill rule (gain < 3% over frozen, or sign change; R3_ideas_driver.md:62, PLAN.md:19) did not fire: +11.8 [7.6, 16.7] (RESULT.md:59)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Oracle test (true focal). The kill rests on a reading added after dev, not on the idea's written kill rule, which passed."
+  },
+  {
+   "id": "R3.cam1A",
+   "idea": "Same-camera focal averaging (oracle): shift each member's focal error to the camera's average from other scenes",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:16; research_autonomy/experiments/R3_explore/same-camera/RESULT.md:16",
+   "conditions": [
+    {
+     "name": "kill same-camera half if ensemble |e| falls by less than 5%, averaged over ETH3D and ARKit",
+     "bar": 5,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/same-camera/PLAN.md:10 (ideas_agents.json:10)",
+     "estimate": 4.8,
+     "ci_low": -0.6,
+     "ci_high": 9.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/same-camera/CHECK.md:4, :11 (RESULTS.md:16)",
+     "note": "Tester RESULT.md:12 prints 4.8 [-0.8, 9.5]. Margin depends on the averaging reading (three families ~7%, four-family 8.2 [3.9, 12.2], RESULT.md:17)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "CHECK.md:8 heading: 'the 4.8 against 5 is not a precise result'. Test B (dolly) untested."
+  },
+  {
+   "id": "R3.em4",
+   "idea": "Truth-free member weights from pairwise-difference variances",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:17; research_autonomy/experiments/R3_explore/local-weights/RESULT.md:1, :25; local-weights/CHECK.md:28",
+   "conditions": [
+    {
+     "name": "kill if truth-free set-level weights gain less than 4% over equal weights",
+     "bar": 4,
+     "bar_units": "% gain in macro raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:127 (no PLAN.md; local-weights/RESULT.md:25)",
+     "estimate": -1.9,
+     "ci_low": -4.3,
+     "ci_high": 0.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/local-weights/CHECK.md:10 (RESULTS.md:17)",
+     "note": "Checker's judge half. Tester dev: -0.6 [-3.4, +2.7] (RESULT.md:12)."
+    },
+    {
+     "name": "kill if 95% interval includes 0",
+     "bar": 0,
+     "bar_units": "lower end of gain interval, %",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:127",
+     "estimate": -1.9,
+     "ci_low": -4.3,
+     "ci_high": 0.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/local-weights/CHECK.md:10",
+     "note": "Interval-end condition."
+    },
+    {
+     "name": "kill if more than 2 of 7 sets get worse",
+     "bar": 2,
+     "bar_units": "sets out of 7",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:127",
+     "estimate": 3,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/local-weights/CHECK.md:10",
+     "note": "3 of 7 on judge; 4 of 7 on dev (RESULT.md:25). Count, no interval."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "per-image medians stand in for pixelwise differences",
+     "quote": "Published runs give per-image median errors only. e_i - e_j stands in for the pixelwise difference",
+     "source": "research_autonomy/experiments/R3_explore/local-weights/RESULT.md:30"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Tester killed on dev only; checker scored the judge half. The DINO local version stays untested (CHECK.md:28)."
+  },
+  {
+   "id": "R3.em3",
+   "idea": "Hierarchical conformal intervals for metric scale with sigma(x) from member disagreement, plus abstention",
+   "verdict": "KILLED",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:18; research_autonomy/experiments/R3_explore/intervals/RESULT.md:34",
+   "conditions": [
+    {
+     "name": "rule 2: sigma(x) must shorten mean log width by at least 10% vs constant sigma at matched coverage",
+     "bar": 10,
+     "bar_units": "% width saving",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/intervals/PLAN.md:15 (ideas_agents.json:114)",
+     "estimate": -8,
+     "ci_low": -17.2,
+     "ci_high": 0.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/intervals/RESULT.md:14",
+     "note": "Judge; dev -7.9 [-15.0, 2.2]. Family-resampled: -8.0 [-19.2, 4.1] (CHECK.md:20)."
+    },
+    {
+     "name": "rule 3: keeping the 70% most confident must lower |e| by at least 15%",
+     "bar": 15,
+     "bar_units": "% gain in abs e",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/intervals/PLAN.md:15",
+     "estimate": 6.8,
+     "ci_low": 1.1,
+     "ci_high": 10.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/intervals/RESULT.md:16",
+     "note": "Judge; dev 10.1 [3.6, 14.4]. Family-resampled 6.8 [-1.1, 14.2] (CHECK.md:20)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "focal term available for only 3 of 9 families",
+     "quote": "The focal term is available for only 3 of 9 families, so the camera part of the idea is weakly tested.",
+     "source": "research_autonomy/experiments/R3_explore/intervals/RESULT.md:45"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Rule 1 (coverage) passed."
+  },
+  {
+   "id": "R3.tt1",
+   "idea": "Shift crossing: read the unknown focal from the shift that makes one model's depth shape match another shape",
+   "verdict": "killed on dev (step 0)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:19; research_autonomy/experiments/R3_explore/shift-crossing/RESULT.md:44; shift-crossing/CHECK.md:34",
+   "conditions": [
+    {
+     "name": "step 0: kill if RMS focal error on gated images > .04 (MoGe-2)",
+     "bar": 0.04,
+     "bar_units": "RMS ln(focal/true focal)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/shift-crossing/RESULT.md:5 (ideas_agents.json:270)",
+     "estimate": 0.049,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/shift-crossing/CHECK.md:8 (RESULTS.md:19)",
+     "note": "Checker's value with the ln f prior; tester without prior .138 (RESULT.md:26). Dev half only; no interval."
+    },
+    {
+     "name": "step 0: kill if RMS focal error on gated images > .04 (MetricAnything)",
+     "bar": 0.04,
+     "bar_units": "RMS ln(focal/true focal)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/shift-crossing/RESULT.md:5",
+     "estimate": 0.047,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/shift-crossing/CHECK.md:8",
+     "note": "Tester .183 (RESULT.md:26), driven by outliers (CHECK.md:9)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "dev half only",
+     "quote": "Limits. Dev half only.",
+     "source": "research_autonomy/experiments/R3_explore/shift-crossing/CHECK.md:36"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Checker: margin overstated (1.2x the limit, not 3.4 to 4.6x). Step 2 per checker +6.3% [-10.5, +13.7] vs +15% needed (CHECK.md:26), not a registered step-0 condition."
+  },
+  {
+   "id": "R3.ph1",
+   "idea": "Scale witness from shape alone: plane heights (camera above floor) fused with the ensemble",
+   "verdict": "killed (step 0)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:20; research_autonomy/experiments/R3_explore/shape-only/RESULT.md:1, :20; shape-only/CHECK.md:1",
+   "conditions": [
+    {
+     "name": "stop if ARKit gain beyond the better control is under 5 points",
+     "bar": 5,
+     "bar_units": "percentage points beyond better control",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:309",
+     "estimate": -24.5,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/shape-only/RESULT.md:21",
+     "note": "Dev: ARKit -0.4 [-0.6, -0.2] vs offset control +24.1 [+11.9, +35.6] (RESULT.md:11, :13); no interval on the difference. Checker: about zero at small k (CHECK.md:22)."
+    },
+    {
+     "name": "stop if ETH3D gets worse",
+     "bar": 0,
+     "bar_units": "% gain on ETH3D",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:309",
+     "estimate": -17.5,
+     "ci_low": -47.8,
+     "ci_high": -0.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/shape-only/RESULT.md:18",
+     "note": "ETH3D outdoor, dev; indoor -0.3 [-2.9, +1.0]. Checker judge (corrected): indoor -4.7, outdoor -16.1, no interval (CHECK.md:19)."
+    },
+    {
+     "name": "stop if height-only error correlates above .4 with ensemble e",
+     "bar": 0.4,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:309",
+     "estimate": 0.6,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/shape-only/RESULT.md:24",
+     "note": "Pooled, dev; checker .61 pooled (CHECK.md:22). No interval."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "learned shape network not tested (step 1)",
+     "quote": "This result does not test a learned shape network.",
+     "source": "research_autonomy/experiments/R3_explore/shape-only/RESULT.md:33"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "The Argoverse condition (rise > .002) fired for the tester but not after the checker's bug fix (CHECK.md:11), so it is omitted. The summary row's -8.1% [-14.9, -1.8] (CHECK.md:19) is a macro judge gain with no registered bar."
+  },
+  {
+   "id": "R3.ph2",
+   "idea": "Right-angle focal from the ensemble's own inverse-depth planes, used where geometry sees the focal",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:21; research_autonomy/experiments/R3_explore/right-angle/RESULT.md:47; right-angle/CHECK.md:1",
+   "conditions": [
+    {
+     "name": "stop if oracle sd of ln f exceeds .05",
+     "bar": 0.05,
+     "bar_units": "sd of ln f",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/right-angle/PLAN.md:6 (ideas_agents.json:322)",
+     "estimate": 0.168,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/right-angle/RESULT.md:12",
+     "note": "Pooled dev; .129 to .239 by family. Checker's own estimator: .048 to .053 on ARKit, borderline (CHECK.md:9)."
+    },
+    {
+     "name": "stop if fused focal error is not at least 15% lower on accepted images",
+     "bar": 15,
+     "bar_units": "% fall of mean abs ln focal error",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/right-angle/PLAN.md:6",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/right-angle/RESULT.md:15-16, :29",
+     "note": "Fused .079 vs ensemble .057 (worse), percentage not printed; judge ARKit .054 vs .033 (CHECK.md:25)."
+    },
+    {
+     "name": "stop if ARKit |e| over all images improves by less than 4%",
+     "bar": 4,
+     "bar_units": "% gain in ARKit raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/right-angle/PLAN.md:6",
+     "estimate": -10.4,
+     "ci_low": -15.7,
+     "ci_high": -7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/right-angle/CHECK.md:21",
+     "note": "Judge (checker). Dev -6.9 [-11.8, -3.8] (RESULT.md:20)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "members not rerun; depth change from a borrowed slope",
+     "quote": "The members were not rerun with the new focal; the depth change uses a slope (.65 to .75) from other datasets.",
+     "source": "research_autonomy/experiments/R3_explore/right-angle/RESULT.md:42"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Summary row -2.5% [-3.6, -1.5] is the macro judge gain (CHECK.md:21), not a registered condition."
+  },
+  {
+   "id": "R3.of4",
+   "idea": "Size levelling across scenes: per-image offset from cross-scene look-alike patch links",
+   "verdict": "killed (on dev; checker also on judge)",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:22; research_autonomy/experiments/R3_explore/levelling/RESULT.md:5; levelling/CHECK.md:3",
+   "conditions": [
+    {
+     "name": "kill if within-family corr(b, e) below .30 on ARKit",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:387",
+     "estimate": -0.14,
+     "ci_low": -0.3,
+     "ci_high": 0.03,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/levelling/RESULT.md:28",
+     "note": "Dev half."
+    },
+    {
+     "name": "kill if within-family corr(b, e) below .30 on ETH3D (indoor)",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:387",
+     "estimate": -0.47,
+     "ci_low": -0.59,
+     "ci_high": 0.17,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/levelling/RESULT.md:30",
+     "note": "Dev, 3 scenes."
+    },
+    {
+     "name": "kill if within-family corr(b, e) below .30 on ETH3D (outdoor)",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:387",
+     "estimate": 0.09,
+     "ci_low": -0.29,
+     "ci_high": 0.43,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/levelling/RESULT.md:31",
+     "note": "Dev, 3 scenes; interval contains .30."
+    },
+    {
+     "name": "kill if corrected true-focal |e| improves by less than 5% on the judge half",
+     "bar": 5,
+     "bar_units": "% gain in raw |e| (true intrinsics)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:387",
+     "estimate": -0.1,
+     "ci_low": -2,
+     "ci_high": 1.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/levelling/CHECK.md:10 (RESULTS.md:22)",
+     "note": "Checker's judge look; tester dev 1.0 [-1.8, 4.0] (RESULT.md:20)."
+    },
+    {
+     "name": "kill if random links reach half of the gain",
+     "bar": null,
+     "bar_units": "relative: half the method's gain",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:387",
+     "estimate": 1.7,
+     "ci_low": -2,
+     "ci_high": 5.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/levelling/RESULT.md:21",
+     "note": "Random links (dev) vs method 1.0 [-1.8, 4.0]; relative bar, no fixed number. Judge random links -1.3 [-3.8, 0.9] (CHECK.md:13)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "hand-made descriptors instead of DINOv2",
+     "quote": "Hand-made descriptors, not DINOv2 as the idea text says. This kills the cheap version; semantic features were not tested.",
+     "source": "research_autonomy/experiments/R3_explore/levelling/RESULT.md:45"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "CHECK.md:19: the 5% gain bar could hardly be met with these links (3.5% even with independent link noise); the correlation rule had power on ARKit."
+  },
+  {
+   "id": "R3.d15",
+   "idea": "AbsRel-optimal readout: shift each prediction nearer by k*s^2 using ensemble spread",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:23; research_autonomy/experiments/R3_explore/per-pixel-size/RESULT.md:26; per-pixel-size/CHECK.md:13",
+   "conditions": [
+    {
+     "name": "kill if macro raw AbsRel improves by less than 1.5%",
+     "bar": 1.5,
+     "bar_units": "% gain in raw AbsRel",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/per-pixel-size/PLAN.md:15 (research_autonomy/context/driver/R3_ideas_driver.md:129)",
+     "estimate": 0.5,
+     "ci_low": -1.9,
+     "ci_high": 3.4,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/per-pixel-size/CHECK.md:19 (RESULTS.md:23)",
+     "note": "Checker's corrected form (factor 1, chosen after dev, before checker's judge run), 4 video families. Tester's frozen form: -9.3 [-34.2, 8.4] (RESULT.md:30). Seven-set proxy +3.1 [-0.3, 6.0] (CHECK.md:20)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "AbsRel on sparse truth samples in low-resolution maps",
+     "quote": "so it is not the full-resolution AbsRel",
+     "source": "research_autonomy/experiments/R3_explore/per-pixel-size/RESULT.md:42"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Both the frozen and corrected forms have intervals containing 1.5."
+  },
+  {
+   "id": "R3.sweep.1",
+   "idea": "shared-bias-3: average predictions over 8 image-pipeline variants (fingerprint swap)",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:1, :6; gpu-sweep/CHECK_B.md:2",
+   "conditions": [
+    {
+     "name": "averaging over variants cuts mean |e| by less than 3% (first conjunct)",
+     "bar": 3,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:75 (README.md:36)",
+     "estimate": -23.5,
+     "ci_low": -29.7,
+     "ci_high": -17.9,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:6",
+     "note": "Judge. Checker -23.5 [-29.9, -18.0] (CHECK_B.md:8)."
+    },
+    {
+     "name": "and no variant moves any family mean by at least .03 toward zero bias (second conjunct)",
+     "bar": 0.03,
+     "bar_units": "ln shift of family mean",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:75",
+     "estimate": 0.017,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:6",
+     "note": "Ensemble, judge. All scenes .035 [-.025, .066] (CHECK_B.md:16); four single models exceed .03 on judge (RESULT.md:21)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "The kill clause is a conjunction of the two listed conditions. The other clause (median spread < .03) did not fire for the ensemble (.03); MoGe-2 alone .025 [.024, .026] (CHECK_B.md:18)."
+  },
+  {
+   "id": "R3.sweep.2",
+   "idea": "driver-9: pick the most stable digital zoom",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:7; gpu-sweep/CHECK_A.md:6",
+   "conditions": [
+    {
+     "name": "kill if it gains under 5% over native",
+     "bar": 5,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/R3_ideas_driver.md:90 (R3_explore/README.md:39)",
+     "estimate": -8.7,
+     "ci_low": -18.6,
+     "ci_high": 0.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:7",
+     "note": "Judge; dev +17.0 [4.5, 27.0]. Checker -8.7 [-18.3, -0.2]; all 50 scenes 6.7 [-4.4, 16.6] (CHECK_A.md:6)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "4 zooms instead of 7",
+     "quote": "as written, with 4 zooms instead of 7",
+     "source": "research_autonomy/experiments/R3_explore/README.md:39"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Checker: killed by the rule but its size is not settled (RESULT.md:18)."
+  },
+  {
+   "id": "R3.sweep.3",
+   "idea": "driver-10: average over small framing changes",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:8; gpu-sweep/CHECK_A.md:7",
+   "conditions": [
+    {
+     "name": "kill for the ensemble if gain is under 3%",
+     "bar": 3,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/R3_ideas_driver.md:97 (R3_explore/README.md:40)",
+     "estimate": 0.7,
+     "ci_low": -0.7,
+     "ci_high": 2.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:8",
+     "note": "Judge; dev +1.8 [0.7, 2.8]."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "masking not varied",
+     "quote": "Masking is not varied, so the masking half of driver-10 stays untested.",
+     "source": "research_autonomy/experiments/R3_explore/README.md:44"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": ""
+  },
+  {
+   "id": "R3.sweep.4",
+   "idea": "driver-12: weight models per image by their own stability under perturbation",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:9; gpu-sweep/CHECK_A.md:8",
+   "conditions": [
+    {
+     "name": "kill if gain over equal weights is under 4%",
+     "bar": 4,
+     "bar_units": "% gain in ensemble raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/R3_ideas_driver.md:111 (R3_explore/README.md:41)",
+     "estimate": -18,
+     "ci_low": -43.4,
+     "ci_high": 10.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:9",
+     "note": "Judge; one scene drives it (without playground +1.3 [-7.7, 11.3], RESULT.md:19). Judge-tuned upper bounds 0.7 to 0.9 (CHECK_A.md:8)."
+    },
+    {
+     "name": "kill if within-set rank correlation between instability and |e| is below .2",
+     "bar": 0.2,
+     "bar_units": "rank correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/R3_ideas_driver.md:111",
+     "estimate": 0.13,
+     "ci_low": 0.02,
+     "ci_high": 0.22,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_A.md:24",
+     "note": "Judge; all 50 scenes .23 [.15, .30]. Checker: this half of the rule is not safe."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Both failed conditions have intervals containing their bars; checker's judge-tuned upper bounds (not the registered estimate) stay under 4%."
+  },
+  {
+   "id": "R3.sweep.5",
+   "idea": "error-model-5: extrapolate over token count (information dose) back past the clean image",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:10; gpu-sweep/CHECK_B.md:2",
+   "conditions": [
+    {
+     "name": "kill if leave-one-family-out |e| improves by less than 5% (MoGe-2)",
+     "bar": 5,
+     "bar_units": "% gain in raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140 (gpu-sweep/PLAN.md:8)",
+     "estimate": -1.1,
+     "ci_low": -7.2,
+     "ci_high": 5.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:10",
+     "note": "Checker -0.7 [-6.7, 5.6] (CHECK_B.md:9). Survives only if both named models pass (PLAN.md:8)."
+    },
+    {
+     "name": "kill if leave-one-family-out |e| improves by less than 5% (MetricAnything)",
+     "bar": 5,
+     "bar_units": "% gain in raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140",
+     "estimate": -8.9,
+     "ci_low": -13.1,
+     "ci_high": -5.3,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:10",
+     "note": "Checker -8.8 [-12.9, -5.1] (CHECK_B.md:10)."
+    },
+    {
+     "name": "correlation of drift with error must be <= -.20 with interval below 0 in 2 of 3 families: MoGe-2 ARKit",
+     "bar": -0.2,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140",
+     "estimate": -0.1,
+     "ci_low": -0.78,
+     "ci_high": 0.58,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:24",
+     "note": "Scene means, judge."
+    },
+    {
+     "name": "same: MoGe-2 Argoverse",
+     "bar": -0.2,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140",
+     "estimate": 0.34,
+     "ci_low": -0.32,
+     "ci_high": 0.83,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:24",
+     "note": "Scene means, judge."
+    },
+    {
+     "name": "same: MetricAnything ARKit",
+     "bar": -0.2,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140",
+     "estimate": 0.04,
+     "ci_low": -0.46,
+     "ci_high": 0.7,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:27",
+     "note": "Scene means, judge."
+    },
+    {
+     "name": "same: MetricAnything Argoverse",
+     "bar": -0.2,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:140",
+     "estimate": 0.5,
+     "ci_low": -0.06,
+     "ci_high": 0.94,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:27",
+     "note": "Scene means, judge."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "patch-dropping check not run",
+     "quote": "as written; the patch-dropping check is not run",
+     "source": "research_autonomy/experiments/R3_explore/README.md:37"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Correlations are not printed in RESULT.md (it says 'see result.json'); taken from the checker's CHECK_B.md."
+  },
+  {
+   "id": "R3.sweep.6",
+   "idea": "test-time-3: correct scale by how much it moves when only the vertical framing changes",
+   "verdict": "killed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/gpu-sweep/RESULT.md:11; gpu-sweep/CHECK_B.md:2, :36",
+   "conditions": [
+    {
+     "name": "stop if transferred correction lowers |e| by less than 5% relative to constant offset (MoGe-2)",
+     "bar": 5,
+     "bar_units": "% gain vs constant-offset control",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:296 (gpu-sweep/PLAN.md:9)",
+     "estimate": -4.9,
+     "ci_low": -7.6,
+     "ci_high": -2.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:11",
+     "note": "RESULT.md:11 prints -4.2% with no interval."
+    },
+    {
+     "name": "same (UniDepthV2)",
+     "bar": 5,
+     "bar_units": "% gain vs constant-offset control",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:296",
+     "estimate": -6.4,
+     "ci_low": -9.4,
+     "ci_high": -2.5,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:12",
+     "note": "RESULT.md:11 prints -6.2% with no interval."
+    },
+    {
+     "name": "stop if |corr(V, e)| < .32 on ARKit (MoGe-2)",
+     "bar": -0.32,
+     "bar_units": "correlation (|r| < .32 fails; negative sign as on ETH3D, so r > -.32 fails)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:296",
+     "estimate": -0.12,
+     "ci_low": -0.4,
+     "ci_high": 0.17,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:37",
+     "note": "Rule is on absolute value; encoded with bar -.32 because the estimate is negative. Interval reaches -.40, so |r| could exceed .32."
+    },
+    {
+     "name": "stop if |corr(V, e)| < .32 on ARKit (UniDepthV2)",
+     "bar": 0.32,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:296",
+     "estimate": 0.06,
+     "ci_low": -0.05,
+     "ci_high": 0.25,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/gpu-sweep/CHECK_B.md:37",
+     "note": "Judge."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": ""
+  },
+  {
+   "id": "R3.normal-head",
+   "idea": "architecture-2: use MoGe-2's normal head to measure its own focal error, no training",
+   "verdict": "killed, confirmed",
+   "verdict_source": "research_autonomy/experiments/R3_explore/RESULTS.md:46; research_autonomy/experiments/R3_explore/normal-head/CHECK.md:1",
+   "conditions": [
+    {
+     "name": "kill if Spearman of ln a_hat with truth is below .30 on ARKit",
+     "bar": 0.3,
+     "bar_units": "Spearman rho",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:244",
+     "estimate": 0.17,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/RESULTS.md:46 (normal-head/result.json:1, 0.168)",
+     "note": "Judge ARKit, no interval printed. All 20 ARKit rooms: .02 [-.18, .20] (CHECK.md:11). ETH3D .53 passed."
+    },
+    {
+     "name": "kill if fused focal cuts mean |ln focal error| by less than 15% on ARKit",
+     "bar": 15,
+     "bar_units": "% fall of focal error",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:244",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/RESULTS.md:46",
+     "note": "Error got worse, .035 to .051; percentage not printed."
+    },
+    {
+     "name": "kill if fused focal cuts mean |ln focal error| by less than 15% on ETH3D",
+     "bar": 15,
+     "bar_units": "% fall of focal error",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:244",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/RESULTS.md:46",
+     "note": "Error got worse, .061 to .075."
+    },
+    {
+     "name": "kill if average scene-mean |e| over three families falls by less than 5%",
+     "bar": 5,
+     "bar_units": "% gain in raw |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:244",
+     "estimate": -12.3,
+     "ci_low": -19.6,
+     "ci_high": -5.4,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R3_explore/normal-head/CHECK.md:4 (RESULTS.md:46)",
+     "note": "Judge."
+    },
+    {
+     "name": "kill if any family gets more than 5% worse",
+     "bar": -5,
+     "bar_units": "% gain per family (5% worse = -5)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R3_explore/ideas_agents.json:244",
+     "estimate": -49.3,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/R3_explore/normal-head/result.json:1 (three_families.fam ARKitScenes-video)",
+     "note": "ARKit -49.3, ETH3D -13.6. CHECK.md:23: a perfect reading would also trip this clause (true focal makes ARKit 5.6% worse)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "No RESULT.md in the folder; numbers come from RESULTS.md, CHECK.md and result.json."
+  },
+  {
+   "id": "R2.D",
+   "idea": "Block D control: separate copy of MoGe-2's encoder and scale head trained on real metric depth (ARKitScenes, Argoverse 2), geometry frozen (MAGE-style)",
+   "verdict": "FAIL (overfits)",
+   "verdict_source": "research_autonomy/experiments/R2/D_RESULT.md:1; research_autonomy/EXPERIMENT_LEDGER.jsonl:9",
+   "conditions": [
+    {
+     "name": "control must beat MoGe-2 on the seven exposed benchmark sets (no numeric mark written)",
+     "bar": null,
+     "bar_units": "% gain in macro raw |e| over MoGe-2",
+     "bar_fixed_before_result": "no",
+     "failing_side": "below",
+     "bar_source": "none written: research_autonomy/experiments/R2/PROTOCOL.md:55-61 and research_autonomy/context/driver/R2_directive.md:62-63 give no pass/kill number",
+     "estimate": -40.1,
+     "ci_low": -58.1,
+     "ci_high": -22.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R2/D_RESULT.md:6 (ledger line 9)",
+     "note": "Implied bar is 0 (beat MoGe-2); with bar 0 the interval lies wholly on the failing side."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "narrow data and weak recipe",
+     "quote": "MAGE uses far more data. A weak recipe (crop mix, learning rate, no early stopping on held-out sites) is not excluded.",
+     "source": "research_autonomy/experiments/R2/D_RESULT.md:34"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "No pre-registered numeric bar for Block D."
+  },
+  {
+   "id": "R4.A.lens",
+   "idea": "Narrow-lens check: is true-focal error larger under narrow view angles (crop to half the view angle)",
+   "verdict": "Lens-specific claim killed, 0 of 5 models pass",
+   "verdict_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:1, :12, :27",
+   "conditions": [
+    {
+     "name": "crop effect >= .10 with interval above 0 (MoGe-2)",
+     "bar": 0.1,
+     "bar_units": "change in ln(pred/truth)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.075,
+     "ci_low": 0.06,
+     "ci_high": 0.09,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:6",
+     "note": "Claim survives only if all three hold in at least 4 of 5 models."
+    },
+    {
+     "name": "crop effect >= .10 (MetricAnything)",
+     "bar": 0.1,
+     "bar_units": "change in ln(pred/truth)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.059,
+     "ci_low": 0.044,
+     "ci_high": 0.074,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:7",
+     "note": ""
+    },
+    {
+     "name": "crop effect >= .10 (FoundationGeo)",
+     "bar": 0.1,
+     "bar_units": "change in ln(pred/truth)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.074,
+     "ci_low": 0.048,
+     "ci_high": 0.106,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:8",
+     "note": "Interval contains .10."
+    },
+    {
+     "name": "crop effect >= .10 (UniDepthV2, repaired)",
+     "bar": 0.1,
+     "bar_units": "change in ln(pred/truth)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.019,
+     "ci_low": -0.016,
+     "ci_high": 0.057,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:25",
+     "note": "Repaired row replaces .018 [-.019, .055] (RESULT.md:9)."
+    },
+    {
+     "name": "crop effect >= .10 (UniK3D)",
+     "bar": 0.1,
+     "bar_units": "change in ln(pred/truth)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.043,
+     "ci_low": 0.006,
+     "ci_high": 0.079,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:10",
+     "note": ""
+    },
+    {
+     "name": "lens slope >= .10 per halving with interval above 0 (MoGe-2)",
+     "bar": 0.1,
+     "bar_units": "ln change per halving of view angle",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": -0.091,
+     "ci_low": -0.175,
+     "ci_high": -0.015,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:6",
+     "note": ""
+    },
+    {
+     "name": "lens slope >= .10 (MetricAnything)",
+     "bar": 0.1,
+     "bar_units": "ln change per halving",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": -0.06,
+     "ci_low": -0.145,
+     "ci_high": 0.009,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:7",
+     "note": ""
+    },
+    {
+     "name": "lens slope >= .10 (FoundationGeo)",
+     "bar": 0.1,
+     "bar_units": "ln change per halving",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": -0.16,
+     "ci_low": -0.279,
+     "ci_high": -0.043,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:8",
+     "note": ""
+    },
+    {
+     "name": "lens slope interval above 0 (UniDepthV2)",
+     "bar": 0,
+     "bar_units": "lower end of slope interval",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0.1,
+     "ci_low": -0.014,
+     "ci_high": 0.206,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:25",
+     "note": "Point meets .10; the interval-above-0 clause fails."
+    },
+    {
+     "name": "lens slope >= .10 (UniK3D)",
+     "bar": 0.1,
+     "bar_units": "ln change per halving",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/A_lens/PLAN.md:8",
+     "estimate": 0,
+     "ci_low": -0.068,
+     "ci_high": 0.068,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/A_lens/RESULT.md:10",
+     "note": ""
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "The 'crop above masked' clause passed in all models. Rule is 'at least 4 of 5 models': four models fail crop effect with intervals wholly below .10."
+  },
+  {
+   "id": "R4.C1",
+   "idea": "C1: MAGE-style separate scale branch retrained on seven open families (configuration b, 3 seeds)",
+   "verdict": "FAIL",
+   "verdict_source": "research_autonomy/experiments/R4_final/C1/RESULT.md:3",
+   "conditions": [
+    {
+     "name": "condition 3: lower macro |e| than MoGe-2 plus one stop-site constant (.0407), interval above 0",
+     "bar": 0,
+     "bar_units": "lower end of % gain interval",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:86",
+     "estimate": 3.8,
+     "ci_low": -1.3,
+     "ci_high": 8.4,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/C1/RESULT.md:9",
+     "note": "Seven exposed benchmark sets."
+    },
+    {
+     "name": "condition 3 with the refitted constant (.0469), interval above 0",
+     "bar": 0,
+     "bar_units": "lower end of % gain interval",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:106",
+     "estimate": 3.3,
+     "ci_low": -2,
+     "ci_high": 8.1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/C1/RESULT.md:9",
+     "note": "Amendment 5: must hold for both constants."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "smaller recipe than MAGE (batch, tokens)",
+     "quote": "Two forced departures: effective batch 96, not 192; 1,200 tokens, not 3,150 to 3,600.",
+     "source": "research_autonomy/experiments/R4_final/PROTOCOL.md:51"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Conditions 1 and 2 passed (5 of 6 families; 11.1% [7.3, 14.9]). RESULT.md:28: not proven that it learned nothing; the interval against the constant is wide."
+  },
+  {
+   "id": "R4.B1",
+   "idea": "Block B source 1: inserted person or door as a ruler (image editor)",
+   "verdict": "stop at Stage 1: correlation",
+   "verdict_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:7",
+   "conditions": [
+    {
+     "name": "Stage 1: stop if correlation of source error with ensemble error > .3",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:22",
+     "estimate": 0.63,
+     "ci_low": 0.45,
+     "ci_high": 0.75,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:7",
+     "note": "100 dev images. Spread ratio 1.39 [.98, 1.88] passed its point limit; coverage .55 passed."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Interval level not stated in B_sources/RESULT.md; assumed 95 (PROTOCOL Stage 2 uses 98.3%). Stage 1 images were seen during repairs (RESULT.md:23)."
+  },
+  {
+   "id": "R4.B2",
+   "idea": "Block B source 2: photo-vs-reference distance comparisons by a vision-language model (Molmo3-4B)",
+   "verdict": "stop at Stage 1: spread",
+   "verdict_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:8",
+   "conditions": [
+    {
+     "name": "Stage 1: stop if sd of source error > 1.5 x sd of ensemble error",
+     "bar": 1.5,
+     "bar_units": "spread ratio",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:22",
+     "estimate": 3.34,
+     "ci_low": 2.55,
+     "ci_high": 4.99,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:8",
+     "note": "Second model Qwen3.5-9B 3.85, no interval, not deciding (RESULT.md:9)."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Interval level not stated in the RESULT; assumed 95."
+  },
+  {
+   "id": "R4.B3",
+   "idea": "Block B source 3: real visible objects with plausible size ranges (VLM + SAM)",
+   "verdict": "stop at Stage 1: spread and correlation",
+   "verdict_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:10",
+   "conditions": [
+    {
+     "name": "Stage 1: stop if spread ratio > 1.5",
+     "bar": 1.5,
+     "bar_units": "spread ratio",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:22",
+     "estimate": 1.82,
+     "ci_low": 1.5,
+     "ci_high": 2.42,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:10",
+     "note": "Lower end equals the bar."
+    },
+    {
+     "name": "Stage 1: stop if correlation > .3",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/R4_final/PROTOCOL.md:22",
+     "estimate": 0.79,
+     "ci_low": 0.57,
+     "ci_high": 0.89,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/R4_final/B_sources/RESULT.md:10",
+     "note": "Coverage .32 passed its .30 floor."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Interval level not stated in the RESULT; assumed 95."
+  },
+  {
+   "id": "K4",
+   "idea": "X1.10: a memory of measured patches (nearest neighbours in frozen features) votes for the photo's size",
+   "verdict": "KILL, for both trunks",
+   "verdict_source": "research_autonomy/experiments/X1/K3/RESULT.md:4, :66",
+   "conditions": [
+    {
+     "name": "PASS needs spread <= 1.5 x ensemble; KILL otherwise (DINOv2)",
+     "bar": 1.5,
+     "bar_units": "spread ratio",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/context/driver/X1_ideas.md:287",
+     "estimate": 2.02,
+     "ci_low": 1.59,
+     "ci_high": 2.65,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X1/K3/RESULT.md:52",
+     "note": "Exposed dev half, 330 photos."
+    },
+    {
+     "name": "same, SigLIP 2",
+     "bar": 1.5,
+     "bar_units": "spread ratio",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/context/driver/X1_ideas.md:287",
+     "estimate": 2.03,
+     "ci_low": 1.67,
+     "ci_high": 2.64,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X1/K3/RESULT.md:52",
+     "note": ""
+    },
+    {
+     "name": "correlation with ensemble error <= .30 (DINOv2)",
+     "bar": 0.3,
+     "bar_units": "correlation",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/context/driver/X1_ideas.md:287",
+     "estimate": 0.365,
+     "ci_low": 0.199,
+     "ci_high": 0.494,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X1/K3/RESULT.md:53",
+     "note": "SigLIP 2 met this (.165)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "frozen trunks, small heads",
+     "quote": "Here all trunks are frozen and the heads are small.",
+     "source": "research_autonomy/experiments/X1/K3/RESULT.md:88"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Spec has PASS conditions and 'KILL otherwise', so every failed PASS condition is a kill condition. Error includes the ensemble's focal error (RESULT.md:89)."
+  },
+  {
+   "id": "K6",
+   "idea": "X1.14: sharp native-resolution pixels carry size beyond the model's input resolution (detail branch)",
+   "verdict": "KILL",
+   "verdict_source": "research_autonomy/experiments/X1/K6/RESULT.md:5, :36",
+   "conditions": [
+    {
+     "name": "KILL: detail gain < 5%",
+     "bar": 5,
+     "bar_units": "% fall of vote-error spread vs detail control",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/X1_ideas.md:309",
+     "estimate": 0.9,
+     "ci_low": -0.9,
+     "ci_high": 3.2,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X1/K6/RESULT.md:5, :60",
+     "note": "Dev half, 197 photos. Held-out training sites 2.3 [.6, 4.2] (report only). RESULT.md:93: interval redraws only scored sites; head-fitting noise extra."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "1,024 px cap",
+     "quote": "Nothing about full-size originals. Stored frames stop at 1,024 px.",
+     "source": "research_autonomy/experiments/X1/K6/RESULT.md:91"
+    },
+    {
+     "flag": "frozen DINOv2, small windows",
+     "quote": "Only DINOv2, frozen, 224 px windows. A trained encoder was not tested.",
+     "source": "research_autonomy/experiments/X1/K6/RESULT.md:94"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "PASS conditions (gain >= 10% with interval above 0; Stage 1 spread 1.60 [1.36, 1.97] and correlation .44 [.22, .58]) also failed but the kill rests on the KILL mark."
+  },
+  {
+   "id": "K7",
+   "idea": "X1.15: lens blur with known aperture and focal gives scene scale",
+   "verdict": "KILL",
+   "verdict_source": "research_autonomy/experiments/X1/K7/RESULT.md:2, :18",
+   "conditions": [
+    {
+     "name": "KILL: sd of log scale > .20",
+     "bar": 0.2,
+     "bar_units": "sd of ln(S blur / S true)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/context/driver/X1_ideas.md:317",
+     "estimate": 0.252,
+     "ci_low": 0.149,
+     "ci_high": 0.328,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X1/K7/RESULT.md:18",
+     "note": "18 usable ZEDD dev scenes. RESULT.md:46: interval includes .20, a kill by the fixed rule, not proof the spread is above .20."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Two scenes carry the failure (found after the score, RESULT.md:36)."
+  },
+  {
+   "id": "K13",
+   "idea": "Stop sign of regulated size (30 in) as a training label for a photo's size error",
+   "verdict": "KILL",
+   "verdict_source": "research_autonomy/experiments/X2/K13/RESULT.md:1",
+   "conditions": [
+    {
+     "name": "KILL: sd of r > .12 over all usable signs",
+     "bar": 0.12,
+     "bar_units": "sd of r (ln)",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X2/K13/AMENDMENT_1.md:30 (research_autonomy/context/driver/X2_ideas.md:175)",
+     "estimate": 0.136,
+     "ci_low": 0.09,
+     "ci_high": 0.18,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X2/K13/RESULT.md:12, :20",
+     "note": "71 signs; above .12 in 70% of redraws. RESULT.md:20: kill line not crossed for certain."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Pass mark (.08) is missed either way (RESULT.md:21)."
+  },
+  {
+   "id": "K25",
+   "idea": "Average the weights of C1's three runs (A), or the midpoint between A and MoGe-2 (M), vs one run",
+   "verdict": "A KILL, M KILL",
+   "verdict_source": "research_autonomy/experiments/X3/K25/RESULT.md:2",
+   "conditions": [
+    {
+     "name": "A over seeds, raw: KILL if < 1%",
+     "bar": 1,
+     "bar_units": "% gain in mean |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K25/AMENDMENT_1.md:18",
+     "estimate": 0.4,
+     "ci_low": -0.1,
+     "ci_high": 1,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K25/RESULT.md:10",
+     "note": "Upper end equals the bar."
+    },
+    {
+     "name": "A over seeds, after constants: KILL if < 1%",
+     "bar": 1,
+     "bar_units": "% gain in mean |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K25/AMENDMENT_1.md:18",
+     "estimate": 0.9,
+     "ci_low": 0.4,
+     "ci_high": 1.5,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K25/RESULT.md:10",
+     "note": ""
+    },
+    {
+     "name": "M over seeds, raw: KILL if any < 1%",
+     "bar": 1,
+     "bar_units": "% gain in mean |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K25/AMENDMENT_1.md:19",
+     "estimate": -5.3,
+     "ci_low": -9.5,
+     "ci_high": -1.4,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K25/RESULT.md:11",
+     "note": ""
+    },
+    {
+     "name": "M over seeds, after constants: KILL if any < 1%",
+     "bar": 1,
+     "bar_units": "% gain in mean |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K25/AMENDMENT_1.md:19",
+     "estimate": -2.2,
+     "ci_low": -6.1,
+     "ci_high": 1.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K25/RESULT.md:11",
+     "note": "M over MoGe-2 (9.4 raw, 3.0 after constants) did not fall below 1%."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "A's two conditions are borderline; M's raw condition is informative. RESULT.md:19: power for M was weak."
+  },
+  {
+   "id": "K23.B",
+   "idea": "Plateau autopsy part B: does averaging C1's three runs (run noise) give >= 8%",
+   "verdict": "Miss",
+   "verdict_source": "research_autonomy/experiments/X3/K23/RESULT.md:7",
+   "conditions": [
+    {
+     "name": "B: gain >= 8% (random run differences matter)",
+     "bar": 8,
+     "bar_units": "% gain in mean |e| on stop photos",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/context/driver/X3_ideas.md:136 (research_autonomy/experiments/X3/K23/AMENDMENT_1.md:7, mark unchanged)",
+     "estimate": 1.3,
+     "ci_low": 0.9,
+     "ci_high": 1.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K23/RESULT.md:7",
+     "note": "Pass mark missed; no separate kill mark."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "A 'miss' of a reading mark, not a kill mark."
+  },
+  {
+   "id": "K23.C",
+   "idea": "Plateau autopsy part C: is C1 at a floor (mix with the ensemble on stop places)",
+   "verdict": "Miss (by the rules says nothing about a floor)",
+   "verdict_source": "research_autonomy/experiments/X3/K23/RESULT.md:8",
+   "conditions": [
+    {
+     "name": "C: gain minus half of B's gain >= 5%",
+     "bar": 5,
+     "bar_units": "% gain",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K23/AMENDMENT_1.md:8",
+     "estimate": -17.6,
+     "ci_low": -30,
+     "ci_high": -6.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K23/RESULT.md:8",
+     "note": ""
+    },
+    {
+     "name": "C: interval above 0",
+     "bar": 0,
+     "bar_units": "lower end of % gain interval",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K23/AMENDMENT_1.md:8",
+     "estimate": -17.6,
+     "ci_low": -30,
+     "ci_high": -6.8,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K23/RESULT.md:8",
+     "note": ""
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Spec (X3_ideas.md:143) and RESULT.md:59: a miss in C is not evidence of a floor; the partner ensemble is weaker than C1 on these photos."
+  },
+  {
+   "id": "K23.D",
+   "idea": "Plateau autopsy part D: does a ridge readout from C1's tokens to its remaining error give >= 5%",
+   "verdict": "Miss: 'not shown'",
+   "verdict_source": "research_autonomy/experiments/X3/K23/RESULT.md:9",
+   "conditions": [
+    {
+     "name": "D: >= 5% on stop photos, interval above 0",
+     "bar": 5,
+     "bar_units": "% gain in mean |e|",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X3/K23/AMENDMENT_1.md:9",
+     "estimate": 0.34,
+     "ci_low": 0.08,
+     "ci_high": 0.6,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X3/K23/RESULT.md:9",
+     "note": "Interval-above-0 clause met; the 5% point fails."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "AMENDMENT_1.md:23: D's power is conditional, 'So a miss proves nothing.'"
+  },
+  {
+   "id": "K44",
+   "idea": "Gate: did C1 learn to undo the focal (lens) part of MoGe-2's size error (b_lens > 0)?",
+   "verdict": "STOP (X5.2 not run)",
+   "verdict_source": "research_autonomy/experiments/X5/K44/RESULT.md:2",
+   "conditions": [
+    {
+     "name": "GO needs b_lens interval above 0",
+     "bar": 0,
+     "bar_units": "lower end of b_lens interval",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X5/K44/AMENDMENT_1.md:16",
+     "estimate": 0.4,
+     "ci_low": -0.16,
+     "ci_high": 0.73,
+     "ci_level": 90,
+     "interval_source": "research_autonomy/experiments/X5/K44/RESULT.md:11",
+     "note": "90% interval by the amendment. Mean |L| .074 >= .03 met."
+    }
+   ],
+   "proxy_flags": [],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "RESULT.md:15: not shown that C1 learned it, and not shown to be absent either."
+  },
+  {
+   "id": "X11.speed",
+   "idea": "Multilevel training by coupled weight groups: faster than ordinary or data-parallel training (speed question)",
+   "verdict": "FAILS (speed: did not reach the target within the budget)",
+   "verdict_source": "research_autonomy/experiments/X11_multilevel/RESULT.md:4",
+   "conditions": [
+    {
+     "name": "no race (FAILS) if coupled groups miss target T on two or more of seeds 1 to 4 in every version",
+     "bar": 2,
+     "bar_units": "seeds missing the target, of 4",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X11_multilevel/SPEC.md:176, :230",
+     "estimate": null,
+     "ci_low": null,
+     "ci_high": null,
+     "ci_level": null,
+     "interval_source": "research_autonomy/experiments/X11_multilevel/RESULT.md:20",
+     "note": "Coupled groups held the target in 0 of 46 runs; no interval."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "one small network, one easy data set, one level of leaders",
+     "quote": "One small network, one easy image set, four groups, three versions of the method, and only one level of leaders",
+     "source": "research_autonomy/experiments/X11_multilevel/RESULT.md:40"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Grouping question is UNCLEAR, not a kill."
+  },
+  {
+   "id": "X12.E12",
+   "idea": "One straight-line correction of MoGe-2's focal guess (fixes A(.25..1), B) to steady depth under zoom without harming the plain photo",
+   "verdict": "All five tripped, all five SHOWN",
+   "verdict_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:9, :36-40",
+   "conditions": [
+    {
+     "name": "TRIPPED if Z < 0.02 (A(0.25))",
+     "bar": 0.02,
+     "bar_units": "fall of zoom error, ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78 (SHOWN rule :79)",
+     "estimate": -0.0025,
+     "ci_low": -0.0049,
+     "ci_high": -0.0001,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:36",
+     "note": "SPEC.md:84: A(0.25) can hardly reach .02; its trip is not evidence."
+    },
+    {
+     "name": "TRIPPED if Z < 0.02 (A(0.5))",
+     "bar": 0.02,
+     "bar_units": "fall of zoom error, ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78",
+     "estimate": -0.0069,
+     "ci_low": -0.0114,
+     "ci_high": -0.0024,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:37",
+     "note": ""
+    },
+    {
+     "name": "TRIPPED if Z < 0.02 (A(0.75))",
+     "bar": 0.02,
+     "bar_units": "fall of zoom error, ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78",
+     "estimate": -0.0128,
+     "ci_low": -0.0198,
+     "ci_high": -0.0059,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:38",
+     "note": ""
+    },
+    {
+     "name": "TRIPPED if Z < 0.02 (A(1))",
+     "bar": 0.02,
+     "bar_units": "fall of zoom error, ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78",
+     "estimate": -0.0199,
+     "ci_low": -0.029,
+     "ci_high": -0.0107,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:39",
+     "note": ""
+    },
+    {
+     "name": "TRIPPED if Z < 0.02 (B, DIODE 1321)",
+     "bar": 0.02,
+     "bar_units": "fall of zoom error, ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "below",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78",
+     "estimate": -0.006,
+     "ci_low": -0.0106,
+     "ci_high": -0.0015,
+     "ci_level": 95,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:40",
+     "note": "B must fail under both DIODE focals; at 886.81: -0.0155 [-0.0262, -0.0047] (RESULTS.md:41)."
+    },
+    {
+     "name": "TRIPPED if H > +1% in a held-out family (A(0.25)); HARM SHOWN if 99% interval of D above 0",
+     "bar": 0,
+     "bar_units": "D = extra size error above 1%, 0.001 ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78-79 (D defined at :72)",
+     "estimate": 3.1,
+     "ci_low": 0.6,
+     "ci_high": 5.5,
+     "ci_level": 99,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:36",
+     "note": "KITTI (H +4.0%); ETH3D H +5.5%, D +5.4 [-12.3, +23.0]. RESULTS.md:49: KITTI harm of A(0.25) could vanish under line error."
+    },
+    {
+     "name": "same H/D condition (A(0.5))",
+     "bar": 0,
+     "bar_units": "D, 0.001 ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78-79",
+     "estimate": 7.1,
+     "ci_low": 2.2,
+     "ci_high": 12,
+     "ci_level": 99,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:37",
+     "note": "KITTI (H +8.1%)."
+    },
+    {
+     "name": "same H/D condition (A(0.75))",
+     "bar": 0,
+     "bar_units": "D, 0.001 ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78-79",
+     "estimate": 11.2,
+     "ci_low": 3.8,
+     "ci_high": 18.5,
+     "ci_level": 99,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:38",
+     "note": "KITTI (H +12.2%)."
+    },
+    {
+     "name": "same H/D condition (A(1))",
+     "bar": 0,
+     "bar_units": "D, 0.001 ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78-79",
+     "estimate": 15.2,
+     "ci_low": 5.4,
+     "ci_high": 25.1,
+     "ci_level": 99,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:39",
+     "note": "KITTI (H +16.2%)."
+    },
+    {
+     "name": "same H/D condition (B, DIODE 1321)",
+     "bar": 0,
+     "bar_units": "D, 0.001 ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:78-79",
+     "estimate": 9.9,
+     "ci_low": -74.1,
+     "ci_high": 93.8,
+     "ci_level": 99,
+     "interval_source": "research_autonomy/experiments/X12_reasoned_ideas/RESULTS.md:40",
+     "note": "ETH3D (H +9.3%); NYU H +59.0% has no D printed. Harm SHOWN in none for B (RESULTS.md:45)."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "calculated from two stored points, not a model run",
+     "quote": "This is a calculation from two stored points, not a model run.",
+     "source": "research_autonomy/experiments/X12_reasoned_ideas/SPEC.md:35"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "SHOWN rests on Z (RESULTS.md:46). Made-up data: the marks stop all five in 90 to 100% of worlds where the fix is right, but all five SHOWN in only 0.5 to 3.5% (RESULTS.md:47)."
+  },
+  {
+   "id": "TB1",
+   "idea": "Bound the truth's place-to-place error by the scatter of the steadiest eligible stored run (DDAD, NYUv2)",
+   "verdict": "KILLED by its own mark",
+   "verdict_source": "reasonedIdeas/other_directions_checks/truth_bound/RESULT.md:1, :32",
+   "conditions": [
+    {
+     "name": "KILL if U_s >= S on DDAD (camera unknown)",
+     "bar": 0.034,
+     "bar_units": "S, place-to-place SD in ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "reasonedIdeas/other_directions_checks/truth_bound/PREREG.md:58 (S value RESULT.md:23)",
+     "estimate": 0.038,
+     "ci_low": null,
+     "ci_high": 0.05,
+     "ci_level": 95,
+     "interval_source": "reasonedIdeas/other_directions_checks/truth_bound/RESULT.md:23",
+     "note": "One-sided Bonferroni upper end over R = 19 runs; no lower end computed. S is computed from the data; the rule was fixed before. RESULT.md:51: upper end not a 95% bound over a population of places."
+    },
+    {
+     "name": "KILL if U_s >= S on NYUv2 (camera unknown)",
+     "bar": 0.053,
+     "bar_units": "S, place-to-place SD in ln",
+     "bar_fixed_before_result": "yes",
+     "failing_side": "above",
+     "bar_source": "reasonedIdeas/other_directions_checks/truth_bound/PREREG.md:58 (S value RESULT.md:24)",
+     "estimate": 0.051,
+     "ci_low": null,
+     "ci_high": 0.062,
+     "ci_level": 95,
+     "interval_source": "reasonedIdeas/other_directions_checks/truth_bound/RESULT.md:24",
+     "note": "One-sided upper end, R = 22. Point estimate below S; upper end above."
+    }
+   ],
+   "proxy_flags": [
+    {
+     "flag": "positive control could not reach the decision region",
+     "quote": "The registered check that the bound works was close to trivial.",
+     "source": "reasonedIdeas/other_directions_checks/truth_bound/RESULT.md:52"
+    }
+   ],
+   "retest": {
+    "text": "not needed",
+    "cost": "not needed",
+    "source": "estimate"
+   },
+   "problems": "Only a one-sided upper end exists, so ci_low is null. Kill requires both sets. Status exploratory (RESULT.md:5)."
+  }
+ ]
+}

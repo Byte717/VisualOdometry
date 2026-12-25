@@ -1,0 +1,78 @@
+{
+ "group": "G05_sec53_text",
+ "rows": [
+  {
+   "id": "L251.18",
+   "source_value": "21 (iBims-1 21%; FIORD 27%; KITTI 30%)",
+   "source_where": "reports/NUMBERS.md:600 (N436); code/paper_numbers_3.out.txt:4 and :15",
+   "source_method": "truth() in code/paper_numbers_3.py:28-39. Each set gets 10,000 random redraws of its places with replacement from one shared generator (seed 20261224). A redraw counts when sqrt(max(mean(a'b'),0)) <= min(std a, std b), with set averages taken again in each redraw, so draws with c_place <= 0 and single-place draws count. FIORD is drawn at random, not enumerated.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The data match (place-line errors agree with the source file to 4e-7), and the replicator's criterion is equivalent to the source's. The point is itself a share of random redraws. A 10,000-draw share has SE ~.40 points on iBims-1, comparable to the .55 tolerance. The replicator's 20.35 is .65 SE below the converged 20.61. The converged value rounds to the printed 21, and FIORD (26.56, or 25.40 without single-place draws) is not the minimum under either reading.",
+   "verification": "Replaying the source with its seed and order of calls gives iBims-1 21.25%, FIORD 26.55% and KITTI 29.55%, which print as 21/27/30. 2,000,000 draws under the source criterion give iBims-1 20.611% (SE .029). The replicator's own lib.stats code with 200 seeds x 1,000 draws gives 20.45% (SE .09). Exact FIORD: 68/256 = 26.56%. Scripts: diagnose/G05_sec53_text/check_shares.py, check_shares_big.py, check_data_and_replicator.py.",
+   "verified_value": 20.61,
+   "correction": "",
+   "matters": "no; 21 is the converged iBims-1 share rounded. Side finding: all of FIORD's 27% are redraws with place part <= 0, so 'could give all of it' is vacuous there (optional rewording in DIAGNOSIS.md)."
+  },
+  {
+   "id": "L251.19",
+   "source_value": "30 (KITTI 30%)",
+   "source_where": "reports/NUMBERS.md:600 (N436); code/paper_numbers_3.out.txt:13 and :15",
+   "source_method": "Same as L251.18: 10,000 random place redraws per set (seed 20261224). A redraw counts when the needed truth scatter sqrt(max(mean(a'b'),0)) does not exceed min(std a, std b), recomputed per redraw.",
+   "cause": "REDRAW_NOISE",
+   "explanation": "The replicator's method is right, but its 10 x 1,000 draws gave 28.72, which is 2.5 SE (SE .46 points for 10,000 draws) below the converged KITTI share of 29.86. The source's own 10,000-draw estimate was 29.55, which prints as 30. The point is a Monte Carlo share whose noise is of the order of the .55 tolerance, and the converged value rounds to the printed 30.",
+   "verification": "2,000,000 draws under the source criterion give KITTI 29.860% (SE .032). The replicator's own code with 200 seeds x 1,000 draws gives 29.83% (SE .11); its first 10 seeds alone gave 28.72. A source replay gives 29.55%. Scripts: check_shares.py, check_shares_big.py, check_data_and_replicator.py in diagnose/G05_sec53_text/.",
+   "verified_value": 29.86,
+   "correction": "",
+   "matters": "no; 30 is the converged KITTI share rounded."
+  },
+  {
+   "id": "L257.1",
+   "source_value": ".131",
+   "source_where": "reports/NUMBERS.md:482 (N317); code/paper_numbers.out.txt:13; code/paper_numbers_2.out.txt:88 (B6)",
+   "source_method": "code/paper_numbers.py:68 and paper_numbers_2.py B6 (lines 187-190) compute each set's RMSE over places of the uncentred place error of (a+b)/2, with places equal. They then take the equal-weight mean of the ten per-set RMSEs.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The paper says 'Over the ten sets ... root mean square error (.131)' and does not say how sets are combined. Line 79's 'data sets equally' fits both the mean of per-set RMSEs (source) and the root of the mean per-set MSE (replicator's primary). The replicator's alternative reading reproduces .131087 exactly. The source reading is the closer analogue of the paper's gain, which takes a per-set error and then the mean over sets.",
+   "verification": "check_rmse.py runs paper_numbers_2.B6 unchanged on errors_44runs.npz and gate1_records and prints .131. Mean of per-set RMSE = .131087; root of mean MSE = .156704 (the replicator's primary value).",
+   "verified_value": 0.131087,
+   "correction": "'Over the ten sets, camera unknown, the average had a lower root mean square error (.131) than either line (MoGe .145, Uni .163).' -> 'Over the ten sets, camera unknown, the root mean square error of a set, averaged over the ten sets, was lower for the average (.131) than for either line (MoGe .145, Uni .163).'",
+   "matters": "no for this number: the average has the lowest error under both readings (.157 vs .183/.184 under the other)."
+  },
+  {
+   "id": "L257.2",
+   "source_value": ".145",
+   "source_where": "reports/NUMBERS.md:482 (N317); code/paper_numbers.out.txt:13; code/paper_numbers_2.out.txt:88",
+   "source_method": "Mean over the ten sets (equal weights) of each set's RMSE over places of the MoGe line's uncentred place error a (mean of MoGe-2 and MetricAnything).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The same aggregation ambiguity as L257.1. The source takes the mean of per-set RMSEs (.145311). The replicator's primary takes the root of the mean per-set MSE (.183081). Its own alternative matches the source exactly.",
+   "verification": "check_rmse.py: source B6 rerun prints .145; the mean of per-set RMSE is .145311; the root of mean MSE is .183081.",
+   "verified_value": 0.145311,
+   "correction": "Covered by the L257.1 rewording (state that per-set RMSEs are averaged over the ten sets).",
+   "matters": "no; the ordering average < MoGe line holds under both readings."
+  },
+  {
+   "id": "L257.3",
+   "source_value": ".163",
+   "source_where": "reports/NUMBERS.md:482 (N317); code/paper_numbers.out.txt:13; code/paper_numbers_2.out.txt:88",
+   "source_method": "Mean over the ten sets (equal weights) of each set's RMSE over places of the Uni line's uncentred place error b (mean of UniDepthV2-L and UniK3D-L).",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The same aggregation ambiguity as L257.1. Source: mean of per-set RMSEs, .162569. Replicator's primary: root of the mean MSE, .183571, which makes the two lines nearly equal (.183 vs .184) because ZEDD dominates the pooled squares.",
+   "verification": "check_rmse.py: source B6 rerun prints .163; the mean of per-set RMSE is .162569; the root of mean MSE is .183571.",
+   "verified_value": 0.162569,
+   "correction": "Covered by the L257.1 rewording.",
+   "matters": "no for the headline; under the other reading the MoGe and Uni lines would be nearly tied (.183 vs .184) instead of .145 vs .163."
+  },
+  {
+   "id": "L257.4",
+   "source_value": "9.8 [2.0, 18.9]",
+   "source_where": "reports/NUMBERS.md:512 (N348); code/paper_numbers_2.out.txt:89 (B6)",
+   "source_method": "paper_numbers_2.py B6 (lines 187-191): lead = 100(1 - mean over sets of per-set RMSE(avg) / mean over sets of per-set RMSE(MoGe line)). The interval comes from 10,000 multinomial redraws of places within each set with the sets fixed (seed 20261223), taking the 2.5/97.5 percentiles.",
+   "cause": "AMBIGUOUS_TEXT",
+   "explanation": "The lead inherits the aggregation ambiguity of L257.1-3. Under the source's reading, the replicator's own alternative gives 9.789 [1.98, 19.28] (hi sd .50), which agrees with 9.8 [2.0, 18.9] within the redraw tolerance. The source's earlier check line '9.8 [2.1, 19.2]' shows the upper end moves by about .3 between draw sets. The replicator's primary 14.4 [3.2, 23.9] is the other reading, not noise.",
+   "verification": "check_rmse.py runs B6 unchanged and prints 'lower than the MoGe line by 9.8 [2.0, 18.9]'; the unrounded point is 9.7889. Side check check_rmse_loo.py: source reading without KITTI 4.8 [-4.4, 15.2], without ZEDD 4.6 [-3.7, 16.4], without iBims-1 7.6 [-1.7, 18.3]. Other reading: without KITTI 12.4 [.1, 22.5], without iBims-1 13.3 [.5, 23.7], without ZEDD 4.9 [-6.1, 17.7].",
+   "verified_value": 9.79,
+   "correction": "Add the method (L257.1 rewording); optionally also 'and the lead over it, 9.8% [2.0, 18.9], includes 0' -> 'and the lead over it in this set-averaged error, 9.8% [2.0, 18.9], includes 0'.",
+   "matters": "yes for the leave-one-out clause: under the unstated other reading only ZEDD's removal gives an interval including 0, not KITTI's or iBims-1's. Under the source's method the paper's clause is right; the headline lead > 0 holds under both."
+  }
+ ],
+ "notes": "Data: the replicator's place-line errors (errors_44runs.npz, gate1_records) equal the source's experiments/X6_claim1/odds_exposed_errors.json.gz on all ten sets to within 4.4e-7. No difference comes from the data. All checks ran on the CPU (OMP_NUM_THREADS=1, nice 15, ~/.venvs/orin/bin/python -I) and exited 0. Scripts, outputs and DIAGNOSIS.md are in research_autonomy/audits/A1_replication/diagnose/G05_sec53_text/.\n\nL251.18 and L251.19 are redraw noise in a point that is itself a share of random redraws. The converged values (iBims-1 20.61%, KITTI 29.86%) round to the printed 21 and 30. The replicator's KITTI 28.72 was a 2.5-SE low draw.\n\nSide finding: every one of FIORD's 27% qualifying redraws has a place part <= 0 (positive-only share 0.00%). The paper's 'a wrong truth could give all of it' is vacuous for FIORD; optional rewording is given in DIAGNOSIS.md.\n\nL257.1 to L257.4: the paper does not say how RMSE is combined over sets. The source averages the per-set RMSEs, and B6 rerun unchanged reproduces .131/.145/.163 and 9.8 [2.0, 18.9]. The text should state this. Under the other reading the leave-one-out clause 'includes 0 if KITTI, ZEDD or iBims-1 is left out' would fail for KITTI and iBims-1."
+}

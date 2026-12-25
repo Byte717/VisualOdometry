@@ -1,0 +1,41 @@
+Raw size error or gain in %, exposed photos. "draft" = printed in reports/PAPER_DRAFT.md. Columns: what | draft | seven sets, computed here | six sets without DIODE
+
+1. TRUE CAMERA FOR BOTH, LARGEST DEPTH PRO 2 OVER MOGE-2, WITHOUT HAMMER (section 5.5)
+without HAMMER, counting P | -5.9 [-15.2, 2.8] | -5.9 [-15.1, 2.8] | -12.1 [-22.3, -2.7]
+without KITTI, counting P | 16.4 [1.8, 28.5] | 16.4 [2.3, 28.3] | 18.7 [1.3, 32.4]
+without HAMMER, photos equal in a set | - | -5.9 [-16.6, 4.3] | -13.2 [-23.8, -2.6]
+without HAMMER, counting P, other random draws, no. 1 | - | -5.9 [-15.2, 2.8] | -12.1 [-22.5, -2.7]
+without HAMMER, counting P, other random draws, no. 2 | - | -5.9 [-15.4, 2.8] | -12.1 [-22.4, -2.8]
+without HAMMER, counting P, other random draws, no. 3 | - | -5.9 [-15.3, 2.7] | -12.1 [-22.2, -2.8]
+without HAMMER, counting P, other random draws, no. 4 | - | -5.9 [-15.2, 2.8] | -12.1 [-22.1, -2.8]
+
+2. CAMERA UNKNOWN: ONE CONSTANT FITTED ON THE OTHER BENCHMARKS, OVER MOGE-2 (section 5.4), 10,000 draws
+constant fitted on the other benchmarks | 4.2 [.6, 8.5] | 4.2 [0.6, 8.5] | 2.5 [-1.5, 6.3]
+the fixed constant .0407 | 7.9 [5.4, 10.7] | 7.9 [5.2, 10.7] | 7.1 [4.0, 10.4]
+   constants, 7 sets: NYUv2 +0.0831, KITTI +0.0406, ETH3D +0.0760, iBims-1 +0.0624, DDAD +0.0723, DIODE +0.0547, HAMMER +0.0608
+   constants, 6 sets: NYUv2 +0.0735, KITTI +0.0324, ETH3D +0.0671, iBims-1 +0.0528, DDAD +0.0617, HAMMER +0.0501
+
+3. CAMERA UNKNOWN: EVERY MODEL WITH ITS OWN CONSTANT FROM THE OTHER BENCHMARKS, OVER MOGE-2 WITH ITS OWN (Table 5, third column), 4,000 draws
+largest Depth Pro 2, own constants | 19.6 [10.5, 27.3] | 19.6 [10.8, 27.1] | 23.0 [13.4, 31.0]
+MetricAnything, own constants | 17.5 [10.9, 24.1] | 17.5 [10.6, 24.2] | 20.2 [11.7, 28.8]
+UniK3D-L, own constants | 10.2 [.1, 19.0] | 10.2 [-0.3, 19.0] | 16.5 [4.7, 26.0]
+FoundationGeo-1.1, own constants | 5.8 [-6.3, 15.8] | 5.8 [-6.7, 15.4] | 11.6 [-2.0, 22.2]
+Depth Pro 2 L, own constants | 4.4 [-4.4, 11.7] | 4.4 [-4.5, 11.9] | 4.5 [-5.4, 13.2]
+UniDepthV2-L, own constants | -19.9 [-33.6, -8.3] | -19.9 [-33.6, -8.5] | -3.5 [-16.6, 8.3]
+
+4. OTHER NUMBERS THAT THE FIRST PART LEFT OUT
+section 3.2, correlation, same encoder family and other, camera unknown, 8 models | .44 and .47 | 0.44 and 0.47, difference -0.03 [-0.15, 0.10] | 0.49 and 0.51, difference -0.02 [-0.15, 0.09]
+section 3.2, correlation, same encoder family and other, true camera, 8 models | .46 and .51 | 0.46 and 0.51, difference -0.04 [-0.17, 0.08] | 0.52 and 0.54, difference -0.02 [-0.18, 0.12]
+section 3.2, correlation, same encoder family and other, true camera, 12 models | .47 and .43 | 0.47 and 0.43, difference 0.04 [-0.07, 0.14] | 0.51 and 0.44, difference 0.07 [-0.06, 0.20]
+section 5.1, average of five over the chosen model, choice repeated in every draw, camera unknown | 22.7 [10.1, 33.2] | 22.7 [10.4, 33.1] | 28.5 [10.7, 34.4]
+note of Table 3, camera unknown (counting T): MetricAnything alone; largest Depth Pro 2 alone; three lines | .112; .108; .107 | 0.112; 0.108; 0.107 | 0.104; 0.100; 0.099
+S3, first count of lines, camera unknown (counting T): second line; third line | 17.6 [14.7, 20.7]; 9.5 [7.2, 12.1] | 17.6 [14.7, 20.6]; 9.5 [7.3, 12.1] | 17.0 [13.8, 20.7]; 9.2 [6.6, 12.3]
+section 5.5, UniK3D-L over MoGe-2, camera unknown, without KITTI | -0.8 [-12.9, 9.6] | -0.8 [-12.9, 9.7] | -5.1 [-20.4, 8.0]
+section 5.5, FoundationGeo-1.1 over MoGe-2, camera unknown, without KITTI | -4.3 [-18.0, 7.1] | -4.3 [-17.8, 7.3] | -2.8 [-19.5, 10.9]
+section 5.5, Depth Pro 2 L over MoGe-2, camera unknown, without KITTI | -1.4 [-10.5, 6.3] | -1.4 [-10.5, 6.2] | -6.1 [-17.7, 3.2]
+mean signed error of MoGe-2 (counting P): camera unknown; true camera | - | -0.065; +0.036 | -0.052; +0.039
+
+5. SHARES QUOTED FROM [1], typed in from its tables; no photo of ours is counted here
+Table 5 of [1], true camera: at least 6 of 12 models fail, sets equal; photos NYUv2 3 of 654, KITTI 0 of 652, ETH3D 7 of 454, iBims-1 1 of 100, DDAD 3 of 1000, DIODE 173 of 771, HAMMER 221 of 775 | 7.8 | 7.75 | 5.30
+Appendix G of [1], true camera: at least 4 of 6 families fail; HAMMER 209 + 12 = 221 photos, DIODE 113, the five others 6 together, which add 1.3 to 2.0 points because the mean is 6.4 | 6.4 | 6.4 (as given) | 4.97 to 5.08
+Table F.1 of [1], 20 runs pooled, 12 with and 8 without the true camera: share of failures that are of size only; DIODE holds 5,161 of the 16,146 failures | 79.3 | 79.3 | 80.3

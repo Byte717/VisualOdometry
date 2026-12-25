@@ -1,0 +1,60 @@
+test sizes {'digits10': 360, 'planted': 20000, 'global': 20000}; val sizes {'digits10': 359, 'planted': 3000, 'global': 3000}
+
+## A. Exact primary differences (points), float and integer-count versions
+- HE6 digits10 qmix-refit - q4-refit: mean 0.000000 lo -0.222222 hi 0.222222 -> FAILS; integer counts: mean 0.000000 lo -0.222222 hi 0.222222 -> FAILS; nearest threshold distance 0.2222
+- HE6 planted qmix-refit - q8-refit: mean -0.097000 lo -0.299500 hi 0.142013 -> FAILS; integer counts: mean -0.097000 lo -0.299500 hi 0.142012 -> FAILS; nearest threshold distance 0.1420
+- HE6 global qmix-refit - q8-refit: mean -0.286500 lo -0.430501 hi -0.148487 -> FAILS; integer counts: mean -0.286500 lo -0.430500 hi -0.148488 -> FAILS; nearest threshold distance 0.1485
+- HE6 digits10 qmix-refit - q3-refit (count-tie pick): mean 0.333334 lo 0.027778 hi 0.666670 -> UNCLEAR; integer counts: mean 0.333333 lo 0.027778 hi 0.666667 -> UNCLEAR; nearest threshold distance 0.0278
+- HE7 digits10 q3-refit - q3: mean 0.305555 lo 0.027778 hi 0.555556 -> UNCLEAR; integer counts: mean 0.305556 lo 0.027778 hi 0.555556 -> UNCLEAR; nearest threshold distance 0.0278
+- HE7 planted q3-refit - q3: mean 1.535500 lo -1.092525 hi 5.153999 -> UNCLEAR; integer counts: mean 1.535500 lo -1.092525 hi 5.154000 -> UNCLEAR; nearest threshold distance 1.0355
+- HE7 global q3-refit - q3: mean 0.546000 lo 0.056499 hi 1.037027 -> WORKS; integer counts: mean 0.546000 lo 0.056500 hi 1.037025 -> WORKS; nearest threshold distance 0.0460
+- HE7 digits10 q2-refit - q2: mean 7.333333 lo 2.138888 hi 12.277777 -> WORKS; integer counts: mean 7.333333 lo 2.138889 hi 12.277778 -> WORKS; nearest threshold distance 2.1389
+- HE7 planted q2-refit - q2: mean 2.914000 lo -0.717001 hi 6.608498 -> UNCLEAR; integer counts: mean 2.914000 lo -0.717000 hi 6.608500 -> UNCLEAR; nearest threshold distance 0.7170
+- HE7 global q2-refit - q2: mean 7.144499 lo 4.062486 hi 9.987498 -> WORKS; integer counts: mean 7.144500 lo 4.062487 hi 9.987500 -> WORKS; nearest threshold distance 4.0625
+- HE8 digits10 0.05 q4-refit - small-dense: mean 2.472221 lo 1.777777 hi 3.138888 -> WORKS; integer counts: mean 2.472222 lo 1.777778 hi 3.138889 -> WORKS; nearest threshold distance 1.7778
+- HE8 planted 0.05 q8-refit - small-dense: mean -1.730001 lo -2.991039 hi -0.526989 -> FAILS, HURTS; integer counts: mean -1.730000 lo -2.991037 hi -0.526988 -> FAILS, HURTS; nearest threshold distance 0.5270
+- HE8 global 0.05 q8-refit - small-dense: mean -2.742001 lo -3.116001 hi -2.350489 -> FAILS, HURTS; integer counts: mean -2.742000 lo -3.116000 hi -2.350487 -> FAILS, HURTS; nearest threshold distance 2.2420
+- HE8 digits10 0.03125 q3-refit - small-dense: mean 8.444444 lo 6.777777 hi 10.500000 -> WORKS; integer counts: mean 8.444444 lo 6.777778 hi 10.500000 -> WORKS; nearest threshold distance 6.7778
+- HE8 planted 0.03125 qmix - small-dense: mean -1.492001 lo -3.184603 hi -0.309990 -> FAILS, HURTS; integer counts: mean -1.492000 lo -3.184600 hi -0.309988 -> FAILS, HURTS; nearest threshold distance 0.3100
+- HE8 global 0.03125 q8-refit - small-dense: mean -2.460001 lo -3.057513 hi -1.894938 -> FAILS, HURTS; integer counts: mean -2.460000 lo -3.057513 hi -1.894938 -> FAILS, HURTS; nearest threshold distance 1.8949
+- 4.4 global q3-refit - q3 beta 0.03125: mean 0.511500 lo 0.103487 hi 0.910525 -> WORKS; integer counts: mean 0.511500 lo 0.103488 hi 0.910525 -> WORKS; nearest threshold distance 0.0115
+- 4.4 global q3-refit - q3 beta 0.1: mean 0.490000 lo 0.050001 hi 0.984013 -> UNCLEAR; integer counts: mean 0.490000 lo 0.050000 hi 0.984013 -> UNCLEAR; nearest threshold distance 0.0100
+
+## B. DP exactness on real error tables (r <= 2 per layer, brute force over all combinations)
+- 9 nets x (plain, refit) x ~46 budgets = 816 cases; builder dp_alloc != brute force: 0; my DP != brute force: 0; cases where the DP keeps some update: 798; 0 s
+
+## C. The count-tied pick, digits10 weights beta 0.05 (tuning seeds, val counts out of 359)
+- q3-refit: per-seed val counts [339, 345, 344] (sum 1028), float mean np.float64(0.9545032382011414)
+- q4-refit: per-seed val counts [338, 342, 348] (sum 1028), float mean np.float64(0.9545032580693563)
+- qmix-refit: per-seed val counts [339, 342, 347] (sum 1028), float mean np.float64(0.9545032580693563)
+- q4: per-seed val counts [337, 343, 346] (sum 1026), float mean np.float64(0.9526462554931641)
+- qmix: per-seed val counts [337, 342, 345] (sum 1024), float mean np.float64(0.950789233048757)
+
+## D. Check 4: how the DP beats greedy without quantisation
+- strictly better cells: 241; DP leaves a layer at rank 0 that greedy kept at >= 1: 88; greedy had its rank-1 floor (every layer >= 1): 229
+- cells with gain > 5%: 60; of them with a dropped layer: 56; by task {'planted': 28, 'global': 28, 'digits10': 4}
+
+## E. digits10 beta 0.1 (weights), test, exploratory: qmix-refit against each fixed refit arm
+- qmix-refit - q3-refit: +0.72 [+0.28, +1.19] WORKS
+- qmix-refit - q4-refit: -0.03 [-0.31, +0.25] FAILS
+- qmix-refit - q8-refit: +0.28 [+0.11, +0.44] FAILS
+
+## F. Diagnostic ranges (RESULT 4.7)
+- 24 cells; plain/E0 1.6e-30 to 6.5e-30; refit/E0 1.0e-16 to 1.0e-16; lstsq/E0 5.5e-34 to 2.4e-32; after quantising V the plain and refit errors differ by at most 8.0e-06 relative; u exact 23
+
+## G. Metadata not counted (ranks r_l, and b_l for qmix): rows with leftover below the extra bytes
+- ranks, 1 byte per layer (all arms): 374/2340 rows would exceed the budget; at beta 0.05 weights final: 50 ({'q8': 9, 'q8-refit': 9, 'q4': 8, 'q4-refit': 8, 'qmix': 10, 'qmix-refit': 6})
+- ranks + 2 bits per layer for b_l (qmix arms): 185/468 rows would exceed the budget; at beta 0.05 weights final: 16 ({'qmix': 10, 'qmix-refit': 6})
+
+## H. Exploratory: K-FAC predicted E against the actual training-loss increase (train data, 1024 examples)
+- digits10 (n = 10 nets): Spearman(pred E, actual loss increase) median +0.79 (range +0.67 to +0.93); Spearman(actual loss increase, val) median -0.84; q8 below q3 in pred E in 10 nets, in actual loss in 0 nets
+  mean pred E / E0 and actual loss increase: q2 0.4973 / +1.2421; q3 0.0645 / +0.0090; q4 0.0144 / +0.0013; q8 0.0438 / +0.1947; q2-refit 0.3464 / +1.1228; q3-refit 0.0338 / +0.0020; q4-refit 0.0086 / +0.0008; q8-refit 0.0438 / +0.1949; qmix 0.0128 / +0.0027; qmix-refit 0.0083 / +0.0013
+  mean E0 (whole update dropped, K-FAC) 1.310e-06; actual loss increase with W_0 only +3.009
+- planted (n = 10 nets): Spearman(pred E, actual loss increase) median +0.93 (range +0.84 to +1.00); Spearman(actual loss increase, val) median -0.90; q8 below q3 in pred E in 10 nets, in actual loss in 10 nets
+  mean pred E / E0 and actual loss increase: q2 0.7243 / +3.0862; q3 0.0827 / +0.3968; q4 0.0191 / +0.1196; q8 0.0071 / +0.0764; q2-refit 0.5657 / +1.8153; q3-refit 0.0743 / +0.2990; q4-refit 0.0145 / +0.0971; q8-refit 0.0070 / +0.0771; qmix 0.0045 / +0.0574; qmix-refit 0.0040 / +0.0501
+  mean E0 (whole update dropped, K-FAC) 1.854e+01; actual loss increase with W_0 only +1.607
+- global (n = 10 nets): Spearman(pred E, actual loss increase) median +0.94 (range +0.83 to +0.99); Spearman(actual loss increase, val) median -0.79; q8 below q3 in pred E in 10 nets, in actual loss in 10 nets
+  mean pred E / E0 and actual loss increase: q2 0.4290 / +1.3468; q3 0.0496 / +0.1946; q4 0.0105 / +0.0526; q8 0.0099 / +0.0544; q2-refit 0.3249 / +1.2408; q3-refit 0.0353 / +0.1623; q4-refit 0.0079 / +0.0378; q8-refit 0.0099 / +0.0543; qmix 0.0067 / +0.0362; qmix-refit 0.0058 / +0.0321
+  mean E0 (whole update dropped, K-FAC) 2.013e+01; actual loss increase with W_0 only +0.741
+
+EXIT 0

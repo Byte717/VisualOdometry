@@ -1,0 +1,56 @@
+(a) original FAM: {'moge': ['moge2', 'moge2_vitb', 'moge2_vits', 'moge2_vitl_normal', 'moge3', 'moge3_vitg', 'metricanything_pointmap'], 'foundationgeo': ['foundationgeo'], 'unidepth': ['unidepth_v2', 'unidepth_v2_vitb', 'unidepth_v2_vits'], 'unik3d': ['unik3d', 'unik3d_vitb', 'unik3d_vits'], 'depthpro': ['depth_pro'], 'depthpro2': ['depthpro2', 'depthpro2_b', 'depthpro2_h', 'depthpro2_s']}
+frozen ['metricanything_pointmap', 'foundationgeo', 'unidepth_v2', 'unik3d']
+metricanything_pointmap      {'macro': 0.115, 'NYUv2': 0.072, 'KITTI': 0.079, 'ETH3D': 0.101, 'iBims-1': 0.13, 'DDAD': 0.069, 'DIODE': 0.166, 'HAMMER': 0.19} gain vs MA [0.0, 0.0, 0.0]
+foundationgeo                {'macro': 0.124, 'NYUv2': 0.062, 'KITTI': 0.054, 'ETH3D': 0.151, 'iBims-1': 0.098, 'DDAD': 0.143, 'DIODE': 0.202, 'HAMMER': 0.161} gain vs MA [-8.1, -23.8, 4.7]
+unidepth_v2                  {'macro': 0.165, 'NYUv2': 0.086, 'KITTI': 0.064, 'ETH3D': 0.193, 'iBims-1': 0.082, 'DDAD': 0.129, 'DIODE': 0.31, 'HAMMER': 0.291} gain vs MA [-43.4, -60.4, -27.5]
+unik3d                       {'macro': 0.128, 'NYUv2': 0.079, 'KITTI': 0.075, 'ETH3D': 0.14, 'iBims-1': 0.074, 'DDAD': 0.135, 'DIODE': 0.162, 'HAMMER': 0.23} gain vs MA [-11.3, -22.7, -0.5]
+moge2                        {'macro': 0.146, 'NYUv2': 0.059, 'KITTI': 0.199, 'ETH3D': 0.098, 'iBims-1': 0.127, 'DDAD': 0.122, 'DIODE': 0.186, 'HAMMER': 0.23} gain vs MA [-26.6, -37.4, -16.9]
+ensemble                     {'macro': 0.101, 'NYUv2': 0.061, 'KITTI': 0.045, 'ETH3D': 0.107, 'iBims-1': 0.081, 'DDAD': 0.088, 'DIODE': 0.148, 'HAMMER': 0.176} gain vs MA [12.3, 5.4, 18.1]
+MA size + UniK3D cam         {'macro': 0.125, 'NYUv2': 0.089, 'KITTI': 0.055, 'ETH3D': 0.125, 'iBims-1': 0.094, 'DDAD': 0.135, 'DIODE': 0.16, 'HAMMER': 0.213} gain vs MA [-8.1, -12.6, -3.4]
+MoGe2 size + UniK3D cam      {'macro': 0.122, 'NYUv2': 0.068, 'KITTI': 0.058, 'ETH3D': 0.13, 'iBims-1': 0.082, 'DDAD': 0.146, 'DIODE': 0.162, 'HAMMER': 0.208} gain vs MA [-5.8, -11.4, 0.4]
+control share [-0.6634166955724458, -1.9098630910829408, -0.22388796275406023]
+fg_separate {"pairs": 171, "same_pairs": 33, "mean_gain_same": -7.923932031229657, "mean_gain_cross": -9.935925604989905, "mean_rho_same": 0.7293412143893144, "mean_rho_cross": 0.4063361871619808, "coef_pct_per_sd": {"same lineage, no rho": [-4.601404527208579, -6.3309606373991585, -2.3603809269744573], "same lineage, with rho": [-1.0977235544436892, -3.613126614054669, 0.776686148802828], "rho": [-5.500596681952799, -7.829872059608282, -2.542269763585221]}}
+fg_in_moge {"pairs": 171, "same_pairs": 40, "mean_gain_same": -9.607086276404335, "mean_gain_cross": -9.529496484450474, "mean_rho_same": 0.7008547711357929, "mean_rho_cross": 0.397774527158542, "coef_pct_per_sd": {"same lineage, no rho": [-5.099400853029923, -6.612795850493705, -2.584810646064068], "same lineage, with rho": [-2.2521157866298434, -4.496028504650979, -0.32758799816402273], "rho": [-4.556840885060344, -6.514825251021232, -2.138334820029797]}}
+KITTI/moge2                          {'scenes': 28, '1': 0.199, '2': 0.198, '4': 0.197, '8': 0.197, 'sd_between': 0.088, 'sd_within': 0.056}
+KITTI/metricanything_pointmap        {'scenes': 28, '1': 0.081, '2': 0.072, '4': 0.069, '8': 0.067, 'sd_between': 0.058, 'sd_within': 0.063}
+KITTI/ensemble                       {'scenes': 28, '1': 0.046, '2': 0.039, '4': 0.035, '8': 0.033, 'sd_between': 0.042, 'sd_within': 0.044}
+ETH3D/moge2                          {'scenes': 10, '1': 0.091, '2': 0.079, '4': 0.072, '8': 0.066, 'sd_between': 0.085, 'sd_within': 0.095}
+ETH3D/metricanything_pointmap        {'scenes': 10, '1': 0.095, '2': 0.08, '4': 0.073, '8': 0.067, 'sd_between': 0.079, 'sd_within': 0.107}
+ETH3D/ensemble                       {'scenes': 10, '1': 0.108, '2': 0.09, '4': 0.088, '8': 0.08, 'sd_between': 0.068, 'sd_within': 0.112}
+DIODE/moge2                          {'scenes': 20, '1': 0.187, '2': 0.163, '4': 0.149, '8': 0.144, 'sd_between': 0.082, 'sd_within': 0.188}
+DIODE/metricanything_pointmap        {'scenes': 20, '1': 0.163, '2': 0.132, '4': 0.12, '8': 0.112, 'sd_between': 0.11, 'sd_within': 0.175}
+DIODE/ensemble                       {'scenes': 20, '1': 0.148, '2': 0.126, '4': 0.112, '8': 0.105, 'sd_between': 0.088, 'sd_within': 0.155}
+HAMMER/moge2                         {'scenes': 7, '1': 0.212, '2': 0.192, '4': 0.173, '8': 0.155, 'sd_between': 0.215, 'sd_within': 0.254}
+HAMMER/metricanything_pointmap       {'scenes': 7, '1': 0.183, '2': 0.167, '4': 0.151, '8': 0.133, 'sd_between': 0.185, 'sd_within': 0.233}
+HAMMER/ensemble                      {'scenes': 7, '1': 0.164, '2': 0.156, '4': 0.141, '8': 0.129, 'sd_between': 0.158, 'sd_within': 0.178}
+  lineage blocks equal to stored experiments/R2/a_dimed.json: True
+  original Uni split, FoundationGeo apart (N025): same pairs 33 of 171; with rho -1.1 [-3.6, .8]  (raw -1.0977 [-3.6131, 0.7767])
+  original Uni split, FoundationGeo in MoGe (N189): same pairs 40 of 171; with rho -2.3 [-4.5, -.3]  (raw -2.2521 [-4.4960, -0.3276])
+  printed in PAPER_DRAFT.md line 455: -1.1 [-3.6, .8] and -2.3 [-4.5, -.3]
+(b) Depth Pro and Depth Pro 2 merged (as in the line table), nothing else changed: {'moge': ['moge2', 'moge2_vitb', 'moge2_vits', 'moge2_vitl_normal', 'moge3', 'moge3_vitg', 'metricanything_pointmap'], 'foundationgeo': ['foundationgeo'], 'unidepth': ['unidepth_v2', 'unidepth_v2_vitb', 'unidepth_v2_vits'], 'unik3d': ['unik3d', 'unik3d_vitb', 'unik3d_vits'], 'depthpro': ['depth_pro', 'depthpro2', 'depthpro2_b', 'depthpro2_h', 'depthpro2_s']}
+frozen ['metricanything_pointmap', 'foundationgeo', 'unidepth_v2', 'unik3d']
+metricanything_pointmap      {'macro': 0.115, 'NYUv2': 0.072, 'KITTI': 0.079, 'ETH3D': 0.101, 'iBims-1': 0.13, 'DDAD': 0.069, 'DIODE': 0.166, 'HAMMER': 0.19} gain vs MA [0.0, 0.0, 0.0]
+foundationgeo                {'macro': 0.124, 'NYUv2': 0.062, 'KITTI': 0.054, 'ETH3D': 0.151, 'iBims-1': 0.098, 'DDAD': 0.143, 'DIODE': 0.202, 'HAMMER': 0.161} gain vs MA [-8.1, -23.8, 4.7]
+unidepth_v2                  {'macro': 0.165, 'NYUv2': 0.086, 'KITTI': 0.064, 'ETH3D': 0.193, 'iBims-1': 0.082, 'DDAD': 0.129, 'DIODE': 0.31, 'HAMMER': 0.291} gain vs MA [-43.4, -60.4, -27.5]
+unik3d                       {'macro': 0.128, 'NYUv2': 0.079, 'KITTI': 0.075, 'ETH3D': 0.14, 'iBims-1': 0.074, 'DDAD': 0.135, 'DIODE': 0.162, 'HAMMER': 0.23} gain vs MA [-11.3, -22.7, -0.5]
+moge2                        {'macro': 0.146, 'NYUv2': 0.059, 'KITTI': 0.199, 'ETH3D': 0.098, 'iBims-1': 0.127, 'DDAD': 0.122, 'DIODE': 0.186, 'HAMMER': 0.23} gain vs MA [-26.6, -37.4, -16.9]
+ensemble                     {'macro': 0.101, 'NYUv2': 0.061, 'KITTI': 0.045, 'ETH3D': 0.107, 'iBims-1': 0.081, 'DDAD': 0.088, 'DIODE': 0.148, 'HAMMER': 0.176} gain vs MA [12.3, 5.4, 18.1]
+MA size + UniK3D cam         {'macro': 0.125, 'NYUv2': 0.089, 'KITTI': 0.055, 'ETH3D': 0.125, 'iBims-1': 0.094, 'DDAD': 0.135, 'DIODE': 0.16, 'HAMMER': 0.213} gain vs MA [-8.1, -12.6, -3.4]
+MoGe2 size + UniK3D cam      {'macro': 0.122, 'NYUv2': 0.068, 'KITTI': 0.058, 'ETH3D': 0.13, 'iBims-1': 0.082, 'DDAD': 0.146, 'DIODE': 0.162, 'HAMMER': 0.208} gain vs MA [-5.8, -11.4, 0.4]
+control share [-0.6634166955724458, -1.9098630910829408, -0.22388796275406023]
+fg_separate {"pairs": 171, "same_pairs": 37, "mean_gain_same": -12.05410895548503, "mean_gain_cross": -8.855563128106263, "mean_rho_same": 0.6990815736725584, "mean_rho_cross": 0.4050495199799705, "coef_pct_per_sd": {"same lineage, no rho": [-4.687075628791626, -6.226551371846831, -2.585042477496105], "same lineage, with rho": [-1.457306115210077, -3.649696410550774, 0.47475891084770844], "rho": [-5.174950821768251, -7.445006030955197, -2.3893337935655095]}}
+fg_in_moge {"pairs": 171, "same_pairs": 44, "mean_gain_same": -12.927175576785014, "mean_gain_cross": -8.376785552288542, "mean_rho_same": 0.6779988408288409, "mean_rho_cross": 0.396147282730171, "coef_pct_per_sd": {"same lineage, no rho": [-5.124672295271249, -6.348934897399559, -2.826058081058286], "same lineage, with rho": [-2.5238208103498434, -4.546453307400347, -0.7807234214933856], "rho": [-4.227960646160177, -6.075368233461526, -1.9351144182604971]}}
+KITTI/moge2                          {'scenes': 28, '1': 0.199, '2': 0.198, '4': 0.197, '8': 0.197, 'sd_between': 0.088, 'sd_within': 0.056}
+KITTI/metricanything_pointmap        {'scenes': 28, '1': 0.081, '2': 0.072, '4': 0.069, '8': 0.067, 'sd_between': 0.058, 'sd_within': 0.063}
+KITTI/ensemble                       {'scenes': 28, '1': 0.046, '2': 0.039, '4': 0.035, '8': 0.033, 'sd_between': 0.042, 'sd_within': 0.044}
+ETH3D/moge2                          {'scenes': 10, '1': 0.091, '2': 0.079, '4': 0.072, '8': 0.066, 'sd_between': 0.085, 'sd_within': 0.095}
+ETH3D/metricanything_pointmap        {'scenes': 10, '1': 0.095, '2': 0.08, '4': 0.073, '8': 0.067, 'sd_between': 0.079, 'sd_within': 0.107}
+ETH3D/ensemble                       {'scenes': 10, '1': 0.108, '2': 0.09, '4': 0.088, '8': 0.08, 'sd_between': 0.068, 'sd_within': 0.112}
+DIODE/moge2                          {'scenes': 20, '1': 0.187, '2': 0.163, '4': 0.149, '8': 0.144, 'sd_between': 0.082, 'sd_within': 0.188}
+DIODE/metricanything_pointmap        {'scenes': 20, '1': 0.163, '2': 0.132, '4': 0.12, '8': 0.112, 'sd_between': 0.11, 'sd_within': 0.175}
+DIODE/ensemble                       {'scenes': 20, '1': 0.148, '2': 0.126, '4': 0.112, '8': 0.105, 'sd_between': 0.088, 'sd_within': 0.155}
+HAMMER/moge2                         {'scenes': 7, '1': 0.212, '2': 0.192, '4': 0.173, '8': 0.155, 'sd_between': 0.215, 'sd_within': 0.254}
+HAMMER/metricanything_pointmap       {'scenes': 7, '1': 0.183, '2': 0.167, '4': 0.151, '8': 0.133, 'sd_between': 0.185, 'sd_within': 0.233}
+HAMMER/ensemble                      {'scenes': 7, '1': 0.164, '2': 0.156, '4': 0.141, '8': 0.129, 'sd_between': 0.158, 'sd_within': 0.178}
+  fixed    Uni split, FoundationGeo apart (N025): same pairs 37 of 171; with rho -1.5 [-3.6, .5]  (raw -1.4573 [-3.6497, 0.4748])
+  fixed    Uni split, FoundationGeo in MoGe (N189): same pairs 44 of 171; with rho -2.5 [-4.5, -.8]  (raw -2.5238 [-4.5465, -0.7807])

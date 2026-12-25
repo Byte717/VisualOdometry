@@ -1,0 +1,777 @@
+{
+ "group": "N5_S8",
+ "task": "N5_S8 blind recomputation (D11_new, S8)",
+ "items": [
+  {
+   "id": "M622.1",
+   "status": "computed",
+   "point": 0.00051,
+   "method": "X22 frame L (every 20th photo, 179) against DIMED published errors, same photo; per model (5) and camera (U,K) the median over the 179 photos of |e_ours - e_published| (X22 SPEC C1 reading of \"middle\"); largest of the 10 values (foundationgeo U, .000515).",
+   "ambiguity": "Paper says \"to within .0006\" (a bound). Reading of \"middle photo\" as pooled median of paired |differences|. Per set (6 sets) the largest median |difference| is .0021 (iBims-1, FoundationGeo-1.1 U, 5 photos); |median ours - median published| pooled: up to .0025.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "per-set median |diff|, max over sets x models x cameras",
+     "point": 0.00213
+    },
+    {
+     "label": "pooled |median(ours)-median(published)|, max",
+     "point": 0.00254
+    }
+   ]
+  },
+  {
+   "id": "M622.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "Read on iLab (read-only) the image arrays of the stored older cut photos data/mb/<set>/*.npz (every 25th file): widths NYUv2 640, KITTI 750, ETH3D 1024, iBims-1 640, DDAD 1022, HAMMER 1022, DIODE 1024; benchmark sizes from X24 RULES.md (FoundationGeo eval config): NYUv2 640, KITTI 750, ETH3D 2048, iBims-1 640, DDAD 1400, HAMMER 1664. Sets with smaller older photos: ETH3D, DDAD, HAMMER = 3.",
+   "ambiguity": "Assumes data/mb holds the photos of the older MoGe-2 runs (X17 SPEC: \"our stored cut photos (data/mb)\"); DIODE stored size 1024 = benchmark (loader changes nothing).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M624.w2",
+   "status": "computed",
+   "point": 3,
+   "method": "Count from the paper statements, not from a raw record: models run on uncut TUM-Ref = the four averaged models + MoGe-2; outside the Uni line = MoGe-2, MetricAnything, FoundationGeo-1.1 = 3; section 3.2 says these three run \"without their own masks\" in the cut runs, S8 says older uncut runs used each model's own mask.",
+   "ambiguity": "No per-photo record of the older uncut TUM-Ref runs with a mask field was found (searched research_autonomy, research_reset, DepthModelMax_Research, iLab results/tumref*, results/x16); value rests on the paper's own model list and settings (arithmetic).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M624.w4",
+   "status": "computed",
+   "point": 1,
+   "method": "iLab results/tumref/moge2.jsonl (TUM-Ref per-photo records, 215 photos x 2 cameras): every record has scene \"fr3_long_office\"; distinct scenes = 1.",
+   "ambiguity": "Scene field taken as room/office.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M626.w1",
+   "status": "computed",
+   "point": 4,
+   "method": "research_reset/experiments/E020_camera_consistency/records_*.jsonl (older uncut runs, 191 photos) mapped to cohort_v1.json sources: NYUv2 40, KITTI 40, ETH3D 31, DIODE 80 (indoor 40 + outdoor 40) -> 4 benchmarks.",
+   "ambiguity": "diode_indoor and diode_outdoor counted as one benchmark (DIODE).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M639.8",
+   "status": "computed",
+   "point": 3.4,
+   "method": "E020 MoGe-2 (vitl normal) uncut, true camera, score log_scale; NYUv2 40 photos, places = blocks of 8 photo numbers (40 places). Gain of MoGe-2 + .0407 over MoGe-2, percentile interval of places redrawn B times. Primary B = 10,000 (paper: \"mostly 10,000\"): over 200 seeds P(interval wholly below 0) = 0.170, so expected count of 20 seeds = 3.4; counts in 10 disjoint groups of 20 seeds: [0, 3, 4, 2, 4, 4, 3, 5, 4, 5].",
+   "ambiguity": "B for this count is not stated; the count depends strongly on B (upper end sits at about +.2 to +.3). The count of 20 random seeds is itself random (spread about +-1.6).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "B=4000, expected of 20",
+     "point": 6
+    },
+    {
+     "label": "B=2000, expected of 20",
+     "point": 7
+    },
+    {
+     "label": "B=1000, expected of 20",
+     "point": 8.2
+    }
+   ],
+   "note": "NYUv2 point -30.48%; interval at B=1000 over 200 seeds [-69.03 (sd 1.78), 0.19 (sd 1.17)]."
+  },
+  {
+   "id": "M639.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Same data, true camera, uncut: constant over MoGe-2 per set NYUv2 (40 places), ETH3D (10 scenes), DIODE (19 scans present among the 80 photos). Intervals at B=10,000 (200 seeds): NYUv2 upper end mean +0.33 (excludes 0 in 17% of seeds), ETH3D [-26.6, 13.6], DIODE [-19.5, 3.2]; none excludes 0 by the majority of seeds.",
+   "ambiguity": "NYUv2 sits on the border: with B=1000 and 10 seeds (seeds 1-10) the mean upper end was -.13, which would count it shown (alternative 1). DIODE has 19 scans among the 80 photos, not 20.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "10 seeds x B=1000 mean ends (seeds 1-10)",
+     "point": 1
+    }
+   ]
+  },
+  {
+   "id": "M641.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "experiments/X17_feeding_steps/SPEC.md, \"Before the run\": \"Two fresh agents reviewed rules and programs\".",
+   "ambiguity": "Procedure record (SPEC), not per-unit data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M647.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "results/x17/records.jsonl: no model field, all settings belong to one network (X17 SPEC: moge-2-vitl-normal only) -> 1 model.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M647.w2",
+   "status": "computed",
+   "point": 1,
+   "method": "results/x17/records.jsonl: all 40 photos are KITTI image_02 (one camera); KITTI was recorded by one car (structural).",
+   "ambiguity": "The car is not a field of the records; count = distinct cameras/recording platform.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M647.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "results/x17/records.jsonl: 40 photos by date prefix: 2011_09_26 31, 2011_09_30 3, 2011_09_28 2, 2011_09_29 2, 2011_10_03 2 -> 31 photos from 1 day.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.10",
+   "status": "computed",
+   "point": 156,
+   "method": "experiments/X24_x22_audit/records/x24_*.jsonl: distinct (set, id) on frame W = 156 (HAMMER 70, KITTI 56, NYUv2 8, iBims-1 8, DDAD 8, ETH3D 6).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.11",
+   "status": "computed",
+   "point": 58,
+   "method": "X24 records joined to X22 records (results/x22) on set, id, model, camera, frame W; cell = set x model x camera; X24 RULES.md frozen cell rule: same if median |d| <= .002, max |d| <= .02, n_truth, fed size (and tokens for MoGe-like) equal on every photo; differs if median |d| > .01 or >=2 photos |d| > .02 or n_truth/size differ; else close. Same cells = 58.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.12",
+   "status": "computed",
+   "point": 60,
+   "method": "Number of cells formed: 6 sets x 5 models x 2 cameras = 60 (all present).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.13",
+   "status": "computed",
+   "point": 70,
+   "method": "Photos in the HAMMER / UniK3D-L / K cell of X24 (10 per scene x 7 scenes) = 70.",
+   "ambiguity": "The row note doubts 70; X24 RULES sample HAMMER with 10 photos per place, 70 of the 156.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Cells not \"same\": KITTI/unik3d/K (median |d| .00200 > .002, close) and HAMMER/unik3d/K (one photo |d| = .0213 > .02, close) = 2.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.w2",
+   "status": "computed",
+   "point": 0.5,
+   "method": "experiments/X24_x22_audit/records_pp/pp.jsonl: on all 56 KITTI photos arm A (X22 convention) minus arm B (X24 convention) gives cx and cy differences of exactly .5 pixel.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M651.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "HAMMER/unik3d/K cell: photos with |e_X24 - e_X22| > .02: 1 of 70 (largest .0213; median |d| .0002).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M655.1",
+   "status": "computed",
+   "point": 14,
+   "method": "The 18 runs = DIMED runs without \"_withK\" that also have a \"_withK\" twin, minus moge2 (depth_pro, depthpro2 x4, foundationgeo, metricanything_pointmap, moge2_vitb, moge2_vitl_normal, moge2_vits, moge3, moge3_vitg, unidepth_v2 x3, unik3d x3); X22 ran foundationgeo, metricanything_pointmap, unidepth_v2, unik3d of them -> 18 - 4 = 14.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M675.w1",
+   "status": "computed",
+   "point": 2,
+   "method": "Turn of the middle photo per set from the stored normalised intrinsics (iLab data/moge_eval/<set>/**/meta.json): angle between the ray through the photo centre and the optical axis, median over photos: NYUv2 1.64, KITTI 1.42, ETH3D .25, iBims-1 4.34, DDAD 6.84, HAMMER 1.31, DIODE .00 degrees. Sets clearly far (> 3 degrees): iBims-1, DDAD = 2.",
+   "ambiguity": "\"Far from the middle\" has no stated threshold; the gap between 1.64 and 4.34 decides it.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M675.w2",
+   "status": "computed",
+   "point": 0,
+   "method": "Whole photos (X22 W, 4 sets) + DIODE published, true camera, sets NYUv2, KITTI, ETH3D, HAMMER, DIODE; each of four models over MoGe-2 (K): MetricAnything -14.5 [-23.1, -7.8], UniK3D-L 3.2 [-14.8, 16.9], FoundationGeo-1.1 -7.1 [-24.2, 6.5], UniDepthV2-L -36.4 [-60.1, -17.8]; none ahead. Verdict words: interval over places (10 seeds x B=1000, mean ends) leaves out 0; checked against the majority word of 20 seeds x B=10,000 (identical for every verdict used here).",
+   "ambiguity": "DIODE kept (published errors) as in Table S7; without DIODE too, none ahead.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M677.w2",
+   "status": "computed",
+   "point": 5,
+   "method": "NYUv2, camera unknown: mean signed e (places equal) of the stored whole photo (X22 W) minus the published cut-photo error, per model: MoGe-2 -0.028, MetricAnything -0.033, UniK3D-L -0.030, FoundationGeo-1.1 -0.029, UniDepthV2-L -0.018; all five negative (whole nearer), range .018 to .033.",
+   "ambiguity": "Median paired difference over the 654 photos gives the same count (all five negative).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M679.5",
+   "status": "computed",
+   "point": 4.798,
+   "method": "Whole photos, camera unknown: X22 W for NYUv2, ETH3D, iBims-1, HAMMER + DIODE published (the seven sets of Table S7 minus DDAD and KITTI); gain of MetricAnything over MoGe-2, places equal within set, sets equal; places redrawn within each set, same draws.",
+   "ambiguity": "DIODE included (published errors), as in the seven-set count of Table S7.",
+   "cannot_reason": "",
+   "lo": -2.135,
+   "hi": 11.625,
+   "lo_sd": 0.297,
+   "hi_sd": 0.26,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "alternatives": [
+    {
+     "label": "DIODE by 6 scenes",
+     "point": 3.866,
+     "lo": -2.698,
+     "hi": 10.748
+    }
+   ]
+  },
+  {
+   "id": "M681.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Distinct place labels of HAMMER in X22/X25 records and DIMED pl: 7 scenes (scene2,3,4,5,8,9,10).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M683.3",
+   "status": "computed",
+   "point": 24,
+   "method": "DIMED published errors, HAMMER, 25 true-camera runs (23 \"_withK\" + metric3d_v2 + metricanything_depthmap, the two DIMED has only with the camera; = MoGe-2 + the 18 + 6 runs of DA3, DepthVLM, Metric3D x3, MetricAnything depth-map); mean e with scenes equal; positive in 24 (middle run +0.242).",
+   "ambiguity": "Which DIMED runs are the \"six runs of four models\" is inferred (runs with no unknown-camera twin).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M683.5",
+   "status": "computed",
+   "point": -0.14389,
+   "method": "DIMED metricanything_depthmap on HAMMER: mean over the 7 scene means of e.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M683.w1",
+   "status": "computed",
+   "point": 7,
+   "method": "Scene means of metricanything_depthmap e on HAMMER: all 7 negative (-.027 to -.235).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M683.w3",
+   "status": "computed",
+   "point": 1,
+   "method": "experiments/X16_benchmark_cutouts/SPEC_hammer.md, \"Change after the first start\": one OpenCV error after 582 of 1,463 pairs, handled as \"no epipolar fit\", HAMMER rerun from the first pair -> 1 repair.",
+   "ambiguity": "Procedure record, not per-unit data.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M685.1",
+   "status": "computed",
+   "point": 17,
+   "method": "experiments/X28_hammer_ruler/step2/step2_2a.jsonl, run \"main\": table pairs usable = ln_s.table present (robot move >= 2 cm, >= 12 plane points) and plane normal (world frame) within 30 degrees of the scene's median normal (component median over the scene's main pairs). Scenes under 20: scene10 17, scene5 18, scene3 19 -> smallest 17.",
+   "ambiguity": "Median normal taken over all main pairs of the scene; over only pairs with a table value scene5 drops to 6 (alternative).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median normal over pairs with a table value",
+     "point": 6
+    }
+   ]
+  },
+  {
+   "id": "M685.2",
+   "status": "computed",
+   "point": 19,
+   "method": "As M685.1: largest of the three = 19 (scene3).",
+   "ambiguity": "Same as M685.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median normal over pairs with a table value",
+     "point": 19
+    }
+   ]
+  },
+  {
+   "id": "M685.4",
+   "status": "computed",
+   "point": 2.99,
+   "method": "step2_2a.jsonl main pairs, global reading (all matches): per scene the median of ln s = ln(|t_PnP|/|t_robot|) over usable pairs (t_robot >= 2 cm); largest |median| over the 7 scenes = .0299 (scene3) -> 100 x |ln s| = 2.99%.",
+   "ambiguity": "% taken as 100 |ln s|; as ratio 100 |exp(ln s) - 1| = 2.95 (or 3.03 the other way).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "100*|exp(ln s)-1|",
+     "point": 2.95
+    }
+   ]
+  },
+  {
+   "id": "M685.5",
+   "status": "computed",
+   "point": 1.36,
+   "method": "step2/step2_2b.jsonl: per frame median ln(makers depth / D-ToF); per scene median over frames (with objects and empty table together). Farthest-off scenes (largest median-over-five-models scene mean, K, whole) = scene5, scene10: scene5 +.0001, scene10 -.0136 -> largest 1.36%.",
+   "ambiguity": "Empty-table frames alone: scene10 -.0155 (1.55%); as ratio 1.37%.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "empty-table frames only",
+     "point": 1.55
+    }
+   ]
+  },
+  {
+   "id": "M685.6",
+   "status": "computed",
+   "point": 0.7005,
+   "method": "HAMMER scene5, empty-table photos, X22 frame W, camera K: mean over MoGe-2, MetricAnything, UniK3D-L, FoundationGeo-1.1, UniDepthV2-L of their mean e (n pairs = 61).",
+   "ambiguity": "Paper names neither models, average nor camera. Primary: five models of X22 (whole photos, frame W), true camera (as X28 marks), mean over the five models of each model's mean e over the scene's photos with a partner of the other kind (same path and frame number). \"First\" scene = the one with the larger offset (scene5, then scene10). The median over the five models gives other values (alternatives); X28 RULES 2.2 uses the median of five for scene offsets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median over five models, K",
+     "point": 0.6885
+    },
+    {
+     "label": "mean over five models, U",
+     "point": 0.6087
+    },
+    {
+     "label": "median over five models, U",
+     "point": 0.6524
+    }
+   ]
+  },
+  {
+   "id": "M685.7",
+   "status": "computed",
+   "point": 0.1033,
+   "method": "HAMMER scene5, with-objects photos, X22 frame W, camera K: mean over MoGe-2, MetricAnything, UniK3D-L, FoundationGeo-1.1, UniDepthV2-L of their mean e (n pairs = 61).",
+   "ambiguity": "Paper names neither models, average nor camera. Primary: five models of X22 (whole photos, frame W), true camera (as X28 marks), mean over the five models of each model's mean e over the scene's photos with a partner of the other kind (same path and frame number). \"First\" scene = the one with the larger offset (scene5, then scene10). The median over the five models gives other values (alternatives); X28 RULES 2.2 uses the median of five for scene offsets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median over five models, K",
+     "point": 0.0695
+    },
+    {
+     "label": "mean over five models, U",
+     "point": 0.025
+    },
+    {
+     "label": "median over five models, U",
+     "point": 0.0195
+    }
+   ]
+  },
+  {
+   "id": "M685.8",
+   "status": "computed",
+   "point": 0.4978,
+   "method": "HAMMER scene10, empty-table photos, X22 frame W, camera K: mean over MoGe-2, MetricAnything, UniK3D-L, FoundationGeo-1.1, UniDepthV2-L of their mean e (n pairs = 60).",
+   "ambiguity": "Paper names neither models, average nor camera. Primary: five models of X22 (whole photos, frame W), true camera (as X28 marks), mean over the five models of each model's mean e over the scene's photos with a partner of the other kind (same path and frame number). \"First\" scene = the one with the larger offset (scene5, then scene10). The median over the five models gives other values (alternatives); X28 RULES 2.2 uses the median of five for scene offsets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median over five models, K",
+     "point": 0.5083
+    },
+    {
+     "label": "mean over five models, U",
+     "point": 0.4251
+    },
+    {
+     "label": "median over five models, U",
+     "point": 0.458
+    }
+   ]
+  },
+  {
+   "id": "M685.9",
+   "status": "computed",
+   "point": 0.2705,
+   "method": "HAMMER scene10, with-objects photos, X22 frame W, camera K: mean over MoGe-2, MetricAnything, UniK3D-L, FoundationGeo-1.1, UniDepthV2-L of their mean e (n pairs = 60).",
+   "ambiguity": "Paper names neither models, average nor camera. Primary: five models of X22 (whole photos, frame W), true camera (as X28 marks), mean over the five models of each model's mean e over the scene's photos with a partner of the other kind (same path and frame number). \"First\" scene = the one with the larger offset (scene5, then scene10). The median over the five models gives other values (alternatives); X28 RULES 2.2 uses the median of five for scene offsets.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "median over five models, K",
+     "point": 0.3047
+    },
+    {
+     "label": "mean over five models, U",
+     "point": 0.2245
+    },
+    {
+     "label": "median over five models, U",
+     "point": 0.2172
+    }
+   ]
+  },
+  {
+   "id": "M685.10",
+   "status": "computed",
+   "point": 0.14909,
+   "method": "Published errors, camera unknown, HAMMER 7 scenes: line error per place = mean of members' place means (MoGe line: moge2, metricanything_pointmap; Uni line: unidepth_v2, unik3d); centred on the set average; truth scatter = sqrt(mean over places of a_c b_c) (from c = 1 - mean(D^2)/(2V): a truth error t unrelated to the models gives c_place alone iff var(t) = mean(a_c b_c)). c_place = 0.767. Exact interval: all 7^7 = 823,543 ordered draws, centring redone per draw, negative products set to 0 (2.1% of draws).",
+   "ambiguity": "Square root of a negative mean product set to 0 (does not touch the 2.5% end here).",
+   "cannot_reason": "",
+   "lo": 0.01964,
+   "hi": 0.18204,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": 0.01964,
+    "lower": 0.01964,
+    "higher": 0.01964,
+    "nearest": 0.01964,
+    "midpoint": 0.01964
+   },
+   "hi_alts": {
+    "linear": 0.18204,
+    "lower": 0.18204,
+    "higher": 0.18204,
+    "nearest": 0.18204,
+    "midpoint": 0.18204
+   }
+  },
+  {
+   "id": "M685.w1",
+   "status": "computed",
+   "point": 3,
+   "method": "As M685.1: scenes with fewer than 20 usable table pairs: scene10, scene5, scene3 = 3.",
+   "ambiguity": "Same reading as M685.1 (alternative basis also gives 3).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M685.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "Farthest-off scenes (two largest median-over-five-models scene means, K, X22 whole) = scene5, scene10; both have D-ToF frames in step2_2b.jsonl (which covers scene2, scene5, scene10) -> 2.",
+   "ambiguity": "The sensor was read in 3 scenes; the row counts those among the two farthest off.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.3",
+   "status": "computed",
+   "point": 17,
+   "method": "X25 SPEC verdict list: the constant with the true camera + each of four models over MoGe-2 and over MoGe-2 plus the constant, without and with the camera = 1 + 4 x 4 = 17.",
+   "ambiguity": "Count by definition (SPEC written before the run).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.4",
+   "status": "computed",
+   "point": 4,
+   "method": "Most tokens: whole = X22 W (+DIODE published); few = X25 level low frame W (DIODE frame W, K = 1,321 px). 17 verdicts over 7 sets, DIODE by 20 scans. Changed: metricanything_pointmap_U+ ahead->not shown; unik3d_U ahead->not shown; unik3d_K+ ahead->not shown; unidepth_v2_K+ behind->not shown. Verdict words: interval over places (10 seeds x B=1000, mean ends) leaves out 0; checked against the majority word of 20 seeds x B=10,000 (identical for every verdict used here).",
+   "ambiguity": "Primary count includes UniK3D-L U, whose word at most tokens is not steady. UniK3D-L over MoGe-2, camera unknown, whole photos, most tokens: 9.5 [0.2, 17.9], \"ahead\" in 14 of 20 seeds at B=10,000 (not steady; X25 SPEC knew this before the run). Without it: 3.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "excluding words not steady at most tokens",
+     "point": 3
+    }
+   ]
+  },
+  {
+   "id": "M687.5",
+   "status": "computed",
+   "point": 3,
+   "method": "Cut: most = published errors, few = X25 low frame L (DIODE frame W). Changed: unik3d_U ahead->not shown; foundationgeo_U ahead->not shown; foundationgeo_K behind->not shown. Verdict words: interval over places (10 seeds x B=1000, mean ends) leaves out 0; checked against the majority word of 20 seeds x B=10,000 (identical for every verdict used here).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.6",
+   "status": "computed",
+   "point": 6,
+   "method": "DIODE place labels (scan paths) reduced to scene: indoors/scene_00019, 00020, 00021, outdoor/scene_00022, 00023, 00024 = 6.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.7",
+   "status": "computed",
+   "point": 7.748,
+   "method": "Whole, camera unknown, most tokens: X22 W + DIODE published; MetricAnything over MoGe-2 + .0407; 7 sets, DIODE by 20 scans.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 2.887,
+   "hi": 12.303,
+   "lo_sd": 0.231,
+   "hi_sd": 0.157,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.8",
+   "status": "computed",
+   "point": 2.004,
+   "method": "Same at few tokens: X25 level low frame W (DIODE frame W); MoGe-2 also at few tokens.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -3.965,
+   "hi": 7.459,
+   "lo_sd": 0.193,
+   "hi_sd": 0.153,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.9",
+   "status": "computed",
+   "point": 11.89,
+   "method": "Cut, camera unknown, most tokens: published errors; UniK3D-L over MoGe-2; 7 sets, DIODE by 20 scans.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 2.056,
+   "hi": 20.689,
+   "lo_sd": 0.377,
+   "hi_sd": 0.214,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.10",
+   "status": "computed",
+   "point": 7.692,
+   "method": "Cut, camera unknown, few tokens: X25 low frame L (DIODE frame W); UniK3D-L over MoGe-2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -1.533,
+   "hi": 15.946,
+   "lo_sd": 0.399,
+   "hi_sd": 0.222,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.11",
+   "status": "computed",
+   "point": -15.041,
+   "method": "Cut, true camera, most tokens: published \"_withK\" errors; FoundationGeo-1.1 over MoGe-2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": -30.917,
+   "hi": -2.383,
+   "lo_sd": 0.79,
+   "hi_sd": 0.406,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.12",
+   "status": "computed",
+   "point": -8.668,
+   "method": "Cut, true camera, few tokens: X25 low frame L cam K (DIODE frame W cam K = 1,321 px); FoundationGeo-1.1 over MoGe-2.",
+   "ambiguity": "DIODE camera K (1,321 px) as the X25 SPEC says; camera J not used.",
+   "cannot_reason": "",
+   "lo": -22.409,
+   "hi": 2.519,
+   "lo_sd": 0.225,
+   "hi_sd": 0.461,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M687.13",
+   "status": "computed",
+   "point": 5,
+   "method": "Six sets without DIODE, whole: changed metricanything_pointmap_U ahead->not shown; metricanything_pointmap_U+ ahead->not shown; metricanything_pointmap_K+ behind->not shown; unidepth_v2_U not shown->behind; unidepth_v2_K behind->not shown. Verdict words: interval over places (10 seeds x B=1000, mean ends) leaves out 0; checked against the majority word of 20 seeds x B=10,000 (identical for every verdict used here).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.14",
+   "status": "computed",
+   "point": 3,
+   "method": "Six sets without DIODE, cut: changed foundationgeo_U ahead->not shown; foundationgeo_K behind->not shown; unidepth_v2_U+ not shown->behind. Verdict words: interval over places (10 seeds x B=1000, mean ends) leaves out 0; checked against the majority word of 20 seeds x B=10,000 (identical for every verdict used here).",
+   "ambiguity": "UniK3D-L U, cut, six sets, most tokens is on the border: 11.5 [-0.2, 21.7], \"ahead\" in 5 of 20 seeds at B=10,000; counted with it the list has 4.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "UniK3D-L U at most tokens taken as ahead",
+     "point": 4
+    }
+   ]
+  },
+  {
+   "id": "M687.w3",
+   "status": "computed",
+   "point": 0,
+   "method": "Among the changed verdicts (whole and cut, 7 sets, DIODE by scans) none goes ahead<->behind; all go to \"not shown\".",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.w4",
+   "status": "computed",
+   "point": 5,
+   "method": "Paired change of the gain (few minus most, same redraws) for each changed verdict; shown if its interval leaves out 0: whole metricanything_pointmap_U+, whole unidepth_v2_K+, cut unik3d_U, cut foundationgeo_U, cut foundationgeo_K. Not shown: UniK3D-L U whole (-0.6 [-5.1, 3.7]) and UniK3D-L K+ whole (-2.4 [-5.7, 0.5]).",
+   "ambiguity": "My changed list has 7 (4 whole + 3 cut, see M687.4); shown in 5 of them. Without the unsteady UniK3D-L U whole: 5 of 6.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.w5",
+   "status": "computed",
+   "point": 6,
+   "method": "Arithmetic from the paper: 3 changed on whole + 3 on cut = 6.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M687.w6",
+   "status": "computed",
+   "point": 3,
+   "method": "Firm (X25 SPEC): in both countings of DIODE (20 scans; 6 scenes) the word changes and ends at the same word, the paired change of the gain is shown, and both words are steady (>= 19 of 20 seeds at B=10,000). Firm: whole metricanything_pointmap_U+, cut unik3d_U, cut foundationgeo_K.",
+   "ambiguity": "Steadiness from 20 seeds x B=10,000 of my own generator.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M689.1",
+   "status": "computed",
+   "point": 7.453,
+   "method": "Few tokens (X25 low), whole photos (frame W; DIODE frame W), camera unknown, 7 sets: MetricAnything over plain MoGe-2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 1.072,
+   "hi": 13.628,
+   "lo_sd": 0.25,
+   "hi_sd": 0.13,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "note": "Leaving out one set: without DIODE 6.3 [-1.5, 13.9], without KITTI 4.5 [-2.1, 11.0], without DDAD 5.5 [-2.0, 12.6] (all not shown)."
+  },
+  {
+   "id": "M689.2",
+   "status": "computed",
+   "point": 15.008,
+   "method": "Few tokens, cut photos (X25 low frame L; DIODE frame W), camera unknown: MetricAnything over plain MoGe-2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "lo": 8.337,
+   "hi": 21.411,
+   "lo_sd": 0.268,
+   "hi_sd": 0.198,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M689.3",
+   "status": "computed",
+   "point": 6.795,
+   "method": "Few tokens, whole photos, true camera: harm of MoGe-2 + .0407 against MoGe-2 = minus the gain, %; 7 sets.",
+   "ambiguity": "Sign turned to the printed \"harm\" convention.",
+   "cannot_reason": "",
+   "lo": 4.111,
+   "hi": 9.801,
+   "lo_sd": 0.106,
+   "hi_sd": 0.18,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M689.4",
+   "status": "computed",
+   "point": 15.527,
+   "method": "Few tokens, cut photos, true camera: harm of the constant, % (minus the gain).",
+   "ambiguity": "Sign turned to the printed \"harm\" convention.",
+   "cannot_reason": "",
+   "lo": 11.908,
+   "hi": 19.938,
+   "lo_sd": 0.13,
+   "hi_sd": 0.177,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false
+  },
+  {
+   "id": "M689.5",
+   "status": "computed",
+   "point": 0.12551,
+   "method": "Mean |e| of MoGe-2, few tokens (X25 low frame W, DIODE frame W), camera unknown, photos equal within place, places within set, 7 sets equal.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M689.6",
+   "status": "computed",
+   "point": 0.13206,
+   "method": "Mean |e| of MoGe-2, most tokens: X22 W (6 sets) + DIODE published, camera unknown, 7 sets.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "M689.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Few tokens, true camera, 7 sets: each of four over MoGe-2 (K) on whole and on cut photos; models ahead in either: none. Whole: metricanything_pointmap -12.5 [-20.2, -5.8], unik3d 5.6 [-8.1, 16.3], foundationgeo -0.2 [-12.1, 9.6], unidepth_v2 -20.0 [-36.7, -5.9]. Cut: metricanything_pointmap -11.1 [-19.5, -4.0], unik3d -1.7 [-18.3, 11.4], foundationgeo -8.7 [-22.4, 2.5], unidepth_v2 -31.2 [-50.7, -15.1].",
+   "ambiguity": "Both feedings taken (row note); 0 either way.",
+   "cannot_reason": ""
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/D11_new/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/D11_new/LIST_D11NEW.json (my 62 rows)",
+  "research_autonomy/audits/A1_replication/D11_new/PAPER_d11b.md (lines 67-140, 233-262, 281-323, 510-555, 600-692, line 18 via grep)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-35: Tolerances, Blindness; heading list)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x25/records.jsonl.gz",
+  "research_autonomy/results/x17/records.jsonl",
+  "research_autonomy/experiments/X22_table5_uncut/SPEC.md",
+  "research_autonomy/experiments/X22_table5_uncut/SHARED_RULES.md",
+  "research_autonomy/experiments/X25_tokens/SPEC.md",
+  "research_autonomy/experiments/X17_feeding_steps/SPEC.md",
+  "research_autonomy/experiments/X24_x22_audit/RULES.md (lines 1-117)",
+  "research_autonomy/experiments/X24_x22_audit/FOLLOWUP_PP.md (first 30 lines, written before the rerun)",
+  "research_autonomy/experiments/X24_x22_audit/sample.json (first 300 characters)",
+  "research_autonomy/experiments/X24_x22_audit/records/x24_{moge2,metricanything_pointmap,foundationgeo,unik3d,unidepth_v2}.jsonl",
+  "research_autonomy/experiments/X24_x22_audit/records_pp/pp.jsonl",
+  "research_autonomy/experiments/X28_hammer_ruler/RULES.md (headings; lines 66-130, 167-312)",
+  "research_autonomy/experiments/X28_hammer_ruler/RULES_STEP2.md (lines 1-66)",
+  "research_autonomy/experiments/X28_hammer_ruler/step2/step2_2a.jsonl",
+  "research_autonomy/experiments/X28_hammer_ruler/step2/step2_2b.jsonl",
+  "research_autonomy/experiments/X28_hammer_ruler/step1_zmed.jsonl, step1b_pairs.jsonl, step1b_plants.jsonl, step2/step2_2a_control.jsonl, step2/step2_c4.jsonl, step2/step2_c4_neighbour.jsonl (first 2 lines each, format only)",
+  "research_autonomy/experiments/X28_hammer_ruler/step2/step2_2a_words.json (first 600 characters, opened by mistake while listing formats: name contains 'words'; it holds marks AGREE / CANNOT SAY, no number of my rows; nothing taken from it)",
+  "research_autonomy/experiments/X16_benchmark_cutouts/SPEC_hammer.md",
+  "research_autonomy/experiments/X16_benchmark_cutouts/CHECKS.md (grep only, for data-file paths; about 20 matching lines seen, some carry numbers not in my rows; not used for values)",
+  "research_autonomy/experiments/R2/parity.json (TUM-Ref per-model aggregate; opened to look for TUM-Ref data, not used)",
+  "research_autonomy/results/r4_C1/runs/b0/panel_orig/*.jsonl (first lines, format only; not used)",
+  "research_reset/experiments/E020_camera_consistency/records_{moge2_vitl,metricanything,foundationgeo,unidepthv2}.jsonl",
+  "research_reset/experiments/E020_camera_consistency/model_moge2_vitl.json",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/cohort_v1.json",
+  "DepthModelMax_Research/v6_v7_research_text/campaigns/v6_development_20261216/session2/experiments/V6S2-03_zeroshot_arkitscenes+tum/per_view.csv (first lines; not used)",
+  "iLab (read-only): /common/users/$USER/vo/results/tumref/moge2.jsonl (first record, scene count); data/mb/<set>/*.npz (array shapes of every 25th file); data/moge_eval/<set>/**/meta.json (normalised intrinsics); folder listings of results/, results/x16, data/"
+ ],
+ "ambiguities": [
+  "M622.1: 'middle photo' read as the median over the 179 photos of |paired difference| per model and camera (X22 SPEC C1), largest of 10 = .00051; per set it reaches .0021 (iBims-1). The printed .0006 is a bound ('to within').",
+  "Verdict words (M687.*, M675.w2, M689.w1, M639.w1): seed-dependent near the border. Primary words from the mean ends of 10 seeds x B=1000, checked against the majority of 20 seeds x B=10,000. UniK3D-L over MoGe-2, U, whole, most tokens is 'ahead' with my draws (14 of 20 seeds at B=10,000) and so counts as a change: M687.4 = 4 (3 without it). Cut, six sets: UniK3D-L U at most tokens 'not shown' (5 of 20 seeds 'ahead'): M687.14 = 3 (4 with it).",
+  "M639.8: the paper does not give B for the 20-seed count; the count depends strongly on B: expected number of 20 seeds with the NYUv2 interval below 0 is 3.4 at B=10,000, 6.0 at 4,000, 7.0 at 2,000, 8.2 at 1,000; a single group of 20 seeds varies by about +-1.6.",
+  "M639.w1: NYUv2 upper end sits near 0 (+.2 to +.3 on average over 200 seeds); with seeds 1-10 at B=1000 the mean upper end was -.13 (alternative count 1).",
+  "191 older photos (E020): DIODE's 80 photos come from 19 scans, not 20; places used: NYUv2 blocks (40), KITTI drives (28), ETH3D scenes (10), DIODE scans (19).",
+  "M685.6-9: models, average and camera not stated. Primary: mean over the five X22 models, whole photos, true camera, paired photos; 'first' scene = larger offset (scene5, then scene10). The median over the five models gives .689, .069, .508, .305 (alternatives).",
+  "M685.4/M685.5: percent taken as 100|ln|; ratio forms differ by <.05 points.",
+  "M685.1/2/w1: the scene's median plane normal taken over all main pairs of the scene; taking it only over pairs with a table value changes scene5 from 18 to 6.",
+  "M624.w2: no raw record of the masks of the older uncut TUM-Ref runs found; the count rests on the paper's model list and settings.",
+  "M647.w2 ('one car') and M675.w1 ('far from the middle', no threshold) are partly structural; M675.w1 uses computed turns (DDAD 6.84, iBims-1 4.34, others <= 1.64 degrees).",
+  "Place counts from stored labels match Table 4 for all seven benchmarks: NYUv2 157, KITTI 28, ETH3D 10, iBims-1 100, DDAD 50, HAMMER 7, DIODE 20."
+ ],
+ "notes": "Method (paper section 3.1): e per photo as stored; |e| averaged photos-equal within place, places-equal within set, sets equal; gain % = 100(1 - M_model/M_ref); 95% percentile intervals over places redrawn with replacement within each set, same draws for all models of a comparison; reported ends are means over 10 seeds x B=1000 with sd; words checked with 20 seeds x B=10,000. Constant .0407 added to every MoGe-2 photo error (fixed, not refitted). Most tokens: whole = X22 frame W (+ DIODE published), cut = DIMED published. Few tokens: X25 level 'low' frames W/L, DIODE frame W (camera K = 1,321 px). Truth scatter (M685.10) = sqrt(mean over places of centred a*b) from section 3.4 (c = 1 - mean(D^2)/(2V)), exact over all 7^7 ordered draws. Outputs in /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/D11_new/recompute/N5_S8/ (recomputed.json, NOTES.md, scripts lib.py, tokens.py, misc.py, hammer.py, m622.py, s6_seeds.py, build_return.py and *_out.json). CPU only; iLab read-only (no jobs). Blindness incidents: step2_2a_words.json (head, 600 chars) opened while listing formats; CHECKS.md grepped for file paths; parity.json (aggregate) opened; none used for values."
+}

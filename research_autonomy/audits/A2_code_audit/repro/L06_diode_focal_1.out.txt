@@ -1,0 +1,9 @@
+(a) original main(), seed 0:
+    depth along the ray, read as along the axis: 499 pairs with an answer; fitted / true focal length: middle 1.39, half of the pairs 1.30 to 1.61, 95% 0.99 to 3.05
+    re-computed with the original filter: 499 of 562 pairs; middle 1.39, half 1.30 to 1.61, 95% 0.99 to 3.05
+    as printed in the paper: "about 1.4 times ... 1.3 to 1.6 times for half of them"
+(b) pairs with a square solution anywhere in 50 px .. 1e6 px: 506 of 562; middle 1.39, half 1.30 to 1.61, 95% 0.76 to 3.32
+    added outside the original grid: [('edge high', np.float64(4.68)), ('edge high', np.float64(6.52)), ('edge low', np.float64(0.16)), ('edge low', np.float64(0.15)), ('edge high', np.float64(8.08)), ('edge low', np.float64(0.11)), ('edge low', np.float64(0.09))]
+    pairs with no square solution at any focal (no answer exists): 56 {'edge low': 0, 'edge high': 36, 'not perpendicular': 20}
+    at shown precision: about 1.4, 1.3 to 1.6 (paper: about 1.4, 1.3 to 1.6)
+(c) finder imputation, all 562 pairs incl. 56 without any answer: middle 1.40, half 1.30 to 1.73

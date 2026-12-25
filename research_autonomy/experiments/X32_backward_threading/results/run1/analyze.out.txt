@@ -1,0 +1,33 @@
+protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown
+arm     AbsRel K  AbsRel U   |e| K   |e| U   bad K   bad U
+full      0.0898    0.1868  0.0330  0.2086  0.0000  0.0000
+C         0.6041    0.4930  0.9668  0.7159  0.0000  0.0000
+A         0.3608    0.4134  0.4513  0.5371  0.0000  0.0000
+D_A       0.6744    0.7071  1.1581  1.2631  0.0000  0.0000
+E_A0      0.7443    0.7583  1.3832  1.4416  0.0000  0.0000
+E_A1      0.6083    0.6475  0.9632  1.0665  0.0000  0.0000
+E_A2      0.3632    0.3193  0.4371  0.3666  0.0000  0.0000
+B         0.8606    0.7608  2.0715  1.5930  0.0000  0.0000
+C_B       0.2825    0.3989  0.1785  0.4793  0.0000  0.0000
+D_B       0.7889    0.7872  1.5748  1.5656  0.0000  0.0000
+E_B0      0.8743    0.8677  2.1148  2.0659  0.0000  0.0000
+E_B1      0.7188    0.6682  1.3341  1.1721  0.0000  0.0000
+E_B2      0.7693    0.7926  1.4876  1.5959  0.0000  0.0000
+B0        0.8682    0.7795  2.1268  1.6798  0.0000  0.0000
+Bp        0.8475    0.6721  1.9660  1.2434  0.0000  0.0000
+
+[K_absrel] (PRIMARY, verdict; true camera given (K); protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown)
+  A: informative=False (C/full 6.73, bad 0.0000, profile wrecked True); rel vs C +0.403 [0.3672, 0.4404] beats_C=True; D_A-C +0.0702 [0.0638, 0.0764] D_worse=True; A-mean(E) -0.2111 [-0.2361, -0.1891] E seeds [0.7443, 0.6083, 0.3632] beyond_E=True within_noise=False; passes=False
+     description: D_A-mean(E) +0.1024 [0.0936, 0.1115]; A/full 4.016 [3.4423, 4.653] little_loss(<= 1.1)=False; owner-literal (vs uniform rank C) met=True rel +0.403 [0.3672, 0.4404]
+  B: informative=False (C_B/full 3.15, bad 0.0000, profile wrecked True); rel vs C_B -2.046 [-2.2078, -1.8753] beats_C=False; D_B-C_B +0.5063 [0.4873, 0.5232] D_worse=True; B-mean(E) +0.0732 [0.0564, 0.0895] E seeds [0.8743, 0.7188, 0.7693] beyond_E=False within_noise=True; passes=False
+     description: D_B-mean(E) +0.0014 [-0.012, 0.0164]; B/full 9.581 [8.2484, 11.0313] little_loss(<= 1.1)=False; owner-literal (vs uniform rank C) met=False rel -0.425 [-0.4666, -0.3866]
+  verdict on K_absrel: UNINFORMATIVE
+
+[U_absrel] (secondary, description only; true camera not given (U); protocol: KITTI held-out 200 photos / 21 drives of 2011-09-26; MoGe benchmark cut 750x375 (native, MoGe loader); 3600 tokens; fp32; raw metric depth, no alignment; K = true intrinsics given, U = intrinsics unknown)
+  A: informative=True (C/full 2.64, bad 0.0000, profile wrecked False); rel vs C +0.162 [0.1158, 0.2083] beats_C=True; D_A-C +0.2141 [0.2032, 0.2247] D_worse=True; A-mean(E) -0.1617 [-0.1827, -0.1426] E seeds [0.7583, 0.6475, 0.3193] beyond_E=False within_noise=False; passes=False
+     description: D_A-mean(E) +0.1320 [0.1228, 0.1415]; A/full 2.213 [1.8975, 2.5528] little_loss(<= 1.1)=False; owner-literal (vs uniform rank C) met=True rel +0.162 [0.1158, 0.2083]
+  B: informative=False (C_B/full 2.14, bad 0.0000, profile wrecked True); rel vs C_B -0.907 [-1.0738, -0.7771] beats_C=False; D_B-C_B +0.3883 [0.3641, 0.418] D_worse=True; B-mean(E) -0.0154 [-0.0414, 0.0083] E seeds [0.8677, 0.6682, 0.7926] beyond_E=False within_noise=True; passes=False
+     description: D_B-mean(E) +0.0111 [-0.0048, 0.0289]; B/full 4.073 [3.4535, 4.7611] little_loss(<= 1.1)=False; owner-literal (vs uniform rank C) met=False rel -0.543 [-0.6175, -0.4683]
+  verdict on U_absrel: NEITHER
+
+VERDICT (primary, K_absrel): UNINFORMATIVE

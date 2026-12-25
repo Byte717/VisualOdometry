@@ -1,0 +1,1438 @@
+{
+ "group": "G04_table4",
+ "task": "G04_table4",
+ "items": [
+  {
+   "id": "L77.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L239.1; same computation.",
+   "point": 20,
+   "method": "Count of distinct places in the stored per-photo data. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L229.w1",
+   "status": "computed",
+   "point": 3,
+   "cannot_reason": "",
+   "method": "Count of the ten Table 4 sets where truth scatter s = sqrt(mean((a-abar)(b-bbar))) exceeds min over the two lines of sqrt(mean((x-xbar)^2)) (RMS place scatter of the steadier line, line 249). Sets: iBims-1 s=0.1291 vs 0.1129, FIORD s=0.0757 vs 0.0558, KITTI s=0.0460 vs 0.0415.",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed. Steadier line = the line with the smaller centred RMS place scatter.",
+   "note": "Sets with dagger: iBims-1, FIORD, KITTI"
+  },
+  {
+   "id": "L233.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 100,
+   "method": "Count of distinct places in the stored per-photo data. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L233.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.05835,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L233.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.006801,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L233.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.694775,
+   "lo": 0.445604,
+   "hi": 0.807787,
+   "lo_sd": 0.00717,
+   "hi_sd": 0.003459,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L233.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.72987,
+   "lo": 0.464136,
+   "hi": 0.822169,
+   "lo_sd": 0.007952,
+   "hi_sd": 0.002459,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L233.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.129149,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.1129, dagger=True. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L233.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -27.579,
+   "lo": -37.712,
+   "hi": -15.734,
+   "lo_sd": 0.553,
+   "hi_sd": 0.492,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: Uni (RMS MoGe 0.1907, Uni 0.1131, average 0.1443). iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L234.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 50,
+   "method": "Count of distinct places in the stored per-photo data. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Place definition of section 3.1/S5 for Table 4 (blocks for NYUv2/DDAD, not photos)."
+  },
+  {
+   "id": "L234.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.02377,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L234.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.045187,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L234.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.612486,
+   "lo": 0.466097,
+   "hi": 0.719302,
+   "lo_sd": 0.00801,
+   "hi_sd": 0.003276,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L234.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.494513,
+   "lo": 0.295017,
+   "hi": 0.627524,
+   "lo_sd": 0.008319,
+   "hi_sd": 0.004487,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L234.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.033999,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0439, dagger=False. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L234.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -8.533,
+   "lo": -26.663,
+   "hi": 6.557,
+   "lo_sd": 0.647,
+   "hi_sd": 0.465,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.0499, Uni 0.0692, average 0.0542). DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds.",
+   "alternatives": [
+    {
+     "label": "better line fixed to the full-set better line (MoGe) in every redraw",
+     "lo": -26.663,
+     "hi": 6.617,
+     "point": -8.533
+    }
+   ]
+  },
+  {
+   "id": "L235.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 7,
+   "method": "Count of distinct places in the stored per-photo data. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L235.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.051333,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L235.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.227809,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L235.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.603094,
+   "lo": -0.359866,
+   "hi": 0.883305,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.359866,
+    "lower": -0.359866,
+    "higher": -0.359866,
+    "nearest": -0.359866,
+    "midpoint": -0.359866
+   },
+   "hi_alts": {
+    "linear": 0.883305,
+    "lower": 0.883305,
+    "higher": 0.883305,
+    "nearest": 0.883305,
+    "midpoint": 0.883305
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.856163,
+     "hi": 0.933185,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L235.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.766998,
+   "lo": 0.036861,
+   "hi": 0.937314,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": 0.036861,
+    "lower": 0.036861,
+    "higher": 0.036861,
+    "nearest": 0.036861,
+    "midpoint": 0.036861
+   },
+   "hi_alts": {
+    "linear": 0.937314,
+    "lower": 0.937314,
+    "higher": 0.937314,
+    "nearest": 0.937314,
+    "midpoint": 0.937314
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws.",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.775595,
+     "hi": 0.973858,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L235.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.149088,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.1650, dagger=False. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L235.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -16.247,
+   "lo": -52.458,
+   "hi": 19.532,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -52.458,
+    "lower": -52.458,
+    "higher": -52.458,
+    "nearest": -52.458,
+    "midpoint": -52.458
+   },
+   "hi_alts": {
+    "linear": 19.532,
+    "lower": 19.532,
+    "higher": 19.532,
+    "nearest": 19.532,
+    "midpoint": 19.532
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.1827, Uni 0.2813, average 0.2123). HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; exact enumeration.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -97.155,
+     "hi": 70.75,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L236.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.079438,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L236.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.08226,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L236.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.602025,
+   "lo": -0.509769,
+   "hi": 0.731247,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.509769,
+    "lower": -0.509769,
+    "higher": -0.509769,
+    "nearest": -0.509769,
+    "midpoint": -0.509769
+   },
+   "hi_alts": {
+    "linear": 0.731247,
+    "lower": 0.731247,
+    "higher": 0.731247,
+    "nearest": 0.731247,
+    "midpoint": 0.731247
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.691124,
+     "hi": 0.740875,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L236.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.414085,
+   "lo": -0.854841,
+   "hi": 0.978443,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.854841,
+    "lower": -0.854841,
+    "higher": -0.854841,
+    "nearest": -0.854841,
+    "midpoint": -0.854841
+   },
+   "hi_alts": {
+    "linear": 0.978443,
+    "lower": 0.978443,
+    "higher": 0.978443,
+    "nearest": 0.978443,
+    "midpoint": 0.978443
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws.",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.854841,
+     "hi": 0.978443,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L236.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.075661,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0558, dagger=True. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L236.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -31.54,
+   "lo": -66.426,
+   "hi": 41.618,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -66.426,
+    "lower": -66.426,
+    "higher": -66.426,
+    "nearest": -66.426,
+    "midpoint": -66.426
+   },
+   "hi_alts": {
+    "linear": 41.618,
+    "lower": 41.618,
+    "higher": 41.618,
+    "nearest": 41.618,
+    "midpoint": 41.618
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.0971, Uni 0.1769, average 0.1277). FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; exact enumeration.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -360.692,
+     "hi": 50.824,
+     "point": null
+    },
+    {
+     "label": "better line fixed to the full-set better line (MoGe) in every redraw",
+     "lo": -63.455,
+     "hi": 48.256,
+     "point": -31.54
+    }
+   ]
+  },
+  {
+   "id": "L237.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.294683,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L237.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.015849,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L237.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.546934,
+   "lo": 0.373326,
+   "hi": 0.717176,
+   "lo_sd": 0.007008,
+   "hi_sd": 0.005309,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L237.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.713482,
+   "lo": 0.571656,
+   "hi": 0.857046,
+   "lo_sd": 0.00606,
+   "hi_sd": 0.003616,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L237.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.286388,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.3352, dagger=False. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L237.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -2.008,
+   "lo": -28.88,
+   "hi": 13.117,
+   "lo_sd": 1.46,
+   "hi_sd": 0.446,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: Uni (RMS MoGe 0.4463, Uni 0.3432, average 0.3501). ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds.",
+   "alternatives": [
+    {
+     "label": "better line fixed to the full-set better line (Uni) in every redraw",
+     "lo": -28.88,
+     "hi": 17.787,
+     "point": -2.008
+    }
+   ]
+  },
+  {
+   "id": "L238.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 157,
+   "method": "Count of distinct places in the stored per-photo data. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Place definition of section 3.1/S5 for Table 4 (blocks for NYUv2/DDAD, not photos)."
+  },
+  {
+   "id": "L238.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.003225,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L238.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.075527,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L238.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.397023,
+   "lo": 0.238238,
+   "hi": 0.522291,
+   "lo_sd": 0.008378,
+   "hi_sd": 0.006923,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L238.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.772275,
+   "lo": 0.68788,
+   "hi": 0.836502,
+   "lo_sd": 0.00425,
+   "hi_sd": 0.002257,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L238.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.053253,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0588, dagger=False. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L238.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -8.195,
+   "lo": -18.553,
+   "hi": 1.264,
+   "lo_sd": 0.454,
+   "hi_sd": 0.416,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.0624, Uni 0.0957, average 0.0675). NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L239.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 20,
+   "method": "Count of distinct places in the stored per-photo data. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L239.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.113019,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L239.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.041193,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L239.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.297349,
+   "lo": -0.096273,
+   "hi": 0.682685,
+   "lo_sd": 0.015113,
+   "hi_sd": 0.015911,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L239.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.140646,
+   "lo": -0.197943,
+   "hi": 0.461641,
+   "lo_sd": 0.013829,
+   "hi_sd": 0.009775,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L239.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.047409,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0846, dagger=False. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L239.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 13.06,
+   "lo": -8.073,
+   "hi": 27.258,
+   "lo_sd": 1.051,
+   "hi_sd": 0.5,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.1412, Uni 0.1628, average 0.1227). DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds.",
+   "alternatives": [
+    {
+     "label": "better line fixed to the full-set better line (MoGe) in every redraw",
+     "lo": -7.857,
+     "hi": 28.963,
+     "point": 13.06
+    }
+   ]
+  },
+  {
+   "id": "L240.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 10,
+   "method": "Count of distinct places in the stored per-photo data. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L240.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.004348,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L240.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.105409,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L240.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.086957,
+   "lo": -0.508634,
+   "hi": 0.656943,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.508634,
+    "lower": -0.508634,
+    "higher": -0.508634,
+    "nearest": -0.508634,
+    "midpoint": -0.508634
+   },
+   "hi_alts": {
+    "linear": 0.656943,
+    "lower": 0.656943,
+    "higher": 0.656943,
+    "nearest": 0.656943,
+    "midpoint": 0.656943
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.648586,
+     "hi": 0.776144,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L240.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.197504,
+   "lo": -0.514414,
+   "hi": 0.672002,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.514414,
+    "lower": -0.514414,
+    "higher": -0.514414,
+    "nearest": -0.514414,
+    "midpoint": -0.514414
+   },
+   "hi_alts": {
+    "linear": 0.672002,
+    "lower": 0.672002,
+    "higher": 0.672002,
+    "nearest": 0.672002,
+    "midpoint": 0.672002
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws.",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.697661,
+     "hi": 0.765413,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L240.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.04103,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0748, dagger=False. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L240.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -16.847,
+   "lo": -97.273,
+   "hi": 19.219,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -97.273,
+    "lower": -97.273,
+    "higher": -97.273,
+    "nearest": -97.273,
+    "midpoint": -97.273
+   },
+   "hi_alts": {
+    "linear": 19.219,
+    "lower": 19.219,
+    "higher": 19.219,
+    "nearest": 19.219,
+    "midpoint": 19.219
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.0749, Uni 0.1502, average 0.0875). ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; exact enumeration.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives).",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -156.306,
+     "hi": 33.617,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L241.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.036071,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": -0.036709,
+     "lo": null,
+     "hi": null
+    }
+   ]
+  },
+  {
+   "id": "L241.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.150813,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": 0.149756,
+     "lo": null,
+     "hi": null
+    }
+   ]
+  },
+  {
+   "id": "L241.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.236161,
+   "lo": -0.472167,
+   "hi": -0.038056,
+   "lo_sd": 0.011494,
+   "hi_sd": 0.007115,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": -0.226815,
+     "lo": -0.472828,
+     "hi": -0.012333
+    }
+   ]
+  },
+  {
+   "id": "L241.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.347319,
+   "lo": -0.129414,
+   "hi": 0.826871,
+   "lo_sd": 0.019186,
+   "hi_sd": 0.011052,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": 0.376897,
+     "lo": -0.062972,
+     "hi": 0.833707
+    }
+   ]
+  },
+  {
+   "id": "L241.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.039345,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0521, dagger=False. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": 0.041819,
+     "lo": null,
+     "hi": null
+    }
+   ]
+  },
+  {
+   "id": "L241.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -25.176,
+   "lo": -102.488,
+   "hi": 19.258,
+   "lo_sd": 3.68,
+   "hi_sd": 1.579,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: MoGe (RMS MoGe 0.0634, Uni 0.1701, average 0.0793). RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": -25.137,
+     "lo": -103.986,
+     "hi": 20.672
+    }
+   ]
+  },
+  {
+   "id": "L242.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 28,
+   "method": "Count of distinct places in the stored per-photo data. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L242.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.128271,
+   "method": "Mean over places of the MoGe-line place error (a), signed, ln units. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L242.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.047456,
+   "method": "Mean over places of the Uni-line place error (b), signed, ln units. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L242.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -0.318825,
+   "lo": -0.705155,
+   "hi": -0.04746,
+   "lo_sd": 0.008936,
+   "hi_sd": 0.007455,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L242.5",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.685909,
+   "lo": 0.300479,
+   "hi": 0.814815,
+   "lo_sd": 0.016925,
+   "hi_sd": 0.004167,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L242.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": 0.046043,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.0415, dagger=True. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L242.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "",
+   "point": -3.31,
+   "lo": -52.81,
+   "hi": 45.277,
+   "lo_sd": 1.952,
+   "hi_sd": 1.561,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Against the better line, %: 100*(1 - RMS((a+b)/2)/min(RMS(a),RMS(b))), RMS over places (uncentred). Better line on the full set: Uni (RMS MoGe 0.1446, Uni 0.0630, average 0.0651). KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places; bootstrap.",
+   "ambiguity": "Primary: value = 100*(1 - RMS((a+b)/2) / min(RMS(a), RMS(b))), RMS over places of the uncentred place errors; the average is the mean of the two lines' signed place errors (the only option with stored per-photo e; the error of an averaged depth map cannot be computed from stored data); in every redraw the statistic is recomputed including the min, i.e. the better line is picked again per redraw. Alternative: better line fixed to the one better on the full set (given in alternatives where it differs). Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L245.3",
+   "status": "computed",
+   "point": 0.036861,
+   "cannot_reason": "",
+   "method": "Lower end of the exact 95% interval of c_place on HAMMER (7 places), as L235.5.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws.",
+   "alternatives": [
+    {
+     "label": "percentile method linear",
+     "point": 0.036861,
+     "lo": null,
+     "hi": null
+    },
+    {
+     "label": "percentile method lower",
+     "point": 0.036861,
+     "lo": null,
+     "hi": null
+    },
+    {
+     "label": "percentile method higher",
+     "point": 0.036861,
+     "lo": null,
+     "hi": null
+    },
+    {
+     "label": "percentile method nearest",
+     "point": 0.036861,
+     "lo": null,
+     "hi": null
+    },
+    {
+     "label": "percentile method midpoint",
+     "point": 0.036861,
+     "lo": null,
+     "hi": null
+    },
+    {
+     "label": "each distinct multiset counted once (unweighted), linear",
+     "point": -0.775595,
+     "lo": null,
+     "hi": null
+    }
+   ],
+   "note": "Repeats the lower end of L235.5."
+  },
+  {
+   "id": "L247.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L237.5; same computation.",
+   "point": 0.713482,
+   "lo": 0.571656,
+   "hi": 0.857046,
+   "lo_sd": 0.00606,
+   "hi_sd": 0.003616,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L247.2",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L241.5; same computation.",
+   "point": 0.347319,
+   "lo": -0.129414,
+   "hi": 0.826871,
+   "lo_sd": 0.019186,
+   "hi_sd": 0.011052,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": 0.376897,
+     "lo": -0.062972,
+     "hi": 0.833707
+    }
+   ]
+  },
+  {
+   "id": "L247.3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L236.5; same computation.",
+   "point": 0.414085,
+   "lo": -0.854841,
+   "hi": 0.978443,
+   "exact_interval": true,
+   "lo_alts": {
+    "linear": -0.854841,
+    "lower": -0.854841,
+    "higher": -0.854841,
+    "nearest": -0.854841,
+    "midpoint": -0.854841
+   },
+   "hi_alts": {
+    "linear": 0.978443,
+    "lower": 0.978443,
+    "higher": 0.978443,
+    "nearest": 0.978443,
+    "midpoint": 0.978443
+   },
+   "B": null,
+   "n_seeds": null,
+   "lo_sd": null,
+   "hi_sd": null,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws.",
+   "alternatives": [
+    {
+     "label": "exact interval, each distinct multiset of places counted once (unweighted), linear",
+     "lo": -0.854841,
+     "hi": 0.978443,
+     "point": null
+    }
+   ]
+  },
+  {
+   "id": "L251.8",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L242.5; same computation.",
+   "point": 0.685909,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. KITTI: 28 places = drives (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L251.11",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L233.5; same computation.",
+   "point": 0.72987,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L251.12",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L235.6; same computation.",
+   "point": 0.149088,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.1650, dagger=False. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L251.13",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L237.6; same computation.",
+   "point": 0.286388,
+   "method": "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) over places, ln units; dagger if s > min over lines of sqrt(mean((x-xbar)^2)). Here steadier-line scatter = 0.3352, dagger=False. ZEDD: 46 places = scenes (field scene of zedd.jsonl.gz, one photo each); own runs, R2 gate1 records zedd.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed."
+  },
+  {
+   "id": "L251.14",
+   "status": "computed",
+   "point": 0.039345,
+   "cannot_reason": "",
+   "method": "Smallest truth scatter s among the sets whose c_place 95% interval (primary) includes 0: FIORD 0.0757, DIODE 0.0474, ETH3D 0.0410, RELLIS-3D 0.0393; min = RELLIS-3D.",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed. The four sets are taken from our own c_place intervals.",
+   "note": "Equals the RELLIS-3D truth scatter (L241.6 if RELLIS-3D)."
+  },
+  {
+   "id": "L251.15",
+   "status": "computed",
+   "point": 0.075661,
+   "cannot_reason": "",
+   "method": "Largest truth scatter s among the same sets: FIORD 0.0757, DIODE 0.0474, ETH3D 0.0410, RELLIS-3D 0.0393; max = FIORD.",
+   "ambiguity": "Truth scatter s read from section 3.4 and line 249: a truth error t, unrelated to the models, added to both lines that share nothing gives c_place = s^2 / ((var a + var b)/2), so s = sqrt(mean((a-abar)(b-bbar))) = sqrt(c_place*(mean((a-abar)^2)+mean((b-bbar)^2))/2), population means over places. No interval printed. The four sets are taken from our own c_place intervals.",
+   "note": "Equals the FIORD truth scatter (L236.6 if FIORD)."
+  },
+  {
+   "id": "L251.17",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L236.5; same computation.",
+   "point": 0.414085,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. FIORD: 4 places = scenes (field scene of fiord.jsonl.gz, 92 views); own runs, R2 gate1 records fiord.jsonl.gz, arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; exact enumeration.",
+   "ambiguity": "Exact interval: \"all possible draws\" read as all n^n ordered redraws of the n places, equally likely (enumerated as multisets weighted by multinomial counts); percentile at 2.5/97.5 on that list. With this weighting all five numpy percentile methods give the same ends here. Alternative reading: every distinct multiset counted once (given in alternatives). Redraws that contain only one distinct place leave c_place undefined (0/0); they are left out (nanpercentile). Exact sets: HAMMER 7 of 7^7, ETH3D 10 of 10^10, FIORD 4 of 4^4 ordered draws."
+  },
+  {
+   "id": "L255.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L241.4; same computation. All four models.",
+   "point": -0.236161,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": -0.226815,
+     "lo": null,
+     "hi": null
+    }
+   ]
+  },
+  {
+   "id": "L255.4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L241.5; same computation. All four models.",
+   "point": 0.347319,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. RELLIS-3D: 20 places = blocks of time (field scene of rellis.jsonl.gz, 10 photos each, 200 photos); own runs, R2 gate1 records rellis.jsonl.gz (motion-compensated laser), arms /U. MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds. RELLIS-3D: primary rellis.jsonl.gz (laser points corrected for vehicle motion, as the paper says in S7); rellis_nocomp.jsonl.gz values given as alternative.",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D without motion compensation (rellis_nocomp.jsonl.gz)",
+     "point": 0.376897,
+     "lo": null,
+     "hi": null
+    }
+   ]
+  },
+  {
+   "id": "L255.10",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L234.5; same computation. All four models.",
+   "point": 0.494513,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. DDAD: 50 places = blocks of 80 frame numbers: floor(frame/80), frame number parsed from stored file name val/<frame>/<camera> (1,000 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L292.w4",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L235.1; same computation.",
+   "point": 7,
+   "method": "Count of distinct places in the stored per-photo data. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L297.w1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L235.1; same computation.",
+   "point": 7,
+   "method": "Count of distinct places in the stored per-photo data. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L298.w1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L240.1; same computation.",
+   "point": 10,
+   "method": "Count of distinct places in the stored per-photo data. ETH3D: 10 places = scenes (stored label pl; 373 photos, locked scenes not in the store); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L453.w3",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L235.1; same computation.",
+   "point": 7,
+   "method": "Count of distinct places in the stored per-photo data. HAMMER: 7 places = scenes (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L520.1",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L239.1; same computation.",
+   "point": 20,
+   "method": "Count of distinct places in the stored per-photo data. DIODE: 20 places = scans (stored label pl); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place).",
+   "ambiguity": ""
+  },
+  {
+   "id": "L568.7",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L233.5; same computation.",
+   "point": 0.72987,
+   "method": "c_place = c computed on a-abar, b-bbar (each line's set average over places subtracted; in every redraw the averages of the drawn places), means over places. iBims-1: 100 places = every photo its own place (stored label pl, 100 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  },
+  {
+   "id": "L649.6",
+   "status": "computed",
+   "cannot_reason": "",
+   "note": "Repeats L238.4; same computation.",
+   "point": 0.397023,
+   "lo": 0.238238,
+   "hi": 0.522291,
+   "lo_sd": 0.008378,
+   "hi_sd": 0.006923,
+   "n_seeds": 20,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "c = 2 mean(ab)/(mean(a^2)+mean(b^2)), means over places. NYUv2: 157 places = blocks of 8 photo numbers: floor(number/8), number = stored file name (654 photos); published runs of [1] (errors_44runs.npz). MoGe line a = mean of MoGe-2 (moge2) and MetricAnything point-map (metricanything_pointmap) signed e; Uni line b = mean of UniDepthV2-L (unidepth_v2) and UniK3D-L (unik3d) signed e; unknown camera. Place error = mean over the photos of the place (photos equal within a place). 95% interval by redrawing places with replacement; bootstrap.",
+   "ambiguity": "Bootstrap: places redrawn with replacement within the set, B=1000 per seed, 20 seeds, numpy linear percentile 2.5/97.5; lo/hi = mean over seeds, lo_sd/hi_sd = SD over seeds."
+  }
+ ],
+ "files_read": [
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/audits/A1_replication/LIST.json (rows of G04_table4 only)",
+  "research_autonomy/audits/A1_replication/LIST.md (lines 1-60: how made, kinds, Tolerances, Blindness, counts)",
+  "research_autonomy/reports/PAPER_DRAFT.md (lines 60-134, 200-309, 453, 505-574, 649)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/rellis.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/rellis_nocomp.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz",
+  "(directory listings only: research_autonomy/results/dimed_errors/, research_autonomy/experiments/R2/, research_autonomy/experiments/R2/gate1_records/, audits/A1_replication/, audits/A1_replication/recompute/)"
+ ],
+ "ambiguities": [
+  "Exact intervals (HAMMER, ETH3D, FIORD): \"all possible draws\" read as all n^n ordered redraws, equally likely (multisets weighted by multinomial counts). Alternative: distinct multisets counted once; given as alternatives. With the weighted reading all five numpy percentile methods coincide.",
+  "c_place in redraws made of one distinct place is undefined (0/0); such draws are left out (7 of 7^7 on HAMMER, 10 of 10^10 on ETH3D, 4 of 4^4 on FIORD; none in bootstrap draws).",
+  "Against the better line: better line re-picked in every redraw (primary) vs fixed to the full-set better line (alternative, differs on DDAD hi, FIORD, ZEDD hi, DIODE). Average of the lines = mean of signed place errors (a+b)/2; error of an averaged depth map is not computable from stored data. RMS over places.",
+  "Truth scatter s = sqrt(mean((a-abar)(b-bbar))) (= sqrt(c_place*(var a+var b)/2)), from section 3.4 and line 249; dagger when s > min over lines of the centred RMS place scatter.",
+  "RELLIS-3D: rellis.jsonl.gz (motion-compensated laser, S7 line 566) is primary; rellis_nocomp.jsonl.gz given as alternative.",
+  "NYUv2/DDAD places: floor(photo number/8) and floor(frame number/80) from the stored file names (photo-as-place exception of S5 not used for Table 4). These give 157 and 50 places.",
+  "Members: unknown-camera runs moge2, metricanything_pointmap, unidepth_v2, unik3d (npz) and the /U arms of the gate1 records; the npz runs unidepth_v2 and unik3d are taken to be the L sizes (the other sizes are named vitb/vits).",
+  "L251.14/L251.15: the \"four sets with no clear place part\" are taken from our own c_place intervals (those including 0): DIODE, FIORD, ETH3D, RELLIS-3D."
+ ],
+ "notes": "All 90 rows computed from raw per-photo stores. Place counts from stored labels match the Table 4 counts on all ten sets (iBims-1 100, DDAD 50, HAMMER 7, FIORD 4, ZEDD 46, NYUv2 157, DIODE 20, ETH3D 10, RELLIS-3D 20, KITTI 28). Bootstrap: 20 seeds x B=1000, numpy linear percentile, mean and SD over seeds. Exact sets enumerated over all n^n ordered draws. Scripts: recompute_g04.py (stats.json), build_output.py (recomputed.json)."
+}

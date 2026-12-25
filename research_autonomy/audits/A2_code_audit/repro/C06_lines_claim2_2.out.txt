@@ -1,0 +1,15 @@
+(a) nums2.py, original code, rerun:
+    R2 regression, FoundationGeo separate | same-line pairs 33, mean rho same 0.73 cross 0.41 | label alone -4.6 [-6.5, -2.3]; label with rho -1.1 [-3.7, 0.7]; rho -5.5 [-7.7, -2.5]
+    R2 regression, FoundationGeo in MoGe | same-line pairs 40, mean rho same 0.70 cross 0.40 | label alone -5.1 [-6.6, -2.6]; label with rho -2.3 [-4.6, -0.4]; rho -4.6 [-6.4, -1.8]
+    R2 regression, table of LINES_SPEC (FG in MoGe, UniDepth+UniK3D, Depth Pro 1+2) | same-line pairs 53, mean rho same 0.67 cross 0.38 | label alone -6.1 [-7.1, -4.9]; label with rho -4.2 [-5.6, -2.3]; rho -2.7 [-4.7, -0.7]
+    identical to stored nums2.txt lines: True
+    R2 a_dimed.json lineage_fg_separate: same pairs 33, label with rho -1.1 [-3.6, 0.8]
+    R2 a_dimed.json lineage_fg_in_moge: same pairs 40, label with rho -2.3 [-4.5, -0.3]
+    R2 FAM: depth_pro and depthpro2 (4 sizes) are SEPARATE families in both R2 configurations; LINES_SPEC merges them.
+(b) same regression, fresh rng(1) per call (intervals are draws; point values exact):
+    A  as R2 fg_separate (UD, UK, FG, DP, DP2 own families) | same-line pairs 33 | label alone -4.6 [-6.4, -2.3]; label with rho -1.1 [-3.7, 0.8] (exact point -1.0977)
+    A* as worded, DP1+2 one line (UD, UK, FG own families) | same-line pairs 37 | label alone -4.7 [-6.2, -2.5]; label with rho -1.5 [-3.7, 0.5] (exact point -1.4573)
+    B  as R2 fg_in_moge (UD, UK, DP, DP2 own families) | same-line pairs 40 | label alone -5.1 [-6.7, -2.7]; label with rho -2.3 [-4.6, -0.2] (exact point -2.2521)
+    B* as worded, FG in MoGe, DP1+2 one line | same-line pairs 44 | label alone -5.1 [-6.5, -2.8]; label with rho -2.5 [-4.5, -0.7] (exact point -2.5238)
+    C- FG in MoGe, Uni merged, DP1 and DP2 apart | same-line pairs 49 | label alone -6.1 [-7.4, -4.8]; label with rho -3.7 [-5.7, -1.4] (exact point -3.6597)
+    C  LINES_SPEC (FG in MoGe, Uni merged, DP1+2) | same-line pairs 53 | label alone -6.1 [-7.1, -4.8]; label with rho -4.2 [-5.6, -2.3] (exact point -4.1575)

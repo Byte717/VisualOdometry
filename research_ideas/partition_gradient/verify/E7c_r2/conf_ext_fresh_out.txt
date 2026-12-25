@@ -1,0 +1,31 @@
+- planted lora-u: ext pick lr 0.03 / 16000; seeds 10-19 mean test 0.8857 (new runs (conf_ext_fresh.jsonl))
+- planted lora-galloc: ext pick lr 0.01 / 4000; seeds 10-19 mean test 0.8927 (builder fresh rows (same recipe))
+- planted lora-gboth: ext pick lr 0.003 / 8000; seeds 10-19 mean test 0.8960 (builder fresh rows (same recipe))
+- planted lora-ufill: ext pick lr 0.01 / 8000; seeds 10-19 mean test 0.8879 (builder fresh rows (same recipe))
+- planted lora-ginit-fill: ext pick lr 0.01 / 16000; seeds 10-19 mean test 0.8918 (new runs (conf_ext_fresh.jsonl))
+- global lora-u: ext pick lr 0.03 / 16000; seeds 10-19 mean test 0.8436 (new runs (conf_ext_fresh.jsonl))
+- global lora-galloc: ext pick lr 0.03 / 16000; seeds 10-19 mean test 0.8672 (new runs (conf_ext_fresh.jsonl))
+- global lora-gboth: ext pick lr 0.03 / 16000; seeds 10-19 mean test 0.8643 (new runs (conf_ext_fresh.jsonl))
+- global lora-ufill: ext pick lr 0.03 / 8000; seeds 10-19 mean test 0.8648 (builder fresh rows (same recipe))
+- global lora-ginit-fill: ext pick lr 0.03 / 16000; seeds 10-19 mean test 0.8672 (new runs (conf_ext_fresh.jsonl))
+
+| difference (extended-grid picks, seeds 10-19) | isolates | planted | global |
+|---|---|---|---|
+| lora-gboth - lora-u | HC1 | +1.0 [-0.1, +2.0] 8/10 UNCLEAR | +2.1 [+1.1, +3.0] 9/10 WORKS |
+| lora-ufill - lora-u | budget spend only | +0.2 [-1.2, +1.6] 4/10 UNCLEAR | +2.1 [+1.2, +3.0] 9/10 WORKS |
+| lora-galloc - lora-ufill | gradient ranks, random V | +0.5 [-0.3, +1.3] 7/10 UNCLEAR | +0.2 [-0.2, +0.7] 6/10 UNCLEAR |
+| lora-gboth - lora-ginit-fill | gradient ranks, gradient V | +0.4 [-0.3, +1.1] 7/10 UNCLEAR | -0.3 [-1.0, +0.4] 2/10 FAILS |
+| lora-ginit-fill - lora-ufill | gradient directions, fill ranks | +0.4 [-0.9, +1.5] 6/10 UNCLEAR | +0.2 [-0.3, +0.8] 5/10 UNCLEAR |
+| lora-gboth - lora-galloc | directions given gradient ranks | +0.3 [-0.3, +1.0] 6/10 UNCLEAR | -0.3 [-0.9, +0.3] 5/10 FAILS |
+| lora-gboth - lora-ufill | all gradient information | +0.8 [-0.0, +1.6] 6/10 UNCLEAR | -0.0 [-0.4, +0.3] 3/10 FAILS |
+
+| difference (extended-grid picks, seeds 0-19 pooled) | isolates | planted | global |
+|---|---|---|---|
+| lora-gboth - lora-u | HC1 | +1.3 [+0.5, +2.1] 15/20 WORKS | +3.1 [+2.3, +3.9] 19/20 WORKS |
+| lora-ufill - lora-u | budget spend only | +0.7 [-0.1, +1.6] 12/20 UNCLEAR | +2.6 [+2.0, +3.3] 19/20 WORKS |
+| lora-galloc - lora-ufill | gradient ranks, random V | +0.3 [-0.3, +0.8] 12/20 UNCLEAR | +0.1 [-0.4, +0.6] 11/20 UNCLEAR |
+| lora-gboth - lora-ginit-fill | gradient ranks, gradient V | +0.5 [-0.3, +1.4] 11/20 UNCLEAR | -0.3 [-0.7, +0.1] 4/20 FAILS |
+| lora-ginit-fill - lora-ufill | gradient directions, fill ranks | +0.1 [-0.9, +0.9] 11/20 UNCLEAR | +0.8 [+0.3, +1.2] 15/20 WORKS |
+| lora-gboth - lora-galloc | directions given gradient ranks | +0.3 [-0.3, +1.0] 12/20 UNCLEAR | +0.4 [-0.3, +1.0] 13/20 UNCLEAR |
+| lora-gboth - lora-ufill | all gradient information | +0.6 [-0.1, +1.2] 14/20 UNCLEAR | +0.5 [+0.0, +1.0] 11/20 UNCLEAR |
+EXIT 0

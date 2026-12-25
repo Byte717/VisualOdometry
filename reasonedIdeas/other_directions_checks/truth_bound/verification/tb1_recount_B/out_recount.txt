@@ -1,0 +1,64 @@
+iBims-1: 100 photos, 100 places, S 0.1291, V 0.02285, c_place 0.7299 (printed .73); DIMED rows 1679..1778, five models within 5.0e-07 of Table 4
+DDAD: 1000 photos, 50 places, S 0.0340, V 0.00234, c_place 0.4945 (printed .49); DIMED rows 1779..2778, five models within 5.0e-07 of Table 4
+HAMMER: 775 photos, 7 places, S 0.1491, V 0.02898, c_place 0.7670 (printed .77); DIMED rows 3550..4324, five models within 5.0e-07 of Table 4
+FIORD: 92 photos, 4 places, S 0.0757, V 0.01382, c_place 0.4141 (printed .41); gate1 match by moge2/U: 92 rows, one to one, all five /U arms within 1e-6 of Table 4
+ZEDD: 46 photos, 46 places, S 0.2864, V 0.11495, c_place 0.7135 (printed .71); gate1 match by moge2/U: 46 rows, one to one, all five /U arms within 1e-6 of Table 4
+NYUv2: 654 photos, 157 places, S 0.0533, V 0.00367, c_place 0.7723 (printed .77); DIMED rows 0..653, five models within 5.0e-07 of Table 4
+DIODE: 771 photos, 20 places, S 0.0474, V 0.01598, c_place 0.1406 (printed .14); DIMED rows 2779..3549, five models within 5.0e-07 of Table 4
+ETH3D: 373 photos, 10 places, S 0.0410, V 0.00852, c_place 0.1975 (printed .20); DIMED rows 1306..1678, five models within 5.0e-07 of Table 4
+RELLIS-3D: rellis_nocomp.jsonl.gz not used; its moge2/U, set by id order of the used match, differs by up to 0.1028
+RELLIS-3D: 200 photos, 20 places, S 0.0393, V 0.00446, c_place 0.3473 (printed .35); gate1 match by moge2/U: 200 rows, one to one, all five /U arms within 1e-6 of Table 4
+KITTI: 652 photos, 28 places, S 0.0460, V 0.00309, c_place 0.6859 (printed .69); DIMED rows 654..1305, five models within 5.0e-07 of Table 4
+control DDAD: U >= realised SD of the plant in 200 of 200 (median U - SD 0.0308); null control reproduces B exactly
+control KITTI: U >= realised SD of the plant in 200 of 200 (median U - SD 0.0233); null control reproduces B exactly
+control NYUv2: U >= realised SD of the plant in 200 of 200 (median U - SD 0.0331); null control reproduces B exactly
+control iBims-1: U >= realised SD of the plant in 200 of 200 (median U - SD 0.0611); null control reproduces B exactly
+control HAMMER: U >= realised SD of the plant in 181 of 200 (median U - SD 0.0694); null control reproduces B exactly
+control ZEDD: U >= realised SD of the plant in 200 of 200 (median U - SD 0.1569); null control reproduces B exactly
+
+set | group | places | S | V | c_place | R | B (run) | second (run) | U (run) | B^2/V | U^2/V | min(U^2/V, c_place) | mark
+iBims-1 | camera unknown | 100 | 0.1291 | 0.02285 | 0.730 | 22 | 0.0962 (foundationgeo) | 0.1129 (Uni line) | 0.1139 (foundationgeo) | 0.405 | 0.568 | 0.568 | PASS
+    a truth error unrelated to the runs can give at most .57 of c_place .73
+iBims-1 | true camera | 100 | 0.1291 | 0.02285 | 0.730 | 25 | 0.0776 (da3_metric_withK) | 0.0781 (foundationgeo_withK) | 0.0944 (da3_metric_withK) | 0.263 | 0.390 | 0.390 | PASS
+iBims-1 | verified five, camera unknown | 100 | 0.1291 | 0.02285 | 0.730 | 15 | 0.0962 (foundationgeo) | 0.1129 (Uni line) | 0.1132 (foundationgeo) | 0.405 | 0.561 | 0.561 | PASS
+iBims-1 | verified five, true camera | 100 | 0.1291 | 0.02285 | 0.730 | 13 | 0.0781 (foundationgeo_withK) | 0.0952 (unik3d_withK) | 0.0949 (foundationgeo_withK) | 0.267 | 0.394 | 0.394 | PASS
+DDAD | camera unknown | 50 | 0.0340 | 0.00234 | 0.495 | 19 | 0.0380 (depthpro2_h) | 0.0483 (foundationgeo) | 0.0499 (depthpro2_h) | 0.619 | 1.067 | 0.495 | no pass (U >= S)
+DDAD | true camera | 50 | 0.0340 | 0.00234 | 0.495 | 18 | 0.0247 (unik3d_withK) | 0.0282 (unidepth_v2_withK) | 0.0305 (unik3d_withK) | 0.260 | 0.399 | 0.399 | PASS
+DDAD | verified five, camera unknown | 50 | 0.0340 | 0.00234 | 0.495 | 12 | 0.0483 (foundationgeo) | 0.0495 (unik3d_vitb) | 0.0585 (foundationgeo) | 0.998 | 1.462 | 0.495 | no pass (U >= S)
+DDAD | verified five, true camera | 50 | 0.0340 | 0.00234 | 0.495 | 11 | 0.0247 (unik3d_withK) | 0.0282 (unidepth_v2_withK) | 0.0301 (unik3d_withK) | 0.260 | 0.389 | 0.389 | PASS
+HAMMER | camera unknown | 7 | 0.1491 | 0.02898 | 0.767 | 22 | 0.0769 (depthpro2_h) | 0.1344 (foundationgeo) | 0.1145 (depthpro2_h) | 0.204 | 0.453 | 0.453 | too few places to read; bound not reliable
+HAMMER | true camera | 7 | 0.1491 | 0.02898 | 0.767 | 25 | 0.0655 (depthpro2_h_withK) | 0.0786 (metricanything_depthmap) | 0.0952 (depthpro2_h_withK) | 0.148 | 0.313 | 0.313 | too few places to read
+HAMMER | verified five, camera unknown | 7 | 0.1491 | 0.02898 | 0.767 | 15 | 0.1344 (foundationgeo) | 0.1491 (moge2_vitb) | 0.1861 (foundationgeo) | 0.623 | 1.194 | 0.767 | too few places to read
+HAMMER | verified five, true camera | 7 | 0.1491 | 0.02898 | 0.767 | 13 | 0.0786 (metricanything_depthmap) | 0.1243 (moge2_vitb_withK) | 0.0965 (metricanything_depthmap) | 0.213 | 0.321 | 0.321 | too few places to read
+FIORD | camera unknown | 4 | 0.0757 | 0.01382 | 0.414 | 8 | 0.0540 (moge2/U) | 0.0558 (MoGe line) | 0.0706 (MoGe line) | 0.211 | 0.361 | 0.361 | too few places to read
+FIORD | true camera | 4 | 0.0757 | 0.01382 | 0.414 | 5 | 0.0516 (moge2/K) | 0.0684 (metricanything_pointmap/K) | 0.0689 (moge2/K) | 0.193 | 0.344 | 0.344 | too few places to read
+FIORD | verified five, camera unknown | 4 | 0.0757 | 0.01382 | 0.414 | 8 | 0.0540 (moge2/U) | 0.0558 (MoGe line) | 0.0706 (MoGe line) | 0.211 | 0.361 | 0.361 | too few places to read
+FIORD | verified five, true camera | 4 | 0.0757 | 0.01382 | 0.414 | 5 | 0.0516 (moge2/K) | 0.0684 (metricanything_pointmap/K) | 0.0689 (moge2/K) | 0.193 | 0.344 | 0.344 | too few places to read
+ZEDD | camera unknown | 46 | 0.2864 | 0.11495 | 0.713 | 8 | 0.2118 (foundationgeo/U) | 0.3138 (four-model average) | 0.2709 (foundationgeo/U) | 0.390 | 0.639 | 0.639 | PASS
+    a truth error unrelated to the runs can give at most .64 of c_place .71
+ZEDD | true camera | 46 | 0.2864 | 0.11495 | 0.713 | 5 | 0.2404 (foundationgeo/K) | 0.2913 (unidepth_v2/K) | 0.3467 (foundationgeo/K) | 0.503 | 1.046 | 0.713 | no pass (U >= S)
+ZEDD | verified five, camera unknown | 46 | 0.2864 | 0.11495 | 0.713 | 8 | 0.2118 (foundationgeo/U) | 0.3138 (four-model average) | 0.2709 (foundationgeo/U) | 0.390 | 0.639 | 0.639 | PASS
+ZEDD | verified five, true camera | 46 | 0.2864 | 0.11495 | 0.713 | 5 | 0.2404 (foundationgeo/K) | 0.2913 (unidepth_v2/K) | 0.3467 (foundationgeo/K) | 0.503 | 1.046 | 0.713 | no pass (U >= S)
+NYUv2 | camera unknown | 157 | 0.0533 | 0.00367 | 0.772 | 22 | 0.0508 (moge2_vitl_normal) | 0.0512 (moge3) | 0.0624 (moge2_vitl_normal) | 0.704 | 1.060 | 0.772 | no pass (U >= S)
+NYUv2 | true camera | 157 | 0.0533 | 0.00367 | 0.772 | 25 | 0.0403 (depthvlm_withK) | 0.0431 (moge2_vitl_normal_withK) | 0.0459 (depthvlm_withK) | 0.442 | 0.573 | 0.573 | PASS
+NYUv2 | verified five, camera unknown | 157 | 0.0533 | 0.00367 | 0.772 | 15 | 0.0508 (moge2_vitl_normal) | 0.0570 (four-model average) | 0.0619 (moge2_vitl_normal) | 0.704 | 1.044 | 0.772 | no pass (U >= S)
+NYUv2 | verified five, true camera | 157 | 0.0533 | 0.00367 | 0.772 | 13 | 0.0431 (moge2_vitl_normal_withK) | 0.0475 (foundationgeo_withK) | 0.0507 (moge2_vitl_normal_withK) | 0.507 | 0.701 | 0.701 | PASS
+DIODE | camera unknown | 20 | 0.0474 | 0.01598 | 0.141 | 22 | 0.0744 (moge2) | 0.0759 (moge3) | 0.0934 (moge3) | 0.347 | 0.546 | 0.141 | no pass (U >= S); no positive control (not a headline set)
+DIODE | true camera | 20 | 0.0474 | 0.01598 | 0.141 | 25 | 0.0243 (metric3d_v2_vitg_withK) | 0.0268 (metric3d_v2) | 0.0361 (metric3d_v2_vitg_withK) | 0.037 | 0.082 | 0.082 | PASS
+DIODE | verified five, camera unknown | 20 | 0.0474 | 0.01598 | 0.141 | 15 | 0.0744 (moge2) | 0.0766 (moge2_vitl_normal) | 0.0978 (moge2_vitl_normal) | 0.347 | 0.599 | 0.141 | no pass (U >= S)
+DIODE | verified five, true camera | 20 | 0.0474 | 0.01598 | 0.141 | 13 | 0.0553 (unik3d_withK) | 0.0716 (moge2_vitl_normal_withK) | 0.0813 (unik3d_withK) | 0.192 | 0.413 | 0.141 | no pass (U >= S)
+ETH3D | camera unknown | 10 | 0.0410 | 0.00852 | 0.198 | 17 | 0.0745 (metricanything_pointmap) | 0.0748 (MoGe line) | 0.1055 (moge2_vitb) | 0.650 | 1.306 | 0.198 | no pass (U >= S); no positive control (not a headline set)
+ETH3D | true camera | 10 | 0.0410 | 0.00852 | 0.198 | 22 | 0.0201 (depthvlm_withK) | 0.0620 (moge3_withK) | 0.0297 (depthvlm_withK) | 0.048 | 0.104 | 0.104 | PASS
+ETH3D | verified five, camera unknown | 10 | 0.0410 | 0.00852 | 0.198 | 10 | 0.0745 (metricanything_pointmap) | 0.0748 (MoGe line) | 0.1035 (moge2_vitb) | 0.650 | 1.258 | 0.198 | no pass (U >= S)
+ETH3D | verified five, true camera | 10 | 0.0410 | 0.00852 | 0.198 | 10 | 0.0649 (metricanything_pointmap_withK) | 0.0653 (moge2_withK) | 0.0903 (metricanything_pointmap_withK) | 0.493 | 0.957 | 0.198 | no pass (U >= S)
+RELLIS-3D | camera unknown | 20 | 0.0393 | 0.00446 | 0.347 | 8 | 0.0521 (MoGe line) | 0.0534 (metricanything_pointmap/U) | 0.0646 (MoGe line) | 0.609 | 0.937 | 0.347 | no pass (U >= S); no positive control (not a headline set)
+RELLIS-3D | true camera | 20 | 0.0393 | 0.00446 | 0.347 | 5 | 0.0388 (unidepth_v2/K) | 0.0580 (unik3d/K) | 0.0522 (unidepth_v2/K) | 0.337 | 0.611 | 0.347 | no pass (U >= S)
+RELLIS-3D | verified five, camera unknown | 20 | 0.0393 | 0.00446 | 0.347 | 8 | 0.0521 (MoGe line) | 0.0534 (metricanything_pointmap/U) | 0.0646 (MoGe line) | 0.609 | 0.937 | 0.347 | no pass (U >= S)
+RELLIS-3D | verified five, true camera | 20 | 0.0393 | 0.00446 | 0.347 | 5 | 0.0388 (unidepth_v2/K) | 0.0580 (unik3d/K) | 0.0522 (unidepth_v2/K) | 0.337 | 0.611 | 0.347 | no pass (U >= S)
+KITTI | camera unknown | 28 | 0.0460 | 0.00309 | 0.686 | 19 | 0.0336 (unidepth_v2_vitb) | 0.0359 (depthpro2_h) | 0.0434 (unidepth_v2_vitb) | 0.365 | 0.610 | 0.610 | PASS
+    a truth error unrelated to the runs can give at most .61 of c_place .69
+KITTI | true camera | 28 | 0.0460 | 0.00309 | 0.686 | 23 | 0.0183 (unidepth_v2_vits_withK) | 0.0193 (unik3d_withK) | 0.0237 (unik3d_withK) | 0.109 | 0.181 | 0.181 | PASS
+KITTI | verified five, camera unknown | 28 | 0.0460 | 0.00309 | 0.686 | 12 | 0.0336 (unidepth_v2_vitb) | 0.0389 (unik3d_vitb) | 0.0430 (unidepth_v2_vitb) | 0.365 | 0.597 | 0.597 | PASS
+KITTI | verified five, true camera | 28 | 0.0460 | 0.00309 | 0.686 | 11 | 0.0183 (unidepth_v2_vits_withK) | 0.0193 (unik3d_withK) | 0.0233 (unik3d_withK) | 0.109 | 0.175 | 0.175 | PASS
+
+KILL (U >= S on both DDAD and NYUv2, camera unknown): fires; DDAD U 0.0499 vs S 0.0340, NYUv2 U 0.0624 vs S 0.0533

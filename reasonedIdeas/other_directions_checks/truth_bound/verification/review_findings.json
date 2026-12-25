@@ -1,0 +1,188 @@
+{
+ "findings": [
+  {
+   "severity": "changes a verdict",
+   "claim_attacked": "ZEDD mark: 'PASS: a truth error unrelated to the runs can give at most 0.64 of c_place 0.71' (out.txt line 66)",
+   "finding": "The ZEDD PASS is the weakest of the three and does not hold up. (1) The margin is 5% (U .271 against S .286). (2) It rests on one run: with FoundationGeo left out, U is .408, and the next-smallest camera-unknown SD (four-model average, .314) is already above S. (3) It flips under reasonable alternative redraws. A normal-theory chi-square upper end at the same Bonferroni level gives .2880 >= .2864. Redrawing groups of 3 or 5 consecutive val IDs gives .297 and .289, both no pass; groups of 2 or 10 still pass. Whether consecutive IDs share rooms is unknown: the MoGe line shows some grouping by ID (eta^2 p .04 and .018) but foundationgeo/U shows none. (4) FoundationGeo (arXiv 2607) was released after ZEDD (arXiv 2603), so dates do not rule out exposure. Its released configs name sets that are not in its paper, and it uses an undescribed in-house set. (5) The Gate 1 '/U' arms were recentred with the true principal point, so they are not strictly camera-unknown.",
+   "evidence": "out.txt:35,66; scratch drop_family_out.txt (ZEDD -foundationgeo U .4076); alt_bounds_out.txt (ZEDD normal-theory U .2880); clusters_out.txt (id//3 U .2972, id//5 .2888, id//2 .2784, id//10 .2722); icc_out.txt; research_autonomy/code/train_overlap.md:27,40; experiments/X6_claim1/LINES_RESULT.md:292; experiments/R2/PROTOCOL.md:25,27. Scratch folder: /private/tmp/claude-501/s/183973490038/scratchpad/tb1_review/"
+  },
+  {
+   "severity": "changes a verdict",
+   "claim_attacked": "PREREG.md:47 'If every SD_r is an upper bound on sigma_t, then P(sigma_t > U_s) <= .05, up to the accuracy of the bootstrap'; KITTI PASS",
+   "finding": "Read as a claim about a population of places (that is what redrawing places assumes), the percentile-bootstrap upper end of an SD at level 1-.05/R falls badly short. For one run with normal place means, the miss rate is 6-23 times nominal: n=28 gives .060 against .0026 (t5: .126); n=46 gives .055 against .0063 (t5: .124); n=50 gives .035 (t5: .086); n=100 gives .019 (t5: .059). When the best run's own error is small (the only case where a PASS can happen), the union bound gains almost nothing, so the stated 95% is not met. A normal-theory chi-square upper end at the same Bonferroni level gives KITTI .0537 > S .0460 (no pass) and ZEDD .2880 > .2864 (no pass). iBims-1 holds (.1204 < .1291), and DDAD and NYUv2 stay no pass. KITTI's best run has light tails (excess kurtosis -.38), so normal theory is not the conservative side there. Read instead as the scatter on these very places (the quantity that enters c_place), my sharper controls covered the realised planted SD in 200/200 plants in every regime, so the PASSes survive in that reading only. The write-up must say which reading is meant and limit the PASS to these places.",
+   "evidence": "Scratch alt_bounds.py / alt_bounds_out.txt (2,000 simulations x 4,000 redraws per n); controls_sharp_out.txt (all regimes 200/200 covered for the realised SD); PREREG.md:47"
+  },
+  {
+   "severity": "wording",
+   "claim_attacked": "Positive control 'U >= planted SD in 200 of 200 -> control passes' (out.txt:8,14,20,26,38); PREREG.md:61-67",
+   "finding": "The registered control is close to trivial. The planted delta is independent of rows whose SD is already 0.75 to 1.1 times S, so each planted row has an SD of about sqrt(SD_r^2+S^2) and the control never reaches the decision region. Across the five readable sets, U/planted SD is at least 1.15 (minima: DDAD 1.47, KITTI 1.15, NYUv2 1.39, iBims-1 1.23, ZEDD 1.29), and the procedure could have printed PASS in 0 to 1 of 200 plants per set. The point B alone, with no redraws, passes 200/200 on DDAD, NYUv2, iBims-1 and ZEDD, and 0.8 x B passes on DDAD (191) and NYUv2 (196). The control also compares U with sd(delta), while the truth error in the planted world is t+delta. The null control (truth_bound.py:176) compares the same expression with itself and cannot fail. The control does not use the main bound's redraws: delta and indices are fresh per plant, from the same RNG stream, which does not matter. Sharper controls, with the model part shrunk to 0.5 or 0.25 and plants that are clustered or t3, do reach the PASS region and still cover the realised SD in 200/200, so the conclusion is unchanged. The registered gate itself, however, gives no evidence.",
+   "evidence": "Scratch ctrl_margin.py output; ctrl_power_out.txt (B: 200/200 on DDAD, NYUv2, iBims-1, ZEDD; 0.8B: DDAD 191, NYUv2 196); controls_sharp_out.txt; truth_bound.py:176-186; controls.csv"
+  },
+  {
+   "severity": "changes a verdict",
+   "claim_attacked": "'verified five, camera unknown' rows (out.txt:7,19), against PREREG.md:42",
+   "finding": "PREREG.md:42 defines 'verified five' as runs of the five models 'at all sizes and in both camera forms' plus the combinations, reported next to the headline. The program silently restricts it to camera unknown (truth_bound.py:152). Read literally, verified five reads PASS on DDAD (U .0308 < .0340, from unik3d_withK) and on NYUv2 (U .0515 < .0533, from moge2_vitl_normal_withK), where the program prints 'no pass'. The headline and the KILL (camera unknown) are not affected. The program's reading is arguably the sensible one, but it is an undeclared deviation that changes two secondary verdicts.",
+   "evidence": "PREREG.md:42,48; truth_bound.py:51-54,152; scratch elig_variants_out.txt (DDAD and NYUv2 'verified five, both camera forms')"
+  },
+  {
+   "severity": "changes a number",
+   "claim_attacked": "Eligibility table (PREREG.md:33-38): UniK3D eligible on KITTI",
+   "finding": "UniDepthV2 is excluded on ETH3D only because its shipped config names ETH3D ('not verified'). The archive records the same kind of evidence for UniK3D on KITTI: its shipped config names only KITTI as train_datasets, and KITTI could share the rig and calibration days. The PREREG does not exclude UniK3D on KITTI, which is inconsistent. Excluding UniK3D (with the Uni line and the four-model average): the camera-unknown KITTI U goes .0437 to .0433 (still PASS); in the true-camera group the second-smallest becomes metric3d_v2 .0193 and U goes .0238 to .0252; the verified-five second-smallest becomes unidepth_v2 .0443.",
+   "evidence": "research_autonomy/code/train_overlap.md:34,44; PREREG.md:36-37; out.txt:12-13; scratch elig_variants_out.txt"
+  },
+  {
+   "severity": "wording",
+   "claim_attacked": "KITTI and iBims-1 marks (out.txt:62,64); 'from all stored runs'",
+   "finding": "Each PASS rests on a single model family. KITTI depends on UniDepthV2: without it U is .0513 >= .046. iBims-1 depends on FoundationGeo: without it U is .158. For these families the archive records 'test only' (iBims-1) and 'separate fine-tuned model only' (KITTI). Which UniDepthV2 ViT-B checkpoint DIMED ran is not recorded (reports/weights.csv lists only vitl14), and only the ViT-L config was read. On TB1's upper end, the PASSes are not tighter than the paper's existing point statements (KITTI .61 against the paper's .56; iBims-1 .56 against .56). Only ZEDD is new, and it is fragile. The marks should name the run family and say the result holds only for these places.",
+   "evidence": "Scratch drop_family_out.txt; research_autonomy/code/train_overlap.md:34,36; research_autonomy/code/paper_numbers_3.out.txt section A (KITTI at most .56 of .69; iBims-1 at most .56 of .73)"
+  },
+  {
+   "severity": "wording",
+   "claim_attacked": "Per-set lines 'truth can give at most X (point) / Y (upper end)' and 'U < S? PASS' on true-camera and verified-five rows (out.txt:5-57)",
+   "finding": "These lines say more than the PREREG allows. B is the minimum over R noisy SDs, so it is biased low and carries no confidence level, yet it is printed as 'at most' (for example KITTI .36, NYUv2 true camera .44). The PREREG only asks for B^2/V. The PREREG defines PASS marks only for the headline group, but the program prints 'PASS' for true-camera rows (DDAD .40, NYUv2 .57, iBims-1, KITTI, DIODE, ETH3D). True camera is exactly the group whose assumption the PREREG calls weaker, because it shares the calibration chain. The cap min(.,c_place) hides cases where B^2/V exceeds c_place (DDAD camera unknown: B^2/V = .62, printed as .49). In the Marks, HAMMER reads only 'too few places to read', although PREREG.md:66 says a set whose control fails reads 'bound not reliable' (184/200). The KILL line itself is correct.",
+   "evidence": "truth_bound.py:162-169,197-210; PREREG.md:48-53,57-59,66; out.txt:6,18,29-32,65"
+  },
+  {
+   "severity": "none",
+   "claim_attacked": "Bound logic: var(ebar) >= var(tbar); 'only if cov(gbar,tbar) >= 0?'",
+   "finding": "var(ebar) - var(tbar) = var(gbar) - 2 cov(gbar,tbar), so the bound holds if and only if cov(gbar,tbar) <= var(gbar)/2. A positive covariance larger than half the run's own variance breaks it; zero or negative covariance cannot. The question's 'only if cov >= 0' has the sign backwards. The PREREG gets it right: 'unrelated' is sufficient, and a run that reproduces the truth's error (positive covariance) breaks it. Worked example at KITTI scale: sd(gbar) = .023, sigma_t = .046, rho = .5 gives sd(ebar) = sqrt(.000529 + .002116 - .001058) = .040 < .046, a false PASS. For the smallest-SD runs, any correlation above sd(gbar)/(2 sigma_t) is enough to break the bound. DDAD shows how much exposure can tighten a bound: the excluded, DDAD-trained da3_metric_withK has SD .0129, half the smallest eligible run (.0247). Selection over runs is valid in principle (union bound), provided each per-run upper end is valid (see the bootstrap finding). One small approximation: per-photo medians make e = g - t hold only approximately.",
+   "evidence": "PREREG.md:21,71-73; per_run_sd.csv rows DDAD (da3_metric_withK .01285; unik3d_withK .02466)"
+  },
+  {
+   "severity": "none",
+   "claim_attacked": "Place units of Table 4 as redraw units (item 4)",
+   "finding": "Places are not independent where it matters least. Adjacent NYUv2 blocks are strongly related: eta^2 is .82-.86 for pairs of blocks against .55 by chance (p < .001) and .42-.53 against .14 for photo//64. Adjacent DDAD blocks are related for both lines (p .006-.025). Yet cluster redraws keep both sets at no pass (DDAD .046-.049, NYUv2 .063-.066), so the KILL holds. iBims-1 by room type (11 groups, weak grouping) gives U .117 < .129 (PASS holds). On KITTI, recording day explains none of the variance (eta^2 below chance), and a redraw by day cannot be read (5 days, 21 of 28 drives on 2011_09_26). ZEDD is the exception and is reported in the ZEDD finding. Recomputing with coarser places changes S itself (for example, iBims-1 by room type gives S .041 and no pass; DDAD frame//400 passes with only 10 units), so those results are a different estimand.",
+   "evidence": "Scratch clusters_out.txt; icc_out.txt; research_autonomy/experiments/X6_claim1/CLAIM2_RULING.md:61 (NYUv2 photo//8, DDAD frame//80)"
+  },
+  {
+   "severity": "wording",
+   "claim_attacked": "PREREG.md:40 'For the 39 runs outside the five models, the archive records training sets only for DDAD'",
+   "finding": "Only 19 of the 44 runs are outside the five families. 25 belong to them (MoGe-2 8, MetricAnything 3, FoundationGeo 2, UniDepthV2 6, UniK3D 6), and 39 is 44 minus the five Table 4 runs. The computation is not affected.",
+   "evidence": "Scratch rowcheck.py output (lists of U, K and verified-five names); errors_44runs.npz runs"
+  },
+  {
+   "severity": "wording",
+   "claim_attacked": "PREREG.md:28 Gate 1 '/U' arms counted as camera unknown",
+   "finding": "For ZEDD, RELLIS-3D and FIORD, every image went through MoGe's evaluation loader, which recentres the optical axis using the true principal point, even in the '/U' arms. The PREREG files them as camera unknown without saying so. The link to the truth's calibration is probably small for scale, but the ZEDD headline rests on foundationgeo/U.",
+   "evidence": "research_autonomy/experiments/R2/PROTOCOL.md:25,27"
+  },
+  {
+   "severity": "none",
+   "claim_attacked": "Implementation fidelity (item 1) and the KILL",
+   "finding": "The program implements the PREREG exactly except for the verified-five deviation and the presentation points above. Rows match (DIMED largest difference 5.0e-7 on all seven sets; Gate 1 matched to 1e-5 with a check on all five arms). It uses Table 4's place labels, SD with ddof 0, and S, V and c_place identical to paper_numbers_3.truth(), checked against the printed values. Camera labels are right, including the trap: 19 single runs plus 3 combinations are camera unknown, 25 are true camera, and metric3d_v2 and metricanything_depthmap are true camera. The eligibility table is implemented as written. The Bonferroni level is 1-.05/R, with R per group per set, and U is the minimum over runs. A copy rerun from my scratch folder reproduces out.txt, per_run_sd.csv and controls.csv byte for byte, apart from the program-hash line. The KILL holds under every variant I tried: on DDAD even the point B (.038) exceeds S, and on NYUv2 U >= S under cluster redraws, normal theory and every leave-one-family-out. The only exception is the literal 'verified five with true camera' reading, which is not the KILL's group.",
+   "evidence": "Scratch rerun/out.txt plus diffs (SAME_OUTPUT, SAME_CSV, SAME_CTRL); rowcheck.py; drop_family_out.txt; clusters_out.txt; alt_bounds_out.txt; program sha256 20c2dfee... matches out.txt:2"
+  }
+ ],
+ "eligibility_check": [
+  {
+   "set": "DDAD",
+   "run": "depthpro2_h (camera unknown, smallest)",
+   "archive_says": "Depth Pro 2 was trained on 19 mostly synthetic sets, about 24.2M synthetic and 3.0M real internal frames; the internal data are undisclosed. It is not in DIMED's list of DDAD-trained models. Waymo is in every model's list except Depth Pro 1. DDAD exposure: not verified.",
+   "source": "research_autonomy/literature/topic_reviews_raw.md:192,217; experiments/X6_claim1/LINES_RESULT.md:280,290; PREREG.md:40"
+  },
+  {
+   "set": "DDAD",
+   "run": "foundationgeo (camera unknown second; verified-five smallest)",
+   "archive_says": "DDAD: test only. Trains on Argoverse 2 (1.5M), Waymo and in-house DiDi 'Voyager' data (cities not verified). Argoverse 2 shares Detroit and the Bay Area with DDAD (shared streets not verified); no shared rig recorded.",
+   "source": "research_autonomy/code/train_overlap.md:9,16,27,37,52; literature/topic_reviews_raw.md:280"
+  },
+  {
+   "set": "DDAD",
+   "run": "unik3d_withK (true camera smallest) and unik3d_vitb (verified-five second)",
+   "archive_says": "DDAD: not listed, not even as a test. Trains on Argoverse 2 (403K), which shares cities with DDAD. All 23 UniDepthV2 sets are among its 26.",
+   "source": "research_autonomy/code/train_overlap.md:16,37; experiments/X6_claim1/LINES_RESULT.md:252"
+  },
+  {
+   "set": "DDAD",
+   "run": "unidepth_v2_withK (true camera second)",
+   "archive_says": "DDAD: test only. Argoverse 2 listed; the shipped ViT-L config names Waymo and ETH3D as train_datasets (not verified).",
+   "source": "research_autonomy/code/train_overlap.md:16,37,44"
+  },
+  {
+   "set": "KITTI",
+   "run": "unidepth_v2_vitb (camera unknown and verified-five smallest; the KITTI PASS depends on this family)",
+   "archive_says": "KITTI: 'separate fine-tuned model only', so the general model is test only. Which ViT-B checkpoint DIMED ran is not recorded (weights.csv lists only vitl14), and only the ViT-L config was read. Without UniDepthV2, U is .0513 >= S .046.",
+   "source": "research_autonomy/code/train_overlap.md:34,44,66; reports/weights.csv; scratch drop_family_out.txt"
+  },
+  {
+   "set": "KITTI",
+   "run": "depthpro2_h (camera unknown second)",
+   "archive_says": "Depth Pro 2 reports video-KITTI results; its training includes undisclosed internal data. KITTI exposure: not verified.",
+   "source": "research_autonomy/literature/topic_reviews_raw.md:192,217"
+  },
+  {
+   "set": "KITTI",
+   "run": "unidepth_v2_vits_withK (true camera smallest)",
+   "archive_says": "Same as UniDepthV2: separate fine-tuned model only; the ViT-S checkpoint is not recorded.",
+   "source": "research_autonomy/code/train_overlap.md:34"
+  },
+  {
+   "set": "KITTI",
+   "run": "unik3d_withK (true camera second, source of the true-camera U) and unik3d_vitb (verified-five second)",
+   "archive_says": "'test; separate fine-tuned model'. UniK3D's shipped config names ONLY KITTI as train_datasets ('look like leftovers. Not verified'). This is the same kind of evidence that excluded UniDepthV2 on ETH3D, yet UniK3D was not excluded on KITTI.",
+   "source": "research_autonomy/code/train_overlap.md:34,44; PREREG.md:37"
+  },
+  {
+   "set": "NYUv2",
+   "run": "moge2_vitl_normal (camera unknown and verified-five smallest) and moge2_vitl_normal_withK (true camera second)",
+   "archive_says": "MoGe-2: NYUv2 test only. DINOv2 pretraining used NYUv2 train images as retrieval seeds; those are images without depth, so they cannot carry the truth's error.",
+   "source": "research_autonomy/code/train_overlap.md:33,46"
+  },
+  {
+   "set": "NYUv2",
+   "run": "moge3 (camera unknown second)",
+   "archive_says": "Not one of the five models. The archive says only that the base was trained on mixed synthetic and real data, and that the public weights do not reproduce the paper's metric numbers. NYUv2 exposure: not verified.",
+   "source": "research_autonomy/literature/topic_reviews_raw.md:221,279"
+  },
+  {
+   "set": "NYUv2",
+   "run": "depthvlm_withK (true camera smallest)",
+   "archive_says": "8 training sources: ScanNet++, Taskonomy, HM3D, Matterport3D, Argoverse 2, Waymo, DDAD, nuScenes. NYUv2 is one of its own test sets. Not trained on NYUv2 according to the archive.",
+   "source": "research_autonomy/experiments/X6_claim1/depthvlm/RECOUNT.md:95,104"
+  },
+  {
+   "set": "NYUv2",
+   "run": "four-model average (verified-five second)",
+   "archive_says": "Members: MoGe-2 test only, MetricAnything test only, UniDepthV2 'separate fine-tuned model only', UniK3D 'test; separate fine-tuned model'.",
+   "source": "research_autonomy/code/train_overlap.md:33"
+  },
+  {
+   "set": "iBims-1",
+   "run": "foundationgeo (camera unknown and verified-five smallest; the iBims-1 PASS depends on it) and foundationgeo_withK (true camera second)",
+   "archive_says": "iBims-1: test only. Without FoundationGeo, U is .158 > S .129.",
+   "source": "research_autonomy/code/train_overlap.md:36; scratch drop_family_out.txt"
+  },
+  {
+   "set": "iBims-1",
+   "run": "Uni line (camera unknown and verified-five second)",
+   "archive_says": "UniDepthV2: test only; UniK3D: test only.",
+   "source": "research_autonomy/code/train_overlap.md:36"
+  },
+  {
+   "set": "iBims-1",
+   "run": "da3_metric_withK (true camera smallest)",
+   "archive_says": "DA3 says it uses 14 training sets but only 13 are named (Taskonomy, DIML Outdoor, DDAD, Argoverse, Lyft, PandaSet, Waymo, ScanNet++, ARKitScenes, Map-free, DSEC, DrivingStereo, Cityscapes). iBims-1 is not named; one set is unnamed. Not verified.",
+   "source": "research_autonomy/literature/topic_reviews_raw.md:162,286; experiments/X6_claim1/LINES_RESULT.md:293"
+  },
+  {
+   "set": "ZEDD",
+   "run": "foundationgeo/U (camera unknown and verified-five smallest; the ZEDD PASS depends on it) and foundationgeo/K (true camera smallest)",
+   "archive_says": "Not listed. FoundationGeo (arXiv 2607.11588, v3 2026-07-15) post-dates ZEDD (arXiv 2603.26658, March 2026). Its released configs name sets not in its paper (ScanNet++, OptiGeo, PointOdyssey) and an undescribed in-house set. ZEDD's public depth covers only the 50 validation scenes, the ones used here. The '/U' arm was recentred with the true principal point. Exposure not ruled out; not verified.",
+   "source": "research_autonomy/code/train_overlap.md:27,40,65; experiments/X6_claim1/LINES_RESULT.md:292; literature/topic_reviews_raw.md:280; literature/adversarial_reviews.json (ZEDD entry); experiments/R2/PROTOCOL.md:25"
+  },
+  {
+   "set": "ZEDD",
+   "run": "four-model average (camera unknown and verified-five second)",
+   "archive_says": "No member lists ZEDD. All four members predate ZEDD by arXiv ID: MoGe-2 2507, MetricAnything 2601 (v2 2026-07; date of the student weights not recorded), UniDepthV2 2502, UniK3D 2503.",
+   "source": "research_autonomy/code/train_overlap.md:40,63-67; literature/topic_reviews_raw.md:281"
+  },
+  {
+   "set": "ZEDD",
+   "run": "unidepth_v2/K (true camera second)",
+   "archive_says": "Not listed; the model (arXiv 2502.20110) predates ZEDD. Gate 1 used the general checkpoint lpiccinelli/unidepth-v2-vitl14.",
+   "source": "research_autonomy/code/train_overlap.md:40,66; reports/weights.csv"
+  }
+ ],
+ "bound_logic_sound": true,
+ "overall": "The program computes what the PREREG says, with one undeclared deviation: 'verified five' is restricted to camera unknown, although the PREREG says 'both camera forms'. Read literally, the verified-five rows for DDAD and NYUv2 would read PASS through true-camera runs. A scratch copy reproduces out.txt, per_run_sd.csv and controls.csv exactly.\n\nThe bound's algebra is right. The bound holds if and only if cov(gbar, tbar) <= var(gbar)/2, so positive covariance breaks it, not negative; the PREREG states this direction correctly. Selection over runs by Bonferroni and a minimum is valid in principle.\n\nThe KILL (DDAD and NYUv2 no pass) holds up under every variant I tried: cluster redraws, a normal-theory bound, leaving out each model family, and the eligibility variants.\n\nThe three PASS marks are much weaker than they read:\n- Each rests on one family: UniDepthV2 for KITTI, FoundationGeo for iBims-1 and ZEDD.\n- The registered positive control is close to trivial: even the point B with no redraws passes it on four of five readable sets.\n- As a claim about a population of places, the percentile-bootstrap upper end misses 6 to 23 times more often than nominal at these extreme levels. A normal-theory bound turns KITTI and ZEDD into no pass.\n- Under the realised reading (the scatter on these very places, which is what c_place uses), sharper controls (shrunk model part, clustered and heavy-tailed plants) cover in 200/200. So the PASSes can stand only as statements about these places, conditional on that one family's errors being unrelated to the truth's error.\n- On the upper end, KITTI and iBims-1 are no tighter than the paper's existing point statements (.61 against .56; .56 against .56).\n- ZEDD's PASS (5% margin) also flips under consecutive-ID cluster redraws. It rests on a model released after ZEDD, with camera-unknown arms recentred by the true principal point.\n\nThere are also eligibility points:\n- UniK3D's shipped config names KITTI, the same kind of evidence that excluded UniDepthV2 on ETH3D. Excluding it changes only true-camera numbers.\n- The DDAD camera-unknown minimum (Depth Pro 2 H) has unverified exposure; this does not affect the KILL.\n\nIn out.txt, the per-set lines say more than the PREREG allows: 'at most (point)' for a selected minimum, and PASS printed for true-camera rows. HAMMER's mark drops 'bound not reliable'.\n\nMy scripts and outputs are in /private/tmp/claude-501/s/183973490038/scratchpad/tb1_review/. No repository file was changed."
+}

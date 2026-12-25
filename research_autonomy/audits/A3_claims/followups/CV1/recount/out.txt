@@ -1,0 +1,76 @@
+28 ['Depth Pro', 'Depth Pro 2', 'FoundationGeo', 'MetricAnything', 'MoGe-2', 'MoGe-3', 'UniDepthV2', 'UniK3D']
+keys ['better_on_seven_sets', 'worse', 'gap7_%', 'visible7_%', 'survives7', 'beyond28looks7', 'gap3_%', 'visible3_%', 'survives3', 'beyond28looks3', 'same_model_ahead', 'flips_within_known_doubt', 'KITTI_least_wrong_%_seven', 'no_figure_sets_together_%_seven', 'class'] G1 n 28 max 0.049673026767877104
+G2 L05 4.21 [0.61,8.53] L12 10.23 [-0.31,19.02]
+
+depth_pro: gain -5.11 [-8.19,-2.83] |S|=7 S=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'moge2', 'moge3', 'unidepth_v2', 'unik3d']
+  absorbed=[]
+  unresolved=[]
+  still shown=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'moge2', 'moge3', 'unidepth_v2', 'unik3d'] new=[] share=0.0 border=[] C1=0.0e+00
+     depthpro2: raw 54.41 [46.43,60.94] cor 56.63 [48.86,63.20]
+     foundationgeo: raw 55.52 [49.37,61.43] cor 57.68 [51.54,63.72]
+     metricanything_pointmap: raw 60.16 [53.09,66.13] cor 62.10 [55.26,67.98]
+     moge2: raw 49.86 [41.14,56.86] cor 52.29 [43.96,59.43]
+     moge3: raw 47.14 [37.45,55.09] cor 49.71 [40.14,57.82]
+     unidepth_v2: raw 43.89 [36.12,50.93] cor 46.62 [39.29,53.48]
+     unik3d: raw 55.82 [48.87,62.14] cor 57.97 [51.49,64.08]
+
+depthpro2: gain -0.75 [-2.23,0.39] |S|=1 S=['metricanything_pointmap']
+  absorbed=[]
+  unresolved=[]
+  still shown=['metricanything_pointmap'] new=[] share=0.0 border=[] C1=0.0e+00
+     metricanything_pointmap: raw 12.62 [4.42,19.94] cor 13.27 [5.17,20.89]
+
+foundationgeo: gain -1.73 [-3.32,-0.68] |S|=0 S=[]
+  absorbed=[]
+  unresolved=[]
+  still shown=[] new=['metricanything_pointmap'] share=None border=[] C1=0.0e+00
+
+metricanything_pointmap: gain 0.50 [-2.32,3.75] |S|=0 S=[]
+  absorbed=[]
+  unresolved=[]
+  still shown=[] new=[] share=None border=[] C1=1.1e-14
+
+moge2: gain 4.21 [0.61,8.53] |S|=4 S=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'unik3d']
+  absorbed=['depthpro2']
+  unresolved=['foundationgeo', 'unik3d']
+  still shown=['metricanything_pointmap'] new=[] share=0.25 border=[] C1=-4.4e-14
+     depthpro2: raw 9.08 [1.92,15.50] cor 5.09 [-3.59,12.54]
+     foundationgeo: raw 11.30 [1.17,20.07] cor 7.40 [-4.12,16.93]
+     metricanything_pointmap: raw 20.56 [14.59,26.37] cor 17.07 [11.45,22.89]
+     unik3d: raw 11.89 [1.89,20.77] cor 8.02 [-2.57,17.18]
+
+moge3: gain 5.02 [0.62,9.89] |S|=4 S=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'unik3d']
+  absorbed=[]
+  unresolved=[]
+  still shown=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'unik3d'] new=[] share=0.0 border=[('foundationgeo', np.float64(5.87), np.float64(0.62)), ('moge2', np.float64(-0.77), np.float64(-5.55))] C1=2.2e-14
+     depthpro2: raw 13.75 [6.63,20.67] cor 9.19 [1.75,16.51]
+     foundationgeo: raw 15.85 [5.87,24.61] cor 11.40 [0.62,20.62]
+     metricanything_pointmap: raw 24.63 [15.91,32.59] cor 20.65 [13.63,28.25]
+     unik3d: raw 16.41 [5.98,25.75] cor 11.99 [2.72,20.92]
+
+unidepth_v2: gain -2.61 [-5.86,0.00] |S|=5 S=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'moge2', 'unik3d']
+  absorbed=[]
+  unresolved=[]
+  still shown=['depthpro2', 'foundationgeo', 'metricanything_pointmap', 'moge2', 'unik3d'] new=[] share=0.0 border=[('moge2', np.float64(0.88), np.float64(4.1))] C1=2.2e-14
+     depthpro2: raw 18.75 [10.29,26.22] cor 20.82 [12.54,28.21]
+     foundationgeo: raw 20.73 [10.26,28.97] cor 22.74 [12.92,30.73]
+     metricanything_pointmap: raw 29.01 [21.70,36.12] cor 30.81 [24.00,37.64]
+     moge2: raw 10.63 [0.88,19.47] cor 12.90 [4.10,21.18]
+     unik3d: raw 21.26 [16.45,26.09] cor 23.26 [18.87,27.83]
+
+unik3d: gain 2.40 [-0.61,5.32] |S|=1 S=['metricanything_pointmap']
+  absorbed=[]
+  unresolved=['metricanything_pointmap']
+  still shown=[] new=[] share=0.0 border=[('metricanything_pointmap', np.float64(1.46), np.float64(-0.5))] C1=0.0e+00
+     metricanything_pointmap: raw 9.84 [1.46,18.22] cor 7.62 [-0.50,15.83]
+
+eligible 6 moge2 share 0.25 rank 1 lose 1 half+ 0 gen_cond False class NARROW
+depth_pro true 1.000 false 0.000
+depthpro2 true 1.000 false 0.000
+foundationgeo true 1.000 false 0.000
+metricanything_pointmap true 1.000 false 0.000
+moge2 true 1.000 false 0.000
+moge3 true 1.000 false 0.000
+unidepth_v2 true 1.000 false 0.000
+unik3d true 1.000 false 0.000
+pooled true 1.0 false 0.0

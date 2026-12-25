@@ -1,7 +1,7 @@
 """Exposed per-photo errors of the five models (locked ETH3D rows skipped while reading), own file for the last judge."""
 import collections, gzip, hashlib, json, re
 import numpy as np
-ROOT='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main'; REPO='/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy'
+ROOT='/private/tmp/claude-501/s/926784174036/scratchpad/dimed/results/main'; REPO='/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy'
 M=['moge2','metricanything_pointmap','unidepth_v2','unik3d','foundationgeo']
 def locked(f): return int(hashlib.sha256(('v6split1:eth3d:'+f.split('/')[0]).encode()).hexdigest(),16)%100>=80
 def place(s,f):

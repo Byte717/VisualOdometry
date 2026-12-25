@@ -1,6 +1,6 @@
 """As pow.py, new lines, M3 as written and M3 that must also hold with the truth moved by tau both ways; lens error whole and half. Then c of FoundationGeo with each line on the exposed sets."""
 import sys, numpy as np
-sys.path.insert(0,'/Users/akellavarun108/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
+sys.path.insert(0,'/Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/code'); sys.dont_write_bytecode=True
 import x6_score as S
 Z=np.load('e.npz'); R=150; OUT={}
 def fresh(g,s,n,q,h):

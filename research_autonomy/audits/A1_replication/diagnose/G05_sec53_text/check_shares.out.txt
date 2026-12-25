@@ -1,0 +1,17 @@
+1. source replay (seed 20261224, 10,000 draws per set, the same order of calls as truth())
+  iBims-1    n=100 needed=0.1291 calm=0.1129 dagger=True share=21.25%  <- printed
+  DDAD       n= 50 needed=0.0340 calm=0.0439 dagger=False share=98.73%
+  HAMMER     n=  7 needed=0.1491 calm=0.1650 dagger=False share=65.60%
+  FIORD      n=  4 needed=0.0757 calm=0.0558 dagger=True share=26.55%  <- printed
+  ZEDD       n= 46 needed=0.2864 calm=0.3352 dagger=False share=69.18%
+  NYUv2      n=157 needed=0.0533 calm=0.0588 dagger=False share=98.85%
+  DIODE      n= 20 needed=0.0474 calm=0.0846 dagger=False share=94.51%
+  ETH3D      n= 10 needed=0.0410 calm=0.0748 dagger=False share=87.12%
+  RELLIS-3D  n= 20 needed=0.0393 calm=0.0521 dagger=False share=90.97%
+  KITTI      n= 28 needed=0.0460 calm=0.0415 dagger=True share=29.55%  <- printed
+
+2. many draws, source criterion (counts c_place<=0 draws and one-place draws as "can give all")
+  iBims-1  share=20.61% (20 x 20,000 draws; sd of a 10,000-draw share ~ 0.25); with c_place>0 only: 20.61%; draws with c_place<=0: 0.000%
+  KITTI    share=29.89% (20 x 20,000 draws; sd of a 10,000-draw share ~ 0.64); with c_place>0 only: 29.89%; draws with c_place<=0: 0.006%
+  FIORD    exact share=26.56% (68/256); with c_place>0 only: 0.00%; one-place draws: 4; draws with c_place<=0 (incl. one-place): 68
+  FIORD    c_place of the data = 0.414

@@ -1,0 +1,742 @@
+{
+ "group": "G06_sec51_table1__b",
+ "task": "Blind recomputation of the 42 rows of G06_sec51_table1__b (Table 1 / 5.1 / 5.5 camera on three later sets / S2 camera and averaging / section 6 FIORD four views / S8 TUM-Ref)",
+ "items": [
+  {
+   "id": "L372.1",
+   "status": "computed",
+   "point": 16.4807,
+   "lo": 4.91816,
+   "hi": 27.14905,
+   "lo_sd": 0.6404,
+   "hi_sd": 0.53705,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gate 1 records experiments/R2/gate1_records/{zedd,rellis,fiord}.jsonl.gz, e_med; arm ensemble/U (stored averaged map, geometric mean of the four members) vs metricanything_pointmap/U, unknown camera, loader-cut photos. Photos equal within place (scene field: ZEDD 46, RELLIS-3D 20 blocks, FIORD 4), places within set, 3 sets equal. M_avg=.1639, M_MA=.1963. Stratified place bootstrap, same draw for both, percentile (linear), 10 seeds x 1000. RELLIS truth = rellis.jsonl.gz (motion-corrected).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "RELLIS-3D truth without motion correction (rellis_nocomp)",
+     "point": 16.25168,
+     "lo": 4.80201,
+     "hi": 26.88064
+    },
+    {
+     "label": "RELLIS-3D whole drives (5) as places",
+     "point": 16.4807,
+     "lo": 4.60123,
+     "hi": 28.49402
+    }
+   ]
+  },
+  {
+   "id": "L372.2",
+   "status": "computed",
+   "point": 8.11479,
+   "lo": -7.67492,
+   "hi": 20.25227,
+   "lo_sd": 0.60094,
+   "hi_sd": 0.43785,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L372.1 with unik3d/U as reference (lowest mean |e| of the five single models on these sets: UniK3D .178, MA .196, FG .198, UniDepthV2 .226, MoGe-2 .235). M_avg=.1639, M_UniK3D=.1784.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 8.5237,
+     "lo": -7.11594,
+     "hi": 20.65464
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 8.11479,
+     "lo": -8.19258,
+     "hi": 20.36071
+    }
+   ]
+  },
+  {
+   "id": "L293.1",
+   "status": "computed",
+   "point": 23.72247,
+   "lo": 12.94872,
+   "hi": 34.73465,
+   "lo_sd": 0.40585,
+   "hi_sd": 0.33887,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gate 1 records, arms unik3d/K vs moge2/K (both true camera), ZEDD+RELLIS-3D+FIORD, places equal within set, sets equal; M=.2022 vs .2651. Stratified place bootstrap (RELLIS blocks), 10 seeds x 1000.",
+   "ambiguity": "Printed 'UniK3D' read as UniK3D-L (only size in the records).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 23.52542,
+     "lo": 12.71862,
+     "hi": 34.57947
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 23.72247,
+     "lo": 12.78406,
+     "hi": 35.01153
+    }
+   ]
+  },
+  {
+   "id": "L293.2",
+   "status": "computed",
+   "point": 37.51263,
+   "lo": 27.82941,
+   "hi": 46.64726,
+   "lo_sd": 0.62048,
+   "hi_sd": 0.41397,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L293.1 with unidepth_v2/K vs moge2/K; M=.1657 vs .2651.",
+   "ambiguity": "Printed 'UniDepthV2' read as UniDepthV2-L.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 37.40162,
+     "lo": 27.6573,
+     "hi": 46.60396
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 37.51263,
+     "lo": 27.85686,
+     "hi": 46.77905
+    }
+   ]
+  },
+  {
+   "id": "L293.3",
+   "status": "computed",
+   "point": 0.23419,
+   "method": "Gate 1 rellis.jsonl.gz, arm moge2/U, mean |e|, photos equal within each of 20 blocks, blocks equal (10 photos each).",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.23572
+    }
+   ]
+  },
+  {
+   "id": "L461.9",
+   "status": "computed",
+   "point": 0.23419,
+   "method": "Same quantity as L293.3.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.23572
+    }
+   ]
+  },
+  {
+   "id": "L293.4",
+   "status": "computed",
+   "point": 0.47872,
+   "method": "Gate 1 rellis.jsonl.gz, arm moge2/K (true focal), 20 blocks equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.47636
+    }
+   ]
+  },
+  {
+   "id": "L461.10",
+   "status": "computed",
+   "point": 0.47872,
+   "method": "Same quantity as L293.4.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 0.47636
+    }
+   ]
+  },
+  {
+   "id": "L293.5",
+   "status": "computed",
+   "point": -17.17085,
+   "lo": -46.87961,
+   "hi": 11.51781,
+   "lo_sd": 1.21532,
+   "hi_sd": 0.74218,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gate 1 records, unik3d/K vs moge2/K on ZEDD and FIORD only, two sets equal, places equal within set; M=.1855 vs .1583. Stratified place bootstrap, 10 seeds x 1000.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L293.6",
+   "status": "computed",
+   "point": -2.35823,
+   "lo": -29.01487,
+   "hi": 20.6432,
+   "lo_sd": 0.89771,
+   "hi_sd": 1.06569,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L293.5 with unidepth_v2/K; M=.1620 vs .1583.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L293.w1",
+   "status": "computed",
+   "point": 0,
+   "method": "Count of L293.5, L293.6 whose recomputed interval lies entirely above 0 (both include 0).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L293.w2",
+   "status": "computed",
+   "point": 2,
+   "method": "FIORD alone (4 scenes as places), true camera: gain over moge2/K of unik3d/K -82.9%, unidepth_v2/K -54.1%; count of point gains below 0. Exact intervals over all 256 draws: UniK3D-L [-140.3, -15.5], UniDepthV2-L [-95.0, -0.83].",
+   "ambiguity": "'behind' undefined: primary point below 0; interval below 0 gives the same count.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "count with exact interval entirely below 0",
+     "point": 2
+    },
+    {
+     "label": "count with bootstrap interval (10x1000) entirely below 0",
+     "point": 2
+    }
+   ]
+  },
+  {
+   "id": "L356.1",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "The four FIORD views with 8-10 px photo-laser offset and their offsets are in no raw record I may open. Checked: gate1 records (no offset field); iLab data/fiord/report.json (per-scene median offsets only; 4 dropped views Building_In_00, Hall_In_14, Hall_In_22 at 16.8 px, Hall_In_23); data/fiord/align/*.json (per-scene fits); panel/index.jsonl and npz keys (rgb, depth, K); prediction logs. Paper and X14 SPEC point to R2/PANEL.md, which is forbidden."
+  },
+  {
+   "id": "L356.2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As L356.1: per-view photo-laser offsets of the four FIORD views are not in any permitted raw record."
+  },
+  {
+   "id": "L356.w2",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As L356.1: the misaligned FIORD views are not identified in any permitted raw record (only in R2/PANEL.md, forbidden)."
+  },
+  {
+   "id": "L356.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "",
+   "cannot_reason": "As L356.1: without the identity of the four misaligned FIORD views the Table 1 gain without them cannot be recomputed."
+  },
+  {
+   "id": "L356.3",
+   "status": "computed",
+   "point": 92,
+   "method": "Distinct FIORD ids in gate1_records/fiord.jsonl.gz (all 16 arms have 92); iLab data/fiord/report.json views 24+23+21+24.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.w1",
+   "status": "computed",
+   "point": 1,
+   "method": "No location field in records. RELLIS-3D: 200 photos from 5 drives (00000-00004) of the one RELLIS-3D release (one campus, dataset description). FIORD: project DATASET_CANDIDATES.md line 391 places FIORD on the Tampere University Hervanta campus; 4 scenes in records.",
+   "ambiguity": "Rests on dataset documentation (RELLIS-3D: general knowledge), not on per-unit records.",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L356.w3",
+   "status": "computed",
+   "point": 2,
+   "method": "X14_old_truth answers/{a,b}{1..5}.csv joined to result/key.json (r1=reader a, r2=reader b). FIORD drawings called wrong by both readers, excluding planted drawings where the named side is within 45 deg of the planted direction (90=down, 270=up). Building_In_08 (no fault, both left ~4-4.5 px) and Building_In_01 (planted up, both left 9 px) = 2.",
+   "ambiguity": "Whether both lie outside the four misaligned views cannot be checked (those views are not identified in permitted files).",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L461.2",
+   "status": "computed",
+   "point": 0.09197,
+   "method": "errors_44runs.npz run moge2_withK, seven benchmarks; places of section 3.1/Table 4 (NYUv2 int(file)//8 =157, DDAD frame//80 =50, KITTI 28, ETH3D 10, iBims 100, DIODE 20, HAMMER 7; agree with x22 place labels); photos equal within place, places within set, sets equal.",
+   "ambiguity": "NYUv2/DDAD photos as places (S5) not stated for this sentence; given as alternative.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.09206
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.09498
+    }
+   ]
+  },
+  {
+   "id": "L647.9",
+   "status": "computed",
+   "point": 0.09197,
+   "method": "Same quantity as L461.2.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.09206
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.09498
+    }
+   ]
+  },
+  {
+   "id": "L461.5",
+   "status": "computed",
+   "point": 0.13428,
+   "method": "errors_44runs.npz run moge2 (unknown camera), six benchmarks without DIODE, section 3.1 places, places equal, sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.13456
+    }
+   ]
+  },
+  {
+   "id": "L461.6",
+   "status": "computed",
+   "point": 0.08483,
+   "method": "As L461.5 with moge2_withK.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "NYUv2 and DDAD photos as places",
+     "point": 0.08493
+    }
+   ]
+  },
+  {
+   "id": "L461.7",
+   "status": "computed",
+   "point": 0.18292,
+   "method": "errors_44runs.npz moge2 on DIODE: photos equal within each of 20 scans, scans equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 0.18621
+    }
+   ]
+  },
+  {
+   "id": "L461.8",
+   "status": "computed",
+   "point": 0.13484,
+   "method": "As L461.7 with moge2_withK.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 0.14286
+    }
+   ]
+  },
+  {
+   "id": "L461.3",
+   "status": "computed",
+   "point": 0.13206,
+   "method": "Own MoGe-2 run on whole photos results/x22/records.jsonl.gz (model moge2, frame W, cam U, field e; 3,554 photos, place field 157/28/10/100/50/7) + DIODE published moge2 (20 scans); places equal within set, seven sets equal.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.12358
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.13613
+    }
+   ]
+  },
+  {
+   "id": "L647.6",
+   "status": "computed",
+   "point": 0.13206,
+   "method": "Same quantity as L461.3.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L461.4",
+   "status": "computed",
+   "point": 0.09801,
+   "method": "As L461.3 with cam K (x22) and DIODE published moge2_withK.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "six run sets only (without DIODE)",
+     "point": 0.09187
+    },
+    {
+     "label": "photos equal within set",
+     "point": 0.10089
+    }
+   ]
+  },
+  {
+   "id": "L647.8",
+   "status": "computed",
+   "point": 0.09801,
+   "method": "Same quantity as L461.4.",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L463.1",
+   "status": "computed",
+   "point": 33.25063,
+   "lo": 27.15468,
+   "hi": 38.94266,
+   "lo_sd": 0.34589,
+   "hi_sd": 0.25849,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "errors_44runs.npz; average of five = per-photo mean of signed e of moge2, foundationgeo, depthpro2 (Depth Pro 2 L), unidepth_v2, unik3d; vs moge2; unknown camera; seven benchmarks; photos equal within set, sets equal (M .0973 vs .1458). Interval: places redrawn within set, NYUv2/DDAD/iBims-1 photos as own places, KITTI drives, ETH3D scenes, DIODE scans, HAMMER scenes; 10 seeds x 1000.",
+   "ambiguity": "Only mean of signed per-photo e is computable for published runs (no maps).",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places",
+     "lo": 27.19991,
+     "hi": 38.99904
+    },
+    {
+     "label": "point with places equal within set",
+     "point": 31.8787
+    }
+   ]
+  },
+  {
+   "id": "L463.2",
+   "status": "computed",
+   "point": 10.00541,
+   "lo": 0.75177,
+   "hi": 17.35568,
+   "lo_sd": 0.46556,
+   "hi_sd": 0.27682,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L463.1 with the _withK runs of the five (true camera); M .0855 vs .0950.",
+   "ambiguity": "As L463.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places",
+     "lo": 0.73947,
+     "hi": 17.33479
+    },
+    {
+     "label": "point with places equal within set",
+     "point": 10.51865
+    }
+   ]
+  },
+  {
+   "id": "L463.3",
+   "status": "computed",
+   "point": 5.93621,
+   "lo": -5.85249,
+   "hi": 14.73039,
+   "lo_sd": 0.70844,
+   "hi_sd": 0.30484,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L463.2 on six benchmarks without DIODE.",
+   "ambiguity": "As L463.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places",
+     "lo": -6.09866,
+     "hi": 14.59618
+    },
+    {
+     "label": "point with places equal within set",
+     "point": 7.22374
+    }
+   ]
+  },
+  {
+   "id": "L463.4",
+   "status": "computed",
+   "point": 34.42001,
+   "lo": 27.44707,
+   "hi": 41.08928,
+   "lo_sd": 0.26779,
+   "hi_sd": 0.41647,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L463.1 on six benchmarks without DIODE.",
+   "ambiguity": "As L463.1.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "interval with NYUv2/DDAD blocks as places",
+     "lo": 27.42305,
+     "hi": 41.09036
+    },
+    {
+     "label": "point with places equal within set",
+     "point": 33.24243
+    }
+   ]
+  },
+  {
+   "id": "L512.1",
+   "status": "computed",
+   "point": 10.00541,
+   "method": "Same quantity as L463.2 (point only).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L463.5",
+   "status": "computed",
+   "point": 25.29983,
+   "lo": 7.89394,
+   "hi": 38.43446,
+   "lo_sd": 0.47756,
+   "hi_sd": 0.49799,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gate 2 records (iLab results/g2/eth3d/labels.jsonl, copied read-only): arm 'K ensemble' (members with true focal, averaged map) vs 'L1' (averaged map, no camera), uncut photos, 373 photos, 10 scenes; photos equal within scene, scenes equal; M_K .0854, M_U .1143. Place bootstrap, 10 seeds x 1000.",
+   "ambiguity": "Exact vs random redraw for 10 places not stated; primary random (Gate 2 protocol: scene bootstrap). Place = scene field.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "exact interval over all 10^10 draws (all five percentile methods equal)",
+     "point": 25.29983,
+     "lo": 8.19451,
+     "hi": 38.55806
+    },
+    {
+     "label": "indoor and outdoor as two sets, equal",
+     "point": 25.29983,
+     "lo": 8.58742,
+     "hi": 37.80216
+    },
+    {
+     "label": "photos equal",
+     "point": 22.92903
+    }
+   ]
+  },
+  {
+   "id": "L463.6",
+   "status": "computed",
+   "point": 20.98886,
+   "lo": 15.31459,
+   "hi": 26.55252,
+   "lo_sd": 0.37076,
+   "hi_sd": 0.19552,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L463.5 on iLab results/g2/arkv/labels.jsonl (ARKitScenes video, 800 photos, 20 visits as places); M_K .0859, M_U .1088.",
+   "ambiguity": "Place = visit (scene field); not defined in paper.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 20.98886
+    }
+   ]
+  },
+  {
+   "id": "L463.7",
+   "status": "computed",
+   "point": 11.16163,
+   "lo": 4.23766,
+   "hi": 18.62357,
+   "lo_sd": 0.27597,
+   "hi_sd": 0.39941,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "As L463.5 on iLab results/g2/av2/labels.jsonl (Argoverse 2, 799 photos, 20 logs as places); M_K .0233, M_U .0262.",
+   "ambiguity": "Place = log (scene field); not defined in paper.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "photos equal",
+     "point": 11.12378
+    }
+   ]
+  },
+  {
+   "id": "L463.w1",
+   "status": "computed",
+   "point": 10,
+   "method": "Distinct scene field in iLab results/g2/eth3d/labels.jsonl (courtyard, electro, facade, kicker, ... 10 scenes).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L463.8",
+   "status": "computed",
+   "point": 28.07243,
+   "lo": 10.7231,
+   "hi": 50.17831,
+   "lo_sd": 0.42998,
+   "hi_sd": 1.48572,
+   "n_seeds": 10,
+   "B": 1000,
+   "exact_interval": false,
+   "method": "Gate 1 records, ensemble/K vs ensemble/U, three sets, places equal within set, sets equal; printed convention % worse = 100(M_K/M_U - 1); M_K .2099, M_U .1639. Per set: ZEDD -18.1, RELLIS-3D +152.2, FIORD -22.5 % worse. Stratified place bootstrap of the same statistic, 10 seeds x 1000.",
+   "ambiguity": "",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "rellis_nocomp",
+     "point": 27.41578,
+     "lo": 10.29284,
+     "hi": 49.30946
+    },
+    {
+     "label": "RELLIS-3D whole drives as places",
+     "point": 28.07243,
+     "lo": 10.75877,
+     "hi": 50.13245
+    }
+   ]
+  },
+  {
+   "id": "L590.7",
+   "status": "computed",
+   "point": 215,
+   "method": "Distinct photo ids in our TUM-Ref records (iLab results/tumref, tumref_eval, dry/tumref/arms.jsonl all 215; data/TUM-Ref/manifest.json kept 215).",
+   "ambiguity": "",
+   "cannot_reason": ""
+  },
+  {
+   "id": "L592.4",
+   "status": "cannot",
+   "point": null,
+   "method": "",
+   "ambiguity": "Averaged map (5.1 definition, primary) vs mean of signed member e (S8 X22 part) not stated.",
+   "cannot_reason": "Under the primary reading (average of four = averaged log-depth map, 5.1) the per-photo error of the averaged map on uncut TUM-Ref photos is not stored: iLab results/tumref/*.jsonl (uncut, fov_gt 61.73 = original camera) hold only member errors; the only stored averaged-map arm (results/dry/tumref/arms.jsonl ensemble/U) is on cut photos; no uncut maps stored.",
+   "alternatives": [
+    {
+     "label": "mean of the four members' signed e per photo (results/tumref, uncut), photos equal",
+     "point": 29.42815
+    }
+   ]
+  },
+  {
+   "id": "L592.5",
+   "status": "computed",
+   "point": 24.64771,
+   "method": "Averaged-map reading: arm ensemble/U vs metricanything_pointmap/U in the Gate 1 pipeline dry run on loader-cut TUM-Ref photos (iLab results/dry/tumref/arms.jsonl; member errors equal results/tumref_eval to 1e-4), 215 photos equal; M_avg .06373, M_MA .08457.",
+   "ambiguity": "Averaged map (5.1, primary) vs mean of signed member e (S8 X22 part) not stated.",
+   "cannot_reason": "",
+   "alternatives": [
+    {
+     "label": "mean of the four members' signed e (our cut run, results/tumref_eval)",
+     "point": 25.23736
+    },
+    {
+     "label": "mean of signed e of the members in the dry-run arms",
+     "point": 25.23836
+    }
+   ]
+  }
+ ],
+ "files_read": [
+  "research_autonomy/reports/PAPER_DRAFT.md (sections 3, 4.2, lines 152-173, 285-294, 352-372, 455-465, 510-520, 540-575, 586-594, 643-649)",
+  "research_autonomy/audits/A1_replication/LIST.json",
+  "research_autonomy/audits/A1_replication/LIST.md (header, Tolerances, Blindness, Counts)",
+  "research_autonomy/audits/A1_replication/recompute/TASKS.json",
+  "research_autonomy/experiments/R2/PROTOCOL.md",
+  "research_autonomy/experiments/R2/gate1_records/zedd.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/rellis.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/rellis_nocomp.jsonl.gz",
+  "research_autonomy/experiments/R2/gate1_records/fiord.jsonl.gz",
+  "research_autonomy/experiments/R2/gate2_eth3d.json, gate2_arkv.json, gate2_av2.json, parity.json (key structure only, no values; aggregates, not used)",
+  "research_autonomy/results/dimed_errors/README.md",
+  "research_autonomy/results/dimed_errors/errors_44runs.npz",
+  "research_autonomy/results/x22/records.jsonl.gz",
+  "research_autonomy/results/x22/moge2_1.jsonl (head), SHA256.txt, log.txt (head)",
+  "research_autonomy/results/r4_C1/dimed_ensemble.tgz (listing only)",
+  "research_autonomy/experiments/X22_table5_uncut/SPEC.md (grep lines)",
+  "research_autonomy/experiments/X18_information_ladder/RULES.md (grep lines on rellis_nocomp)",
+  "research_autonomy/experiments/X14_old_truth/SPEC.md (grep lines)",
+  "research_autonomy/experiments/X14_old_truth/answers/a1-a5.csv, b1-b5.csv",
+  "research_autonomy/experiments/X14_old_truth/result/key.json",
+  "research_autonomy/DATASET_PROVENANCE.md (grep lines)",
+  "research_autonomy/DATASET_CANDIDATES.md (grep lines on RELLIS/FIORD/campus)",
+  "iLab /common/users/$USER/vo/results/g2/{eth3d,arkv,av2}/labels.jsonl (copied to raw_ilab/)",
+  "iLab results/g2/*/moge2.jsonl (head only)",
+  "iLab results/tumref/*.jsonl and results/tumref_eval/*.jsonl (copied to raw_ilab/)",
+  "iLab results/dry/tumref/arms.jsonl (copied) and moge2.jsonl (head)",
+  "iLab data/fiord/report.json, data/fiord/align/Kitchen_In.json, Hall_In.json, data/fiord/panel/index.jsonl, panel npz keys",
+  "iLab data/TUM-Ref/manifest.json (head), data/tumref*/ npz keys",
+  "iLab slurm/g1_fiord_2099893.log (grep and head)"
+ ],
+ "ambiguities": [
+  "RELLIS-3D truth: rellis.jsonl.gz (motion-corrected) is primary; rellis_nocomp is an alternative (X18 RULES calls it a sensitivity line; S7 says the laser was corrected for motion).",
+  "RELLIS-3D drives: taken from the scene labels '0000k_bj' (drive = 0000k; ids rellis_0000k_frame). That gives 5 drives x 4 blocks x 10 photos. Drives are used only in alternatives.",
+  "L293.w2: 'behind' is not defined. Point below 0 is primary; an interval below 0 gives the same count (2).",
+  "S2 average of five on published runs: the only possible average is the mean of signed per-photo e, because no maps are published.",
+  "TUM-Ref average of four (L592.4/.5): the averaged map (5.1) is primary, with the mean of signed member e (S8 X22 part) as an alternative. The averaged map is stored only for cut photos, so L592.4 is cannot under the primary reading.",
+  "L463.5 (ETH3D, 10 places): random place redraw is primary; exact enumeration is an alternative.",
+  "L463.5-.7: place = the scene field of the Gate 2 records. The paper does not define places for these sets.",
+  "L461.2/.5/.6: section 3.1 places (NYUv2/DDAD blocks) are primary; NYUv2/DDAD photos as places is an alternative.",
+  "L356.w1 rests on dataset documentation, not on records.",
+  "Depth Pro 2 L read as DIMED run name 'depthpro2'."
+ ],
+ "notes": "I recomputed 37 of the 42 rows; 5 are cannot (L356.1, L356.2, L356.w2, L356.4, L592.4). Every place count matches Table 4. ZEDD 46, RELLIS-3D 20, FIORD 4; NYUv2 has 157 places (blocks of 8 photo numbers) and DDAD 50 (blocks of 80 frame numbers); KITTI 28, ETH3D 10, iBims-1 100, DIODE 20, HAMMER 7. The NYUv2/DDAD labels stored in the npz are per photo; the blocks I built from file names agree on every photo with the x22 place labels. Interval rows: 10 seeds x B=1000, stratified place bootstrap, the same draw for both models, numpy linear percentile. Gate 2 and TUM-Ref per-photo records exist only on iLab; I copied them read-only into G06_sec51_table1__b/raw_ilab/. Outputs: /Users/<owner>/Programming/collaborations/VisualOdometry/VisualOdometry/research_autonomy/audits/A1_replication/recompute/G06_sec51_table1__b/recomputed.json (full method text per row) and NOTES.md; scripts recompute_g06b.py, tumref_map.py, assemble.py; intermediates rows.json, tumref_map.json."
+}
