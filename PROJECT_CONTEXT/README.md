@@ -1,3 +1,5 @@
+> **Quick plain-language update:** read `__LATEST__.md` at the repo root first. The team lead keeps it current, in simple words.
+
 # PROJECT_CONTEXT: start here
 
 This folder holds all the context a new chat needs to pick up the VisualOdometry research where it stopped. It is maintained by the team-lead session. `team_lead/` is a symlink to this folder, kept so that older paths still work.

@@ -33,3 +33,5 @@ Each track keeps its own records. This folder only digests them and points to th
 - **Session transcripts:** `~/.claude/projects/-Users-…-VisualOdometry/*.jsonl` (read them with `tools/tx.py`).
 
 - Compression deep dive (X32–X35, 12-25): `knowledge/compression.md`; literature `research_autonomy/context/online/COMPRESSION_LIT.md`; UniK3D DIODE findings (public): `findings/unik3d_diode_camera/` (being built).
+
+- `__LATEST__.md` (repo root): the latest important history in simple words, for the owner. Update it after every major result.
