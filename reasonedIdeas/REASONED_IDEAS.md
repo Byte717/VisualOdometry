@@ -6399,3 +6399,92 @@ The width-pruned model (ViT-L with every block's MLP narrowed; 247,548,224 as de
 **What it would show.** Whether more real data improves HYB221 at all, and whether ViT-L as a shape teacher helps over measured depth alone. It cannot show parity: MoGe-2 was trained on these datasets.
 
 **Guesses before the run:** SD beats untrained HYB221 (65 %, about 3 % better); S beats it (45 %, about 1.5 %); SD beats S (60 %).
+
+## Round 22 (2026-12-27): a JEPA test with a trained model (plan; nothing built or run)
+
+**Why again.** JEPA (predict the features of a hidden or later view, not its pixels) was tried once, in the research_autonomy track (K3, K22): V-JEPA 2, frozen, small heads, the photo repeated 16 times. Both tests were unreadable. V-JEPA 2.1 has since appeared. It takes a single photo directly, and its paper reports a large gain for dense tasks. So the old test says little about JEPA.
+
+| Frozen linear probe on NYUv2, RMSE (their paper, not ours; lower is better) | |
+|---|---|
+| V-JEPA 2, ViT-g | 0.642 |
+| DINOv2 (size not named) | 0.372 |
+| V-JEPA 2.1, ViT-g / ViT-G | 0.350 / 0.307 |
+| DINOv3, 7B | 0.309 |
+
+Two questions, kept apart.
+
+### Q1. Is a JEPA encoder a better start than a DINO encoder, once both are fine-tuned?
+
+| Arm | Encoder (all with the same new DPT-style decoder) | Role |
+|---|---|---|
+| T-D2 | DINOv2 ViT-L/14 | control |
+| T-VJ | V-JEPA 2.1 ViT-L/16, image tokenizer | the JEPA arm |
+| T-B | DINOv2 ViT-B/14 | positive control: must come out worse than T-D2 |
+| T-D3 (optional) | DINOv3 ViT-L/16 | strongest rival; needs the owner to accept its licence |
+
+- One photo in, no camera, log metric depth out. 1,024 tokens in every arm (so V-JEPA gets more pixels: 16 vs 14 px patches).
+- Loss: mean |ln predicted - ln true| over valid pixels, plus a gradient term in ln depth. Not scale-invariant.
+- Same data order, steps and effective batch 8. Each pretrained encoder gets the same 3-value encoder-rate sweep (around 5e-6) on dev; decoder 5e-5.
+- Two seeds for T-D2 and T-VJ.
+- It compares released checkpoints. It can say which to start from, not why.
+
+### Q2. The concept: can JEPA learn metres from camera motion?
+
+**Idea.** Give a predictor the features of photo 1, the camera rays of both photos and the motion between them **in metres**. It must predict the features of photo 2. To do that it has to know how far things are.
+
+**Why it can carry metres.** u1 = pixel in photo 1 (homogeneous), Z = its depth along the axis (m), K1, K2 = camera matrices, R, t = rotation and translation (m) with X2 = R X1 + t, pi = divide by the third component:
+
+    u2 = pi( K2 ( R K1^-1 u1 + t / Z ) )
+
+- Depth enters only through t / Z. So rotation alone (t = 0) teaches nothing about depth, and zooms or crops of one photo teach nothing either.
+- t known only up to scale gives Z only up to scale. t in metres gives Z in metres.
+- The rays are needed: for sideways motion only f * t / Z shows in the picture (f = focal length in pixels).
+- Example, f = 500, sideways t = 0.5 m: a point at 5 m moves 50 px, at 10 m 25 px (3.1 vs 1.6 patches of 16 px).
+- Example, forward motion, point 200 px from the centre at 20 m: t = 1 m moves it 10.5 px (under one patch), t = 5 m moves it 66.7 px. Pairs need enough motion.
+
+At test time the model sees one photo. No pose, no predictor.
+
+**Loss.** L = L_depth (labelled photos) + w * (1/N) sum over i = 1..N of |p_i - stopgrad(y_i)|_1, where p_i = predicted features of patch i of photo 2, y_i = the features of patch i from a slow (EMA) copy of the encoder. The depth loss anchors the encoder; still stop if the target features' variance or effective rank halves.
+
+| Arm | Extra signal from the pose pairs (no depth labels used) | What it isolates |
+|---|---|---|
+| P0 | none | control |
+| P1 | JEPA, t in metres | the idea |
+| P2 | JEPA, t reduced to its direction | P1 minus P2 = what the metres add |
+| P3 | JEPA on hidden patches of one photo, no motion | what any JEPA term adds |
+| P4 | photometric reprojection with t in metres | the classical rival |
+
+- Depth labels for only about 10 % of the training places; pairs from all of them. One more P0 with all labels, as a reference. The weight w gets the same 3-value dev sweep in P1-P4.
+- **Prior work, so the bar is P4, not P0:** metric scale from posed or speed-tagged video is known ([PackNet-SfM](https://arxiv.org/abs/1905.02693), velocity supervision); [CroCo](https://arxiv.org/abs/2210.10716) pretrains by completing one view from another; [V-JEPA 2-AC](https://arxiv.org/abs/2506.09985) conditions a predictor on actions; [JEPADepth](https://arxiv.org/abs/2607.26600) and [DepState-JEPA](https://arxiv.org/abs/2610.29246) combine JEPA and depth (seen in search summaries only). A quick search found no metre-conditioned JEPA for single-photo depth. **Novelty unknown.**
+
+### Data and splits
+- ARKitScenes, Argoverse2, Taskonomy, with the readers and firewall in research_reset/hyb_gpu and prep.
+- Never touch the VOD-E038 holdout, in training or testing.
+- Own dev split (all choices) and own test split, by place, read once. At least 200 test places.
+- Pose pairs: Argoverse2 ego poses are already read. ARKit trajectories and Taskonomy camera poses need new reader code (to verify that the files hold what is expected).
+- Pairs are picked by translation and rotation size, never by true depth.
+
+### Gates, in order (stop at the first failure)
+1. **Geometry:** warp photo 1 into photo 2 with true depth and pose. The error must rise clearly with a wrong pose. This checks units and pose direction.
+2. **Models:** weights load; V-JEPA 2.1 runs a single image through its 2D patch path; bf16 gradients are finite.
+3. **Overfit:** every arm fits 16 photos.
+4. **Timing:** 200 steps fix the step count (start from 20,000). No duration is claimed before this.
+5. **Action is used (before any long P run):** after 2,000 steps, the true motion must beat shuffled motion, doubled t, and copying photo 1's features.
+
+### Reading the result
+- Score: AbsRel per photo, mean per dataset; ln of (arm / control) averaged over the three datasets; 95 % one-sided bounds by resampling places. Also report the oracle-scale score (diagnostic: shape only).
+- **Not read** if T-B is not clearly worse than T-D2, or the two seeds of one arm differ by more than the gap being claimed.
+- Q1 supported: upper bound below 0 and at least 3 % better. Refuted: lower bound above 0. Otherwise inconclusive.
+- Q2 supported: P1 beats **both** P0 and P2. Worth pursuing as a method only if it also beats P4. P1 = P2 means the metres did nothing.
+- Three datasets only, so no claim about other kinds of scenes.
+
+### Order and cost
+1. Gates 1-4, then Q1 (5 long runs, 6 short ones).
+2. Q2 on the Q1 winner, or DINOv2 if Q1 is not read (6 long runs, short weight sweeps).
+- It needs the same 2x RTX 3090 as VOD-E038. One of them has to wait.
+- V-JEPA 2.1's repository is MIT; no licence is stated for its weights.
+- Code goes to research_reset/jepa_gpu/ with the same one-command, detached, resumable launcher as hyb_gpu.
+
+**Guesses before any run:** T-VJ beats T-D2 (30 %); P1 beats P2 (40 %); P1 beats P4 (20 %).
+
+Sources for the table: [V-JEPA 2.1](https://arxiv.org/abs/2603.14482), [code and checkpoints](https://github.com/facebookresearch/vjepa2).
