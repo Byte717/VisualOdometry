@@ -593,3 +593,1197 @@ The owner's rule, verbatim, 2026-12-24: "delete the downloaded stuff after ok?" 
 - **Extra diagnostic reads (HL-1 only, no decision).** Closure reads at 100, 250, 500, 750, 1000 and 1250 updates, plus 1,500 if reached and the final update, so the healing curve can size GPU S0.
 - **Sensitivity.** The amendment 3A extended-λ reads use the saved milestone checkpoints after the run.
 
+### Amendment 6 (2026-12-24 22:10 -0500): new experiment VOD-E006, drop-and-heal vs tie-and-heal zero-shot (registered before any E006 data)
+
+**Motivation** (from E004 data already seen):
+- Adjacent DINOv2-L blocks differ by ‖W_a − W_b‖/‖W‖ ≈ 1.41 ≈ √2 (P1c spectrum, unaligned). That is the value for unrelated matrices.
+- Rank 64 holds only 21–29% of the plain difference energy, but 72–85% of the activation-whitened energy.
+- Zero-shot F9-r64 i3split collapses: tap-4 cosine 0.067, probe G 0.378 vs L 0.231.
+- Single-block skips are mild for many middle blocks (P1b).
+
+**Parameter arithmetic** (DERIVED from E004 counts):
+- A ViT-L block has 12,598,272 params. The untied trunk is 304,368,640.
+- Non-trunk VO-Depth params are 27,154,319 (190,983,055 − 163,828,736).
+- D_k (drop k blocks, nothing tied) has 304,368,640 − 12,598,272·k trunk params.
+- k = 7 (D17) gives 216.18M trunk and 243.3M total. That is ≤ the 248,176,158 cap, i.e. 26.5% below 330.9M, with 17/24 = 71% of trunk compute.
+
+**E006a (greedy depth-pruning order).**
+- Blocks B1..B22 are candidates; B0 and B23 are kept.
+- Criterion: rule 2's mean-tap relative MSE, with 'ln' taps at positional tap mapping (tying.positional_taps).
+- Greedy for k = 1..8, scored on **48 train-bucket frames** (16 per family, RGB only, first 48 by the vod1-fid120 subset hash). Dev-select images take no part in selection.
+- 1200 tokens, MPS fp32. One run.
+
+**E006b (zero-shot probe).**
+- The registered P1d protocol: 104 dev_select images, λ grid 1e-2..1e4, 5-fold group CV, salt 'vod1-probe', boot seed 20261224, 10k draws.
+- Rows: D18, D17 and D16 from E006a, and F9-r64 i3split with whitened init (+w; stats on the fidelity subset).
+- L, B and F9-r64 i3split (plain init) are reused from VOD-E004_p1d_probe, after checking that the protocol hash matches.
+
+**Hypotheses.**
+- **H6a:** G(D17) < G(F9-r64 i3split) = 0.378. Prediction: holds, with G(D17) ≤ 0.30.
+- **H6b:** whitened init lowers F9-r64 i3split zero-shot G. Prediction: holds.
+- Both are **diagnostic only** (rule 3 applies). Neither kills the tied route; rule 6 stays the only route kill.
+
+**Use.**
+- If H6a holds with paired bootstrap UB of G(D17) − G(F9) < 0, the next Mac measurement (E007, separately registered, needs heal.py support for D layouts) is a paired short heal: D17 vs F9-r64 i3split at equal updates.
+- Otherwise the tied route stays the primary.
+- Paired differences use the same group bootstrap as P1d.
+
+**Runs after E005 ends** (one MPS job at a time). Code is snapshotted before the run.
+
+### Amendment 7 (2026-12-24 22:45 -0500): scheduling only
+
+- On the owner's question ("can more stuff be tested in parallel"), E006 rows may run concurrently with E005 on the one M5 GPU. This follows the AGENTS §3 escalation after E005 passed its resource checks: driver 3.86 GB, 65% free.
+- **Contention rule.** E005's s/update is logged before and during each concurrent job.
+  - If the median slowdown is ≤ 20%, concurrent E006 runs continue.
+  - Otherwise later E006 rows wait for E005 to end.
+- Concurrent jobs set OMP/MKL/VECLIB threads to 3.
+- Wall-time and latency figures from concurrent runs are labelled "contended" and are never used as timing evidence.
+- Nothing in any protocol, image set or decision rule changes. E005's truncation status was already fixed by amendment 5.
+
+### Amendment 8 (2026-12-24 23:10 -0500): VOD-E006c, whitened zero-shot for the other tied layouts (registered before any E006c data)
+
+- **Rows.** Using the registered P1d protocol and the identical whitening path as the E006b F9+w row (p1d `--whiten on --stats-images -1`), the zero-shot probe is run for:
+  - T22@64 i3split (drops B6, B19 from P1b; 10 pairs);
+  - T24@64 i3split (11 pairs);
+  - F8@64 i3split (untie 15–16 from P1c).
+- **Trunk params** (E004 counts):
+  - T22 r64 is 174,314,496 (total 201.5M, −39%);
+  - T24 r64 is 189,025,280 (total 216.2M, −35%);
+  - F8 r64 is 220,482,560 (total 247.6M, −25.2%).
+- **Caveat** (same as the E006b F9+w row): whitening statistics come from the 104 dev_select probe images. That is unlabelled, but a mild leak, so absolute G values are optimistic and only the **ranking across layouts** is read. Clean train-statistics values come from the heal runner's update-0 read when available.
+- **Hypothesis H6c** (diagnostic, rule 3): whitened init keeps every tied layout within 0.02 of G(L). Prediction: F8 ≤ F9 (0.2452) ≤ T24 ≤ T22, with T22 ≤ 0.26.
+- **Use.** Orders which tied layout gets a whitened heal next. Nothing is killed by it.
+
+### Amendment 9 (2026-12-24 23:12 -0500): E005 priority change (lead decision, recorded before E005's 250-update read)
+
+- **Reason.** E006b showed that whitened init gives zero-shot G 0.2452 vs 0.3780 for plain init, which is better than plain-init healing at 100 updates (0.2511). E005's plain-init healing curve is therefore no longer the S0 starting point. The owner also invited more parallel compute.
+- **Change.**
+  - E005 stops by SIGTERM right after its 250-update closure read completes. The heal defers the signal to an update boundary and saves latest.pt.
+  - E005 is recorded as "stopped by lead, truncated", and rule 6 is "not decided" (already fixed by amendment 5).
+  - Its reads at 100 and 250 are the plain-init HL-1 points.
+  - It can be resumed with `--resume`.
+- **Amendment 7's slowdown rule** no longer protects E005 after that point.
+- **Next on the GPU, in order:** E006a (running), E006c (running), E006b D rows, then a whitened-init heal (separately registered).
+
+### Amendment 10 (2026-12-24 23:40 -0500): VOD-E010, matched-cap zero-shot ladder with clean train statistics (registered before any E010 data)
+
+**ID note.** VOD-E007 is the GT plane audit (§7 table). The paired D17 heal that amendment 6 called "E007" is renumbered **VOD-E012** (see below); no E007 heal has run. E008 and E009 keep their §7 meanings.
+
+**Rules for all rows.**
+- Statistics, selection and fidelity scoring use train-bucket frames only (RGB, no labels).
+- dev_select is used only by the registered P1d probe (104 images, λ 1e-2..1e4, 5-fold group CV, salt vod1-probe, boot seed 20261224, 10k draws).
+- L, B and plain F9 are reused from VOD-E004_p1d_probe only when the protocol hash matches.
+- All rows are zero-shot diagnostics (rule 3). Rule 6 remains the only tied-route kill.
+
+**Part A (code ready).**
+
+Tied rows. Each is `heal run --updates 0 --reads 0 --whiten on --stats-images 48`; the 48 statistics frames are E006a's.
+
+| Row | Configuration | Trunk params |
+|---|---|---|
+| T1 | F9 r64 i3split+w | 209,996,800 |
+| T2 | F9 r101 i3split+w | 220,908,544 |
+| T3 | F8 r64 i3split+w, untie 15–16 | 220,482,560 |
+
+Width rows (`widthprune plan`):
+- Statistics on the same 48 train frames. Fidelity on 48 disjoint train frames (`--fid-n-images 48`).
+- Criteria act / act_w / flap × allocation uniform / global × bias compensation off / on.
+- Selection: the lowest held-out train rel_mean.
+
+| Row | Configuration | Trunk params |
+|---|---|---|
+| W1 | MLP-only plan at the trunk target 221,021,839 | ≈ 221.0M |
+| W2 | same, with `--heads-keep 12` | ≈ 221.0M |
+
+The selected W1 and W2 plans are then probed.
+
+**Hypotheses** (predictions from the T3 synthesis, labelled S):
+- **H10a:** G(T1) ≤ 0.255.
+- **H10b:** the best W row has paired UB of G(W) − G(T1) < 0.
+- **H10d:** G(T2) ≤ G(T1) − 0.002.
+
+**Registered uses.**
+- (i) The tied arm of E012 is the lowest-G row of T1–T3.
+- (ii) The width arm of E012 is the lowest-G W row, if its G ≤ 0.30. Otherwise width is recorded as "failed zero-shot" and E012 runs tied vs D17.
+- (iii) If T2 beats T1 with paired UB < 0, the tied S0 uses r = 101.
+- (iv) A row with G − G(L) ≤ 0.00227 and tap-4 cosine ≥ 0.95 is recorded as "rule-6-level zero-shot".
+
+**Part B (code to be built before it runs).**
+- Ridge (Schur) compensation for width.
+- Drop + width hybrids.
+- The C1 null and C2 random-init calibration rows.
+- The water-filled ranks and matched pairs of the T3 synthesis's E011.
+
+Part B is registered separately before it runs.
+
+**VOD-E012 (paired heal; protocol fixed now, arms from E010 (i)/(ii)).**
+- 250 updates per arm, same train frames, augmentation seed, optimiser and reads (0, 100, 250).
+- Run sequentially on MPS, not concurrently, so the timing is not contended.
+- Hypothesis: the better zero-shot arm is still the better arm at 250 updates (paired bootstrap on per-image G).
+- Diagnostic for choosing the S0 trunk. It decides nothing about rule 6.
+
+### Amendment 11 (2026-12-25 00:35 -0500): VOD-E013 probe calibration, VOD-E014 real-metric route test in the teacher harness, VOD-E015 width size ladder
+
+Registered after the E010 width rows had been read (W1 G = 0.22984, W1 − L = −0.0011 [−0.0046, +0.0026], probe tap-4 cos 0.861, CLS cos 0.505). These three experiments exist to test whether that result survives better metrics, so the motivation is post hoc and is stated here. All rows are diagnostics (rule 3); none changes rule 6.
+
+**VOD-E013: probe calibration** (code to be built first, in a new module that only imports p1's probe).
+- **C1, null predictor.** G of predicting 0 for mean-removed patch log depth, on the registered 104 images. Labels only.
+- **C2, random-init ViT-L.** Hub architecture, seed 0, no weights loaded, read with the registered P1d probe.
+- **Use.** Every G is also reported as normalised excess (G − G(L)) / (G(C2) − G(L)). This is a description only, with no decision attached.
+
+**VOD-E014: route test through the teacher's own heads, on real depth metrics** (code to be built first).
+- **Subject.** The frozen MoGe-2 ViT-L teacher (diagnostic harness only; nothing from it is named or shipped).
+- **Compressors**, applied to its encoder backbone at 1200 tokens:
+  - **W.** MLP width keep 2401 per block. Plan statistics are computed on 48 train frames through the teacher backbone. Criterion and compensation are selected by held-out train rel_mean, as in E010.
+  - **Tied (optional, if the tying code applies to the teacher backbone unchanged).** F9 r101 i3split+w, with statistics on the same train frames.
+- **Controls, in the same invocation and on the same frames.** Unpruned MoGe-2 ViT-L and MoGe-2 ViT-B.
+- **Frames.** dev_select, 104 frames, E003 registered settings (mask = common).
+- **Metrics.** As E003: raw AbsRel in U, K and Kc readouts, δ1, oracle AbsRel and log-scale error.
+- **Primary.** Paired family-mean log ratio of raw AbsRel (U), compressed vs unpruned L, with the E003 group bootstrap.
+- **Hypotheses (priors S).**
+  - **H14a:** W raises U raw AbsRel by ≤ 5% relative to L.
+  - **H14b:** W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U.
+  - **H14c:** the K readout behaves the same as U.
+- **Use.** If H14b holds, width is the lead S0 trunk route for the GPU plan, ahead of tying. If W is worse than B by paired LB > 0, the probe G is declared too lenient to rank routes, and route choice moves to real-metric harness reads.
+
+**VOD-E015: width size ladder on DINOv2-L** (existing code, run now).
+- **Rows.** `widthprune plan` with uniform keep k ∈ {2048, 1536, 1024}, criteria flap, allocation uniform and global, bias compensation on. Statistics on 48 train frames, fidelity on 48 disjoint train frames, selection by held-out rel_mean. The selected plan of each k is probed with the registered P1d probe.
+- **Sizes** (trunk = 304,368,640 − 24·2049·(4096 − k)):
+  - k = 2048: trunk 203,660,288, total 230,814,607;
+  - k = 1536: trunk 178,483,712, total 205,638,031;
+  - k = 1024: trunk 153,307,136, total 180,461,455.
+- **H15.** G rises monotonically as k falls.
+- **Recorded.** The smallest k whose paired UB of G − G(L) is ≤ 0.00758, the L−B gap ("B-parity size on the probe").
+- **Use.** Size candidates for E014 and the GPU plan only. Final size is chosen by real-metric reads, never by the probe alone.
+
+**Amendment 11 erratum (00:38, before any E015 data).** The hand-typed E015 sizes were wrong. Recomputed with the formula above (ViT-L, 24 blocks, 2,049 params per MLP unit, non-trunk 27,154,319):
+
+| k | Trunk | Total |
+|---|---|---|
+| 2048 | 203,656,192 | 230,810,511 |
+| 1536 | 178,478,080 | 205,632,399 |
+| 1024 | 153,299,968 | 180,454,287 |
+
+Nothing else changes.
+
+### Amendment 12 (2026-12-25 01:25 -0500): reads fixed for E013 and E014 before any of their data
+
+**VOD-E014.**
+- **Registered H14 read:** `harness analyze --subjects vitl-W2401`, with the common mask taken over W, L and B only.
+  - The optional tied row (vitl-F9r101w) is descriptive only.
+  - It runs later, after the tying code that adds `spec_trunk_params` is reviewed and merged.
+  - An all-rows analysis is descriptive.
+- **Controls:** vitl and vitb are re-run in the same invocation, with identical code and frames.
+- **E003 consistency:** the E003 rows are checked for consistency only, never substituted.
+- **Parameter counts** (from the teacher model):
+  - backbone at keep 2401: 221,015,320;
+  - teacher non-backbone: 26,532,904;
+  - teacher-harness W total: 247,548,224 (diagnostic subject; not the VO-Depth student).
+
+**VOD-E013.**
+- The normalised excess uses C2 (registered).
+- `excess_c1` is computed but unregistered (descriptive).
+- C2 is run with no other MPS job.
+
+### Amendment 13 (2026-12-25 01:55 -0500): VOD-E016, closed-form tap re-alignment (TRA) in the teacher harness
+
+**Why.**
+- E014 reads the compressed backbone through the teacher's frozen heads. That penalises any feature drift, including drift a retrained decoder or a linear map would undo.
+- The P1d probe refits a ridge per model, so it is blind to such drift (E013: W1 excess −0.004).
+- TRA separates the two. It measures how much of the real-metric damage is linearly recoverable, at zero deployed parameters.
+
+**Construction** (no SGD, no GT).
+- **Statistics.** On the 48 train statistics frames of the E014 plan (the same IDs), run the teacher backbone and the compressed backbone through the teacher's encode path at 1200 tokens.
+- **Taps.** For each tapped layer l of the teacher's encoder (the layers it projects and sums), fit an affine ridge map (A_l, c_l) from student tap tokens to teacher tap tokens.
+- **CLS.** Fit the same kind of map for the CLS token fed to the scale head.
+- **λ.** Chosen from {1e-4, 1e-3, 1e-2, 1e-1} × mean eigenvalue by tap MSE on the 48 disjoint fidelity train frames.
+- **Fold, exactly:**
+  - into output_projections[l] (1×1 conv): W' = W·A_l, b' = b + W·c_l;
+  - into the first Linear of the scale head for CLS.
+- **Parameter count.** Unchanged.
+
+**Rows.**
+- vitl-W2401+TRA, using the same plan file as E014.
+- Control vitl+TRA: unpruned teacher, fit the same way; should be identity up to ridge.
+- vitl and vitb controls, re-run in the same invocation.
+- The tied row +TRA is descriptive, after the tying merge.
+
+**Metrics.** As E014. Registered read: `--subjects vitl-W2401+TRA`, paired against vitl and vitb in U, K and Kc.
+
+**Hypotheses (priors S).**
+- **H16a:** TRA at least halves W's U raw-AbsRel excess over L: log-ratio point ≤ +35%, against +70.2% in E014.
+- **H16b:** W+TRA beats vitb: paired UB of log(W+TRA / B) < 0 in U.
+- **H16c (control):** vitl+TRA changes U raw AbsRel by less than 1% relative.
+
+**Uses.**
+- If H16a fails, most of the frozen-head damage is not linearly recoverable. Healing (VOD-E017, registered separately) is then the only route test.
+- If H16b holds, the GPU S0 recipe initialises the decoder input projections with TRA.
+- Either way, route ranking uses the real-metric reads from E014, E016 and E017, never the probe alone.
+
+### Amendment 14 (2026-12-25 02:40 -0500): VOD-E016 prior and thresholds fixed before any E016 data
+
+**(a) The H16a bound stays at 0.35 log units.** That is the "+35%" of Amendment 13, read in E014's printed units (log ratio × 100). The stricter reading, log 1.35 = 0.300, is also printed, as descriptive.
+
+**(b) The primary TRA read uses the identity prior.** The ridge pulls toward A = I (rows '+TRAi').
+- Reason, found in code review before any data: the CLS map is fit from 48 tokens in 1,024 dimensions.
+- With a ridge toward 0, every held-out CLS direction outside the span of the 47 centred statistics tokens is sent to 0, even for the unpruned control. That would distort metric scale for reasons unrelated to compression.
+- The identity prior leaves those directions unchanged. Its large-λ limit is "no re-alignment", which keeps that as a fidelity-selected candidate.
+- The taps (about 57k tokens each) are well determined under either prior.
+
+**(c) Registered rows and reads.**
+- Registered rows: vitl-W2401+TRAi and the control vitl+TRAi.
+- Registered read: `harness analyze --subjects vitl-W2401+TRAi --h16-subjects vitl-W2401+TRAi`, with H16a–c as in Amendment 13.
+- The zero-prior rows (+TRA), registered in Amendment 13, are also run in a separate invocation and reported as descriptive.
+
+### Amendment 15 (2026-12-25 02:00 -0500): VOD-E018 real-metric zero-shot algorithm ladder and VOD-E017 real-metric paired heal (registered before any of their data; code to be built first)
+
+**Context.** E014 and E016 showed the following.
+- Frozen-head real metrics punish residual tap error severely: held-out tap rel MSE of 3–10% costs about +56% raw AbsRel.
+- Linear re-alignment recovers little.
+- Route choice therefore rests on: (1) which construction starts with the least real-metric damage, and (2) which recovers fastest under healing.
+
+**VOD-E018: zero-shot ladder through the teacher harness.** All compressors act on the teacher backbone at matched size.
+
+Width rows (backbone ≤ 221,021,839; keep 2401 uniform unless global allocation is selected). Each row is plan + eval:
+- **W-bc:** the E014 plan (already measured; its E014 numbers are reused for the ladder only as descriptive).
+- **W-ridge:** `--bias-comp ridge` (centred Schur refit with a mean-preserving bias). Ridge ε is chosen on the validation split of the statistics frames. Criteria flap and obs × allocation uniform and global. Selection by held-out train rel_mean, as in E010.
+
+Tied rows (backbone 220,908,544):
+- **T-meanC:** F9 r101 i3split+w (the harness `--tied` row).
+- **T-ps:** the same with `--tie-metric ps`, ε 1e-4.
+- **T-psc:** the same with `--tie-metric psc`.
+
+Statistics for every row come from the E014 plan's 48 train frames.
+
+**Read** for each row, as in E014: raw AbsRel in U, K and Kc, plus δ1, paired against the vitl and vitb controls re-run in the same invocation.
+
+**Hypotheses (priors S).**
+- **H18a:** W-ridge < W-bc in U raw AbsRel (paired UB < 0).
+- **H18b:** T-ps or T-psc < T-meanC (paired UB < 0).
+- **H18c:** the best tied row < the best width row (paired), descriptive. The route decision belongs to E017.
+
+**Use.** E017's width arm is the lower of W-bc and W-ridge, and its tied arm the lowest of T-meanC, T-ps and T-psc, each by point estimate of U raw AbsRel. Selection is on dev_select, the development-selection split.
+
+**VOD-E017: paired heal, read through the teacher harness.**
+- **Student.** The two arms selected by E018, each built from the teacher backbone. The frozen teacher in L_heal is the uncompressed teacher backbone.
+- **Loss.** L_heal as registered (amendments 2–4): tap terms at the teacher's tapped layers 6/12/18/24 (1-based), plus CLS. The pair term applies to tied arms only.
+- **Trainable parameters.**
+  - Tied: LoRA plus norms, biases and LayerScale, as in E005 (30,062,592 trainable at r101).
+  - Width: LoRA on all four matrices of all 24 blocks. Rank r_W is chosen so the trainable count is the closest at or below the tied arm's.
+- **Shared settings** (same for both arms):
+  - 132 train frames, the same augmentation seed, optimiser, schedule and batch size;
+  - CPU LayerNorm fix, gradient checkpointing;
+  - 250 updates.
+  - The arms run sequentially, not concurrently.
+- **Reads.**
+  - Real-metric harness reads at u0, u100 and u250 on dev_select: U, K and Kc raw AbsRel and δ1, paired against the vitl and vitb controls of the same code version.
+  - Tap fidelity on the probe images.
+- **Hypotheses.**
+  - **H17a:** at u250, the arm with the lower U raw AbsRel is lower by paired UB < 0.
+  - **H17b:** the better arm at u250 has U raw AbsRel vs L ≤ +20% (prior S).
+  - **H17c:** each arm improves from u100 to u250 (paired UB < 0).
+- **Use.**
+  - If H17a holds, that arm's route is the lead S0 trunk route for the GPU plan.
+  - Otherwise both routes go forward to a GPU pilot.
+  - The u100→u250 slope (the exchange rate) sizes the GPU S0 budget.
+  - Rule 6 (the probe closure) is not read for E017: the probe was declared too lenient for route ranking (Amendment 11 use).
+
+### Amendment 16 (2026-12-25 02:12 -0500): VOD-E019 exact-fit memory accounting (ALG-1) and VOD-E020 PS gate and water-filling on DINOv2-L local objectives (ALG-2 Stage A, ALG-3 surrogate). Registered before any of their data.
+
+**VOD-E019 (ALG-1).**
+- **Rows.** `memprofile sweep` at 1200 tokens, F9 r64 strips with teacher moge2_vitl, plus T22 r32 strips. Each row is run twice:
+  - under `--mps-low-watermark 0.00002` (exact-fit heap);
+  - same-day under the default policy.
+  - Both with `--latency-repeats 5`.
+- **Teacher rows** at 3600 tokens under both policies.
+- **Hypothesis.** Under the low-watermark policy, peak driver − peak allocated = h·N²·4 B ± 20% on at least 5 of 6 rows. The student/teacher driver ratio at 1200 tokens falls from 1.04 (E001) to 0.72 ± 0.03.
+- **Use.**
+  - If the hypothesis holds, every Mac memory claim reports allocated memory plus the exact-heap driver figure, with the policy stated.
+  - If the residual is more than 50% away from the prediction, only allocated memory is reported and driver memory is flagged as unexplained.
+- **Caveat.** CPU-only build agents may run at the same time, so latency is descriptive.
+
+**VOD-E020 (ALG-2 Stage A, ALG-3 surrogate). DINOv2-L, local objectives only, no probe.**
+- **Statistics.** `alloc stats` on F9 blocks:
+  - in-sample: the 48 E006a/E010 train frames (salt vod1-fid120);
+  - held-out: 48 frame-disjoint train frames (salt vod1-wpfid, excluding the in-sample frames).
+- **psgate at r101.**
+  - For each of the 36 (pair, matrix) items, compute J_meanC, J_PS and J_PSc, built in-sample and evaluated in-sample and held-out.
+  - ε ∈ {1e-6, 1e-4, 1e-2}, chosen by held-out J.
+  - **Gate:** median held-out h = 1 − J_PS/J_meanC ≥ 0.05.
+- **waterfill (meanC and ps).** The surrogate residual reduction at T2's bytes (29,786,112 LoRA parameters) versus uniform r101, reported descriptively.
+  - An exchange-rate run (`alloc rates`, MPS) and any probe or harness read of a water-filled map need their own amendment.
+- **Use.** If the gate fails, PS is recorded as a null for the local objective. E018's T-ps and T-psc rows (Amendment 15) still run, as registered.
+
+### Amendment 17 (2026-12-25 02:30 -0500): one added row for VOD-E018, registered before any E018 data
+
+- **New row T-ps+wf.** The tied F9 row on the teacher backbone with `--tie-metric ps` (ε 1e-4) and the rank map from VOD-E020_wf_ps/rank_map.json.
+  - That map was water-filled at T2's LoRA budget on DINOv2-L train statistics, with no exchange-rate weights. It is transferred unchanged to the teacher backbone; a map refit on the teacher backbone is not available.
+  - Its trunk count is 220,908,544, verified by the build.
+- **New hypothesis H18d.** T-ps+wf < T-ps in U raw AbsRel (paired UB < 0).
+- **E017 tied-arm selection.** The tied arm is now the lowest point estimate among T-meanC, T-ps, T-psc and T-ps+wf.
+- **Known risk.** The map is unweighted. The synthesis warned that a wrong exchange rate can be far worse than uniform, so a loss to T-ps is a plausible outcome and is recorded as such.
+
+### Amendment 18 (2026-12-25 03:41 -0500): clarifications for VOD-E017/E018, registered before any E018 or E017 data
+
+1. **Units.** Pooled paired statistics are written in log-points: 100 × the natural-log ratio of the per-family means.
+   - "+x%" in the hypotheses of amendments 11–17 means log-points unless stated otherwise.
+   - **Exception, H17b.** "≤ +20%" is read as a ratio of at most 1.20, i.e. pooled U log ratio point estimate ≤ 18.23 log-points. The 20-log-point reading is printed alongside and is descriptive.
+2. **Code identity.** E018 and E017 run under code identity 380fda7c611c6eaf36fa98d681d6c512f6eb55ba5d84f0e169e17500cb6fe45f (snapshot vodepth_20261225T0400.tgz).
+   - Nothing under research_reset/vodepth may change until the E017 analysis is written.
+   - If a change becomes necessary, every affected arm or row is re-run from scratch under the new identity. `--resume` across code identities is not used, and `--allow-mixed-code` analyses are not registered reads.
+3. **Width arm's trainable classes.** The E017 width arm trains LoRA on qkv, proj, fc1 and fc2 of all 24 blocks plus norms, biases and LayerScale, the same non-LoRA classes as the tied arm.
+   - Its rank is the largest whose total trainable count is ≤ the tied arm's. For a 2,401-unit width plan against the uniform F9 r101 tied arm, that is r = 95: 29,954,280 vs 30,062,592.
+4. **E017 u0 reads.** These are scored as their own rows. A LoRA-merged export differs from E018's rows by float rounding, at most about 5e-7 relative.
+5. **Run order.** E018: W-ridge plan, then the ladder eval (W-ridge, T-meanC, T-ps, T-psc, controls), then the W-bc + T-ps+wf eval (no controls), then analyze --h18.
+   - E017: tied arm first, then the width arm with --match-trainable set to the tied arm's trainable count.
+
+### Amendment 19 (2026-12-25 03:42 -0500): VOD-E021, head re-fit by teacher-output distillation (frozen compressed trunk). Registered before any E021 data or code.
+
+**Question.** E014 and E016 read compressed trunks through the teacher's *frozen* neck and heads. A shipped model trains its own heads. How much of the damage is head mismatch, which a trained head removes, and how much is lost trunk information?
+
+**Procedure.**
+- **Trunk.** Frozen, and one of these subjects:
+  - S_L: the unpruned teacher backbone (control).
+  - S_W: W-bc zero-shot (the VOD-E014_harness_plan selected plan).
+  - S_T: E018's selected tied row, zero-shot.
+  - S_E017: each E017 arm at u250 (its LoRA merged), only if E017 completes.
+- **Trainable.** A copy of the teacher's neck and all heads, everything outside the backbone: 26,532,904 parameters, initialised from the teacher.
+- **Data.** The 132 train-bucket frames (group-disjoint from dev_select by bucket), RGB only, at 1,200 tokens with harness preprocessing.
+- **Targets.** The frozen unpruned teacher's own outputs on the same frames. No GT anywhere in training, statistics or selection.
+- **Loss.** Teacher-output distillation on the model's raw output heads, the same for every subject; the build note fixes it exactly before any data.
+- **Budget.** Trunk features cached once per subject. AdamW, seed 0, fixed schedule: 1,000 updates of 4 frames, lr 1e-4 with a cosine decay. No early stopping.
+- **Reads.** dev_select reads through the harness (E003 settings, U/K/Kc) at u0, u250 and u1000, against in-run vitl and vitb controls of the same code identity.
+
+**Hypotheses** (log-points, pooled U raw AbsRel; paired 26-group bootstrap):
+- **H21a (procedure control).** S_L with re-fit at u1000 is within ±3 log-points of L: |point| ≤ 3 and the CI includes 0. If H21a fails, every other E021 read is descriptive only.
+- **H21b.** S_W with re-fit at u1000 < S_W with frozen heads (paired UB < 0).
+- **H21c.** S_W with re-fit at u1000 < ViT-B (paired UB < 0). This is the parity-relevant read at a 221M trunk.
+- **H21d (descriptive).** The share of S_W's frozen-head gap that the re-fit closes, (G0 − G1000)/G0, with G the log ratio vs L. Likewise for S_T and S_E017.
+
+**Use.**
+- If H21b and H21c hold: the GPU recipe distils trunk and head jointly from the start, and frozen-head reads are only lower bounds for route ranking.
+- If H21b holds and H21c fails: head adaptation is necessary but not sufficient, and trunk healing remains the route decider.
+- If H21b fails: frozen-head reads are valid route proxies.
+- E021 never overrides the E017 decision. It informs the GPU recipe.
+
+**Order.** E021 code is built in staging and merged only after the E017 analysis is written (Amendment 18 §2). E021 then runs under its own new code identity, with its own controls.
+
+### Amendment 20 (2026-12-25 05:33 -0500): VOD-E021 clarifications, registered before any E021 data (smoke or registered)
+
+1. **Loss.** As in the build note, scratchpad/track_HF_build.md §3 (LOSS_VERSION in headfit.py). The terms are computed on the heads' native grid against the cached unpruned-teacher outputs:
+   - points: L1 on the raw (x/z, y/z, log z) output;
+   - mask: Bernoulli KL(p_T ‖ p_S);
+   - scale: L1 on log metric scale;
+   - normal: 1 − cos.
+
+   **Weights.** w_k = 1, unless the reference subject's u0 per-term losses (first training batch, teacher heads) span more than 100×. In that case w_k = clip(loss_points / loss_k, 1/100, 100).
+   - The reference subject is S_W, the first non-vitl subject.
+   - The weights are fixed once per experiment and are identical for every subject.
+2. **H21a, restated.** S_L's taps are the ones the targets were made from, so its training gradient is exactly 0 in exact arithmetic. H21a is therefore a pipeline check.
+   - It passes if S_L's heads remain bit-identical to the teacher's (heads_are_teacher) at u1000.
+   - Failing that, it passes if |point| ≤ 3 log-points and the two-sided 90% interval (5th–95th percentile) includes 0.
+   - The R0 MPS smoke must show S_L loss exactly 0. If it does not, this is recorded, and the 90% reading above applies.
+3. **Added subject S_Wr.** The W-ridge trunk selected by E018 (VOD-E018_wridge_plan, Wobs-global+ridge).
+   - H21b and H21c are also evaluated for S_Wr, for S_T and for the E017 arms, each read on its own (no correction across subjects; descriptive for every subject other than S_W).
+   - S_W (W-bc) remains the primary subject of H21b and H21c, as registered in Amendment 19.
+4. **Schedule.** As registered: no warm-up, lr 1e-4 cosine, 1,000 updates of 4 frames, seed 0. R0 is a 20-update MPS smoke on vitl + S_W, used only for timing, memory and the pipeline checks. Its reads are not analysed, and its outputs are deleted before R1.
+5. **Subject order.** vitl, S_W, S_Wr, S_T (T-ps+wf on the E014 plan's statistics frames, map VOD-E020_wf_ps), then the E017 tied and width arms at u250 (each only if complete).
+6. **Code identity.** 2b3dd174c5d90ed282a080cac5becc3925b83674bf8eb0af06c444d44ce548f8, the merge of headfit.py and the harness read_model/--h21 changes, applied only after the E017 analysis. Snapshot before R0.
+
+### Amendment 21 (2026-12-25 06:41 -0500): VOD-E022, why healing degraded the closed-form trunks, and a fix. Registered before any E022 data or code.
+
+**Observed in E017** (U log-points vs L, frozen teacher heads):
+- Tied T-ps+wf: u0 +6.18 → u100 +38.54 → u250 +22.96.
+- Width W-ridge: u0 +13.79 → u100 +21.43 → u250 +19.32.
+
+**Two candidate causes:**
+1. **Step size.** The tied arm's training loss rose from 0.42 to about 0.64 as the warm-up reached lr 2e-4, so the optimiser left a near-optimal closed-form init.
+2. **Objective mismatch.** L_heal scores LayerNorm-normalised taps without the final norm's affine, mostly by direction, and gives CLS a cosine term at tap 4 only. The frozen neck and scale head see affine-weighted features, including the CLS path that U depends on. The width arm's tap rel_mean improved (0.0302 → 0.0253) while U AbsRel worsened.
+
+**VOD-E022a (step size; no code change; code identity 2b3dd174).**
+- Same as E017's tied arm (T-ps+wf, F9 r101 i3split whitened, PS ε 1e-4, map VOD-E020_wf_ps, moge-vitl trunk, 48 statistics frames), except `--lr 2e-5`.
+- Warm-up 50, accum 4, 250 updates, reads 0/100/250 through the harness, `--no-probe-reads`.
+- Read against its own in-run controls.
+
+**VOD-E022b (objective; new code, merged only after E021 R1 and E022a finish).**
+- **Objective.** `heal --objective heads`: student trunk → frozen teacher neck + heads → raw outputs, distilled to the unpruned teacher's raw outputs on the same augmented input. No GT.
+- **Loss.** The VOD-E021 loss (Amendment 20 §1, same terms). The weights rule uses this run's own u0 first-batch terms as reference.
+- **Run settings.** Trainable classes and counts as in E017. lr 2e-5, warm-up 50, accum 4, 250 updates, reads 0/100/250.
+- **Arms.** b1 = T-ps+wf (run first); b2 = W-ridge, run if time allows, with trainable matched as in E017.
+
+**Hypotheses** (U raw AbsRel, log-points, paired 26-group bootstrap, one-sided 95%):
+- **H22a.** E022a@u250 < E017 tied@u250 (UB < 0): a smaller step reduces the degradation.
+- **H22a′.** E022a@u250 < E022a@u0 (UB < 0): tap-loss healing at low lr improves on the closed-form init. Predicted: not supported.
+- **H22b.** E022b1@u250 < E022b1@u0 (UB < 0): output-level healing improves on the closed-form init.
+- **H22c (descriptive).** E022b1@u250 vs L and vs ViT-B. Parity would be |point| ≤ 3 log-points vs L.
+- **H22d (descriptive).** E022b1@u250 vs E022a@u250.
+
+**Use.**
+- **If H22b holds:** the GPU S0 recipe starts from the closed-form trunk (PS + water-filling) and distils at the output level through the heads at low lr. Tap-fidelity L_heal is retired as a training objective.
+- **If H22b fails and H22a holds:** the step size is the lever. The GPU recipe uses low lr and larger batches, and the trust region is the next experiment.
+- **If both fail:** Mac-scale healing (132 frames) cannot improve on the closed-form init. The GPU pilot must test healing at data scale before committing to S0. Meanwhile, the deliverable is the closed-form trunk itself.
+
+**Note.** E017's registered use (u100→u250 slopes size the S0 budget) is void, because both arms were worse than their u0 reads; see the VOD-E017 completion event.
+
+### Amendment 22 (2026-12-25 07:07 -0500): scheduling and code identity for E021 R1 and E022b; new arm E022a2. Registered before any E021 R1, E022a2 or E022b data.
+
+1. **E021 R0 smoke passed** (identity 2b3dd174; reads not analysed, per Amendment 20 §4):
+   - S_L loss is exactly 0.0 at every update on MPS, and heads_are_teacher is true at u20.
+   - S_W's u0 read reproduces the E018 W-bc row exactly (312 rows, max |Δ raw AbsRel| = 0.0).
+   - MPS driver peak is 6.8 GB, so no head checkpointing is needed.
+   - Smoke caches are deleted.
+2. **E021 R1 runs after the HO merge** (`heal --objective heads`, Amendment 21), under the code identity current at that point. This replaces Amendment 20 §6's identity, before any R1 data.
+   - The HO merge must leave headfit.py's and harness.py's behaviour unchanged, which its review verifies.
+   - If either file changes behaviour, R0 is repeated under the new identity before R1.
+   - E021 R1 and E022b may run at the same time (≤ 2 MPS jobs). Latency is not compared across them.
+3. **E022b is merged after E022a and E022a2 finish** (replaces the Amendment 21 clause "after E021 R1 and E022a").
+4. **New arm VOD-E022a2** (code identity 2b3dd174, runs now).
+   - The E017 width arm (W-ridge, VOD-E018_wridge_plan, LoRA on 4 matrices × 24 blocks + norms/biases/LayerScale, --match-trainable 27965440 → r88 as in E017) at `--lr 2e-5`.
+   - Otherwise as E017: warm-up 50, accum 4, 250 updates, reads 0/100/250, --no-probe-reads.
+   - Folder VOD-E022_a2_heal_width_lr2e5. E022a runs in folder VOD-E022_a_heal_tied_lr2e5, because the asset layer requires VOD-E###_<name>.
+   - **H22a2.** E022a2@u250 < E017 width@u250 (paired UB < 0).
+   - **H22a2′.** E022a2@u250 < E022a2@u0 (paired UB < 0).
+
+### Amendment 23 (2026-12-25 07:10 -0500): VOD-E023 and VOD-E024 (ALG-2 closed-form trunk improvements); VOD-E025 and E026 conditional. Registered before any of their code or data.
+
+**Design record.** experiments/VOD-ALG2_design/ holds the derivations, adversarial verifications and the synthesis ALG2_synthesis.md, with SHA256SUMS. Its §3 draft ("Amendment 22 (draft)") is the source of this amendment. Where they differ, this text governs.
+
+**Shared rules.**
+- **R1 (reads).** Every row is a zero-shot harness read on dev_select through the frozen MoGe-2 neck and heads, with in-run vitl/vitb controls of the same code identity.
+  - U raw AbsRel is registered. K, Kc, δ1 and oracle readouts are descriptive.
+  - Statistics: pooled paired family-mean log ratio in log-points, 26-group bootstrap, 10k draws, one-sided 95% (5th/95th percentile).
+- **R2.** A row is adopted only through the Use lines below. When two rows qualify, the pre-specified primary is adopted.
+  - Φ, tap fidelity, the P1d probe and train knock-in Δlog s are construction-time train quantities. They are never read on dev_select and never rank rows.
+- **R3 (gates).** Gates are evaluated on train frames before the experiment's first dev read. A failed gate removes the row and is recorded.
+- **R4.** Exact trunk counts are asserted at build. The code identity is recorded, and the code is snapshotted before the first read.
+- **R5.** dev_select has been read repeatedly. Any parity or generalisation claim needs the confirmation cohort, read once for the single adopted candidate.
+- **No GT and no dev_select frame** enters any statistic, construction, allocation or gate. Sources are the E014 plan's 48 statistics frames, E018's fit/val split, and the E020 DINOv2-L in48/ho48 statistics.
+
+**VOD-E023: free bytes and scale-path protection.**
+
+| row | trunk | construction |
+|---|---|---|
+| T0 | 220,908,544 | T-ps+wf as in E018 (F9 r101 i3split whitened, PS ε 1e-4, map VOD-E020_wf_ps), re-run under the new identity |
+| TB0 (primary H23a) | 213,564,928 | T0 with block 0's MLP width-pruned to keep 512 by its OBS path + ridge/Schur fc2 compensation (ε from E018's fit/val split; the E018 W-ridge block-0 arrays or a bit-identical recomputation) |
+| TB0r (primary H23b) | 220,907,008 (Λ 37,128,192) | TB0 + the rank map from `alloc waterfill` at budget 37,129,728 (metric ps, ε 1e-4, E020 in48 statistics, weights 1) |
+| WL2 | 221,015,320 | W-ridge (OBS-global + ridge) with blocks 0..21 eligible and blocks 22–23 at 4096; 40,680 units pruned, min keep 512 |
+| controls | — | vitl, vitb, W-ridge (E018 plan re-evaluated) |
+
+- **Gates (train).**
+  - G23a: TB0's Δlog s rms vs T0 on the 24 train fid frames ≤ 1.0 lp.
+  - G23c: WL2's Δlog s rms vs the teacher on the same frames ≤ 4.0 lp.
+- **Hypotheses (U raw, paired, log-points).**
+  - **H23a (non-inferiority).** lp(TB0) − lp(T0): supported if UB ≤ +2.0, refuted if LB > +2.0, otherwise inconclusive.
+  - **H23b.** lp(TB0r) − lp(T0): UB < 0.
+  - **H23c.** lp(WL2) − lp(W-ridge): UB < 0.
+  - **H23d (descriptive).** WL2 − T0; oracle, K, Kc; MACs per token.
+- **Use.**
+  - H23a supported: block 0 at keep 512 (ridge) becomes a standing component of later tied candidates. Otherwise block 0 stays at full width.
+  - H23b supported and H23a not refuted: TB0r replaces T0 as the zero-shot lead, the init for later output-level healing, and E024's control.
+  - H23c supported: blocks 22–23 are excluded from width pruning in later W or hybrid rows, and WL2 replaces W-ridge as the width arm.
+  - H23c refuted (LB > 0): the "protect the scale path" rule is dropped.
+
+**VOD-E024: composed pair MLP (HYB) at the cap and at iso-Φ.** Runs after E023; its construction is fixed before any E024 dev read.
+- **Options.** For each F9 pair (5,6)…(17,18):
+  - κ ∈ {4096, 3584, 3072, 2560, 2048, 1536};
+  - fc1: shared PS of the OBS-kept rows, rank ∈ {0, 10, 15, 25, 50, 75, 101, 150, 206, 250, 300} ∪ untie;
+  - fc2: private ridge/Schur targets (ε 0.1), or PSc-tied with rank ∈ {0, 15, 50, 101, 150, 200, 300};
+  - joint (lockstep) OBS keep sets.
+
+  Pairs (1,2) and (3,4) keep the standard items.
+- **Allocation.** One exact MCKP over the attention items and the MLP groups, objective Φ, on E020 DINOv2-L in48 (fit) and ho48 (error). B0 bytes are included as E023's Use decides.
+- **Build.** Keep sets, ridge targets and PS fits are recomputed on MoGe-2 trunk statistics (the E014 plan's 48 frames).
+
+| row | trunk | construction |
+|---|---|---|
+| HYB221 (primary H24a) | ≤ 220,908,544 | the MCKP at the cap |
+| HYBiso (primary H24b) | the smallest trunk on a 1,000,000 grid with MCKP Φ_in ≤ 0.661, fixed by the train DP (predicted ≈ 183M with B0, ≈ 190M without) | |
+| controls | — | E023's adopted T row (TB0r, else T0), T0 if different, vitl, vitb |
+
+- **Gate G24 (train).** On cached MoGe block inputs of 8 train fid frames, with the actual GELU and fc2: the built composed MLP's output error is ≤ 0.70× the water-filled construction's in at least 5 of the 7 composed pairs.
+- **Hypotheses.**
+  - **H24a.** lp(HYB221) − lp(control): UB < 0.
+  - **H24b (iso non-inferiority).** lp(HYBiso) − lp(T0) ≤ +4.88 (= 100·ln 1.05) at the UB. Inconclusive is the expected modal outcome.
+  - **H24c (descriptive).** Φ_in and Φ_ho for every row; oracle, K, Kc; MACs.
+- **Use.**
+  - H24a supported: HYB221 becomes the lead zero-shot trunk and the S0 init.
+  - H24b supported: the GPU size target moves to HYBiso's trunk.
+  - H24a refuted (LB > 0), or point ≥ 0 with G24 passed: Φ is retired as a cross-structure currency, E025 is not run, and the iso-budget predictions are void.
+
+**VOD-E025 (loops on blocks 1–6) and VOD-E026 (W-SEQ-O3)** are conditional, per the synthesis §3. Each needs its own amendment before code or data.
+
+**Order.** HO merge → E022b → ALG builds merged (behaviour-preserving for existing paths, verified by review) → E023 → E024 → E021 R1. E021 R1 runs under the code identity current at its start; Amendment 22 §2 applies to any change in headfit.py or harness.py behaviour.
+
+### Amendment 24 (2026-12-25 07:43 -0500): cross-identity paired reads for VOD-E022. Registered before any E022 analysis (no E022 read has been analysed).
+
+1. **Which hypotheses cross code identities.**
+   - H22a (E022a@u250 vs E017 tied@u250) and H22a2 (E022a2@u250 vs E017 width@u250) compare runs under identities 2b3dd174 and 380fda7c.
+   - H22d compares E022b1 with E022a.
+2. **Control-equality gate.** These comparisons are run with `harness analyze --allow-mixed-code`. They count as registered reads only if the gate below passes; otherwise they are descriptive.
+   - The vitl and vitb control rows of every run involved must be identical in every scored per-image column (raw/oracle/medalign AbsRel, δ1, |s_i|, for U/K/Kc), with max |Δ| = 0.
+   - The gate is checked and recorded before the paired statistics are read.
+3. **Same-identity hypotheses** use the ordinary analysis and need no gate:
+   - H22a′ and H22a2′ (u250 vs u0 within one run);
+   - H22b and H22c (E022b1 and b2 under one identity, read with the `--h17` mapping: `--h17-early u0000 --h17-zero u0100` as in the HO build note).
+4. **Merge and run order.** The HO merge happens after E022a and E022a2 finish. E022b1 and E022b2 may then run at the same time (2 MPS jobs, each estimated at about 8.3 GB driver).
+
+### Amendment 25 (2026-12-25 10:21 -0500): E022b resume, E023/E024 protocol decisions and E021 R1. Registered before any E023 or E024 build or read.
+
+1. **E022b resume.** b1 (u107) and b2 (u116) were stopped by the memory guards (swap growth; free memory below 20 %) while running concurrently. Both u100 harness reads were complete before the stops.
+   - Both runs resume one at a time, with the same commands plus `--resume`, under identity c346f9fc. The tested resume equivalence (2+2 == 4 updates) applies.
+   - Disclosure: the lead looked descriptively at the u100 reads before u250 (pooled U vs L, quick group bootstrap):
+     - b1: +6.18 → +10.23.
+     - b2: +13.79 → +9.90.
+   - The registered readings (A1, A2) are at u250 and are unchanged.
+2. **H23a not estimable** (for example, TB0 removed by G23a) is read as "H23a refuted or unknown". It blocks TB0r's adoption as the E024 control and the B0 switch. This is the conservative reading; the code implements it.
+3. **G24 scope.** The registered scope is `cap`, not `each`.
+   - G24 (pair MLP ratio ≤ 0.70 × wf on ≥ ⌈5n/7⌉ pairs, 8 train fid frames) certifies the composed construction, and HYB221's result decides admission for both HYB rows.
+   - Reason, from design predictions only (no E024 data): HYBiso deliberately keeps T0's Φ at fewer bytes, so its per-pair MLP error is predicted at 1.25–1.56 × wf. A ≤ 0.70 test would remove it by design rather than catch a defect.
+   - HYBiso's own pair ratios are recorded descriptively.
+   - The harness labels `--gate-mlp-scope cap` as a deviation. Under this amendment, an E024 eval whose only deviation is that scope label counts as registered.
+4. **Iso target.** "Φ_in ≤ 0.661" applies to composed.json `phi`: the MCKP objective with in48 errors for attention items and ho48 errors for the MLP groups (`--group-error ho`).
+5. **E021 R1.** The ALG-3 harness changes leave the existing paths unchanged, apart from the descriptive counts.macs_per_token: E018 rows and the E020 map reproduce bit for bit. So R0 is not repeated.
+   - R1's own first checks are the guard:
+     - S_L loss exactly 0 with `heads_are_teacher`;
+     - the S_W u0 read equal to E018's W-bc row in every scored column.
+   - If either fails, R1 is void and R0 is repeated.
+
+### Amendment 26 (2026-12-25 11:53 -0500): E021 R1 re-plan; VOD-E027 (tied heads heal, mask weight capped); VOD-E028 (GT-free scale-head refit); VOD-E029 (R1 decomposition, descriptive). Registered before any E021 R1, E027, E028 or E029 data, and before their code is built.
+
+**Design record.** experiments/VOD-E022_diag/DESIGN_E022_next.md (sha256 72a65d3be4e7edec), with VERIFY.md; both are archived with SHA256SUMS. Where the two differ, VERIFY.md's corrections apply.
+
+1. **Basis** (measured, dev_select; diagnostics only where marked).
+   - (a) Diagnostic: swapping in the teacher's per-image scale-head output ℓ gives U +0.9 to +1.2 lp for the zero-shot tied rows T0, TB0 and TB0r (actual +6.2 to +7.3). It does not hold for healed tied rows (b1@u250 +8.1). K stays at +4 to +7 lp.
+   - (b) Geometry gains without U gains are supported for b2 (K −11.8 [−19.3, −4.2]) and TB0r − T0 (K −2.5 [−4.9, −0.2]). E022a's K and Kc changes are not supported (CIs include 0).
+   - (c) A constant +2 lp shift lowers the teacher's own U by 2.43 lp on dev_select (interference).
+   - (d) The heads-loss weights came from a 4-frame all-Taskonomy reference batch (mask KL ≤ 2.3e-7), which set w_mask = 100. The mask term was 68.5 % of b1's summed weighted loss.
+     - Representative calibrations still give w_mask ≈ 95–100 on heal epoch-1 terms, or ≈ 60 for R1's reference on the full train set.
+     - Only an explicit cap brings it near 1.
+   - (e) Disk precondition done:
+     - 6.763 GB of campaign-owned files deleted, with sha256 recorded (events, scratch_cleanup).
+     - All dumps kept.
+     - assets.footprint 16.415 GB against the 25 GB cap: headroom 8.6 GB ≥ the 7.0 GB R1 gate.
+2. **Code identity.** R1 runs under the live identity at its start: a793bdb9…, the harness MPS float64 fix logged as code_fix. That fix touches harness.mlp_errors only, so per Amendment 25 §5, R1's guards G1/G2 stand in for an R0 repeat.
+   - No vodepth change until R1's last invocation ends.
+3. **E021 R1 subjects and order.** This replaces the Amendment 20 §5 list and Amendment 25 §5's ordering.
+   - Order: vitl (S_L); S_T = tied T0 (`tied:VOD-E014_harness_plan:ps:map=VOD-E020_wf_ps/rank_map.json`); S_B2 = `heal:VOD-E022_b2_heal_width_heads@u0250`; S_Wr = `width:VOD-E018_wridge_plan`; S_W = `width:VOD-E014_harness_plan`, last.
+   - The E017 arms are withdrawn before any data.
+   - `--weight-ref SW-Wflap-uniform+bc`. The Amendment 20 §1 weight rule is unchanged (w_mask 100): one change at a time, and the cap is tested in E027.
+   - Execution: invocations with `--stop-after-updates 2000`, then `--resume`. This is procedural.
+   - Guards:
+     - G1: S_L loss is exactly 0 at every update, and `heads_are_teacher` holds.
+     - G2: each subject's u0 read equals its reference row in every scored column.
+     - A G2 failure makes that subject descriptive. G1 failing, or G2 failing on ≥ 2 subjects, voids R1.
+4. **E021 R1 hypotheses.** U raw, paired, UB < 0, one-sided 95 %; u1000 is the registered read.
+   - Primary: H21a (gate); **H21b-T** S_T@u1000 < S_T@u0; **H21e** S_B2@u1000 < S_B2@u0. Re-designated from S_W (W-bc), which H18a superseded.
+   - Secondary:
+     - H21b and H21c on S_W;
+     - H21c-T (S_T vs ViT-B);
+     - H21b-Wr;
+     - H21f: S_B2@u1000 < S_Wr@u1000;
+     - H21g: S_T − S_Wr at u1000, reversed iff LB > 0;
+     - the K and Kc versions of H21b-T and H21e.
+   - Analyses: `headfit analyze --h21 L=…,W=…,T=…,B2=…,Wr=…`. H21f and H21g come from `harness analyze --h17 A@u1000,B@u1000 --h17-early u0250 --h17-zero u0000`.
+   - Use lines as in the design record §4.2.
+   - S_B2 was selected for its dev K gain; the primaries are read without multiplicity correction. Both facts are stated with the result.
+5. **One code merge after R1 ends:**
+   - `--mask-weight-max` (heal, headfit); default None = current behaviour bit for bit;
+   - `scalefit.py` (E028 run, E029 compose, analyze);
+   - `teacherdist.py`, GT-free teacher distances, descriptive;
+   - optionally a TB0 subject (block-0 splice) in headfit/scalefit. It is admitted only if its frozen read reproduces the harness E023 TB0 row bit for bit. Then TB0 joins E028 as a secondary subject.
+   - The merge must re-read one E023 row and b1@u0 bit-identically and pass the full test suite. A new identity and snapshot are recorded.
+6. **VOD-E027.** b1's command with `--mask-weight-max 1` as the only change.
+   - Guards:
+     - G27a: terms_u0 equal b1's, and the weights equal b1's except mask = 1.
+     - G27b: the u0 read equals b1@u0 in every scored column.
+     - G27c: the Amendment 24 control-equality gate.
+   - **H27a (primary, U):** E027@u250 < b1@u250, UB < 0; refuted iff LB > 0. The CI covers dev sampling only, not optimisation variance; this is stated with any attribution.
+   - H27b (U) and H27c (K): E027@u250 < E027@u0.
+   - Falsifier of the mask-weight explanation: H27a point ≥ 0 and the dev |Δℓ| change (u250 − u0) LB > 0.
+   - Use as in design record §4.1. The Amendment 21 "H22b fails / H22a holds → trust region" branch is suspended only if H27a is supported.
+   - E027w (b2 plus the cap; non-inferiority UB ≤ +2.0 lp in U and in K) runs only if H27a is supported, after a disk check.
+7. **VOD-E028 (scale-path refit, SPR).** Ridge refit of `scale_head[-1]` toward the teacher's ℓ.
+   - Data: the 132 train frames × 8 views (view 0 = the harness input; views 1–7 = heal augmentation via `heal.augment_moge`).
+   - Regulariser: λ‖w − w0‖². λ is chosen by leave-one-group-out CV over the 33 train groups.
+   - Zero added parameters; no GT; no dev frame in any fit.
+   - Control arm SPRb: bias only.
+   - Train gate G28: CV rms(SPR) ≤ 0.90 × CV rms(SPRb). If it fails, the row is not read.
+   - Pipeline controls (E028 is void if either fails):
+     - vitl+SPR ≡ L, with max |Δ raw| ≤ 1e-6 on per_image.csv;
+     - U oracle of +SPR equal to the frozen row's within 1e-6 relative on per_image.csv (1e-4 on dump-based analyses).
+   - The φ_S check is stated as vitl against E003 L1200_train, and students on dev frames against their frozen reads.
+   - Subjects: T0 (primary), b2@u0250, W-ridge u0, and TB0 if admitted under 5.
+   - Hypotheses, U raw, UB < 0:
+     - **H28a (primary):** T0+SPR < T0.
+     - H28b: T0+SPR < T0+SPRb.
+     - H28c: on b2.
+     - H28d: on W-ridge.
+   - Falsifier: G28 passes, but dev rms Δℓ ≥ 0.95 × the frozen row's.
+   - Use as in design record §4.3. A parity claim requires the confirmation cohort, read once (Amendment 23 R5).
+8. **VOD-E029 (descriptive).** R1's u1000 heads composed scale-only and dense-only for S_T, S_B2 and S_Wr.
+   - Δ(x) = lp(x) − lp(X@u0); `encoder.output_projections` counts as dense.
+   - "Scale path dominant" iff |Δ(scale)| > |Δ(dense)|. The two need not add up.
+9. **Reporting rule.**
+   - Every heal or scale-path result reports U together with K, Kc, U oracle and the GT-free teacher distances |Δℓ| and |Δφ|.
+   - "Healing toward the teacher" needs a distance change with UB < 0.
+   - If U and K disagree, the result is labelled interference-confounded (1c), and no U-only Use line is applied to a route ranking.
+10. **Order.** One MPS job at a time; no CPU job above 3 GB during an MPS job.
+    - E024 (running) → E024 analysis → E021 R1 (3 invocations) → merge → E027 → E027w (conditional) → E028 → E029.
+11. **Deferred.**
+    - Spending the remaining 474 MB download budget on more train groups: an amendment follows only if E028 shows G28 passing without dev transfer.
+    - HYB221 as an E028 subject, if E024 adopts it: needs a follow-up amendment.
+12. **Predictions** (not measured; for calibration only):
+    - H27a −2 [−6, +1], P ≈ 0.35; H27c supported.
+    - H21b-T inconclusive in U, with K improving; H21e |point| ≤ 5.
+    - H28a −2.0 [−3.7, −0.3], P ≈ 0.45; P(|T0+SPR vs L| ≤ 3) ≈ 0.15–0.2.
+
+### Amendment 27 (2026-12-25 12:09 -0500): HYB221 enters the follow-up; E028 adds HYB221; the scope of parity claims. Registered after the E024 analysis and before any HYB221 follow-up code or data.
+
+1. **E024 result.**
+   - Registered reading:
+     - H24a inconclusive: HYB221 − T0 U −4.38 [−9.85, +1.20].
+     - H24b inconclusive: HYBiso − T0 +9.35 [+0.78, +19.08].
+     - No registered Use fires; T0 stays the E024 control.
+   - Descriptive (dev_select, exposed, home-field; not a parity claim):
+     - HYB221 vs L: U +1.80 [−4.20, +7.33], K +1.59 [−3.25, +5.47], Kc +0.71.
+     - HYB221 − T0: U oracle −9.33 [−14.04, −4.16], K −10.78 [−15.38, −6.54], Kc −14.04 [−18.30, −10.00].
+     - HYB221 total parameters 248,061,327 (−25.03 % vs MoGe-2 ViT-L).
+2. **Selection.** HYB221 is designated the lead candidate for follow-up experiments. T0 remains the registered control.
+   - Basis: the descriptive evidence in 1. It is selected on dev_select readouts (oracle, K, Kc) that were not its registered primary. This selection is disclosed with every later HYB221 result.
+3. **E028 adds HYB221.**
+   - Subject: the E024 HYB221 construction (T0 map + composed.json cap plan + the E018 W-ridge block-0 splice), built inside scalefit.
+   - Admitted only if its frozen read reproduces the E024 row `vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0` bit for bit in every scored column. If it is not admitted, H28e is not run.
+   - **H28e (co-primary with H28a):** lp(HYB221+SPR) − lp(HYB221) in U raw, UB < 0.
+     - The two primaries are read without multiplicity correction; this is disclosed.
+     - Prediction (not measured): point −1 to −3 lp. HYB221's U gap is mostly ARKitScenes (+13.5), and its mean |s_i| (0.051) is below the teacher's (0.061).
+   - Same G28 train gate, SPRb control and pipeline controls as in Amendment 26 §7.
+4. **Code.** The HYB subject support (and TB0) is built in staging after the current Amendment 26 build. It merges with it after R1 ends.
+   - Existing paths must stay bit-identical.
+5. **Scope of parity claims.** On this Mac campaign, reading dev-estimate or the confirmation benchmarks is out of scope (§2). So "nominate for confirmation" in Amendments 23 and 26 means: nominate the single adopted candidate for the GPU-side confirmation read (P6), which needs owner approval.
+   - No parity or generalisation claim is made from dev_select.
+6. **Later.** A heads-objective heal of HYB221 (with the E027 outcome deciding w_mask) is planned as VOD-E030. It is registered by its own amendment after E027 and E028.
+
+### Amendment 28 (2026-12-25 15:32 -0500): E021 R1 result; one merge of the Amendment 26 and 27 code; decisions on the merge manifest; E028 subject list. Registered after the R1 analyses and before any merge, E027 or E028 code run or data.
+
+1. **E021 R1 result.** Identity a793bdb9. 3 invocations, rc 3 / 3 / 0. No deviations.
+   - **Guards.**
+     - G1 passes: S_L's loss is exactly 0 at all 1,000 updates, and heads_are_teacher holds at u0, u250 and u1000.
+     - G2 passes: the u0 reads of S_T, S_B2, S_Wr and S_W are identical to their reference rows in every scored column.
+   - **Primaries.**
+     - H21a supported (exactly 0).
+     - **H21b-T refuted:** S_T u1000 − u0 = U +4.56 [+1.67, +7.01], mostly Argoverse2 (+13.8). K +0.61 [−1.60, +2.52] and Kc −1.05 [−2.91, +0.90], both inconclusive.
+     - **H21e supported:** S_B2 u1000 − u0 = U −3.78 [−5.58, −1.59]; K −2.29 [−4.28, −0.16].
+   - **Secondaries.**
+     - H21b supported: −34.98.
+     - H21c refuted: S_W vs B +21.52.
+     - H21c-T inconclusive: −2.96 [−14.30, +6.64].
+     - H21b-Wr inconclusive in U (−3.15 [−11.76, +6.38]); K −11.23 and Kc −13.20 are supported.
+     - H21f inconclusive: −1.40 [−4.51, +1.56].
+     - H21g not reversed: T − Wr = +0.10 [−8.22, +6.94].
+   - **Uses.**
+     - H21b-T is not supported, so joint head distillation does not enter the GPU recipe on this evidence.
+     - The registered scale-path use ("H21b-T fails while its K version holds") does not fire as worded, because the K version is inconclusive. E028 and E029 proceed as registered.
+     - No H21f or H21g use fires.
+   - **Descriptive.** Oracle reads move by ≤ 1.5 lp for S_T, S_B2 and S_Wr. Head re-fit changes scale behaviour, not shape.
+2. **One merge.** As Amendment 27 §4 requires, the Amendment 26 build (vodstage4) and the HYB build (vodstage5) are merged together, from vodstage5, as exactly eight files:
+   - heal.py, headfit.py, scalefit.py, teacherdist.py;
+   - tests/test_heal.py, test_headfit.py, test_scalefit.py, test_teacherdist.py.
+
+   The merge happens before E027. The expected identity is a1671169fff1c23289e5eefbf12420f2b02dd688b78a5c9f931ab354f7569c8f. E027, E027w, E028 and E029 all run under this one identity.
+3. **Merge checks.**
+   - Live suite, CPU, run with no MPS job running.
+   - C1: the E023 W-ridge row is re-read with `--no-controls`.
+   - C2: b1@u0 is re-read with `--controls off`, as a separate run before E027.
+   - Both must be a1671169fff1c23289e5eefbf12420f2b02dd688b78a5c9f931ab354f7569c8fICAL in every scored column. Otherwise STOP: no Amendment 26–28 run starts.
+   - Record names: VOD-A26merge_wridge_reread, VOD-A26merge_b1u0_reread, VOD-A26merge_logs.
+   - Each re-read's per_image.csv and records are kept. Its feature dumps (scratch) may be deleted after recording.
+4. **E027 guards.**
+   - **G27a** fails: stop E027 before its first dev read. Record it. No H27 read; E027w is not run.
+   - **G27b or G27c** fails: as registered, H27a is descriptive only.
+   - **H27b/H27c:** read from the gated mixed analysis (the Amendment 24 mapping; precedent H22a′).
+5. **E028.**
+   - **Subjects, in order:**
+     1. vitl;
+     2. S_T = tied:$X/VOD-E014_harness_plan:ps:map=$X/VOD-E020_wf_ps/rank_map.json;
+     3. S_B2 = heal:$X/VOD-E022_b2_heal_width_heads@u0250;
+     4. S_Wr = width:$X/VOD-E018_wridge_plan;
+     5. TB0 = the S_T spec + wplan=$X/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0;
+     6. HYB221 = tied:$X/VOD-E018_wridge_plan:ps:mlp=$X/VOD-E024_composed_cap/composed.json:wplan=$X/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0.
+   - **HYB221's plan directory is VOD-E018_wridge_plan, as E024's `--plan`.** It has the same 48 statistics frames as VOD-E014_harness_plan, and it is the only one that records the hyb split (moments_meta.json).
+   - **References** (as in the A27 merge addendum §5):
+     - S_T → $X/VOD-E018_wbc_eval/vitl-F9r101w+ps+rma7b4c1693e_dev;
+     - S_B2 → b2's u250 heal read;
+     - S_Wr → $X/VOD-E018_ladder_eval/vitl-W2401+ridge_dev;
+     - TB0 → $X/VOD-E023_eval/vitl-F9r101w+ps+rma7b4c1693e+wb0_dev;
+     - HYB221 → $X/VOD-E024_eval/vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev.
+   - The subject list and references are used from the first invocation.
+   - **Admission rules.**
+     - Admission is checked first on the backbone sha256, in the fits phase, before any feature extraction.
+     - Then the frozen read must be bit-identical to its reference.
+     - A subject that is not admitted gets no fit and no reads, and its hypothesis is not run.
+   - **Sequence:** `--fits-only` → read `p1_forecast` → `--resume`. If at_risk is true, stop and amend before any dev read.
+   - **Consequences now registered** (from the scalefit review):
+     - a failed vitl φ check against E003 voids E028;
+     - a failed student φ dev check makes that subject descriptive.
+   - **H28e** as in Amendment 27 §3. TB0's role stays secondary (H28-TB0).
+   - **Admission order for HYB221.** HYB221 is built and admitted in the fits phase before the teacher pass. This is accepted. Runs without HYB keep the old order.
+   - **Rebuild-mismatch risk, accepted.** If HYB221 is admitted in the fits phase and its reads-phase rebuild differs, the whole run is refused. T0 and TB0 behave the same way. That refusal voids H28a too, and it is recorded as such; there is no re-run on this identity without an amendment.
+   - **MPS determinism.** Whether the fc2-input moment pass repeats exactly on MPS is untested. F1 admission is that test.
+6. **E029** subjects: S_T, S_B2 and S_Wr only (Amendment 26 §8).
+7. **Teacher distances (teacherdist).**
+   - The bootstrap RNG labels are `diag|A|B|family|metric`, and this scheme is recorded.
+   - **Registered row set (TD1):** each run's own reads plus its own controls.
+   - **Descriptive only:** cross-identity distances (TD2), and any train-split rows. Neither is labelled "mechanics registered".
+8. **Mask-weight cap, minor points.** The headfit/heal behaviours left open by the review are kept as built: a cap together with `--loss-weights unit`, no floor below 1/R, and the generic message for a hand-edited cap. None affects E027.
+9. **Disk.**
+   - Footprint at registration: 19.37 GB of the 25 GB code cap; scratchpad 1.6 GB.
+   - Before E027w, and if needed before E029, delete ledger-listed teacher_eval feature dumps of finished, recorded rows. Their per_image.csv records stay in the campaign directory.
+   - Each deletion is recorded as a scratch_cleanup event with sha256s.
+10. **Order.** Merge (M0–M4) → C1 → C2 → M6 → E027 → E027w (conditional) → E028 → E029. Then a review of E028 and a VOD-E030 registration (a heads-objective heal of HYB221) by its own amendment.
+
+### Amendment 29 (2026-12-25 16:12 -0500): corrections and additions after an external review. Registered during E027 and before any E028 data.
+
+Source: an independent review by two OpenAI gpt-6-astra agents. They ran in OpenCode (authorized by the owner) in a read-only sandbox. Record: experiments/VOD-EXT_opencode_review_20261225. Each point below was checked by the lead against the records.
+
+1. **Correction to Amendment 28 §1.** "Oracle reads move by ≤ 1.5 lp" holds for the **U** oracle only. S_T's K oracle went from +15.94 to +17.96 (+2.0). "Head re-fit changes scale, not shape" is therefore restated as: the U-oracle change is ≤ 1.5 lp for S_T, S_B2 and S_Wr. This is descriptive, not a test of unchanged spatial predictions.
+2. **E024 registration status.**
+   - The E024 eval and analysis records print `registered: False`. Their only deviation is `--gate-mlp-scope cap`.
+   - Under Amendment 25 §3, a run whose only deviation is the scope label counts as registered, so E024 is registered.
+   - The printed flag is the code's default, and it is superseded by Amendment 25 §3. Nothing else changes.
+3. **G28 is a tuning gate.**
+   - λ (and k) are chosen on the same leave-one-group-out folds whose CV RMS G28 then compares, so G28's CV RMS is optimistic.
+   - G28 remains the registered gate. Its pass is reported as "tuning gate passed", not as evidence of transfer. The evidence is the held-out dev reads (H28a, H28e).
+   - Added, descriptive, train-only (no dev frame), computed offline from E028's saved train features (features/*.npz) after F1 and before the reads are analysed:
+     - (a) nested leave-one-group-out CV of the registered ridge;
+     - (b) view-0-only CV;
+     - (c) shrinkage-whitened truncated ridge (k ∈ {4, 8, 16}, chosen inside folds);
+     - (d) the bias-only control.
+   - These cannot change any registered verdict. They inform whether a different estimator is worth a later registration.
+4. **HYB221 teacher-scale diagnostic** (descriptive; uses the teacher at test time; existing dumps; experiments/VOD-E024_cf_teacher_scale).
+   - The method reproduces T0 +1.14 and TB0 +1.23.
+   - HYB221 U goes from +1.80 to −2.74 with the teacher's ℓ: Δ = −4.54 [−7.50, −1.10]. K goes from +1.59 to −0.35.
+   - HYB221's dev rms Δℓ is 2.48 (T0 3.40).
+   - The per-image scale-head output is therefore HYB221's main U lever too. The Amendment 27 prediction for H28e (−1 to −3 lp) stands.
+5. **Parity-claim protocol** (for the GPU-side confirmation, P6; planning, not a result):
+   - **Margin.** Non-inferiority of the single frozen candidate vs ViT-L in U raw AbsRel at +3 lp (UB < +3), with family weights pre-declared.
+   - **Per-family guardrail.** Each family's point estimate must be < +8 lp.
+   - **Precision.** HYB221's dev SE ≈ 3.5 lp. At equal variance, about 220 independent groups give 80 % power at a true gap of 0. A true gap of +1.8 would need far more. The confirmation cohort must be sized for this (cf. §5 l.273: 403 groups at 1.98 lp).
+   - **Export.** The healed export's total parameter count must be re-counted and must be ≤ 248,176,158; HYB221's headroom is 114,831.
+
+### Amendment 30 (2026-12-25 16:49 -0500): VOD-E031, the tied heal at a step-matched learning rate. Registered before any E031 run, during E028 F1.
+
+**Record of E027** (registered; Amendment 26 §6; identity a1671169).
+- G27a, G27b and G27c passed and were recorded before any statistic.
+- **H27a REFUTED:** E027@u250 − b1@u250, U raw = +7.16 [+0.23, +15.62].
+- **H27b REFUTED:** u250 − u0, U = +10.78 [+4.18, +17.31].
+- **H27c inconclusive:** K = +2.55 [−2.95, +6.65].
+- **The falsifier fires:** H27a point ≥ 0, and TD1 |Δℓ| (u250 − u0) = +1.03 [+0.47, +1.52] lp, LB > 0.
+- So the mask-weight explanation of b1's failure is falsified. E027w is not run, and the Amendment 21 trust-region branch is not suspended.
+
+**New observation** (descriptive; train-side only; no dev frame). Records: experiments/VOD-E027_step_geometry (dw.py, dwc.py and their outputs).
+- **Training loss**, mean over updates 1–25 vs 201–250:
+  - b1: 0.0476 → 0.0615. It peaks at 0.305 over updates 51–100.
+  - E027: 0.0370 → 0.0402. It peaks at 0.0510 over updates 101–150.
+  - b2 (width, zero-init LoRA): 0.0554 → 0.0342, monotone after warm-up.
+  - The tied heals' own training objective rises after the warm-up ends.
+- **Function-space displacement over 250 updates at the same lr 2e-5:**
+  - D = sqrt(Σ Tr(dW C dW^T)), where dW = B₁A₁ − B₀A₀ and C is the untied teacher's per-block input second moment (heal input_stats, blocks 1–18, qkv/proj/fc1).
+  - Tied b1 3.80, E027 4.42, a 4.90; width b2 0.68, a2 1.36.
+  - Per-element factor steps are similar (rms 2.1–2.6e-4 vs 2.7e-4). The difference is the frozen-in factor norms: the closed-form tie LoRA starts at ‖B₀A₀‖ = 115.8, with ‖A₀‖ up to 164 per class, while a fresh LoRA starts at B₀ = 0 with small A₀. Under Adam, a fixed per-element step is multiplied by the size of the other factor.
+- **Hypothesis H-step:** the tied heals overstep, by about 5× in function space compared with the width heal that worked.
+
+**VOD-E031** = b1 exactly, except `--lr 4e-6`.
+- **lr rule:** 2e-5 × D(b2)/D(b1) = 2e-5 × 0.676/3.804 = 3.55e-6, rounded up to 4e-6. It is fixed here from train-side quantities only.
+- **Exp:** experiments/VOD-E031_b1_heal_tied_heads_lr4e6. Command: b1's command.txt with `--lr 4e-6` and the new `--exp-dir`. Same seed, manifest, stats frames, rank map, objective heads, mask weight (default rule, no cap), warm-up 50, accum 4, 250 updates, reads 0,100,250, harness reads, no probe reads, device mps, identity a1671169.
+- **Guards** (recorded before any statistic):
+  - **G31a:** config.json equals b1's except lr and paths.
+  - **G31b:** E031@u0 IDENTICAL to b1@u0 (rows_eq --ignore-model).
+  - **G31c:** controls L1200/B1200 identical to b1's (ctrl_eq; Amendment 24 gate for the mixed-identity comparison).
+  - A failed G31a or G31b stops E031 before its analysis. A failed G31c makes H31b descriptive.
+- **Hypotheses** (U raw AbsRel, family-mean paired log ratio in lp, 26-group family-stratified bootstrap, 10k, seed 20261224, one-sided 95 %):
+  - **H31a (primary):** E031@u250 − E031@u0 < 0. Supported if UB < 0; refuted if LB > 0.
+  - **H31b:** E031@u250 − b1@u250 < 0, same bounds.
+  - **H31c** (mechanism; train-side): D(E031, u0→u250) ∈ [0.4, 1.6], and the mean training loss over 201–250 is below that over 1–25. Both must hold for "supported"; it is refuted if either fails.
+  - K and Kc are reported, descriptive. TD1 (teacher distance |Δℓ|, |Δφ|, u250 − u0) is reported, descriptive.
+- **Uses:**
+  - **H31a supported:** closed-form-initialised factors get a step-matched lr (lr_fresh × D_fresh/D_tied) in the GPU recipe. E030's lr for the tie factors is set by this rule in E030's own amendment: a single lr of 4e-6, or per-group lrs if that code is built and reviewed by then.
+  - **H31a refuted with H31c supported:** step size is not the cause. E030 freezes the tie factors and trains vectors plus fresh zero-init adapters only, which is a code option to be reviewed before E030.
+  - **Otherwise:** E030 uses 4e-6 for the tie factors, disclosed as an unconfirmed choice.
+- **Order:** E028 (running) → E031 → E029 → E030 amendment. E029 moves after E031 because E031 sets the lead candidate's heal recipe.
+- **Disk:** E027's input_stats.pt (stats_sha256 equal to b1's copy) and latest.pt were deleted (1.77 GB; events cleanup). E031 adds about 2.1 GB. After E031, its input_stats.pt and latest.pt are deleted the same way if their stats_sha256 equals b1's.
+- **Lead's prediction:** H31a point < 0 and H31c supported. This is a prediction, not a result.
+
+### Amendment 31 (2026-12-26 09:12 -0500): VOD-E030 and VOD-E030b, heads-objective heals of HYB221. Registered before either run and before the merge checks complete.
+
+**Records of E028, E029 and E031.** These are in events.jsonl and results.csv. The overnight OpenCode run recorded E031 and E029 under its runbook (HANDOFF_OPENCODE.md); the lead checked them against the primary files.
+- **E031:** H31a inconclusive (U −0.64 [−3.24, +1.71]); H31b supported (−4.26 [−7.19, −0.73]); H31c supported (D 0.91). The Amendment 30 Use that fires is "Otherwise".
+- **E028:** H28a and H28e were not read because G28 failed. H28d is inconclusive.
+
+**Code.** heal.py layout X (HYB221/TB0 students) merges from staging vodstage6.
+- Expected identity 3f8dde86d7885a495715a9fe37cea3c4287b37b95be80ce782318918f1a1cb96.
+- Merge record: experiments/VOD-A30merge_logs, with a30_merge_manifest.md and the build and review records.
+- Merge checks before E030: live suite (M3), C1 (W-ridge re-read IDENTICAL) and C2 (b1@u0 rebuilt by the new heal.py, IDENTICAL). Any failure means no E030.
+
+**VOD-E030** (identity 3f8dde86): `heal run --layout X`.
+- **Student:** HYB221 = Amendment 28 §5 subject 6. `--student-ref` is the E024 HYB221 row.
+- **Settings:** `--match-trainable 27965440`, which gives r 116 and 27,926,016 trainable. `--objective heads`, default loss-weight rule (no mask cap), **`--lr 4e-6`** (the Amendment 30 "Otherwise" Use), warm-up 50, accum 4, 250 updates, reads 0,100,250, harness reads, no probe reads, seed 0, device mps.
+- **Exp:** experiments/VOD-E030_hyb221_heal_heads. Commands: a30_merge_manifest.md §5.
+
+**VOD-E030b** (conditional on the --tie-lr code being built, reviewed and merged with its tests passing; that merge is recorded by its own event):
+- identical to E030 except `--lr 2e-5 --tie-lr 4e-6`;
+- closed-form tie factors at 4e-6; fresh zero-B adapters, biases, norms and LayerScale at 2e-5;
+- exp: experiments/VOD-E030b_hyb221_heal_heads_tielr.
+
+If the code is not merged, E030b is not run and stays registered as not run.
+
+**Guards** (recorded before any statistic):
+- **G30a:** the u0 read IDENTICAL to the E024 HYB221 row (rows_eq --ignore-model). heal also enforces this as G-B, with G-A on the backbone sha, before update 1. Failure means no training.
+- **G30b:** controls L1200/B1200 identical to E027's (ctrl_eq). Failure makes cross-run comparisons descriptive; the within-run pairs stand.
+- **G30c:** weights.json recorded (record only).
+- **G30d (E030b only):** config equal to E030's except lr, tie_lr and paths.
+
+**Hypotheses** (U raw AbsRel; family-mean paired log ratio in lp; 26-group family-stratified bootstrap, 10k draws, seed 20261224; one-sided 95 %; supported iff UB < 0, refuted iff LB > 0):
+- **H30a (primary):** E030@u250 − E030@u0 < 0.
+- **H30b (primary of E030b):** E030b@u250 − E030b@u0 < 0. H30a and H30b are separate experiments, each read at 95 % one-sided with no correction (disclosed).
+- **H30c:** E030b@u250 − E030@u250 < 0, the effect of training the fresh adapters and vectors at 2e-5 instead of 4e-6.
+- **Descriptive, for each run:**
+  - paired u250 − u0 in K, Kc and the U oracle (Amendment 26 §9);
+  - levels vs ViT-L and ViT-B;
+  - per-family U, with ARKitScenes against the +8 lp guardrail of Amendment 29 §5;
+  - TD1 |Δℓ| and |Δφ|;
+  - the training-loss bins;
+  - D (dwc.py) on the tie factors.
+- **Selection disclosure** (Amendment 27 §2) on every number.
+
+**Export count (record):** `heal export --exp-dir E --update 250`. Its total parameters, counted with the teacher neck and heads, must be ≤ 248,176,158. A healed model over the cap is reported as such and cannot be a candidate.
+
+**Uses**
+- **H30a or H30b supported, and the export within the cap:** the corresponding heal of HYB221 enters the GPU recipe as the lead path, after the closed form and the one-constant scale shift.
+- **H30c supported:** per-group learning rates are part of that recipe.
+- **H30a and H30b both refuted:** healing HYB221 at these rates harms it. The GPU recipe keeps the closed form plus the scale shift, and healing waits for per-matrix step matching (design: experiments/VOD-E027_step_geometry/stepmatch_lr_design).
+- **Otherwise:** descriptive. No parity claim from dev_select.
+
+**Order:** merge checks → E030 → (tie-lr merge and its checks) → E030b. One MPS job at a time.
+
+**Disk:** E030 about 1.1 GB and E030b about 1.1 GB, from a footprint of 21.77 GB after the 2026-12-26 cleanup. latest.pt is deleted after each run; base_u0.pt and the milestones are kept.
+
+### Amendment 32 (2026-12-26 10:45 -0500): procedural. E030b runs as VOD-E032. Recorded before its run and before any E030 statistic was read by the lead.
+
+- **Why the rename.** The arm registered as VOD-E030b (Amendment 31) cannot use the folder `VOD-E030b_…`, because `assets.Experiment` requires `VOD-E###_<name>`.
+- **The failed launch.** It was at 10:45, with identity 56fb92d8 after the --tie-lr merge. heal refused it with exit 1 before anything was written: no experiment folder, checkpoint or read exists.
+- **What changes.** The arm runs as **VOD-E032**, folder `experiments/VOD-E032_hyb221_heal_heads_tielr`. Everything else is exactly as registered in Amendment 31 for E030b: command, guards (G30a–c and G30d), H30b, H30c, uses and order. In those hypotheses, "E030b" means VOD-E032.
+- **Code.** The --tie-lr merge is recorded as a code_merge event (identity 56fb92d8fa58bd10aeed419d86e30fe14ed0140ab35c277e332da3f41b21bd47). Checks: 556 tests in 11 files passed, C2 b1@u0 IDENTICAL, snapshot vodepth_20261226T1040.tgz.
+- **E030's comparison base.** E030 ran on identity 3f8dde86. Its default path is unchanged by the merge (C2), so the E030 vs E032 comparison (H30c) uses `--allow-mixed-code`. Its control rows must be identical (G30b), or the comparison is descriptive.
+
+### Amendment 33 (2026-12-26 13:55 -0500): VOD-E033, a one-shot local confirmation read of HYB221 on fresh scene groups; the GPU-side confirmation hand-off. Registered before any code merge for it, any plan or fetch of the new groups, and any read of them.
+
+1. **Owner authorization.** The lead asked: "Should I spend the remaining download budget on a fresh confirmation cohort, or keep it and hand the confirmation to the GPU machine?" The owner answered "both" (2026-12-26; recorded verbatim in RULES.md). This changes §2 for this amendment only: one confirmation read of a fresh cohort on the Mac is in scope, within the remaining 5.4 GB download budget (474,051,673 B: 5,400,000,000 − 4,925,948,327 in `vod/downloads.jsonl`). dev-estimate stays unread and unfetched (reserved for P6 step 2 on the GPU side), and the P6 benchmark confirmation stays GPU-side. No cap is raised.
+
+2. **Cohort "conf-mac1".**
+   - **Families.** ARKitScenes (group = visit) and Argoverse2 (group = log). **Taskonomy is excluded** because of fetch cost: in E002 a building cost 45–260 MB (whole point_info tar plus rgb and depth tar prefixes). This is a coverage limit, handed to the GPU side; E033's pooled statistic is a two-family statistic and is never compared with a three-family number as if it were the same estimand.
+   - **Eligible groups.** vod1 train bucket (0–79); not V6-locked (§5 firewall); not in the previously-evaluated exposure list (`manifests/vod_cohort_plan_a1.exposure.json`, sha 785747ae…); not in the existing cohort (`vod/data/native/frames.jsonl`, sha 1c17052f…). Counted from `manifests/vod_cohort_plan_a1.candidates.jsonl` before registration: **ARKitScenes 51, Argoverse2 65**. The new plan must find exactly these counts; any difference is a HOLD (no fetch) and an amendment.
+   - **Design** (fixed from byte estimates and the planning projection only; no new frame seen): ARKitScenes all 51 groups × 2 frames; Argoverse2 the first 40 groups in the tool's train ranking (salt `vod1-train:Argoverse2`) × 1 frame (the tool's first camera). Frames are chosen by the tool's own frame salts. 142 frames planned.
+   - **Bytes.** Projection (cohort.py EST) ≈ 426 MB; the plan's projection must be ≤ 431,000,000 B (474,051,673 / 1.10), otherwise whole Argoverse2 groups are dropped in reverse rank order down to 30, then ARKitScenes groups. A group not fetched because a byte cap is reached is a recorded shortfall; the analysis uses the fetched groups. Nothing is re-downloaded.
+   - **After the read** these groups are exposed (read once in E033). They may still be used for GPU training, never again as a fresh evaluation set. The list is written to `manifests/vod_exposure_e033.json`.
+
+3. **Code (A33 build).** cohort.py gains a `train_unexposed` policy key (train picks skip exposed groups), `--exposed` support for a vod frames.jsonl, and fetch guards that refuse to overwrite another plan's frames.jsonl or emit rows whose npz is missing. harness.py gains a `splits` row option ('dev_select' default, 'train' allowed, every other value refused, dev-estimate never), split-aware row folders, a control-row reader for a chosen split and `analyze --split`. Defaults must stay bit-identical. Built and reviewed in staging (Sonnet builder and reviewer, mutation tests), merged by the lead after the full test files pass; the new code identity and a snapshot are recorded as a code_merge event before the fetch.
+
+4. **Subjects** (read once each, U and K from one forward, 1,200 tokens, common ≤ 0.4 MP, common mask over the three rows):
+   - R = MoGe-2 ViT-L (teacher; reference);
+   - S = **HYB221 closed form, loaded frozen from the tensor package** `vod/exports/HYB221_opencheck_20261225/hyb221.pt` (sha256 d4700c60…; loader `session_reports/hyb221_export_check/verify_hyb221_export.py` with its build.json). It is not rebuilt and no statistic of the new frames touches it;
+   - B = MoGe-2 ViT-B (descriptive reference row).
+   - The single candidate is S. E033 gates S; it ranks nothing and changes nothing in S.
+
+5. **Gates** (before any statistic; any failure is a HOLD and is recorded):
+   - **G33a.** The loaded package's backbone digest equals 13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2 (the E024 row).
+   - **G33b.** Before any fetch, S read with the merged code on the existing dev_select manifest (default split) reproduces the E024 row `vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev` in every scored column (`VOD-A26merge_logs/rows_eq.py --ignore-model`, ALL IDENTICAL). This also checks the merged default path.
+   - **G33c.** Cohort: the eligible counts of §2; every fetched group unexposed, train bucket, not V6-locked and absent from the old frames.jsonl; `check` ok; total downloads ≤ 5,400,000,000 B.
+   - **G33d.** All three rows complete; every failed or excluded frame is counted and reported.
+
+6. **Statistics** (harness analyze with split train; family log ratio of frame-mean raw AbsRel, groups resampled within family, 10,000 draws, seed 20261224, one-sided 95 % bounds; lp = 100·ln; equal weights over the two families):
+   - **H33a (primary).** Two-family U raw, S vs R. Non-inferiority at **+3 lp**: supported iff UB < +3; refuted iff LB > +3; otherwise inconclusive.
+   - **H33b (per-family guardrail, ARKitScenes).** Point < +8 lp → pass; otherwise fail. Interval reported.
+   - **H33c (outdoor advantage, Argoverse2).** UB < 0 → supported; LB > 0 → refuted; otherwise inconclusive.
+   - **H33d (robust companion).** `VOD-E033_logs/robust.py` (sha256 edb3768e…, frozen now; self-test on dev reproduces the harness E024 frame-mean point +1.795): two-family mean of family medians of per-group log ratios, same bootstrap size and seed. Read with the H33a rule. If its category differs from H33a's, the disagreement is reported; H33a decides the use.
+   - **Descriptive.** K, Kc and the U oracle for S vs R; B vs R; S vs B; per-family points; the teacher-failure tail (frames where R's AbsRel > 3× its family frame-mean), with and without those frames, labelled post hoc.
+   - **Planning numbers** (`experiments/VOD-A33_power_plan/power.json`; projection from the 26 dev groups, crude; not a result): projected SE ≈ 2.7 lp two-family, 4.5 ARKitScenes, 3.1 Argoverse2; power of H33a ≈ 0.29 if the true gap is 0 and ≈ 0.11 at the dev three-family point +1.8. The dev two-family point is +3.0 (ARKitScenes +13.5, Argoverse2 −7.5). **Prediction (not measured): H33a inconclusive, H33b fail, H33c supported.**
+
+7. **Uses.**
+   - H33a supported → HYB221 stays the nominated candidate for P6 (still needs Taskonomy and the benchmarks). Not a parity claim by itself.
+   - H33a refuted → HYB221 closed form is not a parity candidate as it stands; the GPU recipe puts healing and the per-image scale before P6.
+   - H33a inconclusive → the P6 cohort is sized from E033's measured per-family variances.
+   - H33b fail → the indoor gap holds on fresh groups; indoor scale (the per-image scale head) is the first GPU-recipe item.
+   - H33c supported → the outdoor advantage is not a dev artifact.
+   - The exposure statement of §2 applies: the teacher trained on both families; nothing here is a generalization claim.
+
+8. **GPU hand-off.** `GPU_CONFIRMATION.md` in the campaign root specifies P6 for the GPU side: dev-estimate read once (all three families, 34 eligible groups), the benchmark confirmation (P6 step 3), the candidate artifact and its hashes, the cohort sizing from E033, and a detached single-command workflow. It is a plan, not a result.
+
+- **Correction (2026-12-26 13:41 -0500).** The Amendment 33 header time "13:55" is wrong: it was appended at 13:33:58 -0500 (events.jsonl amendment event). Nothing else changes.
+
+### Amendment 34 (2026-12-26 16:25 -0500): VOD-E034, a powered, read-once parity read of HYB221 on already-evaluated vod1 train groups. Registered before any driver code for it, any plan or fetch of these groups, and any read of them.
+
+1. **Owner authorization.** The lead asked: "For the 310-group parity test, should the GPU side use the training-split scene groups that older sessions already evaluated, or wait for a new data source you name?" The owner answered "Use evaluated groups" (2026-12-26; recorded verbatim in RULES.md). No cap is raised by this answer.
+   - **Venue.** The design below is the same on either machine.
+   - On the Mac, the fetch needs an owner change to the 5.4 GB download cap: 71,465,013 B remain, and the projection is about 1.66 GB. Without that change the Mac plans but does not fetch.
+   - On the GPU box, the box's own ledger and the caps the owner sets there apply.
+   - The venue and device are recorded in the run event.
+
+2. **Cohort "conf-exp1".**
+   - **Families.** ARKitScenes (group = visit) and Argoverse2 (group = log).
+   - **No Taskonomy arm.** Only one exposed train-bucket Taskonomy building remains after the exclusions (audit below), and the owner's answer covers evaluated groups only.
+   - The estimand is two-family, the same as E033. It is never compared with a three-family number as if it were the same estimand. Taskonomy coverage stays with dev-estimate (P6 step 2).
+   - **Eligible groups.** All of the following hold:
+     - vod1 train bucket (0–79);
+     - cohort tool exposed flag true in `manifests/vod_cohort_plan_e033.candidates.jsonl` (sha256 5603399124fb…). The flag covers the a1 exposure list, the reproduced V6 historical acquisition prefix, and the prep sample-mode groups;
+     - not V6-locked (absent from the table, which applies the firewall);
+     - minus every group with a frame in `vod/data/native/frames.jsonl` (sha 1c17052f…);
+     - minus the 91 VOD-E033 groups (`manifests/vod_exposure_e033.json`).
+   - **Eligible counts:** ARKitScenes 395 (328 of them in the a1 list), Argoverse2 368 (335).
+   - **What the native exclusion removes.** It covers all 33 train groups that shaped HYB221, 11 per family (48 statistics frames plus 48 disjoint fidelity frames, rank map, composed pair MLP, TB0 prune), and the 26 dev_select groups that selected it.
+     - Source: a read-only provenance audit (A34 audit workflow, Sonnet auditor plus an adversarial verifier). Every traced HYB221 construction step used only those frames.
+     - The E028, E030 and E032 refits and heals used no other train groups.
+   - **Frozen list:** `experiments/VOD-A34_cohort/a34_groups.json` (sha256 835fc270e1cb…).
+     - Order: cohort.py pick_role order, sha256 of "vod1-train:<family>:<group>".
+     - Primary: the first **216 ARKitScenes** and the first **150 Argoverse2** groups. The rest is the ordered reserve: 179 and 218.
+   - **Design.** ARKitScenes 2 frames per group; Argoverse2 1 frame per group (the tool's first camera). Frames are chosen by the tool's own frame salts. 582 frames.
+   - **Replacement.** A primary group that cannot be planned or fetched (probe or fetch failure, or no valid frame) is replaced by the next reserve group in order.
+     - At most 22 ARKitScenes and 15 Argoverse2 replacements (10 %). Beyond that the gap is a recorded shortfall, and the analysis uses the groups fetched.
+     - Replacements are decided in the plan and fetch stages only, before any prediction exists, and every one is listed.
+   - **Bytes.** Projection from E033's measured per-group bytes: 5.88 MB per ARKitScenes group (2 frames) and 2.56 MB per Argoverse2 group, about 1.66 GB in total.
+     - The train-role byte cap of the plan is set in-process by the driver to 1,950,000,000 B, about 1.15 × projection plus replacements.
+     - Any item more than 15 % over its estimate is aborted. Nothing is re-downloaded.
+   - **Exposure disclosure** (stated next to every number):
+     - "Exposed" means the group appears in earlier repository records (S6/S7 cohorts, research_autonomy records, the V6 historical prefix). It does not prove the group was read.
+     - Some picked frames may be the identical frames S6/S7 used.
+     - No exposed group shaped HYB221, whose selection used dev_select only.
+     - The MoGe-2 teacher's training data includes both families. Nothing here is a generalization claim.
+     - After the read these groups count as read by E034.
+
+3. **Code.** Nothing under `research_reset/vodepth` changes; the identity stays 5191b9f7…. A driver outside vodepth (`experiments/VOD-E034_logs/`) does four things:
+   - plans from the frozen list, with the frame counts above and the role-cap override, then fetches;
+   - loads the HYB221 package on any device. It imports only `restore_layout` and `aliases` from the export-check script; build.json, size and sha are checked;
+   - reads R, S and B with the device as a parameter (mps, cuda or cpu). On CUDA, TF32 is disabled (fp32 matmul and cuDNN);
+   - runs the gates, the harness analysis (split train) and robust.py, and is a portable bash launcher with a separate monitor. It can run detached (AGENTS §9).
+   A Sonnet builder writes it and a Sonnet reviewer checks it in staging; the lead verifies it. The script sha256s are recorded in a code event before any plan or fetch of these groups.
+
+4. **Subjects.** As in E033: R = MoGe-2 ViT-L (reference); S = HYB221 loaded frozen from the package (sha256 d4700c60…, never rebuilt); B = MoGe-2 ViT-B (descriptive). The read uses 1,200 tokens, common ≤ 0.4 MP, and the common mask over the three rows; U and K come from one forward. S is the only candidate. E034 ranks nothing and changes nothing in S.
+
+5. **Gates.** Before any statistic; any failure is a HOLD and is recorded.
+   - **G34a.** All of the following match:
+     - backbone digest 13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2;
+     - package size and sha;
+     - vodepth identity 5191b9f7…;
+     - driver sha256s equal to the code event.
+   - **G34b** (device check, before any fetch). S read through the driver on the existing dev_select manifest:
+     - on MPS it must reproduce the E024 row `vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev` exactly (`VOD-A26merge_logs/rows_eq.py --ignore-model`, ALL IDENTICAL);
+     - on CUDA or CPU, every scored per-frame value must lie within a relative 1e-3 of that row, with the maximum deviation reported.
+   - **G34c** (cohort). All of the following hold:
+     - planned groups = the primary list plus listed replacements taken from the reserve in order;
+     - every group is train bucket, exposed-flag, not native, not E033 and not V6-locked;
+     - frames per group as designed;
+     - `check` ok;
+     - downloads within the venue's cap.
+   - **G34d.** All three rows are complete; every failed or excluded frame is counted.
+
+6. **Statistics.** Same as E033, using the harness analysis with split train:
+   - the family log ratio of frame-mean raw AbsRel;
+   - groups resampled within family, 10,000 draws, seed 20261224;
+   - one-sided 95 % bounds;
+   - lp = 100·ln;
+   - equal weights over the two families.
+   - **H34a (primary).** Two-family U raw, S vs R. Non-inferiority at **+3 lp**: supported iff UB < +3; refuted iff LB > +3; otherwise inconclusive.
+   - **H34b (ARKitScenes guardrail).** Point < +8 → pass, otherwise fail; the interval is reported.
+   - **H34c (Argoverse2 advantage).** UB < 0 → supported; LB > 0 → refuted; otherwise inconclusive.
+   - **H34d (robust companion).** `VOD-E033_logs/robust.py` (sha256 edb3768e…), read with the H34a rule. A disagreement with H34a is reported; H34a decides.
+   - **H34e (new secondary; focal given).** Two-family K raw, S vs R, non-inferiority at +3 lp with the H34a rule. It asks whether parity survives when the teacher's focal estimate is taken out of the comparison.
+   - **Descriptive.**
+     - Kc and the U oracle for S vs R;
+     - B vs R and S vs B;
+     - per-family points;
+     - focal log errors per model;
+     - the teacher-failure tail (R AbsRel > 3× its family frame-mean), labelled post hoc;
+     - an inverse-variance pooled E033 + E034 two-family U point, labelled descriptive.
+   - **Planning numbers** (not results). Per-group SDs come from E033: ARKitScenes 27.2 lp (2 frames), Argoverse2 18.9 lp (1 frame).
+     - Projected SEs: two-family 1.21; ARKitScenes 1.85; Argoverse2 1.54.
+     - Power of H34a: 0.80 if the true gap is 0; 0.51 at +1; 0.37 at +1.42 (an inverse-variance mix of the dev and E033 points, crude: dev is the selection set).
+     - Power of H34e to refute at E033's K point +6.59: 0.91. K variance is approximated by U's.
+   - **Prediction** (not measured):
+     - H34a supported with probability ≈ 0.5, otherwise inconclusive; refuted < 0.05;
+     - H34b fail;
+     - H34c supported;
+     - H34e refuted.
+
+7. **Uses.**
+   - **H34a supported and H34e refuted.** HYB221 is at parity with ViT-L in the unknown-focal deployment readout on these two families, and that parity depends on the teacher's outdoor focal bias. It is reported as such, never as uniform parity. In the GPU recipe, the heal gets a ground-truth focal and scale term and the indoor per-image scale.
+   - **H34a supported and H34e supported.** Parity holds with the focal given as well. P6 (dev-estimate and benchmarks) proceeds with HYB221 as is.
+   - **H34a refuted.** HYB221 closed form is not a parity candidate in U as it stands.
+   - **H34a inconclusive.** The result is reported. These groups are not read again for HYB221.
+   - **Either way:**
+     - these groups are spent as an evaluation set for HYB221 (they may still be used for GPU training);
+     - nothing is ranked;
+     - dev-estimate stays sealed for P6.
+
+- **Addendum 34.1 (2026-12-26 16:26 -0500; before any driver code, plan, fetch or read; prompted by the A34 audit's completeness critic).**
+  - **Claim rule.** Per Amendment 29 §5, a parity claim for S needs both of these:
+    - H34a supported;
+    - every family's point < +8 lp (H34b, with Argoverse2 checked by the same rule).
+    H34e (K) and H34d do not enter the claim rule. They are reported beside it.
+    With H34b predicted to fail (normal approximation at E033's +13.3: pass probability ≈ 0.002), **the expected registered outcome is "no parity claim"** even if H34a is supported. This is stated before the read. The read is still run because:
+    - the owner asked for the powered test;
+    - it measures the indoor and outdoor effects at SE ≈ 1.85 and 1.54 lp for the GPU recipe.
+    No family, weight, readout or guardrail may be changed after the read to get round the rule.
+  - **Exposure basis.** "Exposed" here uses the cohort tool's exposed flag, which is wider than the a1 list. In the primary list, 176 of 216 ARKitScenes and 138 of 150 Argoverse2 groups are in the a1 list. Per-family points restricted to a1-list groups are reported as a descriptive sensitivity.
+  - **Unknown overlap.** Whether any ARKitScenes visit shares a venue, or any Argoverse2 log shares streets, with an excluded or V6-locked group is unknown. It is disclosed, not checked.
+  - **CUDA safeguards in the driver.**
+    - Assert that each row's config records the requested device (no silent CPU fallback).
+    - Check free CUDA memory before each model load.
+    - Record the TF32 flags.
+  - **Spending.** After E034 these groups are read for HYB221 and its results inform the GPU recipe. For any later candidate designed using E034 results, they are design-exposed and must be disclosed as such.
+
+- **Addendum 34.2 (2026-12-26 17:12 -0500; before the driver code event, any plan, fetch or read of conf-exp1).** Driver rules settled after its build and review: a Sonnet builder, then three adversarial review rounds, with two blocking network-fault defects fixed; 78 unit tests pass.
+  - **G34b off MPS.** A scored cell fails iff |a − b| > 1e-3 · max(|a|, |b|) + 1e-4, in the column's own units.
+    - The registered purely relative 1e-3 would fail spuriously on near-zero columns (signed and mean log, shift).
+    - The 1e-4 floor is 0.01 lp in log columns, below any effect this read can resolve.
+    - On MPS the gate stays exact: rows_eq ALL IDENTICAL.
+  - **Network faults.** A fetch round with a network-class failure HOLDs: nothing is recorded as failed and nothing is replaced. Only group-level faults are replaced. `--accept-failures` is used only by the lead, with a recorded reason.
+  - **Replacement budget.** A failed reserve group counts against the 22 / 15 replacement maxima.
+  - **CUDA safeguards.** CUDA memory guard: at least 4e9 B free before each model load. Row time limit: 180 min; a timeout HOLDs.
+  - **Mac device check.** A G34b run on MPS validates the driver's loader and read path whatever the venue.
+    - If the venue is a GPU box, the box runs its own G34b on CUDA with fresh state. Done markers, status, logs, plan and ledger are not shipped.
+    - E034 counts G34b only on the venue's device.
+
+
+### Amendment 35 (2026-12-26 19:49 -0500): VOD-E035, a shape-targeted closed form for HYB221. Registered before any E035 driver code, knock-in, build or read.
+
+1. **Owner context.** "can you continue working where the last session left off, use opus agents where needed" (RULES.md).
+
+2. **Question.** HYB221's open defect is indoor shape (oracle U vs ViT-L: ARKitScenes +6.5 in E033, +7.1 in E034). Two construction causes were found by read-only audits (workflows wf_9a4025c5 and wf_45af1c1a):
+   - the rank allocation weights every item 1, while late-block error costs about 5-10x more shape variance per unit than early-block error (knock-in on 32 train frames, teacher-relative, no GT);
+   - every closed-form fit assumes clean teacher inputs, so upstream error accumulates.
+
+3. **Prior record and disclosures.**
+   - The sequential refit is the previously conditional VOD-E026 idea (W-SEQ-O3, experiments/VOD-ALG2_design/SEQ_derive.md and SEQ_verify.md) moved to HYB221. Those notes rejected target O2 (teacher MLP output alone); a CPU pilot today confirms it (shape variance +14 to +22 %).
+   - That pilot (skeptic agent) compared targets O1, O2, O3 and CLS weights 1 and 50 on 32 train frames, teacher-relative, no GT: O3 with CLS 50 gave shape variance -26.5 / -17.6 / -35.4 % (ARKitScenes / Argoverse2 / Taskonomy). Those frames are used up for the choice of target and CLS weight.
+   - The knock-in that motivated the reallocation used 32 train fidelity frames.
+   - One audit agent also scored the E033/E034 dumps against GT, beyond its instruction. No E035 choice uses those numbers.
+   - E033 and E034 motivated the target (indoor shape), so their groups are design-exposed for any E035 candidate.
+   - dev_select has been read many times and HYB221 was selected on it.
+
+4. **Construction.** H0 = HYB221 as frozen (package d4700c60..., backbone 13b3f268...). MoGe-2 teacher neck and heads in every arm. Fitting frames: the 132 train-role frames of vod/data/native (44 per family, 33 groups). No GT and no dev_select frame enters any statistic, weight, fit or gate.
+   - **Knock-in** (GT-free, MPS): on each train frame, H0 components are put one set at a time into the teacher: none (null check, must be exact), all, all attention, all MLPs, block 0, and attention or MLP of each pair (9 pairs). Per frame: variance of 100 ln(D_variant / D_teacher) on mutually valid pixels (teacher mask), and the log-scale difference.
+   - **SW (reallocation).** Same HYB221 build (same 48 statistics frames), allocation re-solved. Weight of each item class (attention, MLP) of each pair = mean over families of [v_variant(family) / v_all(family)] / rho_variant, where v is the family mean of per-frame variance and rho is the component's allocator error at H0's choice. Attention of pair 17-18 is untied in H0 (rho 0) and stays untie. Knapsack: the vodepth option grid (A._rank_options, A.shifted_mckp) with sigma2 and composed rho multiplied by the weights; budget 37,129,728 (trunk <= 220,908,544, as H0).
+     - Trust region: no item's unweighted predicted error may exceed 2x its value at H0's choice.
+     - Rank floor: in pairs 1-2 and 3-4, every rank (qkv, proj, fc1, fc2) is at least half of H0's.
+     - Composed pairs 5-6 to 17-18 keep private fc2.
+     - Regression: with all weights 1 and no constraints the driver's solver must reproduce H0's composed plan (4236ae27...) and rank map (1d9abaa5...).
+   - **O3 (sequential refit).** For blocks 5-18 in order, refit each private fc2 weight and bias. Per token: a = GELU(fc1(LN2(y_s))) on the student path; target T = m_t + (y_t - y_s)/gamma, where y_t, y_s are the teacher's and student's post-attention streams, m_t the teacher MLP output and gamma the LayerScale gamma2. Residual r = T - W0 a - b0 against the current closed form (W0, b0). D = S_ra (S_aa + lambda I)^-1 with lambda = eps tr(S_aa)/kappa; W = W0 + D; b = b0 + mean r - D mean a. Token weights: patch 1, CLS 50. eps per block from {0.3, 1, 3, 10, 30, 100, infinity} (infinity = bias only) by group-held-out gamma^2-weighted error within the fit groups (3 inner folds), ties to the larger eps. Moments in float64 on CPU.
+   - **Arms.** P = SW then O3 (primary). A = O3 on H0 (ablation). W = SW alone (ablation). All arms have H0's parameter count or fewer, and stay at or under 248,176,158 complete.
+
+5. **Folds.** 3 outer folds over the 33 train groups, stratified by family (4/4/3 groups per family), ordered by sha256 of "vod-e035-fold:<family>:<group>" and assigned round-robin; inner folds by sha256 of "vod-e035-inner:<family>:<group>". Frozen in folds.json before the knock-in. Fold model f: SW weights from the knock-in rows of the other folds; O3 fitted on the other folds' frames.
+
+6. **Gates** (train, GT-free, cross-fitted). Held-out fold frames pooled.
+   - **G35a (shape).** s = 100 x equal-family mean of ln(family mean variance of arm / of H0), 10,000 group-bootstrap draws within family, seed 20261224. Pass iff point <= -15, one-sided 95 % UB < 0, ARKitScenes point < 0, and no family point > +10.
+   - **G35b (scale).** rms and |mean| of the log-scale difference to the teacher (equal family) each no worse than H0 by more than 0.3 lp.
+   - **Admission to dev.** If P passes both, P is primary and A and W are read as descriptive rows. If P fails and A passes both, A is primary (fixed fallback) and W is descriptive. If neither passes, there is no dev read and that is the result.
+
+7. **Reads** (once). dev_select, 1,200 tokens, MPS fp32, common mask, U, K and Kc. Rows: ViT-L and ViT-B (new controls under vodepth 5191b9f7), H0 (the existing VOD-E034_g34b_device/hyb221pkg_dev row, same identity, ALL IDENTICAL to E024), and the admitted arms.
+   - **H35a (primary).** Paired U oracle, primary arm - H0, equal family weights, group bootstrap, one-sided 95 % bounds: supported iff UB < 0, refuted iff LB > 0, else inconclusive.
+   - **H35b.** The same statistic on the train frames, each frame scored against GT with the fold model that did not fit on its group (primary arm vs H0). GT is read only after the gate decision; no choice uses it.
+   - **Descriptive:** ARKitScenes U oracle; U, K, Kc raw; K oracle; vs ViT-L and ViT-B; teacher-relative shape, scale and focal distances.
+   - **Null reading.** Gate passed and dev U-oracle point >= -0.3 lp means the teacher-distance reduction did not transfer to GT.
+
+8. **Use.** The primary arm becomes the new lead candidate iff all hold: H35a point < 0; H35a or H35b supported; dev K raw point vs H0 <= +1.5 lp; G35b passed; dev pooled U raw point vs H0 <= +3 lp. Argoverse2 U raw may rise (the focal moves toward the teacher). No parity or generalisation claim follows; confirmation needs a new owner-approved cohort. Before any export, heal or fp16 use of an adopted arm, apply the exact rescale gamma_c s_c, W_c / s_c, b_c / s_c.
+
+9. **Predictions** (not measured): P passes G35a (about 0.8); dev U oracle P - H0 centred near -1.2 lp, about 45 % chance supported; ARKitScenes oracle better by 1-3 lp; U raw flat or slightly worse; K raw more likely better.
+
+10. **Code and resources.** Driver outside vodepth in experiments/VOD-E035_logs/; vodepth identity stays 5191b9f7 and is asserted at the start of every stage. Opus builder, Opus adversarial review, lead verification; script sha256s recorded in a code event before any knock-in, build or read. One MPS job at a time; scratch <= 25e9 B; no downloads; only the final primary arm's changed tensors and map are saved.
+
+
+### Amendment 36 (2026-12-26 20:43 -0500): VOD-E036, a longer heal of the width-pruned W-ridge model. Registered before the run.
+
+1. **Owner.** "if you want you can run multiple runs in parallel to train, etc" (RULES.md). It runs beside the VOD-E035 build, under the usual memory stop rules.
+2. **Question.** E022b's width arm (b2) improved in K after 250 updates (K u250 - u0 = -11.8 [-19.3, -4.2] lp) while U stayed flat. Does training four times longer keep improving it?
+3. **Run.** Exactly the b2 command (layout W, VOD-E018_wridge_plan, --match-trainable 27965440, --lr 2e-5, --objective heads, seed 0, MPS), with --updates 1000 --reads 0,250,500,1000 --max-hours 9 --project-hours 8.5, under vodepth identity 5191b9f7. Training data: the same 132 train frames with augmentation. Folder experiments/VOD-E036_wridge_heal_long.
+4. **Gate.** G36a: the u0000 read is ALL IDENTICAL (rows_eq --ignore-model) to the b2 u0000 row; otherwise stop. The u0250 row is compared with b2's u0250 and the differences are reported (training need not be bit-reproducible).
+5. **Primary reads** (dev_select, 104 frames, raw AbsRel, paired family-mean log ratio, 10,000 group-bootstrap draws, seed 20261224, one-sided 95 % bounds):
+   - **H36a:** K, u1000 - u250. Supported iff UB < 0, refuted iff LB > 0, else inconclusive.
+   - **H36b:** U, u1000 - u250, same rule.
+   - **Descriptive:** u1000 - u0 and levels vs ViT-L and ViT-B in U, K, Kc and U oracle, per family.
+6. **Use.** H36a or H36b supported means longer training is a live lever for width-pruned models and belongs in the GPU recipe for them. Neither supported means longer training on these 132 frames is spent. No parity claim; dev_select is exposed.
+7. **Stop rules.** Free memory < 20 % or swap growth > 768 MiB stops the run (resumable from its checkpoints). No extension past 1000 updates without a new amendment.
+8. **Prediction** (not measured): H36a supported; H36b inconclusive.
+
+- **Addendum 36.1 (2026-12-26 20:48 -0500; after the watchdog stopped the first launch at update 0, before any training step or any E036 number).**
+  - What happened: swap used grew 1,640 MiB while the job loaded its models and controls, then stayed level; free memory never fell below 46 % (68 % at the stop). That is a one-time page-out, not sustained pressure.
+  - Rule now: stop on free memory < 20 % at any time; from minute 10 of a launch, stop if swap used rises more than 768 MiB above the minute-10 level; at any time, stop if it rises more than 4,096 MiB above the launch level. Three consecutive one-minute samples are needed.
+  - The run resumes with --resume from update 0 (no update had been made). Nothing else changes. G36a still applies.
+
+- **Addendum 35.1 (2026-12-26 22:37 -0500; after the driver build and its two adversarial reviews, before any registered E035 knock-in, fit or read).**
+  - Solve budget: the constrained knapsack uses 37,128,192, not the 37,129,728 of section 4, because the same section requires H0's parameter count or fewer and the larger budget allows 1,536 more parameters. The w = 1 regression still uses 37,129,728.
+  - Memory stops: per-check limits are unchanged (free memory < 20 %, swap growth > 768 MiB). After a stop the driver waits for recovery (free >= 55 %, steady swap, at most 4,096 MiB above the first start, no other vodepth job) and restarts the stage with a new swap baseline, at most 5 times per run.
+  - Lead fix: a new dev row with fewer than 104 frames ok stops the run instead of giving a verdict; the verdict counts only frames with status ok.
+  - Order: VOD-E036 (Amendment 36) is paused with its checkpoint while E035 runs and resumed afterwards (one MPS job at a time).
+
+
+### Amendment 37 (2026-12-27 03:12 -05:00): VOD-E037, heal HYB221 toward teacher targets whose focal and metric scale are corrected by ground truth. Registered before any E037 driver code or run.
+
+1. **Owner context.** "can you continue working where the last session left off, use opus agents where needed"; "if you want you can run multiple runs in parallel to train, etc" (RULES.md). One MPS job at a time.
+2. **Question.** Every VO-Depth heal so far copied the teacher only, including its errors. Does correcting the teacher's focal and global scale with train-frame ground truth make the healed HYB221 more accurate against ground truth?
+3. **Prior record and disclosures.** E030/E032 (teacher-only heals of HYB221) showed no gain at 250 updates (E032 u250 - u0, U raw +1.34 [-1.78, +4.53]). E035: distance to the teacher did not transfer. E036: longer teacher-only healing helps a poor start a little. A design agent and a critic (workflow wf_0f500ca5-b55) read dev_select focal errors of earlier models (ViT-L under-estimates Argoverse2 focal by about 10 %, HYB221 by about 0 %) and the E033/E034 results; those motivated this design. dev_select has been read many times and HYB221 was selected on it.
+4. **Method.** The E032 command (layout X, HYB221 student spec and student-ref, --match-trainable 27965440, --objective heads, --lr 2e-5, --tie-lr 4e-6, --warmup 50, --accum 4, seed 0, MPS) with --updates 500 --reads 0,250,500 --max-hours 4, run through a driver outside vodepth (experiments/VOD-E037_logs/) that changes ONLY the training target of the gradient updates. Per micro-sample:
+   - Teacher raw outputs as now: points (u, v, log z) = (x/z, y/z, log z) after the 'exp' remap, log scale l_T, mask, normal.
+   - Teacher focal f_T and shift t_T: the joint solve of the harness readout (moge_adapter.recover_depth, fov_x None, mask threshold 0.5) on the teacher's outputs decoded as the readout decodes them.
+   - f_gt = fx / (half diagonal) of the augmented crop, from the frame's intrinsics scaled to the capped image. The principal-point offset of a crop is ignored (the model assumes a central one).
+   - s = f_T / f_gt. Target points (s u, s v, log z). Then the same solve on the target returns f_gt and the unchanged shift t_T.
+   - c = median over usable ground-truth pixels inside the crop of log Z_gt - log(exp(l_T) (z_T + t_T)). Usable: finite positive GT, teacher mask > 0.5, z_T + t_T > 0. GT pixels are mapped through capping, crop and flip; sparse depth is not resampled. Target log scale l_T + c.
+   - Mask and normal targets unchanged. Loss terms and weights unchanged.
+   - Fallbacks, each logged: solve non-finite or s outside [0.5, 2.0] gives s = 1 and c = 0; fewer than 200 usable pixels gives c = 0.
+   - The u0 weight rule (no-gradient path) sees the original targets, so weights.json must equal E032's.
+   - The driver writes its own flushed CSV per micro-sample: update, sample, frame, f_T, f_gt, s, c, usable pixels, fallback.
+   - GT is read only for role-train frames; a dev_select frame is refused by code. No GT at test time.
+5. **CPU tests before any run.** On a synthetic camera and depth: (a) student output equal to the corrected target gives zero points and scale loss; (b) the solve on the corrected target returns f_gt and t_T, and the decoded metric depth has median log error to GT of 0; (c) GT mapping through crop and flip is exact; (d) sparse labels work; (e) a dev_select frame is refused; (f) identity mode (s = 1, c = 0) returns the original targets bit for bit.
+6. **Gates.** vodepth identity 5191b9f7... asserted. G37a: a 3-update run in identity mode (solves run, s forced 1, c forced 0) reproduces E032 train_log rows 1-3 (loss, terms, gradient norm; relative difference <= 1e-6). If not, run 3 plain heal updates: identity mode must equal the plain run (else the driver is wrong: stop); if only E032 differs, E032 is not a matched control and H37b is descriptive. G37b: the u0000 read is ALL IDENTICAL to the E024 HYB221 row. G37c: weights.json values equal E032's. Smoke folders' checkpoints and dumps are deleted before the main run (logged).
+7. **Reads** (dev_select, 104 frames, common mask, 1,200 tokens, MPS fp32; paired family-mean log ratio, equal family weights, 10,000 group-bootstrap draws within family, seed 20261224, one-sided 95 % bounds; supported iff UB < 0, refuted iff LB > 0, else inconclusive).
+   - **H37a (primary):** U raw, E037 u500 - HYB221 (the E024/E034 HYB221 row).
+   - **Secondary:** K raw and U oracle, E037 u500 - HYB221, with bounds. **H37b:** U raw, E037 u250 - E032 u250 ("corrected targets avoid the damage of teacher-only healing"), per family and also without Argoverse2, always shown beside E037 u250 - HYB221.
+   - **Descriptive:** u500 - u250; vs ViT-L and ViT-B; per family; mean log focal error per family.
+   - **Power, stated in advance:** with a group-bootstrap SE near 1.9 lp (E032), about 27 % at a true -2 lp and 47 % at -3 lp; 80 % needs about -4.7 lp. An inconclusive result is not evidence that the loss fails or that more data is the remedy.
+8. **Use.** A development lead (no parity claim; confirmation needs a new owner-approved cohort) iff H37a is supported, K raw vs HYB221 has UB <= +3, U oracle vs HYB221 has UB <= +2, and the merged export is <= 248,176,158 parameters. If H37a is refuted or U oracle vs HYB221 has LB > 0: do not carry this target form into the GPU recipe unchanged. Otherwise HYB221 stays the lead and Mac healing on these 132 frames stops.
+9. **Predictions** (not measured): H37a supported about 0.35, point near -2 lp; H37b supported about 0.6, near -3 lp; U oracle -1 to +1; K raw -1 to +1.
+10. **Code and resources.** Opus builder, Opus adversarial reviewer, lead verification; driver sha256s in a code event before any run. About 2 h MPS plus gates. Before the run delete E036's latest.pt (333.7 MB; its milestones stay). Peak scratch must stay under the 25e9 B working cap. Watchdog as Addendum 36.1; heal's own limits unchanged. Stop also if more than 5 % of micro-samples fall back to s = 1.
+
+### Amendment 38 (2026-12-27 10:21 -05:00): VOD-E038, train HYB221 on measured depth on the owner's GPU machine. Registered before any E038 code, data or run.
+
+1. **Owner context** (verbatim, RULES.md): "Write the GPU code / Write and test the training code here; you start it on your GPU machine"; "and then also give a guide for nother claude model next to taht file". The agent writes and tests on the Mac; only the owner starts GPU work; the agent makes no remote connection.
+2. **Question.** Does training the frozen HYB221 on many more images with measured depth make it more accurate than untrained HYB221, and does a teacher shape term help over ground truth alone?
+3. **Prior record.** The E030/E032/E037 heals of HYB221 on 132 frames never beat untrained. E037 (teacher targets corrected by a bias measured on the teacher) was +20.4 lp worse. E034: HYB221 shape worse than ViT-L (U oracle +4.6 lp), ARKitScenes fails the guardrail; ViT-L under-estimates Argoverse2 focal. Two skeptics attacked the draft of this amendment (workflow wf_bf639902-41e); items 4 to 8 include their fixes.
+4. **Data.** ARKitScenes (Training fold), Argoverse2 (sensor train split) and Taskonomy, through the research_reset/prep readers. A group is allowed only if vod1 bucket_of <= 79 AND cohort.firewall is None (ARKitScenes: visit and video id), applied to the listings before anything is picked or fetched. So never dev_select, dev_estimate, V6 confirm/final, or Taskonomy buildings with V6 bucket >= 60. E033/E034 groups are allowed (their amendments permit training use). No synthetic or benchmark sets.
+   - **Holdout**, never trained on, picked first by sha256 with salt 'e038hold' from allowed groups minus the groups of HYB221's 132 build frames: 80 ARKitScenes visits, 80 Argoverse2 logs, 32 Taskonomy buildings, up to 4 frames each.
+   - **Training**: remaining ARKitScenes visits (up to 2 videos per visit, up to 12 frames per video), 150 Argoverse2 logs (42 frames), 90 Taskonomy buildings (80 frames, rgb tar <= 3 GB). One explicit training index; no second hash split. Actual counts recorded. Published sampling weights (8.6, 7.4, 10.0) renormalised. Raw labels; unknown pixels ignored. Download cap 80 GB on the box. The owner accepts the dataset licences on the box by a flag they type.
+5. **Model.** HYB221 package sha256 d4700c602faaf0394ef18bdaf9012cf6db36bfce75deadcc24fd5a7deebebcaa; 247,439,912 parameters, 20 shared matrices, asserted after build, EMA creation, every resume and export. Trainable: all but encoder.backbone.mask_token (247,438,888). Nothing is added (cap 248,176,158).
+6. **Arms** (one RTX 3090 each, in parallel; with one free GPU, one after the other).
+   - **S**: upstream MoGe-2 losses (trainer.compute_loss, upstream table per label type) against measured depth and intrinsics, with sparsity_aware=true on the Argoverse2 (label C) global and level-4 point losses. The mask loss (weight 0.1) takes ViT-L's mask as target on all pixels, because these sets have no sky labels.
+   - **SD**: S plus a teacher shape term of weight 1.0. ViT-L's z (shift solved with the true field of view for ARKitScenes and Taskonomy, with the teacher's own focal for Argoverse2) is unprojected with the augmented image's true intrinsics and used as a second target with the upstream affine-invariant global and level 4 and 16 point losses only, with their own alignment scale. Pixels with teacher mask <= 0.5 or z <= 0 are ignored; an image with under 1 % valid teacher pixels skips the term (logged).
+   - AdamW, weight decay 0, gradient clip 1.0; learning rates: neck and heads 2.5e-5, backbone 5e-6, tie factors (lora_A, lora_B) 2e-6; linear warm-up 1,000 steps then cosine to 10 %. Effective batch 8, bf16 encoder, gradient checkpointing, EMA 0.999, tokens uniform in [1200, 1800], image area 200,000 to 500,000 px (upstream 250,000 to 1,000,000; lowered for memory), upstream augmentation.
+   - Both arms: same seed, data order, forward batch size (the one that fits SD) and step count. The count comes from SD's measured step time and --hours (default 24), rounded down to 500, clipped to [4,000, 40,000]; if 4,000 do not fit, preflight fails and states the hours needed; --steps overrides.
+7. **Gates** (any failure stops the run visibly). G38a, G38c and G38d run BEFORE the data download, so a GPU-side fault shows within minutes.
+   - **G38a**: the untrained model on the box reproduces the Mac dev_select reads of HYB221 (E024) and ViT-L (E003): each family-equal AbsRel (U, K, U oracle) within 0.5 %, median per-frame relative difference <= 1e-3, 104 of 104 frames ok.
+   - **G38c**: on one effective batch of 8 real train-role frames from the 132 shipped, holding all three datasets: finite loss, every trainable parameter gets a finite gradient, teacher patch losses non-zero, bf16 and fp32 losses within 5 % at the same random seed, sharing intact after an optimiser step on a throwaway copy.
+   - **G38d**: the GPU has no other compute process; the full SD step at the worst-case size (500,000 px, aspect 0.5 and 2.0, 1,800 tokens) leaves at least 2 GB free.
+   - **G38b** (after preparation): every training and holdout instance passes item 4 (recomputed from its group id); the two sets share no group; each dataset has at least 80 % of its planned groups with a frame.
+8. **Reads.** A plain fp32 evaluation copy, TF32 off, common mask, 1,200 tokens. dev_select every 1,000 steps (EMA; raw logged) for monitoring and futility. At the end, the holdout once for untrained HYB221, ViT-L, ViT-B and each arm's final EMA, and dev_select again. Statistic: mean of the three family log ratios, group bootstrap within family, 10,000 draws, seed 20261224, one-sided 95 %. Each arm's candidate is the EMA at the LAST step (no best-step picking).
+   - **Holdout, primary.** H38a: SD - untrained HYB221, U raw. H38b: S - untrained, U raw. H38c: SD - S, U raw. Supported iff UB < 0, refuted iff LB > 0, else inconclusive. Secondary: K raw, U oracle, per family; vs ViT-L and ViT-B.
+   - Futility: from 25 % of the steps, an arm whose EMA U raw vs untrained on dev_select has LB > +10 lp stops. An arm also stops after 10 consecutive non-finite steps. An arm that crashes is resumed from its last checkpoint at most 3 times (recorded).
+   - **Predictions** (guesses, not measured): H38a supported 0.65, point -3 lp; H38b supported 0.45, -1.5 lp; H38c SD better 0.6; SD U oracle -3 lp.
+9. **Use.** Development lead only; no parity claim (the holdout comes from datasets MoGe-2 trained on, and earlier sessions read many of its groups). An arm becomes the candidate iff on the holdout its final EMA vs untrained has U raw UB < 0, U oracle UB <= +2 and K raw UB <= +3; if both qualify, the lower U raw mean. The candidate is then eligible for one dev-estimate read and the benchmark gate (both the owner's action; that code is not written here). If neither qualifies, record the negative result; untrained HYB221 stays the lead.
+10. **Code.** research_reset/hyb_gpu/, outside research_reset/vodepth (identity 5191b9f7... unchanged). Unit tests and a tiny smoke run on the Mac before hand-over. CUDA behaviour is unverified until the preflight runs on the box.
+
+### Amendment 39 (2026-12-27 12:17 -0500): VOD-E038 changes after review, before any E038 run or download
+
+Source: workflow wf_a5fcdc8d-f2a (four reviewers, each checked by a second agent) on the code of Amendment 38. No model has been trained and no E038 data fetched.
+
+1. **Final read, what a verdict needs.** A set gives a verdict (H38a-c, candidate) only if all three families are among the common frames and the common frames are at least 98 % of the scoreable ones (a frame is scoreable if at least one of the models read it). Otherwise 'not measured' and no candidate. A runtime or CUDA error during a read stops that read (no file is kept, the launcher retries); it is never recorded as a failed frame. The untrained dev_select read must have every frame ok. Lost frames and excluded pixels are reported per model and family.
+2. **Verdicts after an early stop** are printed with the step at which the arm stopped and marked as not an equal-step comparison. The candidate rule is unchanged (an arm that stopped early cannot be candidate).
+3. **G38b** additionally requires the 80 % of planned groups for each dataset in the holdout and in training separately.
+4. **Argoverse2 augmentation.** min_valid_after_warp is 0.001 for Argoverse2 (the loader's default 0.01 is above the coverage of one raw LiDAR sweep, so it redrew the crop until it was zoomed on the LiDAR band: median view area 36 % smaller). ARKitScenes and Taskonomy keep the default.
+5. **Taskonomy training** holds 78 buildings, not 90: after the holdout, 35 of the 113 allowed buildings have an rgb tar over 3 GB (server sizes, 2026-12-27). The 3 GB rule is unchanged.

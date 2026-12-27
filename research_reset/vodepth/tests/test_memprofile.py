@@ -526,3 +526,574 @@ def test_scratch_env_refuses_a_symlinked_scratch_root(tmp_path):
     with pytest.raises(RuntimeError):
         M.set_scratch_env(tmp_path / 'campaign' / 'vod')
     assert list(outside.iterdir()) == []
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# ALG-1: exact-fit-heap memory accounting (allocator policy, h*N^2 prediction, residuals, ratios). No MPS anywhere:
+# policies are validated and recorded on the CPU; device counters are synthetic where a test needs them.
+
+LOW, HIGH, MARK = M.MPS_LOW_ENV, M.MPS_HIGH_ENV, M.POLICY_EXEC_ENV
+RMM = 26_800_603_136                       # torch.mps.recommended_max_memory() recorded by E001 (environment.json)
+E001_F9_STRIPS_1200 = (1_151_747_840, 2_417_426_432)     # forward alloc / driver max, VOD-E001 F9 r64 strips8 e4
+E001_TEACHER_L_1200 = (1_635_512_576, 2_320_482_304)     # same, MoGe-2 ViT-L forward at 1200 tokens
+
+
+def _profile_args(*extra):
+    args = M.build_parser().parse_args(['profile', '--out', 'x', *extra])
+    args.argv = ['profile', '--out', 'x', *extra]
+    return args
+
+
+def test_policy_options_default_to_no_change_and_are_validated():
+    assert M.mps_policy_request(_profile_args(), environ={LOW: '0.5'}) == {}         # no flag -> nothing changes
+    assert M.mps_policy_request(_profile_args('--mps-low-watermark', '0.02'), environ={}) == {LOW: '0.02'}
+    assert M.mps_policy_request(_profile_args('--mps-low-watermark', '0.02', '--mps-high-watermark', '1.0'),
+                                environ={}) == {LOW: '0.02', HIGH: '1.0'}
+    refused = [('--mps-low-watermark', '0'),                                         # 0 disables the check ...
+               ('--mps-low-watermark', '-0.1'), ('--mps-low-watermark', 'nan'), ('--mps-low-watermark', 'inf'),
+               ('--mps-high-watermark', '0'),                                        # removes the upper limit
+               ('--mps-high-watermark', '1.8'),                                      # raises it above the default
+               ('--mps-low-watermark', '1.2', '--mps-high-watermark', '1.0')]        # low > high
+    for flags in refused:
+        with pytest.raises(SystemExit):
+            M.mps_policy_request(_profile_args(*flags), environ={}, unified=True)
+    # ... unless explicitly requested
+    assert M.mps_policy_request(_profile_args('--mps-low-watermark', '0', '--allow-zero-low-watermark'),
+                                environ={}) == {LOW: '0.0'}
+    # the effective pair is checked as torch checks it: inherited / default values count
+    with pytest.raises(SystemExit):
+        M.mps_policy_request(_profile_args('--mps-low-watermark', '1.6'), environ={HIGH: '1.5'})
+    with pytest.raises(SystemExit):                                                  # default low 1.4 > high 1.0
+        M.mps_policy_request(_profile_args('--mps-high-watermark', '1.0'), environ={}, unified=True)
+    assert M.mps_policy_request(_profile_args('--mps-high-watermark', '1.0'), environ={},
+                                unified=False) == {HIGH: '1.0'}                      # discrete default low is 1.0
+    assert M.mps_policy_request(_profile_args('--mps-low-watermark', '1.9'), environ={HIGH: '0'}) == {LOW: '1.9'}
+    with pytest.raises(SystemExit):                                                  # high 0 -> bound 2.0 (torch)
+        M.mps_policy_request(_profile_args('--mps-low-watermark', '2.1'), environ={HIGH: '0'})
+    with pytest.raises(SystemExit):                                                  # strtod would read junk as 0
+        M.mps_policy_request(_profile_args('--mps-low-watermark', '0.02'), environ={HIGH: 'junk'})
+    with pytest.raises(SystemExit):
+        M.build_parser().parse_args(['profile', '--out', 'x', '--latency-repeats', '-1'])
+
+
+class _Exec(Exception):
+    pass
+
+
+def _fake_execve(calls):
+    def execve(path, argv, env):
+        calls.append((path, list(argv), dict(env)))
+        raise _Exec()
+    return execve
+
+
+def test_apply_policy_reexecs_unless_the_value_was_in_the_start_environment():
+    calls = []
+    args = _profile_args('--mps-low-watermark', '0.02')
+    with pytest.raises(_Exec):
+        M.apply_mps_policy(args, _fake_execve(calls), environ={'PYTHONPATH': '/elsewhere', HIGH: '1.5'},
+                           start_env={})
+    ((path, argv, env),) = calls
+    assert path == sys.executable and argv == [sys.executable, '-m', 'research_reset.vodepth.memprofile', *args.argv]
+    assert env[LOW] == '0.02' and env[MARK] == '1' and env[HIGH] == '1.5'          # inherited value kept
+    assert env['PYTHONPATH'].split(os.pathsep) == [str(M.ROOT), '/elsewhere']
+    # value present when the interpreter started: no re-exec, and how it got there is recorded
+    assert M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'},
+                              start_env={LOW: '0.02', MARK: '1'}) == 'exec'
+    assert M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'},
+                              start_env={LOW: '0.02'}) == 'environment at interpreter start'
+    assert len(calls) == 1
+    # set from Python after start (os.environ only): not trusted -> re-exec
+    with pytest.raises(_Exec):
+        M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'}, start_env={})
+    with pytest.raises(_Exec):                                                       # changed after start
+        M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.5'}, start_env={LOW: '0.02'})
+    # a re-executed process that still lacks it stops instead of looping
+    with pytest.raises(SystemExit):
+        M.apply_mps_policy(args, _fake_execve(calls), environ={}, start_env={MARK: '1'})
+    assert len(calls) == 3
+    assert M.apply_mps_policy(_profile_args(), _fake_execve(calls), environ={LOW: 'junk'}, start_env={}) == \
+        'not requested'
+    assert len(calls) == 3
+
+
+def test_main_reexecs_before_anything_is_written_or_built(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(M, 'START_ENV', {})
+    monkeypatch.setattr(os, 'execve', _fake_execve(calls))
+    monkeypatch.setattr(M, 'cmd_profile', lambda args: pytest.fail('cmd_profile ran before the re-exec'))
+    monkeypatch.setattr(M, 'cmd_teacher', lambda args: pytest.fail('cmd_teacher ran before the re-exec'))
+    for command in ('profile', 'teacher'):
+        with pytest.raises(_Exec):
+            M.main(0, 'memprofile', command, '--out', str(tmp_path), '--device', 'cpu', '--scratch', 'none',
+                   '--mps-low-watermark', '0.02')
+    assert [c[1][3] for c in calls] == ['profile', 'teacher'] and list(tmp_path.iterdir()) == []
+
+
+def test_env_snapshot_is_taken_before_torch_is_imported():
+    src = Path(M.__file__).read_text().splitlines()
+    snap = next(i for i, line in enumerate(src) if line.startswith('START_ENV = '))
+    first_torch = next(i for i, line in enumerate(src) if line.startswith('import torch'))
+    assert snap < first_torch
+    code = ('import sys, research_reset.vodepth.memprofile as M; '
+            'print(M.TORCH_IMPORTED_BEFORE_SNAPSHOT, M.START_ENV[M.MPS_LOW_ENV], "torch" in sys.modules)')
+    env = {k: v for k, v in os.environ.items() if k not in (LOW, HIGH, MARK)}
+    env.update({LOW: '0.02', 'PYTHONPATH': os.pathsep.join([str(ROOT), os.environ.get('PYTHONPATH', '')])})
+    res = subprocess.run([sys.executable, '-c', code], cwd=ROOT, env=env, capture_output=True, text=True, timeout=110)
+    assert res.returncode == 0, res.stderr[-2000:]
+    assert res.stdout.split() == ['False', '0.02', 'True']    # snapshot before torch loaded; torch loaded after
+
+
+def test_score_bytes_match_the_e001_driver_steps():
+    """h N^2 4 for N = token grid + CLS; rounded to the 2 MiB heap quantum it equals E001's trunk.apps.0 driver
+    growth at 1200 tokens (94,371,840 B, MEASURED per_phase.csv). 3600 tokens is a 52 x 69 grid: N = 3589."""
+    g1200 = M.attention_geometry(16, M.token_grid(1200, 4 / 3))
+    assert g1200['tokens_N'] == 1201 and g1200['score_bytes'] == 16 * 1201 ** 2 * 4 == 92_313_664
+    assert M.heap_round(g1200['score_bytes']) == 45 * 2 * 1024 ** 2 == 94_371_840
+    g3600 = M.attention_geometry(16, M.token_grid(3600, 4 / 3))
+    assert g3600['tokens_N'] == 3589 and g3600['score_bytes'] == 824_378_944
+    assert M.heap_round(g3600['score_bytes']) == 826_277_888 and M.heap_round(2 * 1024 ** 2) == 2 * 1024 ** 2
+    assert M.attention_score_bytes(12, 1201, 2) == 12 * 1201 ** 2 * 2                # ViT-B heads, fp16 itemsize
+    student = M.attention_from_config({'model': {'heads': 16, 'trunk': 'F9'}, 'token_grid': [30, 40],
+                                       'dtype': 'float32'})
+    teacher = M.attention_from_config({'model': 'moge2_vitl', 'token_grid': [30, 40], 'dtype': 'float32'})
+    vitb = M.attention_from_config({'model': 'moge2_vitb', 'token_grid': [30, 40], 'dtype': 'float32'})
+    assert student['score_bytes'] == teacher['score_bytes'] == 92_313_664 and vitb['heads'] == 12
+    assert M.attention_from_config({'model': 'stub'}) is None
+
+
+def test_memory_accounting_columns_and_the_20_and_50_percent_rules():
+    att = {'heads': 1, 'tokens_N': 10, 'itemsize': 1, 'score_bytes': 100}
+    cases = [(120, 1.2, True, False), (121, 1.21, False, False), (80, 0.8, True, False), (150, 1.5, False, False),
+             (151, 1.51, False, True), (40, 0.4, False, True), (200, 2.0, False, True)]
+    for resid, ratio, within, beyond in cases:
+        row = M.memory_accounting({'forward_alloc_max': 1000, 'forward_driver_max': 1000 + resid,
+                                   'cold_forward_alloc_max': 900, 'cold_forward_driver_max': 950,
+                                   'forward_driver_minus_alloc_max': 130}, att)
+        assert row['residual_peak_bytes'] == resid and row['residual_peak_over_pred'] == pytest.approx(ratio)
+        assert row['residual_within_20pct'] is within and row['residual_beyond_50pct'] is beyond, resid
+        assert row['cold_residual_peak_bytes'] == 50 and row['cold_residual_peak_over_pred'] == 0.5
+        assert row['residual_simultaneous_max_bytes'] == 130 and row['residual_simultaneous_over_pred'] == 1.3
+        assert row['driver_exact_fit_pred_bytes'] == 1100 and row['attn_score_heap_bytes_pred'] == 2 * 1024 ** 2
+    cpu = M.memory_accounting({'forward_alloc_max': None, 'forward_driver_max': None}, att)   # no device counters
+    assert cpu['residual_peak_bytes'] is None and cpu['residual_within_20pct'] is None
+    assert cpu['driver_exact_fit_pred_bytes'] is None and cpu['attn_score_bytes_pred'] == 100
+    assert M.memory_accounting({}, None)['attn_score_bytes_pred'] is None
+
+
+def test_student_teacher_ratios_reproduce_the_e001_and_synthesis_numbers():
+    """E001 at 1200 tokens: driver ratio 1.04 and allocated ratio 0.704 (MEASURED); ALG-1's exact-fit prediction
+    (1.152 + 0.092) / (1.636 + 0.092) = 0.72 (synthesis table row 1, DERIVED)."""
+    att = M.attention_geometry(16, (30, 40))
+    student = {'forward_alloc_max': E001_F9_STRIPS_1200[0], 'forward_driver_max': E001_F9_STRIPS_1200[1]}
+    teacher = {'forward_alloc_max': E001_TEACHER_L_1200[0], 'forward_driver_max': E001_TEACHER_L_1200[1]}
+    student.update(M.memory_accounting(student, att))
+    teacher.update(M.memory_accounting(teacher, att))
+    r = M.teacher_ratios(student, [teacher])
+    assert r['teacher_n'] == 1 and r['teacher_forward_alloc_max'] == E001_TEACHER_L_1200[0]
+    assert r['alloc_ratio_vs_teacher'] == pytest.approx(0.7042, abs=1e-4)
+    assert r['driver_ratio_vs_teacher'] == pytest.approx(1.0418, abs=1e-4)
+    assert r['driver_exact_fit_pred_ratio_vs_teacher'] == pytest.approx(0.7200, abs=1e-4)
+    assert r['footprint_ratio_vs_teacher'] is None and r['latency_ratio_vs_teacher'] is None   # not given
+    assert student['residual_peak_bytes'] == 1_265_678_592                           # default policy: 13.7 x pred
+    assert student['residual_within_20pct'] is False and student['residual_beyond_50pct'] is True
+    two = M.teacher_ratios({'forward_alloc_max': 10}, [{'forward_alloc_max': 4}, {'forward_alloc_max': 6}])
+    assert two['teacher_forward_alloc_max'] == 5 and two['alloc_ratio_vs_teacher'] == 2 and two['teacher_n'] == 2
+
+
+def test_allocator_policy_record():
+    p = M.allocator_policy('mps', RMM, 'exec', environ={LOW: '0.02'}, start_env={LOW: '0.02'}, unified=True)
+    assert p['low_watermark_ratio'] == 0.02 and p['low_source'] == 'env' and p['applies'] is True
+    assert p['high_watermark_ratio'] == M.MPS_HIGH_DEFAULT and p['high_source'] == 'default'
+    assert p['low_watermark_limit_bytes'] == int(0.02 * RMM) == 536_012_062
+    assert p['high_watermark_limit_bytes'] == int(1.7 * RMM)
+    assert p['pressure_from_first_allocation'] is False and p['policy_key'] == 'low=0.02,high=default'
+    assert p['low_ratio_below_which_pressure_from_start'] == pytest.approx(3.9125e-5, rel=1e-4)
+    assert p['env_changed_after_start'] is False and p['applied_via'] == 'exec'
+    tiny = M.allocator_policy('mps', RMM, 'exec', environ={LOW: '1e-05'}, start_env={LOW: '1e-05'}, unified=True)
+    assert tiny['low_watermark_limit_bytes'] == 268_006 and tiny['pressure_from_first_allocation'] is True
+    d = M.allocator_policy('mps', RMM, environ={}, start_env={}, unified=True)
+    assert (d['low_watermark_ratio'], d['policy_key'], d['applied_via']) == (1.4, 'low=default,high=default',
+                                                                             'not requested')
+    assert M.allocator_policy('mps', RMM, environ={}, start_env={}, unified=False)['low_watermark_ratio'] == 1.0
+    inherited = M.allocator_policy('cpu', None, environ={HIGH: '1.2'}, start_env={HIGH: '1.2'})
+    assert inherited['applied_via'].startswith('not requested (inherited') and inherited['applies'] is False
+    assert inherited['low_watermark_limit_bytes'] is None and inherited['recommended_max_memory'] is None
+    off = M.allocator_policy('mps', RMM, environ={LOW: '0'}, start_env={LOW: '0'}, unified=True)
+    assert off['low_watermark_check_disabled'] is True and off['low_watermark_limit_bytes'] is None
+    cols = M.policy_columns(p)
+    assert set(cols) == set(M.POLICY_COLS) and cols['mps_low_watermark_env'] == '0.02'
+
+
+def test_measurement_protocol_matches_e001_style_and_new_configs():
+    e001 = {'device': 'mps', 'dtype': 'float32', 'tokens': 1200, 'input_hw': [480, 640], 'batch': 1, 'repeats': 2,
+            'logger_depth': 2, 'sync': True, 'sample_all': True, 'mps_fallback_enabled': False, 'model': 'moge2_vitl'}
+    new = dict(e001, model={'trunk': 'F9'}, mps_low_watermark=None, latency_repeats=0, attention={'heads': 16})
+    h = M.protocol_digest(M.measurement_protocol(e001, {LOW: None, HIGH: None}))
+    assert M.protocol_digest(M.measurement_protocol(new, {})) == h                    # new default run ~ E001 rows
+    assert M.protocol_digest(M.measurement_protocol(new, {LOW: '0.02'})) != h          # policy is part of it
+    assert M.protocol_digest(M.measurement_protocol(new, {LOW: '0.020'})) == \
+        M.protocol_digest(M.measurement_protocol(new, {LOW: '0.02'}))                 # canonical ratio
+    assert M.protocol_digest(M.measurement_protocol(dict(new, tokens=3600), {})) != h
+    assert M.protocol_digest(M.measurement_protocol(dict(new, device='mps:0'), {})) == h
+
+
+def test_introspected_teacher_geometry():
+    class Attn(nn.Module):
+        def __init__(self, heads):
+            super().__init__()
+            self.num_heads = heads
+
+    class ViT(nn.Module):
+        def __init__(self, heads=(16, 16), regs=0):
+            super().__init__()
+            self.num_register_tokens = regs
+            self.blocks = nn.ModuleList([Attn(h) for h in heads])
+
+    expected = M.TEACHER_ATTENTION['moge2_vitl']
+    geom, check = M.introspect_attention(ViT(), (30, 40), 4, expected)
+    assert geom['score_bytes'] == 92_313_664 and check['matches_expected'] is True
+    geom, check = M.introspect_attention(ViT(regs=4), (30, 40), 4, expected)
+    assert geom['tokens_N'] == 1205 and check['matches_expected'] is False
+    geom, check = M.introspect_attention(ViT(heads=(16, 8)), (30, 40), 4, expected)
+    assert geom is None and check['matches_expected'] is None and check['heads_found'] == [8, 16]
+
+
+def _counting_device_memory(state):
+    def device_memory(device):
+        state['n'] += 1
+        n = state['n']
+        return {'alloc': 1000 + (n % 3), 'driver': 2000 + 5 * n}          # driver - alloc grows with every sample
+    return device_memory
+
+
+def test_logger_residual_equals_the_samples_file_and_excludes_the_release_sample(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, 'device_memory', _counting_device_memory({'n': 0}))
+    net = nn.Sequential(nn.Linear(4, 8), nn.ReLU(), nn.Linear(8, 2))
+    runs = M.profile_forward(net, lambda: net(torch.randn(3, 4)), 'cpu', repeats=2, depth=1, out_dir=tmp_path)
+    s = M.summarize_runs(runs)
+    from_file = M.residual_from_samples(tmp_path)
+    assert s['forward_driver_minus_alloc_max'] == from_file['forward_driver_minus_alloc_max'] is not None
+    assert s['cold_forward_driver_minus_alloc_max'] == from_file['cold_forward_driver_minus_alloc_max']
+    lines = [json.loads(x) for x in (tmp_path / 'samples_run0.jsonl').read_text().splitlines()]
+    exit_i = next(i for i, x in enumerate(lines) if x['where'] == 'exit:forward')
+    in_forward = [x['driver'] - x['alloc'] for x in lines[:exit_i + 1]]
+    after = [x['driver'] - x['alloc'] for x in lines[exit_i + 1:]]
+    assert after and max(after) > max(in_forward)                       # the release sample would have won
+    assert s['cold_forward_driver_minus_alloc_max'] == max(in_forward)
+    assert s['driver_minus_alloc_phase'] in ('0', '1', '2')
+    assert s['forward_alloc_max'] is not None and s['forward_driver_max'] is not None
+
+
+def test_run_session_records_policy_protocol_accounting_and_latency(tmp_path):
+    net = nn.Sequential(nn.Conv2d(3, 2, 1))
+    args = M.build_parser().parse_args(['teacher', '--out', str(tmp_path), '--device', 'cpu', '--repeats', '1',
+                                        '--scratch', 'none', '--latency-repeats', '2'])
+    args.argv = ['teacher', '(stub)']
+    att = M.attention_geometry(2, (4, 4))
+    M.run_session(args, 'stub', {'model': 'stub', 'attention': att, 'tokens': 16, 'input_hw': [8, 8]},
+                  _stub_build(net, torch.rand(1, 3, 8, 8)))
+    prof = json.loads((tmp_path / 'stub' / 'profile.json').read_text())
+    cfg = json.loads((tmp_path / 'stub' / 'config.json').read_text())
+    assert prof['allocator_policy']['applied_via'] in ('not requested', 'not requested (inherited from the '
+                                                                          'environment)')
+    assert prof['allocator_policy']['recommended_max_memory'] is None                # CPU: no MPS call
+    s = prof['summary']
+    assert s['attn_score_bytes_pred'] == 2 * 17 ** 2 * 4 and s['residual_peak_bytes'] is None   # CPU
+    assert set(M.POLICY_COLS) <= set(s) and set(M.ACCOUNTING_COLS) <= set(s)
+    assert s['measurement_protocol_hash'] == cfg['measurement_protocol_hash'] == \
+        M.protocol_digest(cfg['measurement_protocol'])
+    assert cfg['latency_repeats'] == 2 and cfg['mps_low_watermark'] is None
+    assert prof['latency']['repeats'] == 2 and len(prof['latency']['seconds']) == 2
+    assert s['latency_median_s'] == prof['latency']['median_s'] >= 0
+
+
+def test_default_tags_are_unchanged_and_policy_options_change_them():
+    ns = M.build_parser().parse_args(['profile', '--out', 'x'])
+    assert M.run_tag(ns, M.make_config(ns)) == 'full_T22_r32_dense_e4_t1200_solve-dense_U_float32'   # E001 form
+    te = M.build_parser().parse_args(['teacher', '--out', 'x'])
+    assert M.teacher_tag(te) == 'teacher_moge2_vitl_forward_t1200_480x640_float32'                   # E001 form
+    tags = set()
+    for extra in ([], ['--mps-low-watermark', '0.02'], ['--mps-low-watermark', '0.0001'],
+                  ['--mps-high-watermark', '1.5'], ['--latency-repeats', '5']):
+        ns = M.build_parser().parse_args(['profile', '--out', 'x', *extra])
+        tags.add(M.run_tag(ns, M.make_config(ns)))
+        tags.add(M.teacher_tag(M.build_parser().parse_args(['teacher', '--out', 'x', *extra])))
+    assert len(tags) == 10
+    ns = M.build_parser().parse_args(['profile', '--out', 'x', '--mps-low-watermark', '0.02', '--latency-repeats', '3'])
+    assert M.run_tag(ns, M.make_config(ns)).endswith('_lw0.02_lat3')
+
+
+def test_sweep_plan_with_teacher_and_policy_and_unchanged_without(tmp_path):
+    plain = M.sweep_plan(_sweep_args(tmp_path))
+    assert all(not any(a.startswith('--mps') or a == '--latency-repeats' for a in argv) for *_, argv, _ in plain)
+    assert [p[1] for p in plain] == ['dense', 'strips'] and all('lw' not in tag for *_, tag in plain)
+    args = M.build_parser().parse_args(['sweep', '--configs', 'F9', '--decoders', 'strips', '--expansions', '4',
+                                        '--rank', '64', '--tokens', '1200', '--out', str(tmp_path), '--device', 'cpu',
+                                        '--teacher', 'moge2_vitl', '--mps-low-watermark', '0.02'])
+    plan = M.sweep_plan(args)
+    assert [(c, d, e) for c, d, e, _, _ in plan] == [('moge2_vitl', 'teacher', None), ('F9', 'strips', 4)]
+    (_, _, _, t_argv, t_tag), (_, _, _, s_argv, s_tag) = plan
+    assert t_argv[:3] == ['teacher', '--model', 'moge2_vitl'] and t_argv[-2:] == ['--mps-low-watermark', '0.02']
+    assert t_tag == 'teacher_moge2_vitl_forward_t1200_480x640_float32_lw0.02'
+    assert s_tag == 'full_F9_r64_strips8_e4_t1200_solve-dense_U_float32_lw0.02' and '--mps-low-watermark' in s_argv
+    tiny = _sweep_args(tmp_path / 'tiny', '--teacher', 'moge2_vitl')
+    with pytest.raises(SystemExit):                                         # tiny student vs full teacher: refused
+        M.cmd_sweep(tiny)
+    assert not (tmp_path / 'tiny').exists()
+    with pytest.raises(SystemExit):                                         # invalid policy: refused before writing
+        M.cmd_sweep(_sweep_args(tmp_path / 'bad', '--mps-low-watermark', '0'))
+    assert not (tmp_path / 'bad').exists()
+
+
+def _sweep_entry(tag, decoder, status='ok', proto='p', alloc=600, driver=900, config='F9', expansion=4):
+    summary = {'forward_alloc_max': alloc, 'forward_driver_max': driver, 'cold_forward_driver_max': driver,
+               'measurement_protocol_hash': proto, 'peak_phase': 'decoder', 'policy_key': 'low=0.02,high=default'}
+    return {'tag': tag, 'config': config, 'decoder': decoder, 'expansion': expansion, 'status': status,
+            'summary': summary if status == 'ok' else {}}
+
+
+def test_sweep_teacher_ratios_and_csv_columns(tmp_path):
+    entries = [_sweep_entry('t', 'teacher', alloc=1000, driver=1200, config='moge2_vitl', expansion=None),
+               _sweep_entry('a', 'dense'), _sweep_entry('b', 'strips', alloc=500, driver=600),
+               _sweep_entry('c', 'strips', proto='other', config='T22'), _sweep_entry('d', 'dense', status='failed',
+                                                                                     config='T22')]
+    M.attach_teacher_ratios(entries)
+    by = {e['tag']: e.get('vs_teacher') for e in entries}
+    assert by['t'] is None and by['a']['vs_teacher_status'] == 'ok' and by['a']['teacher_tag'] == 't'
+    assert by['a']['alloc_ratio_vs_teacher'] == 0.6 and by['a']['driver_ratio_vs_teacher'] == 0.75
+    assert by['b']['alloc_ratio_vs_teacher'] == 0.5 and by['b']['driver_ratio_vs_teacher'] == 0.5
+    assert by['c']['vs_teacher_status'].startswith('not evaluable (measurement protocol')
+    assert by['d']['vs_teacher_status'].startswith('not evaluable (student: failed')
+    assert 'moge2_vitl' not in [r['config'] for r in M.compare_runs(entries)]   # the teacher joins no pair
+    assert M.compare_expansions(entries) == []
+    M.write_sweep_csv(tmp_path / 'runs.csv', entries)
+    import csv as _csv
+    with open(tmp_path / 'runs.csv') as fh:
+        rows = list(_csv.DictReader(fh))
+        header = rows[0].keys() if rows else []
+    original = ['tag', 'config', 'decoder', 'expansion', 'returncode', 'status', 'unique_params', 'seconds',
+                'cold_forward_alloc_max', 'cold_forward_driver_max', 'cold_forward_footprint_max', 'forward_alloc_max',
+                'forward_driver_max', 'forward_footprint_max', 'forward_rss_max', 'peak_phase', 'peak_metric',
+                'driver_growth_phase', 'peak_subphase']
+    assert list(header)[:len(original)] == original                        # new columns are appended only
+    assert {'alloc_ratio_vs_teacher', 'driver_ratio_vs_teacher', 'residual_peak_over_pred', 'policy_key'} <= set(header)
+    assert rows[1]['alloc_ratio_vs_teacher'] == '0.6' and rows[1]['policy_key'] == 'low=0.02,high=default'
+    teacher_only = [_sweep_entry('t', 'teacher', status='failed', config='moge2_vitl', expansion=None),
+                    _sweep_entry('a', 'dense')]
+    M.attach_teacher_ratios(teacher_only)
+    assert teacher_only[1]['vs_teacher']['vs_teacher_status'] == 'not evaluable (teacher: failed)'
+    no_teacher = [_sweep_entry('a', 'dense')]
+    assert 'vs_teacher' not in M.attach_teacher_ratios(no_teacher)[0]      # no --teacher: entries unchanged
+
+
+def _write_profile(folder, tag, model, low=None, status='ok', alloc=None, driver=None, samples=None, policy=None):
+    folder.mkdir(parents=True)
+    student = isinstance(model, dict)
+    cfg = {'model': model, 'tokens': 1200, 'token_grid': [30, 40], 'input_hw': [480, 640], 'device': 'mps',
+           'dtype': 'float32', 'repeats': 2, 'logger_depth': 2, 'sync': True, 'sample_all': True, 'batch': 1,
+           'mps_fallback_enabled': False}
+    if student:
+        cfg['decoder_mode'] = 'strips'
+    env = {'env': {LOW: low, HIGH: None}, 'mps_recommended_max_memory': RMM, 'platform': 'macOS-26.0-arm64-arm-64bit',
+           'machine': 'arm64', 'torch': '2.8.0'}
+    prof = {'schema': M.SCHEMA, 'status': status, 'tag': tag, 'config': cfg, 'environment': env,
+            'model': {'weight_bytes': 7}}
+    if policy:
+        prof['allocator_policy'] = policy
+    if status == 'ok':
+        prof['summary'] = {'forward_alloc_max': alloc, 'forward_driver_max': driver, 'cold_forward_alloc_max': alloc,
+                           'cold_forward_driver_max': driver}
+    (folder / 'profile.json').write_text(json.dumps(prof))
+    if samples:
+        (folder / 'samples_run0.jsonl').write_text('\n'.join(json.dumps(s) for s in samples) + '\n')
+
+
+def test_table_over_pre_alg1_and_new_profiles(tmp_path, capsys):
+    p = tmp_path / 'profiles'
+    f9 = {'trunk': 'F9', 'heads': 16, 'rank': 64, 'expansion': 4}
+    samples = [{'where': 'enter:forward', 'alloc': 10, 'driver': 50}, {'where': 'pre:x', 'alloc': 20, 'driver': 95},
+               {'where': 'exit:forward', 'alloc': 15, 'driver': 90}, {'where': 'after:release', 'alloc': 1,
+                                                                      'driver': 999}]
+    _write_profile(p / 'e001' / 'f9', 'f9', f9, alloc=E001_F9_STRIPS_1200[0], driver=E001_F9_STRIPS_1200[1],
+                   samples=samples)
+    _write_profile(p / 'e001' / 'teacher_r1', 'tL', 'moge2_vitl', alloc=E001_TEACHER_L_1200[0],
+                   driver=E001_TEACHER_L_1200[1])
+    _write_profile(p / 'e001' / 'teacher_r2', 'tL2', 'moge2_vitl', alloc=E001_TEACHER_L_1200[0] + 2,
+                   driver=E001_TEACHER_L_1200[1] + 2)
+    _write_profile(p / 'alg1' / 'f9', 'f9_lw', f9, low='0.02', alloc=1_000_000_000, driver=1_100_000_000)
+    _write_profile(p / 'alg1' / 'fail', 'f9_fail', f9, low='0.02', status='failed')
+    out = tmp_path / 'table' / 'alg1.csv'
+    assert M.main(0, 'memprofile', 'table', '--profiles', str(p), '--out', str(out)) == 0
+    rec = json.loads(out.with_suffix('.json').read_text())
+    rows = {r['tag']: r for r in rec['rows']}
+    assert rec['n_rows'] == 5 and rec['n_not_ok'] == 1
+    f = rows['f9']
+    assert f['policy_key'] == 'low=default,high=default' and f['low_watermark_ratio'] == 1.4
+    assert f['low_watermark_limit_bytes'] == int(1.4 * RMM) and f['policy_applied_via'].startswith('not recorded')
+    assert f['attn_score_bytes_pred'] == 92_313_664 and f['residual_peak_bytes'] == 1_265_678_592
+    assert f['driver_minus_alloc_source'] == 'samples_run*.jsonl' and f['forward_driver_minus_alloc_max'] == 75
+    assert f['vs_teacher_status'] == 'ok' and f['teacher_n'] == 2 and f['teacher_tag'] == 'tL;tL2'
+    assert f['teacher_forward_alloc_max'] == E001_TEACHER_L_1200[0] + 1             # median of the two processes
+    assert f['alloc_ratio_vs_teacher'] == pytest.approx(0.7042, abs=1e-4)
+    assert f['driver_ratio_vs_teacher'] == pytest.approx(1.0418, abs=1e-4)
+    new = rows['f9_lw']
+    assert new['policy_key'] == 'low=0.02,high=default' and new['low_watermark_limit_bytes'] == 536_012_062
+    assert new['vs_teacher_status'].startswith('not evaluable (no ok moge2_vitl row')   # no teacher at low=0.02
+    assert new['residual_peak_over_pred'] == pytest.approx(100_000_000 / 92_313_664)
+    assert new['residual_within_20pct'] is True
+    assert rows['f9_fail']['vs_teacher_status'].startswith('not evaluable (student: failed')
+    assert rows['f9_fail']['residual_peak_bytes'] is None
+    tally = rec['hypothesis_by_policy']
+    assert tally['low=0.02,high=default'] == {'n': 1, 'within_20pct': 1, 'beyond_50pct': 0, 'tags': ['f9_lw']}
+    assert tally['low=default,high=default']['n'] == 3 and tally['low=default,high=default']['within_20pct'] == 0
+    import csv as _csv
+    with open(out) as fh:
+        csv_rows = list(_csv.DictReader(fh))
+    assert len(csv_rows) == 5 and list(csv_rows[0].keys()) == list(M.TABLE_COLS)
+    with pytest.raises(SystemExit):                                         # never overwritten
+        M.main(0, 'memprofile', 'table', '--profiles', str(p), '--out', str(out))
+    capsys.readouterr()
+
+
+def test_time_forward_on_cpu():
+    net = nn.Linear(4, 4)
+    lat = M.time_forward(lambda: net(torch.randn(2, 4)), torch.device('cpu'), 3)
+    assert lat['repeats'] == 3 and len(lat['seconds']) == 3 and 0 <= lat['min_s'] <= lat['median_s']
+    assert M.time_forward(lambda: None, torch.device('cpu'), 0)['median_s'] is None
+
+
+def _run_keep_path(args, extra_env=None, timeout=170):
+    """Like _run, but keeps the caller's PYTHONPATH after this tree (depthModelMax may live elsewhere) and strips any
+    inherited allocator variables, so the test controls the policy."""
+    env = {k: v for k, v in os.environ.items() if k not in (LOW, HIGH, MARK)}
+    env['PYTHONPATH'] = os.pathsep.join([str(ROOT)] + ([os.environ['PYTHONPATH']] if os.environ.get('PYTHONPATH')
+                                                       else []))
+    env.update(extra_env or {})
+    return subprocess.run([sys.executable, '-m', 'research_reset.vodepth.memprofile', *args], cwd=ROOT, env=env,
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def test_cli_profile_reexecs_and_records_the_policy_end_to_end(tmp_path):
+    res = _run_keep_path(['profile', '--preset', 'tiny', '--config', 'T22', '--decoder', 'strips', '--tokens', '12',
+                          '--device', 'cpu', '--repeats', '1', '--scratch', 'none', '--mps-low-watermark', '0.02',
+                          '--latency-repeats', '2', '--out', str(tmp_path)])
+    assert res.returncode == 0, res.stderr[-2000:]
+    assert '[memprofile] re-exec' in res.stdout
+    (run_dir,) = [d for d in tmp_path.iterdir() if d.is_dir()]
+    assert run_dir.name.endswith('_lw0.02_lat2')
+    prof = json.loads((run_dir / 'profile.json').read_text())
+    pol = prof['allocator_policy']
+    assert prof['status'] == 'ok' and pol['applied_via'] == 'exec'
+    assert pol['env'][LOW] == pol['env_at_interpreter_start'][LOW] == '0.02'
+    assert pol['torch_imported_before_env_snapshot'] is False and pol['env_changed_after_start'] is False
+    assert prof['environment']['env'][LOW] == '0.02' and prof['config']['mps_low_watermark'] == 0.02
+    assert prof['config']['measurement_protocol']['mps_policy'] == 'low=0.02,high=default'
+    assert prof['summary']['policy_key'] == 'low=0.02,high=default' and prof['latency']['repeats'] == 2
+    assert prof['summary']['attn_tokens_N'] == 13 and prof['summary']['attn_heads'] == 4   # tiny: 3 x 4 grid + CLS
+    assert (run_dir / 'command.txt').read_text().count('--mps-low-watermark 0.02') == 1
+
+
+@pytest.mark.skipif(not (ROOT / 'depthModelMax').is_dir(),
+                    reason='sweep children run with PYTHONPATH=ROOT only, so depthModelMax must live under ROOT')
+def test_cli_sweep_children_get_the_policy_at_interpreter_start(tmp_path):
+    res = _run_keep_path(['sweep', '--preset', 'tiny', '--configs', 'T22', '--decoders', 'strips', '--expansions', '4',
+                          '--tokens', '12', '--device', 'cpu', '--repeats', '1', '--scratch', 'none',
+                          '--mps-low-watermark', '0.02', '--out', str(tmp_path)])
+    assert res.returncode == 0, res.stderr[-2000:]
+    summary = json.loads((tmp_path / 'summary.json').read_text())
+    (run,) = summary['runs']
+    assert summary['status'] == 'ok' and summary['allocator_policy_request'] == {LOW: '0.02'}
+    assert run['summary']['policy_applied_via'] == 'environment at interpreter start'
+    assert 're-exec' not in (tmp_path / run['tag'] / 'stdout.log').read_text()        # no extra process start
+    assert run['tag'].endswith('_lw0.02')
+
+
+def test_main_without_policy_options_never_reexecs(monkeypatch):
+    calls, seen = [], []
+    monkeypatch.setattr(M, 'START_ENV', {})
+    monkeypatch.setattr(os, 'execve', _fake_execve(calls))
+    monkeypatch.setattr(M, 'cmd_profile', lambda args: seen.append(args.policy_applied_via) or 0)
+    assert M.main(0, 'memprofile', 'profile', '--out', 'x', '--device', 'cpu') == 0
+    assert calls == [] and seen == ['not requested']
+
+
+def test_allocator_constants_match_the_installed_torch_header():
+    """The policy record, the validation and the pressure maths use torch 2.8.0's constants; a torch upgrade that
+    changes them must fail here rather than silently mislabel the policy."""
+    header = Path(torch.__file__).parent / 'include' / 'ATen' / 'mps' / 'MPSAllocator.h'
+    if not header.exists():
+        pytest.skip('installed torch ships no MPSAllocator.h')
+    text = header.read_text()
+    for needle in ('default_high_watermark_ratio = 1.7;', 'default_high_watermark_upper_bound = 2.0;',
+                   'default_low_watermark_ratio_unified = 1.4;', 'default_low_watermark_ratio_discrete = 1.0;',
+                   'kRoundLarge = MB(2);', 'kMinLargeAlloc = MB(10);',
+                   'size < kXLargeHeap / 2 && !params.has_memory_pressure'):
+        assert needle in text, needle
+    assert (M.MPS_HIGH_DEFAULT, M.MPS_HIGH_UPPER, M.MPS_LOW_DEFAULT_UNIFIED, M.MPS_LOW_DEFAULT_DISCRETE) == \
+        (1.7, 2.0, 1.4, 1.0)
+    assert M.MPS_ROUND_LARGE == 2 * 1024 ** 2 and M.MPS_MIN_LARGE_ALLOC == 10 * 1024 ** 2
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Track D review regressions (each failed before its fix in memprofile.py)
+
+
+def test_review_policy_snapshot_is_not_trusted_when_torch_was_imported_before_it(monkeypatch):
+    """Review fix: START_ENV is 'the environment at interpreter start' only if torch was not imported before the
+    snapshot. An in-process main() after `import torch` (the allocator may already exist with the default policy)
+    used to return 'environment at interpreter start' and measure under an unknown policy; it must re-execute."""
+    calls = []
+    args = _profile_args('--mps-low-watermark', '0.02')
+    monkeypatch.setattr(M, 'START_ENV', {LOW: '0.02'})
+    monkeypatch.setattr(M, 'TORCH_IMPORTED_BEFORE_SNAPSHOT', True)
+    with pytest.raises(_Exec):
+        M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'})
+    ((_, argv, env),) = calls
+    assert env[LOW] == '0.02' and env[MARK] == '1' and argv[3:] == args.argv
+    monkeypatch.setattr(M, 'TORCH_IMPORTED_BEFORE_SNAPSHOT', False)                  # the CLI case: trusted
+    assert M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'}) == 'environment at interpreter start'
+    monkeypatch.setattr(M, 'START_ENV', {LOW: '0.02', MARK: '1'})
+    monkeypatch.setattr(M, 'TORCH_IMPORTED_BEFORE_SNAPSHOT', True)                   # cannot be fixed by re-exec: stop
+    with pytest.raises(SystemExit):
+        M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'})
+    assert len(calls) == 1
+    # explicit start_env (tests, callers that pass the snapshot themselves) keeps the original contract
+    assert M.apply_mps_policy(args, _fake_execve(calls), environ={LOW: '0.02'}, start_env={LOW: '0.02'}) == \
+        'environment at interpreter start'
+
+
+def test_review_table_pairs_students_with_forward_teacher_rows_only(tmp_path):
+    """Review fix: `teacher --call infer` rows share the measurement protocol of `--call forward` rows, so the table
+    used to take the median over both. The student forward is compared with MoGeModel.forward only."""
+    p = tmp_path / 'profiles'
+    f9 = {'trunk': 'F9', 'heads': 16, 'rank': 64, 'expansion': 4}
+    _write_profile(p / 'f9', 'f9', f9, alloc=1000, driver=1500)
+    _write_profile(p / 't_fwd', 't_fwd', 'moge2_vitl', alloc=2000, driver=3000)
+    _write_profile(p / 't_inf', 't_inf', 'moge2_vitl', alloc=6000, driver=9000)
+    for name, call in (('t_fwd', 'forward'), ('t_inf', 'infer')):
+        f = p / name / 'profile.json'
+        prof = json.loads(f.read_text())
+        prof['config']['call'] = call
+        f.write_text(json.dumps(prof))
+    rows = {r['tag']: r for r in M.build_table([p], 'moge2_vitl')}
+    s = rows['f9']
+    assert s['vs_teacher_status'] == 'ok' and s['teacher_n'] == 1 and s['teacher_tag'] == 't_fwd'
+    assert s['teacher_forward_alloc_max'] == 2000 and s['alloc_ratio_vs_teacher'] == 0.5
+    assert rows['t_inf']['call'] == 'infer' and rows['t_fwd']['call'] == 'forward' and s['call'] is None
+    # a folder holding only infer rows gives no ratio rather than a silent infer comparison
+    only_infer = [r for r in M.build_table([p / 'f9', p / 't_inf'], 'moge2_vitl') if r['tag'] == 'f9']
+    assert only_infer[0]['vs_teacher_status'] == \
+        'not evaluable (no ok moge2_vitl row with the same measurement protocol and call forward)'
+    assert 'call' in M.TABLE_COLS
+
+
+def test_review_hypothesis_tally_counts_mps_rows_only():
+    """Review fix: ALG-1 is a hypothesis about the MPS allocator. A CUDA row (driver = memory_reserved) with no MPS
+    variables set has policy key 'low=default,high=default' and used to be counted in the MPS default-policy tally."""
+    def row(tag, device, ratio):
+        return {'tag': tag, 'status': 'ok', 'device': device, 'policy_key': 'low=default,high=default',
+                'residual_peak_over_pred': ratio, 'residual_within_20pct': abs(ratio - 1) <= 0.2,
+                'residual_beyond_50pct': abs(ratio - 1) > 0.5}
+    tally = M.hypothesis_tally([row('m', 'mps', 3.0), row('c', 'cuda:0', 1.05), row('m0', 'mps:0', 1.1)])
+    assert tally == {'low=default,high=default': {'n': 2, 'within_20pct': 1, 'beyond_50pct': 1, 'tags': ['m', 'm0']}}

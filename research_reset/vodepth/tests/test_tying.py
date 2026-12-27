@@ -739,3 +739,821 @@ def test_vit_l_trunk_parameter_counts_match_round17_and_prereg():
     assert T.plan_trunk_params(1024, 8, 8, 64) + non_trunk == 247_636_879          # VOD-PREREG F8-r64
     assert T.plan_trunk_params(1024, 6, 9, 32) + non_trunk == 227_713_935          # R15 F9 fallback
     assert T.plan_trunk_params(1024, 2, 11, 32) + non_trunk == 204_645_263         # R15 T24 r32
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# ALG-2 PS / PSc tie metric and per-matrix rank maps (tying.py docstring "Tie metric", "Per-matrix rank maps")
+# ------------------------------------------------------------------------------------------------------------------
+def _spd(n, cond=1e3, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    Q = torch.linalg.qr(torch.randn(n, n, generator=g, dtype=torch.float64))[0]
+    return (Q * torch.logspace(0, -math.log10(cond), n, dtype=torch.float64)) @ Q.T
+
+
+def _ridged(C, eps):
+    return T.ridge_moment(C, eps)[0]
+
+
+@pytest.mark.parametrize('eps', [1e-6, 1e-4, 1e-2])
+def test_ps_reproduces_the_meanc_split_when_both_statistics_are_equal(eps):
+    """C_a = C_b = C: P = C'/2, so PS gives meanC+w's shared matrix and both deltas (same ridge eps: meanC's
+    eps * mean eigenvalue of C-bar = eps tr(C)/d). Tolerance: max |difference| <= 1e-12 max |W| (float64; observed
+    ~1e-14)."""
+    Wa, Wb = _pair(out=24, inp=16, seed=4)
+    C = _spd(16, seed=1)
+    for r in (0, 1, 3, 8, 'full'):
+        mc = T.PairTie.from_tie_matrix(T.tie_matrix(Wa, Wb, r, split=True, Ca=C, Cb=C, whiten=True, eps=eps))
+        ps = T.ps_tie(Wa, Wb, r, C, C, eps=eps)
+        tol = 1e-12 * float(Wa.abs().max())
+        assert float((mc.Ws - ps.Ws).abs().max()) <= tol, r
+        for u in 'ab':
+            assert float((mc.delta(u) - ps.delta(u)).abs().max()) <= tol, (r, u)
+        assert ps.bias_shift_a is None and ps.bias_shift_b is None
+        if r == 0:
+            assert ps.lora_a is None and torch.allclose(ps.Ws, (Wa + Wb) / 2, rtol=0, atol=tol)
+    assert T.build_tie(Wa, Wb, 3, 'ps', C, C, eps=eps).info['metric'] == 'ps'
+
+
+def test_ps_objective_is_the_tail_of_the_parallel_sum_spectrum_and_never_worse_than_meanc():
+    """J_PS = sum_{i>2r} sigma_i^2(D P^1/2) on the ridged construction statistics, and J_PS <= J_meanC (same ridge, same
+    bytes) on random SPD pairs; the docstring's worked example gives J_PS = 2 x 0.01/1.01 = 0.0198 vs J_meanC =
+    0.505."""
+    for seed in range(6):
+        Wa, Wb = _pair(out=20, inp=12, seed=10 + seed)
+        Ca, Cb = _spd(12, cond=10 ** (1 + seed % 3), seed=seed), _spd(12, cond=1e2, seed=100 + seed)
+        for eps in (1e-6, 1e-3):
+            Car, Cbr = _ridged(Ca, eps), _ridged(Cb, eps)
+            P, _ = T.parallel_sum(Car, Cbr)
+            assert torch.allclose(P, torch.linalg.inv(torch.linalg.inv(Car) + torch.linalg.inv(Cbr)), rtol=1e-9,
+                                  atol=1e-12)
+            Ph, _ = T._spd_sqrt_pair(P)
+            s = torch.linalg.svdvals((Wa - Wb) @ Ph)
+            for r in (1, 2, 4):
+                ps = T.ps_tie(Wa, Wb, r, Ca, Cb, eps=eps)
+                j_ps = T.pair_objective(Wa, Wb, ps, Car, Cbr)
+                tail = float((s[2 * r:] ** 2).sum())
+                assert j_ps == pytest.approx(tail, rel=1e-9) and ps.info['J'] == pytest.approx(tail, rel=1e-9)
+                mc = T.build_tie(Wa, Wb, r, 'meanC', Ca, Cb, eps=eps)
+                j_mc = T.pair_objective(Wa, Wb, mc, Car, Cbr)
+                assert j_ps <= j_mc * (1 + 1e-12), (seed, eps, r)
+                parts = T.pair_objective(Wa, Wb, ps, Car, Cbr, per_application=True)
+                assert parts['J'] == pytest.approx(parts['a'] + parts['b']) == pytest.approx(j_ps)
+    Ca, Cb, D = torch.diag(torch.tensor([1.0, 0.01], dtype=torch.float64)), \
+        torch.diag(torch.tensor([0.01, 1.0], dtype=torch.float64)), torch.eye(2, dtype=torch.float64)
+    ps = T.ps_tie(D, torch.zeros(2, 2, dtype=torch.float64), 0, Ca, Cb, eps=1e-12)
+    mc = T.build_tie(D, torch.zeros(2, 2, dtype=torch.float64), 0, 'meanC', Ca, Cb, eps=1e-12)
+    assert T.pair_objective(D, 0 * D, ps, Ca, Cb) == pytest.approx(2 * 0.01 / 1.01, rel=1e-6)       # 0.0198
+    assert T.pair_objective(D, 0 * D, mc, Ca, Cb) == pytest.approx(0.505, rel=1e-6)
+
+
+def test_alternating_least_squares_from_random_starts_never_beats_ps():
+    """Global optimality of PS over (W_s, Delta_a, Delta_b) with rank(Delta_u) <= r: alternating exact minimisation
+    (W_s closed form; Delta_u = trunc_r((W_u - W_s) C_u^1/2) C_u^-1/2) from 20 random starts never gets below J_PS by
+    more than 1e-9 relative, and every ALS run is monotone (small dims)."""
+    g = torch.Generator().manual_seed(7)
+    Wa, Wb = _pair(out=10, inp=8, seed=21)
+    Ca, Cb = _ridged(_spd(8, cond=1e2, seed=3), 1e-4), _ridged(_spd(8, cond=1e3, seed=4), 1e-4)
+    r = 2
+    j_ps = T.pair_objective(Wa, Wb, T.ps_tie(Wa, Wb, r, Ca, Cb, eps=1e-300), Ca, Cb)
+    S = Ca + Cb
+    best = math.inf
+    for _ in range(20):
+        Da = T.truncated_svd(torch.randn(10, 8, generator=g, dtype=torch.float64), r)
+        Db = T.truncated_svd(torch.randn(10, 8, generator=g, dtype=torch.float64), r)
+        Da, Db = (Da[0] * Da[1]) @ Da[2], (Db[0] * Db[1]) @ Db[2]
+        hist = []
+        for _ in range(200):
+            Ws = torch.linalg.solve(S, (Ca @ (Wa - Da).T + Cb @ (Wb - Db).T)).T
+            U, s_, Vt = T.truncated_svd(Wa - Ws, r, Ca, eps=0.0)
+            Da = (U * s_) @ Vt
+            U, s_, Vt = T.truncated_svd(Wb - Ws, r, Cb, eps=0.0)
+            Db = (U * s_) @ Vt
+            hist.append(T.whitened_error(Wa - Ws - Da, Ca) + T.whitened_error(Wb - Ws - Db, Cb))
+        assert all(h2 <= h1 * (1 + 1e-10) for h1, h2 in zip(hist, hist[1:]))
+        best = min(best, hist[-1])
+    assert best >= j_ps * (1 - 1e-9)
+
+
+def _moments(n=4000, d=12, shift=1.5, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    A = torch.randn(d, d, generator=g, dtype=torch.float64) * 0.4
+    X = torch.randn(n, d, generator=g, dtype=torch.float64) @ A + shift * torch.randn(d, generator=g,
+                                                                                         dtype=torch.float64)
+    return X.T @ X / n, X.mean(0), X
+
+
+def test_psc_preserves_the_mean_output_exactly_and_beats_ps_on_data_with_nonzero_means():
+    """psc: (W_s + Delta_u) mu_u + b_u' = W_u mu_u + b_u (to float64 rounding), on the sample itself too; its expected
+    output error (with the refit bias) is below PS's without refit and no worse than PS followed by the same bias
+    refit (psc is the joint optimum in the centred metric)."""
+    Wa, Wb = _pair(out=16, inp=12, seed=31)
+    ba, bb = torch.randn(16, dtype=torch.float64), torch.randn(16, dtype=torch.float64)
+    Ca, mua, Xa = _moments(seed=1)
+    Cb, mub, Xb = _moments(seed=2)
+    for r in (1, 3):
+        psc = T.ps_tie(Wa, Wb, r, Ca, Cb, eps=1e-10, mu_a=mua, mu_b=mub, centred=True)
+        ps = T.ps_tie(Wa, Wb, r, Ca, Cb, eps=1e-10)
+        for u, W, b, mu, X in (('a', Wa, ba, mua, Xa), ('b', Wb, bb, mub, Xb)):
+            b2 = b + psc.bias_shift(u)
+            assert torch.allclose(psc.effective(u) @ mu + b2, W @ mu + b, rtol=0, atol=1e-12 * float(W.abs().max()))
+            assert torch.allclose((X @ psc.effective(u).T + b2).mean(0), (X @ W.T + b).mean(0), rtol=0, atol=1e-10)
+        j_psc = T.pair_objective(Wa, Wb, psc, Ca, Cb, mua, mub)
+        j_ps = T.pair_objective(Wa, Wb, ps, Ca, Cb, mua, mub)
+        refit = T.PairTie(ps.Ws, ps.lora_a, ps.lora_b, (Wa - ps.effective('a')) @ mua, (Wb - ps.effective('b')) @ mub)
+        j_refit = T.pair_objective(Wa, Wb, refit, Ca, Cb, mua, mub)
+        assert j_psc < 0.9 * j_ps and j_psc <= j_refit * (1 + 1e-9) and j_refit <= j_ps
+        # the objective with the bias shift equals the empirical mean squared output error on the sample
+        emp = sum(float(((X @ W.T + b) - (X @ psc.effective(u).T + b + psc.bias_shift(u))).pow(2).sum(1).mean())
+                  for u, W, b, X in (('a', Wa, ba, Xa), ('b', Wb, bb, Xb)))
+        assert j_psc == pytest.approx(emp, rel=1e-9)
+    with pytest.raises(ValueError, match='input means'):
+        T.ps_tie(Wa, Wb, 1, Ca, Cb, centred=True)
+    with pytest.raises(ValueError, match='mu_a is needed'):
+        T.pair_objective(Wa, Wb, psc, Ca, Cb)
+
+
+def _capture_inputs(block, x):
+    """Inputs of the four Linears of `block` on token stream x (B, N, d), flattened to (tokens, in)."""
+    got, hs = {}, []
+    for m in T.MATRICES:
+        hs.append(T._linear(block, m).register_forward_pre_hook(
+            lambda mod, inp, m=m: got.__setitem__(m, inp[0].reshape(-1, inp[0].shape[-1]))))
+    block(x)
+    for h in hs:
+        h.remove()
+    return got
+
+
+@pytest.mark.parametrize('mode', ['split', 'i3split'])
+def test_psc_builder_keeps_every_tied_linear_mean_output_and_the_parameter_count(mode):
+    """Builder level, float64 tiny ViT: statistics with means on the images; every tied Linear of the psc trunk gives
+    the same mean output as the original (I3-aligned for block b) Linear on the untied model's own inputs. The metric
+    never changes unique_params or the trainable tensors' names and shapes."""
+    base = tiny_vit()
+    x = images(2)
+    stats, means, counts = T.collect_input_stats(base, [x], [1, 2], acc_dtype=torch.float64, with_means=True)
+    assert set(counts[1]) == set(T.MATRICES) and len({counts[1][m] for m in T.MATRICES}) == 1
+    b = T.TyingBuilder(base, stats=stats, means=means)
+    trunks = {m: b.build(T.variant('P1-2', 6, rank=2, mode=mode, whiten=True, tie_metric=m))
+              for m in T.TIE_METRICS}
+    assert len({t.unique_params() for t in trunks.values()}) == 1
+    assert len({tuple((n, tuple(p.shape)) for n, p in t.named_parameters()) for t in trunks.values()}) == 1
+    assert {r['metric'] for r in b.tie_log} == {'ps', 'psc'} and len(b.tie_log) == 8
+    trunk = trunks['psc']
+    h = base.prepare_tokens_with_masks(x)
+    h1 = base.blocks[0](h)
+    h2 = base.blocks[1](h1)
+    ref_b = T.aligned_block(base.blocks[2], b.alignment(1, 2), HEADS) if mode == 'i3split' else base.blocks[2]
+    for app, ref, hin in ((trunk.apps[1], base.blocks[1], h1), (trunk.apps[2], ref_b, h2)):
+        xin = _capture_inputs(ref, hin)
+        for m in T.MATRICES:
+            got = T._linear(app, m)(xin[m]).mean(0)
+            want = T._linear(ref, m)(xin[m]).mean(0)
+            assert torch.allclose(got, want, rtol=0, atol=1e-9 * float(want.abs().max())), (m, mode)
+    # without means psc is refused with a clear error; ps (and meanC) still build from the same statistics
+    b2 = T.TyingBuilder(base, stats=stats)
+    with pytest.raises(ValueError, match='per-block input means'):
+        b2.build(T.variant('P1-2', 6, rank=2, mode=mode, whiten=True, tie_metric='psc'))
+    b2.build(T.variant('P1-2', 6, rank=2, mode=mode, whiten=True, tie_metric='ps'))
+    # collect_input_stats with means leaves C bit for bit unchanged
+    plain = T.collect_input_stats(base, [x], [1, 2], acc_dtype=torch.float64)
+    assert all(torch.equal(plain[k][m], stats[k][m]) for k in (1, 2) for m in T.MATRICES)
+    assert torch.allclose(means[1]['qkv'], _capture_inputs(base.blocks[1], h1)['qkv'].mean(0), atol=1e-12)
+
+
+def test_tie_metric_spec_rules_and_labels():
+    base_kw = dict(rank=4, mode='i3split', whiten=True)
+    assert T.variant('F9', 24, **base_kw).label == 'F9|svd4|i3split+w'                 # default label unchanged
+    assert T.variant('F9', 24, tie_metric='ps', **base_kw).label == 'F9|svd4|i3split+w+ps@0.0001'
+    assert T.variant('F9', 24, tie_metric='psc', ps_eps=1e-6, **base_kw).label == 'F9|svd4|i3split+w+psc@1e-06'
+    with pytest.raises(ValueError, match='whiten=True'):
+        T.variant('F9', 24, rank=4, mode='i3split', tie_metric='ps')
+    with pytest.raises(ValueError, match='2r split'):
+        T.variant('F9', 24, rank=4, mode='i3', whiten=True, tie_metric='ps')
+    with pytest.raises(ValueError, match='tie_metric'):
+        T.variant('F9', 24, tie_metric='pss', **base_kw)
+    with pytest.raises(ValueError, match='ps_eps'):
+        T.variant('F9', 24, tie_metric='ps', ps_eps=0.0, **base_kw)
+    assert T.variant('L', 24).label == 'L'
+
+
+def test_rank_map_parsing_digest_and_validation(tmp_path):
+    doc = {'default_rank': 8, 'pairs': {'3-4': {'fc2': 'untie', 'qkv': 2}, '1-2': {'proj': 0}}, 'note': 'x'}
+    default, entries = T.parse_rank_map(doc)
+    assert default == 8 and entries == (((1, 2), 'proj', 0), ((3, 4), 'qkv', 2), ((3, 4), 'fc2', 'untie'))
+    p = tmp_path / 'map.json'
+    p.write_text(json.dumps(doc, indent=3))
+    d2, e2, sha = T.load_rank_map(p)
+    assert (d2, e2) == (default, entries) and len(sha) == 64
+    other = {'pairs': {'1-2': {'proj': 0}, '3-4': {'qkv': 2, 'fc2': 'untie'}}}
+    assert T.rank_map_digest(T.parse_rank_map(other)[1]) == T.rank_map_digest(entries)   # layout-independent
+    spec = T.variant('F9', 6, rank=4, mode='i3split', rank_map=entries)
+    assert spec.label == f'F9|svd4|i3split|rm{T.rank_map_digest(entries)[:10]}'
+    assert spec.pair_ranks(3, 4) == {'qkv': 2, 'proj': 4, 'fc1': 4, 'fc2': 'untie'}
+    assert T.variant('F9', 6, rank=4).pair_ranks(1, 2) is None
+    for bad, msg in (({'pairs': {'1-2': {'qkv': -1}}}, 'integer >= 0'), ({'pairs': {'1-2': {'qkv': True}}}, 'integer'),
+                     ({'pairs': {'1-2': {'attn': 2}}}, 'unknown matrix'), ({'pairs': {'1+2': {'qkv': 2}}}, '"a-b"'),
+                     ({'pairs': {}, 'ranks': 1}, 'unknown keys'), ({'default_rank': 'x', 'pairs': {}}, 'default_rank'),
+                     ({'pairs': {'1-2': {'qkv': 'full'}}}, 'integer >= 0 or')):
+        with pytest.raises(ValueError, match=msg):
+            T.parse_rank_map(bad)
+    with pytest.raises(ValueError, match='not tied pairs'):
+        T.variant('F9', 6, rank=4, rank_map=T.parse_rank_map({'pairs': {'2-3': {'qkv': 1}}})[1])
+    base = tiny_vit()
+    cap = T.break_even_rank(DIM, DIM)                                # proj 64 x 64 -> r* = 16
+    assert cap == 16 and T.break_even_rank(1024, 1024) == 256 and T.break_even_rank(3072, 1024) == 384
+    assert T.break_even_rank(1024, 4096) == T.break_even_rank(4096, 1024) == 409
+    T.TyingBuilder(base).build(T.variant('F9', 6, rank=2, rank_map={(1, 2): {'proj': cap}}))
+    with pytest.raises(ValueError, match='outside 0..16'):
+        T.TyingBuilder(base).build(T.variant('F9', 6, rank=2, rank_map={(1, 2): {'proj': cap + 1}}))
+
+
+RANK_MAPS = [
+    {(1, 2): {'qkv': 'untie', 'fc1': 0, 'fc2': 5}, (3, 4): {'proj': 'untie', 'fc2': 'untie'}},
+    {(1, 2): {m: 'untie' for m in T.MATRICES}},
+    {(3, 4): {'qkv': 24, 'proj': 16, 'fc1': 25, 'fc2': 25}},             # every matrix at its r*
+]
+
+
+def _brute_force_params(module):
+    """Count every distinct Parameter tensor reachable through any module's own _parameters (and check storages are
+    distinct, so an untied matrix really holds its own weights)."""
+    seen, ptrs, n = set(), set(), 0
+    for mod in module.modules():
+        for p in mod._parameters.values():
+            if p is None or id(p) in seen:
+                continue
+            seen.add(id(p))
+            ptrs.add(p.data_ptr())
+            n += p.numel()
+    assert len(ptrs) == len(seen)
+    return n
+
+
+@pytest.mark.parametrize('k', range(len(RANK_MAPS)))
+@pytest.mark.parametrize('mode', ['vanilla', 'i3split'])
+def test_rank_map_parameter_accounting_matches_a_brute_force_count(k, mode):
+    """unique_params of a rank-mapped trunk = tying.spec_trunk_params = a brute-force count of distinct Parameters:
+    an untied matrix costs both private copies, rank r costs r (in + out) per application, rank 0 none."""
+    base = tiny_vit()
+    spec = T.variant('F9', 6, rank=3, mode=mode, rank_map=RANK_MAPS[k])
+    trunk = T.TyingBuilder(base).build(spec)
+    want = T.spec_trunk_params(spec, DIM, n_pos=17)
+    assert trunk.unique_params() == want == _brute_force_params(trunk)
+    # the uniform map-free spec agrees with the Round 15 plan arithmetic
+    assert T.spec_trunk_params(T.variant('F9', 6, rank=3, mode=mode), DIM, n_pos=17) == \
+        T.plan_trunk_params(DIM, 2, 2, 3, n_pos=17) == T.TyingBuilder(base).build(T.variant('F9', 6, rank=3,
+                                                                                            mode=mode)).unique_params()
+    lora = T.spec_lora_params(spec, DIM)
+    for i, blk in enumerate(spec.blocks):
+        if blk in lora:
+            got = sum(p.numel() for n, p in trunk.apps[i].named_parameters() if n.split('.')[-1] in ('lora_A',
+                                                                                                    'lora_B'))
+            assert got == lora[blk], (blk, got, lora[blk])
+    for sw, (a, b) in zip(trunk.shared, spec.pairs):
+        ranks = spec.pair_ranks(a, b)
+        for m in T.MATRICES:
+            la, lb = (T._linear(trunk.apps[spec.blocks.index(u)], m) for u in (a, b))
+            if ranks[m] == 'untie':
+                assert m not in sw.w and la.shared_weight is not lb.shared_weight and la.rank == lb.rank == 0
+            else:
+                assert la.shared_weight is lb.shared_weight is sw.w[m] and la.rank == ranks[m]
+    # the uniform-rank path is untouched: no 'untied' attribute and no rank-map label
+    plain = T.TyingBuilder(base).build(T.variant('F9', 6, rank=3, mode=mode))
+    assert all(not hasattr(sw, 'untied') for sw in plain.shared) and '|rm' not in plain.spec.label
+
+
+def test_untying_every_matrix_of_a_pair_reproduces_the_untied_model_exactly():
+    """All four matrices untied (block b I3-aligned, function-preserving) -> the trunk equals L to 1e-12; untying one
+    matrix leaves that matrix's effective weight exactly the original."""
+    base = tiny_vit()
+    b = T.TyingBuilder(base)
+    x = images()
+    ref = b.build(T.variant('L', 6))(x)
+    full = {(1, 2): {m: 'untie' for m in T.MATRICES}, (3, 4): {m: 'untie' for m in T.MATRICES}}
+    out = b.build(T.variant('F9', 6, rank=2, mode='i3split', rank_map=full))(x)
+    assert max(max_rel(o, r) for o, r in zip(out, ref)) <= 1e-12
+    trunk = b.build(T.variant('F9', 6, rank=2, mode='i3split', rank_map={(1, 2): {'fc1': 'untie'}}))
+    Pa, Pb = b.params(1, 2, True)
+    assert torch.equal(trunk.apps[1].mlp.fc1.effective_weight(), Pa['fc1.weight'])
+    assert torch.equal(trunk.apps[2].mlp.fc1.effective_weight(), Pb['fc1.weight'])
+    assert not torch.equal(trunk.apps[1].mlp.fc2.effective_weight(), Pa['fc2.weight'])     # still tied at rank 2
+
+
+def test_ps_rank_map_builds_each_matrix_at_its_own_rank():
+    """Whitened PS with a rank map: each tied matrix gets its own LoRA rank, untied matrices stay private, and the
+    PS construction of each (pair, matrix) is the pure function's on the builder's aligned inputs."""
+    base = tiny_vit()
+    stats = T.collect_input_stats(base, [images(1)], [1, 2, 3, 4], acc_dtype=torch.float64)
+    b = T.TyingBuilder(base, stats=stats)
+    rm = {(1, 2): {'qkv': 1, 'proj': 'untie', 'fc2': 6}}
+    spec = T.variant('F9', 6, rank=3, mode='i3split', whiten=True, tie_metric='ps', rank_map=rm)
+    trunk = b.build(spec)
+    assert trunk.unique_params() == T.spec_trunk_params(spec, DIM, n_pos=17)
+    assert [(r['pair'], r['matrix'], r['rank']) for r in b.tie_log] == \
+        [('1-2', 'qkv', 1), ('1-2', 'fc1', 3), ('1-2', 'fc2', 6)] + [('3-4', m, 3) for m in T.MATRICES]
+    inp = b.pair_inputs(1, 2, True)
+    t = T.ps_tie(inp['Pa']['fc2.weight'], inp['Pb']['fc2.weight'], 6, inp['Ca']['fc2'], inp['Cb']['fc2'])
+    assert torch.equal(trunk.apps[1].mlp.fc2.effective_weight(), t.effective('a'))
+    assert torch.equal(trunk.apps[2].mlp.fc2.effective_weight(), t.effective('b'))
+    # the whitened meanC split with the same map: each matrix is tie_matrix at its own rank on the mean statistics
+    mc = b.build(T.variant('F9', 6, rank=3, mode='i3split', whiten=True, rank_map=rm))
+    assert mc.unique_params() == trunk.unique_params()
+    for m, r in (('qkv', 1), ('fc1', 3), ('fc2', 6)):
+        Ws, LA, LB = T.tie_matrix(inp['Pa'][m + '.weight'], inp['Pb'][m + '.weight'], r, split=True, Ca=inp['Ca'][m],
+                                  Cb=inp['Cb'][m], whiten=True)
+        for app, L in ((mc.apps[1], LA), (mc.apps[2], LB)):
+            lin = T._linear(app, m)
+            assert lin.rank == r and torch.allclose(lin.effective_weight(), Ws + L[1] @ L[0], rtol=0, atol=1e-10)
+    assert T._linear(mc.apps[1], 'proj').rank == 0 and 'proj' not in mc.shared[0].w
+
+
+def test_ps_projects_statistics_with_rounding_size_negative_eigenvalues_onto_the_psd_cone():
+    """fp32-accumulated or centred statistics can be slightly indefinite; when the ridge does not cover that, ridge_spd
+    clamps the eigenvalues at 0 (as meanC's psd_sqrt does) and ridges again, so the construction stays finite and
+    equals the PS tie of the projected statistics; ordinary statistics take the plain Cholesky path."""
+    Wa, Wb = _pair(out=14, inp=10, seed=41)
+    g = torch.Generator().manual_seed(2)
+    Q = torch.linalg.qr(torch.randn(10, 10, generator=g, dtype=torch.float64))[0]
+    e = torch.linspace(1.0, 0.1, 10, dtype=torch.float64)
+    e[-1] = -0.05                                                  # well beyond the ridge 1e-6 tr(C)/d
+    Cbad, Cok = (Q * e) @ Q.T, _spd(10, seed=6)
+    t = T.ps_tie(Wa, Wb, 2, Cbad, Cok, eps=1e-6)
+    assert t.info['psd_projected_a'] and not t.info['psd_projected_b']
+    assert all(torch.isfinite(x).all() for x in (t.Ws, t.delta('a'), t.delta('b')))
+    ref = T.ps_tie(Wa, Wb, 2, (Q * e.clamp_min(0)) @ Q.T, Cok, eps=1e-6)
+    assert not ref.info['psd_projected_a']
+    assert torch.allclose(t.effective('a'), ref.effective('a'), rtol=0, atol=1e-10 * float(Wa.abs().max()))
+    assert T.pair_objective(Wa, Wb, t, T.ridge_spd(Cbad, 1e-6)[0], T.ridge_spd(Cok, 1e-6)[0]) == \
+        pytest.approx(t.info['J'], rel=1e-8)
+    with pytest.raises(ValueError, match='trace'):
+        T.ps_tie(Wa, Wb, 2, torch.zeros(10, 10, dtype=torch.float64), Cok)
+
+
+def test_check_rank_map_caps_refuses_exactly_what_the_builder_refuses():
+    """Review fix (track A review, finding A-R2): check_rank_map_caps (the shape-only check a runner calls before any
+    expensive work) and TyingBuilder.tie_pair apply the same rule 0..r* or 'untie', to listed and default ranks, with
+    the same message; tiny ViT d = 64: qkv 24, proj 16, fc1 / fc2 25."""
+    base = tiny_vit()
+    caps = {m: T.break_even_rank(*s) for m, s in T.matrix_shapes(DIM).items()}
+    assert caps == {'qkv': 24, 'proj': 16, 'fc1': 25, 'fc2': 25}
+    T.check_rank_map_caps(T.variant('F9', 6, rank=40, mode='i3split'), DIM)          # no map: uniform rank unchecked
+    for m, cap in caps.items():
+        for r, ok in ((cap, True), (cap + 1, False), ('untie', True)):
+            spec = T.variant('F9', 6, rank=2, mode='i3split', rank_map={(1, 2): {m: r}})
+            if ok:
+                T.check_rank_map_caps(spec, DIM)
+                T.TyingBuilder(base).build(spec)
+            else:
+                with pytest.raises(ValueError, match=rf'\(1, 2\) {m}: rank {r} outside 0..{cap}') as e1:
+                    T.check_rank_map_caps(spec, DIM)
+                with pytest.raises(ValueError) as e2:
+                    T.TyingBuilder(base).build(spec)
+                assert str(e1.value) == str(e2.value)
+    spec = T.variant('F9', 6, rank=17, mode='i3split', rank_map={(1, 2): {'qkv': 1}})   # default rank 17 > proj r* 16
+    with pytest.raises(ValueError, match=r'\(1, 2\) proj: rank 17 outside 0..16'):
+        T.check_rank_map_caps(spec, DIM)
+    with pytest.raises(ValueError, match=r'\(1, 2\) proj: rank 17 outside 0..16'):
+        T.TyingBuilder(base).build(spec)
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# Composed pair MLP (VOD-E024; module docstring "Composed pair MLP")
+# ------------------------------------------------------------------------------------------------------------------
+HID = 4 * DIM
+UNTIE_ATTN = {(1, 2): {'qkv': 'untie', 'proj': 'untie'}, (3, 4): {'qkv': 'untie', 'proj': 'untie'}}
+
+
+def _stats_means(base, n=1):
+    st, mu, _ = T.collect_input_stats(base, [images(n)], [1, 2, 3, 4], acc_dtype=torch.float64, with_means=True)
+    return st, mu
+
+
+def test_mlp_plan_parsing_digest_label_and_refusals(tmp_path):
+    doc = {'pairs': {'3-4': {'kappa': 200, 'r1': 'untie', 'fc2': 7}, '1-2': {'kappa': 160, 'r1': 5, 'fc2': 'untie',
+                                                                          'eps': 0.1}}, 'note': 'x'}
+    plan = T.parse_mlp_plan(doc)
+    assert [e.pair for e in plan] == [(1, 2), (3, 4)] and plan[0] == T.MlpPlanEntry((1, 2), 160, 5, 'untie')
+    assert plan[1].eps == T.COMPOSED_RIDGE_EPS == 0.1 and plan[1].damp == T.COMPOSED_OBS_DAMP == 0.01
+    p = tmp_path / 'composed.json'
+    p.write_text(json.dumps({'format': 'x', 'mlp_plan': doc, 'pairs': {}}))       # a composed.json carries it
+    got, sha = T.load_mlp_plan(p)
+    assert got == plan and len(sha) == 64
+    assert T.parse_mlp_plan(T.mlp_plan_doc(plan)) == plan
+    dg = T.mlp_plan_digest(plan)
+    assert dg == T.mlp_plan_digest({(3, 4): dict(kappa=200, r1='untie', fc2=7), '1-2': dict(kappa=160, r1=5,
+                                                                                           fc2='untie')})
+    kw = dict(rank=3, mode='i3split', whiten=True, tie_metric='ps')
+    spec = T.variant('F9', 6, mlp_plan=plan, **kw)
+    assert spec.label == f'F9|svd3|i3split+w+ps@0.0001|mp{dg[:10]}' and spec.mlp_entry(3, 4) == plan[1]
+    assert spec.mlp_entry(2, 3) is None and spec.mlp_plan_digest == dg
+    plain = T.variant('F9', 6, **kw)                              # no plan: label, fields and positional form unchanged
+    assert plain.label == 'F9|svd3|i3split+w+ps@0.0001' and plain.mlp_plan == () and plain.mlp_plan_digest is None
+    assert T.TieSpec('x', (0, 1), ((0, 1),), (1, 2), 2, 'split', True, 'ps', 1e-4, ()).mlp_plan == ()
+    keep = tuple(range(0, 2 * 120, 2))
+    with_keep = T.parse_mlp_plan({'pairs': {'1-2': {'kappa': 120, 'r1': 5, 'fc2': 3, 'keep': list(keep),
+                                                    'keep_sha256': T.keep_sha256(keep)}}})
+    assert with_keep[0].keep == keep and T.mlp_plan_digest(with_keep) != T.mlp_plan_digest(
+        {'1-2': dict(kappa=120, r1=5, fc2=3)})
+    assert T.keep_sha256(np.isin(np.arange(HID), keep)) == T.keep_sha256(list(keep))
+    for bad, msg in (({'pairs': {'1-2': {'kappa': 4, 'r1': 1}}}, 'missing'),
+                     ({'pairs': {'1-2': {'kappa': 0, 'r1': 1, 'fc2': 1}}}, 'kappa'),
+                     ({'pairs': {'1-2': {'kappa': 4, 'r1': 1, 'fc2': 1, 'rank': 2}}}, 'unknown keys'),
+                     ({'pairs': {'1-2': {'kappa': 4, 'r1': -1, 'fc2': 1}}}, 'integer >= 0'),
+                     ({'pairs': {'1-2': {'kappa': 2, 'r1': 1, 'fc2': 1, 'keep': [3, 1]}}}, 'sorted'),
+                     ({'pairs': {'1-2': {'kappa': 3, 'r1': 1, 'fc2': 1, 'keep': [1, 3]}}}, 'kappa is 3'),
+                     ({'pairs': {'1-2': {'kappa': 2, 'r1': 1, 'fc2': 1, 'keep': [1, 3], 'keep_sha256': 'ab'}}},
+                      'keep_sha256'),
+                     ({'pairs': {'1-2': {'kappa': 2, 'r1': 1, 'fc2': 1, 'eps': -1}}}, 'eps'),
+                     ({'pairs': {}, 'plan': 1}, 'unknown keys')):
+        with pytest.raises(ValueError, match=msg):
+            T.parse_mlp_plan(bad)
+    with pytest.raises(ValueError, match='not tied pairs'):
+        T.variant('F9', 6, mlp_plan={(2, 3): dict(kappa=4, r1=1, fc2=1)}, **kw)
+    with pytest.raises(ValueError, match='ps or psc'):
+        T.variant('F9', 6, rank=3, mode='i3split', whiten=True, mlp_plan=plan)
+    with pytest.raises(ValueError, match='fc1 / fc2 of composed pairs'):
+        T.variant('F9', 6, rank_map={(1, 2): {'fc2': 4}}, mlp_plan=plan, **kw)
+    T.variant('F9', 6, rank_map={(1, 2): {'qkv': 4}}, mlp_plan=plan, **kw)          # attention entries are fine
+    big = T.variant('F9', 6, mlp_plan={(1, 2): dict(kappa=HID + 1, r1=1, fc2=1)}, **kw)
+    with pytest.raises(ValueError, match='kappa'):
+        T.check_mlp_plan(big, DIM)
+    over = T.variant('F9', 6, mlp_plan={(1, 2): dict(kappa=64, r1=17, fc2=1)}, **kw)
+    with pytest.raises(ValueError, match=r'outside 0..16'):                        # r*(64, 64) = 16
+        T.check_mlp_plan(over, DIM)
+
+
+def test_composed_kappa_m_with_both_matrices_untied_is_the_teacher_application_bit_exact():
+    """kappa = m, fc1 and fc2 untied (and attention untied): every composed application is exactly the teacher
+    block (split, no alignment: torch.equal on every tap); with I3 alignment block b's MLP is the aligned teacher
+    MLP exactly (and the teacher to rounding)."""
+    base = tiny_vit()
+    st, mu = _stats_means(base)
+    b = T.TyingBuilder(base, stats=st, means=mu)
+    x = images()
+    ref = b.build(T.variant('L', 6))(x)
+    full = {(1, 2): dict(kappa=HID, r1='untie', fc2='untie'), (3, 4): dict(kappa=HID, r1='untie', fc2='untie')}
+    spec = T.variant('F9', 6, rank=3, mode='split', whiten=True, tie_metric='ps', rank_map=UNTIE_ATTN, mlp_plan=full)
+    trunk = b.build(spec)
+    assert all(torch.equal(o, r) for o, r in zip(trunk(x), ref))
+    assert isinstance(trunk.apps[1].mlp, T.ComposedMLP) and trunk.apps[1].mlp.kappa == HID
+    assert [r['keep_source'] for r in b.tie_log if r['matrix'] == 'mlp'] == ['all units (kappa = m)'] * 2
+    spec_i3 = T.variant('F9', 6, rank=3, mode='i3split', whiten=True, tie_metric='ps', rank_map=UNTIE_ATTN,
+                        mlp_plan=full)
+    t3 = b.build(spec_i3)
+    al = b.alignment(1, 2)
+    ref_b = T.aligned_block(base.blocks[2], al, HEADS)
+    h = torch.randn(2, 9, DIM, dtype=torch.float64, generator=torch.Generator().manual_seed(5))
+    assert torch.equal(t3.apps[2].mlp(h), ref_b.mlp(h)) and torch.equal(t3.apps[1].mlp(h), base.blocks[1].mlp(h))
+    assert max(max_rel(o, r) for o, r in zip(t3(x), ref)) <= 1e-12
+
+
+COMPOSED_PLANS = [
+    {(1, 2): dict(kappa=160, r1=5, fc2=7), (3, 4): dict(kappa=200, r1='untie', fc2='untie')},
+    {(1, 2): dict(kappa=96, r1=0, fc2=0)},
+    {(3, 4): dict(kappa=HID, r1=3, fc2='untie'), (1, 2): dict(kappa=128, r1='untie', fc2=12)},
+]
+
+
+def _n_pair(d, ranks, kappa_or_none, split=True):
+    """Independent N_pair (ALG-2 synthesis #2): 2 (11 d + kappa) + sum_x [untie ? 2 o i : o i + (r_a + r_b)(o + i)],
+    shapes qkv (3d, d), proj (d, d), fc1 (kappa, d), fc2 (d, kappa); kappa = m for a standard pair."""
+    k = HID if kappa_or_none is None else kappa_or_none
+    n = 2 * (11 * d + k)
+    for m, (o, i) in dict(qkv=(3 * d, d), proj=(d, d), fc1=(k, d), fc2=(d, k)).items():
+        r = ranks[m]
+        if r == 'untie':
+            n += 2 * o * i
+        else:
+            ra, rb = T.application_ranks(r, o, i, split)
+            n += o * i + (ra + rb) * (o + i)
+    return n
+
+
+@pytest.mark.parametrize('k', range(len(COMPOSED_PLANS)))
+@pytest.mark.parametrize('mode', ['split', 'i3split'])
+def test_composed_parameter_accounting_matches_brute_force_and_the_n_pair_formula(k, mode):
+    """unique_params of a composed trunk = spec_trunk_params = a brute-force count of distinct Parameters = the
+    synthesis' N_pair formula; spec_lora_params = the LoRA tensors of each application; ViT-L worked example."""
+    base = tiny_vit()
+    st, mu = _stats_means(base)
+    rm = {(1, 2): {'qkv': 'untie'}, (3, 4): {'proj': 2}}
+    spec = T.variant('F9', 6, rank=3, mode=mode, whiten=True, tie_metric='ps', rank_map=rm, mlp_plan=COMPOSED_PLANS[k])
+    trunk = T.TyingBuilder(base, stats=st, means=mu).build(spec)
+    want = T.spec_trunk_params(spec, DIM, n_pos=17)
+    assert trunk.unique_params() == want == _brute_force_params(trunk)
+    embed = 3 * 14 * 14 * DIM + DIM + 17 * DIM + DIM + DIM + 2 * DIM
+    full_block = 4 * DIM * DIM + 2 * DIM * HID + 11 * DIM + HID
+    total = embed + 2 * full_block
+    for a, b in spec.pairs:
+        e = spec.mlp_entry(a, b)
+        ranks = dict(spec.pair_ranks(a, b))
+        if e is not None:
+            ranks.update(fc1=e.r1, fc2=e.fc2)
+        total += _n_pair(DIM, ranks, None if e is None else e.kappa)
+    assert total == want
+    lora = T.spec_lora_params(spec, DIM)
+    for i, blk in enumerate(spec.blocks):
+        if blk in lora:
+            got = sum(p.numel() for n, p in trunk.apps[i].named_parameters() if n.split('.')[-1] in ('lora_A',
+                                                                                                    'lora_B'))
+            assert got == lora[blk], (blk, got, lora[blk])
+    for a, b in spec.pairs:
+        e = spec.mlp_entry(a, b)
+        if e is None:
+            continue
+        ma, mb = trunk.apps[spec.blocks.index(a)].mlp, trunk.apps[spec.blocks.index(b)].mlp
+        assert ma.kappa == mb.kappa == e.kappa and ma.fc1.effective_weight().shape == (e.kappa, DIM)
+        assert mb.fc2.effective_weight().shape == (DIM, e.kappa)
+        for m, r in (('fc1', e.r1), ('fc2', e.fc2)):
+            la, lb = getattr(ma, m), getattr(mb, m)
+            if r == 'untie':
+                assert la.shared_weight is not lb.shared_weight and la.rank == lb.rank == 0
+            else:
+                assert la.shared_weight is lb.shared_weight and la.rank == min(r, la.shared_weight.shape[0] // 2)
+    # ViT-L numbers: composed MLP cost (HYB_verify) and the 220,908,544 trunk with every pair composed at kappa = m
+    c = T.composed_mlp_params(1024, 3072, 250, 'untie')
+    assert c['total'] == 3_145_728 + 2 * 250 * 4_096 + 2 * 3_145_728 + 2 * (3_072 + 1_024)
+    f9 = T.variant('F9', 24, rank=101, mode='i3split', whiten=True, tie_metric='ps')
+    comp = T.variant('F9', 24, rank=101, mode='i3split', whiten=True, tie_metric='ps',
+                     mlp_plan={p: dict(kappa=4096, r1=101, fc2=101) for p in f9.pairs})
+    assert T.spec_trunk_params(f9, 1024) == T.spec_trunk_params(comp, 1024) == 220_908_544
+
+
+def _empirical(n, m, seed, shift=0.7):
+    g = torch.Generator().manual_seed(seed)
+    A = torch.randn(m, m, generator=g, dtype=torch.float64) / math.sqrt(m)
+    X = torch.randn(n, m, generator=g, dtype=torch.float64) @ A + shift * torch.randn(m, generator=g,
+                                                                                         dtype=torch.float64)
+    mu = X.mean(0)
+    S = (X - mu).T @ (X - mu) / n
+    return X, mu, S
+
+
+def test_theorem1_pythagoras_identity_and_the_closed_form_is_the_numeric_optimum():
+    """HYB Theorem 1 on sample moments: for exact Schur targets What (ridge eps 0) and ANY W_eff on K,
+    mean ||W2 (h - mu) - W_eff (h_K - mu_K)||^2 = S(K) + tr((What - W_eff) Sigma_KK (What - W_eff)^T); hence the
+    composed pair's closed form (Schur targets, then the PS tie in Sigma_KK) equals sum_u S_u(K) + the PS objective
+    and no L-BFGS solution of the joint objective from random starts beats it."""
+    from research_reset.vodepth import widthprune as WP
+    d, m, n, kappa, r = 5, 9, 3000, 6, 1
+    g = torch.Generator().manual_seed(11)
+    keep = np.zeros(m, bool)
+    keep[[0, 2, 3, 5, 7, 8]] = True
+    K = torch.as_tensor(np.nonzero(keep)[0])
+    Ws, data = [], []
+    for u in range(2):
+        W = torch.randn(d, m, generator=g, dtype=torch.float64)
+        X, mu, S = _empirical(n, m, 20 + u)
+        Ws.append(W)
+        data.append((X, mu, S))
+        A, lam, _ = WP.ridge_solve(W, keep, mu, S, 0.0)
+        What = W[:, K] + A
+        schur = WP.schur_residual(W, keep, S)
+        for trial in range(3):
+            Weff = What + 0.3 * torch.randn(d, kappa, generator=g, dtype=torch.float64) * (trial > 0)
+            emp = float((((X - mu) @ W.T) - ((X[:, K] - mu[K]) @ Weff.T)).pow(2).sum(1).mean())
+            E = What - Weff
+            assert emp == pytest.approx(schur + float(((E @ S[K][:, K]) * E).sum()), rel=1e-9, abs=1e-12)
+    tg = WP.ridge_targets_pair(Ws, [torch.zeros(d, dtype=torch.float64)] * 2, keep,
+                               [(data[u][1], data[u][2]) for u in range(2)], eps=0.0)
+    Skk = [data[u][2][K][:, K] for u in range(2)]
+    tie = T.ps_tie(tg[0]['W'], tg[1]['W'], r, Skk[0], Skk[1], eps=1e-12)
+
+    def total(Weffs):
+        out = 0.0
+        for u in range(2):
+            X, mu, S = data[u]
+            R = Ws[u].clone()
+            R[:, K] = R[:, K] - Weffs[u]
+            out = out + ((R @ S) * R).sum()
+        return out
+    closed = float(total([tie.effective('a'), tie.effective('b')]))
+    schurs = sum(WP.schur_residual(Ws[u], keep, data[u][2]) for u in range(2))
+    assert closed == pytest.approx(schurs + tie.info['J'], rel=1e-8)
+    best = math.inf
+    for seed in range(3):
+        gg = torch.Generator().manual_seed(100 + seed)
+        P_ = [torch.randn(d, kappa, generator=gg, dtype=torch.float64).requires_grad_(True)]
+        P_ += [torch.randn(*s, generator=gg, dtype=torch.float64).mul(0.1).requires_grad_(True)
+               for s in ((d, r), (r, kappa), (d, r), (r, kappa))]
+        opt = torch.optim.LBFGS(P_, lr=1, max_iter=4000, tolerance_grad=1e-14, tolerance_change=1e-16,
+                                history_size=50, line_search_fn='strong_wolfe')
+
+        def closure():
+            opt.zero_grad()
+            v = total([P_[0] + P_[1] @ P_[2], P_[0] + P_[3] @ P_[4]])
+            v.backward()
+            return v
+        for _ in range(5):
+            opt.step(closure)
+        best = min(best, float(closure().detach()))
+        assert best >= closed * (1 - 1e-8)
+    assert best == pytest.approx(closed, rel=1e-4)
+
+
+def test_theorem2_row_pruning_never_raises_the_ps_tail():
+    """Interlacing: the PS spectrum of the kept fc1 rows is termwise below the full one, so the PS objective of the
+    pruned rows never exceeds the full objective at any rank (200 random instances, nested keep sets)."""
+    g = torch.Generator().manual_seed(3)
+    for trial in range(200):
+        o, i = int(torch.randint(6, 14, (1,), generator=g)), int(torch.randint(3, 8, (1,), generator=g))
+        Wa, Wb = (torch.randn(o, i, generator=g, dtype=torch.float64) for _ in range(2))
+        Ca, Cb = (_spd(i, seed=1000 * trial + u) for u in range(2))
+        perm = torch.randperm(o, generator=g)
+        prev = None
+        for kk in range(o, 0, -max(1, o // 4)):
+            K = torch.sort(perm[:kk]).values
+            Js = [T.ps_tie(Wa[K], Wb[K], r, Ca, Cb, eps=1e-6).info['J'] for r in range(0, i // 2 + 1)]
+            if prev is not None:
+                assert all(j <= p * (1 + 1e-9) + 1e-12 for j, p in zip(Js, prev)), trial
+            prev = Js
+
+
+def test_ps_tie_ranks_equals_ps_tie_at_every_rank():
+    Wa, Wb = _pair(out=20, inp=14, seed=4)
+    Ca, Cb = _spd(14, seed=1), _spd(14, seed=2)
+    mua, mub = torch.randn(14, dtype=torch.float64), torch.randn(14, dtype=torch.float64)
+    for cen in (False, True):
+        ranks = [0, 2, 5, 'full']
+        many = T.ps_tie_ranks(Wa, Wb, ranks, Ca + torch.outer(mua, mua), Cb + torch.outer(mub, mub), 1e-4, mua, mub,
+                              centred=cen)
+        for r, t in zip(ranks, many):
+            one = T.ps_tie(Wa, Wb, r, Ca + torch.outer(mua, mua), Cb + torch.outer(mub, mub), 1e-4, mua, mub,
+                           centred=cen)
+            assert torch.equal(t.Ws, one.Ws) and t.info == one.info
+            for u in 'ab':
+                assert torch.equal(t.effective(u), one.effective(u))
+                assert (t.bias_shift(u) is None) == (one.bias_shift(u) is None)
+                if cen:
+                    assert torch.equal(t.bias_shift(u), one.bias_shift(u))
+
+
+@pytest.mark.parametrize('mode', ['split', 'i3split'])
+def test_composed_builder_is_the_pure_function_and_keeps_the_mean_output(mode):
+    """The builder's composed MLP is compose_pair_mlp on its aligned inputs (joint OBS keep set, ridge targets at
+    eps 0.1); with fc1 untied the composed MLP of each application keeps the original MLP's mean output on the
+    statistics tokens (ridge bias + PSc refit), and its effective fc2 / fc1 weights are the pure function's."""
+    from research_reset.vodepth import widthprune as WP
+    base = tiny_vit()
+    x = images(1)
+    st, mu = _stats_means(base)
+    b = T.TyingBuilder(base, stats=st, means=mu)
+    plan = {(1, 2): dict(kappa=150, r1='untie', fc2=4), (3, 4): dict(kappa=180, r1=6, fc2=5)}
+    spec = T.variant('F9', 6, rank=3, mode=mode, whiten=True, tie_metric='ps', mlp_plan=plan)
+    trunk = b.build(spec)
+    aligned = mode == 'i3split'
+    for (a, bb), e in zip(spec.pairs, spec.mlp_plan):
+        Pa, Pb = b.params(a, bb, aligned)
+        mua, Sa = b.fc2_moments(a)
+        mub, Sb = b.fc2_moments(bb)
+        if aligned:
+            al = b.alignment(a, bb)
+            Sb = T.align_stats({'fc2': Sb}, al, HEADS)['fc2']
+            mub = T.align_means({'fc2': mub}, al, HEADS)['fc2']
+        order, _, _ = WP.obs_path_joint([Pa['fc2.weight'], Pb['fc2.weight']], [Sa, Sb], HID - e.kappa, e.damp)
+        keep = WP.keep_from_path(order, HID, e.kappa)
+        tg = WP.ridge_targets_pair([Pa['fc2.weight'], Pb['fc2.weight']], [Pa['fc2.bias'], Pb['fc2.bias']], keep,
+                                   [(mua, Sa), (mub, Sb)], eps=e.eps)
+        K = torch.as_tensor(np.nonzero(keep)[0])
+        ct = T.compose_pair_mlp(Pa, Pb, keep, e.r1, e.fc2, (st[a]['fc1'], st[bb]['fc1']),
+                                {'a': (tg[0]['W'], tg[0]['b']), 'b': (tg[1]['W'], tg[1]['b'])},
+                                (Sa[K][:, K], Sb[K][:, K]), (mua[K], mub[K]))
+        apps = (trunk.apps[spec.blocks.index(a)].mlp, trunk.apps[spec.blocks.index(bb)].mlp)
+        for u, app in zip('ab', apps):
+            assert torch.equal(app.fc2.effective_weight(), ct.fc2_weight(u))
+            assert torch.equal(app.fc1.effective_weight(), ct.fc1_weight(u))
+            assert app.keep_sha256 == T.keep_sha256(keep)
+        row = next(r for r in b.tie_log if r['matrix'] == 'mlp' and r['a'] == a)
+        assert row['keep_source'] == 'joint OBS' and row['kappa'] == e.kappa and row['eps'] == 0.1
+    # mean output preservation (fc1 untied: the hidden activations are the teacher's)
+    h = base.prepare_tokens_with_masks(x)
+    h1 = base.blocks[0](h)
+    h2 = base.blocks[1](h1)
+    ref_b = T.aligned_block(base.blocks[2], b.alignment(1, 2), HEADS) if aligned else base.blocks[2]
+    for app, ref, hin in ((trunk.apps[1], base.blocks[1], h1), (trunk.apps[2], ref_b, h2)):
+        z = ref.norm2(hin + ref.ls1(ref.attn(ref.norm1(hin))))
+        got, want = app.mlp(z).reshape(-1, DIM).mean(0), ref.mlp(z).reshape(-1, DIM).mean(0)
+        assert torch.allclose(got, want, rtol=0, atol=1e-9 * float(want.abs().max()))
+    # a plan without fc2 means is refused clearly
+    with pytest.raises(ValueError, match='fc2-input statistics and means'):
+        T.TyingBuilder(base, stats=st).build(spec)
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# VOD-E024 build: fc2 ridge eps validated on a fit/val split (TyingBuilder(mlp_ridge=...))
+# ------------------------------------------------------------------------------------------------------------------
+def _fv_moments(base, seed):
+    """{block: (mu, Sigma)} of the fc2 inputs of blocks 1-4 on two images of one seed (population covariance)."""
+    st, mu, _ = T.collect_input_stats(base, [images(2, seed=seed)], [1, 2, 3, 4], acc_dtype=torch.float64,
+                                      with_means=True)
+    return {k: (mu[k]['fc2'].reshape(-1), st[k]['fc2'] - torch.outer(mu[k]['fc2'].reshape(-1),
+                                                                         mu[k]['fc2'].reshape(-1))) for k in st}
+
+
+@pytest.mark.parametrize('mode', ['split', 'i3split'])
+def test_composed_builder_validated_eps_is_ridge_targets_pair_with_the_grid(mode):
+    """With mlp_ridge the fc2 targets of every composed application are widthprune.ridge_targets_pair with the grid on
+    the (aligned) fit / val moments and the full moments (eps chosen per application on val, refitted on full); the
+    builder's MLP is then compose_pair_mlp of those targets; the tie log records the chosen eps and the val rows; the
+    default (mlp_ridge None) path is the entry eps and unchanged."""
+    from research_reset.vodepth import widthprune as WP
+    base = tiny_vit()
+    st, mu = _stats_means(base)
+    full, fit, val = _fv_moments(base, 0), _fv_moments(base, 11), _fv_moments(base, 12)
+    grid = (1e-4, 1e-2, 1.0, math.inf)
+    plan = {(1, 2): dict(kappa=150, r1='untie', fc2='untie'), (3, 4): dict(kappa=180, r1=6, fc2=5)}
+    spec = T.variant('F9', 6, rank=3, mode=mode, whiten=True, tie_metric='ps', mlp_plan=plan)
+    b = T.TyingBuilder(base, stats=st, means=mu, mlp_moments=full, mlp_ridge=dict(grid=grid, fit=fit, val=val))
+    trunk = b.build(spec)
+    aligned = mode == 'i3split'
+    chosen = []
+    for (a, bb), e in zip(spec.pairs, spec.mlp_plan):
+        Pa, Pb = b.params(a, bb, aligned)
+        (mua, Sa), (mub, Sb) = full[a], full[bb]
+        fv = {'fit': [fit[a], fit[bb]], 'val': [val[a], val[bb]]}
+        if aligned:
+            al = b.alignment(a, bb)
+            Sb = T.align_stats({'fc2': Sb}, al, HEADS)['fc2']
+            mub = T.align_means({'fc2': mub}, al, HEADS)['fc2']
+            for k in fv:
+                m_, S_ = fv[k][1]
+                fv[k][1] = (T.align_means({'fc2': m_}, al, HEADS)['fc2'], T.align_stats({'fc2': S_}, al, HEADS)['fc2'])
+        order, _, _ = WP.obs_path_joint([Pa['fc2.weight'], Pb['fc2.weight']], [Sa, Sb], HID - e.kappa, e.damp)
+        keep = WP.keep_from_path(order, HID, e.kappa)
+        tg = WP.ridge_targets_pair([Pa['fc2.weight'], Pb['fc2.weight']], [Pa['fc2.bias'], Pb['fc2.bias']], keep,
+                                   [(mua, Sa), (mub, Sb)], grid=grid, fit=fv['fit'], val=fv['val'])
+        K = torch.as_tensor(np.nonzero(keep)[0])
+        ct = T.compose_pair_mlp(Pa, Pb, keep, e.r1, e.fc2, (st[a]['fc1'], st[bb]['fc1']),
+                                {'a': (tg[0]['W'], tg[0]['b']), 'b': (tg[1]['W'], tg[1]['b'])},
+                                (Sa[K][:, K], Sb[K][:, K]), (mua[K], mub[K]))
+        apps = (trunk.apps[spec.blocks.index(a)].mlp, trunk.apps[spec.blocks.index(bb)].mlp)
+        for u, app in zip('ab', apps):
+            assert torch.equal(app.fc2.effective_weight(), ct.fc2_weight(u))
+            assert torch.equal(app.fc1.effective_weight(), ct.fc1_weight(u))
+        row = next(r for r in b.tie_log if r['matrix'] == 'mlp' and r['a'] == a)
+        assert row['eps'] is None and row['eps_plan'] == 0.1
+        assert row['eps_chosen'] == [t['eps'] for t in tg] and all(x in grid for x in row['eps_chosen'])
+        assert [len(r['val']) for r in row['ridge']] == [len(grid)] * 2 and 'validated' in row['eps_rule']
+        chosen += row['eps_chosen']
+    # the default path: the entry eps (0.1), no validation record
+    b0 = T.TyingBuilder(base, stats=st, means=mu, mlp_moments=full)
+    b0.build(spec)
+    r0 = next(r for r in b0.tie_log if r['matrix'] == 'mlp')
+    assert r0['eps'] == 0.1 and 'eps_chosen' not in r0 and all('val' not in x for x in r0['ridge'])
+    # a grid without the val moments of a composed block is refused
+    with pytest.raises(ValueError, match='mlp_ridge: no val moments'):
+        T.TyingBuilder(base, stats=st, means=mu, mlp_moments=full,
+                       mlp_ridge=dict(grid=grid, fit=fit, val={1: val[1]})).build(spec)
+
+
+def test_e24r_compose_pair_mlp_fc2_psc_uses_each_applications_own_metric():
+    """E24 review (mutant T4: swapping the two applications' Sigma_KK in compose_pair_mlp's fc2 PSc tie survived every
+    test; the Theorem-1 test calls ps_tie directly). With clearly unequal metrics, the composed fc2 PSc of the ridge
+    targets must (i) make W_s stationary for sum_u tr((What_u - W_s - Delta_u) S_u (.)^T) with S_u = application u's
+    OWN ridged Sigma_u,KK: sum_u (What_u - W_eff,u) S_u = 0; (ii) equal the independent HYB closed form (ALG-2
+    hyb_pair: P = S_a (S_a + S_b)^-1 S_b, Delta_a / -Delta_b = projections of D = What_a - What_b on eigenvectors
+    1..r / r+1..2r of D P D^T, W_s = mid + F (S_a - S_b)(S_a + S_b)^-1 / 2); (iii) reach the PS tail info['J'];
+    (iv) refit the bias so the mean output is kept: b2_u = bhat_u + (What_u - W_eff,u) mu_u,K."""
+    d, m, kappa, r = 6, 11, 8, 2
+    g = torch.Generator().manual_seed(24)
+    f64 = dict(dtype=torch.float64)
+    P = {u: {'fc1.weight': torch.randn(m, d, generator=g, **f64), 'fc1.bias': torch.randn(m, generator=g, **f64),
+             'fc2.weight': torch.randn(d, m, generator=g, **f64), 'fc2.bias': torch.randn(d, generator=g, **f64)}
+         for u in 'ab'}
+    keep = np.zeros(m, bool)
+    keep[[0, 1, 3, 4, 6, 7, 9, 10]] = True
+    S = {}
+    for u, scale in (('a', 1.0), ('b', 6.0)):          # very different metrics: a swap cannot go unnoticed
+        X = torch.randn(kappa, 3 * kappa, generator=g, **f64)
+        S[u] = scale * (X @ X.T) / (3 * kappa) + 0.05 * torch.eye(kappa, **f64)
+    What = {u: torch.randn(d, kappa, generator=g, **f64) for u in 'ab'}
+    bhat = {u: torch.randn(d, generator=g, **f64) for u in 'ab'}
+    muK = {u: torch.randn(kappa, generator=g, **f64) for u in 'ab'}
+    C1 = torch.eye(d, **f64)
+    ct = T.compose_pair_mlp(P['a'], P['b'], keep, T.UNTIE, r, (C1, C1), {u: (What[u], bhat[u]) for u in 'ab'},
+                            (S['a'], S['b']), (muK['a'], muK['b']))
+    Sr = {u: T.ridge_spd(S[u], T.PS_EPS)[0] for u in 'ab'}
+    assert not any(T.ridge_spd(S[u], T.PS_EPS)[2] for u in 'ab')
+    We = {u: ct.fc2_weight(u) for u in 'ab'}
+    grad = sum((What[u] - We[u]) @ Sr[u] for u in 'ab')
+    assert float(grad.abs().max()) < 1e-10 * float(sum((What[u] @ Sr[u]).abs().max() for u in 'ab'))
+    # (ii) the independent closed form
+    Ca, Cb = Sr['a'], Sr['b']
+    Pm = Ca @ torch.linalg.solve(Ca + Cb, Cb)
+    Pm = (Pm + Pm.T) / 2
+    D = What['a'] - What['b']
+    lam, U = torch.linalg.eigh(D @ Pm @ D.T)
+    U = U.flip(1)
+    assert float(lam.flip(0)[2 * r - 1] - lam.flip(0)[2 * r]) > 1e-6          # distinct eigenvalues at the cut
+    Da = U[:, :r] @ (U[:, :r].T @ D)
+    Db = -(U[:, r:2 * r] @ (U[:, r:2 * r].T @ D))
+    F_ = D - (Da - Db)
+    Ws = (What['a'] - Da + What['b'] - Db) / 2 + F_ @ (Ca - Cb) @ torch.linalg.inv(Ca + Cb) / 2
+    for u, Dl in (('a', Da), ('b', Db)):
+        assert torch.allclose(We[u], Ws + Dl, rtol=0, atol=1e-10 * float(Ws.abs().max()))
+    # (iii) the objective on the ridged metrics is the PS tail; (iv) mean-preserving bias refit
+    J = sum(float(((What[u] - We[u]) @ Sr[u] * (What[u] - We[u])).sum()) for u in 'ab')
+    assert J == pytest.approx(ct.fc2.info['J'], rel=1e-9) and J < ct.fc2.info['J_total']
+    for u in 'ab':
+        assert torch.allclose(We[u] @ muK[u] + ct.b2[u], What[u] @ muK[u] + bhat[u], rtol=0, atol=1e-12)

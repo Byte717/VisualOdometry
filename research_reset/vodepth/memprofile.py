@@ -39,6 +39,21 @@ CLI (run from the repository root, one configuration per fresh process)
 Results are never overwritten: profile/teacher refuse a run folder that holds a profile.json, sweep refuses an --out
 with a summary.json or any planned run's profile.json, params refuses an existing --out file. On MPS the tool refuses
 PYTORCH_ENABLE_MPS_FALLBACK=1 (CPU-fallback tensors are invisible to the MPS counters) unless --allow-mps-fallback.
+
+Exact-fit-heap accounting (ALG-1; algorithms synthesis 2026-12-24, memory report section 3)
+- --mps-low-watermark R / --mps-high-watermark R set PYTORCH_MPS_LOW_WATERMARK_RATIO / ..._HIGH_... . The MPS
+  allocator reads both once, when libtorch first creates it, so a value set from Python after `import torch` is not
+  guaranteed to apply. This module records the two variables before `import torch` (START_ENV). If a requested value
+  is not in that snapshot, profile/teacher re-execute themselves (os.execve, same argv) with the value in the process
+  environment, so it is present before the interpreter starts; sweep passes it in each child's environment. Low <= high
+  is checked as torch 2.8.0 checks it; 0 for low (disables the pressure check) needs --allow-zero-low-watermark; high
+  may only be lowered (0 < high <= 1.7: 0 or a raise would loosen the allocator's memory safety limit).
+- Every profile records the effective policy (env values, ratios, torch.mps.recommended_max_memory(), limits in
+  bytes, how it was applied) and, per row, the predicted attention-score bytes h*N^2*itemsize (h trunk heads, N = token
+  grid + CLS), the residual driver peak - allocated peak, its ratio to the prediction and the +-20% / 50% flags.
+  sweep --teacher adds a teacher row under the same policy and the student/teacher ratios on allocated and driver
+  memory; `table` recomputes the same columns over any existing profile.json files (E001 included).
+  python -m research_reset.vodepth.memprofile table --profiles DIR [DIR ...] --out FILE.csv   # reads only
 """
 from __future__ import annotations
 
@@ -55,6 +70,7 @@ import math
 import os
 import platform
 import resource
+import statistics
 import subprocess
 import sys
 import time
@@ -62,7 +78,15 @@ import traceback
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import torch
+# ALG-1: the MPS allocator reads these once, when libtorch first creates it. Snapshot them before `import torch` below,
+# so the record shows what the allocator can have seen (apply_mps_policy() re-executes when a requested value is
+# absent).
+MPS_LOW_ENV, MPS_HIGH_ENV = 'PYTORCH_MPS_LOW_WATERMARK_RATIO', 'PYTORCH_MPS_HIGH_WATERMARK_RATIO'
+POLICY_EXEC_ENV = 'VOD_MEMPROFILE_POLICY_EXEC'          # set to '1' in the environment of a policy re-exec
+START_ENV = {k: os.environ.get(k) for k in (MPS_LOW_ENV, MPS_HIGH_ENV, POLICY_EXEC_ENV)}
+TORCH_IMPORTED_BEFORE_SNAPSHOT = 'torch' in sys.modules
+
+import torch  # noqa: E402
 import torch.nn.functional as F
 from torch import nn
 
@@ -77,6 +101,22 @@ TEACHER_PARAMS = 330_901_544            # MEASURED, MoGe-2 ViT-L (R15 repository
 SIZE_CAP = 248_176_158                  # DERIVED, 0.75 x teacher (R15 section 0)
 VITL_BLOCK = 12_598_272                 # DERIVED, 12 d^2 + 15 d at d = 1024 (R15 1.2 heading)
 STRIP_KILL_BYTES = 150_000_000          # R16 16.R3.2 / R17 17.5 row 1: kill strips if the driver peak drops < 150 MB
+
+# MPS allocator policy (LITERATURE: torch v2.8.0 aten/src/ATen/mps/MPSAllocator.h/.mm; installed torch is recorded).
+MPS_HIGH_DEFAULT = 1.7                  # default_high_watermark_ratio
+MPS_HIGH_UPPER = 2.0                    # default_high_watermark_upper_bound (also the low bound when high == 0)
+MPS_LOW_DEFAULT_UNIFIED = 1.4           # default_low_watermark_ratio_unified
+MPS_LOW_DEFAULT_DISCRETE = 1.0          # default_low_watermark_ratio_discrete
+MIB = 1024 ** 2
+MPS_ROUND_LARGE = 2 * MIB               # kRoundLarge: exact-fit heaps are rounded up to 2 MiB
+MPS_MIN_LARGE_ALLOC = 10 * MIB          # kMinLargeAlloc: below this, 8 / 32 MiB heaps whatever the pressure
+MPS_XLARGE_HEAP_UNIFIED = 1024 ** 3     # kXLargeHeapU: 10 MiB <= size < 512 MiB without pressure -> one 1 GiB heap
+# ALG-1 hypothesis: peak driver - peak allocated = h*N^2*4 B +- 20 % (keep); more than 50 % away -> kill.
+RESIDUAL_TOL = 0.20
+RESIDUAL_KILL = 0.50
+# Teacher attention geometry (vendored DINOv2 vision_transformer.py: vit_large 16 heads, vit_base 12; MoGe-2 builds
+# dinov2_vitl14 / vitb14 without registers, so N = token grid + 1 CLS). cmd_teacher cross-checks the loaded model.
+TEACHER_ATTENTION = {'moge2_vitl': {'heads': 16, 'prefix_tokens': 1}, 'moge2_vitb': {'heads': 12, 'prefix_tokens': 1}}
 
 # R15 1.2 rows (DERIVED there). Keys match count_parameters() components.
 R15_COMPONENTS = {
@@ -1042,12 +1082,13 @@ def _phase_modules(root, depth):
 
 
 class _Record:
-    __slots__ = ('name', 'level', 'call', 'before', 'after', 'max', 'n', 'error', 'key')
+    __slots__ = ('name', 'level', 'call', 'before', 'after', 'max', 'n', 'error', 'key', 'resid')
 
     def __init__(self, name, level, call, before, key):
         self.name, self.level, self.call, self.before, self.after, self.error, self.key = (
             name, level, call, before, None, None, key)
         self.max = {k: before.get(k) for k in METRICS}
+        self.resid = _resid(before)          # ALG-1: max of (driver - alloc) over the same samples as self.max
         self.n = 1
 
     def update(self, s):
@@ -1056,15 +1097,25 @@ class _Record:
             v = s.get(k)
             if v is not None and (self.max[k] is None or v > self.max[k]):
                 self.max[k] = v
+        r = _resid(s)
+        if r is not None and (self.resid is None or r > self.resid):
+            self.resid = r
 
     def as_dict(self):
         return {'name': self.name, 'level': self.level, 'call': self.call, 'n_samples': self.n,
                 'seconds': None if self.after is None else self.after['t'] - self.before['t'],
-                'before': _mem(self.before), 'after': _mem(self.after), 'max': dict(self.max), 'error': self.error}
+                'before': _mem(self.before), 'after': _mem(self.after), 'max': dict(self.max), 'error': self.error,
+                'driver_minus_alloc_max': self.resid}
 
 
 def _mem(s):
     return None if s is None else {k: s.get(k) for k in METRICS}
+
+
+def _resid(s):
+    """driver - alloc in one sample (bytes held by the device pool but not by live torch tensors), or None (CPU)."""
+    a, d = s.get('alloc'), s.get('driver')
+    return None if a is None or d is None else d - a
 
 
 class MemoryLogger:
@@ -1193,6 +1244,8 @@ class MemoryLogger:
                 row[f'{k}_max_in'] = max(maxima) if maxima else None
                 row[f'{k}_excursion'] = max(excursions) if excursions else None
                 row[f'{k}_growth_sum'] = sum(growth) if growth else None
+            resid = [r.resid for r in recs if r.resid is not None]
+            row['driver_minus_alloc_max_in'] = max(resid) if resid else None     # ALG-1; not a per_phase.csv column
             phases.append(row)
         return {'device': str(self.device), 'sync': self.sync, 'depth': self.depth, 'n_samples': self.n_samples,
                 'phases': phases, 'peak': self.peak(phases), 'global_max': dict(self.global_max),
@@ -1393,6 +1446,381 @@ def set_scratch_env(scratch):
 
 
 # --------------------------------------------------------------------------------------------------------------------
+# ALG-1: MPS allocator policy and exact-fit-heap memory accounting
+#
+# Allocator facts used (LITERATURE: torch v2.8.0 MPSAllocator.h/.mm; the constants, defaults and createHeapBlock rule
+# below were re-read in the installed torch 2.8.0 header include/ATen/mps/MPSAllocator.h; the .mm is not shipped):
+# - limits are ratios of recommendedMaxWorkingSetSize (= torch.mps.recommended_max_memory()), truncated to bytes;
+# - has_memory_pressure = (pool is not SMALL) and getLowWatermarkValue() <= 0; the header describes the value as "how
+#   far (in Megabytes) the current total allocations are from the low watermark limit", zero once it is reached, and
+#   says a low ratio of 0 "disables adaptive commit and garbage collection". So pressure holds once the total is within
+#   1 MiB of low_limit, and from the very first allocation when low_limit < 1 MiB;
+# - a new heap for an allocation of 10 MiB <= size < 512 MiB is 1 GiB without pressure; with pressure (or >= 512 MiB)
+#   it is the size rounded up to 2 MiB ("exact fit"). 1-10 MiB -> 32 MiB heaps, <= 1 MiB -> 8 MiB heaps, always.
+
+
+def _parse_ratio(value):
+    """float of an allocator env string; None when unset, unparsable or not finite (torch's strtod reads junk as 0)."""
+    if value is None:
+        return None
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def _ratio_str(v):
+    return repr(float(v))
+
+
+def unified_memory_assumed():
+    """Apple silicon (darwin arm64) has unified memory; it selects torch's default low ratio (1.4, else 1.0)."""
+    return sys.platform == 'darwin' and platform.machine() == 'arm64'
+
+
+def effective_ratios(environ, unified=None):
+    """(low, high, low_source, high_source) as the allocator sets them from `environ` (None = unparsable)."""
+    unified = unified_memory_assumed() if unified is None else unified
+    lv, hv = environ.get(MPS_LOW_ENV), environ.get(MPS_HIGH_ENV)
+    low = (MPS_LOW_DEFAULT_UNIFIED if unified else MPS_LOW_DEFAULT_DISCRETE) if lv is None else _parse_ratio(lv)
+    high = MPS_HIGH_DEFAULT if hv is None else _parse_ratio(hv)
+    return low, high, ('default' if lv is None else 'env'), ('default' if hv is None else 'env')
+
+
+def policy_key(env):
+    """'low=<ratio>,high=<ratio>' from the two env values ('default' when unset; canonical float form)."""
+    def norm(v):
+        if v is None:
+            return 'default'
+        p = _parse_ratio(v)
+        return repr(p) if p is not None else f'unparsable:{v}'
+    return f'low={norm(env.get(MPS_LOW_ENV))},high={norm(env.get(MPS_HIGH_ENV))}'
+
+
+def mps_policy_request(args, environ=None, unified=None):
+    """{env var: value} requested by --mps-low-watermark / --mps-high-watermark; {} when neither is given (then
+    nothing is changed and the inherited policy is only recorded). Validated before anything runs:
+    - high: 0 < high <= 1.7 (torch's default). 0 removes the allocator's upper limit and a value above 1.7 raises it;
+      both loosen a memory safety limit (AGENTS.md section 3), so only a stricter high watermark is accepted.
+    - low: >= 0; 0 disables the low-watermark (memory-pressure) check, so 1 GiB heaps are never replaced by exact-fit
+      heaps, the opposite of ALG-1: it needs --allow-zero-low-watermark.
+    - the effective pair (requested, else inherited env, else torch's defaults) must pass torch's own check
+      0 <= low <= (high, or 2.0 when high is 0) and high <= 2.0, so the allocator cannot fail at its first
+      allocation."""
+    environ = os.environ if environ is None else environ
+    low, high = getattr(args, 'mps_low_watermark', None), getattr(args, 'mps_high_watermark', None)
+    if low is None and high is None:
+        return {}
+    for flag, v in (('--mps-low-watermark', low), ('--mps-high-watermark', high)):
+        if v is not None and not (math.isfinite(v) and v >= 0):
+            raise SystemExit(f'{flag} must be a finite ratio >= 0 (got {v})')
+    if high is not None and not 0 < high <= MPS_HIGH_DEFAULT:
+        raise SystemExit(f'--mps-high-watermark {high}: only 0 < high <= {MPS_HIGH_DEFAULT} (torch default) is '
+                         'accepted; '
+                         '0 disables and a larger value raises the allocator memory limit (AGENTS.md section 3)')
+    if low == 0 and not getattr(args, 'allow_zero_low_watermark', False):
+        raise SystemExit('--mps-low-watermark 0 disables the memory-pressure check (1 GiB heaps stay, no exact fit); '
+                         'pass --allow-zero-low-watermark to request that explicitly')
+    want = {}
+    if low is not None:
+        want[MPS_LOW_ENV] = _ratio_str(low)
+    if high is not None:
+        want[MPS_HIGH_ENV] = _ratio_str(high)
+    merged = dict(environ)
+    merged.update(want)
+    eff_low, eff_high, _, _ = effective_ratios(merged, unified)
+    if eff_low is None or eff_high is None:
+        raise SystemExit(f'the inherited {MPS_LOW_ENV}={environ.get(MPS_LOW_ENV)!r} / {MPS_HIGH_ENV}='
+                         f'{environ.get(MPS_HIGH_ENV)!r} is not a number; set both ratios explicitly')
+    bound = MPS_HIGH_UPPER if eff_high == 0 else eff_high
+    if not 0 <= eff_high <= MPS_HIGH_UPPER or not 0 <= eff_low <= bound:
+        raise SystemExit(f'allocator policy low={eff_low} high={eff_high} fails torch\'s check 0 <= low <= high '
+                         f'(<= {MPS_HIGH_UPPER} when high is 0); the low watermark must not exceed the high watermark')
+    return want
+
+
+def apply_mps_policy(args, execve=None, environ=None, start_env=None):
+    """Make the requested allocator policy reach the MPS allocator. Returns how it was applied, or re-executes.
+
+    The allocator reads both variables once, when libtorch creates it, which can be any time after `import torch`;
+    setting os.environ from Python afterwards is therefore not guaranteed to apply. The guarantee used here is the
+    process environment at interpreter start: START_ENV is read before this module imports torch. If a requested
+    value is not in START_ENV (or no longer in os.environ), this process re-executes itself with os.execve (same
+    interpreter, `-m research_reset.vodepth.memprofile` and the same argv, this tree first on PYTHONPATH, marker
+    VOD_MEMPROFILE_POLICY_EXEC=1) before anything is written or allocated; the new process finds the value in its
+    START_ENV and continues. A re-executed process that still lacks the value stops instead of looping.
+
+    Review fix: START_ENV is the interpreter-start environment only when torch was not imported before the snapshot
+    (TORCH_IMPORTED_BEFORE_SNAPSHOT is False, as in every `python -m` run). An in-process main() after `import torch`
+    (the allocator may already exist with another policy) is not trusted: it re-executes like a missing value.
+    An explicit start_env (tests, callers holding their own snapshot) keeps the original contract."""
+    environ = os.environ if environ is None else environ
+    trusted = start_env is not None or not TORCH_IMPORTED_BEFORE_SNAPSHOT
+    start_env = START_ENV if start_env is None else start_env
+    want = mps_policy_request(args, environ)
+    if not want:
+        return 'not requested'
+    if trusted and all(start_env.get(k) == v and environ.get(k) == v for k, v in want.items()):
+        return 'exec' if start_env.get(POLICY_EXEC_ENV) == '1' else 'environment at interpreter start'
+    if start_env.get(POLICY_EXEC_ENV) == '1':
+        raise SystemExit(f'requested allocator environment {want} is missing after the re-exec (start environment '
+                         f'{start_env}, torch imported before the snapshot: {not trusted}); refusing to measure '
+                         'under an unknown allocator policy')
+    env = dict(environ)
+    env.update(want)
+    env[POLICY_EXEC_ENV] = '1'
+    env['PYTHONPATH'] = os.pathsep.join([str(ROOT)] + ([environ['PYTHONPATH']] if environ.get('PYTHONPATH') else []))
+    argv = [sys.executable, '-m', 'research_reset.vodepth.memprofile', *args.argv]
+    print(f'[memprofile] re-exec so that the MPS allocator reads {want} when it is created', flush=True)
+    sys.stderr.flush()
+    (execve or os.execve)(sys.executable, argv, env)
+    raise SystemExit('execve returned')                       # reachable only with a test double
+
+
+def allocator_policy(device, recommended_max=None, applied_via='not requested', environ=None, start_env=None,
+                     unified=None, torch_version=None):
+    """The MPS allocator policy of this process, recorded beside every memory number (ALG-1). recommended_max is
+    torch.mps.recommended_max_memory() (environment_record reads it on MPS; None elsewhere). Limits are torch's:
+    int(ratio x recommended_max), None when the ratio is 0 (check disabled) or the device is not MPS."""
+    environ = os.environ if environ is None else environ
+    start_env = START_ENV if start_env is None else start_env
+    unified = unified_memory_assumed() if unified is None else unified
+    env = {k: environ.get(k) for k in (MPS_LOW_ENV, MPS_HIGH_ENV)}
+    start = {k: start_env.get(k) for k in (MPS_LOW_ENV, MPS_HIGH_ENV)}
+    low, high, low_src, high_src = effective_ratios(env, unified)
+    rmm = None if recommended_max is None else int(recommended_max)
+
+    def limit(ratio):
+        return None if rmm is None or not ratio else int(ratio * rmm)
+
+    low_limit = limit(low)
+    if applied_via == 'not requested' and any(v is not None for v in env.values()):
+        applied_via = 'not requested (inherited from the environment)'
+    return {
+        'device': str(device), 'applies': torch.device(device).type == 'mps', 'env': env,
+        'env_at_interpreter_start': start, 'env_changed_after_start': env != start,
+        'torch_imported_before_env_snapshot': TORCH_IMPORTED_BEFORE_SNAPSHOT, 'applied_via': applied_via,
+        'policy_key': policy_key(env), 'low_watermark_ratio': low, 'low_source': low_src,
+        'high_watermark_ratio': high, 'high_source': high_src, 'unified_memory_assumed': unified,
+        'recommended_max_memory': rmm, 'low_watermark_limit_bytes': low_limit,
+        'high_watermark_limit_bytes': limit(high), 'low_watermark_check_disabled': low == 0,
+        'high_watermark_disabled': high == 0,
+        # pressure (exact-fit heaps for >= 10 MiB) once driver > low_limit - 1 MiB; from the first allocation if < 1 MiB
+        'pressure_from_first_allocation': None if low_limit is None else low_limit < MIB,
+        'low_ratio_below_which_pressure_from_start': None if not rmm else MIB / rmm,
+        'torch': torch_version or torch.__version__,
+        'defaults_source': 'torch v2.8.0 MPSAllocator.h (high 1.7, low 1.4 unified / 1.0 discrete; 0 disables)'}
+
+
+POLICY_COLS = ('policy_key', 'mps_low_watermark_env', 'mps_high_watermark_env', 'low_watermark_ratio',
+               'high_watermark_ratio', 'recommended_max_memory', 'low_watermark_limit_bytes',
+               'high_watermark_limit_bytes', 'pressure_from_first_allocation', 'policy_applied_via')
+
+
+def policy_columns(policy):
+    """Flat per-row fields of allocator_policy()."""
+    return {'policy_key': policy['policy_key'], 'mps_low_watermark_env': policy['env'].get(MPS_LOW_ENV),
+            'mps_high_watermark_env': policy['env'].get(MPS_HIGH_ENV),
+            'low_watermark_ratio': policy['low_watermark_ratio'],
+            'high_watermark_ratio': policy['high_watermark_ratio'],
+            'recommended_max_memory': policy['recommended_max_memory'],
+            'low_watermark_limit_bytes': policy['low_watermark_limit_bytes'],
+            'high_watermark_limit_bytes': policy['high_watermark_limit_bytes'],
+            'pressure_from_first_allocation': policy['pressure_from_first_allocation'],
+            'policy_applied_via': policy['applied_via']}
+
+
+PROTOCOL_KEYS = ('device', 'dtype', 'tokens', 'input_hw', 'batch', 'repeats', 'logger_depth', 'sync', 'sample_all',
+                 'mps_fallback_enabled')
+
+
+def measurement_protocol(config, env):
+    """Everything besides the model that changes a memory number. Rows are compared (student/teacher ratios, ALG-1
+    vs E001) only when these are identical. Built from config.json fields and the allocator env values, so it works on
+    profiles written before ALG-1 (E001) exactly as on new ones."""
+    proto = {'schema': SCHEMA + '.protocol.v1'}
+    for k in PROTOCOL_KEYS:
+        v = config.get(k)
+        proto[k] = list(v) if isinstance(v, tuple) else v
+    if proto['device'] is not None:
+        proto['device'] = torch.device(proto['device']).type
+    proto['mps_fallback_enabled'] = bool(proto['mps_fallback_enabled'])
+    proto['mps_policy'] = policy_key(env)
+    return proto
+
+
+def protocol_digest(proto):
+    return hashlib.sha256(json.dumps(proto, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def attention_score_bytes(heads, n_tokens, itemsize=4):
+    """h * N^2 * itemsize: one attention-score tensor (batch 1, all heads). On MPS the no-grad SDPA keeps it inside
+    MPSGraph, outside the torch allocator: counted by driver memory, invisible to current_allocated_memory."""
+    return int(heads) * int(n_tokens) ** 2 * int(itemsize)
+
+
+def heap_round(nbytes, quantum=MPS_ROUND_LARGE):
+    """nbytes rounded up to the exact-fit heap quantum (2 MiB)."""
+    return -(-int(nbytes) // quantum) * quantum
+
+
+def attention_geometry(heads, grid, prefix_tokens=1, itemsize=4, source=''):
+    rows, cols = (int(v) for v in grid)
+    n = rows * cols + int(prefix_tokens)
+    return {'heads': int(heads), 'grid': [rows, cols], 'prefix_tokens': int(prefix_tokens), 'tokens_N': n,
+            'itemsize': int(itemsize), 'score_bytes': attention_score_bytes(heads, n, itemsize), 'source': source}
+
+
+def attention_from_config(config):
+    """Attention geometry of a profile from its config (also for pre-ALG-1 configs): student heads from the model
+    config, teacher heads from TEACHER_ATTENTION; N = token grid + 1 CLS for both. None if not derivable."""
+    grid, model = config.get('token_grid'), config.get('model')
+    itemsize = DTYPES.get(config.get('dtype'), torch.float32).itemsize
+    if not grid:
+        return None
+    if isinstance(model, dict) and model.get('heads'):
+        return attention_geometry(model['heads'], grid, 1, itemsize, 'student config (trunk heads; CLS + token grid)')
+    if isinstance(model, str) and model in TEACHER_ATTENTION:
+        t = TEACHER_ATTENTION[model]
+        return attention_geometry(t['heads'], grid, t['prefix_tokens'], itemsize,
+                                  'TEACHER_ATTENTION (vendored DINOv2, no registers; CLS + token grid)')
+    return None
+
+
+def introspect_attention(model, grid, itemsize, expected):
+    """(geometry or None, check) from a loaded ViT: heads = the num_heads of its attention modules, prefix = 1 CLS
+    + num_register_tokens. None when the modules disagree (the caller keeps the static geometry)."""
+    heads = sorted({int(m.num_heads) for m in model.modules() if isinstance(getattr(m, 'num_heads', None), int)})
+    regs = sorted({int(m.num_register_tokens) for m in model.modules()
+                   if isinstance(getattr(m, 'num_register_tokens', None), int)})
+    check = {'heads_found': heads, 'register_tokens_found': regs,
+             'expected': None if expected is None else {k: expected[k] for k in ('heads', 'prefix_tokens')}}
+    if len(heads) != 1 or len(regs) > 1:
+        check['matches_expected'] = None
+        return None, check
+    geom = attention_geometry(heads[0], grid, 1 + (regs[0] if regs else 0), itemsize,
+                              'introspected (num_heads, 1 CLS + num_register_tokens)')
+    check['matches_expected'] = (None if expected is None else (geom['heads'], geom['prefix_tokens'])
+                                 == (expected['heads'], expected['prefix_tokens']))
+    return geom, check
+
+
+ACCOUNTING_COLS = ('attn_heads', 'attn_tokens_N', 'attn_score_itemsize', 'attn_score_bytes_pred',
+                   'attn_score_heap_bytes_pred', 'residual_peak_bytes', 'residual_peak_over_pred',
+                   'residual_within_20pct', 'residual_beyond_50pct', 'cold_residual_peak_bytes',
+                   'cold_residual_peak_over_pred', 'residual_simultaneous_max_bytes',
+                   'residual_simultaneous_over_pred', 'cold_residual_simultaneous_max_bytes',
+                   'cold_residual_simultaneous_over_pred', 'driver_exact_fit_pred_bytes')
+
+
+def memory_accounting(summary, attention):
+    """ALG-1 columns of one profile (one row). summary: summarize_runs() output; attention: attention_geometry().
+
+    pred = h N^2 itemsize. residual_peak = forward_driver_max - forward_alloc_max, the registered quantity (peak
+    driver - peak allocated, each the maximum over every sample of every repeat; cold_ = run 0 only). Its ratio to
+    pred decides the hypothesis: within_20pct = |ratio - 1| <= 0.20 (keep test), beyond_50pct = |ratio - 1| > 0.50
+    (kill test). residual_simultaneous = max over forward samples of (driver - alloc) in the same sample, a
+    supplementary read: the two peaks need not fall on one sample. driver_exact_fit_pred = forward_alloc_max + pred,
+    the driver peak that ALG-1 predicts under an exact-fit policy (synthesis table row 1)."""
+    attention = attention or {}
+    pred = attention.get('score_bytes')
+    out = {'attn_heads': attention.get('heads'), 'attn_tokens_N': attention.get('tokens_N'),
+           'attn_score_itemsize': attention.get('itemsize'), 'attn_score_bytes_pred': pred,
+           'attn_score_heap_bytes_pred': None if pred is None else heap_round(pred)}
+
+    def ratio(x):
+        return None if x is None or not pred else x / pred
+
+    for scope, prefix in (('forward', ''), ('cold_forward', 'cold_')):
+        a, d = summary.get(f'{scope}_alloc_max'), summary.get(f'{scope}_driver_max')
+        r = None if a is None or d is None else d - a
+        out[f'{prefix}residual_peak_bytes'] = r
+        out[f'{prefix}residual_peak_over_pred'] = ratio(r)
+        s = summary.get(f'{scope}_driver_minus_alloc_max')
+        out[f'{prefix}residual_simultaneous_max_bytes'] = s
+        out[f'{prefix}residual_simultaneous_over_pred'] = ratio(s)
+    q = out['residual_peak_over_pred']
+    out['residual_within_20pct'] = None if q is None else abs(q - 1) <= RESIDUAL_TOL
+    out['residual_beyond_50pct'] = None if q is None else abs(q - 1) > RESIDUAL_KILL
+    a = summary.get('forward_alloc_max')
+    out['driver_exact_fit_pred_bytes'] = None if a is None or pred is None else a + pred
+    return out
+
+
+RATIO_FIELDS = (('alloc', 'forward_alloc_max'), ('driver', 'forward_driver_max'),
+                ('footprint', 'forward_footprint_max'), ('cold_alloc', 'cold_forward_alloc_max'),
+                ('cold_driver', 'cold_forward_driver_max'), ('driver_exact_fit_pred', 'driver_exact_fit_pred_bytes'),
+                ('latency', 'latency_median_s'))
+RATIO_COLS = (('vs_teacher_status', 'teacher_tag', 'teacher_n')
+              + tuple(f'teacher_{key}' for _, key in RATIO_FIELDS)
+              + tuple(f'{name}_ratio_vs_teacher' for name, _ in RATIO_FIELDS))
+
+
+def teacher_ratios(student, teachers):
+    """student / teacher on each RATIO_FIELDS value. student: one row's fields; teachers: the teacher rows measured
+    under the same protocol (several processes -> the median of each field, n recorded). None where a value is
+    missing (e.g. no driver counter on CPU)."""
+    out = {'teacher_n': len(teachers)}
+    for name, key in RATIO_FIELDS:
+        vals = [t.get(key) for t in teachers if t.get(key) is not None]
+        ref = statistics.median(vals) if vals else None
+        s = student.get(key)
+        out[f'teacher_{key}'] = ref
+        out[f'{name}_ratio_vs_teacher'] = None if s is None or not ref else s / ref
+    return out
+
+
+def residual_from_samples(run_dir):
+    """forward_/cold_forward_driver_minus_alloc_max from samples_run<i>.jsonl, for profiles written before ALG-1:
+    max of (driver - alloc) over the samples from 'enter:forward' to 'exit:forward' inclusive, i.e. exactly the
+    samples that the logger's forward record covers (the post-forward 'after:release' sample is excluded)."""
+    per_run = {}
+    for f in sorted(Path(run_dir).glob('samples_run*.jsonl')):
+        try:
+            idx = int(f.stem[len('samples_run'):])
+        except ValueError:
+            continue
+        best, inside = None, False
+        with open(f) as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                s = json.loads(line)
+                where = s.get('where')
+                if where == 'enter:forward':
+                    inside = True
+                if inside:
+                    r = _resid(s)
+                    if r is not None and (best is None or r > best):
+                        best = r
+                if where == 'exit:forward':
+                    inside = False
+        per_run[idx] = best
+    vals = [v for v in per_run.values() if v is not None]
+    return {'forward_driver_minus_alloc_max': max(vals) if vals else None,
+            'cold_forward_driver_minus_alloc_max': per_run.get(0)}
+
+
+def time_forward(fn, device, repeats):
+    """Latency without the logger: `repeats` forwards under inference mode, each bracketed by synchronize(). Runs
+    after the memory runs and the FLOP count, so it cannot change the memory record. ALG-1 expects an exact-fit
+    policy to cost time (early command-buffer commits and garbage collection under pressure)."""
+    seconds = []
+    with torch.inference_mode():
+        for _ in range(int(repeats)):
+            synchronize(device)
+            t0 = time.perf_counter()
+            out = fn()
+            synchronize(device)
+            seconds.append(time.perf_counter() - t0)
+            del out
+    return {'repeats': len(seconds), 'seconds': seconds,
+            'median_s': statistics.median(seconds) if seconds else None, 'min_s': min(seconds) if seconds else None,
+            'note': 'wall clock, no hooks, after the memory runs; same process and allocator policy'}
+
+
+# --------------------------------------------------------------------------------------------------------------------
 # CLI
 
 
@@ -1434,7 +1862,33 @@ def run_tag(args, cfg):
         extras.append('nosync')
     if not getattr(args, 'sample_all', True):
         extras.append('phaseonly')
-    return '_'.join([tag] + extras)
+    return '_'.join([tag] + extras + policy_tag_extras(args))
+
+
+def policy_tag_extras(args):
+    """ALG-1 options in the folder name, only when given (default tags are unchanged)."""
+    extras = []
+    if getattr(args, 'mps_low_watermark', None) is not None:
+        extras.append(f'lw{args.mps_low_watermark:g}')
+    if getattr(args, 'mps_high_watermark', None) is not None:
+        extras.append(f'hw{args.mps_high_watermark:g}')
+    if getattr(args, 'latency_repeats', 0):
+        extras.append(f'lat{args.latency_repeats}')
+    return extras
+
+
+def policy_argv(args):
+    """The ALG-1 options of a sweep, forwarded to each child (none when none were given)."""
+    argv = []
+    if getattr(args, 'mps_low_watermark', None) is not None:
+        argv += ['--mps-low-watermark', _ratio_str(args.mps_low_watermark)]
+    if getattr(args, 'mps_high_watermark', None) is not None:
+        argv += ['--mps-high-watermark', _ratio_str(args.mps_high_watermark)]
+    if getattr(args, 'allow_zero_low_watermark', False):
+        argv.append('--allow-zero-low-watermark')
+    if getattr(args, 'latency_repeats', 0):
+        argv += ['--latency-repeats', str(args.latency_repeats)]
+    return argv
 
 
 def _device_and_dtype(args):
@@ -1489,14 +1943,26 @@ def run_session(args, tag, config, build):
     config = dict(config, schema=SCHEMA, tag=tag, device=str(device), dtype=args.dtype, repeats=args.repeats,
                   logger_depth=args.depth, sync=args.sync, sample_all=args.sample_all, batch=1,
                   allow_mps_fallback=bool(getattr(args, 'allow_mps_fallback', False)),
-                  mps_fallback_enabled=os.environ.get('PYTORCH_ENABLE_MPS_FALLBACK') == '1')
+                  mps_fallback_enabled=os.environ.get('PYTORCH_ENABLE_MPS_FALLBACK') == '1',
+                  # ALG-1 knobs (None / False / 0 = not given; the measurement is then unchanged)
+                  mps_low_watermark=getattr(args, 'mps_low_watermark', None),
+                  mps_high_watermark=getattr(args, 'mps_high_watermark', None),
+                  allow_zero_low_watermark=bool(getattr(args, 'allow_zero_low_watermark', False)),
+                  latency_repeats=int(getattr(args, 'latency_repeats', 0) or 0))
+    config['measurement_protocol'] = measurement_protocol(config, os.environ)
+    config['measurement_protocol_hash'] = protocol_digest(config['measurement_protocol'])
     write_json(run_dir / 'config.json', config)
     env = environment_record(device)
     write_json(run_dir / 'environment.json', env)
+    policy = allocator_policy(device, env.get('mps_recommended_max_memory'),
+                              getattr(args, 'policy_applied_via', 'not requested'))
     result = {'schema': SCHEMA, 'status': 'running', 'tag': tag, 'config': config, 'environment': env,
-              'started': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+              'allocator_policy': policy, 'started': time.strftime('%Y-%m-%dT%H:%M:%S%z')}
     write_json(run_dir / 'profile.json', result)
     print(f'[memprofile] {tag} on {device} ({args.dtype})', flush=True)
+    print(f'[memprofile] MPS allocator policy {policy["policy_key"]} -> low {policy["low_watermark_ratio"]}, high '
+          f'{policy["high_watermark_ratio"]}; recommended_max_memory {policy["recommended_max_memory"]}, low limit '
+          f'{policy["low_watermark_limit_bytes"]} B; applied via {policy["applied_via"]}', flush=True)
     try:
         start = sample_memory(device)
         model, record, fn = build(device, dtype)
@@ -1515,8 +1981,16 @@ def run_session(args, tag, config, build):
         runs = profile_forward(model, fn, device, args.repeats, args.depth, args.sync, args.sample_all, run_dir,
                                write_runs)
         result['summary'] = summarize_runs(runs)
+        # ALG-1 row fields: the build may report an introspected attention geometry (teacher), else the config's.
+        attention = record.get('attention') or config.get('attention')
+        result['summary'].update(memory_accounting(result['summary'], attention))
+        result['summary'].update(policy_columns(policy))
+        result['summary']['measurement_protocol_hash'] = config['measurement_protocol_hash']
         if getattr(args, 'flops', False):
             result['flops'] = count_flops(fn, model)
+        if config['latency_repeats']:
+            result['latency'] = time_forward(fn, device, config['latency_repeats'])
+            result['summary']['latency_median_s'] = result['latency']['median_s']
         result['process_end'] = _mem(sample_memory(device))
         result['status'] = 'ok'
         result['notes'] = MEASUREMENT_NOTES
@@ -1525,6 +1999,8 @@ def run_session(args, tag, config, build):
         print(f'[memprofile] forward alloc max {_gb(s["forward_alloc_max"])}, '
               f'driver max {_gb(s["forward_driver_max"])},'
               f' footprint max {_gb(s["forward_footprint_max"])}; peak phase {s["peak_phase"]}', flush=True)
+        print(f'[memprofile] residual driver - alloc {_gb(s["residual_peak_bytes"])} vs h*N^2*itemsize '
+              f'{_gb(s["attn_score_bytes_pred"])} (ratio {s["residual_peak_over_pred"]})', flush=True)
         return result
     except BaseException:
         result['status'] = 'failed'
@@ -1540,6 +2016,7 @@ def cmd_profile(args):
               'tokens': args.tokens, 'aspect': aspect, 'token_grid': [h, w], 'decoder_output_hw': [16 * h, 16 * w],
               'input_hw': [H, W], 'mode': args.mode, 'seed': args.seed, 'weights': 'random (init_random_, seed)',
               'preset': args.preset}
+    config['attention'] = attention_from_config(dict(config, dtype=args.dtype))       # ALG-1: h = cfg.heads
 
     def build(device, dtype):
         model = build_model(cfg, device, dtype, args.seed).set_modes(args.decoder, args.strips, args.solve)
@@ -1582,6 +2059,7 @@ def cmd_teacher(args):
     config = {'model': args.model, 'call': args.call, 'tokens': args.tokens, 'aspect': aspect,
               'token_grid': [h, w], 'input_hw': [H, W], 'seed': args.seed,
               'weights': 'assets.find_existing (sha256-verified) -> moge_adapter.load_moge2'}
+    config['attention'] = attention_from_config(dict(config, dtype=args.dtype))       # ALG-1: TEACHER_ATTENTION
 
     def build(device, dtype):
         found = teacher_checkpoint(args.model)
@@ -1594,17 +2072,27 @@ def cmd_teacher(args):
                   'weight_bytes': sum(p.numel() * p.element_size() for p in model.parameters()),
                   'buffer_bytes': sum(b.numel() * b.element_size() for b in model.buffers()),
                   'info': {k: v for k, v in info.items() if k != 'config'}, 'model_config': info.get('config')}
+        # ALG-1: cross-check the static teacher attention geometry against the loaded modules (never fatal)
+        geom, record['attention_check'] = introspect_attention(model, (h, w), DTYPES[args.dtype].itemsize,
+                                                               config['attention'])
+        record['attention'] = geom or config['attention']
         torch.manual_seed(args.seed + 1)
         image = torch.rand(1, 3, H, W, device=device, dtype=dtype)
         if args.call == 'infer':
             return model, record, lambda: model.infer(image, num_tokens=args.tokens, use_fp16=False)
         return model, record, lambda: model(image, num_tokens=args.tokens)
 
+    run_session(args, args.tag or teacher_tag(args), config, build)
+    return 0
+
+
+def teacher_tag(args):
+    """Folder name of a teacher profile (also planned by sweep --teacher)."""
+    _, _, _, H, W = input_geometry(args)
     extras = ([f'seed{args.seed}'] if args.seed else []) + ([f'd{args.depth}'] if args.depth != 2 else []) + \
         ([] if args.sync else ['nosync']) + ([] if args.sample_all else ['phaseonly'])
-    tag = args.tag or '_'.join([f'teacher_{args.model}_{args.call}_t{args.tokens}_{H}x{W}_{args.dtype}'] + extras)
-    run_session(args, tag, config, build)
-    return 0
+    return '_'.join([f'teacher_{args.model}_{args.call}_t{args.tokens}_{H}x{W}_{args.dtype}'] + extras
+                    + policy_tag_extras(args))
 
 
 MEASUREMENT_NOTES = [
@@ -1620,6 +2108,14 @@ MEASUREMENT_NOTES = [
     'scale_solve, output_head. The RGB stem runs right before the decoder so its maps are not resident in the trunk.',
     'Teacher vs student: compare driver and alloc. The teacher checkpoint is loaded on the CPU and then moved, so '
     'its rss/footprint can carry CPU-side residue that the student (built on the device) does not have.',
+    'ALG-1: allocator_policy states the MPS policy of the run (low/high watermark env values, effective ratios, '
+    'torch.mps.recommended_max_memory(), limits in bytes, how it was applied). Under the default policy (low 1.4 on '
+    'unified memory) allocations of 10 MiB to 512 MiB get 1 GiB heaps, so driver moves in ~1 GiB steps; once driver '
+    'exceeds the low limit - 1 MiB they get exact-fit heaps (2 MiB rounding). State the policy beside driver numbers.',
+    'ALG-1: attn_score_bytes_pred = h*N^2*itemsize (h trunk heads, N = token grid + CLS, batch 1); residual_peak = '
+    'forward_driver_max - forward_alloc_max; residual_simultaneous = max over forward samples of driver - alloc. '
+    'Student/teacher ratios need an identical measurement_protocol (tokens, input size, device, dtype, repeats, '
+    'logger settings, allocator env). latency (if requested) is timed without hooks after the memory runs.',
 ]
 
 
@@ -1637,6 +2133,9 @@ def summarize_runs(runs):
 
     out = {f'forward_{k}_max': fmax(k, runs) for k in METRICS}
     out.update({f'cold_forward_{k}_max': fmax(k, [cold]) for k in METRICS})
+    # ALG-1: max over forward samples of driver - alloc in one sample (None on CPU or for pre-ALG-1 run records)
+    out['forward_driver_minus_alloc_max'] = fmax('driver_minus_alloc', runs)
+    out['cold_forward_driver_minus_alloc_max'] = fmax('driver_minus_alloc', [cold])
     peak = cold['peak']
     out['peak_phase'] = peak['peak_phase']
     out['peak_metric'] = peak['primary_metric']
@@ -1648,6 +2147,9 @@ def summarize_runs(runs):
     out['decoder_or_stem_is_peak_phase'] = peak['peak_phase'] in ('decoder', 'stem')
     out['decoder_is_driver_growth_phase'] = (None if peak['driver_growth_phase'] is None
                                              else peak['driver_growth_phase'] == 'decoder')
+    resid = [(p['name'], p['driver_minus_alloc_max_in']) for p in cold.get('phases', [])
+             if p.get('level') == 1 and p.get('driver_minus_alloc_max_in') is not None]
+    out['driver_minus_alloc_phase'] = max(resid, key=lambda t: t[1])[0] if resid else None   # first on ties
     return out
 
 
@@ -1700,9 +2202,47 @@ def sweep_plan(args):
                     argv.append('--no-block-gamma')
                 if args.allow_mps_fallback:
                     argv.append('--allow-mps-fallback')
+                argv += policy_argv(args)
                 ns = build_parser().parse_args(argv)
                 plan.append((config, decoder, expansion, argv, run_tag(ns, make_config(ns))))
+    if getattr(args, 'teacher', None):
+        # ALG-1: the teacher row of the student/teacher ratios, first, under the same tokens, device, repeats, logger
+        # depth and allocator policy (decoder 'teacher', expansion None; dense/strips comparisons skip it).
+        argv = ['teacher', '--model', args.teacher, '--tokens', str(args.tokens), '--out', str(out), '--device',
+                args.device, '--repeats', str(args.repeats), '--dtype', args.dtype, '--scratch', args.scratch,
+                '--depth', str(args.depth)]
+        if args.flops:
+            argv.append('--flops')
+        if args.allow_mps_fallback:
+            argv.append('--allow-mps-fallback')
+        argv += policy_argv(args)
+        plan.insert(0, (args.teacher, 'teacher', None, argv, teacher_tag(build_parser().parse_args(argv))))
     return plan
+
+
+def attach_teacher_ratios(entries):
+    """sweep --teacher: every student entry gets 'vs_teacher' = teacher_ratios() against the sweep's teacher entry,
+    if both are ok and their measurement protocol hashes are equal (a failed arm is reported, not dropped)."""
+    teachers = [e for e in entries if e.get('decoder') == 'teacher']
+    if not teachers:
+        return entries
+    ok = [t for t in teachers if t.get('status') == 'ok']
+    for e in entries:
+        if e.get('decoder') == 'teacher':
+            continue
+        bad = [f'{name}: {x.get("status")}' for name, x in (('student', e),) if x.get('status') != 'ok']
+        bad += [] if ok else [f'teacher: {teachers[0].get("status")}']
+        if bad:
+            e['vs_teacher'] = {'vs_teacher_status': f'not evaluable ({"; ".join(bad)})'}
+            continue
+        h = (e.get('summary') or {}).get('measurement_protocol_hash')
+        match = [t for t in ok if (t.get('summary') or {}).get('measurement_protocol_hash') == h and h is not None]
+        if not match:
+            e['vs_teacher'] = {'vs_teacher_status': 'not evaluable (measurement protocol differs from the teacher)'}
+            continue
+        e['vs_teacher'] = dict(teacher_ratios(e['summary'], [t['summary'] for t in match]), vs_teacher_status='ok',
+                               teacher_tag=';'.join(t['tag'] for t in match))
+    return entries
 
 
 def cmd_sweep(args):
@@ -1715,6 +2255,10 @@ def cmd_sweep(args):
     clashes += [str(out / tag) for *_, tag in plan if (out / tag / 'profile.json').exists()]
     if clashes:
         raise SystemExit('results are never overwritten; these already exist (use a new --out): ' + ', '.join(clashes))
+    # ALG-1: validate once; each child gets the values in its environment at interpreter start (no re-exec needed).
+    want = mps_policy_request(args)
+    if getattr(args, 'teacher', None) and (args.preset != 'full' or args.dtype != 'float32'):
+        raise SystemExit('--teacher compares against the full-size fp32 teacher: use --preset full --dtype float32')
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from depthModelMax.v5 import backend
@@ -1723,6 +2267,9 @@ def cmd_sweep(args):
     combos = [(c, d, e) for c, d, e, _, _ in plan]
     summary = {'schema': SCHEMA + '.sweep', 'started': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'runs': [],
                'status': 'running', 'combos': combos}
+    if want or getattr(args, 'teacher', None) or getattr(args, 'latency_repeats', 0):
+        summary.update(allocator_policy_request=want, teacher=getattr(args, 'teacher', None),
+                       latency_repeats=getattr(args, 'latency_repeats', 0))
     write_json(summary_path, summary)
     (out / 'command.txt').write_text(' '.join([sys.executable, '-m', 'research_reset.vodepth.memprofile',
                                                *args.argv]) + '\n')
@@ -1737,7 +2284,7 @@ def cmd_sweep(args):
         with open(run_dir / 'stdout.log', 'w') as so, open(run_dir / 'stderr.log', 'w') as se:
             try:
                 rc = subprocess.run(cmd, cwd=ROOT, stdout=so, stderr=se, timeout=args.timeout,
-                                    env=dict(os.environ, PYTHONPATH=str(ROOT))).returncode
+                                    env=dict(os.environ, PYTHONPATH=str(ROOT), **want)).returncode
             except subprocess.TimeoutExpired:
                 rc = 'timeout'
         entry = {'tag': tag, 'config': config, 'decoder': decoder, 'expansion': expansion, 'returncode': rc,
@@ -1752,6 +2299,7 @@ def cmd_sweep(args):
         if rc != 0 or entry.get('status') != 'ok':
             failures += 1
         summary['runs'].append(entry)
+        attach_teacher_ratios(summary['runs'])
         summary['comparisons'] = compare_runs(summary['runs'])
         summary['expansion_comparisons'] = compare_expansions(summary['runs'])
         write_json(summary_path, summary)
@@ -1827,13 +2375,165 @@ def write_sweep_csv(path, entries):
             'cold_forward_alloc_max', 'cold_forward_driver_max', 'cold_forward_footprint_max', 'forward_alloc_max',
             'forward_driver_max', 'forward_footprint_max', 'forward_rss_max', 'peak_phase', 'peak_metric',
             'driver_growth_phase', 'peak_subphase']
+    # ALG-1 columns, appended after the original ones: allocator policy, h*N^2 prediction and residuals, ratios
+    cols += [*POLICY_COLS, *ACCOUNTING_COLS, 'forward_driver_minus_alloc_max', 'driver_minus_alloc_phase',
+             'latency_median_s', 'measurement_protocol_hash', *RATIO_COLS]
     tmp = Path(path).with_suffix('.csv.tmp')
     with open(tmp, 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=cols, extrasaction='ignore')
         w.writeheader()
         for e in entries:
-            w.writerow(dict(e, **e.get('summary', {})))
+            row = dict(e)
+            row.update(e.get('summary') or {})
+            row.update(e.get('vs_teacher') or {})
+            w.writerow(row)
     os.replace(tmp, path)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# ALG-1 table over existing profiles (reads only; E001 and new runs alike)
+
+
+TABLE_COLS = (('path', 'tag', 'status', 'kind', 'model', 'call', 'decoder', 'expansion', 'rank', 'tokens', 'input_hw',
+               'device', 'dtype', 'repeats', 'weight_bytes') + POLICY_COLS + ('protocol_hash',)
+              + ('forward_alloc_max', 'forward_driver_max', 'forward_footprint_max', 'cold_forward_alloc_max',
+                 'cold_forward_driver_max', 'forward_driver_minus_alloc_max', 'driver_minus_alloc_source')
+              + ACCOUNTING_COLS + ('latency_median_s',) + RATIO_COLS)
+
+
+def _env_unified(env_record):
+    """Unified memory as recorded by the measuring process (environment_record: platform, machine)."""
+    return 'macOS' in str(env_record.get('platform', '')) and env_record.get('machine') == 'arm64'
+
+
+def table_row(path):
+    """One ALG-1 row from a profile.json (any schema version): identity, allocator policy (recorded, or rebuilt from
+    the recorded env values for profiles written before ALG-1), measurement protocol hash, peaks and the accounting
+    columns. Failed or unfinished profiles keep their status and no numbers."""
+    path = Path(path)
+    prof = json.loads(path.read_text())
+    cfg, env_rec = prof.get('config') or {}, prof.get('environment') or {}
+    env = env_rec.get('env') or {}
+    model = cfg.get('model')
+    teacher = isinstance(model, str)
+    mcfg = model if isinstance(model, dict) else {}
+    row = dict.fromkeys(TABLE_COLS)                       # every column present; None = not measured / not derivable
+    row.update({'path': str(path), 'tag': prof.get('tag'), 'status': prof.get('status'),
+                'kind': 'teacher' if teacher else 'student', 'model': model if teacher else mcfg.get('trunk'),
+                'call': cfg.get('call') if teacher else None,
+                'decoder': None if teacher else cfg.get('decoder_mode'), 'expansion': mcfg.get('expansion'),
+                'rank': mcfg.get('rank'), 'tokens': cfg.get('tokens'),
+                'input_hw': 'x'.join(str(v) for v in cfg.get('input_hw') or []) or None, 'device': cfg.get('device'),
+                'dtype': cfg.get('dtype'), 'repeats': cfg.get('repeats'),
+                'weight_bytes': (prof.get('model') or {}).get('weight_bytes')})
+    policy = prof.get('allocator_policy') or allocator_policy(
+        cfg.get('device') or 'cpu', env_rec.get('mps_recommended_max_memory'),
+        'not recorded (profile written before ALG-1; policy rebuilt from the recorded env values)',
+        environ=env, start_env=env, unified=_env_unified(env_rec), torch_version=env_rec.get('torch'))
+    row.update(policy_columns(policy))
+    row['protocol_hash'] = protocol_digest(measurement_protocol(cfg, env))
+    summary = dict(prof.get('summary') or {})
+    if prof.get('status') == 'ok':
+        if 'forward_driver_minus_alloc_max' in summary:
+            row['driver_minus_alloc_source'] = 'logger'
+        else:
+            summary.update(residual_from_samples(path.parent))
+            row['driver_minus_alloc_source'] = 'samples_run*.jsonl'
+        for k in ('forward_alloc_max', 'forward_driver_max', 'forward_footprint_max', 'cold_forward_alloc_max',
+                  'cold_forward_driver_max', 'forward_driver_minus_alloc_max', 'latency_median_s'):
+            row[k] = summary.get(k)
+        attention = (prof.get('model') or {}).get('attention') or cfg.get('attention') or attention_from_config(cfg)
+        row.update(memory_accounting(summary, attention))
+    return row
+
+
+def build_table(paths, teacher='moge2_vitl'):
+    """Rows for every profile.json under `paths` (files, or folders searched recursively), with student/teacher
+    ratios against the `teacher` rows of the identical measurement protocol (median over matching processes).
+
+    Review fix: only teacher rows measured with `--call forward` (MoGeModel.forward, the call that matches the student
+    forward) are references; `--call infer` rows share the protocol hash and used to enter the median."""
+    files = []
+    for p in paths:
+        p = Path(p)
+        if p.is_file():
+            files.append(p)
+        elif p.is_dir():
+            files.extend(sorted(p.rglob('profile.json')))
+        else:
+            raise SystemExit(f'{p}: no such file or folder')
+    if not files:
+        raise SystemExit('no profile.json found under ' + ', '.join(str(p) for p in paths))
+    rows = [table_row(f) for f in files]
+    refs = [r for r in rows if teacher and r['kind'] == 'teacher' and r['model'] == teacher and r['status'] == 'ok'
+            and (r.get('call') or 'forward') == 'forward']
+    for r in rows:
+        if r['kind'] != 'student':
+            continue
+        if not teacher:
+            r['vs_teacher_status'] = 'not requested'
+        elif r['status'] != 'ok':
+            r['vs_teacher_status'] = f'not evaluable (student: {r["status"]})'
+        else:
+            match = [t for t in refs if t['protocol_hash'] == r['protocol_hash']]
+            if not match:
+                r['vs_teacher_status'] = (f'not evaluable (no ok {teacher} row with the same measurement protocol '
+                                          'and call forward)')
+            else:
+                r.update(teacher_ratios(r, match), vs_teacher_status='ok',
+                         teacher_tag=';'.join(sorted({t['tag'] for t in match})))
+    return rows
+
+
+def hypothesis_tally(rows):
+    """Per allocator policy: rows with a residual ratio, how many are within 20 % (ALG-1 keep test, >= 5 of 6
+    registered rows) and how many are more than 50 % away (kill test). Counting only; the registered analysis
+    decides. Review fix: MPS rows only. The hypothesis concerns the MPS allocator; a CUDA row (driver =
+    memory_reserved, no MPS variables set, so policy key 'low=default,high=default') used to be counted with the MPS
+    default-policy rows."""
+    out = {}
+    for r in rows:
+        if r.get('status') != 'ok' or r.get('residual_peak_over_pred') is None:
+            continue
+        if str(r.get('device') or '').split(':')[0] != 'mps':
+            continue
+        t = out.setdefault(r['policy_key'], {'n': 0, 'within_20pct': 0, 'beyond_50pct': 0, 'tags': []})
+        t['n'] += 1
+        t['within_20pct'] += bool(r['residual_within_20pct'])
+        t['beyond_50pct'] += bool(r['residual_beyond_50pct'])
+        t['tags'].append(r['tag'])
+    return out
+
+
+def cmd_table(args):
+    out = Path(args.out)
+    if out.suffix != '.csv':
+        raise SystemExit('--out must be a .csv path (the .json record is written beside it)')
+    out_json = out.with_suffix('.json')
+    clashes = [str(p) for p in (out, out_json) if p.exists()]
+    if clashes:
+        raise SystemExit('results are never overwritten; these already exist: ' + ', '.join(clashes))
+    teacher = None if args.teacher == 'none' else args.teacher
+    rows = build_table(args.profiles, teacher)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    record = {'schema': SCHEMA + '.table', 'command': ' '.join([sys.executable, '-m',
+                                                                'research_reset.vodepth.memprofile', *args.argv]),
+              'environment': environment_record(), 'teacher': teacher, 'n_rows': len(rows),
+              'n_not_ok': sum(r['status'] != 'ok' for r in rows), 'hypothesis_by_policy': hypothesis_tally(rows),
+              'rows': rows, 'notes': MEASUREMENT_NOTES[-2:]}
+    write_json(out_json, record)
+    tmp = out.with_suffix('.csv.tmp')
+    with open(tmp, 'w', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=list(TABLE_COLS), extrasaction='ignore')
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+    os.replace(tmp, out)
+    for key, t in record['hypothesis_by_policy'].items():
+        print(f'[table] {key}: {t["within_20pct"]}/{t["n"]} rows within 20 % of h*N^2*itemsize, '
+              f'{t["beyond_50pct"]} beyond 50 %', flush=True)
+    print(f'[table] {len(rows)} rows -> {out}', flush=True)
+    return 0
 
 
 def build_parser():
@@ -1848,6 +2548,28 @@ def build_parser():
         sp.add_argument('--no-block-gamma', dest='block_gamma', action='store_false',
                         help='ConvNeXt blocks without gamma (matches the R15 row-6 total exactly)')
         sp.add_argument('--decoder', choices=('dense', 'strips'), default='dense')
+
+    def nonneg_int(text):
+        v = int(text)
+        if v < 0:
+            raise argparse.ArgumentTypeError(f'must be >= 0 (got {v})')
+        return v
+
+    def policy(sp):
+        """ALG-1 options; all default to 'not given', which leaves the measurement unchanged."""
+        sp.add_argument('--mps-low-watermark', type=float, default=None, metavar='RATIO',
+                        help='PYTORCH_MPS_LOW_WATERMARK_RATIO for the measuring process, applied before the MPS '
+                             'allocator exists (re-exec if needed). A small positive ratio makes >= 10 MiB '
+                             'allocations use exact-fit heaps once driver memory exceeds RATIO x '
+                             'recommended_max_memory - 1 MiB (from the first allocation if that limit is < 1 MiB). '
+                             '0 disables the check and needs --allow-zero-low-watermark. Must be <= the high ratio.')
+        sp.add_argument('--mps-high-watermark', type=float, default=None, metavar='RATIO',
+                        help=f'PYTORCH_MPS_HIGH_WATERMARK_RATIO; only 0 < RATIO <= {MPS_HIGH_DEFAULT} (stricter than '
+                             'the default) is accepted')
+        sp.add_argument('--allow-zero-low-watermark', action='store_true',
+                        help='accept --mps-low-watermark 0 (disables the low-watermark pressure check)')
+        sp.add_argument('--latency-repeats', type=nonneg_int, default=0, metavar='K',
+                        help='after the memory runs, time K forwards without hooks (0 = off)')
 
     pr = sub.add_parser('profile', help='one configuration in this process')
     pr.add_argument('--config', choices=TRUNKS, default='T22')
@@ -1874,6 +2596,7 @@ def build_parser():
     pr.add_argument('--scratch', default=str(SCRATCH), help="scratch root for HF_HOME/TORCH_HOME/TMPDIR, or 'none'")
     pr.add_argument('--allow-mps-fallback', action='store_true',
                     help='run on MPS even with PYTORCH_ENABLE_MPS_FALLBACK=1 (peaks then miss CPU-fallback tensors)')
+    policy(pr)
 
     sw = sub.add_parser('sweep', help='each configuration in a fresh subprocess, sequentially')
     sw.add_argument('--out', required=True)
@@ -1897,6 +2620,10 @@ def build_parser():
     sw.add_argument('--scratch', default=str(SCRATCH))
     sw.add_argument('--allow-mps-fallback', action='store_true',
                     help='run on MPS even with PYTORCH_ENABLE_MPS_FALLBACK=1 (peaks then miss CPU-fallback tensors)')
+    policy(sw)
+    sw.add_argument('--teacher', choices=tuple(TEACHER_ATTENTION), default=None,
+                    help='also profile this teacher first, under the same tokens/device/repeats/allocator policy, and '
+                         'add student/teacher ratios to every row (full preset, float32 only)')
 
     te = sub.add_parser('teacher', help='same logger on the frozen MoGe-2 teacher (reads the local checkpoint)')
     te.add_argument('--model', choices=('moge2_vitl', 'moge2_vitb'), default='moge2_vitl')
@@ -1918,6 +2645,7 @@ def build_parser():
     te.add_argument('--scratch', default=str(SCRATCH))
     te.add_argument('--allow-mps-fallback', action='store_true',
                     help='run on MPS even with PYTORCH_ENABLE_MPS_FALLBACK=1 (peaks then miss CPU-fallback tensors)')
+    policy(te)
 
     pa = sub.add_parser('params', help='parameter counts (and FLOPs) on the meta device; allocates nothing')
     pa.add_argument('--configs', default='untied24,T22,T24,F9')
@@ -1925,12 +2653,24 @@ def build_parser():
     pa.set_defaults(rank=32)
     pa.add_argument('--flops', action='store_true')
     pa.add_argument('--out', default=None)
+
+    tb = sub.add_parser('table', help='ALG-1 accounting table over existing profile.json files (reads only)')
+    tb.add_argument('--profiles', nargs='+', required=True, help='profile.json files, or folders searched recursively')
+    tb.add_argument('--teacher', choices=tuple(TEACHER_ATTENTION) + ('none',), default='moge2_vitl',
+                    help='teacher whose rows (same measurement protocol) give the student/teacher ratios')
+    tb.add_argument('--out', required=True, help='CSV path; the full record goes to the same stem with .json')
     return p
 
 
 def main(argc: int, *argv: str) -> int:
     args = build_parser().parse_args(list(argv[1:]))
     args.argv = list(argv[1:])
+    if args.command in ('profile', 'teacher'):
+        # ALG-1: before anything touches MPS; re-executes this process if a requested allocator value is not yet in
+        # its start environment (see apply_mps_policy). Without the options this returns 'not requested'.
+        args.policy_applied_via = apply_mps_policy(args)
+    if args.command == 'table':
+        return cmd_table(args)
     if args.command == 'profile':
         return cmd_profile(args)
     if args.command == 'sweep':
