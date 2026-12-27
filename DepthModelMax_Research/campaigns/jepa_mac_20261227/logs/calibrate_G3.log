@@ -1,0 +1,15 @@
+warm 100 0.2462
+warm 200 0.21
+warm 300 0.1965
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/jepa/calibrate.py", line 127, in <module>
+    raise SystemExit(main())
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/jepa/calibrate.py", line 102, in main
+    gaps[name] = gate.backend_gap(warmed(name, None, state, dev), dev, labelled[0]) if dev.type != 'cpu' else 0.0
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/jepa/calibrate.py", line 65, in warmed
+    raise RuntimeError(f'{name}: warm weights do not fit ({unexpected[:3]} {missing[:3]})')
+RuntimeError: bins: warm weights do not fit (['head.weight', 'head.bias'] ['widths.0.weight', 'widths.0.bias', 'widths.2.weight'])

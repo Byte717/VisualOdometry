@@ -1,0 +1,122 @@
+{
+ "gate": "JEPA-G1",
+ "passed": true,
+ "rule": "for each sky direction and overall, >= 50 pairs (200 overall) with >= 1000 common pixels; every control has >= 15 % higher mean error than ours and is worse on > 75 % of the pairs; the same for the roll control where the roll is not zero",
+ "metric": "mean |I1 - warp(I2)|, RGB 0-1, train pairs, iPad LiDAR depth of photo 1",
+ "pairs_available": 33048,
+ "result": {
+  "Down": {
+   "pairs_drawn": 200,
+   "shared": {
+    "pairs": 141,
+    "passed": true,
+    "mean_common_pixels": 19673,
+    "mean": {
+     "ours": 0.069,
+     "t_doubled": 0.1352,
+     "inverted": 0.2103,
+     "identity": 0.1802
+    },
+    "ours_better_fraction": {
+     "t_doubled": 0.943,
+     "inverted": 0.965,
+     "identity": 0.972
+    }
+   },
+   "roll": {
+    "pairs": 156,
+    "passed": true,
+    "mean_common_pixels": 23841,
+    "mean": {
+     "ours": 0.073,
+     "not_rolled": 0.2095
+    },
+    "ours_better_fraction": {
+     "not_rolled": 0.968
+    }
+   }
+  },
+  "Left": {
+   "pairs_drawn": 200,
+   "shared": {
+    "pairs": 99,
+    "passed": true,
+    "mean_common_pixels": 15561,
+    "mean": {
+     "ours": 0.0735,
+     "t_doubled": 0.1493,
+     "inverted": 0.2227,
+     "identity": 0.1852
+    },
+    "ours_better_fraction": {
+     "t_doubled": 0.919,
+     "inverted": 0.949,
+     "identity": 0.929
+    }
+   },
+   "roll": {
+    "pairs": 170,
+    "passed": true,
+    "mean_common_pixels": 20413,
+    "mean": {
+     "ours": 0.0822,
+     "not_rolled": 0.2333
+    },
+    "ours_better_fraction": {
+     "not_rolled": 0.959
+    }
+   }
+  },
+  "Up": {
+   "pairs_drawn": 200,
+   "shared": {
+    "pairs": 120,
+    "passed": true,
+    "mean_common_pixels": 17196,
+    "mean": {
+     "ours": 0.0726,
+     "t_doubled": 0.1487,
+     "inverted": 0.2179,
+     "identity": 0.1876
+    },
+    "ours_better_fraction": {
+     "t_doubled": 0.992,
+     "inverted": 0.933,
+     "identity": 0.942
+    }
+   },
+   "roll": "identical by construction"
+  },
+  "all": {
+   "shared": {
+    "pairs": 360,
+    "passed": true,
+    "mean_common_pixels": 17717,
+    "mean": {
+     "ours": 0.0714,
+     "t_doubled": 0.1436,
+     "inverted": 0.2163,
+     "identity": 0.184
+    },
+    "ours_better_fraction": {
+     "t_doubled": 0.953,
+     "inverted": 0.95,
+     "identity": 0.95
+    }
+   },
+   "roll": {
+    "pairs": 326,
+    "passed": true,
+    "mean_common_pixels": 22053,
+    "mean": {
+     "ours": 0.0778,
+     "not_rolled": 0.2219
+    },
+    "ours_better_fraction": {
+     "not_rolled": 0.963
+    }
+   }
+  }
+ },
+ "manifest_digest": "1010b958e1eb12ad"
+}
