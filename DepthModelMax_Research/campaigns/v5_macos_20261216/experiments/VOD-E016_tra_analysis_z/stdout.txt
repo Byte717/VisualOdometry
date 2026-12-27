@@ -1,0 +1,63 @@
+VOD-E016 closed-form tap re-alignment (TRA) through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 10000, 'min_pixels': 50, 'registered': True, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+  vitl-W2401+TRA vs vitl   U  raw_absrel    log_ratio +66.70 [LB +43.02, UB +87.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   U  oracle_absrel log_ratio +35.39 [LB +30.69, UB +40.75] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   U  delta1        diff      -17.58 [LB -23.92, UB -11.64] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   U  abs_s_i       diff      +8.40 [LB +5.22, UB +12.33] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   K  raw_absrel    log_ratio +79.63 [LB +53.24, UB +100.57] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   K  oracle_absrel log_ratio +36.82 [LB +32.43, UB +41.86] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   K  delta1        diff      -14.52 [LB -20.83, UB -9.12] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   K  abs_s_i       diff      +8.67 [LB +5.41, UB +12.53] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   Kc raw_absrel    log_ratio +79.34 [LB +52.99, UB +99.97] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   Kc oracle_absrel log_ratio +35.39 [LB +30.61, UB +40.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   Kc delta1        diff      -13.28 [LB -19.54, UB -7.99] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitl   Kc abs_s_i       diff      +8.19 [LB +4.95, UB +12.11] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   U  raw_absrel    log_ratio +53.00 [LB +31.55, UB +68.08] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   U  oracle_absrel log_ratio +23.46 [LB +20.79, UB +26.58] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   U  delta1        diff      -17.63 [LB -23.14, UB -12.53] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   U  abs_s_i       diff      +7.59 [LB +4.55, UB +11.19] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   K  raw_absrel    log_ratio +56.18 [LB +28.75, UB +74.72] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   K  oracle_absrel log_ratio +23.56 [LB +19.77, UB +27.46] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   K  delta1        diff      -13.56 [LB -19.59, UB -8.48] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   K  abs_s_i       diff      +7.06 [LB +3.71, UB +10.91] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   Kc raw_absrel    log_ratio +53.43 [LB +25.98, UB +72.37] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   Kc oracle_absrel log_ratio +23.46 [LB +20.71, UB +26.54] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   Kc delta1        diff      -11.70 [LB -17.68, UB -6.58] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+TRA vs vitb   Kc abs_s_i       diff      +5.92 [LB +2.60, UB +9.82] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  raw_absrel    log_ratio -13.70 [LB -23.41, UB -4.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  oracle_absrel log_ratio -11.93 [LB -17.27, UB -6.75] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  delta1        diff      -0.05 [LB -2.17, UB +1.91] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  abs_s_i       diff      -0.81 [LB -1.72, UB +0.07] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  raw_absrel    log_ratio -23.45 [LB -31.34, UB -16.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  oracle_absrel log_ratio -13.26 [LB -18.79, UB -8.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  delta1        diff      +0.96 [LB +0.25, UB +1.66] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  abs_s_i       diff      -1.61 [LB -2.21, UB -1.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc raw_absrel    log_ratio -25.91 [LB -33.71, UB -18.32] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc oracle_absrel log_ratio -11.93 [LB -17.31, UB -6.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc delta1        diff      +1.58 [LB +0.71, UB +2.55] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc abs_s_i       diff      -2.28 [LB -2.89, UB -1.67] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+        vitl+TRA vs vitl   U  raw_absrel    log_ratio +20.70 [LB +11.23, UB +31.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   U  oracle_absrel log_ratio -0.00 [LB -0.01, UB -0.00] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   U  delta1        diff      -2.20 [LB -5.20, UB +0.17] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   U  abs_s_i       diff      +2.15 [LB +1.19, UB +3.30] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   K  raw_absrel    log_ratio +24.22 [LB +16.00, UB +32.57] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   K  oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   K  delta1        diff      -0.37 [LB -0.58, UB -0.17] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   K  abs_s_i       diff      +2.17 [LB +1.40, UB +2.98] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   Kc raw_absrel    log_ratio +23.32 [LB +15.46, UB +31.30] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   Kc oracle_absrel log_ratio -0.00 [LB -0.01, UB -0.00] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   Kc delta1        diff      -0.21 [LB -0.36, UB -0.08] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+        vitl+TRA vs vitl   Kc abs_s_i       diff      +1.88 [LB +1.14, UB +2.70] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']  [h16c:vitl+TRA+vitl: own common mask]
+
+Hypotheses for vitl-W2401+TRA (VOD-E016 registered read):
+  H16a: refuted; at log 1.35: refuted  point +0.66700 (ratio 1.9484) [LB +0.43019, UB +0.87011]  (TRA at least halves W's U raw-AbsRel excess over L; supported if the pooled log-ratio point (U raw AbsRel, subject vs L) <= 0.35 (Amendment 13: "<= +35%", half of E014's +70.2, log units x100); refuted otherwise; verdict_at_log_1_35 uses log 1.35 = 0.3001)
+  H16b: worse_than_B  point +0.53003 (ratio 1.6990) [LB +0.31546, UB +0.68079]  (W+TRA beats MoGe-2 ViT-B: paired UB of log(W+TRA / B) < 0 in U; supported if UB < 0; worse_than_B if LB > 0; else inconclusive)
+  H16c: refuted  point +0.20703 (ratio 1.2300) [LB +0.11230, UB +0.31714]  (control: vitl+TRA changes U raw AbsRel by less than 1% relative; supported if |log-ratio point (control vs L)| < log 1.01 = 0.00995; read on the control's own common mask (control and L only))
+  use: H16a fails: most of the frozen-head damage is not linearly recoverable; healing (VOD-E017, registered separately) is then the only route test (Amendment 13)
+  note: the TRA control moves U raw AbsRel by >= 1% (|log ratio| >= log 1.01): the fit itself perturbs the frozen heads, and the H16a/b reads include that perturbation
+
+E003 reproduction: {'vitl': {'label': 'vitl', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/L1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}, 'vitb': {'label': 'vitb', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/B1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}}
+
+[     8.5s] harness analyze complete: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E016_tra_analysis_z

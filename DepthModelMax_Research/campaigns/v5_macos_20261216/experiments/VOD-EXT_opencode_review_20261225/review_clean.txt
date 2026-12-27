@@ -1,0 +1,82 @@
+
+HYB221 is a promising candidate, but “within noise” currently means insufficient precision, not demonstrated parity. The largest risks are adaptive selection, cancellation across families, and causal conclusions stronger than the interventions support.
+
+Read all six files. Citation shorthand: STATE = CURRENT_STATE.md; R18 = round18.md; A = prereg_amendments_26_28.md; DESIGN = design_E022_next.md; E024 = e024_report.txt; E021 = e021_r1_table.txt. For unsectioned tables, citations identify rows or lines. OBSERVED includes calculations from reported numbers; HYPOTHESIS denotes interpretations requiring checks; SPECULATION denotes forecasts.
+
+1. CRITICAL: Parity is not established
+
+OBSERVED: HYB221’s U estimate is +1.80 lp, bounds [−4.20,+7.33]: approximately +1.82% AbsRel, compatible with −4.11% to +7.61%. K permits +5.62% degradation; Kc permits +4.48%. All upper bounds exceed +3 lp, approximately +3.05%. Neither equivalence within ±3 lp nor non-inferiority at +3 lp is demonstrated. A point-estimate parity rule is inadequate. The reported 5th/95th endpoints constitute a central 90% interval, each endpoint a one-sided 95% bound—not a two-sided 95% interval. [E024, settings and HYB221-versus-vitl rows; DESIGN §4]
+
+OBSERVED: Family cancellation matters: ARKitScenes +13.5 lp ≈ +14.45%, Argoverse2 −7.5 ≈ −7.23%, Taskonomy −0.7 ≈ −0.70%. Their equal-weight average is approximately +1.77 lp. A mixture assigning 50% to ARKitScenes and 25% each elsewhere yields +4.70 lp. “Parity” depends materially on the target population. [R18 §18.12]
+
+OBSERVED: Residual shape error is detectable: HYB221 U oracle +4.75 [1.91,7.48], K oracle +6.13 [3.14,9.33]. K/Kc δ1 also decline. Thus “shape nearly solved” is a judgment, not a demonstrated equivalence result. [E024, HYB221-versus-vitl rows; R18 §18.14]
+
+2. CRITICAL: Selection and uncertainty are incompletely accounted for
+
+OBSERVED: The estimand is
+100/3 × Σfamily log(mean-frame AbsRel_student / mean-frame AbsRel_teacher).
+It is neither the mean image-level log-ratio nor the ratio of pooled AbsRel. Pairing must preserve identical images, masks and sampled groups for both models; taking logs after averaging gives high-error frames substantial influence. The report specifies independent within-family resampling, not an undifferentiated 26-group bootstrap. [DESIGN, opening; E024, settings]
+
+HYPOTHESIS: Coverage may be fragile with only 26 groups divided across three families. Group definitions, cross-group dependence, family counts, exclusions and influential scenes need auditing. Ten thousand bootstrap draws improve numerical precision, not information content. These intervals condition on the three selected families and fitted models; they do not capture unseen-family or optimisation variability. Cheapest check: paired leave-one-group-out influence analysis and family-stratified sensitivity intervals. [R18, opening; A26 §6]
+
+OBSERVED: Repeated dev inspection and HYB221’s selection on oracle/K/Kc are explicitly disclosed. Disclosure does not restore nominal post-selection coverage, and registering the next experiment cannot erase earlier adaptive choices. The record supports exploratory nomination, not confirmatory significance. [A27 §§1–3; R18 §18.12]
+
+OBSERVED: E021 and E028 have unadjusted co-primaries. If either success triggers a claim, two independent null tests produce 9.75% probability of at least one false positive; dependence changes this, with a 10% Bonferroni upper bound. Conversely, requiring both endpoints for one conjunctive claim does not automatically require multiplicity correction. Specify the decision logic; use Holm or allocated alpha for separate success claims. [A26 §4; A27 §3]
+
+OBSERVED: Provenance needs reconciliation: E024 says “registered: False,” “eval_registered: False,” and “analysis not registered,” while STATE calls E024 registered with no deviations. This could be metadata, but the authoritative analysis specification is missing from this packet. [E024, settings and “VOD-E024 hypotheses”; STATE, E024 section]
+
+3. HIGH: Mechanistic conclusions exceed the evidence
+
+OBSERVED: “Head re-fit changes scale, not shape” is overbroad. T’s U oracle worsens 14.08→15.56, but K oracle worsens 15.94→17.96, exceeding the stated ≤1.5 lp. W-bc’s U oracle improves 46.29→35.88. Even small aggregate oracle changes do not establish unchanged spatial predictions. Cheapest decisive check: paired oracle-change intervals and E029’s scale-only/dense-only compositions, including their interaction rather than interpreting absolute “shares” causally. [A28 §1; E021, oracle rows; A26 §8]
+
+HYPOTHESIS: Teacher-scale substitution demonstrates a useful intervention on frozen T0, not that its entire error is intrinsically one scalar or that this scalar is learnable. T0 improves 6.18→1.14, but the quick improvement interval crosses zero; healed b1 remains +8.06. Teacher focal biases and favourable student offsets can cancel shape errors. No HYB221 teacher-scale substitution is supplied, so extending T0’s diagnosis to HYB221 is unsupported. Cheapest check: HYB221’s crossed student/teacher scale and focal interventions, scored per family on fixed pixels. [DESIGN §1 F1/F3 and Corrections §3; R18 §18.12]
+
+HYPOTHESIS: K gains do not isolate shape: K still contains scale and focal/shift-solver effects. E022’s learning-rate comparison supports reduced damage for that tied run, not a universal “small steps only” prescription; width did not benefit. Cheapest checks: fixed-focal, scale-aligned spatial residuals and a paired-seed replication only if the learning-rate mechanism determines the next recipe. [DESIGN §1 F1; R18 §§18.9–18.10]
+
+OBSERVED: The degenerate-batch explanation is incomplete: representative calibration still gives mask weights around 95–100 for healing, or 60 for R1. Loss share is not gradient share, and mask-quiet tied gradients were already 6.2× width’s. Cheapest check: per-term gradient norms, directions and spike contributions on representative batches. [A26 §1(d); DESIGN §2 H-α]
+
+OBSERVED: E023 establishes local non-inferiority within +2 lp, not “free” pruning universally. E024 changes a construction bundle; it does not isolate composed MLPs from rank allocation and block-0 pruning. Compare against existing TB0 first; add a matched-rank ablation only if component attribution matters. HYBiso also failed its own local gate, admitted through cap scope; its near-B raw point estimate hides oracle degradation versus B. [R18 §§18.11–18.12; STATE, E024 execution; E024, gate and HYBiso-versus-vitb rows]
+
+4. HIGH: What the next experiments can actually discriminate
+
+E027
+
+SPECULATION: Capping should reduce mask-driven spikes, but U improvement versus b1 is more plausible than improvement versus untouched T0. Tied coupling and optimisation instability remain rivals. [DESIGN §2; A26 §6]
+
+HYPOTHESIS: E027 identifies the total effect of this weight intervention for one trajectory, not the proposed Adam-state mechanism. Identical starts do not make later focal-bias interference cancel. Its registered conjunctive “falsifier” is too narrow: failure to meet it does not validate the mask explanation. Require gradient diagnostics, mask quality/coverage, and improvement versus u0 before adopting healing. [DESIGN §4.1]
+
+E028
+
+OBSERVED: The 1,056 augmented views represent 33 independent training groups, not 1,056 independent examples. Group-held-out CV is appropriate, but selecting λ and reporting its minimum CV error on the same folds makes G28 optimistic. Use nested group evaluation or explicitly label G28 a tuning gate. Check unaugmented-view performance separately from crop-heavy CV. [A26 §7; DESIGN §4.3]
+
+HYPOTHESIS: G28’s 10% RMS advantage means 19% lower MSE versus bias-only; failing it does not establish unpredictability or require trunk healing. It can reject a useful bias correction. Passing it establishes neither GT improvement nor unseen-family transfer. Ridge targets squared teacher-scale error, whereas the endpoint is nonlinear AbsRel. [DESIGN §4.3]
+
+SPECULATION: T0 may gain roughly 1–3 lp; HYB221 may gain little or worsen because its current scale-error summary already beats the teacher’s. These are heuristic forecasts, not calibrated intervals. Compare SPR against both frozen and bias-only, and add HYB221-versus-SPRb explicitly; inspect family-specific teacher-distance changes. [DESIGN §1 F1; A27 §3]
+
+E030
+
+OBSERVED: E030 is planned, not yet specified sufficiently for causal review. [A27 §6; A28 §10]
+
+SPECULATION: Modest geometry gains with uncertain U are likelier than reliable parity, given prior tied healing damage. HYB221’s composed structure may respond differently to the cap. Freeze the starting checkpoint, SPR ordering, objective, trainable tensors, seed and final update before running. A combined cap+SPR+heal improvement alone cannot identify which component helped. [R18 §§18.9–18.12]
+
+5. CRITICAL: Minimum defensible final protocol
+
+HYPOTHESIS/RECOMMENDATION: Freeze one exported candidate and analysis before one untouched confirmation read. Use independent scene/sequence groups with documented duplicate checks; distinguish new scenes from genuinely unseen families. Predeclare family weights and minimum group counts, plus per-family degradation guardrails. Require UB<+3 lp for non-inferiority, or both bounds inside ±3 for equivalence; justify the margin prospectively. Resolve multiplicity across claimed modes. [A27 §5; DESIGN §4]
+
+OBSERVED: Precision is presently inadequate. A rough normal approximation gives SE≈3.5 lp from HYB221’s interval. Under unchanged variance, approximately 220 groups would give 80% power for a +3-lp non-inferiority test if the true gap were zero; a true +1.8-lp gap could require over 1,000. These are planning approximations, not sample-size guarantees. [E024, HYB221 U row]
+
+HYPOTHESIS/RECOMMENDATION: Lock U’s no-intrinsics protocol; specify K’s calibration, crop/resize transformations, solver, depth range, failures and masks. Score fixed GT-valid pixels and report prediction coverage. Lock token budget: teacher performance changed at 3,600 versus 1,200 tokens. [DESIGN, opening; E024, settings; R18 §18.2]
+
+OBSERVED: HYB221 has only 114,831 parameters of cap headroom. Audit the final deployed artifact, including adapters: folding private updates into tied weights may require storage duplication. Parameter reduction also does not establish runtime/memory savings. [A27 §1; R18 §§18.6,18.9]
+
+Five highest-value actions
+
+1. Statistical/provenance audit. Cost: approximately 1–2 CPU hours, no MPS. Recompute paired influence/family sensitivity and reconcile registration flags. Change plan if a few groups or weighting choices determine nomination. [E024, settings; A27 §2]
+
+2. HYB221 scale/focal counterfactuals plus E029 interactions. Cost: minutes with dumps; approximately 0.6 MPS-hour for E029. Change plan if teacher scale fails to help HYB221: stop calling scale its established bottleneck. [DESIGN §§1,4.4]
+
+3. Finish E027 with gradient diagnostics. Cost: 1.0–1.2 MPS-hours; an additional paired-seed comparison roughly twice that. Adopt cap-based healing only if gains survive mechanism checks and comparison with u0. [DESIGN §4.1]
+
+4. Strengthen E028 evaluation. Cost: roughly 1.5–2 MPS-hours for expanded subjects, plus CPU nested CV. Prefer bias-only if ridge adds nothing; expand independent groups if CV gains fail to transfer. [DESIGN §4.3; A28 §5]
+
+5. Freeze E030/export and confirmation protocol. Cost: hours of CPU planning; approximately 1–1.5 MPS-hours for a short E030 pilot, extrapolated. Stop escalation if export exceeds cap, healing damages HYB221, or confirmation precision is unaffordable. Run GPU jobs sequentially on the M5/34-GB machine. [R18 §18.13; A28 §10]

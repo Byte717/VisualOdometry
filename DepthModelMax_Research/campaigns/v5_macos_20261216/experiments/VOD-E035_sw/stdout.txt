@@ -1,0 +1,121 @@
+[23:03:27] w = 1 regression reproduces HYB221: {"mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318", "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15", "planned_trunk_net": 220907008, "dp_cost": 37128192, "passed": true}
+[23:03:27] SW 0: trunk 220,907,008, surrogate change -10.9 %
+[23:03:27]       1-2 qkv   23 -> 19
+[23:03:27]       1-2 proj  1 -> 1
+[23:03:27]       1-2 fc1   14 -> 10
+[23:03:27]       1-2 fc2   48 -> 41
+[23:03:27]       3-4 qkv   48 -> 24
+[23:03:27]       3-4 proj  15 -> 8
+[23:03:27]       3-4 fc1   94 -> 61
+[23:03:27]       3-4 fc2   61 -> 31
+[23:03:27]       5-6 qkv   124 -> 74
+[23:03:27]       5-6 proj  53 -> 30
+[23:03:27]       7-8 qkv   128 -> 76
+[23:03:27]       7-8 proj  115 -> 69
+[23:03:27]      9-10 qkv   153 -> 106
+[23:03:27]      9-10 proj  untie -> untie
+[23:03:27]     11-12 qkv   231 -> 179
+[23:03:27]     11-12 proj  untie -> untie
+[23:03:27]     13-14 qkv   250 -> 213
+[23:03:27]     13-14 proj  untie -> untie
+[23:03:27]     15-16 qkv   273 -> untie
+[23:03:27]     15-16 proj  untie -> untie
+[23:03:27]     17-18 qkv   untie -> untie
+[23:03:27]     17-18 proj  untie -> untie
+[23:03:27]       5-6 mlp   {'kappa': 2048, 'r1': 101, 'fc2': 'untie'} -> {'kappa': 1536, 'r1': 75, 'fc2': 'untie'}
+[23:03:27]       7-8 mlp   {'kappa': 2560, 'r1': 150, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 150, 'fc2': 'untie'}
+[23:03:27]      9-10 mlp   {'kappa': 2560, 'r1': 206, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:27]     11-12 mlp   {'kappa': 3072, 'r1': 250, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:27]     13-14 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:27]     15-16 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:27]     17-18 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:27] SW 1: trunk 220,907,008, surrogate change -11.7 %
+[23:03:27]       1-2 qkv   23 -> 19
+[23:03:27]       1-2 proj  1 -> 1
+[23:03:27]       1-2 fc1   14 -> 14
+[23:03:27]       1-2 fc2   48 -> 47
+[23:03:27]       3-4 qkv   48 -> 24
+[23:03:27]       3-4 proj  15 -> 8
+[23:03:27]       3-4 fc1   94 -> 56
+[23:03:27]       3-4 fc2   61 -> 31
+[23:03:27]       5-6 qkv   124 -> 85
+[23:03:27]       5-6 proj  53 -> 38
+[23:03:27]       7-8 qkv   128 -> 76
+[23:03:27]       7-8 proj  115 -> 69
+[23:03:27]      9-10 qkv   153 -> 123
+[23:03:27]      9-10 proj  untie -> untie
+[23:03:27]     11-12 qkv   231 -> 164
+[23:03:27]     11-12 proj  untie -> untie
+[23:03:27]     13-14 qkv   250 -> 228
+[23:03:27]     13-14 proj  untie -> untie
+[23:03:27]     15-16 qkv   273 -> untie
+[23:03:27]     15-16 proj  untie -> untie
+[23:03:27]     17-18 qkv   untie -> untie
+[23:03:27]     17-18 proj  untie -> untie
+[23:03:27]       5-6 mlp   {'kappa': 2048, 'r1': 101, 'fc2': 'untie'} -> {'kappa': 1536, 'r1': 75, 'fc2': 'untie'}
+[23:03:27]       7-8 mlp   {'kappa': 2560, 'r1': 150, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 150, 'fc2': 'untie'}
+[23:03:27]      9-10 mlp   {'kappa': 2560, 'r1': 206, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:27]     11-12 mlp   {'kappa': 3072, 'r1': 250, 'fc2': 'untie'} -> {'kappa': 3072, 'r1': 206, 'fc2': 'untie'}
+[23:03:27]     13-14 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:27]     15-16 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:27]     17-18 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28] SW 2: trunk 220,907,008, surrogate change -10.5 %
+[23:03:28]       1-2 qkv   23 -> 19
+[23:03:28]       1-2 proj  1 -> 1
+[23:03:28]       1-2 fc1   14 -> 14
+[23:03:28]       1-2 fc2   48 -> 47
+[23:03:28]       3-4 qkv   48 -> 24
+[23:03:28]       3-4 proj  15 -> 8
+[23:03:28]       3-4 fc1   94 -> 74
+[23:03:28]       3-4 fc2   61 -> 33
+[23:03:28]       5-6 qkv   124 -> 74
+[23:03:28]       5-6 proj  53 -> 27
+[23:03:28]       7-8 qkv   128 -> 81
+[23:03:28]       7-8 proj  115 -> 69
+[23:03:28]      9-10 qkv   153 -> 112
+[23:03:28]      9-10 proj  untie -> untie
+[23:03:28]     11-12 qkv   231 -> 199
+[23:03:28]     11-12 proj  untie -> untie
+[23:03:28]     13-14 qkv   250 -> 209
+[23:03:28]     13-14 proj  untie -> untie
+[23:03:28]     15-16 qkv   273 -> 278
+[23:03:28]     15-16 proj  untie -> untie
+[23:03:28]     17-18 qkv   untie -> untie
+[23:03:28]     17-18 proj  untie -> untie
+[23:03:28]       5-6 mlp   {'kappa': 2048, 'r1': 101, 'fc2': 'untie'} -> {'kappa': 1536, 'r1': 75, 'fc2': 'untie'}
+[23:03:28]       7-8 mlp   {'kappa': 2560, 'r1': 150, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:28]      9-10 mlp   {'kappa': 2560, 'r1': 206, 'fc2': 'untie'} -> {'kappa': 3072, 'r1': 206, 'fc2': 'untie'}
+[23:03:28]     11-12 mlp   {'kappa': 3072, 'r1': 250, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 250, 'fc2': 'untie'}
+[23:03:28]     13-14 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28]     15-16 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28]     17-18 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28] SW final: trunk 220,907,008, surrogate change -11.1 %
+[23:03:28]       1-2 qkv   23 -> 19
+[23:03:28]       1-2 proj  1 -> 1
+[23:03:28]       1-2 fc1   14 -> 11
+[23:03:28]       1-2 fc2   48 -> 44
+[23:03:28]       3-4 qkv   48 -> 24
+[23:03:28]       3-4 proj  15 -> 8
+[23:03:28]       3-4 fc1   94 -> 61
+[23:03:28]       3-4 fc2   61 -> 31
+[23:03:28]       5-6 qkv   124 -> 74
+[23:03:28]       5-6 proj  53 -> 28
+[23:03:28]       7-8 qkv   128 -> 76
+[23:03:28]       7-8 proj  115 -> 69
+[23:03:28]      9-10 qkv   153 -> 109
+[23:03:28]      9-10 proj  untie -> untie
+[23:03:28]     11-12 qkv   231 -> 173
+[23:03:28]     11-12 proj  untie -> untie
+[23:03:28]     13-14 qkv   250 -> 212
+[23:03:28]     13-14 proj  untie -> untie
+[23:03:28]     15-16 qkv   273 -> untie
+[23:03:28]     15-16 proj  untie -> untie
+[23:03:28]     17-18 qkv   untie -> untie
+[23:03:28]     17-18 proj  untie -> untie
+[23:03:28]       5-6 mlp   {'kappa': 2048, 'r1': 101, 'fc2': 'untie'} -> {'kappa': 1536, 'r1': 75, 'fc2': 'untie'}
+[23:03:28]       7-8 mlp   {'kappa': 2560, 'r1': 150, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 150, 'fc2': 'untie'}
+[23:03:28]      9-10 mlp   {'kappa': 2560, 'r1': 206, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:28]     11-12 mlp   {'kappa': 3072, 'r1': 250, 'fc2': 'untie'} -> {'kappa': 2560, 'r1': 206, 'fc2': 'untie'}
+[23:03:28]     13-14 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28]     15-16 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}
+[23:03:28]     17-18 mlp   {'kappa': 3072, 'r1': 'untie', 'fc2': 'untie'} -> {'kappa': 3584, 'r1': 'untie', 'fc2': 'untie'}

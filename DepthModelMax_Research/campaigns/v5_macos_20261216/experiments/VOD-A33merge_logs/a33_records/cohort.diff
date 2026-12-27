@@ -1,0 +1,290 @@
+--- research_reset/vodepth/cohort.py	2026-12-24 19:40:13
++++ /private/tmp/claude-502/s/825626827942/scratchpad/vodstage8/research_reset/vodepth/cohort.py	2026-12-26 13:46:55
+@@ -36,6 +36,11 @@
+   "not verified" and marks ranking eligibility as pending the lead's exposure audit.  Overlap of every source with
+   our buckets (e.g. S7 dev/train groups landing in our train bucket) is reported in plan['exposure']['overlap'].
+ 
++Train exposure (VOD-E033): train picks may include exposed groups unless `--set FAMILY.train_unexposed=1`; then they
++skip the family's whole exposure set (including --exposed files, e.g. an earlier cohort's frames.jsonl; such a file that
++yields no record blocks the plan).  Fetch: a done marker whose npz is absent under --out-root fails that group, and an
++existing <out_root>/frames.jsonl is rewritten only by the plan that wrote it (sidecar frames.plan.json).
++
+ Policy (VOD-PREREG section 5 defaults, REG): up to 4 frames per group; dev_select 20 groups x 4 per family for
+ ARKitScenes and Argoverse2 and 12 x 4 for Taskonomy, train 25 x 4 and 12 x 4.  All three ranking families are planned
+ and fetched by default (R17 l.5232; R15 P0.3 l.4262).  Each split's projected bytes must be <= 0.6 GB (R15 P0.3 table):
+@@ -121,6 +126,11 @@
+     'Taskonomy': dict(dev_frames=48, dev_per_group=4, train_frames=48, train_per_group=4, max_per_group=4, fixed=True),
+ }
+ MAX_FRAMES_PER_GROUP = 4      # VOD-PREREG section 5
++# VOD-E033: optional per-family policy key (`--set FAMILY.train_unexposed=1`).  Deliberately NOT an entry of POLICY: it
++# is present in a policy only when True, so default plans and recorded configs are unchanged.  True: train picks skip
++# every group of the family's exposure set (the set that already excludes groups from dev_select / dev_estimate).
++TRAIN_UNEXPOSED = 'train_unexposed'
++PLAN_SIDECAR = 'frames.plan.json'      # <out_root>/frames.plan.json: the plan that wrote <out_root>/frames.jsonl
+ # Byte estimates (charged bytes; SPEC unless stated).  ARKit/AV2 per-frame values are the prep modules'
+ # est_bytes_per_frame(); AV2 listings are charged the bounded 500 kB estimate (S3 sends chunked bodies, s6/cohort.py).
+ # Taskonomy: bytes per RGB view 279,601 is DERIVED so that the first-attempt prefix formula of prep Taskonomy.fetch
+@@ -519,7 +529,9 @@
+         for s in x['exposure']:
+             overlap.setdefault(s, collections.Counter())[x['role']] += 1
+     dev, dev_skip = pick_role(family, clean['dev_select'], 'dev_select', policy, probe)
+-    train, train_skip = pick_role(family, by_role['train'], 'train', policy, probe)
++    unexposed = bool(policy.get(TRAIN_UNEXPOSED))
++    train_pool = clean['train'] if unexposed else by_role['train']
++    train, train_skip = pick_role(family, train_pool, 'train', policy, probe)
+     digest = hashlib.sha256(json.dumps(sorted((x['group'], x['bucket']) for x in rows.values())).encode()).hexdigest()
+ 
+     def summary(picks, role):
+@@ -528,12 +540,13 @@
+                    buckets={r: len(by_role[r]) for r in ROLES},
+                    exposed={r: len(by_role[r])-len(clean[r]) for r in ROLES},
+                    eligible={'dev_select': len(clean['dev_select']), 'dev_estimate': len(clean['dev_estimate']),
+-                             'train': len(by_role['train'])},
++                             'train': len(train_pool)},
+                    dev_estimate_groups=sorted(x['group'] for x in clean['dev_estimate']),
+                    exposed_dev_groups={r: sorted(x['group'] for x in by_role[r] if x['exposure']) for r in ('dev_select', 'dev_estimate')},
+                    exposure_overlap={s: dict(v) for s, v in sorted(overlap.items())},
+                    picks={'dev_select': summary(dev, 'dev_select'), 'train': summary(train, 'train')},
+-                   skipped=dev_skip+train_skip, policy=dict(policy), candidate_digest=digest,
++                   skipped=dev_skip+train_skip,
++                   policy={k: v for k, v in policy.items() if k != TRAIN_UNEXPOSED or v}, candidate_digest=digest,
+                    ranking_eligibility='pending lead exposure audit (R15 l.4174-4178)',
+                    firewall_rule=FIREWALL_DOC.get(family))
+     return section, dev+train, list(rows.values())
+@@ -822,6 +835,74 @@
+     """Per-group completion marker; changes if the planned frames or fetch parameters change."""
+     ident = json.dumps([row['dataset'], str(row['group']), row['role'], row['frames'], row['info'], layout], sort_keys=True, default=str)
+     return hashlib.sha256(ident.encode()).hexdigest()[:24]
++
++
++def missing_npz(records: Sequence[dict], out_root: Path) -> List[str]:
++    """npz paths (relative) of the 'ok' records that do not exist under out_root.  The done markers live in STATE,
++    which does not depend on --out-root, so a marker may name frames written under another folder."""
++    return [str(r.get('npz')) for r in records
++            if r.get('status') == 'ok' and not (r.get('npz') and (Path(out_root)/r['npz']).is_file())]
++
++
++def missing_reason(missing: Sequence[str], out_root: Path, done: Path) -> str:
++    return (f'done marker {done} exists but {len(missing)} npz file(s) are absent under {out_root} (first: '
++            f'{missing[0]}); no frames.jsonl row is written for this group (use the --out-root that holds them)')
++
++
++def frames_plan_refusal(out_root: Path, plan: dict, plan_sha256: str, layout: str, state_dir: Path) -> Optional[str]:
++    """Why fetch must not (re)write <out_root>/frames.jsonl for this plan, or None.  A frames.jsonl with a sidecar is
++    rewritten only by the same plan file (sha256) and layout.  One without a sidecar (written before the sidecar
++    existed) is rewritten only if it is exactly this plan's: every row is a record of this plan's done markers, every
++    planned group has a row, the rewrite would neither add nor drop a frame (every 'ok' marker frame of those groups
++    is in it, every npz it names is under out_root), and the plan is not a train_unexposed plan (none predates the
++    sidecar)."""
++    out_root = Path(out_root)
++    frames_path, side = out_root/'frames.jsonl', out_root/PLAN_SIDECAR
++    if not (frames_path.exists() or frames_path.is_symlink()):
++        return None
++    head = f'{frames_path} exists and was written from a different plan'
++    if side.exists() or side.is_symlink():
++        try:
++            rec = json.loads(side.read_text())
++            prev_sha, prev_layout = rec['plan_sha256'], rec['layout']
++        except (OSError, ValueError, KeyError, TypeError) as e:
++            return f'{head}: unreadable sidecar {side} ({type(e).__name__})'
++        if prev_sha == plan_sha256 and prev_layout == layout:
++            return None
++        return (f'{head}: {side} records plan sha256 {prev_sha} layout {prev_layout}, this fetch is {plan_sha256} '
++                f'layout {layout}; use a new --out-root')
++    if any(p.get(TRAIN_UNEXPOSED) for p in (plan.get('policy') or {}).values()):
++        return f'{head}: it has no {PLAN_SIDECAR} and this is a train_unexposed plan; use a new --out-root'
++    planned = {(g['dataset'], str(g['group'])): g for g in plan['groups']}
++    markers: Dict[Tuple[str, str], set] = {}
++    kept: Dict[Tuple[str, str], set] = {}       # marker frames a rewrite would emit
++    seen: Dict[Tuple[str, str], set] = {}
++    try:
++        for r in read_jsonl(frames_path):
++            key = (r['dataset'], str(r['group']))
++            g = planned.get(key)
++            if g is None or g['role'] != r['role']:
++                return f"{head}: no {PLAN_SIDECAR}, and its group {key} ({r['role']}) is not in this plan"
++            if key not in markers:
++                done = Path(state_dir)/f'{state_key(g, layout)}.json'
++                recs = json.loads(done.read_text()) if done.is_file() else []
++                markers[key] = {(f.get('id'), f.get('npz_sha256')) for f in recs}
++                kept[key] = {(f.get('id'), f.get('npz_sha256')) for f in recs if f.get('status') == 'ok'}
++            if (r['id'], r.get('npz_sha256')) not in markers[key]:
++                return f"{head}: no {PLAN_SIDECAR}, and frame {r['id']} of {key} is not a frame of this plan"
++            if r.get('npz') and not (out_root/r['npz']).is_file():
++                return f"{head}: no {PLAN_SIDECAR}, and a rewrite would drop rows (absent: {r['npz']})"
++            seen.setdefault(key, set()).add((r['id'], r.get('npz_sha256')))
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        return f'{head}: no {PLAN_SIDECAR} and it cannot be checked ({type(e).__name__}: {e})'
++    added = sorted(k for k in seen if kept[k]-seen[k])
++    if added:
++        return f'{head}: no {PLAN_SIDECAR}, and a rewrite would add frames to {len(added)} group(s) (first: {added[0]})'
++    absent = sorted(set(planned)-set(seen))
++    if absent:
++        return (f'{head}: no {PLAN_SIDECAR}, and {len(absent)} planned group(s) have no row in it (first: {absent[0]}); '
++                'use a new --out-root')
++    return None
+ 
+ 
+ def run_fetch(plan: dict, *, families: Sequence[str], roles: Sequence[str], caps: Dict[str, int], layout: str,
+@@ -868,7 +949,17 @@
+             return dict(row=row, status='not_run', reason=reason, frames=[])
+         done = state_dir/f'{state_key(row, layout)}.json'
+         if done.is_file():
+-            return dict(row=row, status='done_before', frames=json.loads(done.read_text()))
++            recs = json.loads(done.read_text())
++            gone = missing_npz(recs, out_root)
++            if not gone:
++                return dict(row=row, status='done_before', frames=recs)
++            res = dict(row=row, status='failed', reason=missing_reason(gone, out_root, done), frames=[])
++            emit(failures, dict(dataset=fam, group=row['group'], role=row['role'], reason=res['reason']))
++            try:
++                log(f"[fetch] {fam} {row['role']} {row['group']}: failed reason={res['reason']}")
++            except Exception:  # noqa: BLE001
++                pass
++            return res
+         t0 = time.time()
+         try:
+             recs, cleanup = fetch_group(row, get_reader(fam), layout, out_root)
+@@ -927,17 +1018,28 @@
+             n_ok += f.get('status') == 'ok'
+         if res['status'] in ('ok', 'done_before') and n_ok < row['frames']:
+             short.append(dict(dataset=row['dataset'], group=row['group'], role=row['role'], planned=row['frames'], ok=n_ok))
+-    return dict(results=results, frames=frames, ok_frames=collect_done(plan, layout, state_dir),
++    missing: List[dict] = []
++    ok_frames = collect_done(plan, layout, state_dir, out_root=out_root, missing=missing)
++    return dict(results=results, frames=frames, ok_frames=ok_frames, missing_npz_groups=missing,
+                 counts={k: dict(v) for k, v in counts.items()}, short_groups=short, stopped=stopped)
+ 
+ 
+-def collect_done(plan: dict, layout: str, state_dir: Path) -> List[dict]:
+-    """All completed groups of this plan and layout (any earlier run), status 'ok' frames only, sorted."""
++def collect_done(plan: dict, layout: str, state_dir: Path, *, out_root: Optional[Path] = None,
++                 missing: Optional[List[dict]] = None) -> List[dict]:
++    """All completed groups of this plan and layout (any earlier run), status 'ok' frames only, sorted.  With out_root,
++    a group whose marker names an npz absent under it is left out whole and appended to `missing`."""
+     out = []
+     for row in plan['groups']:
+         p = Path(state_dir)/f'{state_key(row, layout)}.json'
+         if p.is_file():
+-            out += [f for f in json.loads(p.read_text()) if f.get('status') == 'ok']
++            recs = json.loads(p.read_text())
++            gone = missing_npz(recs, out_root) if out_root is not None else []
++            if gone:
++                if missing is not None:
++                    missing.append(dict(dataset=row['dataset'], group=row['group'], role=row['role'],
++                                        reason=missing_reason(gone, out_root, p)))
++                continue
++            out += [f for f in recs if f.get('status') == 'ok']
+     return sorted(out, key=lambda f: (f['role'], f['dataset'], str(f['group']), f['id']))
+ 
+ 
+@@ -980,6 +1082,8 @@
+             problems.append(f'{fam}/{gid}: firewall: {fw}')
+         if g['role'] == 'dev_select' and g.get('exposure'):
+             problems.append(f'{fam}/{gid}: exposed group in dev_select')
++        if g['role'] == 'train' and g.get('exposure') and (plan.get('policy') or {}).get(fam, {}).get(TRAIN_UNEXPOSED):
++            problems.append(f'{fam}/{gid}: exposed group in train of a train_unexposed plan')
+         if (fam, gid) in planned:
+             problems.append(f'{fam}/{gid}: planned twice')
+         planned[(fam, gid)] = g
+@@ -1077,6 +1181,15 @@
+     for s in sets:
+         key, value = s.split('=', 1)
+         fam, field = key.split('.', 1)
++        if fam in policy and field == TRAIN_UNEXPOSED:
++            v = value.strip().lower()
++            if v not in ('1', '0', 'true', 'false'):
++                raise ValueError(f'{key}={value}: expected 1, 0, true or false')
++            if v in ('1', 'true'):
++                policy[fam][field] = True
++            else:
++                policy[fam].pop(field, None)
++            continue
+         if fam not in policy or field not in policy[fam]:
+             raise ValueError(f'unknown policy key {key}')
+         policy[fam][field] = _num(value)
+@@ -1108,6 +1221,18 @@
+     return rows, hashlib.sha256(json.dumps([[f, g] for f, g, _ in rows]).encode()).hexdigest()
+ 
+ 
++def unread_exposed(extra: Sequence[str], sources: Sequence[dict], base: Path = A.REPO) -> List[str]:
++    """--exposed files that contributed no record (absent, unreadable, over the scan limit or without a group)."""
++    scanned = {s['path'] for s in sources if s.get('status') == 'scanned'}
++
++    def label(p):
++        try:
++            return str(Path(p).relative_to(base))
++        except ValueError:
++            return str(Path(p))
++    return [str(p) for p in extra if label(p) not in scanned]
++
++
+ def exposure_path(plan_path: Path) -> Path:
+     return Path(plan_path).with_name(Path(plan_path).stem+'.exposure.json')
+ 
+@@ -1136,6 +1261,10 @@
+     used_before = budget.used()
+     exposure, sources = scan_exposure([A.REPO/r for r in EXPOSURE_ROOTS], extra=[Path(p) for p in a.exposed])
+     exposure_rows, exposure_sha = exposure_digest(exposure)
++    if any(p.get(TRAIN_UNEXPOSED) for p in policy.values()):
++        unread = unread_exposed(a.exposed, sources)
++        if unread:     # a mistyped path would silently fetch "unexposed" groups that were already read
++            return _blocked(exp, 'plan', f'train_unexposed: --exposed file(s) gave no group record: {unread}')
+     print(f'exposure scan: {len(exposure)} (family, group) pairs from {sum(s.get("status") == "scanned" for s in sources)} '
+           f'files; list sha256 {exposure_sha}', flush=True)
+     families, groups, table, failed = {}, [], [], False
+@@ -1245,7 +1374,8 @@
+ 
+ 
+ def cmd_fetch(a, exp: A.Experiment, budget: A.Budget) -> int:
+-    plan = json.loads(Path(a.plan).read_text())
++    plan_bytes = Path(a.plan).read_bytes()
++    plan, plan_sha = json.loads(plan_bytes), hashlib.sha256(plan_bytes).hexdigest()
+     if plan.get('schema') != 'vod-cohort-plan/1' or not plan.get('complete') or not plan.get('check', {}).get('ok'):
+         print('plan is not a complete, checked vod-cohort-plan/1')
+         return 2
+@@ -1272,6 +1402,9 @@
+     out_root = Path(a.out_root) if a.out_root else A.DATA/a.layout
+     if not A._inside(out_root/'frames.jsonl', A.ROOT):
+         return _blocked(exp, 'fetch', f'--out-root {out_root} is outside the scratch root {A.ROOT}')
++    refusal = frames_plan_refusal(out_root, plan, plan_sha, a.layout, STATE)
++    if refusal:
++        return _blocked(exp, 'fetch', refusal)
+     print(json.dumps(dict(families=families, roles=roles, layout=a.layout, out_root=str(out_root), caps=caps,
+                           used={f: budget.used(f) for f in families}, total_used=budget.used(), total_cap=budget.cap,
+                           est_bytes={f: sum(g['est_bytes'] for g in plan['groups'] if g['dataset'] == f and g['role'] in roles)
+@@ -1282,6 +1415,8 @@
+     text = ''.join(json.dumps(f, sort_keys=True, default=str)+'\n' for f in res['ok_frames'])
+     frames_path = out_root/'frames.jsonl'
+     out_root.mkdir(parents=True, exist_ok=True)
++    A.write_json_atomic(out_root/PLAN_SIDECAR,          # before frames.jsonl: an interruption leaves it claimed
++                        dict(plan=str(a.plan), plan_sha256=plan_sha, layout=a.layout))
+     tmp = frames_path.with_name('frames.jsonl.tmp')
+     tmp.write_text(text)
+     os.replace(tmp, frames_path)
+@@ -1293,7 +1428,8 @@
+             w.writerow(per_image_row(r))
+     chk = check_plan(plan, res['ok_frames'], data_root=out_root, s7_frames=A.REPO/'research_reset'/'architecture_v1'/'s7'/'frames.jsonl')
+     bad = [r for r in res['results'] if r['status'] in ('failed', 'not_run')]
+-    summary = dict(status='complete' if not bad else 'incomplete', seconds=round(time.time()-t0, 1), layout=a.layout,
++    missing = res['missing_npz_groups']
++    summary = dict(status='complete' if not (bad or missing) else 'incomplete', seconds=round(time.time()-t0, 1), layout=a.layout,
+                    frames_file=str(frames_path), frames_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                    frames_ok=len(res['ok_frames']), counts=res['counts'], stopped=res['stopped'],
+                    short_groups=res['short_groups'],
+@@ -1303,11 +1439,13 @@
+                    failed_frames=[dict(id=f['id'], reason=f.get('reason')) for f in res['frames'] if f.get('status') == 'failed'],
+                    bytes={f: budget.used(f) for f in families}, caps=caps, total_bytes=budget.used(),
+                    footprint=A.footprint(A.SCRATCH, cap=None, min_free=None), check=chk, licence=licence,
+-                   plan=str(a.plan), plan_sha256=A.sha256_file(Path(a.plan)))
++                   plan=str(a.plan), plan_sha256=plan_sha)
++    if missing:
++        summary['missing_npz_groups'] = missing
+     exp.write('summary.json', summary)
+     print(json.dumps({k: summary[k] for k in ('status', 'frames_ok', 'counts', 'stopped', 'bytes', 'total_bytes', 'footprint')}, indent=1))
+     print('check ok' if chk['ok'] else f"check problems: {chk['problems'][:10]}")
+-    return 0 if (not bad and chk['ok']) else 3
++    return 0 if (not bad and not missing and chk['ok']) else 3
+ 
+ 
+ def cmd_check(a, exp: A.Experiment, budget: A.Budget) -> int:

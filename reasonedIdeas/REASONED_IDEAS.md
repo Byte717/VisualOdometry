@@ -5709,3 +5709,693 @@ The search output records verdicts and odds but often not the reason. The Reason
 - Round 5's 1,036 GF figure.
 - The source of α_sh 0.07.
 - The 0.236 GB strip saving and the M3 overhead model, both conditional until P2a.
+
+## Round 18 (2026-12-24/25): Mac measurements and a reversal: the linear probe misled us, real depth metrics decide
+
+All numbers below are MEASURED on the owner's Mac (Apple M5, MPS fp32, batch 1).
+- **Registered plan:** `DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-PREREG.md`, amendments 1–27, each dated and hashed in events.jsonl. Raw rows are in results.csv.
+- **Families:** ARKitScenes, Argoverse2 and Taskonomy. They are home-field and exposed, so every number is diagnostic, not a generalisation claim.
+- **Cohort:** 104 dev_select images (26 groups) for reads and 132 train images for statistics and healing.
+- **Statistics:** group bootstrap, 10k draws. Real-metric differences are in log-points (100 × natural-log ratio); the AbsRel ratio is e^(x/100).
+
+### 18.1 The question this round answered
+
+Can a trunk at least 25% smaller than MoGe-2 ViT-L be built from the big model's weights, by tying, width pruning or depth pruning, and keep its accuracy?
+
+- Total cap: 248,176,158 parameters. Trunk cap: ≤ 221,021,839.
+- We first measured with a cheap proxy, then with real depth metrics.
+- **The proxy said yes. The real metrics said "not without training".**
+
+### 18.2 Teacher facts (VOD-E003)
+
+- **Working resolution.** T\* = 1,200 tokens. At its own default of 3,600 tokens the teacher is 7.6% *worse* (U).
+- **ViT-B vs ViT-L.** MoGe-2 ViT-B is 11–14% worse than ViT-L in raw AbsRel (U).
+- **Size slope.** α_U = 0.119, so size alone costs about +6.8% at 191M parameters.
+
+### 18.3 The cheap proxy: a ridge probe on 4 trunk taps (P1d, "G")
+
+G is the SI-log RMSE of a ridge regression from the trunk's taps (layers 6/12/18/24) to per-patch log depth, refit for every model. Lower is better.
+
+| Row | Trunk params | G | Note |
+|---|---|---|---|
+| DINOv2-L, untied (L) | 304.4M | 0.2309 | reference |
+| DINOv2-B (B) | — | 0.2385 | the L→B gap is 0.0076 |
+| F9 tied r64, plain SVD init | 210.0M | 0.3780 | tap-4 cosine 0.07: collapse |
+| F9 tied r64, **whitened** init (train statistics) | 210.0M | 0.2500 | about 138 plain heal updates' worth, for free |
+| F9 tied **r101** whitened (T2) | 220.9M | 0.2416 | the rank lever beats r64 by 0.0084 [0.0059, 0.0109] |
+| F8 r64 whitened (untie 15–16) | 220.5M | 0.2434 | |
+| Depth-pruned D17 (greedy 7 drops) | 216.2M | 0.2598 | tap-4 cosine 0.335, yet G only +0.029 |
+| **Width-pruned W1**: MLP 2401/4096 per block, FLAP + bias compensation | 221.0M | **0.2298** | **equal to L** (−0.0011 [−0.0046, +0.0026]) |
+| Width k = 2048 | 203.7M (total 230.8M, −30%) | 0.2337 | inside the L→B gap |
+| Width k = 1536 / 1024 | 178.5M / 153.3M | 0.2427 / 0.2716 | |
+| Null predictor / random-init ViT-L | — | 0.4908 / 0.4876 | calibration |
+
+**What it seemed to say.** Width pruning plus bias compensation, with no training, at parity with the full model at 25–30% fewer parameters.
+
+**What the calibration rows show.**
+- On the scale from "full model" (0) to "random network" (1), every compressed row falls between −0.4% and 16%. B sits at 3%.
+- The probe refits a linear readout for every model, so it forgives any change a linear map can undo. It also sees only relative depth at patch resolution.
+
+### 18.4 The real test: put the compressed trunk back into the teacher and measure depth (VOD-E014/E016)
+
+**Method.**
+- The same width plan was applied to MoGe-2 ViT-L's *own* backbone: statistics on train frames through its own encode path, selection on held-out train frames.
+- Its frozen neck and heads were kept, and real metrics were measured on the 104 dev images.
+- The unpruned ViT-L and ViT-B controls, re-run in the same invocation, reproduce E003 to 0.0 difference.
+
+| Variant (U readout) | Raw AbsRel vs ViT-L, log-points (ratio) | vs ViT-B | δ1 |
+|---|---|---|---|
+| W2401 zero-shot | **+70** [+53, +88] (×2.02) | +56 (×1.76) | −13.4 pts |
+| W2401 + closed-form tap re-alignment (TRA), folded into the projections, 0 extra parameters | **+56** [+33, +75] (×1.74) | +42 (×1.52) | −13.0 pts |
+
+**TRA, and why it did not rescue W2401.**
+- TRA fits a ridge map from student taps to teacher taps and folds it into the teacher's 1×1 projections and scale head, at zero extra parameters. The control (unpruned + TRA) is exactly unchanged.
+- TRA halved the tap errors. Held-out relative MSE at tap 24 went 0.191 → 0.099, and CLS 0.64 → 0.18.
+- The real metric moved only from +70 to +56 log-points (AbsRel ×2.02 → ×1.74).
+- A frozen head is extremely sensitive: a residual tap error of 3–10% still costs about half again in AbsRel.
+- One more lesson: ridge toward zero on the CLS map (48 tokens, 1,024 dimensions) wrecked the *unpruned* control (+21 log-points, ×1.23). The identity prior was the fix.
+
+**Conclusions (MEASURED).**
+1. The probe is too lenient to rank compression routes (registered use, Amendment 11).
+2. No zero-shot route is close. Every route has to be healed or distilled, and routes must be compared by how *fast they recover* on real metrics.
+
+### 18.5 Closed-form improvements to the tied route (VOD-E020, local objectives, DINOv2-L)
+
+**PS-tie** (pair-specific whitening; new derivation in this round).
+
+For a tied pair (a, b) with private low-rank deltas, the exact optimum over the shared matrix and the deltas uses a pair metric:
+
+  P = C_a (C_a + C_b)⁻¹ C_b,  G* = trunc₂ᵣ(D P^½) P^−½,  W_s = [(W_a − Δ_a)C_a + (W_b − Δ_b)C_b](C_a + C_b)⁻¹
+
+The current method instead uses the mean second moment C̄/2.
+- The two agree when C_a = C_b.
+- **Worked example:** C_a = diag(1, 0.01), C_b = diag(0.01, 1), F = I gives J_PS = 0.0198 vs J_meanC = 0.505.
+- **Measured:** adjacent DINOv2 blocks have very different input statistics (‖C_a − C_b‖/‖C̄‖ = 0.58–1.86).
+- **Gate:** the median held-out local error reduction is **45%** (36 items, r101). The bar was 5% and the prediction 5–30%.
+
+**Water-filled ranks** (multiple-choice knapsack over 36 matrices at T2's exact bytes).
+- A further **28%** local reduction under PS (15.9% under meanC).
+- The allocation moves rank from early pairs to late pairs and unties two projections.
+
+**Caveat.** These are local errors. A probe G or real-metric gain is not yet measured; that is E018.
+
+### 18.6 Memory (VOD-E019)
+
+The hypothesis "driver − allocated = attention-score heap" failed: the residual is 2.3–3.2× the prediction on 4/4 rows. Under the registered rule, claims use **allocated** memory only.
+
+| Model | Forward allocated memory vs MoGe-2 ViT-L at 1,200 tokens |
+|---|---|
+| F9 r64 student | 0.70× |
+| T22 r32 student | 0.59× |
+
+### 18.7 Healing (VOD-E005, F9 r64, plain init, DINOv2-L, probe reads)
+
+- **Progress:** G 0.378 (u0) → 0.251 (u100) → 0.248 (u250), with tap-4 cosine 0.877.
+- **Truncated by plan;** rule 6 not decided.
+- **Train−probe cosine gap** grew 0.008 → 0.021: over-fitting on 132 frames.
+- **Fitted exchange rate:** excess ∝ u^−0.18. At that rate plain Mac healing can never reach closure, so the GPU plan needs whitened or PS initialisation and much more data.
+
+### 18.8 The algorithms work on real metrics (VOD-E018, zero-shot, no training)
+
+The same frozen-head harness, the same 104 dev frames and controls (they reproduce E003 to 0.0). Every trunk is 220.9–221.0M parameters, 27.4% below ViT-L's 304.4M.
+
+| Row | U vs ViT-L, log-points [90% CI] | AbsRel ratio | vs ViT-B | K vs L | Kc vs L |
+|---|---|---|---|---|---|
+| W-bc (FLAP-uniform + bias) | +70.2 [53.2, 87.7] | ×2.02 | +56.5 | +65.9 | +61.1 |
+| T-meanC (F9 r101, whitened) | +37.8 [28.6, 47.1] | ×1.46 | +24.1 | +42.6 | +44.5 |
+| T-ps (PS-tie) | +18.0 [12.8, 23.1] | ×1.20 | +4.3 | +22.3 | +21.0 |
+| T-psc (centred PS) | +16.6 [11.2, 22.3] | ×1.18 | +2.9 | +21.5 | +20.7 |
+| W-ridge (OBS-global + Schur ridge) | +13.8 [4.8, 23.7] | ×1.15 | +0.1 [−8.7, +7.7] | +20.8 | +22.4 |
+| **T-ps+wf (PS-tie + water-filled ranks)** | **+6.2 [0.5, 11.4]** | **×1.06** | **−7.5 [−18.1, +1.9]** | +12.4 | +14.8 |
+
+**Paired effects of each algorithm (all supported):**
+- Ridge compensation vs bias-only: −56.4 log-points.
+- PS-tie vs the mean metric: −19.8 (PSc −21.2).
+- Water-filled ranks on top of PS: −11.8 [−17.5, −7.0].
+
+**Readings.**
+1. The probe predictions held in direction but understated the size. On the probe, PS and water-filling were worth a few thousandths of G. On real depth they are worth 12–20 log-points each.
+2. The local-objective gate (E020: 45% median error reduction) was the better predictor.
+3. A 221M trunk built in closed form from ViT-L, with no training, is within ×1.06 of ViT-L's AbsRel and better than ViT-B by point estimate (CI includes 0).
+4. The two routes fail differently:
+   - W-ridge keeps shape better (oracle-scale AbsRel +9.2) but loses scale (raw +13.8).
+   - T-ps+wf keeps scale (raw +6.2) but loses more shape (oracle +14.1).
+   - A hybrid is the obvious next step (ALG-2).
+5. The water-filled map was fitted on DINOv2-L statistics and transferred unchanged, so a map refit on the teacher's own statistics is untested headroom.
+
+### 18.9 Healing the closed-form trunks made them worse (VOD-E017, E022a/a2)
+
+**Method.** Distil the trunk toward the teacher's taps (L_heal: LayerNorm'd taps, mostly direction, CLS cosine at tap 4). LoRA (about 28M trainable) plus norms, biases and LayerScale; 250 updates of 4 frames over 132 train frames. Real AbsRel is read through the frozen teacher heads at u0, u100 and u250.
+
+| Arm (U vs ViT-L, log-points) | u0 | u100 | u250 |
+|---|---|---|---|
+| Tied T-ps+wf, lr 2e-4 (E017) | **+6.2** | +38.5 | +23.0 |
+| Tied T-ps+wf, lr 2e-5 (E022a) | **+6.2** | +8.3 | +9.0 |
+| Width W-ridge, lr 2e-4 (E017) | **+13.8** | +21.4 | +19.3 |
+| Width W-ridge, lr 2e-5 (E022a2) | **+13.8** | +20.1 | +21.7 |
+
+**What this shows.**
+- **Step size.** At lr 2e-4 the tied arm's training loss *rose* as the warm-up finished. A 10× smaller step removes most of that damage: −14.0 lp [−20.5, −7.9] at u250.
+- **Objective.** Even at the small step, tap healing never beats the closed-form start. The width arm gets significantly worse (+7.9 [+0.6, +15.5]) while its tap error improves.
+- **Where it breaks.** K and Kc, the readouts that use the true focal length, often improve while U, which uses the predicted focal, gets worse. The tap objective lets the focal/scale path drift, and the frozen head punishes that.
+- **Consequence.** The closed-form trunk is a strong point that naive feature distillation walks away from. Any training must be (a) small-step and (b) scored on the outputs the heads produce, not on tap similarity.
+
+### 18.10 Output-level healing (VOD-E022b): helps shape, not the unknown-focal metric
+
+**Method.** As in 18.9, at lr 2e-5 for 250 updates, but with the *heads* objective. The student's outputs, read through the frozen teacher neck and heads, are matched to the unpruned teacher's outputs:
+- points as L1 on (x/z, y/z, log z);
+- the mask as KL;
+- the metric scale as L1 in log;
+- normals as 1 − cos.
+
+The loss-weight rule sets the weights from the zero-shot terms. No GT is used.
+
+| Arm, log-points vs ViT-L | u0 | u100 | u250 |
+|---|---|---|---|
+| b1 tied T-ps+wf, U | **+6.2** | +10.2 | +9.8 |
+| b2 width W-ridge, U | +13.8 | +9.9 | +13.0 |
+
+**What this shows (MEASURED).**
+- **Tied arm.** The heads objective did not rescue it: u250 − u0 = +3.6 [−1.6, +7.8] in U, and parity was not reached.
+- **Width arm, focal known.** Here healing works. In K, u250 − u0 = −11.8 [−19.3, −4.2]; in Kc, −13.2 [−20.1, −6.2]. In K the width arm ends 14.5 log-points better than ViT-B (point estimate).
+- **Diagnosis (verified).** The U gap of the closed-form tied trunk is essentially *one scalar per image*. Swapping the teacher's own log-metric-scale output ℓ into the zero-shot tied rows brings U to +0.9 to +1.2. This uses teacher output, not GT, so it is a diagnostic only.
+- **A defect in the loss-weight rule.** It took w_mask = 100 from a degenerate 4-frame Taskonomy batch, so the mask term was 68.5% of b1's loss.
+- **Next steps (registered, Amendment 26):**
+  - E027 caps the mask weight at 1 (b1 + `--mask-weight-max 1`), a falsifier for the mask-weight explanation;
+  - E028 refits only the last layer of the scale head (a ridge to the teacher's ℓ, 132 train frames × 8 views, leave-one-group-out CV);
+  - E021 re-fits only the heads on frozen trunks.
+
+### 18.11 Block 0 is nearly free (VOD-E023, zero-shot)
+
+- **TB0.** T-ps+wf with block 0's MLP width-pruned to keep 512 (W-ridge construction).
+  - TB0 − T0 = **+0.08 [−0.45, +0.57]** log-points in U. That is non-inferior within the registered +2.0 margin (H23a supported).
+  - Trunk 213,564,928, total 240,719,247: **−27.25%** vs MoGe-2 ViT-L, at the same accuracy as T0 (−25.03%).
+- **TB0r.** The same, with the freed 7.3M parameters reinvested in ranks: +1.13 [−1.31, +3.83], inconclusive.
+- **WL2.** The width arm with blocks 22–23 protected failed its train-side splice gate (rms 4.57 > 4.0 lp), so it was not read.
+- **Use.** Block 0 at keep 512 is now a standing component of later tied candidates.
+
+### 18.12 The composed hybrid MLP: the first zero-shot row inside noise of ViT-L in U and K (VOD-E024)
+
+**Construction (HYB, no training).**
+- Attention is tied with PS-tie and water-filled ranks, as in T0.
+- Each tied pair's MLPs are *composed*: a shared up-projection, pair-specific low-rank corrections, and a ridge-refit fc2 on the teacher's fc2-input moments. The per-item ranks come from a multiple-choice knapsack over κ, r1 and fc2.
+- Block 0 is width-pruned (the E023 credit).
+- HYB221 is built at the parameter cap, HYBiso at the iso-quality target.
+
+| Row | Total params (vs ViT-L 330.9M) | U vs L | K vs L | Kc vs L | U oracle vs L |
+|---|---|---|---|---|---|
+| T0 (T-ps+wf) | 248.06M (−25.03%) | +6.2 [+0.5, +11.4] | +12.4 | +14.8 | +14.1 |
+| **HYB221** | **248.06M (−25.03%)** | **+1.8 [−4.2, +7.3]** | **+1.6 [−3.3, +5.5]** | +0.7 | +4.8 |
+| HYBiso | 210.15M (−36.5%) | +15.5 | +24.3 | — | — |
+
+**Paired, HYB221 − T0:**
+- U −4.4 [−9.9, +1.2], inconclusive (H24a registered primary; no registered Use fires);
+- oracle −9.3 [−14.0, −4.2];
+- K −10.8 [−15.4, −6.5];
+- Kc −14.0 [−18.3, −10.0].
+
+HYB221 vs ViT-B: U −11.9 [−20.2, −4.6].
+
+**Readings.**
+1. The composed MLP removes most of T0's *shape* loss (oracle +14.1 → +4.8). With the true focal length, HYB221 is within noise of ViT-L.
+2. The remaining U gap is mostly one family: ARKitScenes +13.5, Argoverse2 −7.5, Taskonomy −0.7. It is again a per-image scale problem, the target of E028.
+3. HYBiso is about ViT-B quality at 36.5% fewer parameters than ViT-L.
+4. **Exposure.** dev_select has been read many times, and the three families are MoGe-2 training data. This is *not* a parity claim. A parity claim needs the single adopted candidate to be read once on the confirmation cohort, which is GPU-side (P6) and needs owner approval.
+5. **Follow-up (Amendment 27).** HYB221 is designated the lead, and the record discloses that it was chosen on non-primary dev readouts. E028 adds H28e (HYB221 + scale refit), co-primary with H28a. A heads-objective heal of HYB221 is planned as E030.
+
+### 18.13 Mac engineering facts
+
+- **MPS LayerNorm gradients** are wrong on torch 2.8.0 (relative L2 error 27). The CPU workaround costs about 35% of heal time.
+- **MPS has no float64.** `.to('cpu', float64)` casts on the device first and fails. Move to CPU, then widen. Fixed in harness.mlp_errors, with a regression test.
+- **Heal speed:** 14.6 s per update (4 samples, 1,200 tokens) with checkpointing. Without it the peak is over 12 GB.
+- **Concurrency:**
+  - Three concurrent MPS jobs tripped the swap guard.
+  - Two concurrent heads-objective heals did too: swap +1,400 MiB at u107, then free memory 18% at u116.
+  - The rule is now **one MPS job at a time**. Resumed runs reproduce exactly.
+
+### 18.14 What this round changes in the plan
+
+- **Best construction so far: HYB221**, closed form from the teacher's weights at −25.03% total parameters. TB0 (−27.25%) is the smaller option at T0 accuracy.
+- **Shape is nearly solved in closed form. Metric scale under unknown focal is the remaining gap.**
+  - A per-image scalar explains most of T0's U gap.
+  - The cheapest fix to try is the scale path: a refit of the last scale-head layer (E028), then output-level healing with a sane mask weight (E027, then E030 on HYB221).
+- **Healing lessons.** Small steps only (2e-5 not 2e-4). Score on the heads' outputs, not on taps. Never let a loss-weight rule be set by a degenerate batch.
+- **GPU recipe implication.** Start from HYB221's closed form, not from a plain SVD init. Heal against the teacher's outputs with a capped mask weight and a protected scale path. Read once on a fresh confirmation cohort.
+
+## Round 19 (2026-12-25/26): why healing hurt (step size), the scale path, and the GPU recipe
+
+All numbers below are MEASURED on the owner's Mac (MPS), identity a1671169 unless noted.
+- **Registered plan:** amendments 27–30 in VOD-PREREG.md.
+- **Protocol:** dev_select, 104 frames, raw AbsRel. **U** = unknown focal (predicted camera). **K** = known focal. **Kc** is the other known-focal readout.
+- **Units:** lp = log-points (100 × natural-log ratio of AbsRel), vs MoGe-2 ViT-L unless stated. Negative is better for a paired change.
+- **Brackets:** [LB, UB] = one-sided 95% bounds, 26-group family-stratified bootstrap, 10k draws.
+- **Status of numbers:** dev_select is exposed. Nothing here is a parity or generalisation claim.
+
+### 19.1 The short answer
+
+- **Healing hurt the tied model mainly because the steps were too big** for its starting point. It was not the mask-loss weight.
+- **With a matched step size the damage stops.** Healing is then harmless, but not yet clearly helpful.
+- **The per-image scale gap cannot be fixed in the last scale layer.** It has to be fixed further upstream.
+- **HYB221 is still the lead** at −25.03% parameters.
+
+### 19.2 First suspect cleared: the mask weight (E027)
+
+E027 (registered, Amendment 26 §6) repeats b1 (tied T0 heal, heads objective, lr 2e-5) with the mask-loss weight capped at 1 instead of 100. Guards G27a–c passed.
+
+| Run, U vs ViT-L, lp | u0 | u100 | u250 |
+|---|---|---|---|
+| b1 (mask weight 100) | +6.18 | +10.23 | +9.80 |
+| E027 (mask weight ≤ 1) | +6.18 | +11.70 | +16.96 |
+
+- **H27a REFUTED:** E027 − b1 at u250, U +7.16 [+0.23, +15.62].
+- **H27b REFUTED:** E027, u250 − u0, U +10.78 [+4.18, +17.31]. K is inconclusive (+2.55 [−2.95, +6.65]).
+- **Lesson:** the mask weight was not why healing hurt.
+
+### 19.3 The real cause: how far each step moves the network (descriptive, train-side)
+
+**How we measured movement.** Over 250 updates, D = sqrt(Σ Tr(dW C dWᵀ)).
+- dW is the change in a weight matrix.
+- C is the teacher's input second moment for that block (blocks 1–18, qkv/proj/fc1).
+- So D measures how much the *outputs* of the layers move, not how much the raw numbers move.
+
+| Heal at lr 2e-5 | Kind | D |
+|---|---|---|
+| b1 | tied | 3.80 |
+| E027 | tied | 4.42 |
+| E022a | tied | 4.90 |
+| b2 | width, fresh zero-init LoRA | 0.68 |
+| a2 | width, fresh zero-init LoRA | 1.36 |
+
+The tied heals' training loss rose after warm-up. The width heal's loss fell.
+
+**Why the tied model moves so much.**
+- A LoRA update is a product of two small factors, B and A.
+- In the tied students, these factors do not start at zero. They start at the closed-form tie correction (‖B₀A₀‖ = 115.8).
+- Adam takes a fixed step on each element. That step is then multiplied by the size of the *other* factor.
+- So large starting factors make large output changes from the same learning rate.
+
+**A model of the overstep** (r = rank, in = input width, out = output width):
+
+  R = [out·Tr(A₀CA₀ᵀ) + ‖B₀‖²Tr(C)] / [out·r·Tr(C)/(3·in)]
+
+sqrt(R) is how many times further a matrix moves than a fresh LoRA would.
+
+| Matrix class (tied factors) | Median sqrt(R) |
+|---|---|
+| fresh LoRA (sanity check) | 1.0 exactly |
+| fc1 | 3.85 |
+| qkv | 4.0 |
+| proj | 7.34 |
+| fc2 | 16.9 |
+
+The maximum is 170 (block 3 fc2, rank 3).
+
+**Outside check.** An OpenAI model, run in a read-only sandbox, reviewed this independently. It found the model a valid *local* model, but not a calibrated prediction of the training path.
+
+### 19.4 The test: a step-matched learning rate (E031)
+
+E031 (registered, Amendment 30) is b1 exactly, but with lr 4e-6 (= 2e-5 × 0.676 / 3.804, rounded up). This aims the tied model's movement at the width model's. Guards G31a–c passed.
+
+| Hypothesis | Result, lp | Verdict |
+|---|---|---|
+| H31a: u250 − u0 | U −0.64 [−3.24, +1.71]; K −1.62; Kc −2.07 | inconclusive |
+| H31b: vs b1 at u250 | U −4.26 [−7.19, −0.73]; Kc −3.11 [−5.73, −0.77] | **SUPPORTED** |
+| H31c: D inside the predicted [0.4, 1.6] | D = 0.91 | **SUPPORTED** |
+
+- **Training loss fell:** 0.0487 over updates 1–25, 0.0453 over updates 201–250. The unweighted scale, points and normal terms fell steadily.
+- **Focal got better:** the distance to the teacher's focal, |Δφ|, moved −1.05 [−1.36, −0.73].
+- **Lesson:** a step-matched learning rate stops the damage. Healing becomes harmless but not yet clearly helpful.
+- **Still too big for fc2.** It is predicted to overstep about 3.6× even at 4e-6.
+- **Next fix (design only):** a separate rate per matrix, lr_m = lr / sqrt(R_m).
+
+This agrees with an independent warning from the other team: AdamW fine-tuning of full pretrained matrices at lr 3e-5 damages MoGe-2 within 50 steps. Only zero-initialised residuals and small parameters train safely.
+
+### 19.5 How much of HYB221's gap is scale? (diagnostic)
+
+We gave HYB221 the teacher's per-image scale-head output ℓ. This uses the teacher at test time, so it is **not deployable**. It only shows where the error lives.
+
+| HYB221, lp vs ViT-L | Own scale | Teacher's ℓ |
+|---|---|---|
+| U | +1.80 | −2.74 (Δ −4.54 [−7.50, −1.10]) |
+| K | +1.59 | −0.35 |
+| U, ARKitScenes | +13.5 | +4.5 |
+| U, Argoverse2 | −7.5 | −9.2 |
+| U, Taskonomy | −0.7 | −3.5 |
+
+**Reading.** HYB221's *shape* is near teacher level. One number per image is the remaining U gap.
+
+### 19.6 Can we predict that number from the last layer? Mostly no (E028)
+
+E028 (registered) refits the last layer of the scale head to the teacher's ℓ, by ridge regression on 132 train frames. No GT is used.
+
+**The gate, set before reading results.** On train frames, the cross-validated error had to be at most 0.9 × the error of a single constant shift (G28).
+
+| Model | CV rms ratio (≤ 0.9 passes) | Gate |
+|---|---|---|
+| T0 | 0.973 | fail |
+| TB0 | 0.971 | fail |
+| HYB221 | 0.975 | fail |
+| b2 | 1.008 | fail |
+| W-ridge | 0.741 | pass |
+
+So H28a and H28e were **not read**.
+
+**What was read.**
+- **H28d, W-ridge + refit:** U −5.98 [−13.47, +2.43], inconclusive; K −8.49 [−15.95, −0.09].
+- **HYB221 frozen:** identical to E024 (U +1.80 [−4.21, +7.27]).
+
+**Descriptive: one constant.** A single bias shift, fitted GT-free on train frames, gives HYB221:
+- U −1.31 [−2.49, −0.19] vs HYB221 itself;
+- U **+0.48 [−5.06, +5.45] vs ViT-L**, K +2.22.
+
+**Nested cross-validation** (descriptive, train-only). RMS error against the teacher's log-scale, in lp:
+
+| Model | Bias only | Ridge | Whitened truncated ridge |
+|---|---|---|---|
+| HYB221 | 2.553 | 2.533 | 2.517 |
+| W-ridge | 5.481 | 4.085 | 3.838 |
+
+**Lesson.** In the tied students, the last scale layer holds no linearly usable per-image scale information beyond a constant. The fix must come from upstream: heal the trunk, or add a small scale decoder fed by intermediate taps or the CLS token.
+
+### 19.7 Which head re-fit helps, and which hurts (E029, descriptive)
+
+We split R1's head re-fit into a scale-only part and a dense-only part. Each number is the change vs that model's own frozen heads, U, lp.
+
+| Model | All heads | Scale only | Dense only |
+|---|---|---|---|
+| Tied T0 | +4.56 [1.59, 6.93] | −0.23 [−1.95, 1.19] | +4.19 [1.95, 6.18] |
+| Width b2 | −3.78 [−5.60, −1.61] | −2.86 [−4.97, −0.72] | −0.73 [−2.21, 0.80] |
+| W-ridge | −3.15 [−11.65, 6.26] | −7.59 [−15.59, 0.57] | −2.97 [−6.27, 0.48] |
+
+**Reading.** For the tied model, the dense-head re-fit is what hurts U. For the width models, the gain comes from the scale head.
+
+### 19.8 Does HYB221 survive saving to disk? (diagnostic, overnight OpenCode run)
+
+- A factorized HYB221 package was saved and reloaded in a fresh process.
+- Shared weights stayed shared, and probe outputs were bit-identical.
+- **247,439,912 parameters** including the teacher neck and heads, under the 248,176,158 cap. Trunk: 220,907,008.
+- On disk: 0.99 GB in fp32.
+- No accuracy, speed or CUDA claim.
+
+**Warning.** The existing tied-heal export path writes shared weights out as dense copies. That would break the cap. Any healed export must fold the adapters into existing matrices and keep tied weights shared.
+
+### 19.9 What would count as parity (Amendment 29)
+
+- **"Within noise" is not parity.** HYB221's U upper bound is +7.3 lp.
+- **Sample size.** A parity claim at a +3 lp margin needs about 220+ independent scene groups (planning estimate).
+- **Per-family guardrail.** Each family must be under +8 lp. **HYB221 currently fails this on ARKitScenes: +13.5 lp in U.**
+
+**From the other team's notes** (their snapshot, PROJECT_CONTEXT/FOR_VO_DEPTH.md):
+- The benchmark feeding protocol (cropped or whole photo, token count) moves leads by many points. Freeze it before any comparison.
+- Their own 25%-smaller MoGe-2 ViT-L attempts (layer cuts, low-rank, looping, width pruning with light retraining) did not beat the official ViT-B on public benchmarks.
+
+Our closed-form HYB221 does beat ViT-B on our dev cohort (U −11.9 [−20.2, −4.6], E024). That is a different cohort and protocol, so it must be confirmed on public benchmarks under a frozen feeding protocol.
+
+### 19.10 The GPU recipe (plan, not yet tested as a whole)
+
+1. **Start from HYB221's closed form** (−25.03% parameters).
+2. **Add a one-constant scale shift**, fitted GT-free on train frames. It is cheap, adds no parameters and is worth about 1.3 lp.
+3. **Heal against the teacher's head outputs, with SEPARATE learning rates:**
+
+| What is trained | Learning rate |
+|---|---|
+| Closed-form tie factors | step-matched: 4e-6, or per matrix lr / sqrt(R_m) |
+| Fresh zero-init adapters, biases, norms | 2e-5 |
+| Full pretrained matrices | never fine-tune them directly |
+
+4. **Fix per-image scale upstream, not in the last layer:** trunk healing, or a small scale decoder on intermediate taps. Target the ARKitScenes gap.
+5. **Freeze the evaluation protocol** (feeding, tokens, masks). Read the single frozen candidate **once** on a fresh confirmation cohort of about 220+ groups, with the per-family guardrail.
+6. **Next on the Mac: E030**, the heads-objective heal of HYB221 with the separate learning rates. It is being built and reviewed now.
+
+### Status
+
+- **HYB221 is the lead candidate** at −25.03% parameters.
+- **It is not a parity claim.**
+- **Open problems:** the ARKitScenes per-image scale gap, and a confirmation read.
+
+### 19.11 E030 and E032: healing HYB221 (2026-12-26, measured)
+
+Mac (MPS), dev_select, 104 frames, 26 groups, raw AbsRel. **U** = unknown focal. **lp** = 100 × natural-log ratio of family frame-mean AbsRel. Brackets are one-sided 95% bounds from a 10k-draw group bootstrap.
+
+**Setup.**
+- **E030 (registered, Amendment 31):** HYB221 healed against the teacher's head outputs for 250 updates on 132 train frames, with augmentation.
+- **Trainable:** 27,926,016 parameters. These are the closed-form tie factors plus fresh rank-116 zero-init adapters on the frozen private and pruned matrices. One learning rate, 4e-6.
+- **E032 (registered, Amendment 31 arm "E030b"):** identical, but with per-group learning rates. Fresh adapters, biases and norms at 2e-5; closed-form tie factors at 4e-6.
+  - Amendment 32 renamed it because of a folder-name rule.
+  - The new `--tie-lr` option has 17 tests. Review caught 27/27 injected bugs.
+- **Guards:** both runs passed every admission guard. The u0 read is bit-identical to the E024 HYB221 row, and the controls are identical.
+- **One stop:** E032 stopped at update 100 on the 25 GB disk cap and resumed from its checkpoint.
+
+**Registered results.**
+
+| Hypothesis | Comparison, U | Result, lp | Verdict |
+|---|---|---|---|
+| H30a | E030, u250 − u0 | +2.66 [−0.10, +5.32] | inconclusive |
+| H30b | E032, u250 − u0 | +1.34 [−1.78, +4.53] | inconclusive |
+| H30c | E032 u250 − E030 u250 | −1.32 [−2.76, −0.08] | **SUPPORTED** |
+
+- **Lesson:** per-group learning rates beat a single small one.
+
+**Levels vs ViT-L, lp** (descriptive):
+
+| Read | U | Oracle |
+|---|---|---|
+| HYB221 u0 | +1.80 | +4.75 |
+| E030 u250 | +4.45 [−0.91, +8.99] | +5.06 |
+| E032 u250 | +3.13 [−1.73, +7.41] | +4.74 |
+
+Both healed models still beat ViT-B. For E030 u250 vs ViT-B, U is −9.24 [−17.44, −2.05].
+
+**Per family, U vs ViT-L, lp:**
+
+| Read | ARKitScenes | Argoverse2 | Taskonomy |
+|---|---|---|---|
+| u0 | +13.5 | −7.5 | −0.7 |
+| E030 u250 | +11.4 | −0.5 | +2.5 |
+| E032 u250 | +10.7 | −0.2 | −1.2 |
+
+**The paradox: closer to the teacher, but not better against ground truth.**
+- Every ground-truth-free distance to the teacher on the dev frames moved **closer** with healing.
+
+| E032, u250 − u0 | Change |
+|---|---|
+| Focal, \|Δφ\| | −3.40 [−3.91, −2.81] |
+| Depth level, \|mSL\| | −2.38 |
+| rms | −1.73 |
+| Scale, \|Δℓ\| | −0.24 |
+
+- E030 is similar. E032 ends slightly closer than E030.
+- Yet the error against ground truth did not improve.
+- **Why:** at u0, HYB221 beat the teacher on Argoverse2 (−7.5). It did so through a depth-level offset that happened to cancel the teacher's own error there.
+- Healing pulled the student onto the teacher and removed that lucky offset. Argoverse2 went to about 0.
+- **Lesson:** distillation converges toward the teacher, so its ceiling is parity, not better.
+- A closed-form model that beats the teacher on one family can lose that edge when healed.
+- Judge healing by both the ground-truth-free distance to the teacher and the ground-truth error, per family.
+
+**ARKitScenes is mostly one photo** (descriptive; the frame was chosen after seeing the outcome, so diagnostic only).
+- In frame 7c6a12bd the teacher itself fails: AbsRel 0.49, against an ARKitScenes mean of 0.078. ViT-B is 0.43 and HYB221 is 0.69.
+- The score is a ratio of frame-mean errors. So that one frame gives about 6 lp of the ARKitScenes gap.
+
+| ARKitScenes without that frame, U | lp vs ViT-L |
+|---|---|
+| u0 | +7.6 |
+| E030 u250 | +5.0 |
+| E032 u250 | +3.7 |
+| ViT-B | +27.3 |
+
+- **A separate records analysis:** HYB221's per-image scale error has the same spread on train and dev (RMS 2.48 lp both).
+- So this is a heavy tail, not a train/dev shift.
+- No ground-truth-free signal predicted the bad frames.
+- **For the confirmation protocol:** the per-family guardrail needs many more groups per family.
+- Report a robust companion statistic beside the frame-mean ratio: the group-median of per-image log ratios. Register it before reading.
+
+**Size.** The healed exports of both runs count **247,439,912 parameters** with the teacher's neck and heads (backbone 220,907,008). This is under the 248,176,158 cap. The export bytes match the evaluated model.
+
+**What this changes in the GPU recipe.**
+- Keep HYB221's closed form as the starting point.
+- Use per-group learning rates for any heal.
+- Heal on far more, and more varied, unlabeled images than 132. The Mac heal moves the student toward the teacher, but 132 frames cannot fix rare per-image scale failures.
+- Judge on a fresh cohort of many groups, with a robust per-family check.
+- Healing on the Mac did not show a ground-truth gain, so it is not yet proven to help.
+
+### Status (updated 2026-12-26, after E030 and E032)
+
+- **HYB221 closed form is still the lead** (−25.03% parameters).
+- **Healing makes it more teacher-like** but has not shown a ground-truth gain at Mac scale.
+- **The next real test** is a fresh, larger cohort.
+
+### 19.12 E033: HYB221 on fresh scene groups (2026-12-26)
+
+**What ran.** One pre-registered read (Amendment 33), done once. Subjects: HYB221's frozen tensor package (247,439,912 parameters), MoGe-2 ViT-L and ViT-B.
+- **Cohort:** 91 never-read scene groups, ARKitScenes 51 × 2 frames and Argoverse2 40 × 1 frame. They cost 402.6 MB of the download budget, leaving 71.5 MB.
+- **Protocol:** Mac MPS fp32, 1,200 tokens, common mask, U = unknown focal, lp = 100·ln.
+- **Excluded:** Taskonomy, because a building costs 45–260 MB to fetch.
+- **Check:** before the read, the package reproduced the old dev result for HYB221 exactly.
+
+| Test (S = HYB221, L = ViT-L) | lp | Verdict |
+|---|---|---|
+| Two-family U raw, S − L | **+0.18** [−3.90, +4.03] | inconclusive at the +3 margin |
+| ARKitScenes | +13.30 [+6.82, +19.36] | fails the +8 guardrail |
+| Argoverse2 | −12.94 [−17.88, −8.07] | the advantage is real |
+| Robust companion (median of per-group log ratios) | −4.79 [−8.59, +0.06] | disagrees with the primary; the primary decides |
+| K raw (focal given), S − L | +6.59 [+2.91, +10.38] | worse |
+| U oracle (shape only), S − L | +3.87 [+2.57, +5.22] | worse |
+| U raw, S − ViT-B | −19.21 [−25.35, −13.45] | clearly better |
+
+All three registered predictions held.
+
+**The near-parity is two errors cancelling, and both replicate.**
+- **Argoverse2.** The MoGe-2 teacher under-estimates the focal length by about 11 %. ViT-L and ViT-B both have a mean log focal error of −0.111. HYB221's error is −0.015, so its depth level is closer to right.
+  - With the focal given (K), Argoverse2 is level (−1.0). The whole outdoor gain comes from the focal estimate.
+  - This is a teacher defect that HYB221 happens not to share. It is not luck on a few frames: 40 fresh groups show it.
+- **ARKitScenes.** HYB221 is worse even with the focal given (K +14.2) and in shape (oracle +6.5).
+  - Removing the teacher's 3 worst frames (post hoc) still leaves +11.45.
+  - **Correction to 19.11:** the indoor gap is broad, not "mostly one photo". The dev median per-group ratio was already +18.1.
+
+**What this changes in the GPU recipe.**
+1. **Pure distillation inherits the teacher's outdoor focal bias.** E030 showed this: healing toward the teacher erased the Argoverse2 advantage. So the heal objective needs a ground-truth metric term for focal and scale on data with known intrinsics. The teacher should teach shape only.
+2. **Indoor needs per-image scale and shape.** First item: the scale head and shift, which Amendment 28 already identified as HYB221's main lever (dev +1.80 → −2.74 with the teacher's scale). Second: a heal with per-group learning rates (E032) on many varied indoor images, for shape.
+3. **A powered parity read needs about 310 groups across three families.** This is the optimal allocation from E033's variances (ARKitScenes 133, Argoverse2 92, Taskonomy 85). dev-estimate has 34, so the owner must rule on a cohort. Plan: `DepthModelMax_Research/campaigns/v5_macos_20261216/GPU_CONFIRMATION.md`.
+
+**Status.**
+- HYB221 closed form is a 25 %-smaller model that matches ViT-L on average over these two families.
+- It is better outdoors because the teacher mis-estimates the focal there.
+- It is worse indoors.
+- It beats ViT-B everywhere.
+- It is not yet a parity claim: the interval is too wide and Taskonomy is missing.
+
+### 19.13 E034: HYB221 on 366 already-evaluated scene groups (2026-12-26)
+
+**What ran.** One pre-registered, read-once parity test (Amendment 34, with addenda 34.1 and 34.2) on the Mac. The owner raised the download cap to 7.6 GB for it.
+- **Subjects:** the frozen HYB221 package (247,439,912 parameters), MoGe-2 ViT-L and ViT-B.
+- **Groups:** 366 vod1 train groups that earlier sessions had already looked at: ARKitScenes 216 × 2 frames (431 frames; one group yielded 1 frame) and Argoverse2 150 × 1.
+- **Excluded:** every group that built or selected HYB221, the E033 groups, and the V6-locked groups.
+- **Overlap:** 147 frames are the identical frames S6/S7 used. This was disclosed beforehand.
+- **Protocol:** MPS fp32, 1,200 tokens, common mask, lp = 100·ln.
+- **Run:** downloads 1.63 GB; read in 22 minutes; all gates passed.
+- **Check:** I recomputed every point exactly from per-image results, and my own bootstrap reproduced the bounds to within 0.05 lp.
+
+| Test (S = HYB221, L = ViT-L) | lp | Verdict (prediction) |
+|---|---|---|
+| Two-family U raw | **+1.85** [−1.20, +4.82] | inconclusive (≈ 50/50 supported) |
+| ARKitScenes U | +9.48 [+5.27, +13.70] | fails the +8 guardrail (fail) |
+| Argoverse2 U | −5.78 [−10.06, −1.48] | advantage supported (supported) |
+| Robust median companion | −0.15 [−3.96, +2.77] | would pass; disagrees; the primary decides |
+| K raw (focal given) | +4.81 [+2.41, +7.21] | inconclusive (predicted refuted: missed) |
+| U oracle (shape only) | +4.60 [+3.47, +5.76] | descriptive |
+| U raw, S − ViT-B | −15.88 [−19.55, −12.21] | descriptive |
+
+**No parity claim.** That was the registered expected outcome. Pooling E033 and E034 (descriptive): +1.24 lp two-family, SE 1.46, upper bound ≈ +3.6.
+
+**What replicated across both cohorts (457 groups).**
+1. **The outdoor "advantage" is the teacher's focal error, not HYB221 being better.**
+   - ViT-L's mean log focal error on Argoverse2 is −0.098 (E033: −0.111), so it under-estimates focal by about 9–10 %. HYB221's is −0.008 (E033: −0.015).
+   - With the focal given (K), Argoverse2 is +1.8 (E033: −1.0), so the advantage disappears.
+2. **Indoors, HYB221 loses shape.** The oracle (scale-free) gap on ARKitScenes is +7.1 lp (E033: ≈ +6.6). That part is stable.
+   - The raw gap is +9.5 (E033: +13.3), so per-image scale adds a variable 2–7 lp on top.
+   - **Correction to 19.12:** the first GPU item is indoor **shape**, then scale. "Per-image scale" alone was the wrong lead.
+3. **HYB221 is worse in shape everywhere** (two-family oracle +4.6). Its raw U average looks near-par only because the teacher's outdoor focal bias offsets that.
+
+**Planning lesson.** E033's per-group spreads were underestimates: ARKitScenes 27 vs 37 lp, Argoverse2 19 vs 32.
+- So a read planned for SE 1.21 delivered SE 1.83.
+- At E034's spreads, a two-family parity test at the +3 margin needs about **820 groups** (442 + 378).
+- The evaluated pool left after E034 (179 + 218) cannot supply that. A powered parity test needs a GPU-scale cohort or a new source.
+
+**For the GPU recipe.**
+1. Heal for **indoor shape**: distil relative depth on many varied indoor images.
+2. Add a ground-truth focal/scale term on data with known intrinsics, so the student does not copy the teacher's outdoor focal bias.
+3. Then the scale head.
+Judge with the K and oracle readouts as well as U, because U can hide a shape loss behind a focal bias.
+
+**Status.** HYB221 closed form is 25 % smaller and beats ViT-B by about 16 lp. Against ViT-L it is near par on average in the deployment readout, with no demonstrated non-inferiority. It is measurably worse in shape, mostly indoors. The plan is in `DepthModelMax_Research/campaigns/v5_macos_20261216/GPU_CONFIRMATION.md`.
+
+## Round 20 (2026-12-26/27): re-budgeting HYB221 and refitting it in order (VOD-E035)
+
+**Idea.** HYB221 (247,439,912 parameters, 25 % smaller than ViT-L) is worse than ViT-L in depth shape, mostly indoors. Two construction causes were suspected: the parameter budget treats every compressed layer as equally important, and each layer was fitted as if the layers before it were exact.
+
+**What was built, both closed-form, parameter count unchanged.**
+- W: re-budget the low-rank sizes, weighting each component by how much it moves the depth shape when swapped into ViT-L.
+- A: refit, in order from block 5 to block 18, the private output layer of each shared MLP against the errors coming from earlier blocks.
+- P: W then A (registered primary).
+
+**Gate (132 train frames, no ground truth).** P cut the shape disagreement with ViT-L (variance) by 24 % and A passed too; W alone failed.
+
+**Result on the 104 development photos** (AbsRel, lower is better; equal weight per dataset):
+
+| Model | focal unknown | focal known | shape only (oracle scale) |
+|---|---|---|---|
+| ViT-L | 0.1023 | 0.0863 | 0.0636 |
+| ViT-B | 0.1148 | 0.1045 | 0.0699 |
+| HYB221 (H0) | 0.1020 | 0.0870 | 0.0656 |
+| P | 0.1067 | 0.0880 | 0.0675 |
+| A | 0.1063 | 0.0891 | 0.0665 |
+| W | 0.1021 | 0.0866 | 0.0660 |
+
+- Primary test, shape, P vs H0: +2.49 lp [-0.01, +4.99] (positive = worse): inconclusive. Held-out train folds: -0.32 [-2.77, +1.96].
+- P is closer to ViT-L than H0 on the same photos (shape variance -21 %, focal rms 6.69 to 2.04 lp) and no more accurate against ground truth.
+- **HYB221 stays the lead.** Training these variants longer is not indicated: they are no better a start than HYB221 on anything measured against ground truth.
+
+**Lesson (hypothesis from one exposed split).** Below this level of disagreement, "closer to ViT-L" stops meaning "closer to the truth". Part of HYB221's difference from ViT-L offsets ViT-L's own errors (outdoor focal bias). Further gains should be trained and selected with ground-truth terms.
+
+### 20.2 Training four times longer (VOD-E036, width-pruned model)
+
+The width-pruned model (ViT-L with every block's MLP narrowed; 247,548,224 as deployed) was trained to copy ViT-L for 1000 updates instead of 250.
+
+| Updates | focal unknown | focal known | shape only |
+|---|---|---|---|
+| 0 | 0.1138 | 0.1025 | 0.0674 |
+| 250 | 0.1149 | 0.0932 | 0.0672 |
+| 500 | 0.1124 | 0.0917 | 0.0673 |
+| 1000 | 0.1123 | 0.0920 | 0.0664 |
+| ViT-L | 0.1023 | 0.0863 | 0.0636 |
+| HYB221, untrained | 0.1020 | 0.0870 | 0.0656 |
+
+- From 250 to 1000: focal unknown -2.6 % (supported, marginal), focal known -0.8 % (noise), shape -1.8 %.
+- After 500 updates only shape still moves.
+- It ends about 10 % behind ViT-L and about 9 % behind HYB221 with focal unknown.
+
+**Conclusion.** Longer training is real but small here. It does not close the gap for the width-pruned model.
+
+### 20.3 Teaching HYB221 the real focal length and distance (VOD-E037, 2026-12-27)
+
+**Idea.** HYB221 should learn depth shape from ViT-L, but focal length and overall distance from real measurements, so it does not copy ViT-L's outdoor focal error.
+
+**What was run.** HYB221 (247,439,912 parameters) trained for 500 updates on 132 photos. Each target was ViT-L's output with its focal length and overall distance replaced by the measured ones. The neck and output heads stayed frozen.
+
+**Result on the 104 development photos** (AbsRel, lower is better; equal weight per dataset):
+
+| Model | focal unknown | focal known | shape only (oracle scale) |
+|---|---|---|---|
+| ViT-L | 0.1023 | 0.0863 | 0.0636 |
+| ViT-B | 0.1148 | 0.1045 | 0.0699 |
+| HYB221, untrained | 0.1020 | 0.0870 | 0.0656 |
+| trained, 250 updates | 0.1169 | 0.0920 | 0.0666 |
+| trained, 500 updates | 0.1274 | 0.0972 | 0.0671 |
+
+- Against HYB221, focal unknown: **23 % worse** (+20.4 lp [+14.1, +26.5]). Refuted, and the opposite of the prediction.
+- Against ViT-L: 25 % worse (focal unknown), 11 % worse (known), 8 % worse (shape).
+- Error grew from 250 to 500 updates, so longer training is not indicated.
+
+**Why (partly supported, not isolated by experiment).**
+- The correction was ViT-L's error, but HYB221's error differs. Before training, its focal length on Argoverse2 and Taskonomy was already close to right. On ARKitScenes it was already slightly too long, more than ViT-L's, so a positive correction pushed the wrong way.
+- ViT-L's errors were measured on random crops, and evaluation uses whole photos. Cropping made the needed correction larger on Argoverse2 and reversed its sign on ARKitScenes; on Taskonomy it mattered little.
+- The trained model ended further above ViT-L than the average correction (focal +0.075 / +0.154 / +0.053 against corrections of +0.034 / +0.139 / +0.034 on ARKitScenes / Argoverse2 / Taskonomy). From its own start, its focal moved less than the correction on Argoverse2 and Taskonomy. Unexplained.
+
+**For the GPU recipe.** Supervise the student directly against measured depth and intrinsics, check focal bias on whole photos and on crops before choosing the augmentation, and keep ViT-L as the teacher of shape only. These are design points to test, not results.
+
+**Mac training on these 132 photos is finished.** HYB221 was healed on them three times (E030, E032, E037) and never beat the untrained model. The width-pruned model (E036) did not reach it either.
+
+## Round 21 (2026-12-27): training on real depth, built for the GPU machine (VOD-E038)
+
+**What it is.** HYB221 (247,439,912 parameters) trained on photos with measured depth from ARKitScenes, Argoverse2 and Taskonomy, with a set of photos it never sees kept for the verdict. Two versions run side by side:
+
+| Version | What it learns from |
+|---|---|
+| S | measured depth and camera only |
+| SD | the same, plus ViT-L's depth shape |
+
+**Status.** Code written and tested on the Mac; **nothing trained yet**, so there is no result to report. CUDA and Linux behaviour is untested until the first start.
+
+**What it would show.** Whether more real data improves HYB221 at all, and whether ViT-L as a shape teacher helps over measured depth alone. It cannot show parity: MoGe-2 was trained on these datasets.
+
+**Guesses before the run:** SD beats untrained HYB221 (65 %, about 3 % better); S beats it (45 %, about 1.5 %); SD beats S (60 %).

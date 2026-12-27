@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "command": "eval",
+  "experiment": "VOD-E024_gates",
+  "elapsed_s": 135.67829203605652,
+  "memory": {
+    "process_max_rss_bytes": 4954521600,
+    "mps_current_allocated_bytes": 0,
+    "mps_driver_allocated_bytes": 2275491840
+  },
+  "result": {
+    "error": "TypeError: Cannot convert a float64 Tensor to MPS as the MPS framework doesn't support float64. Please use float32 instead.",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py\", line 5193, in execute\n    result = run_eval(run, args, device, argv, dict(models or {}))\n  File \"/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py\", line 2893, in run_eval\n    mgates = run_mlp_gate(run, args, model, device, mcfg, pinfo.get('fid_frames') or [],\n  File \"/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py\", line 2083, in run_mlp_gate\n    ref = mlp_errors({k: rapps[rspec.blocks.index(k)].mlp for k in blocks}, teacher, X)\n  File \"/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/utils/_contextlib.py\", line 120, in decorate_context\n    return func(*args, **kwargs)\n  File \"/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py\", line 2048, in mlp_errors\n    y = ref[k](x.to(rdev)).to('cpu', torch.float64)\nTypeError: Cannot convert a float64 Tensor to MPS as the MPS framework doesn't support float64. Please use float32 instead.\n"
+  }
+}

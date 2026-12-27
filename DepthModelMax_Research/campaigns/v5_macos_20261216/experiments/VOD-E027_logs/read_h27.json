@@ -1,0 +1,82 @@
+{
+ "analysis": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E027_analysis",
+ "registered_flag": false,
+ "status": "complete",
+ "H27a": {
+  "read": {
+   "point": 7.157926414929196,
+   "lb95": 0.2342566099506881,
+   "ub95": 15.615539487868055
+  },
+  "verdict": "refuted"
+ },
+ "H27b": {
+  "read": {
+   "point": 10.777949858555324,
+   "lb95": 4.18366604514067,
+   "ub95": 17.311157322540268
+  },
+  "verdict": "refuted"
+ },
+ "H27c": {
+  "read": {
+   "point": 2.5515447565255975,
+   "lb95": -2.948256771680443,
+   "ub95": 6.65379172531511
+  },
+  "verdict": "inconclusive"
+ },
+ "descriptive": {
+  "A_vs_B": {
+   "Kc": {
+    "point": 0.7711113830019657,
+    "lb95": -6.499418456205397,
+    "ub95": 6.049827161356367
+   },
+   "U_oracle": null
+  },
+  "A_u250_vs_u0": {
+   "Kc": {
+    "point": 1.8148808345095369,
+    "lb95": -3.908776642166969,
+    "ub95": 6.170029294170069
+   },
+   "U_oracle": null
+  },
+  "A_levels_vs_vitl_U": {
+   "u0000": {
+    "point": 6.178266574657166,
+    "lb95": 0.27706864925402364,
+    "ub95": 11.3354932101719
+   },
+   "u0100": {
+    "point": 11.701255731906574,
+    "lb95": 4.428654266182485,
+    "ub95": 17.719789301333055
+   },
+   "u0250": {
+    "point": 16.956216433212493,
+    "lb95": 7.010380021039232,
+    "ub95": 26.276502981449124
+   }
+  }
+ },
+ "teacher_distance_change_u250_minus_u0": {
+  "abs_dl": {
+   "point_lp": 1.029709179581712,
+   "lb95_lp": 0.47372478404280693,
+   "ub95_lp": 1.5162714749506752
+  },
+  "abs_dphi": {
+   "point_lp": -0.11294876700733537,
+   "lb95_lp": -0.5100184107209704,
+   "ub95_lp": 0.2838351608686373
+  },
+  "mechanics_registered": true
+ },
+ "falsifier": {
+  "rule": "H27a point >= 0 and abs:dlms (u250 - u0) LB > 0",
+  "fires": true
+ },
+ "use_condition_dl_ub_le_0": false
+}

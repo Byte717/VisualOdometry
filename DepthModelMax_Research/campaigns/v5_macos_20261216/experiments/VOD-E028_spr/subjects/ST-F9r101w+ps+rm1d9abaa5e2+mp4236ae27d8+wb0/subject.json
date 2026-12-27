@@ -1,0 +1,241 @@
+{
+  "tag": "ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+  "identity": {
+    "kind": "tied",
+    "hyb": true,
+    "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+    "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+    "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "spec": "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:ps:mlp=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json:wplan=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0",
+    "tie_spec": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+    "harness_label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+    "base_harness_label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8",
+    "layout": "F9",
+    "rank": 101,
+    "init": "aligned+split",
+    "tie_metric": "ps",
+    "ps_eps": 0.0001,
+    "rank_map": {
+      "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json",
+      "file_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+      "default_rank": 101,
+      "digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+      "source": "composed.json rank_map (alloc composed)"
+    },
+    "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+    "composed": {
+      "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json",
+      "sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+      "role": "cap",
+      "label": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+      "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+      "planned_trunk": 228250624,
+      "planned_trunk_net": 220907008,
+      "width_credit": 7343616,
+      "budget": 37129728,
+      "group_error": "ho",
+      "iso": null
+    },
+    "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+    "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+    "hyb_role": "cap",
+    "hyb_moments_sha256": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+    "hyb_ridge": {
+      "grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        Infinity
+      ],
+      "val_frac": 0.25,
+      "salt": "vod1-wpridge",
+      "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+      "dtype": "float64"
+    },
+    "hyb_split": {
+      "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+      "n_fit": 35,
+      "n_val": 13,
+      "val_frames": [
+        "94c7b97bcca35c57",
+        "c20bd47a8281cfff",
+        "c398c824446bc537",
+        "0118056a5b78bda7",
+        "4a1d9daed7e1fc43",
+        "c458c55c5c81db78",
+        "371aa5afe5a1a59f",
+        "b3a02266f0f3bcc5",
+        "c043a5c99bc81aea",
+        "f34140bc98c04b21",
+        "47f038821636eac0",
+        "a824e3703880bf01",
+        "8f4674c395445746"
+      ],
+      "val_frac": 0.25,
+      "salt": "vod1-wpridge",
+      "grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        Infinity
+      ],
+      "plan_split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+      "matches_plan": true
+    },
+    "hyb_statistics": {
+      "blocks": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "n_frames": 48,
+      "dtype": "float64",
+      "tokens_per_split": [
+        42335,
+        15713
+      ],
+      "accumulator_bytes": 3758096384,
+      "moments_sha256": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+      "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+      "n_fit": 35,
+      "n_val": 13,
+      "grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        Infinity
+      ],
+      "val_frac": 0.25,
+      "salt": "vod1-wpridge",
+      "capture": "fc2 forward pre-hooks during moge_adapter.encode (teacher encode path); per-image centred Gram on the device (fp32), exact Chan merge into float64 CPU accumulators per split; means float64",
+      "rule": "keep sets (joint OBS), ridge / Schur fc2 targets and PS / PSc fits on the merged moments of the statistics frames; fc2 ridge eps per application chosen on the E018 fit/val split (A on fit, error on val, lowest wins, ties to the larger eps), then refitted on all frames"
+    },
+    "stats_sha256": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+    "means_sha256": null,
+    "stats_blocks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "stats_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+    "n_stats_frames": 48,
+    "width_splice": {
+      "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+      "name": "Wobs-global+ridge",
+      "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "criterion": "obs",
+      "allocation": "global",
+      "comp": "ridge",
+      "bias_comp": true,
+      "plan_comp_digest": "fcd61664357df6bdf1151c68f41ec73a54700818ccee5d0c8772cb64e6e2b15b",
+      "blocks": [
+        0
+      ],
+      "keep": {
+        "0": 512
+      },
+      "block_comp_digest": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+      "removed_params": 7343616,
+      "suffix": "+wb0",
+      "control": false
+    },
+    "width_stats_frames_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+    "compressed_backbone": 220907008,
+    "tied_spec_backbone": 228250624,
+    "registered_backbone": 220907008,
+    "backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+    "backbone_params": 220907008,
+    "tokens": 1200,
+    "harness_identity": {
+      "compressor": "T",
+      "label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+      "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "spec": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+      "stats_sha256": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+      "stats_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "compressed_backbone": 220907008,
+      "backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+      "tokens": 1200,
+      "tie_metric": "ps",
+      "ps_eps": 0.0001,
+      "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+      "rank_map_file_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+      "width_plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "width_plan_name": "Wobs-global+ridge",
+      "width_plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "width_blocks": [
+        0
+      ],
+      "width_keep": {
+        "0": 512
+      },
+      "width_comp_digest": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+      "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+      "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+      "hyb_role": "cap",
+      "hyb_moments_sha256": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+      "hyb_ridge": {
+        "grid": [
+          1e-06,
+          1e-05,
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0,
+          Infinity
+        ],
+        "val_frac": 0.25,
+        "salt": "vod1-wpridge",
+        "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+        "dtype": "float64"
+      }
+    },
+    "registration": "VOD-PREREG Amendment 27 section 3 (E028 adds HYB221; H28e co-primary with H28a)",
+    "deviations": [],
+    "notes": [
+      "G24 (the E024 train gate) is not re-run here: HYB221 passed it in VOD-E024_eval (gate.json); admission is the bit-for-bit reproduction of the reference row"
+    ]
+  },
+  "identity_sha256": "792c6fdc44254c0f691b52058e1d5f14f9268bbc73f30fe0ab218affc52aa9bb",
+  "time": "2026-12-25T16:47:02-0500"
+}

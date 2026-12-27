@@ -1,0 +1,32 @@
+[     0.2s] teacherdist: 5 rows (5 files), split dev_select, 1200 tokens, mask common, reference vitl; 2 pairs
+[     0.9s] per-image distances in 0.7 s; 0 frames excluded by the common mask
+teacherdist (teacherdist-v1): GT-free distances to the teacher row vitl; DESCRIPTIVE
+split dev_select, 1200 tokens; mask common; bootstrap seed 20261224, 10000 draws, frame weighting; mechanics registered: True
+RNG label per family: diag|<label A>|<label B>|<family>|<metric>
+units: lp = 100 x natural log. dlms: dl = log_metric_scale_S - _L (scale-head output); dfoc: dphi = ln(pred_fx_n_S / pred_fx_n_L) (U readout focal); mSL_U: median_p ln(D_S / D_L) on the U dumps (depth level); rms_U: rms_p ln(D_S / D_L) on the U dumps (level + shape); dfle: focal_log_err_S - focal_log_err_L (QA only; equals dfoc)
+common mask: {'excluded_frames': 0, 'examples': {}}
+QA: {'max_abs_l_mode_spread': 0.0, 'max_abs_dfoc_minus_dfle': 2.255140518769849e-16, 'max_dump_vs_csv_raw_absrel': 1.8295080277980214e-05, 'n_dump_vs_csv': 520, 'family_group_mismatch': 0, 'frames_without_reference': 0, 'nonfinite': {}}
+
+Levels vs L (family-equal mean over frames, lp):
+  VOD-E027_b1c_heal_tied_heads_wm1@u0000 (n=104): abs:dlms +2.53  abs:dfoc +3.91  abs:mSL_U +3.87  rms_U +6.06  dlms +0.62  dfoc +1.90  mSL_U +2.11
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 (n=104): abs:dlms +3.63  abs:dfoc +4.55  abs:mSL_U +4.35  rms_U +6.50  dlms -1.79  dfoc +3.39  mSL_U +2.72
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 (n=104): abs:dlms +3.56  abs:dfoc +3.80  abs:mSL_U +5.09  rms_U +7.34  dlms +1.21  dfoc +1.28  mSL_U +1.96
+  vitb (n=104): abs:dlms +9.50  abs:dfoc +3.27  abs:mSL_U +5.18  rms_U +8.32  dlms -8.53  dfoc +0.91  mSL_U -0.17
+
+Paired changes A - B (lp, point [LB, UB], one-sided 95%):
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:dlms: +1.03 [+0.47, +1.52]  farther from L  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:dfoc: -0.11 [-0.51, +0.28]  inconclusive  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:mSL_U: +1.22 [+0.54, +1.92]  farther from L  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  rms_U: +1.27 [+0.62, +1.91]  farther from L  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  dlms: +0.59 [+0.06, +1.10]  higher  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  dfoc: -0.61 [-1.10, -0.11]  lower  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0250 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  mSL_U: -0.15 [-0.92, +0.63]  inconclusive  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:dlms: +1.10 [+0.53, +1.70]  farther from L  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:dfoc: +0.64 [+0.11, +1.16]  farther from L  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  abs:mSL_U: +0.48 [-0.04, +0.99]  inconclusive  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  rms_U: +0.44 [-0.02, +0.90]  inconclusive  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  dlms: -2.41 [-2.96, -1.89]  lower  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  dfoc: +1.49 [+0.96, +1.99]  higher  (n=104)
+  VOD-E027_b1c_heal_tied_heads_wm1@u0100 - VOD-E027_b1c_heal_tied_heads_wm1@u0000  mSL_U: +0.61 [-0.02, +1.21]  inconclusive  (n=104)
+
+[     0.9s] teacherdist analyze complete (exit 0): /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E027_teacherdist

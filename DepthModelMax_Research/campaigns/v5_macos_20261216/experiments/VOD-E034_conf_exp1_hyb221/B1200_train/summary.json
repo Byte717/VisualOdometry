@@ -1,0 +1,227 @@
+{
+ "status": "complete",
+ "exit_code": 0,
+ "detail": null,
+ "failure_fraction": {
+  "U": 0.0,
+  "K": 0.0,
+  "Kc": 0.0
+ },
+ "warnings": [],
+ "started": 1798324114.534847,
+ "finished": 1798324345.955518,
+ "wall_s": 231.42067098617554,
+ "model": "vitb",
+ "tokens": 1200,
+ "device": "mps",
+ "device_fallback": null,
+ "precision": "fp32",
+ "batch": 1,
+ "decode_grid": "image",
+ "max_area": 400000,
+ "readouts": [
+  "U",
+  "K",
+  "Kc"
+ ],
+ "shared_forward": true,
+ "frames": {
+  "in_file": 581,
+  "selected": 581,
+  "excluded_by_split": {},
+  "resumed_done": 0,
+  "processed_this_process": 581,
+  "not_run": 0
+ },
+ "counts": {
+  "train/U/ok": 581,
+  "train/K/ok": 581,
+  "train/Kc/ok": 581
+ },
+ "latency": {
+  "bench": {
+   "frame": "2fde78865e38e582",
+   "input_hw": [
+    730,
+    548
+   ],
+   "gt_hw": [
+    730,
+    548
+   ],
+   "warmup": 5,
+   "repeats": 50,
+   "median_s": 0.21256129149995218,
+   "p10_s": 0.21191202079996857,
+   "p90_s": 0.21534685420000416,
+   "mean_s": 0.21343010336000476,
+   "note": "forward only (encode + decode), synchronized, E001 logger detached"
+  },
+  "per_frame": {
+   "n": 578,
+   "median_s": 0.24220356249998076,
+   "p10_s": 0.2407031376999896,
+   "p90_s": 0.2509882793000088,
+   "mean_s": 0.2439551057352943,
+   "warmup_excluded": 3,
+   "note": "scoring pass; E001 logger attached (synchronizing hooks) when memlog=e001; inputs vary in size"
+  },
+  "readout": {
+   "n": 578,
+   "median_s": 0.008070103999955336,
+   "p10_s": 0.007849025000001574,
+   "p90_s": 0.008704671200007397,
+   "mean_s": 0.00820259926643611
+  }
+ },
+ "memory": {
+  "mps_current_allocated_peak": 2811343872,
+  "mps_driver_allocated_peak": 3874799616,
+  "process_max_rss": 2970910720,
+  "e001_logger": {
+   "mode": "e001",
+   "global_max": {
+    "alloc": 2919893248,
+    "driver": 3874799616,
+    "rss": 1297317888,
+    "footprint": 5152573528
+   },
+   "global_max_phase": {
+    "alloc": "mask_head",
+    "driver": "neck",
+    "rss": "mask_head",
+    "footprint": "mask_head"
+   },
+   "peak": {
+    "alloc_phase": "mask_head",
+    "alloc_value": 2919893248,
+    "alloc_growth_phase": "neck",
+    "alloc_growth_value": 48554569728,
+    "driver_phase": "encoder",
+    "driver_value": 3874799616,
+    "driver_growth_phase": "neck",
+    "driver_growth_value": 16384,
+    "rss_phase": "mask_head",
+    "rss_value": 1297317888,
+    "rss_growth_phase": "mask_head",
+    "rss_growth_value": 15679488,
+    "footprint_phase": "mask_head",
+    "footprint_value": 5152573528,
+    "footprint_growth_phase": "mask_head",
+    "footprint_growth_value": 15679488,
+    "primary_metric": "alloc",
+    "peak_phase": "mask_head"
+   },
+   "n_samples": 103418,
+   "file": "memory.csv"
+  },
+  "sampling": "MPS has no peak counter: maxima over hook samples"
+ },
+ "dump": {
+  "dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/VOD-E034_conf_exp1_hyb221__B1200_train",
+  "bytes": 603581018,
+  "dtype": "float16",
+  "note": "scratch; delete after analysis (campaign cleanup rule)"
+ },
+ "descriptive_means": [
+  {
+   "split": "train",
+   "family": "ARKitScenes",
+   "mode": "K",
+   "n_frames": 431,
+   "n_groups": 216,
+   "mean_raw_absrel": 0.0845283687442933,
+   "mean_s_i": 0.013902495553723972,
+   "mean_oracle_absrel": 0.028903408643249653,
+   "mean_delta1": 0.9298371569846752,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.0845283687442933,
+   "mean_focal_log_err": 4.628887583803106e-09
+  },
+  {
+   "split": "train",
+   "family": "ARKitScenes",
+   "mode": "Kc",
+   "n_frames": 431,
+   "n_groups": 216,
+   "mean_raw_absrel": 0.08526871263062102,
+   "mean_s_i": 0.016568366126601532,
+   "mean_oracle_absrel": 0.02981350411195403,
+   "mean_delta1": 0.9290474499983896,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.08526871263062102,
+   "mean_focal_log_err": 0.020022380583586637
+  },
+  {
+   "split": "train",
+   "family": "ARKitScenes",
+   "mode": "U",
+   "n_frames": 431,
+   "n_groups": 216,
+   "mean_raw_absrel": 0.09699159369335414,
+   "mean_s_i": -0.0034540134604107856,
+   "mean_oracle_absrel": 0.029813504114674812,
+   "mean_delta1": 0.9103208103824693,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.09699159369335414,
+   "mean_focal_log_err": 0.020022380583586637
+  },
+  {
+   "split": "train",
+   "family": "Argoverse2",
+   "mode": "K",
+   "n_frames": 150,
+   "n_groups": 150,
+   "mean_raw_absrel": 0.14603782849224947,
+   "mean_s_i": -0.0039035919748553975,
+   "mean_oracle_absrel": 0.12867984048252812,
+   "mean_delta1": 0.8351694128505112,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.1417138969348614,
+   "mean_focal_log_err": 1.733645124402239e-08
+  },
+  {
+   "split": "train",
+   "family": "Argoverse2",
+   "mode": "Kc",
+   "n_frames": 150,
+   "n_groups": 150,
+   "mean_raw_absrel": 0.15528111536629918,
+   "mean_s_i": -0.06396390821691945,
+   "mean_oracle_absrel": 0.1274166081588753,
+   "mean_delta1": 0.8420882606231751,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.15054742695739076,
+   "mean_focal_log_err": -0.0945262402263521
+  },
+  {
+   "split": "train",
+   "family": "Argoverse2",
+   "mode": "U",
+   "n_frames": 150,
+   "n_groups": 150,
+   "mean_raw_absrel": 0.15582819402480785,
+   "mean_s_i": 0.030562335223252135,
+   "mean_oracle_absrel": 0.12741660819037287,
+   "mean_delta1": 0.8227397257509272,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.15156629604283267,
+   "mean_focal_log_err": -0.0945262402263521
+  }
+ ],
+ "protocol": {
+  "label": "common <= 0.4 MP",
+  "registered": true,
+  "score_grid_frames": {
+   "joint": 581
+  },
+  "min_pixels": 50,
+  "intrinsics": "U (recovered), K = K_a (GT fx/W -> fov_x), Kc (U x f_K/f_U)",
+  "alignment": "raw primary; oracle-scalar and median-aligned are diagnostics",
+  "mask": "apply_mask=False per row here; analyze applies the common mask",
+  "tokens": 1200,
+  "precision": "fp32",
+  "device": "mps"
+ },
+ "exposure": "MoGe-2 trained on all five families, with unknown splits. This favours the teacher and any student distilled from it. Dev numbers are not evidence of generalization. (l.3880; ARKitScenes, Argoverse 2 and Taskonomy are home-field for the teacher: exposed, diagnostic only; VOD-PREREG section 2.)"
+}

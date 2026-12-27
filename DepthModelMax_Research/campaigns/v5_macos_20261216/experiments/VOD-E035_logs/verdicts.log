@@ -1,0 +1,71 @@
+=== 2026-12-27T00:45:32-0500 stage verdicts ===
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+VOD-E035 verdicts (common <= 0.4 MP, 1200 tokens, common mask; lp = 100 ln; group bootstrap, equal family weights, one-sided 95 %)
+Primary arm P; descriptive ['A', 'W']
+H35a inconclusive: +2.49 [LB -0.01, UB +4.99]  dev_select U oracle, P - H0 (104 of 104 frames; 0 excluded from the common mask)
+H35b inconclusive: -0.32 [LB -2.77, UB +1.96]  held-out train folds, U oracle, P - H0 (132 of 132 frames)
+  The 48 closed-form statistics frames are train frames and are the same in every fold, H0 included; some come from held-out groups.  Held out applies to the SW weights and the O3 refit, not to those statistics.
+Null reading (gate passed, dev point >= -0.3 lp): yes, no transfer
+Use: H0 stays the lead {"h35a_point_below_0": false, "h35a_or_h35b_supported": false, "k_raw_at_most_1_5": true, "g35b_passed": true, "u_raw_at_most_3": false}
+
+Descriptive (pooled; then per family points)
+  hyb221pkg - vitl | U oracle_absrel: +4.75 [LB +1.88, UB +7.52]  ARKitScenes +8.37, Argoverse2 +2.09, Taskonomy +3.78
+  hyb221pkg - vitl | K oracle_absrel: +6.13 [LB +3.09, UB +9.24]  ARKitScenes +7.09, Argoverse2 +1.41, Taskonomy +9.90
+  hyb221pkg - vitl | U raw_absrel: +1.80 [LB -4.19, UB +7.30]  ARKitScenes +13.51, Argoverse2 -7.45, Taskonomy -0.68
+  hyb221pkg - vitl | K raw_absrel: +1.59 [LB -3.20, UB +5.48]  ARKitScenes -0.67, Argoverse2 -0.52, Taskonomy +5.96
+  hyb221pkg - vitl | Kc raw_absrel: +0.71 [LB -3.95, UB +4.20]  ARKitScenes -0.65, Argoverse2 -1.16, Taskonomy +3.95
+  hyb221pkg - vitb | U oracle_absrel: -7.18 [LB -11.57, UB -2.82]  ARKitScenes -13.84, Argoverse2 -6.06, Taskonomy -1.65
+  hyb221pkg - vitb | K oracle_absrel: -7.13 [LB -11.15, UB -3.36]  ARKitScenes -15.37, Argoverse2 -5.41, Taskonomy -0.60
+  hyb221pkg - vitb | U raw_absrel: -11.90 [LB -20.17, UB -4.69]  ARKitScenes -7.23, Argoverse2 -12.38, Taskonomy -16.09
+  hyb221pkg - vitb | K raw_absrel: -21.86 [LB -32.14, UB -12.98]  ARKitScenes -40.75, Argoverse2 -8.75, Taskonomy -16.08
+  hyb221pkg - vitb | Kc raw_absrel: -25.20 [LB -35.67, UB -16.44]  ARKitScenes -42.93, Argoverse2 -16.95, Taskonomy -15.71
+  e035P - hyb221pkg | U oracle_absrel: +2.49 [LB -0.01, UB +4.99]  ARKitScenes -0.95, Argoverse2 +2.66, Taskonomy +5.75
+  e035P - hyb221pkg | K oracle_absrel: -1.25 [LB -4.67, UB +1.84]  ARKitScenes +1.16, Argoverse2 +2.19, Taskonomy -7.11
+  e035P - hyb221pkg | U raw_absrel: +3.84 [LB -1.69, UB +9.51]  ARKitScenes -5.17, Argoverse2 +7.68, Taskonomy +9.01
+  e035P - hyb221pkg | K raw_absrel: +0.80 [LB -1.79, UB +4.24]  ARKitScenes +2.02, Argoverse2 +1.74, Taskonomy -1.35
+  e035P - hyb221pkg | Kc raw_absrel: +4.94 [LB +2.21, UB +8.31]  ARKitScenes +1.73, Argoverse2 +9.01, Taskonomy +4.09
+  e035P - vitl | U oracle_absrel: +7.23 [LB +4.69, UB +9.66]  ARKitScenes +7.43, Argoverse2 +4.75, Taskonomy +9.53
+  e035P - vitl | K oracle_absrel: +4.88 [LB +2.79, UB +6.80]  ARKitScenes +8.26, Argoverse2 +3.60, Taskonomy +2.78
+  e035P - vitl | U raw_absrel: +5.63 [LB +1.67, UB +9.20]  ARKitScenes +8.34, Argoverse2 +0.23, Taskonomy +8.33
+  e035P - vitl | K raw_absrel: +2.39 [LB -1.00, UB +5.46]  ARKitScenes +1.35, Argoverse2 +1.22, Taskonomy +4.61
+  e035P - vitl | Kc raw_absrel: +5.66 [LB +2.88, UB +8.34]  ARKitScenes +1.08, Argoverse2 +7.85, Taskonomy +8.04
+  e035P - vitb | U oracle_absrel: -4.69 [LB -10.64, UB +0.75]  ARKitScenes -14.79, Argoverse2 -3.40, Taskonomy +4.10
+  e035P - vitb | K oracle_absrel: -8.38 [LB -13.85, UB -3.41]  ARKitScenes -14.21, Argoverse2 -3.22, Taskonomy -7.71
+  e035P - vitb | U raw_absrel: -8.06 [LB -16.66, UB -0.41]  ARKitScenes -12.41, Argoverse2 -4.70, Taskonomy -7.08
+  e035P - vitb | K raw_absrel: -21.06 [LB -29.78, UB -13.34]  ARKitScenes -38.73, Argoverse2 -7.01, Taskonomy -17.43
+  e035P - vitb | Kc raw_absrel: -20.25 [LB -29.17, UB -12.15]  ARKitScenes -41.21, Argoverse2 -7.93, Taskonomy -11.63
+  e035A - hyb221pkg | U oracle_absrel: +0.08 [LB -1.62, UB +1.71]  ARKitScenes -4.20, Argoverse2 +2.16, Taskonomy +2.26
+  e035A - hyb221pkg | K oracle_absrel: -1.38 [LB -4.04, UB +1.18]  ARKitScenes -2.02, Argoverse2 +1.82, Taskonomy -3.95
+  e035A - hyb221pkg | U raw_absrel: +3.24 [LB -2.53, UB +8.00]  ARKitScenes -7.22, Argoverse2 +8.12, Taskonomy +8.82
+  e035A - hyb221pkg | K raw_absrel: +2.30 [LB +0.05, UB +4.34]  ARKitScenes +4.68, Argoverse2 +2.45, Taskonomy -0.22
+  e035A - hyb221pkg | Kc raw_absrel: +5.15 [LB +3.15, UB +6.93]  ARKitScenes +4.74, Argoverse2 +8.66, Taskonomy +2.05
+  e035A - vitl | U oracle_absrel: +4.82 [LB +2.44, UB +6.92]  ARKitScenes +4.18, Argoverse2 +4.25, Taskonomy +6.04
+  e035A - vitl | K oracle_absrel: +4.75 [LB +2.61, UB +6.90]  ARKitScenes +5.07, Argoverse2 +3.23, Taskonomy +5.94
+  e035A - vitl | U raw_absrel: +5.03 [LB -1.31, UB +10.17]  ARKitScenes +6.30, Argoverse2 +0.67, Taskonomy +8.14
+  e035A - vitl | K raw_absrel: +3.89 [LB -1.10, UB +7.57]  ARKitScenes +4.01, Argoverse2 +1.93, Taskonomy +5.74
+  e035A - vitl | Kc raw_absrel: +5.86 [LB +1.38, UB +9.20]  ARKitScenes +4.09, Argoverse2 +7.50, Taskonomy +6.01
+  e035A - vitb | U oracle_absrel: -7.11 [LB -12.23, UB -2.16]  ARKitScenes -18.03, Argoverse2 -3.89, Taskonomy +0.61
+  e035A - vitb | K oracle_absrel: -8.51 [LB -13.68, UB -3.62]  ARKitScenes -17.39, Argoverse2 -3.59, Taskonomy -4.55
+  e035A - vitb | U raw_absrel: -8.66 [LB -18.56, UB -0.01]  ARKitScenes -14.45, Argoverse2 -4.26, Taskonomy -7.27
+  e035A - vitb | K raw_absrel: -19.56 [LB -29.98, UB -10.38]  ARKitScenes -36.07, Argoverse2 -6.30, Taskonomy -16.30
+  e035A - vitb | Kc raw_absrel: -20.05 [LB -30.51, UB -11.05]  ARKitScenes -38.19, Argoverse2 -8.29, Taskonomy -13.66
+  e035W - hyb221pkg | U oracle_absrel: +1.49 [LB -0.00, UB +3.06]  ARKitScenes +2.17, Argoverse2 -0.18, Taskonomy +2.48
+  e035W - hyb221pkg | K oracle_absrel: -0.70 [LB -2.50, UB +1.04]  ARKitScenes +0.29, Argoverse2 -0.14, Taskonomy -2.25
+  e035W - hyb221pkg | U raw_absrel: +0.24 [LB -3.27, UB +3.96]  ARKitScenes +0.33, Argoverse2 -0.69, Taskonomy +1.09
+  e035W - hyb221pkg | K raw_absrel: -0.85 [LB -2.72, UB +1.52]  ARKitScenes -1.85, Argoverse2 +0.32, Taskonomy -1.03
+  e035W - hyb221pkg | Kc raw_absrel: +0.87 [LB -1.27, UB +3.55]  ARKitScenes -1.47, Argoverse2 +3.33, Taskonomy +0.75
+  e035W - vitl | U oracle_absrel: +6.23 [LB +3.27, UB +9.16]  ARKitScenes +10.54, Argoverse2 +1.91, Taskonomy +6.25
+  e035W - vitl | K oracle_absrel: +5.43 [LB +2.38, UB +8.42]  ARKitScenes +7.38, Argoverse2 +1.27, Taskonomy +7.65
+  e035W - vitl | U raw_absrel: +2.04 [LB -3.70, UB +7.74]  ARKitScenes +13.84, Argoverse2 -8.15, Taskonomy +0.41
+  e035W - vitl | K raw_absrel: +0.74 [LB -3.37, UB +4.28]  ARKitScenes -2.53, Argoverse2 -0.20, Taskonomy +4.93
+  e035W - vitl | Kc raw_absrel: +1.59 [LB -1.75, UB +4.60]  ARKitScenes -2.12, Argoverse2 +2.17, Taskonomy +4.71
+  e035W - vitb | U oracle_absrel: -5.70 [LB -10.49, UB -1.20]  ARKitScenes -11.67, Argoverse2 -6.24, Taskonomy +0.82
+  e035W - vitb | K oracle_absrel: -7.83 [LB -12.33, UB -4.00]  ARKitScenes -15.08, Argoverse2 -5.55, Taskonomy -2.85
+  e035W - vitb | U raw_absrel: -11.66 [LB -18.75, UB -5.21]  ARKitScenes -6.90, Argoverse2 -13.08, Taskonomy -15.00
+  e035W - vitb | K raw_absrel: -22.71 [LB -31.97, UB -14.52]  ARKitScenes -42.60, Argoverse2 -8.43, Taskonomy -17.11
+  e035W - vitb | Kc raw_absrel: -24.33 [LB -33.25, UB -16.32]  ARKitScenes -44.40, Argoverse2 -13.62, Taskonomy -14.96
+  hyb221pkg vs teacher: scale rms 2.50 |mean| 0.93, focal rms 6.69 lp
+  e035P vs teacher: scale rms 1.57 |mean| 0.41, focal rms 2.04 lp, shape variance vs H0 -24.01 [LB -37.66, UB -9.42]
+  e035A vs teacher: scale rms 2.05 |mean| 0.42, focal rms 2.05 lp, shape variance vs H0 -33.61 [LB -43.93, UB -20.42]
+  e035W vs teacher: scale rms 2.12 |mean| 0.92, focal rms 5.01 lp, shape variance vs H0 +7.40 [LB -4.72, UB +17.38]

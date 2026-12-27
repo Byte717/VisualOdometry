@@ -1,0 +1,596 @@
+{
+  "experiment": "VOD-E010_T2_f9r101w",
+  "status": "complete",
+  "exit_code": 0,
+  "time": "2026-12-24T23:54:19-0500",
+  "updates_done": 0,
+  "planned_updates": 0,
+  "truncated": false,
+  "elapsed_s": 461.8580729961395,
+  "wall_cap_hours": 6.0,
+  "projection": null,
+  "stops": [],
+  "spec": "F9|svd101|i3split+w",
+  "layout": "F9",
+  "rank": "101",
+  "init": "aligned+split",
+  "model": {
+    "by_kind": {
+      "embed": 2010112,
+      "boundary": 75589632,
+      "norm": 73728,
+      "shared": 113246208,
+      "bias": 165888,
+      "lora": 29786112,
+      "layerscale": 36864
+    },
+    "trainable": 30062592,
+    "frozen": 190845952,
+    "student_unique_params": 220908544,
+    "teacher_unique_params": 304368640,
+    "ln_fix_modules": 36,
+    "spec": {
+      "label": "F9|svd101|i3split+w",
+      "blocks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "taps": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "unique_params": 220908544
+    },
+    "common_prefix": 1,
+    "build_seconds": 175.61613416671753
+  },
+  "optimiser": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0,
+    "warmup": 50,
+    "schedule": "linear warm-up then constant",
+    "accum": 4,
+    "batch": 1,
+    "grad_checkpointing": true,
+    "grad_clip": null
+  },
+  "loss": {
+    "tap_norm": "ln",
+    "pair_weight": 1.0,
+    "pair_reduce": "mean",
+    "loss_device": "cpu",
+    "mps_ln_fix": "cpu"
+  },
+  "train_frames": {
+    "n": 132,
+    "by_family": {
+      "ARKitScenes": 44,
+      "Argoverse2": 44,
+      "Taskonomy": 44
+    },
+    "load_failures": [],
+    "manifest_records_not_ok": [],
+    "ids_sha256": "7c2f589d196b92c6977639b431148f3991ab31f9a9ddc1dec3d844104efc8527"
+  },
+  "memory_max": {
+    "mps_driver": 0,
+    "mps_current": 0,
+    "phys_footprint": 0
+  },
+  "p1d_ref": {
+    "status": "match",
+    "reason": "protocol hash equal",
+    "differences": [],
+    "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe",
+    "selection_differences": [
+      "n_images",
+      "pool"
+    ],
+    "hash_mine": "e39b747b74d9d1d5e217b2a82b35716dcf8de60df897f85f2591eb84707af18e",
+    "hash_ref": "e39b747b74d9d1d5e217b2a82b35716dcf8de60df897f85f2591eb84707af18e",
+    "ref_status": "complete",
+    "weights_b_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+    "configs": [
+      "B",
+      "F8|svd64|i3",
+      "F8|svd64|i3split",
+      "F8|svd64|vanilla",
+      "F9|svd32|i3",
+      "F9|svd32|i3split",
+      "F9|svd32|vanilla",
+      "F9|svd64|i3",
+      "F9|svd64|i3split",
+      "F9|svd64|vanilla",
+      "L",
+      "T22|svd32|vanilla",
+      "T22|svd64|vanilla",
+      "T24|svd32|vanilla",
+      "T24|svd64|vanilla"
+    ]
+  },
+  "reads": [
+    {
+      "config": "healed_u0000",
+      "update": 0,
+      "final": 1,
+      "truncated": 0,
+      "source": "run",
+      "n_images": 104,
+      "G": 0.24160147734140186,
+      "G_ci": [
+        0.22229984631193891,
+        0.26128504574725303
+      ],
+      "G_L": 0.23094942091476864,
+      "G_B": 0.23852555193718808,
+      "gap": 0.007576131022419441,
+      "gap_ci": [
+        0.004124498665866065,
+        0.010785071035265548
+      ],
+      "informative": 1,
+      "closure": -0.40600213949724995,
+      "closure_ci": [
+        -1.813644004725487,
+        0.15957536574897363
+      ],
+      "diff_vs_L": 0.010652056426633222,
+      "diff_vs_L_ci": [
+        0.0074484089571441,
+        0.014144347167753861
+      ],
+      "cos1": 0.9861021071021923,
+      "cos2": 0.9186383179948651,
+      "cos3": 0.8344250140091946,
+      "cos4": 0.8918471014591627,
+      "rel1": 0.027797133448882513,
+      "rel2": 0.16272295737416279,
+      "rel3": 0.3311495484302279,
+      "rel4": 0.21630579611254136,
+      "cls4": 0.8553147669833587,
+      "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/u0000.pt",
+      "ckpt_sha256": "df959e0f5d0072d58f29e32169d97e7fbedabcc889e4b5d476bf66fec4cc4d99",
+      "seconds": 279.751513004303,
+      "time": "2026-12-24T23:54:19-0500"
+    }
+  ],
+  "reads_this_invocation": [
+    {
+      "update": 0,
+      "label": "healed_u0000",
+      "final": true,
+      "G": 0.24160147734140186,
+      "closure": {
+        "point": -0.40600213949724995,
+        "ci": [
+          -1.813644004725487,
+          0.15957536574897363
+        ]
+      },
+      "gap": {
+        "point": 0.007576131022419441,
+        "ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ],
+        "informative": true
+      },
+      "informative": true,
+      "fidelity": {
+        "rel1": 0.027797133448882513,
+        "cos1": 0.9861021071021923,
+        "cls1": 0.9858630330550192,
+        "rel2": 0.16272295737416279,
+        "cos2": 0.9186383179948651,
+        "cls2": 0.9065945345375307,
+        "rel3": 0.3311495484302279,
+        "cos3": 0.8344250140091946,
+        "cls3": 0.8836120742822018,
+        "rel4": 0.21630579611254136,
+        "cos4": 0.8918471014591627,
+        "cls4": 0.8553147669833587,
+        "rel_mean": 0.18449385884145364
+      },
+      "tap4_cos": 0.8918471014591627,
+      "reference_sources": {
+        "L": "p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe",
+        "B": "p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe"
+      },
+      "seconds": 279.751513004303,
+      "lambda_at_grid_edge": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "lambdas": {
+        "0": 10000.0,
+        "1": 10000.0,
+        "2": 10000.0,
+        "3": 10000.0,
+        "4": 10000.0
+      },
+      "ckpt": {
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/u0000.pt",
+        "sha256": "df959e0f5d0072d58f29e32169d97e7fbedabcc889e4b5d476bf66fec4cc4d99"
+      }
+    }
+  ],
+  "probe_table": {
+    "G": {
+      "L": 0.23094942091476864,
+      "B": 0.23852555193718808,
+      "healed_u0000": 0.24160147734140186
+    },
+    "G_ci": {
+      "L": [
+        0.21299891803928533,
+        0.24960528314516603
+      ],
+      "B": [
+        0.22075248989113364,
+        0.25747470991467675
+      ],
+      "healed_u0000": [
+        0.22229984631193891,
+        0.26128504574725303
+      ]
+    },
+    "diff_vs_L": {
+      "B": {
+        "point": 0.007576131022419441,
+        "ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ]
+      },
+      "healed_u0000": {
+        "point": 0.010652056426633222,
+        "ci": [
+          0.0074484089571441,
+          0.014144347167753861
+        ]
+      }
+    },
+    "gap_B_minus_L": {
+      "point": 0.007576131022419441,
+      "ci": [
+        0.004124498665866065,
+        0.010785071035265548
+      ],
+      "informative": true
+    },
+    "closure": {
+      "healed_u0000": {
+        "point": -0.40600213949724995,
+        "ci": [
+          -1.813644004725487,
+          0.15957536574897363
+        ]
+      }
+    }
+  },
+  "zero_shot": null,
+  "zero_shot_u0": {
+    "config": "healed_u0000",
+    "update": 0,
+    "final": 1,
+    "truncated": 0,
+    "source": "run",
+    "n_images": 104,
+    "G": 0.24160147734140186,
+    "G_ci": [
+      0.22229984631193891,
+      0.26128504574725303
+    ],
+    "G_L": 0.23094942091476864,
+    "G_B": 0.23852555193718808,
+    "gap": 0.007576131022419441,
+    "gap_ci": [
+      0.004124498665866065,
+      0.010785071035265548
+    ],
+    "informative": 1,
+    "closure": -0.40600213949724995,
+    "closure_ci": [
+      -1.813644004725487,
+      0.15957536574897363
+    ],
+    "diff_vs_L": 0.010652056426633222,
+    "diff_vs_L_ci": [
+      0.0074484089571441,
+      0.014144347167753861
+    ],
+    "cos1": 0.9861021071021923,
+    "cos2": 0.9186383179948651,
+    "cos3": 0.8344250140091946,
+    "cos4": 0.8918471014591627,
+    "rel1": 0.027797133448882513,
+    "rel2": 0.16272295737416279,
+    "rel3": 0.3311495484302279,
+    "rel4": 0.21630579611254136,
+    "cls4": 0.8553147669833587,
+    "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/u0000.pt",
+    "ckpt_sha256": "df959e0f5d0072d58f29e32169d97e7fbedabcc889e4b5d476bf66fec4cc4d99",
+    "seconds": 279.751513004303,
+    "time": "2026-12-24T23:54:19-0500"
+  },
+  "zero_shot_ref_skipped": null,
+  "whiten": {
+    "mode": "on",
+    "source": "computed",
+    "stats_sha256": "4667c09e63615445f082330b09a96b67a7fb0da5c0dff65d8b8251885bdea255",
+    "blocks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "matrices": [
+      "qkv",
+      "proj",
+      "fc1",
+      "fc2"
+    ],
+    "statistic": "C_u = E[x x^T], uncentred, over every token (CLS included), of the qkv / proj / fc1 / fc2 input of each tied block u on the untied model (tying.collect_input_stats, fp32)",
+    "frames_rule": "role train, group buckets 0-79 (salt 'vod1'); p1.balanced_subset salt 'vod1-fid120'",
+    "preprocessing": "p1.preprocess(load_rgb(frame)) at 1200 tokens: RGB only, no augmentation, no label",
+    "stats_images_requested": 48,
+    "n_frames": 48,
+    "by_family": {
+      "ARKitScenes": 16,
+      "Argoverse2": 16,
+      "Taskonomy": 16
+    },
+    "frame_ids": [
+      "94c7b97bcca35c57",
+      "c20bd47a8281cfff",
+      "9ff0754ca337b943",
+      "953e91145496d90a",
+      "b43ecb6bdd4ef9ab",
+      "99885a3e124a7898",
+      "c398c824446bc537",
+      "7bdfdc3b7ceb6f78",
+      "0118056a5b78bda7",
+      "846cb34e62c8fc94",
+      "86dee3b19548129c",
+      "4fc3012b8bce2812",
+      "0e01e69df59ee07a",
+      "90053231ad6d183c",
+      "89a6e7bb0757327d",
+      "3360b03ccc5a6c04",
+      "b2aedc74c8433c6f",
+      "954cb277e1746371",
+      "5404e40381fe1d85",
+      "f852610681d1fe63",
+      "4a1d9daed7e1fc43",
+      "f5bfcd4c561c2a49",
+      "97b7333d512b7533",
+      "c458c55c5c81db78",
+      "5882bf0ff7e4e2c1",
+      "9d51248faccd38e2",
+      "371aa5afe5a1a59f",
+      "9b3fd65205b300a0",
+      "b3754ab6a3a9ce1c",
+      "1cba5c6ad757ad09",
+      "f6b44e740d86a24c",
+      "5c1b588baed612fa",
+      "db0a38809f9f792a",
+      "9f407ce77740b87c",
+      "b3a02266f0f3bcc5",
+      "f4563658e700d73a",
+      "0ac28f2c2aea2bd6",
+      "36266f6360f0186d",
+      "50302f408b03b564",
+      "c043a5c99bc81aea",
+      "f34140bc98c04b21",
+      "47f038821636eac0",
+      "4b9f3bd727f9df13",
+      "8f2300c1ad07d3b8",
+      "a824e3703880bf01",
+      "2a41c3857ff0f33f",
+      "c006b22887c2cbc6",
+      "8f4674c395445746"
+    ],
+    "ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+    "device": "mps",
+    "seconds": 33.75386333465576,
+    "file": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/input_stats.pt",
+    "file_sha256": "b8d6d22feb95f9915151c2c77bcfb9a6e72257782457ce3002ab6bf552309d44",
+    "file_bytes": 1434474669
+  },
+  "restarted_at_update_0": null,
+  "grad_check": {
+    "passed": null,
+    "skipped": "--updates 0: zero-shot read only, no gradient"
+  },
+  "final_read": {
+    "config": "healed_u0000",
+    "update": 0,
+    "final": 1,
+    "truncated": 0,
+    "source": "run",
+    "n_images": 104,
+    "G": 0.24160147734140186,
+    "G_ci": [
+      0.22229984631193891,
+      0.26128504574725303
+    ],
+    "G_L": 0.23094942091476864,
+    "G_B": 0.23852555193718808,
+    "gap": 0.007576131022419441,
+    "gap_ci": [
+      0.004124498665866065,
+      0.010785071035265548
+    ],
+    "informative": 1,
+    "closure": -0.40600213949724995,
+    "closure_ci": [
+      -1.813644004725487,
+      0.15957536574897363
+    ],
+    "diff_vs_L": 0.010652056426633222,
+    "diff_vs_L_ci": [
+      0.0074484089571441,
+      0.014144347167753861
+    ],
+    "cos1": 0.9861021071021923,
+    "cos2": 0.9186383179948651,
+    "cos3": 0.8344250140091946,
+    "cos4": 0.8918471014591627,
+    "rel1": 0.027797133448882513,
+    "rel2": 0.16272295737416279,
+    "rel3": 0.3311495484302279,
+    "rel4": 0.21630579611254136,
+    "cls4": 0.8553147669833587,
+    "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/u0000.pt",
+    "ckpt_sha256": "df959e0f5d0072d58f29e32169d97e7fbedabcc889e4b5d476bf66fec4cc4d99",
+    "seconds": 279.751513004303,
+    "time": "2026-12-24T23:54:19-0500"
+  },
+  "rule6": {
+    "rule": "Healing kill (the only route kill). It applies to a healed trunk that finished its planned budget, either P1f at 3,000 updates or GPU S0. That trunk must close at least 70% of the probe gap: (G(B) - G(healed)) / (G(B) - G(L)) >= 0.7. If it fails, try the next milder variant (T22 -> T24 -> F9) once. If all fail, the tied route stops; report this and ask the owner about a DINOv2-B-width design. If P1f was truncated, not authorized, or the probe is uninformative, the result is \"not decided; GPU S0 and G1 decide\".",
+    "bar": 0.7,
+    "planned_updates": 0,
+    "truncated": false,
+    "decision": "not applicable",
+    "reason": "not applicable: --updates 0 reads the student as built (zero-shot); rule 6 judges a healed trunk that finished its planned budget",
+    "update": 0,
+    "closure": {
+      "point": -0.40600213949724995,
+      "ci": [
+        -1.813644004725487,
+        0.15957536574897363
+      ]
+    },
+    "gap": {
+      "point": 0.007576131022419441,
+      "ci": [
+        0.004124498665866065,
+        0.010785071035265548
+      ],
+      "informative": true
+    }
+  },
+  "healed_tap4_cos": null,
+  "s0_gate_bar": null,
+  "checkpoints": [
+    {
+      "time": "2026-12-24T23:47:19-0500",
+      "kind": "input_stats",
+      "update": "0",
+      "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/input_stats.pt",
+      "bytes": "1434474669",
+      "sha256": "b8d6d22feb95f9915151c2c77bcfb9a6e72257782457ce3002ab6bf552309d44",
+      "with_optimizer": "0",
+      "elapsed_s": "42.175018072128296"
+    },
+    {
+      "time": "2026-12-24T23:49:39-0500",
+      "kind": "milestone",
+      "update": "0",
+      "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/u0000.pt",
+      "bytes": "120348097",
+      "sha256": "df959e0f5d0072d58f29e32169d97e7fbedabcc889e4b5d476bf66fec4cc4d99",
+      "with_optimizer": "0",
+      "elapsed_s": "181.8455810546875"
+    },
+    {
+      "time": "2026-12-24T23:54:19-0500",
+      "kind": "latest@read",
+      "update": "0",
+      "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E010_T2_f9r101w/latest.pt",
+      "bytes": "120349515",
+      "sha256": "de54a488382e338c75b85e860e6fd9d8263d53231f00c072906ea90bcead749c",
+      "with_optimizer": "1",
+      "elapsed_s": "461.8577170372009"
+    }
+  ],
+  "vodepth_sha256": "eec6b4abafaecc3bd3ee95612ad4aa3aa357615a03dfa4a4f5ec1caa49f328e7",
+  "code_changed_on_resume": null,
+  "error": null,
+  "traceback": null
+}

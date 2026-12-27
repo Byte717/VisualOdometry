@@ -1,0 +1,199 @@
+
+CITED (input reports): the teacher-scale swap was tested on T0/TB0/TB0r, not HYB221. I’ll treat HYB221’s scalar-repair headroom as unmeasured, and account for the eight views as correlated observations within 33 training groups.
+% WebFetch https://arxiv.org/abs/1406.2283 
+% WebFetch https://arxiv.org/abs/2309.16588 
+% WebFetch https://arxiv.org/abs/1909.11942 
+% WebFetch https://arxiv.org/abs/2403.07378 
+SPECULATIVE — Recommendation: test E028, but prefer a strongly regularized, low-dimensional residual-scale predictor. For further compression, prioritize downstream-output-aware allocation and cross-layer factorization. Neither teacher-scale imitation nor smaller local reconstruction error guarantees better AbsRel.
+
+CITED labels below distinguish supplied experiment records from published papers. DERIVED statements are conditional mathematical consequences; all proposed gains and timings are SPECULATIVE.
+
+Evidence and estimand
+
+CITED (all six inputs read): HYB221 has U +1.80 [−4.20,+7.33], K +1.59, and ARKitScenes U +13.5 lp. T0’s teacher-scale substitution gives U +1.14; that substitution has not been reported for HYB221. E021 worsened T0 by +4.56 lp but improved b2 by −3.78: head refitting did not fail uniformly.
+
+CITED (e024_report.txt): HYBiso has U +15.53, K +24.29 and U oracle +23.71. Its problem therefore includes substantial shape degradation. Its “iso-quality” construction target did not deliver iso-quality depth.
+
+DERIVED: define positive gain as reduction in 100 ln(AbsRel_student/AbsRel_teacher). Scale-error log-points, 100(ℓS−ℓT), are different units operationally: reducing their RMSE does not imply the same numerical AbsRel gain. Teacher biases and focal/scale interference prevent that conversion.
+
+A. Repairing per-image scale
+
+Shared statistical framework
+
+DERIVED: for frame i, view v, let yiv=ℓT(iv), ℓ0(iv) be the frozen student scale output, ziv its available features, and riv=yiv−ℓ0(iv). Predict ℓ̂=ℓ0+c(z). All targets, masks and selection criteria below use teacher outputs; none require GT.
+
+There are N=1,056 rows, 132 frames and 33 groups. Under a balanced correlation model, the effective sample size for a mean is
+
+N_eff = 1056/[1+7ρview+24ρgroup],
+
+where ρgroup denotes correlations between different frames within a group. It ranges from 1,056 to 33; this is illustrative, not a universal regression degrees-of-freedom formula.
+
+For centered residual regression r=Xβ*+ε, A=(XᵀX+λI)⁻¹:
+
+β̂=AXᵀr;
+Bias(β̂)=−λAβ*;
+Cov(β̂)=AXᵀΩXA.
+
+Ω must retain within-group dependence. Model misspecification adds approximation bias. These expressions condition on fixed features and λ; selecting them adds uncertainty. “Noise” here means unpredictable residual variation, not stochastic teacher labels.
+
+For k well-conditioned whitened coordinates, prediction variance is approximately σ²k/N_eff. With k=8–16 and N_eff=33–132, estimation standard deviation is roughly 0.25–0.70σ. With h≈1024, unrestricted fitting is poorly supported.
+
+1. E028: teacher-prior ridge
+
+CITED (prereg_amendments_26_28.md): E028 fits the last scale-head layer, with a teacher-weight prior, eight views, groupwise CV, bias-only control and a 10% CV-RMSE improvement gate. No E028 result appears in the inputs.
+
+DERIVED: write φ=scale_head[:-1](CLS_S), ℓ0=w0ᵀφ+b0. Then
+
+δw=(ΦcᵀΦc+λI)⁻¹Φcᵀrc,
+δb=r̄−φ̄ᵀδw.
+
+Fold w0+δw and b0+δb into the existing layer: zero added parameters. The common bias/covariance formulas apply with X=Φc.
+
+DERIVED: each leave-one-group-out fit has 1,024 rows; centering leaves rank at most 1,023 for approximately 1,024 features. Regularization is essential. Its effective fitted dimension is tr[XᵀX(XᵀX+λI)⁻¹], not automatically small.
+
+SPECULATIVE: transfer is plausible if compression induces a stable feature-dependent residual. Critiques: Euclidean weight shrinkage depends on feature scaling; crops dominate the eight-view objective; λ selection among 33 groups is noisy. Report view-0 CV separately and nested group-CV performance. Failing G28 rejects this estimator, not the existence of recoverable scale information elsewhere.
+
+2. Truncated, shrinkage-whitened residual ridge — preferred
+
+DERIVED: estimate training-fold covariance C=U diag(s)Uᵀ; use
+
+z=diag(s1:k+τ)⁻¹/² U1:kᵀ(φ−φ̄),
+
+then ridge-fit r. Choose k∈{4,8,16}, τ and λ inside group folds. A scalar-output weight already has matrix rank one: “low rank” must constrain the input subspace.
+
+Bias includes discarded predictive directions and ridge shrinkage; covariance follows the common formula in k dimensions. Unregularized whitening amplifies poorly estimated directions; τ prevents this. An alternative is 1–4 supervised PLS components, rebuilt inside every fold.
+
+SPECULATIVE: compression residuals may occupy fewer directions than scene semantics, improving transfer. PCA can nevertheless discard low-variance scale cues; compare against full ridge. The linear correction folds into the last layer, retaining zero added parameters.
+
+3. CLS/register scalar bypass
+
+CITED (Darcet et al., “Vision Transformers Need Registers,” 2024): registers support internal computation and improve dense representations; the paper does not establish that they encode metric scale.
+
+SPECULATIVE: construct z from student CLS, existing register-token means and token norms; reduce to 8–16 coordinates, and ridge-predict r. If this checkpoint has no registers, use CLS and pooled patch statistics; inserting untrained registers is a different experiment.
+
+DERIVED: add c(z) after the frozen scale head, leaving neck and heads intact. A linear readout can collapse to a few thousand coefficients. Bias comes from omitted nonlinear interactions; variance follows the k-dimensional formula, with additional uncertainty from estimated projections.
+
+SPECULATIVE: global scene cues may survive compression outside the head’s current bottleneck. This targets ℓ directly, unlike the failed CLS-L2 alignment documented in design_E022_next.md.
+
+4. Distill scale from intermediate student taps
+
+SPECULATIVE: cache student CLS/global summaries at layers 6,12,18,24. Project each to four coordinates and fit
+
+ℓ̂=ℓ0+b+Σt atᵀzt
+
+against the teacher’s final ℓ only. Use block penalties and retain at most 8–16 effective degrees of freedom.
+
+DERIVED: this is generalized ridge; the covariance formula replaces λI with the block penalty. Bias reflects omitted tap directions and missing nonlinear interactions. Four taps do not provide four independent samples.
+
+SPECULATIVE: earlier taps may preserve scale cues destroyed by later compression, supporting transfer without changing dense geometry. Prefer this scalar decoder over matching entire teacher feature tensors. On larger datasets, test a small nonlinear decoder only after the linear baseline.
+
+5. Scale-equivariant output distillation
+
+DERIVED: using teacher-selected positive-depth pixels with normalized weights wp, define
+
+t=Σp wp(log DT,p−log DS,p).
+
+Then t exactly minimizes Σp wp(log DS,p+c−log DT,p)² over c. Fit c(z) to t using low-dimensional ridge.
+
+If both depths are multiplied by a, t is unchanged and corrected depth scales by a. If only DS is multiplied by a, the optimal correction shifts by −ln a. Thus the objective handles metric scale explicitly.
+
+A scale-invariant shape term alone cannot learn c: subtracting the spatial mean removes it. CITED: Eigen, Puhrsch and Fergus, “Depth Map Prediction from a Single Image using a Multi-Scale Deep Network,” 2014, introduced scale-invariant depth error.
+
+SPECULATIVE: add teacher-relative view consistency, penalizing
+(civ−ci0)−(tiv−ti0),
+rather than assuming crops leave predicted scale unchanged.
+
+DERIVED: bias includes teacher shape/focal errors absorbed into t; correlated pixels do not supply independent scenes. Variance follows generalized ridge with the view-difference design. Transfer is plausible when the total output-level discrepancy is more predictable than ℓ alone, but K may respond differently.
+
+A: compute and GPU scaling
+
+DERIVED: extrapolating 1.5 minutes/104 frames gives approximately 15 minutes per 1,056-view pass. Teacher plus student, a four-minute build and three reads total approximately 39 minutes before CPU fitting. One float32 1056×1024 feature matrix occupies 4.3 MB.
+
+SPECULATIVE: budget 0.75–1.4 Mac-hours per cold-cache candidate below; sharing caches makes subsequent linear fits much cheaper. Run models sequentially, stream tap summaries, and perform float64 solves on CPU. This should fit 34 GB without retaining dense activations.
+
+DERIVED: low-dimensional sufficient-statistic fitting costs O(Nk²+k³); more independent scenes reduce variance, whereas more views mainly improve augmentation coverage.
+
+SPECULATIVE: on a large GPU dataset, increase k only with scene-held-out evidence; batch teacher inference and jointly distill a small scale decoder. Keep output anchoring when adding nonlinear capacity.
+
+B. Reaching −30% to −40%
+
+Parameter accounting
+
+DERIVED: ignoring biases/norms, each block has attention 4d²=4.194M and MLP 2dm=8.389M; 24 blocks total 301.990M matrix parameters.
+
+CITED (round18.md; CURRENT_STATE.md): full MoGe-2 ViT-L is approximately 330.9M, with 27.154M outside the trunk. Therefore −30%/−40% totals imply approximately 204.5M/171.4M trunks: another 16.4M/49.5M below HYB221.
+
+1. Replace local-error allocation with downstream-sensitive allocation
+
+DERIVED: for candidate block perturbation Δz, linearize teacher outputs. Use
+
+E=Eimages[α(δℓ)²+β(δ ln f)²
++γ||P⊥δ ln D||²+η(mean δ ln D)²],
+
+where P⊥ removes spatial mean. Locally this is ΔzᵀJᵀWJΔz. All targets are teacher outputs.
+
+SPECULATIVE: use these costs in the rank/width/sharing knapsack, balancing training families. Recompute shortlisted candidates on student rollouts: summing isolated block costs omits cross-block error interactions. Re-estimate moments on MoGe-2’s own trunk rather than assuming DINOv2 allocations remain optimal.
+
+2. Select blocks and prune widths by compensated output error
+
+SPECULATIVE: retain block-0 width 512; initially scan blocks 1–4 for further width reduction. Compare pairings (6,7), (8,9), (12,13), (14,15), (18,19), (20,21), using zero-based indices. Initially protect tap boundaries 5/11/17/23 and blocks 22–23, then relax protection only if teacher-output validation supports it.
+
+DERIVED: after selecting retained GELU features Z, solve fc2 ridge against teacher MLP outputs Y:
+
+B̂=(ZᵀZ+λI)⁻¹(ZᵀY+λBprior).
+
+Removing one hidden channel saves 2d+1=2,049 parameters. Dense 4096→2048 saves 4.196M/block; four such reductions save 16.785M. These are not additive savings on already-shared/pruned matrices: charge actual unique tensors.
+
+3. Cross-layer low-rank bases
+
+SPECULATIVE: group four blocks; factor each up-projection Wl≈UlB with shared input basis B, and each down-projection with a shared output basis. Keep nonlinearities and layer-specific factors.
+
+DERIVED: each four-matrix group costs r(d+4m)=17,408r instead of 16.777M. Across six groups and both MLP matrices, r=480 saves 101.057M, yielding approximately −30.5% total; r=384 saves 121.111M, approximately −36.6%.
+
+Optimize Σl||(Wl−Ŵl)Cl¹/²||F², followed by fc2 output compensation. A common covariance permits stacked whitened SVD; differing covariances require alternating weighted least squares.
+
+CITED: Wang et al., “SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression,” ICLR 2025, supports whitening and sequential compensation, not these ViT parity predictions.
+
+4. Share across triplets
+
+DERIVED: represent each matrix as Wl=Ws+AlBl. For three d×m matrices with private rank r, storage is dm+3r(d+m). Sharing both MLP matrices across eight triplets at r=64 saves 118.489M: approximately −35.8% total.
+
+SPECULATIVE: alternate covariance-weighted shared-matrix updates and whitened truncated residual updates, then compensate nonlinear MLP outputs. Unlike pairwise PS, no general one-SVD optimum follows. Preserve private norms/biases; validate cumulative rollout errors.
+
+CITED: Lan et al., “ALBERT: A Lite BERT for Self-supervised Learning of Language Representations,” 2020, demonstrates cross-layer sharing, not post-hoc depth parity.
+
+5. KV/head pruning with compensation
+
+DERIVED: one complete 64-dimensional head costs 4d·64=262,144 weights. Removing four heads saves 1.049M/block. Reducing KV heads 16→8 while retaining Q/O saves the same amount.
+
+SPECULATIVE: select heads by marginal teacher-output reconstruction cost; ridge-refit O from retained head outputs. For grouped KV, match query-conditioned logits, then refit V/O under the changed attention. Score both patch and CLS outputs. Softmax makes weight averaging insufficient. Count savings per unique shared matrix.
+
+6. Attention-side composition
+
+SPECULATIVE: remove one attention sublayer within a candidate two-block segment while retaining its MLPs. Fit the surviving attention’s O using one or two damped Gauss–Newton solves against the teacher segment output.
+
+DERIVED: the linearized least-squares objective optimizes segment reconstruction; downstream weighting gives B1’s objective. Each removed dense attention saves 4.194M. Intervening LayerNorm, softmax and MLPs prevent exact algebraic composition.
+
+Ranking and falsifiable forecasts
+
+SPECULATIVE: below are planning point forecasts, not measured effects or calibrated intervals. A gains reference HYB221; B gains reference HYBiso at matched approximately 183M trunk budgets. They are not additive. Hours include construction/fitting/reads, exclude implementation time, and assume one MPS job.
+
+Descending expected U lp/Mac-hour:
+
+B1 output-aware allocation: 5 lp / 2 h = 2.5.
+A2 whitened subspace: 1.5 / 0.75 = 2.0.
+B2 block/width selection: 3 / 1.5 = 2.0.
+B3 cross-layer bases: 4 / 3 = 1.33.
+A1 E028: 1 / 0.8 = 1.25.
+A3 CLS/register bypass: 1 / 0.9 = 1.11.
+A4 intermediate taps: 1.5 / 1.4 = 1.07.
+B4 triplet sharing: 3 / 3 = 1.0.
+B5 KV/head pruning: 2 / 2.5 = 0.8.
+A5 equivariant output fit: 0.5 / 1 = 0.5.
+B6 attention composition: 2 / 4 = 0.5.
+
+SPECULATIVE: additionally predict ≥10% held-out teacher-scale RMSE reduction for A1–A4. Failure to achieve that rejects their proposed transfer mechanism. For HYB221, first measure the teacher-ℓ substitution diagnostically; its headroom cannot be borrowed from T0.
+
+DERIVED: B parity remains substantially more demanding than these individual forecasts. More GPU data improves covariance estimation and permits modest output-level distillation, but does not make local objectives equivalent to depth quality.
+
+CITED (Amendment 27): exposed dev_select results cannot establish parity. Select using teacher-only, group-held-out criteria, freeze one candidate, and use the independent confirmation read for the final claim.

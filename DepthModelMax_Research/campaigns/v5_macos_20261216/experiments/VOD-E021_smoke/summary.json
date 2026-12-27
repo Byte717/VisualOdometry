@@ -1,0 +1,190 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "error": null,
+  "time": "2026-12-25T07:06:37-0500",
+  "result": {
+    "experiment": "VOD-E021",
+    "registration": "VOD-PREREG Amendment 19 (VOD-E021 head re-fit by teacher-output distillation)",
+    "version": "headfit-1 (2026-12-25, track HF)",
+    "subjects": {
+      "SL": {
+        "tag": "SL",
+        "identity": {
+          "kind": "vitl",
+          "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+          "backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+          "backbone_params": 304368640,
+          "deviations": [],
+          "spec": "vitl"
+        },
+        "updates": 20,
+        "final_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+      },
+      "SW-Wflap-uniform+bc": {
+        "tag": "SW-Wflap-uniform+bc",
+        "identity": {
+          "kind": "width",
+          "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan",
+          "plan_name": "Wflap-uniform+bc",
+          "plan_selected": "Wflap-uniform+bc",
+          "plan_sha256": "781dbf0d140a416e600745e4204d16e1beabb6ce0c06664fcba444494e25916b",
+          "plan_digest": "451a9861c214eb705c44327432d8b5187d8db9546722f5496850eac669f4dad4",
+          "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+          "keep": 2401,
+          "allocation": "uniform",
+          "criterion": "flap",
+          "bias_comp": true,
+          "comp": "",
+          "comp_digest": null,
+          "compressed_backbone": 221015320,
+          "harness_label": "vitl-W2401",
+          "backbone_sha256": "a15f101e6b6f30d20dc12e298d23fa4a4f9532aa3dbb7a4c35c8b0697c2f6d35",
+          "backbone_params": 221015320,
+          "tokens": 1200,
+          "deviations": [],
+          "spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan"
+        },
+        "updates": 20,
+        "final_heads_sha256": "1ef89b0fb42e51f8404f034e6d15193db21e066238d2a5ff88974e5dcdf388cc"
+      }
+    },
+    "deviations": [
+      "--updates 20 (registered 1000)",
+      "--reads 0,10,20 (registered 0,250,1000)"
+    ],
+    "cleanup": [
+      {
+        "time": "2026-12-25T06:55:16-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_smoke/ckpt/SL/latest.pt",
+        "bytes": 318596555,
+        "reason": "SL complete (final heads in u0020.pt)"
+      },
+      {
+        "time": "2026-12-25T06:55:16-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_smoke/trunk/SL",
+        "bytes": 2613913749,
+        "reason": "SL complete"
+      },
+      {
+        "time": "2026-12-25T07:06:36-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_smoke/ckpt/SW-Wflap-uniform+bc/latest.pt",
+        "bytes": 318596619,
+        "reason": "SW-Wflap-uniform+bc complete (final heads in u0020.pt)"
+      },
+      {
+        "time": "2026-12-25T07:06:36-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_smoke/trunk/SW-Wflap-uniform+bc",
+        "bytes": 2613913766,
+        "reason": "SW-Wflap-uniform+bc complete"
+      },
+      {
+        "time": "2026-12-25T07:06:37-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_smoke/targets",
+        "bytes": 1143487663,
+        "reason": "every subject complete"
+      }
+    ],
+    "stops": [],
+    "heads": {
+      "params": 26532904,
+      "tensors": 176,
+      "modules": [
+        "encoder.output_projections",
+        "neck",
+        "points_head",
+        "normal_head",
+        "mask_head",
+        "scale_head"
+      ],
+      "is_vitl": true,
+      "expected_vitl": 26532904,
+      "remap_output": "exp",
+      "tapped": [
+        5,
+        11,
+        17,
+        23
+      ]
+    },
+    "train_frames": {
+      "n_train": 132,
+      "n_dev_select": 104,
+      "train_groups": 33,
+      "dev_groups": 26,
+      "by_family": {
+        "ARKitScenes": 44,
+        "Argoverse2": 44,
+        "Taskonomy": 44
+      },
+      "buckets": [
+        0,
+        1,
+        11,
+        14,
+        19,
+        23,
+        28,
+        29,
+        30,
+        31,
+        35,
+        36,
+        37,
+        38,
+        42,
+        46,
+        51,
+        54,
+        58,
+        59,
+        62,
+        64,
+        70,
+        73,
+        74,
+        75,
+        77
+      ],
+      "ids_sha256": "7c2f589d196b92c6977639b431148f3991ab31f9a9ddc1dec3d844104efc8527",
+      "manifest_records_not_ok": []
+    },
+    "teacher": {
+      "identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+      "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+    },
+    "cache_estimate": {
+      "trunk_per_subject": 2613789728,
+      "targets": 1143297584,
+      "frames": 132
+    },
+    "terms": [
+      "points",
+      "mask",
+      "scale",
+      "normal"
+    ],
+    "subject_tags": [
+      "SL",
+      "SW-Wflap-uniform+bc"
+    ],
+    "subjects_done": [
+      "SL",
+      "SW-Wflap-uniform+bc"
+    ],
+    "labels": {
+      "SL": [
+        "VOD-E021_smoke-SL@u0000",
+        "VOD-E021_smoke-SL@u0010",
+        "VOD-E021_smoke-SL@u0020"
+      ],
+      "SW-Wflap-uniform+bc": [
+        "VOD-E021_smoke-SW-Wflap-uniform+bc@u0000",
+        "VOD-E021_smoke-SW-Wflap-uniform+bc@u0010",
+        "VOD-E021_smoke-SW-Wflap-uniform+bc@u0020"
+      ]
+    }
+  },
+  "config_sha256": "89a08aa16f7bc1ee6c0d4d92d089b3ec0bace8ffb53ba45f35d617f5fdbc54b1"
+}

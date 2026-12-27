@@ -1,0 +1,92 @@
+{
+  "identity": {
+    "experiment": "VOD-E021",
+    "exp": "VOD-E021_smoke",
+    "subject": "SW-Wflap-uniform+bc",
+    "subject_kind": "width",
+    "subject_spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan",
+    "subject_identity": {
+      "kind": "width",
+      "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan",
+      "plan_name": "Wflap-uniform+bc",
+      "plan_selected": "Wflap-uniform+bc",
+      "plan_sha256": "781dbf0d140a416e600745e4204d16e1beabb6ce0c06664fcba444494e25916b",
+      "plan_digest": "451a9861c214eb705c44327432d8b5187d8db9546722f5496850eac669f4dad4",
+      "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "keep": 2401,
+      "allocation": "uniform",
+      "criterion": "flap",
+      "bias_comp": true,
+      "comp": "",
+      "comp_digest": null,
+      "compressed_backbone": 221015320,
+      "harness_label": "vitl-W2401",
+      "backbone_sha256": "a15f101e6b6f30d20dc12e298d23fa4a4f9532aa3dbb7a4c35c8b0697c2f6d35",
+      "backbone_params": 221015320,
+      "tokens": 1200,
+      "deviations": [],
+      "spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan"
+    },
+    "subject_identity_sha256": "14048c8fcefd0ce7489dab65b7c1497ee305160971fe786ae91034b91727b197",
+    "update": 0,
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "heads_are_teacher": true,
+    "ckpt": null,
+    "ckpt_sha256": null,
+    "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+    "loss_weights": {
+      "points": 1.0,
+      "mask": 100.0,
+      "scale": 0.8552779179777033,
+      "normal": 4.985171657785622
+    },
+    "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+    "schedule": {
+      "updates": 20,
+      "lr": 0.0001,
+      "batch": 4,
+      "seed": 0,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "cosine_to_zero": true
+    },
+    "config_sha256": "89a08aa16f7bc1ee6c0d4d92d089b3ec0bace8ffb53ba45f35d617f5fdbc54b1",
+    "code": "2b3dd174c5d90ed282a080cac5becc3925b83674bf8eb0af06c444d44ce548f8",
+    "deviations": [
+      "--updates 20 (registered 1000)",
+      "--reads 0,10,20 (registered 0,250,1000)"
+    ]
+  },
+  "result": {
+    "status": "complete",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_smoke/reads/VOD-E021_smoke-SW-Wflap-uniform+bc@u0000_dev",
+    "n_ok": 104,
+    "seconds": 145.60875797271729,
+    "label": "VOD-E021_smoke-SW-Wflap-uniform+bc@u0000",
+    "student_sha256": "a15f101e6b6f30d20dc12e298d23fa4a4f9532aa3dbb7a4c35c8b0697c2f6d35",
+    "skipped": false,
+    "exit_code": 0,
+    "registered": true,
+    "error": null,
+    "detail": null,
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+  },
+  "row": {
+    "time": "2026-12-25T06:57:04-0500",
+    "subject": "SW-Wflap-uniform+bc",
+    "update": 0,
+    "label": "VOD-E021_smoke-SW-Wflap-uniform+bc@u0000",
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "ckpt_sha256": "",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_smoke/reads/VOD-E021_smoke-SW-Wflap-uniform+bc@u0000_dev",
+    "n_ok": 104,
+    "seconds": 145.60965204238892,
+    "status": "complete",
+    "error": null
+  }
+}

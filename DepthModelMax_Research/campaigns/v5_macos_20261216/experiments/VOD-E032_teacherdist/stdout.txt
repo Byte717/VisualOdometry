@@ -1,0 +1,32 @@
+[     0.2s] teacherdist: 5 rows (5 files), split dev_select, 1200 tokens, mask common, reference vitl; 2 pairs
+[     1.0s] per-image distances in 0.8 s; 0 frames excluded by the common mask
+teacherdist (teacherdist-v1): GT-free distances to the teacher row vitl; DESCRIPTIVE
+split dev_select, 1200 tokens; mask common; bootstrap seed 20261224, 10000 draws, frame weighting; mechanics registered: True
+RNG label per family: diag|<label A>|<label B>|<family>|<metric>
+units: lp = 100 x natural log. dlms: dl = log_metric_scale_S - _L (scale-head output); dfoc: dphi = ln(pred_fx_n_S / pred_fx_n_L) (U readout focal); mSL_U: median_p ln(D_S / D_L) on the U dumps (depth level); rms_U: rms_p ln(D_S / D_L) on the U dumps (level + shape); dfle: focal_log_err_S - focal_log_err_L (QA only; equals dfoc)
+common mask: {'excluded_frames': 0, 'examples': {}}
+QA: {'max_abs_l_mode_spread': 0.0, 'max_abs_dfoc_minus_dfle': 2.3592239273284576e-16, 'max_dump_vs_csv_raw_absrel': 1.8295080277980214e-05, 'n_dump_vs_csv': 520, 'family_group_mismatch': 0, 'frames_without_reference': 0, 'nonfinite': {}}
+
+Levels vs L (family-equal mean over frames, lp):
+  VOD-E032_hyb221_heal_heads_tielr@u0000 (n=104): abs:dlms +1.79  abs:dfoc +5.54  abs:mSL_U +4.68  rms_U +5.88  dlms +0.93  dfoc +5.29  mSL_U +4.24
+  VOD-E032_hyb221_heal_heads_tielr@u0100 (n=104): abs:dlms +1.53  abs:dfoc +2.25  abs:mSL_U +2.23  rms_U +4.14  dlms -0.06  dfoc +0.91  mSL_U +0.27
+  VOD-E032_hyb221_heal_heads_tielr@u0250 (n=104): abs:dlms +1.55  abs:dfoc +2.14  abs:mSL_U +2.31  rms_U +4.15  dlms +0.32  dfoc +1.05  mSL_U +0.91
+  vitb (n=104): abs:dlms +9.50  abs:dfoc +3.27  abs:mSL_U +5.18  rms_U +8.32  dlms -8.53  dfoc +0.91  mSL_U -0.17
+
+Paired changes A - B (lp, point [LB, UB], one-sided 95%):
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:dlms: -0.24 [-0.43, -0.05]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:dfoc: -3.40 [-3.91, -2.81]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:mSL_U: -2.38 [-2.90, -1.83]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  rms_U: -1.73 [-2.13, -1.34]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  dlms: -0.62 [-0.83, -0.40]  lower  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  dfoc: -4.24 [-4.54, -3.96]  lower  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0250 - VOD-E032_hyb221_heal_heads_tielr@u0000  mSL_U: -3.33 [-3.62, -3.04]  lower  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:dlms: -0.27 [-0.47, -0.06]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:dfoc: -3.29 [-3.83, -2.65]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  abs:mSL_U: -2.45 [-3.09, -1.78]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  rms_U: -1.74 [-2.20, -1.29]  closer to L  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  dlms: -0.99 [-1.22, -0.76]  lower  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  dfoc: -4.38 [-4.61, -4.17]  lower  (n=104)
+  VOD-E032_hyb221_heal_heads_tielr@u0100 - VOD-E032_hyb221_heal_heads_tielr@u0000  mSL_U: -3.97 [-4.21, -3.73]  lower  (n=104)
+
+[     1.1s] teacherdist analyze complete (exit 0): /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E032_teacherdist

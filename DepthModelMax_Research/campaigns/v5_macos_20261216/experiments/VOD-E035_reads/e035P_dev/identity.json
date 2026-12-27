@@ -1,0 +1,97 @@
+{
+  "row_identity": {
+    "code": "5191b9f7b90afa7139a49ea807b74719df09cb7659365bc4f69b5c3686e6438f",
+    "identity": {
+      "arm": "P",
+      "experiment": "VOD-E035",
+      "smoke": false
+    },
+    "kind": "read_backbone",
+    "label": "e035P",
+    "protocol": {
+      "decode_grid": "image",
+      "frames_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+      "grid_mismatch": "error",
+      "limit": null,
+      "max_area": 400000,
+      "min_pixels": 50,
+      "splits": "dev_select",
+      "tokens": 1200
+    },
+    "student_sha256": "d06862db6d93c90d51eb4d5b8452af0dab47273a2d5156b12546555ac0d40d5a",
+    "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01"
+  },
+  "api": "harness.read_backbone",
+  "harness": "harness-v1",
+  "label": "e035P",
+  "student_sha256": "d06862db6d93c90d51eb4d5b8452af0dab47273a2d5156b12546555ac0d40d5a",
+  "identity": {
+    "arm": "P",
+    "experiment": "VOD-E035",
+    "smoke": false
+  },
+  "code": "5191b9f7b90afa7139a49ea807b74719df09cb7659365bc4f69b5c3686e6438f",
+  "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+  "teacher_backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+  "protocol": {
+    "decode_grid": "image",
+    "frames_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+    "grid_mismatch": "error",
+    "limit": null,
+    "max_area": 400000,
+    "min_pixels": 50,
+    "splits": "dev_select",
+    "tokens": 1200
+  },
+  "registered": true,
+  "deviations": [],
+  "options": {
+    "row_max_minutes": 60
+  },
+  "teacher_eval_argv": [
+    "run",
+    "--model",
+    "vitl",
+    "--tokens",
+    "1200",
+    "--frames",
+    "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+    "--splits",
+    "dev_select",
+    "--out",
+    "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E035_reads/e035P_dev",
+    "--device",
+    "mps",
+    "--max-minutes",
+    "60",
+    "--expect-sha",
+    "pinned",
+    "--bench-repeats",
+    "50",
+    "--bench-warmup",
+    "5",
+    "--memlog",
+    "e001",
+    "--max-mps-bytes",
+    "1.25e+10",
+    "--min-free-pct",
+    "20",
+    "--max-swap-growth-mib",
+    "768"
+  ],
+  "resumed": false,
+  "started": 1798350056.390822,
+  "student": {
+    "cls": "DinoVisionTransformer",
+    "params": 220907008,
+    "hooks_before": 0
+  },
+  "hooks_removed": 28,
+  "exit_code": 0,
+  "status": "complete",
+  "detail": null,
+  "finished": 1798350143.724983,
+  "n_ok": 104,
+  "restored": true,
+  "seconds": 88.95190811157227
+}

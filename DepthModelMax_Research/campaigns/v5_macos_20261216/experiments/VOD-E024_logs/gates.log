@@ -1,0 +1,14 @@
+[    38.8s] tied statistics on 48 train frames, blocks [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] (31s); rows ['vitl-F9r101w+ps+rma7b4c1693e', 'vitl-F9r101w+ps+rma7b4c1693e+wb0', 'vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0', 'vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0']
+Traceback (most recent call last):
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 5193, in execute
+    result = run_eval(run, args, device, argv, dict(models or {}))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2893, in run_eval
+    mgates = run_mlp_gate(run, args, model, device, mcfg, pinfo.get('fid_frames') or [],
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2083, in run_mlp_gate
+    ref = mlp_errors({k: rapps[rspec.blocks.index(k)].mlp for k in blocks}, teacher, X)
+  File "/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2048, in mlp_errors
+    y = ref[k](x.to(rdev)).to('cpu', torch.float64)
+TypeError: Cannot convert a float64 Tensor to MPS as the MPS framework doesn't support float64. Please use float32 instead.
+[   135.7s] harness eval failed: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_gates

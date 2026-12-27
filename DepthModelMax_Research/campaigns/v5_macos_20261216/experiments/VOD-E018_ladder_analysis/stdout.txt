@@ -1,0 +1,241 @@
+VOD-E018 real-metric zero-shot algorithm ladder through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 10000, 'min_pixels': 50, 'registered': True, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+  vitl-W2401+ridge vs vitl   U  raw_absrel    log_ratio +13.79 [LB +4.79, UB +23.67] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   U  oracle_absrel log_ratio +9.21 [LB +6.17, UB +12.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   U  delta1        diff      -1.09 [LB -3.42, UB +1.18] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   U  abs_s_i       diff      +0.61 [LB -0.40, UB +1.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   K  raw_absrel    log_ratio +20.79 [LB +16.05, UB +25.78] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   K  oracle_absrel log_ratio +10.86 [LB +7.42, UB +14.63] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   K  delta1        diff      -0.52 [LB -1.12, UB -0.03] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   K  abs_s_i       diff      +1.71 [LB +1.20, UB +2.25] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   Kc raw_absrel    log_ratio +22.37 [LB +17.98, UB +27.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   Kc oracle_absrel log_ratio +9.21 [LB +6.19, UB +12.15] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   Kc delta1        diff      -0.81 [LB -1.37, UB -0.31] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl   Kc abs_s_i       diff      +2.13 [LB +1.61, UB +2.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   U  raw_absrel    log_ratio +0.10 [LB -8.72, UB +7.72] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   U  oracle_absrel log_ratio -2.72 [LB -7.11, UB +1.92] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   U  delta1        diff      -1.14 [LB -3.04, UB +0.69] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   U  abs_s_i       diff      -0.20 [LB -1.14, UB +0.69] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   K  raw_absrel    log_ratio -2.66 [LB -11.66, UB +5.96] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   K  oracle_absrel log_ratio -2.40 [LB -6.57, UB +1.80] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   K  delta1        diff      +0.44 [LB -0.38, UB +1.21] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   K  abs_s_i       diff      +0.11 [LB -0.72, UB +0.94] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   Kc raw_absrel    log_ratio -3.54 [LB -12.00, UB +4.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   Kc oracle_absrel log_ratio -2.72 [LB -7.21, UB +1.81] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   Kc delta1        diff      +0.77 [LB -0.19, UB +1.79] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitb   Kc abs_s_i       diff      -0.15 [LB -0.84, UB +0.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   U  raw_absrel    log_ratio +37.79 [LB +28.59, UB +47.11] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   U  oracle_absrel log_ratio +35.12 [LB +29.07, UB +40.79] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   U  delta1        diff      -6.38 [LB -10.10, UB -2.84] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   U  abs_s_i       diff      +3.85 [LB +2.36, UB +5.27] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   K  raw_absrel    log_ratio +42.55 [LB +34.75, UB +49.95] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   K  oracle_absrel log_ratio +38.41 [LB +31.26, UB +45.85] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   K  delta1        diff      -4.01 [LB -6.62, UB -1.92] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   K  abs_s_i       diff      +3.21 [LB +2.26, UB +4.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   Kc raw_absrel    log_ratio +44.53 [LB +36.09, UB +52.79] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   Kc oracle_absrel log_ratio +35.12 [LB +28.96, UB +40.82] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   Kc delta1        diff      -4.64 [LB -7.33, UB -2.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitl   Kc abs_s_i       diff      +3.57 [LB +2.68, UB +4.48] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   U  raw_absrel    log_ratio +24.10 [LB +15.33, UB +31.93] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   U  oracle_absrel log_ratio +23.19 [LB +16.77, UB +29.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   U  delta1        diff      -6.43 [LB -9.49, UB -3.54] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   U  abs_s_i       diff      +3.03 [LB +1.63, UB +4.35] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   K  raw_absrel    log_ratio +19.10 [LB +10.09, UB +26.92] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   K  oracle_absrel log_ratio +25.15 [LB +17.44, UB +32.79] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   K  delta1        diff      -3.06 [LB -5.65, UB -1.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   K  abs_s_i       diff      +1.60 [LB +0.63, UB +2.57] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   Kc raw_absrel    log_ratio +18.62 [LB +8.78, UB +27.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   Kc oracle_absrel log_ratio +23.19 [LB +16.79, UB +29.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   Kc delta1        diff      -3.06 [LB -5.74, UB -0.83] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+    vitl-F9r101w vs vitb   Kc abs_s_i       diff      +1.29 [LB +0.34, UB +2.25] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   U  raw_absrel    log_ratio +17.96 [LB +12.82, UB +23.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   U  oracle_absrel log_ratio +24.52 [LB +19.13, UB +29.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   U  delta1        diff      -2.44 [LB -4.66, UB -0.66] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   U  abs_s_i       diff      +0.36 [LB -0.45, UB +1.18] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   K  raw_absrel    log_ratio +22.34 [LB +16.62, UB +27.49] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   K  oracle_absrel log_ratio +26.61 [LB +19.86, UB +33.44] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   K  delta1        diff      -1.60 [LB -2.34, UB -0.95] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   K  abs_s_i       diff      +1.00 [LB +0.41, UB +1.60] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   Kc raw_absrel    log_ratio +20.99 [LB +14.45, UB +26.84] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   Kc oracle_absrel log_ratio +24.52 [LB +19.24, UB +29.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   Kc delta1        diff      -2.03 [LB -2.83, UB -1.32] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl   Kc abs_s_i       diff      +1.13 [LB +0.50, UB +1.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   U  raw_absrel    log_ratio +4.27 [LB -6.26, UB +13.67] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   U  oracle_absrel log_ratio +12.59 [LB +4.66, UB +20.23] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   U  delta1        diff      -2.49 [LB -4.82, UB -0.29] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   U  abs_s_i       diff      -0.46 [LB -1.42, UB +0.51] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   K  raw_absrel    log_ratio -1.11 [LB -10.85, UB +6.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   K  oracle_absrel log_ratio +13.35 [LB +3.88, UB +22.06] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   K  delta1        diff      -0.64 [LB -1.46, UB +0.17] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   K  abs_s_i       diff      -0.60 [LB -1.36, UB +0.18] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   Kc raw_absrel    log_ratio -4.92 [LB -15.24, UB +3.19] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   Kc oracle_absrel log_ratio +12.59 [LB +4.72, UB +20.06] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   Kc delta1        diff      -0.45 [LB -1.61, UB +0.80] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitb   Kc abs_s_i       diff      -1.15 [LB -1.98, UB -0.30] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   U  raw_absrel    log_ratio +16.55 [LB +11.19, UB +22.32] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   U  oracle_absrel log_ratio +24.21 [LB +19.09, UB +28.99] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   U  delta1        diff      -2.88 [LB -5.24, UB -0.97] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   U  abs_s_i       diff      +0.29 [LB -0.53, UB +1.11] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   K  raw_absrel    log_ratio +21.53 [LB +15.64, UB +26.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   K  oracle_absrel log_ratio +25.99 [LB +19.69, UB +32.54] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   K  delta1        diff      -1.73 [LB -2.48, UB -1.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   K  abs_s_i       diff      +0.93 [LB +0.33, UB +1.56] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   Kc raw_absrel    log_ratio +20.69 [LB +13.88, UB +26.49] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   Kc oracle_absrel log_ratio +24.21 [LB +19.04, UB +28.99] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   Kc delta1        diff      -2.08 [LB -2.91, UB -1.34] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl   Kc abs_s_i       diff      +1.11 [LB +0.45, UB +1.75] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   U  raw_absrel    log_ratio +2.86 [LB -7.67, UB +12.45] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   U  oracle_absrel log_ratio +12.28 [LB +4.90, UB +19.56] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   U  delta1        diff      -2.92 [LB -5.29, UB -0.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   U  abs_s_i       diff      -0.53 [LB -1.50, UB +0.42] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   K  raw_absrel    log_ratio -1.92 [LB -12.10, UB +6.22] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   K  oracle_absrel log_ratio +12.73 [LB +4.05, UB +21.08] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   K  delta1        diff      -0.78 [LB -1.62, UB +0.02] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   K  abs_s_i       diff      -0.67 [LB -1.43, UB +0.11] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   Kc raw_absrel    log_ratio -5.22 [LB -16.01, UB +3.61] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   Kc oracle_absrel log_ratio +12.28 [LB +4.82, UB +19.35] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   Kc delta1        diff      -0.50 [LB -1.62, UB +0.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitb   Kc abs_s_i       diff      -1.17 [LB -1.98, UB -0.29] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +70.19 [LB +53.19, UB +87.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +46.29 [LB +37.46, UB +54.93] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  delta1        diff      -13.39 [LB -17.92, UB -9.26] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +7.45 [LB +5.02, UB +10.43] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +65.90 [LB +51.62, UB +81.28] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +53.97 [LB +45.42, UB +63.04] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  delta1        diff      -9.26 [LB -13.40, UB -5.83] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +5.76 [LB +4.19, UB +7.57] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +61.11 [LB +46.60, UB +76.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +46.29 [LB +37.65, UB +54.80] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc delta1        diff      -9.71 [LB -13.51, UB -6.45] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +5.64 [LB +4.12, UB +7.45] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio +56.50 [LB +42.15, UB +69.39] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio +34.36 [LB +27.92, UB +40.76] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  delta1        diff      -13.44 [LB -17.37, UB -10.03] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      +6.64 [LB +4.47, UB +9.23] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio +42.45 [LB +28.31, UB +56.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio +40.71 [LB +34.49, UB +47.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  delta1        diff      -8.30 [LB -12.08, UB -5.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      +4.15 [LB +2.46, UB +6.04] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio +35.19 [LB +21.09, UB +48.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio +34.36 [LB +27.95, UB +40.77] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc delta1        diff      -8.13 [LB -11.71, UB -4.96] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      +3.36 [LB +1.76, UB +5.20] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   U  raw_absrel    log_ratio +6.18 [LB +0.49, UB +11.44] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   U  oracle_absrel log_ratio +14.08 [LB +9.59, UB +18.20] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   U  delta1        diff      -0.86 [LB -1.72, UB -0.10] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   U  abs_s_i       diff      -0.81 [LB -1.60, UB +0.00] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   K  raw_absrel    log_ratio +12.37 [LB +6.94, UB +17.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   K  oracle_absrel log_ratio +15.94 [LB +10.98, UB +20.83] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   K  delta1        diff      -0.83 [LB -1.29, UB -0.40] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   K  abs_s_i       diff      +0.35 [LB -0.20, UB +0.90] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   Kc raw_absrel    log_ratio +14.75 [LB +9.43, UB +19.33] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   Kc oracle_absrel log_ratio +14.08 [LB +9.57, UB +18.28] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   Kc delta1        diff      -1.05 [LB -1.45, UB -0.69] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl   Kc abs_s_i       diff      +0.94 [LB +0.48, UB +1.37] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   U  raw_absrel    log_ratio -7.52 [LB -18.07, UB +1.88] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   U  oracle_absrel log_ratio +2.15 [LB -5.57, UB +9.02] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   U  delta1        diff      -0.91 [LB -2.79, UB +0.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   U  abs_s_i       diff      -1.62 [LB -2.55, UB -0.70] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   K  raw_absrel    log_ratio -11.08 [LB -21.92, UB -2.25] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   K  oracle_absrel log_ratio +2.68 [LB -5.32, UB +9.91] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   K  delta1        diff      +0.12 [LB -0.52, UB +0.76] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   K  abs_s_i       diff      -1.25 [LB -1.96, UB -0.52] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   Kc raw_absrel    log_ratio -11.16 [LB -22.08, UB -2.29] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   Kc oracle_absrel log_ratio +2.15 [LB -5.70, UB +9.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   Kc delta1        diff      +0.53 [LB -0.36, UB +1.56] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitb   Kc abs_s_i       diff      -1.34 [LB -2.00, UB -0.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  raw_absrel    log_ratio -13.70 [LB -23.41, UB -4.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  oracle_absrel log_ratio -11.93 [LB -17.27, UB -6.75] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  delta1        diff      -0.05 [LB -2.17, UB +1.91] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  abs_s_i       diff      -0.81 [LB -1.72, UB +0.07] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  raw_absrel    log_ratio -23.45 [LB -31.34, UB -16.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  oracle_absrel log_ratio -13.26 [LB -18.79, UB -8.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  delta1        diff      +0.96 [LB +0.25, UB +1.66] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  abs_s_i       diff      -1.61 [LB -2.21, UB -1.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc raw_absrel    log_ratio -25.91 [LB -33.71, UB -18.32] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc oracle_absrel log_ratio -11.93 [LB -17.31, UB -6.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc delta1        diff      +1.58 [LB +0.71, UB +2.55] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc abs_s_i       diff      -2.28 [LB -2.89, UB -1.67] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 U  raw_absrel    log_ratio -56.40 [LB -69.11, UB -42.28] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 U  delta1        diff      +12.30 [LB +8.97, UB +15.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 K  raw_absrel    log_ratio -45.11 [LB -59.41, UB -31.21] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 K  delta1        diff      +8.74 [LB +5.16, UB +13.04] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 Kc raw_absrel    log_ratio -38.74 [LB -52.94, UB -24.76] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-W2401+ridge vs vitl-W2401 Kc delta1        diff      +8.90 [LB +5.59, UB +12.80] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w U  raw_absrel    log_ratio -19.83 [LB -27.53, UB -12.29] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w U  delta1        diff      +3.94 [LB +1.47, UB +6.39] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w K  raw_absrel    log_ratio -20.21 [LB -26.93, UB -13.60] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w K  delta1        diff      +2.41 [LB +0.77, UB +4.47] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w Kc raw_absrel    log_ratio -23.55 [LB -30.52, UB -16.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps vs vitl-F9r101w Kc delta1        diff      +2.61 [LB +1.10, UB +4.51] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w U  raw_absrel    log_ratio -21.24 [LB -29.81, UB -13.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w U  delta1        diff      +3.51 [LB +0.91, UB +6.07] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w K  raw_absrel    log_ratio -21.02 [LB -28.07, UB -14.26] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w K  delta1        diff      +2.28 [LB +0.66, UB +4.28] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w Kc raw_absrel    log_ratio -23.85 [LB -31.50, UB -16.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+psc vs vitl-F9r101w Kc delta1        diff      +2.57 [LB +1.06, UB +4.36] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps U  raw_absrel    log_ratio -11.79 [LB -17.53, UB -6.99] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps U  delta1        diff      +1.58 [LB -0.02, UB +3.58] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps K  raw_absrel    log_ratio -9.96 [LB -13.07, UB -7.16] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps K  delta1        diff      +0.77 [LB +0.23, UB +1.41] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps Kc raw_absrel    log_ratio -6.24 [LB -9.97, UB -2.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps Kc delta1        diff      +0.98 [LB +0.32, UB +1.76] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge U  raw_absrel    log_ratio -7.62 [LB -16.74, UB +1.24] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge U  delta1        diff      +0.23 [LB -2.04, UB +2.58] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge K  raw_absrel    log_ratio -8.42 [LB -16.28, UB -1.56] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge K  delta1        diff      -0.32 [LB -0.84, UB +0.22] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge Kc raw_absrel    log_ratio -7.62 [LB -14.97, UB -1.26] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge Kc delta1        diff      -0.24 [LB -0.72, UB +0.24] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+
+Hypotheses for vitl-W2401+ridge (descriptive; H14 is registered for the W compressor only):
+  H14a: inconclusive  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: inconclusive  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: refuted  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-F9r101w (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: W_worse_than_B  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-F9r101w+ps (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: inconclusive  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-F9r101w+psc (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: inconclusive  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-W2401 (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: W_worse_than_B  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-F9r101w+ps+rma7b4c1693e (descriptive; H14 is registered for the W compressor only):
+  H14a: inconclusive  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: inconclusive  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: refuted  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+VOD-E018 hypotheses (Amendment 15):
+  H18a: supported  vitl-W2401+ridge vs vitl-W2401: -0.56401 (ratio 0.5689) [LB -0.69110, UB -0.42285]  (W-ridge < W-bc in U raw AbsRel (paired UB < 0))
+  H18b: supported  vitl-F9r101w+psc vs vitl-F9r101w: -0.21240 (ratio 0.8086) [LB -0.29814, UB -0.13094]  (T-ps or T-psc < T-meanC in U raw AbsRel (paired UB < 0))
+  H18c: inconclusive  vitl-F9r101w+ps+rma7b4c1693e vs vitl-W2401+ridge: -0.07616 (ratio 0.9267) [LB -0.16745, UB +0.01245]  (the best tied row < the best width row (paired; descriptive))
+  H18d: supported  vitl-F9r101w+ps+rma7b4c1693e vs vitl-F9r101w+ps: -0.11788 (ratio 0.8888) [LB -0.17535, UB -0.06990]  (T-ps+wf < T-ps in U raw AbsRel (paired UB < 0; Amendment 17))
+    H18b vitl-F9r101w+ps vs vitl-F9r101w: supported  -0.19829 (ratio 0.8201) [LB -0.27528, UB -0.12286]
+    H18b vitl-F9r101w+psc vs vitl-F9r101w: supported  -0.21240 (ratio 0.8086) [LB -0.29814, UB -0.13094]
+  scores (U pooled log ratio vs vitl): {'vitl-W2401': 0.7019390509418127, 'vitl-W2401+ridge': 0.13793238081792383, 'vitl-F9r101w': 0.3779316521462049, 'vitl-F9r101w+ps': 0.17964611585874143, 'vitl-F9r101w+psc': 0.16553623708256812, 'vitl-F9r101w+ps+rma7b4c1693e': 0.061768400906036164}
+  use: E017 width arm: vitl-W2401+ridge
+  use: E017 tied arm: vitl-F9r101w+ps+rma7b4c1693e
+
+E003 reproduction: {'vitl': {'label': 'vitl', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/L1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}, 'vitb': {'label': 'vitb', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/B1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}}
+
+[    13.6s] harness analyze complete: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_ladder_analysis

@@ -1,0 +1,189 @@
+{
+  "role": "control",
+  "compressor": null,
+  "label": "vitl",
+  "model_key": "vitl",
+  "dir": "L1200_dev",
+  "weights": null,
+  "identity": {
+    "compressor": "control",
+    "label": "vitl",
+    "model_key": "vitl",
+    "weights": null,
+    "expect_sha": "pinned",
+    "teacher": null,
+    "tokens": 1200
+  },
+  "counts": {
+    "macs_per_token": {
+      "linear": 301989888,
+      "lora": 0,
+      "linear_and_lora": 301989888,
+      "attention_per_context_token": 49152,
+      "patch_embed_per_patch": 602112,
+      "n_ctx": 1201,
+      "total": 361623050.6577852,
+      "formula": "MACs per token of the backbone (multiply-accumulates; LayerNorm, GELU, LayerScale, biases, softmax and the residual adds not counted): linear = sum over blocks and their qkv / proj / fc1 / fc2 of in x out (a width-pruned MLP counts its kept units: d x keep each; a tied matrix its shared or private out x in); lora = sum of r (in + out) over the tied applications' LoRA factors; attention = 2 N d_attn per block (QK^T and AV, d_attn = heads x head_dim, N = context tokens incl. CLS); patch_embed = 3 p^2 d per patch token. total(N) = linear + lora + attention_per_context_token x N + patch_embed (N - 1) / N; reported at the nominal N = tokens + 1 (1,201 at 1,200 tokens; the token grid of a frame varies slightly with its aspect ratio)",
+      "per_block": [
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ],
+        [
+          12582912,
+          0,
+          2048
+        ]
+      ]
+    }
+  },
+  "teacher_eval_argv": [
+    "run",
+    "--model",
+    "vitl",
+    "--tokens",
+    "1200",
+    "--frames",
+    "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+    "--splits",
+    "dev_select",
+    "--out",
+    "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E023_eval/L1200_dev",
+    "--device",
+    "mps",
+    "--max-minutes",
+    "40",
+    "--expect-sha",
+    "pinned",
+    "--bench-repeats",
+    "50",
+    "--bench-warmup",
+    "5",
+    "--memlog",
+    "e001",
+    "--max-mps-bytes",
+    "1.25e+10",
+    "--min-free-pct",
+    "20",
+    "--max-swap-growth-mib",
+    "768"
+  ],
+  "resumed": false,
+  "started": 1798215084.775317,
+  "exit_code": 0,
+  "status": "complete",
+  "detail": null,
+  "finished": 1798215172.935102,
+  "per_image": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E023_eval/L1200_dev/per_image.csv"
+}

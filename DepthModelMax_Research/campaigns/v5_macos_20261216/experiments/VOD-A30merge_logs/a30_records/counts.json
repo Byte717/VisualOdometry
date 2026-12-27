@@ -1,0 +1,158 @@
+{
+ "T0": {
+  "trunk": 220908544,
+  "lora_existing": 27688960,
+  "lora_by_matrix": {
+   "qkv": 6717440,
+   "proj": 2416640,
+   "fc1": 12769280,
+   "fc2": 5785600
+  },
+  "biases": 165888,
+  "norms": 73728,
+  "layerscale": 36864,
+  "default_trainable": 27965440,
+  "n_private_matrices": 4,
+  "private_params": 4194304,
+  "private_by_matrix": {
+   "qkv": 0,
+   "proj": 4194304,
+   "fc1": 0,
+   "fc2": 0
+  },
+  "per_rank_private": 8192,
+  "per_rank_block0": 0,
+  "fixed_block0": 0,
+  "private_list": [
+   "13.proj 1024x1024",
+   "14.proj 1024x1024",
+   "15.proj 1024x1024",
+   "16.proj 1024x1024"
+  ],
+  "match b0 + private": {
+   "base": 27965440,
+   "per_rank": 8192,
+   "rank": 0,
+   "trainable": 27965440,
+   "next": 27973632
+  }
+ },
+ "TB0": {
+  "trunk": 213564928,
+  "lora_existing": 27688960,
+  "lora_by_matrix": {
+   "qkv": 6717440,
+   "proj": 2416640,
+   "fc1": 12769280,
+   "fc2": 5785600
+  },
+  "biases": 165888,
+  "norms": 73728,
+  "layerscale": 36864,
+  "default_trainable": 27965440,
+  "n_private_matrices": 4,
+  "private_params": 4194304,
+  "private_by_matrix": {
+   "qkv": 0,
+   "proj": 4194304,
+   "fc1": 0,
+   "fc2": 0
+  },
+  "per_rank_private": 8192,
+  "per_rank_block0": 9216,
+  "fixed_block0": 11776,
+  "private_list": [
+   "13.proj 1024x1024",
+   "14.proj 1024x1024",
+   "15.proj 1024x1024",
+   "16.proj 1024x1024"
+  ],
+  "match b0 only": {
+   "base": 27977216,
+   "per_rank": 9216,
+   "rank": null,
+   "trainable": null,
+   "next": null
+  },
+  "match b0 + private": {
+   "base": 27977216,
+   "per_rank": 17408,
+   "rank": null,
+   "trainable": null,
+   "next": null
+  }
+ },
+ "HYB221": {
+  "trunk": 220907008,
+  "lora_existing": 18272256,
+  "lora_by_matrix": {
+   "qkv": 10076160,
+   "proj": 753664,
+   "fc1": 6326272,
+   "fc2": 1116160
+  },
+  "biases": 147456,
+  "norms": 73728,
+  "layerscale": 36864,
+  "default_trainable": 18530304,
+  "n_private_matrices": 32,
+  "private_params": 75497472,
+  "private_by_matrix": {
+   "qkv": 6291456,
+   "proj": 10485760,
+   "fc1": 18874368,
+   "fc2": 39845888
+  },
+  "per_rank_private": 106496,
+  "per_rank_block0": 9216,
+  "fixed_block0": 11776,
+  "private_list": [
+   "5.fc2 1024x2048",
+   "6.fc2 1024x2048",
+   "7.fc2 1024x2560",
+   "8.fc2 1024x2560",
+   "9.proj 1024x1024",
+   "10.proj 1024x1024",
+   "9.fc2 1024x2560",
+   "10.fc2 1024x2560",
+   "11.proj 1024x1024",
+   "12.proj 1024x1024",
+   "11.fc2 1024x3072",
+   "12.fc2 1024x3072",
+   "13.proj 1024x1024",
+   "14.proj 1024x1024",
+   "13.fc1 3072x1024",
+   "14.fc1 3072x1024",
+   "13.fc2 1024x3072",
+   "14.fc2 1024x3072",
+   "15.proj 1024x1024",
+   "16.proj 1024x1024",
+   "15.fc1 3072x1024",
+   "16.fc1 3072x1024",
+   "15.fc2 1024x3072",
+   "16.fc2 1024x3072",
+   "17.qkv 3072x1024",
+   "18.qkv 3072x1024",
+   "17.proj 1024x1024",
+   "18.proj 1024x1024",
+   "17.fc1 3072x1024",
+   "18.fc1 3072x1024",
+   "17.fc2 1024x3072",
+   "18.fc2 1024x3072"
+  ],
+  "match b0 only": {
+   "base": 18542080,
+   "per_rank": 9216,
+   "rank": 1022,
+   "trainable": 27960832,
+   "next": 27970048
+  },
+  "match b0 + private": {
+   "base": 18542080,
+   "per_rank": 115712,
+   "rank": 81,
+   "trainable": 27914752,
+   "next": 28030464
+  }
+ }
+}

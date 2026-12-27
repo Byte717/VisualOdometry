@@ -1,0 +1,75 @@
+baseline test_confirm_split.py: exit 0
+baseline test_harness.py: exit 0
+baseline test_cohort.py: exit 0
+#0 KILLED by test_confirm_split.py cohort.py: "train_pool = clean['train'] if unexposed else by_role['train']" -> "train_pool = by_role['train']"
+#1 KILLED by test_confirm_split.py cohort.py: "train_pool = clean['train'] if unexposed else by_role['train']" -> "train_pool = clean['train']"
+#2 KILLED by test_confirm_split.py cohort.py: 'if k != TRAIN_UNEXPOSED or v}' -> '}'
+#3 KILLED by test_confirm_split.py cohort.py: "'train': len(train_pool)}," -> "'train': len(by_role['train'])},"
+#4 KILLED by test_confirm_split.py cohort.py: "if v not in ('1', '0', 'true', 'false'):" -> 'if False:'
+#5 KILLED by test_confirm_split.py cohort.py: "if v in ('1', 'true'):" -> "if v == '1':"
+#6 KILLED by test_confirm_split.py cohort.py: 'policy[fam].pop(field, None)' -> 'pass'
+#7 KILLED by test_confirm_split.py cohort.py: "if g['role'] == 'train' and g.get('exposure') and" -> 'if False and'
+#8 KILLED by test_confirm_split.py cohort.py: 'if label(p) not in scanned]' -> 'if False]'
+#9 KILLED by test_confirm_split.py cohort.py: 'if unread:     #' -> 'if False:     #'
+#10 KILLED by test_confirm_split.py cohort.py: "if r.get('status') == 'ok' and not (r.get('npz') and (Path(out_root)/r['npz']).is_file())]" -> 'if False]'
+#11 KILLED by test_confirm_split.py cohort.py: 'if not gone:\n                return dict' -> 'if True:\n                return dict'
+#12 KILLED by test_confirm_split.py cohort.py: '                continue\n            out += [f for f in recs' -> '            out += [f for f in recs'
+#13 KILLED by test_confirm_split.py cohort.py: 'if prev_sha == plan_sha256 and prev_layout == layout:' -> 'if prev_sha == plan_sha256:'
+#14 KILLED by test_confirm_split.py cohort.py: 'if prev_sha == plan_sha256 and prev_layout == layout:' -> 'if prev_layout == layout:'
+#15 KILLED by test_confirm_split.py cohort.py: "return f'{head}: unreadable sidecar {side} ({type(e).__name__})'" -> 'return None'
+#16 KILLED by test_confirm_split.py cohort.py: "if any(p.get(TRAIN_UNEXPOSED) for p in (plan.get('policy') or {}).values()):" -> 'if False:'
+#17 KILLED by test_confirm_split.py cohort.py: "if g is None or g['role'] != r['role']:" -> 'if g is None:'
+#18 KILLED by test_confirm_split.py cohort.py: "if (r['id'], r.get('npz_sha256')) not in markers[key]:" -> 'if False:'
+#19 KILLED by test_confirm_split.py cohort.py: "if r.get('npz') and not (out_root/r['npz']).is_file():" -> 'if False:'
+#20 KILLED by test_confirm_split.py cohort.py: 'if added:\n' -> 'if False:\n'
+#21 KILLED by test_confirm_split.py cohort.py: 'if absent:\n        return' -> 'if False:\n        return'
+#22 KILLED by test_confirm_split.py cohort.py: "return f'{head}: no {PLAN_SIDECAR} and it cannot be checked ({type(e).__name__}: {e})'" -> 'return None'
+#23 KILLED by test_confirm_split.py cohort.py: 'if refusal:\n        return _blocked' -> 'if False:\n        return _blocked'
+#24 SURVIVED cohort.py: "status='complete' if not (bad or missing) else" -> "status='complete' if not bad else"
+#25 SURVIVED cohort.py: "return 0 if (not bad and not missing and chk['ok']) else 3" -> "return 0 if (not bad and chk['ok']) else 3"
+#26 KILLED by test_confirm_split.py cohort.py: 'A.write_json_atomic(out_root/PLAN_SIDECAR,          # before frames.jsonl: an interruption leaves it claimed\n                        dict(plan=str(a.plan), plan_sha256=plan_sha, layout=a.layout))' -> 'pass'
+#27 KILLED by test_confirm_split.py harness.py: "ROW_SPLITS = ('dev_select', 'train')" -> "ROW_SPLITS = ('dev_select', 'train', 'dev_estimate')"
+#28 KILLED by test_confirm_split.py harness.py: 'if not isinstance(split, str) or split not in ROW_SPLITS:' -> 'if split is None:'
+#29 KILLED by test_confirm_split.py harness.py: "_row_split(args), '--out'" -> "'dev_select', '--out'"
+#30 KILLED by test_confirm_split.py harness.py: 'return dict(splits=_row_split(ns), ' -> "return dict(splits='dev_select', "
+#31 KILLED by test_confirm_split.py harness.py: '    _row_split(ns)                      # a bad split' -> '    pass                      # a bad split'
+#32 KILLED by test_confirm_split.py harness.py: "[:-len(ROW_SUFFIX['dev_select'])] + ROW_SUFFIX[split]" -> ''
+#33 KILLED by test_confirm_split.py harness.py: "out = Path(out_dir) / f'{label}{ROW_SUFFIX[_row_split(ns0)]}'" -> "out = Path(out_dir) / f'{label}_dev'"
+#34 KILLED by test_confirm_split.py harness.py: 'ns0 = _row_namespace(manifest, device, tokens, dict(row_opts, splits=splits))' -> 'ns0 = _row_namespace(manifest, device, tokens, dict(row_opts))'
+#35 KILLED by test_confirm_split.py harness.py: "splits: str = 'train',\n                 teacher=None" -> "splits: str = 'dev_select',\n                 teacher=None"
+#36 KILLED by test_confirm_split.py harness.py: 'if model_key not in ROW_DIRS:' -> 'if False:'
+#37 KILLED by test_confirm_split.py harness.py: "if model_key == 'vitb' and getattr(teacher, 'harness_record', None):" -> 'if False:'
+#38 KILLED by test_confirm_split.py harness.py: "t_id = (PINNED_TEACHER if ns0.expect_sha == 'pinned'" -> 't_id = (PINNED_TEACHER if True'
+#39 KILLED by test_confirm_split.py harness.py: '_env_setup()                    # scratch-local' -> 'pass                    # scratch-local'
+#40 KILLED by test_confirm_split.py harness.py: "t_id = injected_record(teacher.m)['identity']\n    out_dir" -> 't_id = PINNED_TEACHER\n    out_dir'
+#41 KILLED by test_confirm_split.py harness.py: "(api == 'read_control' or _row_split(ns0) != 'dev_select')" -> "(_row_split(ns0) != 'dev_select')"
+#42 KILLED by test_confirm_split.py harness.py: "(api == 'read_control' or _row_split(ns0) != 'dev_select')" -> "(api == 'read_control')"
+#43 KILLED by test_confirm_split.py harness.py: 'if prev_id != row_id:\n                diff = (sorted(k for k in set(prev_id)' -> 'if False:\n                diff = (sorted(k for k in set(prev_id)'
+#44 KILLED by test_confirm_split.py harness.py: "if _row_status(out) == 'complete':\n            return dict(status='complete', skipped=True" -> "if True:\n            return dict(status='complete', skipped=True"
+#45 KILLED by test_confirm_split.py harness.py: "getattr(ns0, 'weights_b', None) if key == 'vitb' else None, minutes,\n                  [api" -> 'None, minutes,\n                  [api'
+#46 KILLED by test_confirm_split.py harness.py: '_raise_for(rec)\n    if d_vitl' -> 'if d_vitl'
+#47 KILLED by test_confirm_split.py harness.py: 'p.is_dir() and p.name.endswith(suffix) and' -> "p.is_dir() and p.name.endswith('_dev') and"
+#48 SURVIVED harness.py: 'return [e for p in subs for e in _row_entries(p, suffix)]' -> 'return [e for p in subs for e in _row_entries(p)]'
+#49 KILLED by test_confirm_split.py harness.py: "for pat, lab in ((r'L\\d+' + suffix, ref_l), (r'B\\d+' + suffix, ref_b)):" -> "for pat, lab in ((r'L\\d+_dev', ref_l), (r'B\\d+_dev', ref_b)):"
+#50 KILLED by test_confirm_split.py harness.py: 'refs = _control_entries(Path(args.controls), args.ref_l, args.ref_b, suffix)' -> 'refs = _control_entries(Path(args.controls), args.ref_l, args.ref_b)'
+#51 KILLED by test_confirm_split.py harness.py: "if split not in ROW_SPLITS:\n        raise ValueError(f'analyze" -> "if False:\n        raise ValueError(f'analyze"
+#52 KILLED by test_confirm_split.py harness.py: 'if splits != [split]:' -> 'if False:'
+#53 KILLED by test_confirm_split.py harness.py: "if (split not in got) if split == 'dev_select' else (got != {split}):" -> 'if False:'
+#54 SURVIVED harness.py: "if (split not in got) if split == 'dev_select' else (got != {split}):" -> 'if split not in got:'
+#55 KILLED by test_confirm_split.py harness.py: 'if rec is not None and rec != split:' -> 'if False:'
+#56 KILLED by test_confirm_split.py harness.py: '    check_row_splits(paths, split)\n' -> '    pass\n'
+#57 SURVIVED harness.py: '        check_row_splits(cpaths, split)\n' -> '        pass\n'
+#58 SURVIVED harness.py: "if sorted({r['split'] for r in crows}) != [split] or" -> "if sorted({r['split'] for r in crows}) != ['dev_select'] or"
+#59 KILLED by test_confirm_split.py harness.py: 'km = lambda lab, mode: ((lab, tok, split), mode)' -> "km = lambda lab, mode: ((lab, tok, 'dev_select'), mode)"
+#60 KILLED by test_confirm_split.py harness.py: "if _analyze_split(args) != 'dev_select' and args.e003:" -> 'if False:'
+killed 55/61
+baseline test_confirm_split.py: exit 0
+baseline test_harness.py: exit 0
+baseline test_cohort.py: exit 0
+#24 KILLED by test_confirm_split.py cohort.py: "status='complete' if not (bad or missing) else" -> "status='complete' if not bad else"
+#25 KILLED by test_confirm_split.py cohort.py: "return 0 if (not bad and not missing and chk['ok']) else 3" -> "return 0 if (not bad and chk['ok']) else 3"
+#48 SURVIVED harness.py: 'return [e for p in subs for e in _row_entries(p, suffix)]' -> 'return [e for p in subs for e in _row_entries(p)]'
+#54 KILLED by test_confirm_split.py harness.py: "if (split not in got) if split == 'dev_select' else (got != {split}):" -> 'if split not in got:'
+#57 KILLED by test_confirm_split.py harness.py: '        check_row_splits(cpaths, split)\n' -> '        pass\n'
+#58 KILLED by test_confirm_split.py harness.py: "if sorted({r['split'] for r in crows}) != [split] or" -> "if sorted({r['split'] for r in crows}) != ['dev_select'] or"
+killed 5/6

@@ -1,0 +1,190 @@
+{
+  "row_identity": {
+    "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "identity": {
+      "ckpt": null,
+      "ckpt_sha256": null,
+      "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+      "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7",
+      "deviations": [],
+      "exp": "VOD-E021_r1_headfit",
+      "experiment": "VOD-E021",
+      "heads_are_teacher": true,
+      "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+      "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+      "loss_weights": {
+        "mask": 100.0,
+        "normal": 4.985171657785622,
+        "points": 1.0,
+        "scale": 0.8552779179777033
+      },
+      "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+      "schedule": {
+        "batch": 4,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "cosine_to_zero": true,
+        "eps": 1e-08,
+        "lr": 0.0001,
+        "seed": 0,
+        "updates": 1000,
+        "weight_decay": 0.0
+      },
+      "subject": "SL",
+      "subject_identity": {
+        "backbone_params": 304368640,
+        "backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+        "deviations": [],
+        "kind": "vitl",
+        "spec": "vitl",
+        "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01"
+      },
+      "subject_identity_sha256": "0c951bd0866ae1d19b9e689dfc952578f9e6941b489296c7ca845af6e0522e2c",
+      "subject_kind": "vitl",
+      "subject_spec": "vitl",
+      "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+      "update": 0
+    },
+    "kind": "read_model",
+    "label": "VOD-E021_r1_headfit-SL@u0000",
+    "protocol": {
+      "decode_grid": "image",
+      "frames_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+      "grid_mismatch": "error",
+      "limit": null,
+      "max_area": 400000,
+      "min_pixels": 50,
+      "splits": "dev_select",
+      "tokens": 1200
+    },
+    "student_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+    "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+  },
+  "api": "harness.read_model",
+  "harness": "harness-v1",
+  "label": "VOD-E021_r1_headfit-SL@u0000",
+  "student_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+  "identity": {
+    "ckpt": null,
+    "ckpt_sha256": null,
+    "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+    "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7",
+    "deviations": [],
+    "exp": "VOD-E021_r1_headfit",
+    "experiment": "VOD-E021",
+    "heads_are_teacher": true,
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+    "loss_weights": {
+      "mask": 100.0,
+      "normal": 4.985171657785622,
+      "points": 1.0,
+      "scale": 0.8552779179777033
+    },
+    "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+    "schedule": {
+      "batch": 4,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "cosine_to_zero": true,
+      "eps": 1e-08,
+      "lr": 0.0001,
+      "seed": 0,
+      "updates": 1000,
+      "weight_decay": 0.0
+    },
+    "subject": "SL",
+    "subject_identity": {
+      "backbone_params": 304368640,
+      "backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+      "deviations": [],
+      "kind": "vitl",
+      "spec": "vitl",
+      "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01"
+    },
+    "subject_identity_sha256": "0c951bd0866ae1d19b9e689dfc952578f9e6941b489296c7ca845af6e0522e2c",
+    "subject_kind": "vitl",
+    "subject_spec": "vitl",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "update": 0
+  },
+  "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+  "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+  "teacher_backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+  "protocol": {
+    "decode_grid": "image",
+    "frames_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+    "grid_mismatch": "error",
+    "limit": null,
+    "max_area": 400000,
+    "min_pixels": 50,
+    "splits": "dev_select",
+    "tokens": 1200
+  },
+  "registered": true,
+  "deviations": [],
+  "options": {
+    "dump_root": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/headfit/VOD-E021_r1_headfit"
+  },
+  "teacher_eval_argv": [
+    "run",
+    "--model",
+    "vitl",
+    "--tokens",
+    "1200",
+    "--frames",
+    "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+    "--splits",
+    "dev_select",
+    "--out",
+    "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-SL@u0000_dev",
+    "--device",
+    "mps",
+    "--max-minutes",
+    "40",
+    "--expect-sha",
+    "pinned",
+    "--bench-repeats",
+    "50",
+    "--bench-warmup",
+    "5",
+    "--memlog",
+    "e001",
+    "--max-mps-bytes",
+    "1.25e+10",
+    "--min-free-pct",
+    "20",
+    "--max-swap-growth-mib",
+    "768",
+    "--dump-dir",
+    "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/headfit/VOD-E021_r1_headfit/reads__VOD-E021_r1_headfit-SL@u0000_dev"
+  ],
+  "resumed": false,
+  "started": 1798218820.888561,
+  "student": {
+    "cls": "DinoVisionTransformer",
+    "params": 304368640,
+    "hooks_before": 0
+  },
+  "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+  "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+  "heads": {
+    "params": 26532904,
+    "tensors": 176
+  },
+  "hooks_removed": 28,
+  "exit_code": 0,
+  "status": "complete",
+  "detail": null,
+  "finished": 1798218907.6060958,
+  "n_ok": 104,
+  "heads_restored": true,
+  "restored": true,
+  "seconds": 88.4781379699707
+}

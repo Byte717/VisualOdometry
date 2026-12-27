@@ -1,0 +1,89 @@
+{
+  "identity": {
+    "experiment": "VOD-E021",
+    "exp": "VOD-E021_r1_headfit",
+    "subject": "SW-Wobs-global+ridge",
+    "subject_kind": "width",
+    "subject_spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+    "subject_identity": {
+      "kind": "width",
+      "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+      "plan_name": "Wobs-global+ridge",
+      "plan_selected": "Wobs-global+ridge",
+      "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "keep": 2401,
+      "allocation": "global",
+      "criterion": "obs",
+      "bias_comp": true,
+      "comp": "ridge",
+      "comp_digest": "fcd61664357df6bdf1151c68f41ec73a54700818ccee5d0c8772cb64e6e2b15b",
+      "compressed_backbone": 221015320,
+      "harness_label": "vitl-W2401+ridge",
+      "backbone_sha256": "97530e7282a8b313226bda0d86e0c81a99c7b973153b622a602e9a39f47516b6",
+      "backbone_params": 221015320,
+      "tokens": 1200,
+      "deviations": [],
+      "spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan"
+    },
+    "subject_identity_sha256": "d64e6e755a0998dffcc6c0eb180e750fac9849cf76c6463e3673003918ae779f",
+    "update": 1000,
+    "heads_sha256": "14235e8d45a61d6eb499744b4d6d2223b0748d4d96a0dd4264bf6d6952e6476c",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "heads_are_teacher": false,
+    "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_r1_headfit/ckpt/SW-Wobs-global+ridge/u1000.pt",
+    "ckpt_sha256": "43bf13947c84277ebaf0fba6beebcf447c231d0ca17df18a0673a54c7211cce4",
+    "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+    "loss_weights": {
+      "points": 1.0,
+      "mask": 100.0,
+      "scale": 0.8552779179777033,
+      "normal": 4.985171657785622
+    },
+    "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+    "schedule": {
+      "updates": 1000,
+      "lr": 0.0001,
+      "batch": 4,
+      "seed": 0,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "cosine_to_zero": true
+    },
+    "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7",
+    "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+    "deviations": []
+  },
+  "result": {
+    "status": "complete",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-SW-Wobs-global+ridge@u1000_dev",
+    "n_ok": 104,
+    "seconds": 82.76106595993042,
+    "label": "VOD-E021_r1_headfit-SW-Wobs-global+ridge@u1000",
+    "student_sha256": "97530e7282a8b313226bda0d86e0c81a99c7b973153b622a602e9a39f47516b6",
+    "skipped": false,
+    "exit_code": 0,
+    "registered": true,
+    "error": null,
+    "detail": null,
+    "heads_sha256": "14235e8d45a61d6eb499744b4d6d2223b0748d4d96a0dd4264bf6d6952e6476c"
+  },
+  "row": {
+    "time": "2026-12-25T14:34:49-0500",
+    "subject": "SW-Wobs-global+ridge",
+    "update": 1000,
+    "label": "VOD-E021_r1_headfit-SW-Wobs-global+ridge@u1000",
+    "heads_sha256": "14235e8d45a61d6eb499744b4d6d2223b0748d4d96a0dd4264bf6d6952e6476c",
+    "ckpt_sha256": "43bf13947c84277ebaf0fba6beebcf447c231d0ca17df18a0673a54c7211cce4",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-SW-Wobs-global+ridge@u1000_dev",
+    "n_ok": 104,
+    "seconds": 82.76160478591919,
+    "status": "complete",
+    "error": null
+  }
+}

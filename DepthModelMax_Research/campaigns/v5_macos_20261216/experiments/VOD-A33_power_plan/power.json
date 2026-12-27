@@ -1,0 +1,39 @@
+{
+ "note": "Amendment 33 planning (descriptive; dev_select data already read many times; no new frames).\n\nProjects the precision of the VOD-E033 statistics from the E024 dev rows (common mask, U raw AbsRel):\nS = HYB221 closed form (E024 row vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0), R = ViT-L (vitl).\nx_d = ln(M_d(S)/M_d(R)), M_d = family frame-mean raw AbsRel; reported in lp = 100 ln.\nCompanion: per-group r_g = ln(mean_f AbsRel_S / mean_f AbsRel_R); family statistic = median_g r_g.\nProjection: resample n_new groups with replacement within family, k frames per group without replacement\n(registered design: ARKitScenes 51 groups k=2 of 4, Argoverse2 40 groups k=1 camera), 4000 draws, seed 20261226. Planning only, not a result.\n",
+ "families": {
+  "ARKitScenes": {
+   "dev_groups": 8,
+   "dev_frames": 32,
+   "dev_point_frame_mean": 13.51408626191536,
+   "dev_point_median": 18.093618643202028,
+   "dev_se_frame_mean": 7.888930934230217,
+   "dev_se_median": 13.206324436995915,
+   "new_groups": 51,
+   "new_frames_per_group": 2,
+   "proj_se_frame_mean": 4.470648142904285,
+   "proj_se_median": 4.072194722178506
+  },
+  "Argoverse2": {
+   "dev_groups": 9,
+   "dev_frames": 36,
+   "dev_point_frame_mean": -7.450639968875487,
+   "dev_point_median": -5.062926297249247,
+   "dev_se_frame_mean": 3.971416391550261,
+   "dev_se_median": 6.638160642646573,
+   "new_groups": 40,
+   "new_frames_per_group": 1,
+   "proj_se_frame_mean": 3.123582644121682,
+   "proj_se_median": 4.328128816356485
+  }
+ },
+ "two_family_proj_se_frame_mean": 2.742606001442523,
+ "two_family_proj_se_median": 2.989917792821813,
+ "two_family_dev_point_frame_mean": 3.031723146519936,
+ "two_family_dev_point_median": 6.515346172976391,
+ "power_ni_margin3_at_true": {
+  "0.0": 0.2908156472820056,
+  "1.0": 0.1799330689442994,
+  "1.8": 0.11365570428945848,
+  "3.0": 0.050000000000000044
+ }
+}

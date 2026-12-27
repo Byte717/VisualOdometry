@@ -1,0 +1,7188 @@
+{
+ "amendment": 34,
+ "buckets": {
+  "dev_estimate": [
+   90,
+   99
+  ],
+  "dev_select": [
+   80,
+   89
+  ],
+  "train": [
+   0,
+   79
+  ]
+ },
+ "check": {
+  "dev_estimate_groups": {
+   "ARKitScenes": 0,
+   "Argoverse2": 0
+  },
+  "disjoint_plan": true,
+  "ok": true,
+  "plan_groups": {
+   "development": 0,
+   "final": 0,
+   "train": 366
+  },
+  "problems": []
+ },
+ "complete": true,
+ "created": "2026-12-26T17:21:38-0500",
+ "exposure": {
+  "note": "VOD-E034 final cohort: primary list plus replacements (replacements.json)"
+ },
+ "families": {
+  "ARKitScenes": {
+   "picks": {
+    "train": {
+     "est_bytes": 1360800000,
+     "frames": 432,
+     "groups": 216
+    }
+   },
+   "policy": {
+    "dev_frames": 0,
+    "dev_per_group": 4,
+    "fixed": true,
+    "max_per_group": 4,
+    "train_frames": 432,
+    "train_per_group": 2
+   },
+   "status": "planned"
+  },
+  "Argoverse2": {
+   "picks": {
+    "train": {
+     "est_bytes": 394500000,
+     "frames": 150,
+     "groups": 150
+    }
+   },
+   "policy": {
+    "dev_frames": 0,
+    "dev_per_group": 4,
+    "fixed": true,
+    "max_per_group": 4,
+    "train_frames": 150,
+    "train_per_group": 1
+   },
+   "status": "planned"
+  }
+ },
+ "fetch_default_families": [
+  "ARKitScenes",
+  "Argoverse2"
+ ],
+ "firewall": {
+  "ARKitScenes": "exclude if v6 bucket(arkitscenes, visit) >= 80 or v6 bucket(arkitscenes, video) >= 80; exact V6 key reproduced (V6 session2/src/b04_fetch_arkit.py:53)",
+  "Argoverse2": "exclude if v6 bucket(av2, log) >= 80; exact V6 key reproduced (V6 src/b01_fetch_av2.py:197)",
+  "Taskonomy": "V6 never fetched Taskonomy (no V6 key exists); R15 l.4172 conservative rule: exclude if v6-style bucket >= 60 under taskonomy OR Taskonomy spelling",
+  "all": "the 10 benchmarks, VKITTI2, RELLIS-3D, X6 fresh sets, Booster, SPECTRA, ZEDD, FIORD, RealX3D, ZuriPano, Holo360D and locked ETH3D are not families of this cohort (R15 l.4166-4170)"
+ },
+ "frozen_sha256": "835fc270e1cb13eae13048e49c53eaa0da5b65f38bc75b95031c9ed19f964ff0",
+ "groups": [
+  {
+   "bucket": 61,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "381650",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "41048264"
+   },
+   "rank": 47,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "381652",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "41048247"
+   },
+   "rank": 157,
+   "role": "train"
+  },
+  {
+   "bucket": 39,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "381654",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "41048229"
+   },
+   "rank": 159,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "420683",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445135"
+   },
+   "rank": 130,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "421002",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42444873"
+   },
+   "rank": 177,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421009",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42444860"
+   },
+   "rank": 62,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421013",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444708"
+   },
+   "rank": 94,
+   "role": "train"
+  },
+  {
+   "bucket": 0,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421016",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444696"
+   },
+   "rank": 6,
+   "role": "train"
+  },
+  {
+   "bucket": 60,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421065",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444501"
+   },
+   "rank": 143,
+   "role": "train"
+  },
+  {
+   "bucket": 71,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421254",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444754"
+   },
+   "rank": 209,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421264",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42444887"
+   },
+   "rank": 136,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421267",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444738"
+   },
+   "rank": 167,
+   "role": "train"
+  },
+  {
+   "bucket": 68,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421392",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444932"
+   },
+   "rank": 60,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421393",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42444923"
+   },
+   "rank": 210,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421593",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42445770"
+   },
+   "rank": 93,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421616",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42445729"
+   },
+   "rank": 72,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421652",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445060"
+   },
+   "rank": 68,
+   "role": "train"
+  },
+  {
+   "bucket": 21,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "421658",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445769"
+   },
+   "rank": 184,
+   "role": "train"
+  },
+  {
+   "bucket": 32,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422006",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42446039"
+   },
+   "rank": 169,
+   "role": "train"
+  },
+  {
+   "bucket": 24,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422007",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42446017"
+   },
+   "rank": 2,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "422013",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445881"
+   },
+   "rank": 203,
+   "role": "train"
+  },
+  {
+   "bucket": 8,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422163",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42445676"
+   },
+   "rank": 84,
+   "role": "train"
+  },
+  {
+   "bucket": 14,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422182",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42445804"
+   },
+   "rank": 152,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422214",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445615"
+   },
+   "rank": 23,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422376",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897607"
+   },
+   "rank": 174,
+   "role": "train"
+  },
+  {
+   "bucket": 27,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422378",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42447307"
+   },
+   "rank": 161,
+   "role": "train"
+  },
+  {
+   "bucket": 40,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422383",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42447294"
+   },
+   "rank": 176,
+   "role": "train"
+  },
+  {
+   "bucket": 0,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422399",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42446558"
+   },
+   "rank": 179,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422523",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42446467"
+   },
+   "rank": 5,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "422535",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42446048"
+   },
+   "rank": 185,
+   "role": "train"
+  },
+  {
+   "bucket": 27,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422551",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42445924"
+   },
+   "rank": 92,
+   "role": "train"
+  },
+  {
+   "bucket": 12,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "422842",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897547"
+   },
+   "rank": 80,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "422847",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897512"
+   },
+   "rank": 15,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "422855",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897480"
+   },
+   "rank": 58,
+   "role": "train"
+  },
+  {
+   "bucket": 53,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423070",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42447205"
+   },
+   "rank": 71,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423296",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42897892"
+   },
+   "rank": 171,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423315",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42897863"
+   },
+   "rank": 138,
+   "role": "train"
+  },
+  {
+   "bucket": 14,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423320",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42897857"
+   },
+   "rank": 158,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423324",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897955"
+   },
+   "rank": 109,
+   "role": "train"
+  },
+  {
+   "bucket": 49,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423325",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42897720"
+   },
+   "rank": 113,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423605",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42898094"
+   },
+   "rank": 9,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "423613",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42898112"
+   },
+   "rank": 132,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423614",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42898075"
+   },
+   "rank": 115,
+   "role": "train"
+  },
+  {
+   "bucket": 67,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423747",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42897755"
+   },
+   "rank": 75,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "423770",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42898068"
+   },
+   "rank": 19,
+   "role": "train"
+  },
+  {
+   "bucket": 28,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "423782",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42897939"
+   },
+   "rank": 183,
+   "role": "train"
+  },
+  {
+   "bucket": 73,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423801",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42897928"
+   },
+   "rank": 137,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423953",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42898345"
+   },
+   "rank": 121,
+   "role": "train"
+  },
+  {
+   "bucket": 26,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "423966",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42898334"
+   },
+   "rank": 95,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "426259",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42898163"
+   },
+   "rank": 118,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "426265",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42898162"
+   },
+   "rank": 12,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "434689",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42898501"
+   },
+   "rank": 141,
+   "role": "train"
+  },
+  {
+   "bucket": 76,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "434872",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42899435"
+   },
+   "rank": 39,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "434888",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "42899185"
+   },
+   "rank": 43,
+   "role": "train"
+  },
+  {
+   "bucket": 47,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "434952",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42899144"
+   },
+   "rank": 126,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "435330",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42899209"
+   },
+   "rank": 105,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "435654",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42923226"
+   },
+   "rank": 181,
+   "role": "train"
+  },
+  {
+   "bucket": 18,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "435715",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "42899603"
+   },
+   "rank": 83,
+   "role": "train"
+  },
+  {
+   "bucket": 44,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "435723",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "42899657"
+   },
+   "rank": 193,
+   "role": "train"
+  },
+  {
+   "bucket": 33,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437159",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "43649680"
+   },
+   "rank": 110,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "437169",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "43649590"
+   },
+   "rank": 82,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437221",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "43649720"
+   },
+   "rank": 131,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437252",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "43649662"
+   },
+   "rank": 27,
+   "role": "train"
+  },
+  {
+   "bucket": 43,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437253",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "43649647"
+   },
+   "rank": 211,
+   "role": "train"
+  },
+  {
+   "bucket": 68,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437429",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "43828250"
+   },
+   "rank": 112,
+   "role": "train"
+  },
+  {
+   "bucket": 71,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437450",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "43828149"
+   },
+   "rank": 208,
+   "role": "train"
+  },
+  {
+   "bucket": 67,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437521",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "43828441"
+   },
+   "rank": 198,
+   "role": "train"
+  },
+  {
+   "bucket": 36,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437524",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "43828437"
+   },
+   "rank": 192,
+   "role": "train"
+  },
+  {
+   "bucket": 23,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437533",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "43828381"
+   },
+   "rank": 120,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "437539",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "43828361"
+   },
+   "rank": 3,
+   "role": "train"
+  },
+  {
+   "bucket": 43,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "438029",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "43896055"
+   },
+   "rank": 194,
+   "role": "train"
+  },
+  {
+   "bucket": 27,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "438109",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "43896229"
+   },
+   "rank": 147,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "438775",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "44358173"
+   },
+   "rank": 160,
+   "role": "train"
+  },
+  {
+   "bucket": 13,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "438779",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "44358167"
+   },
+   "rank": 79,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "438801",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "44358268"
+   },
+   "rank": 77,
+   "role": "train"
+  },
+  {
+   "bucket": 68,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "438802",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "44358258"
+   },
+   "rank": 67,
+   "role": "train"
+  },
+  {
+   "bucket": 59,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "464754",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "44796280"
+   },
+   "rank": 0,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "464792",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "44796379"
+   },
+   "rank": 140,
+   "role": "train"
+  },
+  {
+   "bucket": 26,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466092",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "44796562"
+   },
+   "rank": 180,
+   "role": "train"
+  },
+  {
+   "bucket": 26,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466162",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "44796575"
+   },
+   "rank": 146,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466176",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45260946"
+   },
+   "rank": 88,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466234",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "44796752"
+   },
+   "rank": 14,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466242",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "44796709"
+   },
+   "rank": 164,
+   "role": "train"
+  },
+  {
+   "bucket": 39,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "466433",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45260895"
+   },
+   "rank": 114,
+   "role": "train"
+  },
+  {
+   "bucket": 58,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "466437",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45260957"
+   },
+   "rank": 85,
+   "role": "train"
+  },
+  {
+   "bucket": 66,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466652",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "45261096"
+   },
+   "rank": 214,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466831",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47331772"
+   },
+   "rank": 102,
+   "role": "train"
+  },
+  {
+   "bucket": 36,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466841",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331589"
+   },
+   "rank": 11,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466857",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45261390"
+   },
+   "rank": 172,
+   "role": "train"
+  },
+  {
+   "bucket": 35,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466876",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47331560"
+   },
+   "rank": 133,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466879",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45261357"
+   },
+   "rank": 149,
+   "role": "train"
+  },
+  {
+   "bucket": 68,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466906",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47331622"
+   },
+   "rank": 37,
+   "role": "train"
+  },
+  {
+   "bucket": 65,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466908",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331533"
+   },
+   "rank": 200,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "466916",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47331617"
+   },
+   "rank": 59,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467106",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333331"
+   },
+   "rank": 170,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467115",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333308"
+   },
+   "rank": 48,
+   "role": "train"
+  },
+  {
+   "bucket": 40,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467125",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333487"
+   },
+   "rank": 117,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467138",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333468"
+   },
+   "rank": 173,
+   "role": "train"
+  },
+  {
+   "bucket": 18,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467170",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333277"
+   },
+   "rank": 44,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467253",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45261329"
+   },
+   "rank": 28,
+   "role": "train"
+  },
+  {
+   "bucket": 14,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467254",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331793"
+   },
+   "rank": 22,
+   "role": "train"
+  },
+  {
+   "bucket": 53,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467304",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333994"
+   },
+   "rank": 70,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467324",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45261556"
+   },
+   "rank": 195,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467330",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "45261598"
+   },
+   "rank": 40,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467341",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333892"
+   },
+   "rank": 1,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467344",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333965"
+   },
+   "rank": 89,
+   "role": "train"
+  },
+  {
+   "bucket": 49,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467346",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333884"
+   },
+   "rank": 106,
+   "role": "train"
+  },
+  {
+   "bucket": 14,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "467351",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333949"
+   },
+   "rank": 196,
+   "role": "train"
+  },
+  {
+   "bucket": 33,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "467360",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333787"
+   },
+   "rank": 26,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "468071",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333840"
+   },
+   "rank": 76,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468111",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47334547"
+   },
+   "rank": 119,
+   "role": "train"
+  },
+  {
+   "bucket": 28,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468115",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47334539"
+   },
+   "rank": 54,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468275",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331294"
+   },
+   "rank": 178,
+   "role": "train"
+  },
+  {
+   "bucket": 24,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468296",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47431078"
+   },
+   "rank": 156,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468298",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47331276"
+   },
+   "rank": 42,
+   "role": "train"
+  },
+  {
+   "bucket": 32,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468410",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "45261689"
+   },
+   "rank": 63,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468477",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "45261675"
+   },
+   "rank": 197,
+   "role": "train"
+  },
+  {
+   "bucket": 36,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468605",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45662826"
+   },
+   "rank": 97,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "468650",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45662951"
+   },
+   "rank": 16,
+   "role": "train"
+  },
+  {
+   "bucket": 3,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "468779",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "45662995"
+   },
+   "rank": 215,
+   "role": "train"
+  },
+  {
+   "bucket": 8,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469214",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47332956"
+   },
+   "rank": 30,
+   "role": "train"
+  },
+  {
+   "bucket": 1,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469220",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47332808"
+   },
+   "rank": 191,
+   "role": "train"
+  },
+  {
+   "bucket": 51,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469419",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45663317"
+   },
+   "rank": 153,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469434",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45663376"
+   },
+   "rank": 18,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469443",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333174"
+   },
+   "rank": 87,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469452",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333155"
+   },
+   "rank": 7,
+   "role": "train"
+  },
+  {
+   "bucket": 11,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469455",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47333053"
+   },
+   "rank": 134,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469556",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "45663409"
+   },
+   "rank": 204,
+   "role": "train"
+  },
+  {
+   "bucket": 11,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469601",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47115161"
+   },
+   "rank": 74,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469622",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430822"
+   },
+   "rank": 86,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469632",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430818"
+   },
+   "rank": 207,
+   "role": "train"
+  },
+  {
+   "bucket": 26,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469644",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333565"
+   },
+   "rank": 53,
+   "role": "train"
+  },
+  {
+   "bucket": 66,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469647",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47333647"
+   },
+   "rank": 175,
+   "role": "train"
+  },
+  {
+   "bucket": 41,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469795",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430962"
+   },
+   "rank": 163,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469807",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47115217"
+   },
+   "rank": 111,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469819",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47334074"
+   },
+   "rank": 20,
+   "role": "train"
+  },
+  {
+   "bucket": 72,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "469822",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47115201"
+   },
+   "rank": 96,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469828",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430937"
+   },
+   "rank": 45,
+   "role": "train"
+  },
+  {
+   "bucket": 72,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "469837",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47334050"
+   },
+   "rank": 69,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470052",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47115244"
+   },
+   "rank": 64,
+   "role": "train"
+  },
+  {
+   "bucket": 1,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470053",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47115287"
+   },
+   "rank": 33,
+   "role": "train"
+  },
+  {
+   "bucket": 37,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "470309",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331049"
+   },
+   "rank": 81,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470314",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47429694"
+   },
+   "rank": 150,
+   "role": "train"
+  },
+  {
+   "bucket": 44,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470316",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331144"
+   },
+   "rank": 186,
+   "role": "train"
+  },
+  {
+   "bucket": 46,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470327",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47429677"
+   },
+   "rank": 51,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470329",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331139"
+   },
+   "rank": 144,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470335",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47429664"
+   },
+   "rank": 91,
+   "role": "train"
+  },
+  {
+   "bucket": 32,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470348",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331134"
+   },
+   "rank": 99,
+   "role": "train"
+  },
+  {
+   "bucket": 15,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470546",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331358"
+   },
+   "rank": 61,
+   "role": "train"
+  },
+  {
+   "bucket": 8,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470812",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430140"
+   },
+   "rank": 8,
+   "role": "train"
+  },
+  {
+   "bucket": 74,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470819",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430111"
+   },
+   "rank": 122,
+   "role": "train"
+  },
+  {
+   "bucket": 15,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "470872",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430092"
+   },
+   "rank": 205,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470876",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47332015"
+   },
+   "rank": 188,
+   "role": "train"
+  },
+  {
+   "bucket": 18,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470945",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47115634"
+   },
+   "rank": 189,
+   "role": "train"
+  },
+  {
+   "bucket": 32,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "470978",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47430294"
+   },
+   "rank": 127,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "470997",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430193"
+   },
+   "rank": 107,
+   "role": "train"
+  },
+  {
+   "bucket": 24,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "470998",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47204274"
+   },
+   "rank": 103,
+   "role": "train"
+  },
+  {
+   "bucket": 41,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471014",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204329"
+   },
+   "rank": 128,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471148",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47332198"
+   },
+   "rank": 49,
+   "role": "train"
+  },
+  {
+   "bucket": 21,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471156",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430408"
+   },
+   "rank": 17,
+   "role": "train"
+  },
+  {
+   "bucket": 51,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471172",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47204390"
+   },
+   "rank": 65,
+   "role": "train"
+  },
+  {
+   "bucket": 71,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471179",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47332156"
+   },
+   "rank": 206,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471184",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47430455"
+   },
+   "rank": 166,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471192",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47430442"
+   },
+   "rank": 182,
+   "role": "train"
+  },
+  {
+   "bucket": 0,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471374",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331240"
+   },
+   "rank": 41,
+   "role": "train"
+  },
+  {
+   "bucket": 33,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471410",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47429870"
+   },
+   "rank": 187,
+   "role": "train"
+  },
+  {
+   "bucket": 49,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471411",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47429774"
+   },
+   "rank": 199,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471416",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47429765"
+   },
+   "rank": 10,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471419",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47331174"
+   },
+   "rank": 116,
+   "role": "train"
+  },
+  {
+   "bucket": 7,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471424",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47429854"
+   },
+   "rank": 168,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471431",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47429841"
+   },
+   "rank": 201,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471650",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204535"
+   },
+   "rank": 34,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471656",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47204591"
+   },
+   "rank": 129,
+   "role": "train"
+  },
+  {
+   "bucket": 34,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471664",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47895206"
+   },
+   "rank": 212,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "471673",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430525"
+   },
+   "rank": 90,
+   "role": "train"
+  },
+  {
+   "bucket": 1,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "472042",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47332401"
+   },
+   "rank": 104,
+   "role": "train"
+  },
+  {
+   "bucket": 44,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472306",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204813"
+   },
+   "rank": 31,
+   "role": "train"
+  },
+  {
+   "bucket": 51,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472307",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47430702"
+   },
+   "rank": 101,
+   "role": "train"
+  },
+  {
+   "bucket": 35,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472310",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47430694"
+   },
+   "rank": 202,
+   "role": "train"
+  },
+  {
+   "bucket": 56,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472326",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47332490"
+   },
+   "rank": 108,
+   "role": "train"
+  },
+  {
+   "bucket": 43,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472331",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47204730"
+   },
+   "rank": 46,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472335",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47204800"
+   },
+   "rank": 36,
+   "role": "train"
+  },
+  {
+   "bucket": 37,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472349",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47332526"
+   },
+   "rank": 52,
+   "role": "train"
+  },
+  {
+   "bucket": 60,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472473",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204780"
+   },
+   "rank": 124,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472484",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47204744"
+   },
+   "rank": 25,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472582",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204842"
+   },
+   "rank": 78,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "472591",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47332618"
+   },
+   "rank": 135,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472595",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47204887"
+   },
+   "rank": 125,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472603",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204832"
+   },
+   "rank": 56,
+   "role": "train"
+  },
+  {
+   "bucket": 59,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "472622",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47430739"
+   },
+   "rank": 142,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "478018",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47204919"
+   },
+   "rank": 38,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "481480",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47431173"
+   },
+   "rank": 55,
+   "role": "train"
+  },
+  {
+   "bucket": 50,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "481508",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47669896"
+   },
+   "rank": 35,
+   "role": "train"
+  },
+  {
+   "bucket": 55,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "481523",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47334628"
+   },
+   "rank": 165,
+   "role": "train"
+  },
+  {
+   "bucket": 23,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "481801",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47334770"
+   },
+   "rank": 21,
+   "role": "train"
+  },
+  {
+   "bucket": 22,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482095",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47895718"
+   },
+   "rank": 24,
+   "role": "train"
+  },
+  {
+   "bucket": 66,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482102",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47670011"
+   },
+   "rank": 73,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482104",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47670002"
+   },
+   "rank": 32,
+   "role": "train"
+  },
+  {
+   "bucket": 59,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482115",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47895520"
+   },
+   "rank": 100,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482231",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47670023"
+   },
+   "rank": 98,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482293",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47670149"
+   },
+   "rank": 66,
+   "role": "train"
+  },
+  {
+   "bucket": 48,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482755",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47670208"
+   },
+   "rank": 190,
+   "role": "train"
+  },
+  {
+   "bucket": 40,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482763",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47670234"
+   },
+   "rank": 123,
+   "role": "train"
+  },
+  {
+   "bucket": 73,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482851",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "48018010"
+   },
+   "rank": 139,
+   "role": "train"
+  },
+  {
+   "bucket": 69,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482860",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47670244"
+   },
+   "rank": 29,
+   "role": "train"
+  },
+  {
+   "bucket": 40,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482980",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "47670269"
+   },
+   "rank": 13,
+   "role": "train"
+  },
+  {
+   "bucket": 66,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482984",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "47670334"
+   },
+   "rank": 151,
+   "role": "train"
+  },
+  {
+   "bucket": 73,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "482992",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "47670328"
+   },
+   "rank": 50,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "483075",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "48458202"
+   },
+   "rank": 57,
+   "role": "train"
+  },
+  {
+   "bucket": 77,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "483076",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "48018252"
+   },
+   "rank": 154,
+   "role": "train"
+  },
+  {
+   "bucket": 41,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "483304",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "48018331"
+   },
+   "rank": 148,
+   "role": "train"
+  },
+  {
+   "bucket": 72,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "483322",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "48018315"
+   },
+   "rank": 145,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "483954",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "48018800"
+   },
+   "rank": 162,
+   "role": "train"
+  },
+  {
+   "bucket": 13,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 2,
+   "group": "483959",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Up",
+    "video": "48018791"
+   },
+   "rank": 213,
+   "role": "train"
+  },
+  {
+   "bucket": 13,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "484562",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Down",
+    "video": "48458716"
+   },
+   "rank": 155,
+   "role": "train"
+  },
+  {
+   "bucket": 22,
+   "dataset": "ARKitScenes",
+   "est_bytes": 6300000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 2,
+   "group": "484568",
+   "info": {
+    "fold": "Training",
+    "per_group": 2,
+    "sky": "Left",
+    "video": "48458690"
+   },
+   "rank": 4,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "087695bd-c662-3e86-83b4-aedc3b8eec36",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 55,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "087fec73-1a0c-399a-9292-cc2cf99dc97f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 44,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "0ab21841-0c08-3bae-8424-daa9b336683f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 72,
+   "role": "train"
+  },
+  {
+   "bucket": 73,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "0b97f5dd-c396-3c02-b07d-b7fdbcb6c3d0",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 45,
+   "role": "train"
+  },
+  {
+   "bucket": 7,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "0d9e4cff-73ff-33eb-9981-795475e62faf",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 101,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "120d7ac7-cce3-359e-a19c-1b9c0abd6be2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 137,
+   "role": "train"
+  },
+  {
+   "bucket": 12,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "1842383a-1577-3b7a-90db-41a9a6668ee2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 42,
+   "role": "train"
+  },
+  {
+   "bucket": 27,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "1886b0d1-9c5e-326f-99df-30b64044638f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 145,
+   "role": "train"
+  },
+  {
+   "bucket": 77,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "189c8512-b034-3d58-a372-cf48eacf02dd",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 129,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "1992ed13-948e-34e6-8d9b-a3416e545a95",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 32,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "1a4e2d86-23d4-3a0d-a9ac-8b0936ae94ce",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 130,
+   "role": "train"
+  },
+  {
+   "bucket": 3,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "1d950a38-5c2f-39ce-9cd3-61249bc85194",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 141,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "20b00c37-4fe4-31dc-a258-dae253ae6992",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 40,
+   "role": "train"
+  },
+  {
+   "bucket": 18,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "21f6ebe1-09c9-3a71-bdd9-58f45fbe9000",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 30,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "226199ab-c791-32a7-8bab-ab92878eb199",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 90,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "23808d42-e4df-3a0d-b713-fe20e09a4f39",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 8,
+   "role": "train"
+  },
+  {
+   "bucket": 71,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "2501c6d0-071c-3a7a-b51f-c8cbd37abe25",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 89,
+   "role": "train"
+  },
+  {
+   "bucket": 31,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "2583a8ee-867d-3db6-b039-35b913fb8f70",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 75,
+   "role": "train"
+  },
+  {
+   "bucket": 22,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "2772dd5f-bc0a-47ea-ae19-a5e0dbef8f41",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 104,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "2b044433-ddc1-3580-b560-d46474934089",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 73,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "32edd7c7-8a8f-360d-bcda-83ecf431e3e6",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 58,
+   "role": "train"
+  },
+  {
+   "bucket": 36,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "35f32393-e82f-3b20-b214-1f6a43d60f23",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 99,
+   "role": "train"
+  },
+  {
+   "bucket": 28,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "380e5bf0-1c68-36a4-ac64-09a03b60bebf",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 85,
+   "role": "train"
+  },
+  {
+   "bucket": 39,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3844f8a9-b7d4-4919-8e9b-a0370ad29ec0",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 4,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "38f30522-2d43-3ff3-a94b-84887ab1671d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 116,
+   "role": "train"
+  },
+  {
+   "bucket": 23,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "3933d1a2-f121-3c8a-8b01-7738e58c045f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 92,
+   "role": "train"
+  },
+  {
+   "bucket": 58,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3a789fb0-5cd2-3710-b8ea-f32fce38e3ca",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 142,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3b2994cb-5f82-4835-9212-0cac8fb3d164",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 19,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3c27dfaf-1624-39d2-9075-158824ed8e8c",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 3,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3c51357e-f6e9-3cda-9036-fe6e6cd442fe",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 63,
+   "role": "train"
+  },
+  {
+   "bucket": 50,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3c56f1ef-d4df-30ae-80f3-0a5b22d4d3a6",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 111,
+   "role": "train"
+  },
+  {
+   "bucket": 22,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "3ca11a5e-50b2-3cc3-af7a-ce7ab02b9954",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 100,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "453e5558-6363-38e3-bf9b-42b5ba0a6f1d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 1,
+   "role": "train"
+  },
+  {
+   "bucket": 20,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "4667e48c-4d16-38be-b277-6b0013d6588c",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 62,
+   "role": "train"
+  },
+  {
+   "bucket": 16,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "4935629c-fd9e-3b2f-b68e-9489c89585df",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 106,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "4d324eb4-39f1-3837-9b97-c10db5d2b61d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 11,
+   "role": "train"
+  },
+  {
+   "bucket": 46,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "4e1ac476-80a2-3612-bfd7-1abd24d2b644",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 121,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "4e302e79-1cb9-358f-a3fb-e133a655af4f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 24,
+   "role": "train"
+  },
+  {
+   "bucket": 62,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "539b7a79-54c6-30ef-8e06-210d42c79125",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 124,
+   "role": "train"
+  },
+  {
+   "bucket": 12,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5426cd2f-f4b9-3660-99d2-6617bb0f1b26",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 114,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "545ea917-a910-3013-a3f1-52a86dd6c8b1",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 109,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5481321f-d317-3e80-8061-6e9c635c4ca9",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 84,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "58a6bfcf-071e-3a6d-90f4-0e4cbdc298eb",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 34,
+   "role": "train"
+  },
+  {
+   "bucket": 8,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "59a668bc-5caf-3ccc-8335-e9cff4c61d0e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 120,
+   "role": "train"
+  },
+  {
+   "bucket": 67,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5b1d8b11-4f90-3577-be0b-193e102fda82",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 27,
+   "role": "train"
+  },
+  {
+   "bucket": 63,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "5bc5e7b0-4d90-3ac8-8ca8-f6037e1cf75c",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 82,
+   "role": "train"
+  },
+  {
+   "bucket": 47,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5d062611-5417-3405-997c-1d1aefe4d85f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 29,
+   "role": "train"
+  },
+  {
+   "bucket": 48,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5d8f4b0a-27f8-3889-925f-e9a146a395eb",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 69,
+   "role": "train"
+  },
+  {
+   "bucket": 12,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "5e9fc665-2353-34da-a2e7-2094ab17e790",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 59,
+   "role": "train"
+  },
+  {
+   "bucket": 24,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "5f5a25ff-ea07-3133-b5c6-26fada93f90f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 127,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "614812d4-3344-3975-a1c8-4131910c4a10",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 134,
+   "role": "train"
+  },
+  {
+   "bucket": 64,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "61e56102-4d85-3a40-bbba-1a007c816f68",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 115,
+   "role": "train"
+  },
+  {
+   "bucket": 76,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "6419dcfd-8777-35fa-924c-ebefccde0a9b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 60,
+   "role": "train"
+  },
+  {
+   "bucket": 68,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "648e8393-f46f-384b-9bd1-c25a2285077d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 74,
+   "role": "train"
+  },
+  {
+   "bucket": 41,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "65d3f43d-1969-35d4-bf86-bd5e4b1ac803",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 146,
+   "role": "train"
+  },
+  {
+   "bucket": 34,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "6c26dd11-e4a9-3d85-b118-09f65c6f0f2a",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 143,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "6d3bfbc9-45dc-316e-a94c-a441371d0571",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 126,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "6e106cf8-f6dd-38f6-89c8-9be7a71e7275",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 20,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "7186d7d2-453e-4193-b327-72b66bbe3fd0",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 61,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "718a2f8d-954a-3cd8-89e6-43898cf21fee",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 22,
+   "role": "train"
+  },
+  {
+   "bucket": 38,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "723147da-6beb-34cc-b1d7-2d4d3abc4d33",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 49,
+   "role": "train"
+  },
+  {
+   "bucket": 5,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "72ad5f22-3a9c-3758-81af-abda8181a622",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 132,
+   "role": "train"
+  },
+  {
+   "bucket": 67,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "73539e96-eef2-3302-bdf4-a39e9d95b6e7",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 95,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "73d86f1c-5e5c-3842-b671-7f29c78ccc55",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 97,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "75a9cbdf-0bec-39f9-b536-5b37aacadf96",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 43,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "75e8adad-50a6-3245-8726-5e612db3d165",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 18,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "7cb4b11f-3872-3825-83b5-622e1a2cdb28",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 9,
+   "role": "train"
+  },
+  {
+   "bucket": 77,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "823371b1-3197-35d6-a6b7-bfd432e10440",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 64,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "828ddef2-7609-3683-8e32-c21e7c07d6a6",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 136,
+   "role": "train"
+  },
+  {
+   "bucket": 49,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "8346e544-4a73-3c88-9339-c7a21fbd3a2f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 65,
+   "role": "train"
+  },
+  {
+   "bucket": 32,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "841fe537-5e76-3b3a-8298-75fa1a41a14b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 25,
+   "role": "train"
+  },
+  {
+   "bucket": 61,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "84bb4b17-e7f2-3a1b-8c2b-6d6ec9a23e31",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 91,
+   "role": "train"
+  },
+  {
+   "bucket": 67,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "855ba280-cd69-348d-9107-69e28cb8ad99",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 35,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "86519a39-4ce9-3d0b-a3f9-dd9aa26a2b25",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 50,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "890cf3b7-3385-390c-8b2e-132c744b5d2d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 125,
+   "role": "train"
+  },
+  {
+   "bucket": 47,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "8934694e-8085-3673-96dd-eacebe691ed1",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 16,
+   "role": "train"
+  },
+  {
+   "bucket": 42,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "8a0ff1a2-9045-3be3-b67f-3914d88178ec",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 31,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "8a11791c-1d8f-3b12-bacc-38aa982b0003",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 71,
+   "role": "train"
+  },
+  {
+   "bucket": 34,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "919f13de-857f-3b1c-9f8e-7cbe500a60ae",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 26,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "93582b51-5be1-30cd-abb0-3eac16dd6dbc",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 105,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9441ffdd-f06e-36e0-839e-b836b0f19bc9",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 67,
+   "role": "train"
+  },
+  {
+   "bucket": 33,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "95a47a36-1041-3924-bbd0-4dcad52c323a",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 94,
+   "role": "train"
+  },
+  {
+   "bucket": 22,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "988ab841-c422-3d08-bb52-a09f8fdb6ab2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 122,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9946b521-ea55-3c52-9fd1-71afc3abf3c6",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 148,
+   "role": "train"
+  },
+  {
+   "bucket": 57,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9a372faa-e598-30e2-999f-99f90a0b099e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 133,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9caf211e-3e6e-3996-8518-f617b9454e67",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 2,
+   "role": "train"
+  },
+  {
+   "bucket": 20,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9ec8f3a2-59ba-3ce2-827d-656ea5bc1f1f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 140,
+   "role": "train"
+  },
+  {
+   "bucket": 20,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9ecbfef8-29c6-334a-b4ff-aa8201439826",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 135,
+   "role": "train"
+  },
+  {
+   "bucket": 40,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9efe1171-6faf-3427-8451-8f6469f7678e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 102,
+   "role": "train"
+  },
+  {
+   "bucket": 79,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "9fd55542-e982-361f-814f-61ad4ad07adf",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 87,
+   "role": "train"
+  },
+  {
+   "bucket": 2,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "a059b6b9-ca26-4881-bcf7-d202433de0c2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 88,
+   "role": "train"
+  },
+  {
+   "bucket": 72,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "a146ab19-f4f3-334f-b830-fc68de83e26c",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 118,
+   "role": "train"
+  },
+  {
+   "bucket": 73,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "a1c1d559-0480-39d2-94f0-1a89f0226c4f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 0,
+   "role": "train"
+  },
+  {
+   "bucket": 56,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "a47ba6a9-ffa1-3979-bb40-512339284b8b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 39,
+   "role": "train"
+  },
+  {
+   "bucket": 36,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "adcf7d18-0510-35b0-a2fa-b4cea13a6d76",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 117,
+   "role": "train"
+  },
+  {
+   "bucket": 29,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b0663029-8f8d-398a-8a28-81ba29224696",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 147,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b1527e96-5a5d-3adc-a893-314ab3a6012e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 28,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b28a3715-4624-3a54-9652-b8f0b293a5a8",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 23,
+   "role": "train"
+  },
+  {
+   "bucket": 56,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b4d5e738-b937-33fd-8131-bf1df36f598a",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 78,
+   "role": "train"
+  },
+  {
+   "bucket": 13,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b6642e23-d100-3680-8882-9f3b753b2eef",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 14,
+   "role": "train"
+  },
+  {
+   "bucket": 17,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b8ce75e5-c1d2-3447-9249-70ab3d42389f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 112,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "b8d83d8e-1574-3efd-b067-a3ed422a259e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 48,
+   "role": "train"
+  },
+  {
+   "bucket": 24,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ba737c78-2ef2-3643-a5b2-4804dfff9d93",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 47,
+   "role": "train"
+  },
+  {
+   "bucket": 3,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "bb25d7d0-9146-46a0-8ff1-ebfc25d63417",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 113,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "bbdb1e21-62eb-3230-8cef-a3b091c5edad",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 15,
+   "role": "train"
+  },
+  {
+   "bucket": 50,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "bd73bd15-8a42-3aa9-8eb7-cff9f894d43b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 38,
+   "role": "train"
+  },
+  {
+   "bucket": 65,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "bd9636d2-7220-3585-9c7d-4acaea167b71",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 107,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "c2ec8955-1797-338f-9486-d7c41926f791",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 36,
+   "role": "train"
+  },
+  {
+   "bucket": 6,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c2f301b6-5d19-3296-a8ac-418ff48e052b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 68,
+   "role": "train"
+  },
+  {
+   "bucket": 59,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c453a8e7-d3da-317a-946b-f8e9678a8582",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 80,
+   "role": "train"
+  },
+  {
+   "bucket": 23,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c4ea1b05-c7d5-3b59-aed1-9f3d2621ac00",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 108,
+   "role": "train"
+  },
+  {
+   "bucket": 52,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c6940de1-dccf-3b42-9c39-bbb9feb2d638",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 41,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c69e348a-8e10-31dc-b71b-dd8e5cfd7211",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 103,
+   "role": "train"
+  },
+  {
+   "bucket": 55,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c70b2c64-7a9a-37c5-b974-709fa0536675",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 13,
+   "role": "train"
+  },
+  {
+   "bucket": 63,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "c990cafc-f96c-3107-b213-01d217b11272",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 51,
+   "role": "train"
+  },
+  {
+   "bucket": 19,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "caabc342-aed4-3104-8195-7461a4add481",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 131,
+   "role": "train"
+  },
+  {
+   "bucket": 47,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ce0e814a-d9df-3975-a521-d8ae9a091e96",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 98,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ce5033ee-e74e-354a-9299-8aaefbd03f59",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 52,
+   "role": "train"
+  },
+  {
+   "bucket": 44,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d0ba7a1b-f5ca-39d6-98d0-29c671baec65",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 144,
+   "role": "train"
+  },
+  {
+   "bucket": 50,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d2901fe5-4b64-3144-98e1-67ef5ef83fa7",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 56,
+   "role": "train"
+  },
+  {
+   "bucket": 55,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d33f667d-7b6c-39aa-9ba9-eac2fa615ae1",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 66,
+   "role": "train"
+  },
+  {
+   "bucket": 45,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d37be0e2-8223-3eeb-a0e2-c4b75d5ff87b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 128,
+   "role": "train"
+  },
+  {
+   "bucket": 46,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d3dc783e-663a-31b1-bd85-46e04ca693db",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 149,
+   "role": "train"
+  },
+  {
+   "bucket": 50,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d5d40b4c-48d9-3b68-903a-025eb0fa334d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 6,
+   "role": "train"
+  },
+  {
+   "bucket": 33,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "d8bd6071-f3ae-31fd-866a-9e6e4d6519e2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 86,
+   "role": "train"
+  },
+  {
+   "bucket": 30,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "dad3e145-2f70-357f-813e-703936927fe2",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 21,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "dbe19bf6-93ad-372e-b96d-f7b652cdba93",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 139,
+   "role": "train"
+  },
+  {
+   "bucket": 14,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "dc3d4b79-6cd8-324b-bc70-cbd0e2a066da",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 37,
+   "role": "train"
+  },
+  {
+   "bucket": 75,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "debbba6b-8cb8-3ab6-adfe-54fcc6b02839",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 123,
+   "role": "train"
+  },
+  {
+   "bucket": 51,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "df321672-461c-361b-aac9-e81cc9a88b9f",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 93,
+   "role": "train"
+  },
+  {
+   "bucket": 59,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "e0ba7664-d287-39df-8193-00d60cae1417",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 57,
+   "role": "train"
+  },
+  {
+   "bucket": 44,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "e66d1403-755b-3f63-938b-a2a69446a48a",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 110,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "e757cddd-5ff5-305a-af11-d7c6747d3979",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 53,
+   "role": "train"
+  },
+  {
+   "bucket": 38,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "e94f58d9-177b-31be-aa05-e6dd10d04124",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 17,
+   "role": "train"
+  },
+  {
+   "bucket": 70,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "eb142141-683a-3a6d-a207-0302b1ff260d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 81,
+   "role": "train"
+  },
+  {
+   "bucket": 3,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ec02cf7e-36d3-3e9d-8835-3b6c27975bea",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 77,
+   "role": "train"
+  },
+  {
+   "bucket": 23,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ed6ad297-ee09-3532-bcfc-c16ad5a05c49",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 12,
+   "role": "train"
+  },
+  {
+   "bucket": 63,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ed93e1bb-7bbc-3444-8fc8-08a271438fc8",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 10,
+   "role": "train"
+  },
+  {
+   "bucket": 12,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "eec8ae97-8de4-354a-b11a-d3a14b276479",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 83,
+   "role": "train"
+  },
+  {
+   "bucket": 34,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "eed8593d-60e3-3e41-9fea-55f544b01749",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 33,
+   "role": "train"
+  },
+  {
+   "bucket": 27,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ef4a46c4-138e-3478-b94e-3e60a567ec7d",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 5,
+   "role": "train"
+  },
+  {
+   "bucket": 34,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ef625e46-d0d4-38b9-9403-5614e7b39ec8",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 79,
+   "role": "train"
+  },
+  {
+   "bucket": 10,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f4c6ade0-7b9e-4ad7-8d86-13d2f4c91499",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 96,
+   "role": "train"
+  },
+  {
+   "bucket": 9,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f4cb6ba4-cd0f-30cc-9cc9-52bd14bfb3cc",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 70,
+   "role": "train"
+  },
+  {
+   "bucket": 4,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)"
+   ],
+   "frames": 1,
+   "group": "f54c1d50-48a3-4651-bfb0-50b87f13dc9e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 76,
+   "role": "train"
+  },
+  {
+   "bucket": 77,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f6350a4f-eee8-31bd-8520-28f9c81c98a8",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 54,
+   "role": "train"
+  },
+  {
+   "bucket": 18,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f7cdc2d1-f59a-30a2-aae8-8bb81c769e6e",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 7,
+   "role": "train"
+  },
+  {
+   "bucket": 54,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f7cf93d8-f7bd-3799-8500-fbe842a96f63",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 119,
+   "role": "train"
+  },
+  {
+   "bucket": 78,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "f9f6a7e9-4f79-3fdf-b1a7-ba300622f116",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 46,
+   "role": "train"
+  },
+  {
+   "bucket": 64,
+   "dataset": "Argoverse2",
+   "est_bytes": 2630000,
+   "exposure": [
+    "cohort-tool exposed flag (manifests/vod_cohort_plan_e033.candidates.jsonl)",
+    "a1 exposure list"
+   ],
+   "frames": 1,
+   "group": "ff8e7fdb-1073-3592-ba5e-8111bc3ce48b",
+   "info": {
+    "cams": [
+     "ring_front_left"
+    ],
+    "split": "train",
+    "sweeps": 1
+   },
+   "rank": 138,
+   "role": "train"
+  }
+ ],
+ "ledger": {
+  "cap": 7600000000,
+  "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/downloads.jsonl",
+  "used_after": 6953781628
+ },
+ "licence": {
+  "accepted_at": "2026-12-25T00:36:49Z",
+  "datasets": [
+   "ARKitScenes",
+   "Argoverse2",
+   "Taskonomy"
+  ],
+  "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/LICENCES_ACCEPTED.json",
+  "sha256": "6ed055c2d5d22a75dca1aaa3fef07f2f0a761f182ad9b5424e9b063c89aa06f4"
+ },
+ "policy": {
+  "ARKitScenes": {
+   "dev_frames": 0,
+   "dev_per_group": 4,
+   "fixed": true,
+   "max_per_group": 4,
+   "train_frames": 432,
+   "train_per_group": 2
+  },
+  "Argoverse2": {
+   "dev_frames": 0,
+   "dev_per_group": 4,
+   "fixed": true,
+   "max_per_group": 4,
+   "train_frames": 150,
+   "train_per_group": 1
+  }
+ },
+ "recommended_max_bytes": {
+  "ARKitScenes": 1564920000,
+  "Argoverse2": 453675000
+ },
+ "role_caps": {
+  "dev_select": 600000000,
+  "train": 1950000000
+ },
+ "salt": "vod1",
+ "schema": "vod-cohort-plan/1",
+ "selection_roles": {
+  "dev_estimate": "final",
+  "dev_select": "development",
+  "train": "train"
+ },
+ "trimmed": []
+}

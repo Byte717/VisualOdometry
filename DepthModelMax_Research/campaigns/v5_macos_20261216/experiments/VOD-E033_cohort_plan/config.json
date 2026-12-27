@@ -1,0 +1,89 @@
+{
+ "buckets": [
+  [
+   "train",
+   0,
+   79
+  ],
+  [
+   "dev_select",
+   80,
+   89
+  ],
+  [
+   "dev_estimate",
+   90,
+   99
+  ]
+ ],
+ "cmd": "plan",
+ "est": {
+  "ARKitScenes": {
+   "frame": 2900000,
+   "group": 500000
+  },
+  "Argoverse2": {
+   "calib": 300000,
+   "frame": 330000,
+   "listing": 500000,
+   "sweep": 1000000
+  },
+  "Taskonomy": {
+   "view": 279601
+  }
+ },
+ "exp_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E033_cohort_plan",
+ "exposed": [
+  "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl"
+ ],
+ "families": [
+  "ARKitScenes",
+  "Argoverse2"
+ ],
+ "listing_cap": 50000000,
+ "out": "DepthModelMax_Research/campaigns/v5_macos_20261216/manifests/vod_cohort_plan_e033.json",
+ "policy": {
+  "ARKitScenes": {
+   "dev_frames": 0,
+   "dev_per_group": 4,
+   "fixed": true,
+   "max_per_group": 4,
+   "train_frames": 102,
+   "train_per_group": 2,
+   "train_unexposed": true
+  },
+  "Argoverse2": {
+   "dev_frames": 0,
+   "dev_per_group": 4,
+   "fixed": true,
+   "max_per_group": 4,
+   "train_frames": 40,
+   "train_per_group": 1,
+   "train_unexposed": true
+  },
+  "Taskonomy": {
+   "dev_frames": 48,
+   "dev_per_group": 4,
+   "fixed": true,
+   "max_per_group": 4,
+   "train_frames": 48,
+   "train_per_group": 4
+  }
+ },
+ "role_cap": 431000000,
+ "role_caps": {
+  "dev_select": 431000000,
+  "train": 431000000
+ },
+ "salt": "vod1",
+ "set": [
+  "ARKitScenes.dev_frames=0",
+  "Argoverse2.dev_frames=0",
+  "ARKitScenes.train_unexposed=1",
+  "Argoverse2.train_unexposed=1",
+  "ARKitScenes.train_frames=102",
+  "ARKitScenes.train_per_group=2",
+  "Argoverse2.train_frames=40",
+  "Argoverse2.train_per_group=1"
+ ]
+}
