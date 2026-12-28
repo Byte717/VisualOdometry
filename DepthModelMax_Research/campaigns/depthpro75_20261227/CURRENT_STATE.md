@@ -40,3 +40,9 @@ first: queue_long.pid, manifests/jobs_long.json, logs/queue_long.log.
 Measured step time on the free Mac: depthpro_s 1.85 s, moge_s 5.4 s (batch 8).  First pass ends about 09:00 on the 28th,
 second about 30 h later (estimate; five of the seven not yet timed on a free machine).
 Still pending: ARKit laser test frames need the 'wide' assets (frames.py) -- after the queues, before the one test read.
+
+## 05:20: MoGe copy run 1 void (collapsed), solver fixed (0b53306)
+Detached stand-in solver -> steady push on the point map's size -> map at 1e-23 -> garbage alignment -> scale head
+collapsed.  Fixed; unit tests reproduce it on the old code.  Check running: 300 steps on 8 photos, fixed vs old solver,
+logging ln(median point z) (.scratch... scratchpad diag/drift.py).  Rerun moge_s__s0b is first in jobs_long.json.
+First queue carries on: depthpro_s_nofov, detail_depth, ray_range, tile_depth, depthpro_s_one (none use that solver).
