@@ -31,3 +31,7 @@
   25 % fewer parameters, or 5 % better than both.  Otherwise the better copy's design is.
 - Before deciding, the leaders (and any model within 5 % of the best) are repeated with seeds 1 and 2.
 - Small-encoder results may not keep their order at ViT-L with far more data: this is a screen, not proof.
+
+## Addition, 2026-12-28 00:45, before any trained model was scored
+Every table also gives the per-photo MEDIAN AbsRel beside the mean.  Reason: the released Depth Pro's mean on ARKit dev
+(2112) is set by pixels it places at its 10,000 m ceiling.  The ranking rule above (mean raw AbsRel) is unchanged.
