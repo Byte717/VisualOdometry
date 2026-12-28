@@ -1,10 +1,10 @@
 #!/bin/sh
 # On the NVIDIA machine (Linux or WSL): one command that checks everything, then runs the study.  It detaches itself,
 # so logging out does not stop it; the study starts only if the checks pass.
-#   sh research_reset/match/remote/run.sh [python-that-has-torch-with-cuda]
+#   sh research_reset/match/remote/run.sh [python-that-has-torch-with-cuda] [campaign-folder]
 cd "$(dirname "$0")/../../.." || exit 1
 py=${1:-python3}
-N=DepthModelMax_Research/campaigns/recurrent_depth_20261228/rtx4080
+N=${2:-DepthModelMax_Research/campaigns/recurrent_depth_20261228/rtx4080}      # or the level field's rtx4080 folder
 mkdir -p "$N/logs"
 if [ -f "$N/logs/pid" ] && kill -0 "$(cat "$N/logs/pid")" 2>/dev/null; then
     echo "already running (see status.sh)"; exit 1

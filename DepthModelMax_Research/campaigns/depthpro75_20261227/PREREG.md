@@ -49,3 +49,9 @@ so the point losses pushed the map's size each step until it reached 1e-23 and u
 last step carries gradients; tests added that the old code fails).  Its record stays in experiments/moge_s__s0.  Replaced
 by moge_s__s0b (same settings), first in the second queue; moge_s__long uses the fixed code.  Only the MoGe copy uses this
 solver: the other six models are unaffected.
+
+## Amendment 2026-12-28 16:18 (before any 8,000-step result exists on either machine)
+The 8,000-step pass is also run on the RTX 4080: the same seven runs, code, data (same manifest hash), settings and
+seed 0, recorded in `rtx4080/`.  That set has all seven on one machine and should finish first, so it is the one that
+ranks.  The Mac's runs continue and are reported beside it as a repeat: the gap between machines at the same seed shows
+how small a difference is noise.  Numbers from the two machines are never mixed in one ranking.
