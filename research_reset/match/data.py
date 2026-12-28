@@ -40,17 +40,24 @@ def load(row):
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 
 
-def augment(image, depth, K, rng, zoom_max: float = 1.25):
-    """Zoom 0.8-zoom_max, 1.25 unless a run asks for more focal lengths (depth values unchanged, K scaled), placement, mirror, then brightness, contrast, saturation."""
-    zoom = float(np.exp(rng.uniform(np.log(0.8), np.log(zoom_max))))
+def augment(image, depth, K, rng, zoom_max: float = 1.25, zoom_min: float = 0.8, centre=None):
+    """Zoom zoom_min-zoom_max (depth values unchanged, K scaled), placement, mirror, then brightness, contrast, saturation.
+
+    A zoom below 1 leaves a flat border from which the zoom can be read; focal-length experiments use zoom_min 1.  centre
+    bounds how far (fraction of the frame) a crop may sit from the middle; None places it anywhere, as the level field does."""
+    zoom = float(np.exp(rng.uniform(np.log(zoom_min), np.log(zoom_max))))
     nh, nw = int(round(H * zoom)), int(round(W * zoom))
     image = cv2.resize(image, (nw, nh), interpolation=cv2.INTER_LINEAR)
     depth = cv2.resize(depth, (nw, nh), interpolation=cv2.INTER_NEAREST)
     sx, sy = nw / W, nh / H
     K = np.array([[sx, 0, 0], [0, sy, 0], [0, 0, 1]], np.float32) @ K
     # offsets of the output window inside the zoomed image (negative: the zoomed image sits inside the canvas)
-    ox = int(rng.integers(min(0, nw - W), max(0, nw - W) + 1))
-    oy = int(rng.integers(min(0, nh - H), max(0, nh - H) + 1))
+    def offset(spare, size):
+        low, high = min(0, spare), max(0, spare)
+        if centre is not None:
+            low, high = max(low, spare // 2 - int(centre * size)), min(high, spare // 2 + int(centre * size))
+        return int(rng.integers(low, high + 1))
+    ox, oy = offset(nw - W, W), offset(nh - H, H)
     canvas = np.empty((H, W, 3), np.float32)
     canvas[:] = MEAN
     target = np.zeros((H, W), np.float32)
@@ -73,8 +80,8 @@ def augment(image, depth, K, rng, zoom_max: float = 1.25):
 
 
 class Stream:
-    def __init__(self, sources, batch: int, seed: int, zoom_max: float = 1.25):
-        self.batch, self.seed, self.zoom_max = batch, seed, zoom_max
+    def __init__(self, sources, batch: int, seed: int, zoom_max: float = 1.25, zoom_min: float = 0.8, centre=None):
+        self.batch, self.seed, self.zoom = batch, seed, (zoom_max, zoom_min, centre)
         self.pools = {s: rows(s) for s in sources}
         assert all(self.pools.values()), {s: len(v) for s, v in self.pools.items()}
         if len(sources) == 2:                                        # three quarters real, one quarter rendered
@@ -97,7 +104,7 @@ class Stream:
         picked = [picked[i] for i in rng.permutation(len(picked))]
         images, depths, Ks = [], [], []
         for row in picked:
-            image, depth, K = augment(*load(row), rng, self.zoom_max)
+            image, depth, K = augment(*load(row), rng, *self.zoom)
             images.append(image)
             depths.append(depth)
             Ks.append(K)

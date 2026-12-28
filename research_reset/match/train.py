@@ -24,7 +24,8 @@ import torch
 from research_reset.match import bench, data
 from research_reset.match.check import build
 
-CAMPAIGN = bench.REPO / 'DepthModelMax_Research/campaigns/depthpro75_20261227'
+# the level field's folder unless a later campaign names its own
+CAMPAIGN = bench.REPO / os.environ.get('MATCH_CAMPAIGN', 'DepthModelMax_Research/campaigns/depthpro75_20261227')
 RUNS = bench.SCRATCH / 'runs'
 DINO = bench.SCRATCH / 'weights/dinov2_vits14_pretrain.pth'
 DEV = ('arkit_dev', 'hypersim_dev')                                  # choices may rest on these only
@@ -86,6 +87,9 @@ def main(argv=None) -> int:
     ap.add_argument('--warmup', type=int, default=200)
     ap.add_argument('--no-bench', action='store_true', help='score the development split only')
     ap.add_argument('--zoom-max', type=float, default=None, help='longest training zoom (default 1.25)')
+    ap.add_argument('--zoom-min', type=float, default=None, help='shortest training zoom (default 0.8; below 1 pads)')
+    ap.add_argument('--centre', type=float, default=None, help='largest crop offset from the middle, as a fraction')
+    ap.add_argument('--encoder', default=None, help='adapted encoder weights under SCRATCH/runs, e.g. NAME/encoder.pt')
     ap.add_argument('--device', default=None)
     a = ap.parse_args(argv)
     device = torch.device(a.device or ('mps' if torch.backends.mps.is_available() else 'cpu'))
@@ -94,9 +98,9 @@ def main(argv=None) -> int:
     scratch.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(a.seed)
     model = build(a.model)
-    model.load_encoder(torch.load(DINO, map_location='cpu', weights_only=True))
+    model.load_encoder(torch.load(RUNS / a.encoder if a.encoder else DINO, map_location='cpu', weights_only=True))
     model.to(device).train()
-    stream = data.Stream(a.sources.split(','), a.batch, a.seed, a.zoom_max or 1.25)
+    stream = data.Stream(a.sources.split(','), a.batch, a.seed, a.zoom_max or 1.25, a.zoom_min or 0.8, a.centre)
 
     cfg = {k: v for k, v in vars(a).items() if k not in ('device', 'no_bench') and v is not None}
     encoder, rest = model.param_groups()
@@ -108,6 +112,8 @@ def main(argv=None) -> int:
     identity = {'config': cfg, 'data': stream.manifest(), 'code_sha256': code_digest(),
                 'git': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=bench.REPO, capture_output=True, text=True).stdout.strip(),
                 'params': sum(p.numel() for p in model.parameters()), 'torch': torch.__version__, 'device': str(device)}
+    if a.encoder:
+        identity['encoder_sha256'] = hashlib.sha256((RUNS / a.encoder).read_bytes()).hexdigest()
 
     start, done_seconds, last = 0, 0.0, scratch / 'last.pt'
     if last.exists():

@@ -24,7 +24,9 @@ def build(name: str):
     if name.startswith('depthpro_s'):
         from research_reset.match.depthpro_s import DepthProS
         return DepthProS(name)
-    from research_reset.match import candidates
+    from research_reset.match import candidates, variants
+    if name in variants.BUILD:
+        return variants.BUILD[name]()
     return {'detail_depth': candidates.DetailDepth, 'ray_range': candidates.RayRange, 'tile_depth': candidates.TileDepth}[name]()
 
 

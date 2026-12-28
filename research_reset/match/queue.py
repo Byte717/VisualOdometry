@@ -2,7 +2,7 @@
 
     python -m research_reset.match.queue <jobs.json>        # [{"run": "moge_s__s0", "args": ["--model", "moge_s", ...]}, ...]
 
-A job whose result.json says complete is skipped; a failed one is recorded and the next starts.  Each job resumes from its
+A job may name another module of this package under "module".  A job whose result.json says complete is skipped; a failed one is recorded and the next starts.  Each job resumes from its
 own checkpoint if the queue is restarted.
 """
 from __future__ import annotations
@@ -57,7 +57,7 @@ def main(argv) -> int:
         began = time.time()
         event(event='job_start', run=job['run'], args=job['args'])
         with open(CAMPAIGN / 'logs' / f"{job['run']}.log", 'a') as log:
-            code = subprocess.run([sys.executable, '-u', '-m', 'research_reset.match.train', '--run', job['run'], *job['args']],
+            code = subprocess.run([sys.executable, '-u', '-m', 'research_reset.match.' + job.get('module', 'train'), '--run', job['run'], *job['args']],
                                   cwd=bench.REPO, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
         event(event='job_end', run=job['run'], exit=code, minutes=round((time.time() - began) / 60, 1))
     event(event='queue_done')
