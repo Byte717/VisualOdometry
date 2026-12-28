@@ -4,20 +4,21 @@
 #   sh research_reset/match/remote/send.sh user@host [folder-there]
 set -e
 host=$1; dest=${2:-visualodometry}
+rsh="ssh -p ${PORT:-22}"      # PORT=2222 sh ... for a machine whose SSH listens elsewhere
 [ -n "$host" ] || { echo "usage: sh $0 user@host [folder-there]"; exit 2; }
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 S=DepthModelMax_Research/.scratch/depthpro75_20261227
 folders="$S/arkit_vga/frames $S/hypersim_vga/frames $S/bench $S/weights DepthModelMax_Research/.scratch/jepa_mac_20261227/pydeps"
 # Everything goes into one new folder, marked as ours; cleanup.sh deletes only a folder that carries the mark.
-ssh "$host" "if [ -e '$dest' ] && [ ! -f '$dest/.made_by_depth_study' ]; then echo '$dest already exists there and is not ours: name a new folder'; exit 1; fi
+$rsh "$host" "if [ -e '$dest' ] && [ ! -f '$dest/.made_by_depth_study' ]; then echo '$dest already exists there and is not ours: name a new folder'; exit 1; fi
     mkdir -p '$dest' && : > '$dest/.made_by_depth_study' && for f in $folders; do mkdir -p '$dest'/\$f; done"
 # code and the study's records: exactly the files git tracks
 git ls-files -z research_reset DepthModelMax_Research/campaigns/recurrent_depth_20261228 \
-    | tar -czf - --null -T - | ssh "$host" "tar -xzf - -C '$dest'"
+    | tar -czf - --null -T - | $rsh "$host" "tar -xzf - -C '$dest'"
 for f in $S/arkit_vga/frames $S/hypersim_vga/frames DepthModelMax_Research/.scratch/jepa_mac_20261227/pydeps $S/bench; do
-    echo "sending $f"; rsync -a --partial "$f/" "$host:$dest/$f/"
+    echo "sending $f"; rsync -e "$rsh" -a --partial "$f/" "$host:$dest/$f/"
 done
 for f in $S/arkit_vga/frames.jsonl $S/hypersim_vga/frames.jsonl $S/weights/dinov2_vits14_pretrain.pth; do
-    echo "sending $f"; rsync -a --partial "$f" "$host:$dest/$f"
+    echo "sending $f"; rsync -e "$rsh" -a --partial "$f" "$host:$dest/$f"
 done
 echo "done.  On that machine:  cd $dest && sh research_reset/match/remote/run.sh PYTHON"
