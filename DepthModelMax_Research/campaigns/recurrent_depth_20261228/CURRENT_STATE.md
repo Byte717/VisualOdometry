@@ -47,3 +47,6 @@ This repository is public, so its address and sign-in name are not written here.
 - WSL stops if Windows sleeps or restarts, and the queues with it.
 - When all jobs are done: run the extra measures and learning curves THERE first, then
   `PORT=2222 sh research_reset/match/remote/cleanup.sh USER@HOST FOLDER` (fetches both sets, checks, deletes our folder).
+- 17:10: study paused there.  Sharing the chip gave no extra throughput (alone 0.36 s/step for the Depth Pro copy and
+  0.16 for a study job; together each took about twice that), so the side-by-side runs go first.  A helper resumes the
+  study when that queue ends (`rtx4080/logs/pause.log`).  `detail_once_s1`'s recorded seconds include the pause.
