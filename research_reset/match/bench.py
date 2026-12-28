@@ -31,6 +31,14 @@ MIN_DEPTH, MAX_DEPTH = 0.1, 20.0
 METRICS = ('absrel', 'd1', 'absrel_si', 'd1_si', 'size')
 
 
+def pick_device(name: Optional[str] = None):
+    """The named device, else an NVIDIA chip, else the Mac's, else the processor."""
+    import torch
+    if name:
+        return torch.device(name)
+    return torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu')
+
+
 def decode_log_depth(data: bytes) -> np.ndarray:
     """moge/utils/io.py read_depth: 0 unknown, 65535 infinite, else log scale between the PNG text fields near and far."""
     im = Image.open(io.BytesIO(data))

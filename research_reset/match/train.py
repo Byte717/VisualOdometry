@@ -15,6 +15,7 @@ import math
 import os
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -92,7 +93,7 @@ def main(argv=None) -> int:
     ap.add_argument('--encoder', default=None, help='adapted encoder weights under SCRATCH/runs, e.g. NAME/encoder.pt')
     ap.add_argument('--device', default=None)
     a = ap.parse_args(argv)
-    device = torch.device(a.device or ('mps' if torch.backends.mps.is_available() else 'cpu'))
+    device = bench.pick_device(a.device)
 
     out, scratch = CAMPAIGN / 'experiments' / a.run, RUNS / a.run
     scratch.mkdir(parents=True, exist_ok=True)
@@ -128,10 +129,17 @@ def main(argv=None) -> int:
 
     log = (out / 'train.jsonl').open('a')
     began, skipped = time.time(), 0
+    # an NVIDIA chip outruns the photo loading, so there the next batch is prepared while this one trains (same batches)
+    loader, pending = ThreadPoolExecutor(1) if device.type == 'cuda' else None, None
     for step in range(start, a.steps):
         for g in opt.param_groups:
             g['lr'] = g['base_lr'] * schedule(step, a.steps, min(a.warmup, max(1, a.steps // 10)))
-        batch = stream(step, device)
+        if loader is None:
+            batch = stream(step, device)
+        else:
+            ready = pending.result() if pending else stream(step, 'cpu')
+            pending = loader.submit(stream, step + 1, 'cpu') if step + 1 < a.steps else None
+            batch = {k: v.to(device) for k, v in ready.items()}
         opt.zero_grad(set_to_none=True)
         logs = {}
         for i in range(0, a.batch, a.micro):

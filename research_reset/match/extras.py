@@ -110,7 +110,7 @@ def load(run, weights, device):
 
 def main(argc: int, *argv: str) -> int:
     curves = '--curves' in argv
-    device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    device = bench.pick_device()
     for run in (a for a in argv[1:] if a != '--curves'):
         if curves:
             out = {}

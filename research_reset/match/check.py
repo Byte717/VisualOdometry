@@ -11,6 +11,7 @@ import time
 
 import torch
 
+from research_reset.match import bench
 from research_reset.match.bench import SCRATCH
 
 DINO = SCRATCH / 'weights/dinov2_vits14_pretrain.pth'
@@ -71,6 +72,9 @@ def run(name: str, batch: int, steps: int, device) -> dict:
               'parameters_without_gradient': len(silent), 'first_without_gradient': silent[:4]}
     if device.type == 'mps':
         result['gpu_GB'] = round(torch.mps.driver_allocated_memory() / 1e9, 2)
+    if device.type == 'cuda':
+        result['gpu_GB'] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
+        torch.cuda.reset_peak_memory_stats()
     return result
 
 
@@ -81,7 +85,7 @@ def main(argv=None) -> int:
     ap.add_argument('--steps', type=int, default=3)
     ap.add_argument('--device', default=None)
     a = ap.parse_args(argv)
-    device = torch.device(a.device or ('mps' if torch.backends.mps.is_available() else 'cpu'))
+    device = bench.pick_device(a.device)
     bad = 0
     for name in a.models.split(','):
         try:

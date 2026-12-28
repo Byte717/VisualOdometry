@@ -94,7 +94,7 @@ def measure(fx, sets):
 
 
 def main(argc: int, *argv: str) -> int:
-    device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    device = bench.pick_device()
     sets = photos()
     for name in argv[1:]:
         result = {'model': name, **measure(predictor(name, device), sets)}

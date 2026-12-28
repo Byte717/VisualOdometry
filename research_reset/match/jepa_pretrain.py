@@ -10,6 +10,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from research_reset.match import bench
 from research_reset.match import candidates, data, train
 
 H, W = 18, 24
@@ -113,7 +114,7 @@ def main(argc: int, *argv: str) -> int:
     if a.steps < 1 or not 0 <= a.seed < 2**32 or not math.isfinite(a.visible_weight) or a.visible_weight < 0:
         parser.error('expected positive steps, a uint32 seed and finite nonnegative visible weight')
     torch.manual_seed(a.seed)
-    device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    device = bench.pick_device()
     taps = (4, 8) if a.inter else (8,)
     stream = data.Stream(['arkit', 'hypersim'], 8, a.seed)
     config = dict(vars(a), data=stream.manifest())

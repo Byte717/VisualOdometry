@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from research_reset.match import bench
 from research_reset.match import data, train
 
 H, W = 18, 24
@@ -179,7 +180,7 @@ def main(argc: int, *argv: str) -> int:
     name = parser.parse_args(argv[1:argc]).run
     torch.manual_seed(17)
     rng = np.random.default_rng(17)
-    device = 'mps' if torch.backends.mps.is_available() else 'cpu'
+    device = bench.pick_device().type
     enc = candidates._Prefix()
     state = torch.load(train.DINO, map_location='cpu', weights_only=True)
     omitted = tuple(f'blocks.{i}.' for i in range(8, 12))

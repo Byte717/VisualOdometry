@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -27,13 +28,25 @@ def event(**kw):
     print(json.dumps(kw), flush=True)
 
 
+def free_percent():
+    """Free system memory in percent, on macOS or Linux; None if neither way of asking works."""
+    if shutil.which('memory_pressure'):
+        found = re.search(r'free percentage: (\d+)%', subprocess.run(['memory_pressure', '-Q'], capture_output=True, text=True).stdout)
+        return int(found.group(1)) if found else None
+    try:
+        with open('/proc/meminfo') as f:
+            kb = {line.split(':')[0]: int(line.split()[1]) for line in f}
+        return 100 * kb['MemAvailable'] // kb['MemTotal']
+    except (OSError, KeyError, IndexError, ValueError):
+        return None
+
+
 def busy() -> str:
     if subprocess.run(['pgrep', '-f', r'research_reset\.match\.originals'], capture_output=True).returncode == 0:
         return 'the originals are being scored'
-    text = subprocess.run(['memory_pressure', '-Q'], capture_output=True, text=True).stdout
-    found = re.search(r'free percentage: (\d+)%', text)
-    if found and int(found.group(1)) < MIN_FREE_PERCENT:
-        return f'only {found.group(1)} % of memory free'
+    free = free_percent()
+    if free is not None and free < MIN_FREE_PERCENT:
+        return f'only {free} % of memory free'
     return ''
 
 

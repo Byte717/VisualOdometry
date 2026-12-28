@@ -29,3 +29,9 @@ Set MATCH_CAMPAIGN=DepthModelMax_Research/campaigns/recurrent_depth_20261228 for
 - Pretraining and probe ran end to end on a few photos; the probe dry run is not a result.
 - Storage: scratch about 12 GB after finished checkpoints were cut to weights; projected peak about 21 GB (cap 30,
   target 25).  No new downloads.
+
+## RTX 4080 (ready, waiting for access)
+From the Mac: `sh research_reset/match/remote/send.sh user@host`; there: `sh research_reset/match/remote/run.sh PYTHON`
+(checks, then the study, detached), `.../status.sh`; back on the Mac: `.../get.sh user@host`.  Linux or WSL, key-based
+sign-in, a Python with CUDA PyTorch, NumPy, OpenCV, Pillow (installing them needs the owner's OK).  Tried so far only
+on a stand-in and, for the checks, on the Mac's processor: never on NVIDIA hardware.
