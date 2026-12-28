@@ -1,6 +1,7 @@
 #!/bin/sh
 # On the NVIDIA machine: what is running, how far it is, and anything that failed.
 cd "$(dirname "$0")/../../.." || exit 1
+PATH="$PATH:/usr/lib/wsl/lib"      # where WSL keeps nvidia-smi; an SSH command does not get it by itself
 N=DepthModelMax_Research/campaigns/recurrent_depth_20261228/rtx4080
 if kill -0 "$(cat "$N/logs/pid" 2>/dev/null)" 2>/dev/null; then echo "RUNNING"; else echo "NOT RUNNING"; fi
 run=$(grep '"job_start"' "$N/events.jsonl" 2>/dev/null | tail -n 1 | sed 's/.*"run": "\([^"]*\)".*/\1/')
