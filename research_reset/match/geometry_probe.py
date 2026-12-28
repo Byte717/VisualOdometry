@@ -134,16 +134,27 @@ def rho(x, y):
 
 
 @torch.no_grad()
-def evaluate(models, cached, rows):
+def position_mean(tensors):
+    """The mean training target at each position: a predictor that learns nothing about the photo."""
+    q, target = tensors[0], tensors[-1]
+    total, count = target.new_zeros((H * W, 384)), target.new_zeros(H * W)
+    total.index_add_(0, q.flatten(), target.flatten(0, 1))
+    count.index_add_(0, q.flatten(), torch.ones_like(q.flatten(), dtype=target.dtype))
+    return total / count.clamp_min(1)[:, None]
+
+
+def evaluate(models, cached, rows, prior):
     tensors, kept, donors = cached
-    scores = torch.cat([errors(models, *b) for b in zip(*(t.split(16) for t in tensors))]).cpu().numpy()
+    scores = torch.cat([errors(models, *b) for b in zip(*(t.split(16) for t in tensors))])
+    floor = torch.cat([(prior[q] - y).abs().mean((1, 2)) for q, y in zip(tensors[0].split(16), tensors[-1].split(16))])
+    scores = torch.cat((scores, floor[:, None]), 1).cpu().numpy()
     if not np.isfinite(scores).all():
         raise ValueError('Nonfinite latent error')
     frames = []
     for i in np.unique(kept):
         s = scores[kept == i].mean(0)
         frames.append(dict(id=rows[i]['id'], group=rows[i]['group'], donor=rows[donors[i]]['id'],
-                           masks=int((kept == i).sum()), mae=dict(zip(LABELS + ['blank'], s.tolist())),
+                           masks=int((kept == i).sum()), mae=dict(zip(LABELS + ['blank', 'position_mean'], s.tolist())),
                            shape_rho=rho((0, *LEVELS), s[:1 + len(LEVELS)]),
                            scale_rho=rho(np.abs(np.log((1, *SCALES))).round(8),
                                          np.r_[s[0], s[-len(SCALES)-1:-1]])))
@@ -176,6 +187,7 @@ def main(argc: int, *argv: str) -> int:
     sources = ('hypersim', 'arkit')
     rows = [r for src in sources for r in rng.permutation(data.rows(src, 'train'))[:400]]
     tensors, kept, _ = cache(enc, rows, device, rng)
+    prior = position_mean(tensors)
     model = Predictor()
     models = nn.ModuleList([model, copy.deepcopy(model)]).to(device)
     opt = torch.optim.AdamW(models.parameters(), lr=.001)
@@ -189,7 +201,7 @@ def main(argc: int, *argv: str) -> int:
                   shuffled='cross-scene, matched visible log mean and std', visible_samples=64)
     for src in sources:
         dev = sorted(data.rows(src, 'dev'), key=lambda r: r['group'])
-        result[src] = evaluate(models.eval(), cache(enc, dev, device, rng, True), dev)
+        result[src] = evaluate(models.eval(), cache(enc, dev, device, rng, True), dev, prior)
         print(src, result[src]['summary'])
     train.write(train.CAMPAIGN / 'experiments' / name / 'result.json', result)
     return 0
