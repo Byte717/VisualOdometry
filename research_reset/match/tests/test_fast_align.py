@@ -44,5 +44,36 @@ class Close(unittest.TestCase):
                        dict(batch=8, n=144, noise=noise, outliers=outliers, seed=seed), 1.10)
 
 
+SOLVERS = (fast_align.align_points_scale_z_shift, fast_align.align_points_scale_xyz_shift)
+
+
+class SizeFree(unittest.TestCase):
+    """The losses must not care how large the predicted map is: the first MoGe copy shrank its own to 1e-23 and collapsed
+    (2026-12-28), because the fit was detached and each step then pushed the size a little."""
+
+    def test_no_push_on_the_size_of_the_map(self):
+        for solve in SOLVERS:
+            for rotate in (False, True):
+                pred, target, weight = problem(batch=2, n=1024, noise=0.05, outliers=0.05, seed=1, rotate=rotate)
+                pred.requires_grad_()
+                scale, shift = solve(pred, target, weight, trunc=1.0)
+                loss = (weight[..., None] * (scale[..., None, None] * pred + shift[..., None, :] - target).abs()).mean()
+                grad, = torch.autograd.grad(loss, pred)
+                along = (grad * pred.detach()).sum((-2, -1))           # d loss / d ln(size of the map)
+                total = (grad * pred.detach()).abs().sum((-2, -1))
+                self.assertLess(float((along.abs() / total).max()), 1e-4, (solve.__name__, rotate))
+
+    def test_same_fit_for_a_tiny_or_huge_map(self):
+        for solve in SOLVERS:
+            pred, target, weight = problem(batch=2, n=1024, noise=0.05, outliers=0.05, seed=2)
+            scale, shift = solve(pred, target, weight, trunc=1.0)
+            fit = objective(pred, target, weight, scale, shift)
+            for size in (1e-23, 1e20):
+                s, t = solve(pred * size, target, weight, trunc=1.0)
+                # the best scale is loosely pinned on noisy data (rounding moves it 2 %): compare how good the fit is
+                self.assertLess(float((objective(pred * size, target, weight, s, t) / fit - 1).abs().max()), 0.01, (solve.__name__, size))
+                self.assertLess(float((s * size / scale - 1).abs().max()), 0.05, (solve.__name__, size))
+
+
 if __name__ == '__main__':
     unittest.main()

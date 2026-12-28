@@ -42,3 +42,10 @@ Every table also gives the per-photo MEDIAN AbsRel beside the mean.  Reason: the
 .95 to .07 in 400 steps.  So all seven designs get a second run of 8,000 steps (64,000 photos, about 7 passes), names
 <model>__long, manifests/jobs_long.json, everything else unchanged.  The ranking rule applies to the second pass; the first
 is reported as a short-budget screen.  No other setting is tuned.
+
+## Correction, 2026-12-28: moge_s__s0 is void
+The first MoGe copy collapsed (every depth near zero, AbsRel 1.000 everywhere): my stand-in alignment solver was detached,
+so the point losses pushed the map's size each step until it reached 1e-23 and underflowed.  Fixed in fast_align.py (the
+last step carries gradients; tests added that the old code fails).  Its record stays in experiments/moge_s__s0.  Replaced
+by moge_s__s0b (same settings), first in the second queue; moge_s__long uses the fixed code.  Only the MoGe copy uses this
+solver: the other six models are unaffected.
