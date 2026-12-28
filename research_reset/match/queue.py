@@ -41,7 +41,9 @@ def main(argv) -> int:
     jobs = json.loads(open(argv[0]).read())
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONWARNINGS': 'ignore', 'OMP_NUM_THREADS': '4',
            'PYTHONPATH': str(bench.REPO / 'DepthModelMax_Research/.scratch/jepa_mac_20261227/pydeps'),
-           'PYTORCH_MPS_HIGH_WATERMARK_RATIO': '0.6', 'PYTORCH_MPS_LOW_WATERMARK_RATIO': '0.5'}   # 15 GiB: MoGe holds 8.4
+           # 0.6 is 15 GiB (MoGe holds 8.4); a second queue beside another one is given less through MATCH_MPS_HIGH/LOW
+           'PYTORCH_MPS_HIGH_WATERMARK_RATIO': os.environ.get('MATCH_MPS_HIGH', '0.6'),
+           'PYTORCH_MPS_LOW_WATERMARK_RATIO': os.environ.get('MATCH_MPS_LOW', '0.5')}
     (CAMPAIGN / 'logs').mkdir(parents=True, exist_ok=True)
     for job in jobs:
         result = CAMPAIGN / 'experiments' / job['run'] / 'result.json'
