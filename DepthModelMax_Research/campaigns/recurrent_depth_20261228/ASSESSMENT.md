@@ -55,3 +55,12 @@ compute as extra labelled steps.
 An idea has to beat its control by at least 5 % (relative) in raw AbsRel on both development sets, hold over three
 paired seeds with a scene-level 95 % interval excluding zero, and not get worse in aligned AbsRel or boundaries.
 Early-training-only gains do not count.  Nothing measured so far meets this.
+
+## Update, 2026-12-28 13:00: the reference is well behind the MoGe copy
+At 2,000 steps (one seed, screen only) the MoGe copy reaches 0.244 development raw AbsRel; our reference 0.323.  Its
+aligned error is also much lower (0.124 against 0.175), so shape is part of the gap.  It costs 351 against 63 GFLOP and
+35.1 against 15.8 M parameters.  Every mechanism in this study is added to the cheap reference, so a passing mechanism
+would still have to close this gap; finding what causes it (encoder depth, loss, decoder size) now comes first.
+Focal: the MoGe design trained on our data responds 1.006 to a 1.6 crop, against 1.52 for the released MoGe-2 ViT-S.
+The design alone does not give the released model's response; its training data or augmentation must.
+The 8,000-step MoGe run decides whether the gap lasts.

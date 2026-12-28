@@ -8,6 +8,7 @@
     detail_once    a two-block core (width 256, 15 x 20 tokens) between encoder and decoder, run once
     detail_shared  the same core, the same weights, run four times, carrying log depth q and log scale s
     detail_untied  four separate copies of the core: the compute of detail_shared with four times its weights
+    detail_local   the reference's weights, plus a loss on depth shape inside tiles (scale of each tile ignored)
 
 The loop, twelve-block, focal and core drafts came from outside jobs (GPT-6.2-astra-pro, GPT-6.3-astra) and were reviewed
 here; all start bit-identical to the reference except detail_focal (its focal head is new) and detail_metric.
@@ -300,4 +301,59 @@ class DetailUntied(_Core):
     name, share, iterations = 'detail_untied', False, 4
 
 
-BUILD = {m.name: m for m in (DetailLoop, Detail12, DetailMetric, DetailRay, DetailFocal, DetailOnce, DetailShared, DetailUntied)}
+def tiled_shape(error: Tensor, valid: Tensor, size: Optional[int], shift: Tuple[int, int] = (0, 0)) -> Tensor:
+    """Robust error left after removing each tile's own mean log-depth error (= its own scale); size None = whole photo.
+
+    error, valid: BxHxW.  Tiles without two valid pixels do not count.
+    """
+    b, h, w = error.shape
+    weight = valid.to(error.dtype)
+    error = torch.where(valid, error, torch.zeros_like(error))
+    rows, cols = (h, w) if size is None else (size, size)
+    top, left = (0, 0) if size is None else (shift[0] % size, shift[1] % size)
+    pad = (left, -(left + w) % cols, top, -(top + h) % rows)
+
+    def tiles(x):
+        x = F.pad(x, pad)
+        return x.reshape(b, x.shape[1] // rows, rows, x.shape[2] // cols, cols)
+
+    e, v = tiles(error), tiles(weight)
+    count = v.sum((2, 4), keepdim=True)
+    mean = (e * v).sum((2, 4), keepdim=True) / count.clamp_min(1)
+    keep = v * (count >= 2)
+    return (c._robust(e - mean) * keep).sum() / keep.sum().clamp_min(1)
+
+
+class DetailLocal(c.DetailDepth):
+    """MoGe-2 supervises depth shape in whole photos and in patches, each free to choose its scale; the reference does
+    not.  Same network; the loss gains the same idea in log depth.  LiDAR frames skip the finest tiles, as MoGe does."""
+    name = 'detail_local'
+    SIZES_SHARP, SIZES_LIDAR = (None, 120, 40), (None, 120)
+
+    def forward(self, image):
+        out = super().forward(image)
+        self._field_out = out[0]
+        return out
+
+    def loss(self, batch, step):
+        total, logs = super().loss(batch, step)
+        target = batch['depth'].float()
+        valid = batch['valid'].bool() & torch.isfinite(target) & (target > 0)
+        # log depth = field + a constant per photo, which every tile mean removes
+        error = self._field_out - torch.where(valid, target, 1.).log()
+        self._field_out = None
+        shift = (step * 37, step * 53)
+        terms = []
+        for i, sharp in enumerate(batch['sharp'].tolist()):
+            if not valid[i].any():
+                continue
+            sizes = self.SIZES_SHARP if sharp else self.SIZES_LIDAR
+            terms.append(sum(tiled_shape(error[i:i + 1], valid[i:i + 1], s, shift) for s in sizes) / len(sizes))
+        shape = sum(terms) / len(terms) if terms else error.sum() * 0.
+        total = total + shape
+        logs['shape'] = shape.detach().item()
+        logs['loss'] = total.detach().item()
+        return total, logs
+
+
+BUILD = {m.name: m for m in (DetailLoop, Detail12, DetailMetric, DetailRay, DetailFocal, DetailOnce, DetailShared, DetailUntied, DetailLocal)}

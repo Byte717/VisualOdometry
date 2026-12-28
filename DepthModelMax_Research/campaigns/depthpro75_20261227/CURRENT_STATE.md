@@ -75,3 +75,13 @@ then about 33 h (first-round minutes x 4), i.e. about 22:00 on the 29th.
 - Finished runs' checkpoints in scratch were cut down to weights (optimiser state dropped; complete runs are never
   resumed), 2.9 GB to about 1.2 GB.  The snapshot watcher now does this for each run that completes.
 - A second study waits behind this queue: ../recurrent_depth_20261228 (see its CURRENT_STATE.md).
+
+## 2026-12-28 13:00: MoGe rerun finished (first round, screen: 2,000 steps, one seed)
+| design | dev raw AbsRel, camera unknown | camera given | aligned | NYUv2 | iBims-1 | DIODE indoor |
+|---|---|---|---|---|---|---|
+| moge_s (rerun s0b) | 0.244 | 0.225 | 0.124 | 0.147 | 0.208 | 0.280 |
+| depthpro_s_one | 0.321 | 0.318 | 0.182 | 0.197 | 0.225 | 0.372 |
+| detail_depth | 0.323 | 0.319 | 0.175 | 0.256 | 0.281 | 0.357 |
+| depthpro_s | 0.355 | 0.314 | 0.190 | 0.242 | 0.220 | 0.323 |
+No failed photos.  Development = mean of ARKit dev and Hypersim dev.  NYUv2, iBims-1 and DIODE are report-only.
+Crop response at 1.6x: 1.006 (focal_test.py); focal error 5-14 %.

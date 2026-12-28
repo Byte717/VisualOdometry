@@ -64,3 +64,9 @@ scaled 0.5-2), against the position-only mean.
 | detail_loop / detail12 | 15.84 / 22.94 | 88.9 | 278.5 |
 | JEPA pretraining step (per photo) | - | - | 33.5 |
 Peak graphics memory at two photos per forward (training): 3.5-3.6 GB for every detail_* variant.
+
+## Local shape loss (variants.DetailLocal)
+The reference plus one term.  e = F - log Z* (log-depth error up to a constant per photo).  For tile sizes s in
+{whole photo, 120, 40} (LiDAR frames: the first two), with a tile offset that moves each step:
+  S_s = mean over valid pixels of rho(e - mean of e inside the pixel's tile);  tiles with under 2 valid pixels skipped.
+  shape = mean over s of S_s, averaged over photos; added to the reference loss with weight 1.  Same weights, 15.84 M.

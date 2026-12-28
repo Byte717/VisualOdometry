@@ -46,3 +46,13 @@ multipliers 0.5-2 its error is lowest at 1.  If informative and it fails, mechan
 ## Second round, not registered yet
 Combinations only from mechanisms that pass; seeds; detail_metric; joint JEPA+depth; a from-scratch pair; random pass
 counts; a two-view training-time loss with ARKit poses.
+
+## Amendment, 2026-12-28 13:00 (still before any run of this study)
+Seen since writing: the level field's MoGe rerun (2,000 steps, one seed): development raw AbsRel 0.244 against 0.321 for
+the next design, aligned 0.124 against 0.175; its predicted focal length rises 1.006 times for a 1.6 times crop.
+Added: detail_local__long (variants.DetailLocal).  New comparisons, same screen and pass rules:
+| id | A | B | differs in |
+|---|---|---|---|
+| M1 | detail_local | detail_depth__long | loss on depth shape inside tiles, as MoGe supervises it |
+| M2 | detail12 | detail_depth__long | four more encoder blocks |
+detail12 and detail_local moved to run right after the probe: they ask why the MoGe design is ahead.

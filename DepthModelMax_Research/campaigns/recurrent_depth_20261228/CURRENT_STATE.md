@@ -5,7 +5,8 @@ Read RULES.md (the brief), ASSESSMENT.md, PREREG.md, SPEC.md, LITERATURE.md.  No
 ## Running
 - The level field's long queue (../depthpro75_20261227, process 11535) is untouched.  Expected end about 2026-12-29 22:00.
 - This study's queue waits for it: `manifests/run_queue.sh 11535`, jobs in manifests/jobs.json, events in events.jsonl,
-  output in logs/.  Expected to need about 34 h (estimate from the first round's run times), so about 2026-12-31 morning.
+  output in logs/.  Expected to need about 37 h (estimate from the first round's run times), so about 2026-12-31 around midday.
+  Order: probe, detail12, detail_local, then the camera, core, loop and JEPA runs (PREREG.md amendment).
 - Do not start other graphics-chip work beside them.
 
 ## After the runs

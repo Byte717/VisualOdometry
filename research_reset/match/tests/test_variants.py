@@ -120,6 +120,31 @@ class Variants(unittest.TestCase):
         total.backward()
         self.assertTrue(all(p.grad is not None for p in shared.steps.parameters()))
 
+    def test_local_loss_forgives_only_a_scale_per_tile(self):
+        torch.manual_seed(2)
+        target = torch.rand(1, 480, 640) + 1
+        valid = torch.ones_like(target, dtype=torch.bool)
+        for size, shift in ((None, (0, 0)), (120, (37, 53)), (40, (7, 11))):
+            self.assertLess(float(v.tiled_shape(torch.full_like(target, 0.7), valid, size, shift)), 1e-6)
+        halves = torch.zeros_like(target)
+        halves[:, :, 320:] = 0.5                                   # two scales side by side
+        self.assertGreater(float(v.tiled_shape(halves, valid, None)), 0.1)
+        self.assertLess(float(v.tiled_shape(halves, valid, 40)), 1e-6)
+
+    def test_local_loss_ignores_invalid_pixels_and_keeps_the_reference_terms(self):
+        error = torch.zeros(1, 480, 640, requires_grad=True)
+        valid = torch.zeros(1, 480, 640, dtype=torch.bool)
+        value = v.tiled_shape(error * float('nan'), valid, 40)
+        self.assertEqual(float(value), 0.0)
+        model = self.twin('detail_local')
+        x = batch()
+        with torch.no_grad():
+            want, parts = self.base.loss(x, 3)
+            got, logs = model.loss(x, 3)
+        self.assertAlmostEqual(float(got - want), logs['shape'], places=5)
+        self.assertGreater(logs['shape'], 0)
+        self.assertAlmostEqual(logs['metric'], parts['metric'], places=5)
+
 
 if __name__ == '__main__':
     unittest.main()
