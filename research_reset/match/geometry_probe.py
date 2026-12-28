@@ -143,6 +143,7 @@ def position_mean(tensors):
     return total / count.clamp_min(1)[:, None]
 
 
+@torch.no_grad()
 def evaluate(models, cached, rows, prior):
     tensors, kept, donors = cached
     scores = torch.cat([errors(models, *b) for b in zip(*(t.split(16) for t in tensors))])
