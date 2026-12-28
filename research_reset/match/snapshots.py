@@ -2,7 +2,9 @@
 
     python -m research_reset.match.snapshots            # leaves by itself when no queue is running
 
-It only reads last.pt (written atomically by train.py) and never touches the run.
+Snapshots only read last.pt (written atomically by train.py).  Once a run is complete its checkpoint is cut down to the
+weights (the optimiser state is two thirds of it and a complete run is never resumed); a finished pretraining keeps only
+its exported encoder.  This keeps the scratch folder inside its budget.
 """
 from __future__ import annotations
 
@@ -48,9 +50,34 @@ def sweep() -> None:
                               'bytes': target.stat().st_size}), flush=True)
 
 
+def slim() -> None:
+    for folder in sorted(RUNS.glob('*')):
+        result = CAMPAIGN / 'experiments' / folder.name / 'result.json'
+        last, done = folder / 'last.pt', folder / 'slimmed'
+        if done.exists() or not last.exists() or not result.exists():
+            continue
+        try:
+            if json.loads(result.read_text()).get('status') != 'complete':
+                continue
+        except json.JSONDecodeError:
+            continue
+        before = last.stat().st_size
+        if (folder / 'encoder.pt').exists():
+            last.unlink()
+        else:
+            ck = torch.load(last, map_location='cpu', weights_only=True)
+            tmp = folder / 'slim.tmp'
+            torch.save({k: ck[k] for k in ('model', 'step', 'config', 'data_sha256') if k in ck}, tmp)
+            os.replace(tmp, last)
+        done.write_text(f'{before} bytes before\n')
+        print(json.dumps({'t': time.strftime('%F %T'), 'slimmed': folder.name, 'bytes_before': before,
+                          'bytes_after': last.stat().st_size if last.exists() else 0}), flush=True)
+
+
 def main(argc: int, *argv: str) -> int:
     while True:
         sweep()
+        slim()
         if subprocess.run(['pgrep', '-f', r'research_reset\.match\.queue'], capture_output=True).returncode != 0:
             return 0
         time.sleep(120)
