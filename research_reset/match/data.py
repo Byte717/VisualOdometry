@@ -40,9 +40,9 @@ def load(row):
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 
 
-def augment(image, depth, K, rng):
-    """Zoom 0.8-1.25 (depth values unchanged, K scaled), placement, mirror, then brightness, contrast, saturation."""
-    zoom = float(np.exp(rng.uniform(np.log(0.8), np.log(1.25))))
+def augment(image, depth, K, rng, zoom_max: float = 1.25):
+    """Zoom 0.8-zoom_max, 1.25 unless a run asks for more focal lengths (depth values unchanged, K scaled), placement, mirror, then brightness, contrast, saturation."""
+    zoom = float(np.exp(rng.uniform(np.log(0.8), np.log(zoom_max))))
     nh, nw = int(round(H * zoom)), int(round(W * zoom))
     image = cv2.resize(image, (nw, nh), interpolation=cv2.INTER_LINEAR)
     depth = cv2.resize(depth, (nw, nh), interpolation=cv2.INTER_NEAREST)
@@ -73,8 +73,8 @@ def augment(image, depth, K, rng):
 
 
 class Stream:
-    def __init__(self, sources, batch: int, seed: int):
-        self.batch, self.seed = batch, seed
+    def __init__(self, sources, batch: int, seed: int, zoom_max: float = 1.25):
+        self.batch, self.seed, self.zoom_max = batch, seed, zoom_max
         self.pools = {s: rows(s) for s in sources}
         assert all(self.pools.values()), {s: len(v) for s, v in self.pools.items()}
         if len(sources) == 2:                                        # three quarters real, one quarter rendered
@@ -97,7 +97,7 @@ class Stream:
         picked = [picked[i] for i in rng.permutation(len(picked))]
         images, depths, Ks = [], [], []
         for row in picked:
-            image, depth, K = augment(*load(row), rng)
+            image, depth, K = augment(*load(row), rng, self.zoom_max)
             images.append(image)
             depths.append(depth)
             Ks.append(K)

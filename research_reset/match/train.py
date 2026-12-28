@@ -85,6 +85,7 @@ def main(argv=None) -> int:
     ap.add_argument('--sources', default='arkit')
     ap.add_argument('--warmup', type=int, default=200)
     ap.add_argument('--no-bench', action='store_true', help='score the development split only')
+    ap.add_argument('--zoom-max', type=float, default=None, help='longest training zoom (default 1.25)')
     ap.add_argument('--device', default=None)
     a = ap.parse_args(argv)
     device = torch.device(a.device or ('mps' if torch.backends.mps.is_available() else 'cpu'))
@@ -95,9 +96,9 @@ def main(argv=None) -> int:
     model = build(a.model)
     model.load_encoder(torch.load(DINO, map_location='cpu', weights_only=True))
     model.to(device).train()
-    stream = data.Stream(a.sources.split(','), a.batch, a.seed)
+    stream = data.Stream(a.sources.split(','), a.batch, a.seed, a.zoom_max or 1.25)
 
-    cfg = {k: v for k, v in vars(a).items() if k not in ('device', 'no_bench')}
+    cfg = {k: v for k, v in vars(a).items() if k not in ('device', 'no_bench') and v is not None}
     encoder, rest = model.param_groups()
     groups = []
     for params, lr in ((encoder, a.lr_encoder), (rest, a.lr_new)):                    # no weight decay on biases and norms
