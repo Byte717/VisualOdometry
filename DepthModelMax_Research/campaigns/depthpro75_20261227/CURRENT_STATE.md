@@ -70,3 +70,8 @@ test; of the models only moge_s uses fast_align.
 
 moge_s__s0b (started 09:31): healthy at step 420 (metric_scale median .072, max .149).  Ends about 12:35; second round
 then about 33 h (first-round minutes x 4), i.e. about 22:00 on the 29th.
+
+## 2026-12-28 12:00
+- Finished runs' checkpoints in scratch were cut down to weights (optimiser state dropped; complete runs are never
+  resumed), 2.9 GB to about 1.2 GB.  The snapshot watcher now does this for each run that completes.
+- A second study waits behind this queue: ../recurrent_depth_20261228 (see its CURRENT_STATE.md).
