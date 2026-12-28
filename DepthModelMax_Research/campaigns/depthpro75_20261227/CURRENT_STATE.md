@@ -16,7 +16,7 @@ Seconds per training photo, measured with three other GPU jobs running: moge_s 2
 NYUv2 so far (native size, camera unknown, raw AbsRel): released MoGe-2 ViT-B .0915.
 Rules: PREREG.md.  Outside-model notes: external_*.md.
 
-## Originals, protocol U, raw AbsRel, mean / median per photo (experiments/ORIG_*; hypersim_dev still being scored)
+## Originals, protocol U, raw AbsRel, mean / median per photo (experiments/ORIG_*)
 | | NYU | iBims | DIODE indoor | ARKit dev |
 |---|---|---|---|---|
 | MoGe-2 ViT-S | .116 / .101 | .170 / .143 | .235 / .215 | .237 / .176 |
@@ -28,3 +28,6 @@ Depth Pro on ARKit dev, checked 2026-12-28: 218/300 photos over 1.0, in 30/30 ro
 and CPU float.  It draws parts of top-down and close-up video frames at near-zero inverse depth (up to the 10,000 m
 ceiling); its focal guess there is 1.25-1.36x ours.  Our K is right (MoGe-2 ViT-L focal / ours: median 1.02 over 20
 photos).  So this is the released model's behaviour on these frames, not the scorer.
+
+Rendered dev rooms (hypersim_dev, 300 frames), mean / median: ViT-S .142 / .111, ViT-B .111 / .098, ViT-L .083 / .064,
+Depth Pro .098 / .071.
