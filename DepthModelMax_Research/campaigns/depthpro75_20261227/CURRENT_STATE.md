@@ -46,3 +46,9 @@ Detached stand-in solver -> steady push on the point map's size -> map at 1e-23 
 collapsed.  Fixed; unit tests reproduce it on the old code.  Check running: 300 steps on 8 photos, fixed vs old solver,
 logging ln(median point z) (.scratch... scratchpad diag/drift.py).  Rerun moge_s__s0b is first in jobs_long.json.
 First queue carries on: depthpro_s_nofov, detail_depth, ray_range, tile_depth, depthpro_s_one (none use that solver).
+
+## 05:55: fix confirmed in the model
+8 photos, fixed vs old solver: ln(median point z) .16 -> .17 at step 100 (fixed) but -3.12 (old), -12.2 at step 300 (old,
+AbsRel .12 -> .59).  The fixed run then ran out of memory in the check script's 8-photo forward; training-shaped steps
+hold 8.4 GiB (cap was 10): queue.py now sets 15 GiB for queues started from here (the second round).  moge_s__s0b is its
+first job and is the full-length test; watch its metric_scale term (collapse showed as tens to thousands).
