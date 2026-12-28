@@ -14,6 +14,7 @@ $rsh "$host" "if [ -e '$dest' ] && [ ! -f '$dest/.made_by_depth_study' ]; then e
     mkdir -p '$dest' && : > '$dest/.made_by_depth_study' && for f in $folders; do mkdir -p '$dest'/\$f; done"
 # code and the study's records: exactly the files git tracks
 git ls-files -z research_reset DepthModelMax_Research/campaigns/recurrent_depth_20261228 \
+        DepthModelMax_Research/campaigns/jepa_mac_20261227/manifests/nyu_scenes.json \
     | tar -czf - --null -T - | $rsh "$host" "tar -xzf - -C '$dest'"
 for f in $S/arkit_vga/frames $S/hypersim_vga/frames DepthModelMax_Research/.scratch/jepa_mac_20261227/pydeps $S/bench; do
     echo "sending $f"; rsync -e "$rsh" -a --partial "$f/" "$host:$dest/$f/"
