@@ -8,7 +8,9 @@ host=$1; dest=${2:-visualodometry}
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 S=DepthModelMax_Research/.scratch/depthpro75_20261227
 folders="$S/arkit_vga/frames $S/hypersim_vga/frames $S/bench $S/weights DepthModelMax_Research/.scratch/jepa_mac_20261227/pydeps"
-ssh "$host" "for f in $folders; do mkdir -p '$dest'/\$f; done"
+# Everything goes into one new folder, marked as ours; cleanup.sh deletes only a folder that carries the mark.
+ssh "$host" "if [ -e '$dest' ] && [ ! -f '$dest/.made_by_depth_study' ]; then echo '$dest already exists there and is not ours: name a new folder'; exit 1; fi
+    mkdir -p '$dest' && : > '$dest/.made_by_depth_study' && for f in $folders; do mkdir -p '$dest'/\$f; done"
 # code and the study's records: exactly the files git tracks
 git ls-files -z research_reset DepthModelMax_Research/campaigns/recurrent_depth_20261228 \
     | tar -czf - --null -T - | ssh "$host" "tar -xzf - -C '$dest'"

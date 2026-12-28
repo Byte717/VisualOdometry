@@ -35,3 +35,12 @@ From the Mac: `sh research_reset/match/remote/send.sh user@host`; there: `sh res
 (checks, then the study, detached), `.../status.sh`; back on the Mac: `.../get.sh user@host`.  Linux or WSL, key-based
 sign-in, a Python with CUDA PyTorch, NumPy, OpenCV, Pillow (installing them needs the owner's OK).  Tried so far only
 on a stand-in and, for the checks, on the Mac's processor: never on NVIDIA hardware.
+
+## The other machine (same network as the Mac)
+This repository is public, so its address and sign-in name are not written here.
+- 2026-12-28: a Windows host with an Ubuntu SSH service on port 2222; the owner named the code folder to work in.  Signing in
+  by key is still to be set up by the owner (no password is typed or stored by the assistant).
+- Owner's rule: work inside that code folder, download what the jobs need, delete it when the jobs are done.  Use a new
+  sub-folder (send.sh's second argument); packages go into an environment inside it, so deleting it removes them.
+- When done: `PORT=2222 sh research_reset/match/remote/cleanup.sh USER@HOST FOLDER` (fetches, checks, deletes).  Tried
+  only on a stand-in.
