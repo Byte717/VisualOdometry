@@ -1,0 +1,33 @@
+# Which design is worth training at full scale?  Rules fixed on 2026-12-27, before the first training run
+
+## Models (all start from the same public DINOv2 ViT-S/14 weights)
+| name | design | parameters |
+|---|---|---:|
+| moge_s | MoGe-2, settings of its released ViT-S model (loads those weights strictly) | 35.10 M |
+| depthpro_s | Depth Pro: three ViT-S, 35 views of 128 px, 512 px input | 67.66 M |
+| depthpro_s_nofov | the same without the third (field-of-view) ViT: the owner's "75 % of the size" idea at small scale | 46.04 M |
+| depthpro_s_one | the same with one shared ViT | 24.41 M |
+| detail_depth, ray_range, tile_depth | smaller challengers on the first 8 blocks of ViT-S | 15.8-16.0 M |
+
+## Same for every model
+- Training photos at 640 x 480: ARKit iPad frames (LiDAR depth; 6,649 frames, 47 rooms' visits) and, if the fetch completes,
+  40 Hypersim scenes (rendered, exact depth; 2,400 frames).  Batch 8 = 6 ARKit + 2 Hypersim.  2,000 steps = 16,000 photos.
+- Same stream and augmentation (a pure function of seed and step).  AdamW, encoder 1e-5, new layers 2e-4, warm-up 200 steps,
+  cosine to 0.1.  Seed 0 first.  No per-model tuning in this first pass.
+- Each model keeps its own loss: what is compared is design plus recipe.
+
+## Known departures from the originals (they could hurt the copy that has them)
+- moge_s: MoGe's exact alignment solver is unusable on this GPU (76 s per photo, then out of memory); an iterative stand-in
+  matches its objective within 1 % on test problems.  Losses computed at 240 x 320.  One random draw runs on the CPU.
+- depthpro_s*: Apple publishes no training code, so the losses are a reconstruction; 512 px input and 8 x 8 tokens per crop
+  (release: 1536 px, 24 x 24).
+
+## Scores and choice
+- **Ranking: mean of raw metric AbsRel, camera unknown (U), over the two development sets** (ARKit dev, 300 frames from 30
+  other visits; Hypersim dev, 300 frames from 5 scenes never trained on).  Without Hypersim: ARKit dev alone.
+- NYUv2, iBims-1 and DIODE-indoor are reported next to the released MoGe-2 (ViT-S, ViT-B, ViT-L) and Depth Pro.  They are
+  exposed benchmarks: they never rank or choose.  The ARKit laser test is read once, at the end, for the finalists.
+- A smaller challenger is worth funding if it is within 2 % (relative) of the better of moge_s / depthpro_s with at least
+  25 % fewer parameters, or 5 % better than both.  Otherwise the better copy's design is.
+- Before deciding, the leaders (and any model within 5 % of the best) are repeated with seeds 1 and 2.
+- Small-encoder results may not keep their order at ViT-L with far more data: this is a screen, not proof.
