@@ -56,3 +56,9 @@ Added: detail_local__long (variants.DetailLocal).  New comparisons, same screen 
 | M1 | detail_local | detail_depth__long | loss on depth shape inside tiles, as MoGe supervises it |
 | M2 | detail12 | detail_depth__long | four more encoder blocks |
 detail12 and detail_local moved to run right after the probe: they ask why the MoGe design is ahead.
+
+## Amendment, 2026-12-28 13:15 (only the probe had finished)
+At the owner's request the study runs beside the level field's queue (graphics memory capped at about 8 GiB), ideas
+first, each followed by its comparison: shared core, once; focal branch, plain wide; JEPA mask, plain on JEPA; loop,
+12 blocks; then the rest (manifests/jobs.json).  No comparison or rule changed.  Wall times of overlapping runs are not
+comparable with solo ones.

@@ -1,13 +1,20 @@
-# State, 2026-12-28 12:00
+# State, 2026-12-28 13:15
 
-Read RULES.md (the brief), ASSESSMENT.md, PREREG.md, SPEC.md, LITERATURE.md.  No run of this study has finished.
+Read RULES.md (the brief), ASSESSMENT.md, PREREG.md, SPEC.md, LITERATURE.md.  Only the probe has finished.
 
 ## Running
-- The level field's long queue (../depthpro75_20261227, process 11535) is untouched.  Expected end about 2026-12-29 22:00.
-- This study's queue waits for it: `manifests/run_queue.sh 11535`, jobs in manifests/jobs.json, events in events.jsonl,
-  output in logs/.  Expected to need about 37 h (estimate from the first round's run times), so about 2026-12-31 around midday.
-  Order: probe, detail12, detail_local, then the camera, core, loop and JEPA runs (PREREG.md amendment).
-- Do not start other graphics-chip work beside them.
+- Two queues at once: the level field's (process 11535) and this study's (manifests/run_queue.sh, started without a
+  process id; graphics memory cap about 8 GiB).  Events in events.jsonl, output in logs/.
+- Measured: depthpro_s 1.87 s/step alone, 3.04 beside our 12-block run (2.53).  Estimated gain in total work about 25 %.
+- Order: shared core, once, focal branch, plain wide, JEPA mask, plain on JEPA, loop, 12 blocks, then the rest.
+- Rough estimate: first study run done about 19:00 on 12-28, the whole study early on 12-31; the level field's queue
+  about the evening of 12-30 (was 12-29 22:00).
+- Memory was 48 % free with swap steady; if it gets tight, stop this study's queue, not the level field's.
+
+## Probe result (registered rule: failed, mechanism 2D is dropped)
+True depth beats the blank predictor by 0.19 % (ARKit) and 0.22 % (Hypersim), needed 2 %; rank correlation with smooth
+distortion 0.06 and 0.30, needed 0.5.  The blank predictor beats the position mean (0.737 against 0.766 and 0.760), so
+the rule counts it as informative, but the predictor is very small (one attention head, about a minute of fitting).
 
 ## After the runs
 1. `python -m research_reset.match.extras --curves <run>` and `... extras <run>` (boundaries, normals, outdoor).

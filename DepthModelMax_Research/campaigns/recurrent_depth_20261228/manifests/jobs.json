@@ -5,10 +5,10 @@
   "args": []
  },
  {
-  "run": "detail12__long",
+  "run": "detail_shared__long",
   "args": [
    "--model",
-   "detail12",
+   "detail_shared",
    "--sources",
    "arkit,hypersim",
    "--steps",
@@ -16,10 +16,10 @@
   ]
  },
  {
-  "run": "detail_local__long",
+  "run": "detail_once__long",
   "args": [
    "--model",
-   "detail_local",
+   "detail_once",
    "--sources",
    "arkit,hypersim",
    "--steps",
@@ -27,10 +27,10 @@
   ]
  },
  {
-  "run": "detail_depth_narrow__long",
+  "run": "detail_focal_wide__long",
   "args": [
    "--model",
-   "detail_depth",
+   "detail_focal",
    "--sources",
    "arkit,hypersim",
    "--steps",
@@ -38,7 +38,7 @@
    "--zoom-min",
    "1.0",
    "--zoom-max",
-   "1.25",
+   "2.0",
    "--centre",
    "0.05"
   ]
@@ -61,20 +61,79 @@
   ]
  },
  {
-  "run": "detail_focal_wide__long",
+  "run": "jepa_mask__s0",
+  "module": "jepa_pretrain",
+  "args": [
+   "--steps",
+   "4000"
+  ]
+ },
+ {
+  "run": "detail_depth_jepa_mask__long",
   "args": [
    "--model",
-   "detail_focal",
+   "detail_depth",
    "--sources",
    "arkit,hypersim",
    "--steps",
    "8000",
-   "--zoom-min",
-   "1.0",
-   "--zoom-max",
-   "2.0",
-   "--centre",
-   "0.05"
+   "--encoder",
+   "jepa_mask__s0/encoder.pt"
+  ]
+ },
+ {
+  "run": "detail_loop__long",
+  "args": [
+   "--model",
+   "detail_loop",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail12__long",
+  "args": [
+   "--model",
+   "detail12",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail_depth_8700__long",
+  "args": [
+   "--model",
+   "detail_depth",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8700"
+  ]
+ },
+ {
+  "run": "detail_untied__long",
+  "args": [
+   "--model",
+   "detail_untied",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail_local__long",
+  "args": [
+   "--model",
+   "detail_local",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
   ]
  },
  {
@@ -95,55 +154,20 @@
   ]
  },
  {
-  "run": "detail_once__long",
+  "run": "detail_depth_narrow__long",
   "args": [
    "--model",
-   "detail_once",
+   "detail_depth",
    "--sources",
    "arkit,hypersim",
    "--steps",
-   "8000"
-  ]
- },
- {
-  "run": "detail_shared__long",
-  "args": [
-   "--model",
-   "detail_shared",
-   "--sources",
-   "arkit,hypersim",
-   "--steps",
-   "8000"
-  ]
- },
- {
-  "run": "detail_untied__long",
-  "args": [
-   "--model",
-   "detail_untied",
-   "--sources",
-   "arkit,hypersim",
-   "--steps",
-   "8000"
-  ]
- },
- {
-  "run": "detail_loop__long",
-  "args": [
-   "--model",
-   "detail_loop",
-   "--sources",
-   "arkit,hypersim",
-   "--steps",
-   "8000"
-  ]
- },
- {
-  "run": "jepa_mask__s0",
-  "module": "jepa_pretrain",
-  "args": [
-   "--steps",
-   "4000"
+   "8000",
+   "--zoom-min",
+   "1.0",
+   "--zoom-max",
+   "1.25",
+   "--centre",
+   "0.05"
   ]
  },
  {
@@ -158,19 +182,6 @@
   ]
  },
  {
-  "run": "detail_depth_jepa_mask__long",
-  "args": [
-   "--model",
-   "detail_depth",
-   "--sources",
-   "arkit,hypersim",
-   "--steps",
-   "8000",
-   "--encoder",
-   "jepa_mask__s0/encoder.pt"
-  ]
- },
- {
   "run": "detail_depth_jepa_dense__long",
   "args": [
    "--model",
@@ -181,17 +192,6 @@
    "8000",
    "--encoder",
    "jepa_dense__s0/encoder.pt"
-  ]
- },
- {
-  "run": "detail_depth_8700__long",
-  "args": [
-   "--model",
-   "detail_depth",
-   "--sources",
-   "arkit,hypersim",
-   "--steps",
-   "8700"
   ]
  }
 ]
