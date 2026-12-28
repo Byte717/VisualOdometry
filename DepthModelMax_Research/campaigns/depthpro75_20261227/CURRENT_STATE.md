@@ -52,3 +52,21 @@ First queue carries on: depthpro_s_nofov, detail_depth, ray_range, tile_depth, d
 AbsRel .12 -> .59).  The fixed run then ran out of memory in the check script's 8-photo forward; training-shaped steps
 hold 8.4 GiB (cap was 10): queue.py now sets 15 GiB for queues started from here (the second round).  moge_s__s0b is its
 first job and is the full-length test; watch its metric_scale term (collapse showed as tens to thousands).
+
+## 10:15: first round finished (2,000 steps, one seed; a short-budget screen, it does not rank)
+Raw AbsRel, camera unknown, mean per photo.  dev = mean of ARKit dev and Hypersim dev.
+| run | params | dev | ARKit dev | Hypersim dev | NYU | iBims | DIODE indoor | dev, K given |
+|---|---|---|---|---|---|---|---|---|
+| depthpro_s_one | 24.4 M | .321 | .345 | .297 | .193 | .225 | .341 | .318 |
+| detail_depth | 15.8 M | .323 | .377 | .269 | .254 | .281 | .334 | .320 |
+| depthpro_s_nofov | 46.0 M | .324 | .346 | .302 | .182 | .230 | .371 | .323 |
+| tile_depth | 16.0 M | .334 | .399 | .268 | .248 | .264 | .342 | .320 |
+| ray_range | 16.0 M | .342 | .404 | .281 | .311 | .319 | .346 | .340 |
+| depthpro_s | 67.7 M | .355 | .397 | .313 | .238 | .220 | .296 | .315 |
+| released MoGe-2 ViT-S | 35.1 M | .190 | .237 | .142 | .116 | .170 | .235 | - |
+All failed=0, skipped steps=0.  depthpro_s is last with the camera unknown and level with the rest when K is given: its
+focal network is the difference.  Code digests differ (e6db48b9 / ce81ef76) only through fast_align.py, queue.py and a
+test; of the models only moge_s uses fast_align.
+
+moge_s__s0b (started 09:31): healthy at step 420 (metric_scale median .072, max .149).  Ends about 12:35; second round
+then about 33 h (first-round minutes x 4), i.e. about 22:00 on the 29th.
