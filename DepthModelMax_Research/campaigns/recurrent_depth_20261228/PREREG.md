@@ -63,7 +63,7 @@ first, each followed by its comparison: shared core, once; focal branch, plain w
 12 blocks; then the rest (manifests/jobs.json).  No comparison or rule changed.  Wall times of overlapping runs are not
 comparable with solo ones.
 
-## Amendment, 2026-12-28 13:45: an NVIDIA machine may become available (prepared, not used; no depth run finished)
+## Amendment, 2026-12-28 14:10: an NVIDIA machine may become available (prepared, not used; no depth run finished)
 There it runs every comparison and the plain reference with seeds 1 and 2, then 0 (rtx4080/manifests/jobs.json), whatever
 the screen says.  Comparisons are paired within one machine and seed, never across machines.  The pass rule is unchanged;
 its three seeds are then the Mac's seed 0 and that machine's seeds 1 and 2.  Seed 0 there only shows how far machines
