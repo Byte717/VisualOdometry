@@ -188,6 +188,9 @@ def main(argc: int, *argv: str) -> int:
     sources = ('hypersim', 'arkit')
     rows = [r for src in sources for r in rng.permutation(data.rows(src, 'train'))[:400]]
     tensors, kept, _ = cache(enc, rows, device, rng)
+    # targets in units of the training tokens' spread per channel, so a predictor starts at the average feature
+    mean, spread = tensors[-1].mean((0, 1)), tensors[-1].std((0, 1)).clamp_min(1e-6)
+    tensors[-1] = (tensors[-1] - mean) / spread
     prior = position_mean(tensors)
     model = Predictor()
     models = nn.ModuleList([model, copy.deepcopy(model)]).to(device)
@@ -202,7 +205,9 @@ def main(argc: int, *argv: str) -> int:
                   shuffled='cross-scene, matched visible log mean and std', visible_samples=64)
     for src in sources:
         dev = sorted(data.rows(src, 'dev'), key=lambda r: r['group'])
-        result[src] = evaluate(models.eval(), cache(enc, dev, device, rng, True), dev, prior)
+        held, kept_dev, donors = cache(enc, dev, device, rng, True)
+        held[-1] = (held[-1] - mean) / spread
+        result[src] = evaluate(models.eval(), (held, kept_dev, donors), dev, prior)
         print(src, result[src]['summary'])
     train.write(train.CAMPAIGN / 'experiments' / name / 'result.json', result)
     return 0
