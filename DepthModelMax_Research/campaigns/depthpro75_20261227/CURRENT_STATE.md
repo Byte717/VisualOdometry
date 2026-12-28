@@ -85,3 +85,7 @@ then about 33 h (first-round minutes x 4), i.e. about 22:00 on the 29th.
 | depthpro_s | 0.355 | 0.314 | 0.190 | 0.242 | 0.220 | 0.323 |
 No failed photos.  Development = mean of ARKit dev and Hypersim dev.  NYUv2, iBims-1 and DIODE are report-only.
 Crop response at 1.6x: 1.006 (focal_test.py); focal error 5-14 %.
+
+## The long pass also runs on an RTX 4080 (2026-12-28)
+Started 16:22, records in `rtx4080/`.  By the amendment in PREREG.md that set ranks; the Mac's runs are the repeat.
+Details of the machine: `../recurrent_depth_20261228/CURRENT_STATE.md`.

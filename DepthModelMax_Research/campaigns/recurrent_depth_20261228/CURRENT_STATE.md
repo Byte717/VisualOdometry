@@ -36,11 +36,14 @@ From the Mac: `sh research_reset/match/remote/send.sh user@host`; there: `sh res
 sign-in, a Python with CUDA PyTorch, NumPy, OpenCV, Pillow (installing them needs the owner's OK).  Tried so far only
 on a stand-in and, for the checks, on the Mac's processor: never on NVIDIA hardware.
 
-## The other machine (same network as the Mac)
+## The other machine (RTX 4080, same network as the Mac)
 This repository is public, so its address and sign-in name are not written here.
-- 2026-12-28: a Windows host with an Ubuntu SSH service on port 2222; the owner named the code folder to work in.  Signing in
-  by key is still to be set up by the owner (no password is typed or stored by the assistant).
-- Owner's rule: work inside that code folder, download what the jobs need, delete it when the jobs are done.  Use a new
-  sub-folder (send.sh's second argument); packages go into an environment inside it, so deleting it removes them.
-- When done: `PORT=2222 sh research_reset/match/remote/cleanup.sh USER@HOST FOLDER` (fetches, checks, deletes).  Tried
-  only on a stand-in.
+- Running since 2026-12-28 16:15 under WSL: the 48 study jobs (`rtx4080/`), and since 16:22 the level field's seven
+  8,000-step runs beside them (`../depthpro75_20261227/rtx4080/`).  Folder there: `code/visualodometry_study` in the
+  owner's home, with its own Python environment.  Nothing else on the machine is touched.
+- Check: `sh research_reset/match/remote/status.sh [campaign-folder]` there.  A stopped queue restarts with
+  `sh research_reset/match/remote/run.sh .venv-python [campaign-folder]` and resumes from checkpoints.
+- Two checks stopped a start and were fixed: the NYU scene list was not being sent; `huggingface_hub` was missing.
+- WSL stops if Windows sleeps or restarts, and the queues with it.
+- When all jobs are done: run the extra measures and learning curves THERE first, then
+  `PORT=2222 sh research_reset/match/remote/cleanup.sh USER@HOST FOLDER` (fetches both sets, checks, deletes our folder).
