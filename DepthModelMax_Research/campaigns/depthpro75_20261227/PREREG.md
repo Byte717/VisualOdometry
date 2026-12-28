@@ -35,3 +35,10 @@
 ## Addition, 2026-12-28 00:45, before any trained model was scored
 Every table also gives the per-photo MEDIAN AbsRel beside the mean.  Reason: the released Depth Pro's mean on ARKit dev
 (2112) is set by pixels it places at its 10,000 m ceiling.  The ranking rule above (mean raw AbsRel) is unchanged.
+
+## Second pass, added 2026-12-28 02:30, after seeing only the first model (depthpro_s__s0)
+2,000 steps do not let a design settle: that run's loss was still falling steeply at the end, and it scores mean AbsRel
+.25 (ARKit) and .37 (rendered) on 150 of its own TRAINING frames each.  Not a build fault: the same code fits 8 photos from
+.95 to .07 in 400 steps.  So all seven designs get a second run of 8,000 steps (64,000 photos, about 7 passes), names
+<model>__long, manifests/jobs_long.json, everything else unchanged.  The ranking rule applies to the second pass; the first
+is reported as a short-budget screen.  No other setting is tuned.

@@ -31,3 +31,12 @@ photos).  So this is the released model's behaviour on these frames, not the sco
 
 Rendered dev rooms (hypersim_dev, 300 frames), mean / median: ViT-S .142 / .111, ViT-B .111 / .098, ViT-L .083 / .064,
 Depth Pro .098 / .071.
+
+## 02:35, first trained copy (depthpro_s__s0, 2,000 steps, 66 min): mean raw AbsRel, U
+NYU .238, iBims .220, DIODE indoor .296, ARKit dev .397, rendered dev .313 (K: NYU .189, ARKit .337, rendered .292).
+On 150 of its own training frames each: ARKit .245, rendered .373.  Overfit check on 8 frames: .95 -> .068 in 400 steps
+(still falling), so the code learns; the budget is too short.  => second pass at 8,000 steps (PREREG), queued behind the
+first: queue_long.pid, manifests/jobs_long.json, logs/queue_long.log.
+Measured step time on the free Mac: depthpro_s 1.85 s, moge_s 5.4 s (batch 8).  First pass ends about 09:00 on the 28th,
+second about 30 h later (estimate; five of the seven not yet timed on a free machine).
+Still pending: ARKit laser test frames need the 'wide' assets (frames.py) -- after the queues, before the one test read.
