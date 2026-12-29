@@ -90,3 +90,9 @@ averaged-weight result (overnight PREREG, checkpoint 8): confirmation set HELD; 
 change to training); ours 16,000 steps x2 (screen).  Queue: copy seed 2 + fits (live, averaged) -> ours 3 -> copy 3 ->
 ours 16k seeds 0, 1 -> ours 4; ends about 01:30 on 12-30, then the paused study resumes by itself.
 `train.py --ema-run` checked on the 4080: with one thread, weights with and without it are bit-identical.
+
+### 15:12: speed check (owner asked why the end time moves)
+Card 64-79 % busy, processor 1.2 of 32 cores.  Preparing one batch takes 0.11 s (files 0.03, augmentation 0.07) against
+0.46 (ours) and 0.86 s (copy) a step, prepared ahead: loading is not the limit.  Anything that would fill the card
+(mixed precision, larger micro-batches, compiling) changes the numbers slightly: decide before a round, not inside one.
+The end moved because checkpoint 8 added 10 jobs; a `./progress -w` left running since before shows the old estimate.
