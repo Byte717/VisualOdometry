@@ -129,8 +129,14 @@ class Detail12Moge5Blur(variants_twelve.Soft, Detail12Moge5):
     name = 'detail12_moge5_blur'
 
 
+class MoGeSBlur(variants_twelve.Soft, moge_s.MoGeS):
+    """The MoGe-2 copy given the same blurred training photos, so that the comparison stays level."""
+
+    name = 'moge_s_blur'
+
+
 BUILDERS = {cls.name: cls for cls in (Detail12Moge, Detail12Moge5, Detail12Moge5Split, Detail12Moge5Rel,
-                                      Detail12Moge5Blur)}
+                                      Detail12Moge5Blur, MoGeSBlur)}
 
 
 if __name__ == '__main__':

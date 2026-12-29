@@ -53,3 +53,8 @@ Gaussian blur (never trained on) moves the guessed focal +0.21 / +0.01 to +0.03,
 and raw from 0.221, 0.200 to 0.290, 0.274 / 0.242, 0.192 to 0.239, 0.205.  With sharpness matched, a 1.3x cut (ideal
 +0.26) moves our guess only +0.05 to +0.07 (copy +0.01 to +0.02): neither model reads the lens from what is in the
 picture, and ours reads sharpness instead.
+
+## Run 3: MoGe-2's terms x 5 on all photos (`detail12_moge5_all`, 05:16, 73 min)
+0.1967 against `detail12_all` 0.2106: -0.014 (95 %% -0.026 to -0.004).  Shape 0.109 against 0.121 (-10 %%, both sets;
+-0.012, -0.015 to -0.009).  By the rule this is the recipe.  Known camera 0.194.  NYU unchanged (0.234 guessed, 0.133
+given).  Not yet compared with a copy on the same photos (`moge_s_all` is training).

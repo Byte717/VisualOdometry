@@ -106,3 +106,9 @@ trained on, changes predicted size by less than 0.03 (log, mean of the two sets)
 lower than the control's.  If both pass, the lower raw on blurred photos.  An adopted augmentation is given to the
 MoGe-2 copy as well before any comparison with it.  NYU and DIODE are reported, never used to choose.
 Dropped: `detail12_moge5_rel` (the size offset it was for has nearly gone, and it tunes only our model to the score).
+
+## Stage 5, amendment (written 05:18; `detail12_moge5_all` is in, no camera run has started)
+The recipe rule picks MoGe-2's terms (shape 10 % better than the plain loss on the same photos, raw 6.6 % better).  So the
+blur screen is run on the recipe, `detail12_moge5_blur` against `detail12_moge5_all`, with the same three conditions.  The
+`detail12_metric` screen stays on the plain loss against `detail12_all`.  If blur passes, the copy is trained with the
+same blur (`moge_s_blur`) before any verdict, and both get seed 1.

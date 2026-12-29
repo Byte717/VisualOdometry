@@ -55,6 +55,7 @@ NAMES = {
     'detail12_moge5_all': 'Ours: MoGe loss x5, all photos',
     'detail12_blur_all': 'Ours: blurred training, all', 'detail12_metric_all': 'Ours: no focal in depth, all',
     'detail12_moge5_blur_all': 'Ours: MoGe x5, blurred, all',
+    'moge_s_blur_all': 'MoGe-2 copy, blurred, all', 'reference_fit_blur_all': 'MoGe-2 better, blurred, all',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
@@ -339,7 +340,7 @@ def photos(design: str) -> str:
 
 def bar_of(res: dict, group: str = ''):
     """The score to beat: the MoGe-2 copy trained on the same photos, read whichever way is better for it."""
-    found = [d for d in (BAR + group, 'reference_fit' + group) if d in res]
+    found = [d for d in (BAR + group, 'reference_fit' + group, BAR + '_blur' + group, 'reference_fit_blur' + group) if d in res]
     return min(found, key=lambda d: average(res[d], 'dev')) if found else None
 
 
