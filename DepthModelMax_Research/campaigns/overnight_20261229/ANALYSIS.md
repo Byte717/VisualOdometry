@@ -173,3 +173,22 @@ the reading is the same.  Ours 22.9 M weights / 89 GFLOP, copy 35.1 M / 351.  Co
 
 Averaged weights, first pair (copy seed 2, last -> averaged): own raw 0.2038 -> 0.2023, shape 0.1073 -> 0.1062, NYU
 0.129 -> 0.126; fitted raw 0.2031 -> 0.2020, shape 0.1075 -> 0.1064, NYU 0.126 -> 0.121.  Our pairs: seeds 3 and 4.
+
+## Stage 8a: centring (18:20; size/focal constants from 2 untouched photos per training room)
+Fresh check, our seed 3 (run not seen before the rule): raw 0.2107 -> 0.1946, camera given 0.1926 -> 0.1963 (+1.9 %, limit
+2 %): **kept as a standard step**.  DIODE 0.274 -> 0.300.  Averaged weights, our first pair: 0.2107 -> 0.2078.
+
+Seeds 0-2, camera guessed (the fix was chosen after looking at these; a separate protocol, never in place of stage 6):
+| | raw | camera given | NYU | iBims | DIODE |
+|---|---:|---:|---:|---:|---:|
+| ours | 0.2085 | 0.1955 | 0.152 | 0.139 | 0.283 |
+| ours centred | 0.1943 | 0.1972 | 0.133 | 0.145 | 0.309 |
+| copy own | 0.2115 | 0.1935 | 0.132 | 0.138 | 0.321 |
+| copy own centred | 0.2134 | 0.1962 | 0.136 | 0.138 | 0.318 |
+| copy fitted | 0.1996 | 0.1941 | 0.129 | 0.140 | 0.329 |
+| copy fitted centred | 0.2046 | 0.2008 | 0.141 | 0.137 | 0.317 |
+
+`verdict_centred_3seeds.json` (lower readout per seed): 0.1943 against 0.2030, -0.0087 (-0.019 to +0.002): "matches".
+Centring makes the copy slightly worse, so the stricter reading is ours centred against the copy as it is: 0.1943
+against 0.1995, about 3 % lower, level.  The confirmation set stays unscored: the rule asks for a recipe registered
+before its runs, and these runs came first.
