@@ -77,3 +77,9 @@ detail12_moge5_all) -> detail12_metric_all (control detail12_all) -> moge_s_all 
 No new reviewer round here: the choice follows their last one.  Next round when the copy's all-photo score is in.
 After the blur run: camera.py on it, apply stage 5; if it passes, queue `moge_s_blur` (all photos) + `rescore_fit
 --source moge_s_blur_all__long` as `reference_fit_blur_all`, then seed 1 of both, in place of the unblurred copy seed 1.
+
+### 08:23: blur passed, so the recipe is detail12_moge5_blur (stage 6 of PREREG)
+Queue: detail12_metric_all (registered screen, fallback only) -> moge_s_blur_all + fit -> ours seed 1 -> copy seed 1 +
+fit (two-seed verdict about 14:10) -> ours seed 2 -> copy seed 2 + fit (about 17:20).  The unblurred copy seed 1 was
+removed.  Then: the confirmation set once (`remote/confirm.py`) after the dev verdict is written; after that edge/shape
+screens and `--zoom-max 1.6` with blur, per the checkpoint-6 reviews.

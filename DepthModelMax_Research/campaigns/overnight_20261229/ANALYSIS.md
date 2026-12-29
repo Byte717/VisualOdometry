@@ -73,3 +73,15 @@ are only 2.3 % and 6.7 % of the picture, so they carry about a third of the gap 
 of 0.0031) and flat areas the rest.  (This corrects the first version of this entry, which put the gap at the edges;
 Opus caught it.)  Outside
 the training cameras the copy is far better (NYU 0.122 against 0.234 with the camera guessed).
+
+## Run 5: blurred training passes (`detail12_moge5_blur_all`, 08:18, 60 min; control `detail12_moge5_all`)
+| seed 0 | dev raw | shape | Gaussian blur: size change, raw | NYU guessed / given | iBims | DIODE |
+|---|---:|---:|---|---|---:|---:|
+| without blur | 0.1967 | 0.1086 | +0.085, 0.254 | 0.234 / 0.133 | 0.143 | 0.309 |
+| with blur | 0.1977 | 0.1060 | +0.004, 0.202 | 0.149 / 0.117 | 0.138 | 0.280 |
+
+All three conditions of stage 5 hold (raw +0.5 %%, shape -2.4 %%, both within 2 %% worse; size change 0.004 < 0.03; blurred
+raw 0.202 < 0.254), so it is the recipe.  On clean development photos it changes nothing measurable (raw +0.001, 95 %%
+-0.007 to +0.011).  On NYU, which took no part in the choice, the guessed-camera error falls from 0.234 to 0.149 (the
+unblurred copy: 0.122), and with the camera given 0.133 to 0.117 (copy 0.124 to 0.135).  It still reads the lens from
+content only weakly (sharpness-matched 1.3x cut: +0.12 on ARKit, +0.04 on Hypersim, ideal +0.26).
