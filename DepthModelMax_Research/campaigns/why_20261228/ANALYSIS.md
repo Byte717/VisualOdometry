@@ -34,3 +34,10 @@ the total was lower than one at a time.  The study was paused again.  Free memor
 - Item 2 above ("the gap is mostly shape") holds for the average of the two sets, not for ARKit's raw error; the rendered
   set has only 5 scenes.  The "pull towards a typical distance" is expected of any uncertain estimator, not a defect.
 - See `reviews/COMPARISON.md`.
+
+## W2: the pyramid decoder (23:19, seed 0)
+
+`detail_pyramid` 0.235 against `detail12` 0.234: scene-paired difference +0.001 (95 % -0.005 to +0.006).  Shape +0.002
+(-0.001 to +0.004), and no gain at depth edges (+0.002).  The new decoder does not help on the development photos, at
+24.3 M weights against 22.9 M.  As predicted here and by all three reviewers (their expected errors, 0.241-0.258, were
+all too high).  Report-only: NYU 0.197 against 0.228.
