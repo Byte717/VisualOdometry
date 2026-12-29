@@ -50,3 +50,10 @@ This repository is public, so its address and sign-in name are not written here.
 - 17:10: study paused there.  Sharing the chip gave no extra throughput (alone 0.36 s/step for the Depth Pro copy and
   0.16 for a study job; together each took about twice that), so the side-by-side runs go first.  A helper resumes the
   study when that queue ends (`rtx4080/logs/pause.log`).  `detail_once_s1`'s recorded seconds include the pause.
+
+## 2026-12-28 evening: all training moved to the RTX 4080
+The owner asked to run everything on the 4080 and remove the large data from the Mac.
+- Mac queues stopped. `detail_once__long` stopped near step 6060 of 8000 and `moge_s__long` at 240 of 8000; both are incomplete and are not results. The 4080 queues already hold every design with seeds 0, 1 and 2.
+- Finished Mac runs stay as repeats: `detail_shared__long` (seed 0) and `depthpro_s__long`.
+- Large data on the Mac was deleted after the owner confirmed: 14.54 GB of downloaded data and weights and Mac-trained weights, listed in `manifests/scratch_delete_20261228.json`. Kept: `hyb221.pt` (checked against its recorded sha256), frame lists, ledgers, logs. Rerunning anything on the Mac needs a new download; study data still sits on the 4080.
+- Before running `cleanup.sh`: it copies every trained weight back to the Mac. Change it to bring back scores, logs and only the weights worth keeping.

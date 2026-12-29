@@ -89,3 +89,6 @@ Crop response at 1.6x: 1.006 (focal_test.py); focal error 5-14 %.
 ## The long pass also runs on an RTX 4080 (2026-12-28)
 Started 16:22, records in `rtx4080/`.  By the amendment in PREREG.md that set ranks; the Mac's runs are the repeat.
 Details of the machine: `../recurrent_depth_20261228/CURRENT_STATE.md`.
+
+## 2026-12-28 evening: Mac repeat stopped
+The owner had the Mac side-by-side queue stopped. `depthpro_s__long` finished and stays as a repeat. `moge_s__long` stopped at step 240 and the five jobs after it never ran here. The ranking set is the RTX 4080's, as the amendment in PREREG.md already says.
