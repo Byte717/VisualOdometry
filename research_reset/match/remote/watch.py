@@ -1,8 +1,8 @@
 """Wait for the next thing worth acting on in the runs on the GPU machine, say what it is, and exit.
 
-    python3 research_reset/match/remote/watch.py [--every 120]
+    python3 research_reset/match/remote/watch.py [--every 120] [--also RUN ...]
 
-Exits when a run finishes or fails, a queue has stopped with runs left, a running job has not logged for 15 minutes, or
+Exits when a training run or a check finishes (short re-scoring jobs only if named in --also) or any run fails, a queue has stopped with runs left, a running job has not logged for 15 minutes, or
 the machine cannot be reached for 20 minutes.  Reads only (through progress.py).
 """
 from __future__ import annotations
@@ -28,6 +28,11 @@ def states(data: dict) -> dict:
     return {(q['title'], j['run']): j['status'] for q in data['queues'] for j in q['jobs']}
 
 
+def minor(run: str) -> bool:
+    """Re-scoring of saved weights: minutes long, nothing to decide."""
+    return 'centred' in run or run.startswith('reference_fit')
+
+
 def troubles(data: dict) -> list:
     found = []
     for q in data['queues']:
@@ -43,6 +48,7 @@ def troubles(data: dict) -> list:
 def main(argc: int, *argv: str) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--every', type=int, default=120)
+    ap.add_argument('--also', nargs='*', default=[], help='short jobs whose end should be reported too')
     a = ap.parse_args(argv[1:])
     progress = load_progress()
     config = progress.settings()
@@ -62,7 +68,8 @@ def main(argc: int, *argv: str) -> int:
         if before is None:
             before, seen = now, set(troubles(data))      # trouble already known at the start does not wake again
         ended = ['%s / %s is now %s' % (queue, run, status) for (queue, run), status in now.items()
-                 if status in ('done', 'failed') and before.get((queue, run)) != status]
+                 if status in ('done', 'failed') and before.get((queue, run)) != status
+                 and (status == 'failed' or not minor(run) or run in a.also)]
         new = [t for t in troubles(data) if t.split(' has not logged')[0] not in {s.split(' has not logged')[0] for s in seen}]
         if new:
             time.sleep(a.every)                          # a queue changing over looks stopped for a moment
