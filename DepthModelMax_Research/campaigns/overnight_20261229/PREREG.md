@@ -1,0 +1,29 @@
+# Overnight runs, 2026-12-29 (written 2026-12-28 about 23:50, before any of them started)
+
+Owner's instruction: decide at each checkpoint, consulting the Opus agent and OpenCode.  Their plans:
+`../why_20261228/reviews/PLAN_opus.md`, `PLAN_gpt63astra.md`, `PLAN_gpt62sol.md`.  All three: train the 12-layer design on
+old and new photos first, then the MoGe-2 copy on the same photos; do not resume the 8-block study as it stands.
+
+## Data
+"all" = old training photos plus the new downloads, minus the confirmation set (`remote/train_more.py`).
+ARKit 24,099 photos / 407 rooms; Hypersim 6,780 / 113 scenes.  Confirmation: 40 new ARKit rooms (2,000 photos) and 20
+Hypersim scenes (1,200 photos) from buildings no earlier split used.  It may veto a finding, never rank candidates.
+Every run: fresh DINOv2-S, batch 6 ARKit + 2 Hypersim, train.py defaults, seed 0 unless said.
+
+## Stage 1 (queued now, starts when the diagnosis set ends)
+| run | compared with | hypothesis | 
+|---|---|---|
+| detail12_all (8k) | detail12, old photos (0.234) | more rooms lower the error, mostly its size part |
+| moge_s_all (8k) | moge_s, old photos (0.227); and detail12_all | the MoGe-2 copy gains too; the comparison on equal data |
+| detail12_all16k | detail12_all | four times the photos need more than 8,000 steps |
+
+## Rules (fixed before results)
+- Score: mean of arkit_dev and hypersim_dev raw AbsRel, camera unknown.  Report raw, shape and size error, with a
+  scene-paired bootstrap interval.  NYU, iBims, DIODE never choose.
+- A change "helps": raw 5 % better with both sets better; "shape gain": shape 8 % better on both with raw not worse.
+- Which photos later runs train on (a choice of pool, not a claim): all, unless raw is not better overall or either set is
+  more than 2 % worse.
+- Ours against the MoGe-2 copy on equal photos: "beats" if the raw difference (ours minus copy) has its 95 % interval
+  below zero; "matches" if the interval's upper end is below +0.011 (5 % of 0.227); otherwise behind or not told apart.
+  Either verdict needs seeds 1 of both, and the confirmation set agreeing in direction.
+- One seed is a screen, not a result.

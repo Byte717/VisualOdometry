@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
-             ('Study', 'recurrent_depth_20261228/rtx4080'))
+             ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
@@ -46,9 +46,16 @@ NAMES = {
     'detail_pyramid': 'Ours: pyramid decoder', 'detail_patches': 'Ours: MoGe-like losses',
     'detail12_affine': 'Ours: 12 layers + shape loss', 'reference_simple': 'MoGe-2 copy, our simple loss',
     'reference_fit': 'MoGe-2 copy, rescored control', 'detail_vitb': 'Ours: bigger encoder (ViT-B)',
+    'detail12_all': 'Ours: 12 layers, all photos', 'moge_s_all': 'MoGe-2 copy, all photos',
+    'detail12_all16k': 'Ours: 12 layers, all, 2x steps', 'detail12_patches': 'Ours: 12 layers, MoGe losses',
+    'detail12_split': 'Ours: 12 layers, split losses',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
 QUESTIONS = (
+    ('detail12_all', 'detail12', 'Do 4x more photos help our design?', 'better'),
+    ('moge_s_all', 'moge_s', 'Do 4x more photos help the MoGe-2 copy?', 'better'),
+    ('detail12_all', 'moge_s_all', 'On equal photos, does our design keep up with MoGe-2?', 'same'),
+    ('detail12_all16k', 'detail12_all', 'Does training twice as long help?', 'better'),
     ('detail_vitb', 'detail12', 'Does a bigger encoder help?', 'better'),
     ('detail_pyramid', 'detail12', 'Does the new pyramid decoder help?', 'better'),
     ('detail_patches', 'detail_depth', 'Do MoGe-like losses help our design?', 'better'),
@@ -174,7 +181,7 @@ def collect() -> dict:
                 ended.pop(e.get('run'), None)
             elif e.get('event') == 'job_end':
                 ended[e.get('run')] = e
-        queue = [p for p in procs if 'research_reset.match.queue' in p[1] and sub + '/manifests/jobs.json' in p[1]
+        queue = [p for p in procs if re.search(r'research_reset\.match\.(queue|remote\.nightqueue)\b', p[1]) and sub + '/manifests/jobs.json' in p[1]
                  and not p[1].startswith('sh ')]
         wrapper = _read(base / 'logs/pid').strip()
         out['queues'].append({'title': title, 'folder': str(base), 'alive': bool(queue),
