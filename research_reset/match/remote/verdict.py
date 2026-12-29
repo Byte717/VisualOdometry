@@ -1,0 +1,89 @@
+"""The development verdict of PREREG stage 6: our design against the MoGe-2 copy over paired seeds.
+
+    python -m research_reset.match.remote.verdict --folder CAMPAIGN/rtx4080/experiments \\
+        --ours detail12_moge5_blur_all --copy moge_s_blur_all,reference_fit_blur_all --seeds 0,1
+
+Each seed takes whichever copy readout has the lower development raw AbsRel.  Differences (ours minus copy, camera
+guessed) are averaged over seeds photo by photo, then by room or scene; the 95 % interval resamples rooms and scenes
+within the real and the rendered set, whose means count equally.  Only reads saved per-photo scores.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+SPLITS = ('arkit_dev', 'hypersim_dev')
+METRICS = ('absrel', 'absrel_si', 'size')
+MARGIN = 0.011                                      # 5 % of 0.227, fixed in PREREG
+
+
+def rows(folder: Path, design: str, seed: int) -> dict:
+    run = folder / (design + ('_s%d' % seed if seed else '') + '__long')
+    return {s: {r['id']: r for r in csv.DictReader((run / ('per_image_%s_U.csv' % s)).open())} for s in SPLITS}
+
+
+def raw(table: dict) -> float:
+    return float(np.mean([np.mean([float(r['absrel']) for r in table[s].values()]) for s in SPLITS]))
+
+
+def verdict(folder: Path, ours: str, copies: list, seeds: list, draws: int = 20000) -> dict:
+    mine = [rows(folder, ours, k) for k in seeds]
+    theirs, readouts = [], []
+    for k in seeds:
+        options = {c: rows(folder, c, k) for c in copies}
+        best = min(options, key=lambda c: raw(options[c]))
+        theirs.append(options[best])
+        readouts.append(best)
+    out = {'ours': ours, 'seeds': seeds, 'copy_readout_by_seed': readouts,
+           'ours_raw_by_seed': [raw(t) for t in mine], 'copy_raw_by_seed': [raw(t) for t in theirs]}
+    for metric in METRICS:
+        per_room, per_seed = {}, np.zeros(len(seeds))
+        for split in SPLITS:
+            ids = sorted(mine[0][split])
+            assert all(set(t[split]) == set(ids) for t in mine + theirs), (split, 'runs scored different photos')
+            diff = np.array([[float(a[split][i][metric]) - float(b[split][i][metric]) for i in ids] for a, b in zip(mine, theirs)])
+            group = [mine[0][split][i]['group'] for i in ids]
+            mean = diff.mean(0)                                                                      # over seeds, by photo
+            per_room[split] = np.array([mean[[g == name for g in group]].mean() for name in sorted(set(group))])
+            per_seed += np.array([np.mean([d[[g == name for g in group]].mean() for name in sorted(set(group))]) for d in diff]) / len(SPLITS)
+        rng = np.random.default_rng(0)
+        boot = [np.mean([rng.choice(per_room[s], len(per_room[s])).mean() for s in SPLITS]) for _ in range(draws)]
+        out[metric] = {'difference': float(np.mean([per_room[s].mean() for s in SPLITS])),
+                       'low': float(np.percentile(boot, 2.5)), 'high': float(np.percentile(boot, 97.5)),
+                       'by_seed': [float(x) for x in per_seed]}
+    a = out['absrel']
+    if a['high'] < 0 and max(a['by_seed']) < 0:
+        out['verdict'] = 'beats'
+    elif a['high'] < MARGIN and max(a['by_seed']) < MARGIN:
+        out['verdict'] = 'matches'
+    elif a['low'] > 0:
+        out['verdict'] = 'behind'
+    else:
+        out['verdict'] = 'level, not proven within 5 %'
+    out['seeds_enough'] = len(seeds) >= 2                        # one seed is a screen, not a result
+    return out
+
+
+def main(argc: int, *argv: str) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--folder', required=True)
+    ap.add_argument('--ours', required=True)
+    ap.add_argument('--copy', required=True, help='the copy readouts, comma separated')
+    ap.add_argument('--seeds', default='0,1')
+    ap.add_argument('--out', default=None)
+    a = ap.parse_args(argv[1:])
+    result = verdict(Path(a.folder), a.ours, a.copy.split(','), [int(s) for s in a.seeds.split(',')])
+    text = json.dumps(result, indent=1)
+    if a.out:
+        Path(a.out).write_text(text + '\n')
+    print(text)
+    return 0
+
+
+if __name__ == '__main__':
+    argv = __import__('sys').argv
+    exit(main(len(argv), *argv))
