@@ -70,3 +70,20 @@ simple loss to cost something (.250-.251 predicted).  Under the SAME simple loss
 as MoGe-2's network: raw -0.005 (-0.012 to +0.002), shape -0.006 (-0.009 to -0.003), with 22.9 M weights against 35.1 M.
 So MoGe-2's lead over our design comes from its supervision, not its architecture (one seed; our design's numbers).
 Next: `detail12_moge`, our design plus MoGe-2's shape terms.
+
+## W6: a ViT-B encoder (02:31, seed 0) - and the diagnosis set is complete
+
+`detail_vitb` 0.209 against `detail12` 0.234 (-0.025, 95 % -0.049 to +0.002; ARKit 0.272 -> 0.222, Hypersim unchanged);
+shape 0.089 / 0.124 against 0.107 / 0.149 (-0.022, -0.031 to -0.012).  Passes the screen.  Against the MoGe-2 copy (0.217)
+it is level: -0.009 (-0.038 to +0.026), with our simple loss.  87.8 M weights, 2.5 x the copy's 35.1 M: it shows encoder
+size is worth full-scale training, not that we have a smaller model.  All three reviewers expected a pass (.231-.247);
+it did better than each expected.
+
+| question | answer at seed 0 |
+|---|---|
+| W1 all 12 encoder blocks | yes: 0.269 -> 0.234 |
+| W2 pyramid decoder | no gain |
+| W3 affine shape loss | raw unchanged, shape -4 % (under the bar) |
+| W4 MoGe-like patch losses (8 blocks) | -4 % raw, -7 % shape (under the bar) |
+| W5 our simple loss on MoGe-2's network | 0.217 -> 0.239: its lead is mostly its loss |
+| W6 ViT-B encoder | 0.234 -> 0.209, at 4 x the weights |
