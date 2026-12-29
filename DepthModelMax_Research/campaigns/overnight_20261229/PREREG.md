@@ -85,3 +85,11 @@ copy's seed runs are dropped or moved to old photos.
 term's log error.  Hypothesis: the size offset on close real photos falls.  Control `detail12_moge5` on the same photos.
 Adopt if dev raw improves by 0.003 or more, the signed size bias under 1 m moves 0.05 or more towards zero, and neither
 ARKit photos over 1 m nor Hypersim get more than 2 % worse.
+
+## Finding (04:14), and Test C written before it ran
+On NYU (diagnostic only) our focal guess is 0.24-0.27 too long in log terms (copy 0.10-0.12); on DIODE (narrow lens)
+every model, the copy included, is about 0.33-0.36 too short.  With the camera given, NYU raw is level with the copy.
+Development uses the training cameras, so it cannot see this.
+Test C (inference only, development photos, `remote/camera.py`): guessed focal length after blurring, after a 1.3x
+centre cut, and at 0.8 on the grey canvas.  Hypothesis (H-blur): our focal head reads resampling blur as a long lens,
+so blur alone raises our guess.  Supported if blur raises it by 0.05 or more.  NYU is never used to choose a fix.
