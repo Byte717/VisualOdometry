@@ -40,3 +40,26 @@ signal.  Runs after `moge_s_all`, before the 16,000-step run.  If stage 1 says t
 The copy's own weights, read through the fitted camera readout (`reference_fit`), score 0.217 against 0.227 with its own
 readout (no ground truth used by either).  Ours is therefore compared with whichever readout scores lower for the copy,
 for the old photos and for all photos (`reference_fit_all`, added after `moge_s_all`).
+
+## Stage 3 (written 2026-12-29 01:28, before any overnight run had started)
+W5: MoGe-2's own network with our simple loss scores 0.239 against 0.217 with its loss, and our design (0.234) is at least
+as good as that network under the same loss.  Advice: `../why_20261228/reviews/ADVICE_*.md`.
+
+`detail12_moge5` = detail12's network and loss, plus 5 x MoGe-2's global, patch and (rendered only) edge terms, called as
+the copy calls them, one photo at a time, on the predicted relative depth unprojected with the TRUE camera.  No normal
+term (from points it pulled 6.5 x as hard as our terms per pixel).  Measured pull of the global term at weight 5 on
+16 x 16 blocks: 1.6 x our terms (trained detail12, real photos).
+`detail12_moge5_split` = the same with our own size and shape apart (shape 0.5, size 1 estimated + 0.5 true camera).
+
+Order (replaces stages 1 and 2; `detail12_patches_all` dropped: its terms are a subset of these):
+| # | run | photos | compared with | hypothesis |
+|---|---|---|---|---|
+| 1 | detail12_moge5 | old | detail12 0.234; reference_fit 0.217 | the loss closes most of the gap: shape 10 % better |
+| 2 | detail12_all | all | detail12 0.234 | more rooms lower the error |
+| 3 | detail12_moge5_split | old | detail12_moge5 | size apart adds shape or size accuracy |
+| 4 | moge_s_all, reference_fit_all | all | moge_s / reference_fit, old | the bar on equal photos |
+| 5 | detail12_moge5_all | all | reference_fit_all, detail12_all | the best loss, on the pool rule 2 chooses |
+| 6 | detail12_all16k | all | detail12_all | 8,000 steps are too few for this much data |
+
+Rules as above.  "Beats" the copy: ours minus the copy (lower readout), raw, 95 % scene interval below zero; "matches":
+its upper end below +0.011.  Seeds 1 of both, and the confirmation set, are needed for either claim.
