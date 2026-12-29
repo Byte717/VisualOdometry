@@ -104,3 +104,19 @@ ours improved with blur (0.109 -> 0.106), the copy did not change (0.105 -> 0.10
 The interval is wider than the unblurred pair's (+-0.019 against +-0.012).  With 30 rooms and only 5 rendered scenes in
 development, a match within 5 % (upper end below 0.011) may not be provable however good the model is; the limit stays
 as registered, and the confirmation set (40 rooms, 20 scenes) remains a veto only.
+
+## Run 8: our recipe, seed 1 (11:50): the raw score is noisy between identical runs
+| `detail12_moge5_blur_all` | dev raw | shape | signed size, ARKit / Hypersim | NYU guessed / given | Gaussian, iBims, DIODE |
+|---|---:|---:|---|---|---|
+| seed 0 | 0.1977 | 0.1060 | +0.035 / +0.034 | 0.149 / 0.117 | iBims 0.138, DIODE 0.280 |
+| seed 1 | 0.2230 | 0.1068 | +0.089 / +0.051 | 0.151 / 0.118 | iBims 0.141, DIODE 0.278 |
+
+Both trained normally (no skipped steps).  Shape and the outside sets repeat closely; the raw score differs by 0.025,
+nearly all of it one shift in judged size on the development rooms (seed 1 minus seed 0, ARKit: +0.054 in log size).
+Consequences, to read all of tonight with:
+- A raw difference of a few percent between two single runs is inside this noise.  That covers "blur costs nothing", the
+  seed-0 "level" of ours and the copy, and the raw part of the MoGe-2-terms gain (its 10 % shape gain is far outside the
+  shape noise and stands).
+- The stage-6 interval resamples rooms only and does not include this run-to-run noise; the rule that each seed's own
+  difference must also clear the bound is the only guard.  The seed spread will be reported beside the verdict.
+- Whether the copy is as noisy is not yet known (its seed 1 is training).
