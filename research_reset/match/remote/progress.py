@@ -330,9 +330,14 @@ def against(value: float, reference: float):
     return change, 'yellow', 'level (%+.0f%%)' % (100 * change)
 
 
-def bar_of(res: dict):
-    """The score to beat: the MoGe-2 copy read whichever way is better for it."""
-    found = [d for d in (BAR, 'reference_fit') if d in res]
+def photos(design: str) -> str:
+    """Which training photos a run had: '_all' runs had four times as many, and are compared only with each other."""
+    return '_all' if '_all' in design else ''
+
+
+def bar_of(res: dict, group: str = ''):
+    """The score to beat: the MoGe-2 copy trained on the same photos, read whichever way is better for it."""
+    found = [d for d in (BAR + group, 'reference_fit' + group) if d in res]
     return min(found, key=lambda d: average(res[d], 'dev')) if found else None
 
 
@@ -341,15 +346,19 @@ def results_lines(res: dict) -> list:
         return ['  none finished yet']
     lines = []
     for key, title in (('dev', 'error'), ('shape', 'shape only (each picture\'s size fixed)')):
-        best_bar = bar_of(res)
-        bar = average(res[best_bar], key) if best_bar else None
+        bars = {g: bar_of(res, g) for g in ('', '_all')}
         scale = max(average(runs, key) for runs in res.values()) * 1.02
-        lines.append(paint('  %s, shorter is better%s' % (title, ', \u250a = MoGe-2' if bar else ''), 'dim'))
+        lines.append(paint('  %s, shorter is better%s' % (title, ', \u250a = MoGe-2 trained on the same photos'
+                                                            if bars[''] else ''), 'dim'))
         for design, runs in sorted(res.items(), key=lambda kv: average(kv[1], key)):
             value = average(runs, key)
+            best_bar = bars[photos(design)]
+            bar = average(res[best_bar], key) if best_bar else None
             verdict, colour = 'to beat' if design == best_bar else '', 'cyan'
             if bar and design != best_bar:
                 _, colour, verdict = against(value, bar)
+            elif not bar:
+                verdict = 'no fair MoGe-2 yet'
             name = NAMES.get(design, design).replace(' (the one to beat)', '')
             if len(runs) > 1:
                 name += ' x%d' % len(runs)
@@ -375,6 +384,8 @@ def question_lines(res: dict) -> list:
             answer = paint('\u2714 YES, %.0f%% better' % (-100 * change), 'green')
         elif kind == 'same':
             answer = paint('\u2714 YES, level (%+.0f%%)' % (100 * change), 'green')
+        elif change <= -MARGIN:
+            answer = paint('\u2248 mixed (%+.0f%% overall, but one of the two test sets got worse)' % (100 * change), 'yellow')
         else:
             answer = paint('\u2248 not so far (%+.0f%%, too small to call)' % (100 * change), 'yellow')
         weight = {1: '1 run each: a hint', 2: '2 runs each'}.get(len(seeds), '3 runs each')
@@ -388,13 +399,26 @@ def reading_lines(data: dict, res: dict, problems: list) -> list:
     lines = [paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold') if problems else
              paint('  Health: fine. Nothing needs you.', 'green')]
     ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro', 'reference'))}
-    best_bar = bar_of(res)
+    weights = lambda d: data['cost'].get(d.replace('_all16k', '').replace('_all', ''), {}).get('params_M')
+    limit = data['cost'].get(BAR, {}).get('params_M')
+    if limit:                                           # the goal is a smaller model: larger ones are not "ours to beat with"
+        ours = {d: r for d, r in ours.items() if weights(d) is None or weights(d) < limit}
+    group = '_all' if bar_of(res, '_all') and any(photos(d) for d in ours) else ''
+    newest = {d: r for d, r in ours.items() if photos(d)}
+    if newest and not group:
+        first = min(newest, key=lambda d: average(newest[d], 'dev'))
+        lines.append('  With 4x more photos our best reaches %.3f. MoGe-2 has not run on those yet,'
+                     % average(newest[first], 'dev'))
+        lines.append('  so that number cannot be compared with it.')
+    best_bar = bar_of(res, group)
+    ours = {d: r for d, r in ours.items() if photos(d) == group}
     if best_bar and ours:
         best = min(ours, key=lambda d: average(ours[d], 'dev'))
         bar, mine = average(res[best_bar], 'dev'), average(ours[best], 'dev')
         _, colour, verdict = against(mine, bar)
-        lines.append('  Best of ours is "%s": %.3f against MoGe-2\'s %.3f, %s.' % (
-            NAMES.get(best, best).replace('Ours: ', ''), mine, bar, paint(verdict, colour)))
+        lines.append('  %s, our best smaller model is "%s":' % ('On all photos' if group else 'On the same photos',
+                                                     NAMES.get(best, best).replace('Ours: ', '')))
+        lines.append('  %.3f against MoGe-2\'s %.3f, %s.' % (mine, bar, paint(verdict, colour)))
         shape, bar_shape = average(ours[best], 'shape'), average(res[best_bar], 'shape')
         if shape > bar_shape * (1 + MARGIN):
             lines.append('  It trails most on shape: %.3f against %.3f with each picture\'s size fixed.'
