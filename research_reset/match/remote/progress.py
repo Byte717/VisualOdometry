@@ -173,6 +173,8 @@ def collect() -> dict:
         wrapper = _read(base / 'logs/pid').strip()
         out['queues'].append({'title': title, 'folder': str(base), 'alive': bool(queue),
                               'starting': not queue and wrapper.isdigit() and Path('/proc', wrapper).exists(),
+                              'begun': bool(queue or wrapper) or (base / 'events.jsonl').exists(),
+                              'own_script': (base / 'run_after.sh').exists(),
                               'paused': bool(queue) and queue[0][2] in 'Tt',
                               'jobs': [_job(base, j, procs, ended) for j in jobs]})
     out['downloads'] = []
@@ -399,17 +401,21 @@ def render(data: dict, config: dict) -> str:
             state = paint('RUNNING', 'green', 'bold')
         elif queue['starting']:
             state = paint('NOT STARTED YET (waiting or checking)', 'yellow', 'bold')
+        elif not queue['begun']:
+            state = paint('READY, waiting for your go-ahead', 'yellow', 'bold')
         else:
             state = paint('STOPPED with %d runs left' % (len(jobs) - done), 'red', 'bold')
             problems.append('%s queue stopped' % queue['title'])
         lines += ['', '%s  %s   %d of %d runs done' % (paint(queue['title'].upper(), 'bold', 'blue'), state, done, len(jobs))]
-        if jobs and done < len(jobs):
+        if done < len(jobs) and (queue['begun'] or queue['starting']):
             total = left + (ahead if queue['paused'] else 0)
             if queue['alive']:
                 lines.append('  ends in about %s, around %s %s' % (span(total), clock(total * 60), paint('(rough)', 'dim')))
             elif not queue['starting']:
-                lines.append(paint('  restart: ssh -p %s %s "cd %s && sh research_reset/match/remote/run.sh .venv/bin/python %s"'
-                                   % (config['port'], config['host'], config['folder'], queue['folder']), 'yellow'))
+                command = ('nohup setsid sh %s/run_after.sh > /dev/null 2>&1 &' if queue['own_script']
+                           else 'sh research_reset/match/remote/run.sh .venv/bin/python %s') % queue['folder']
+                lines.append(paint('  restart: ssh -p %s %s "cd %s && %s"'
+                                   % (config['port'], config['host'], config['folder'], command), 'yellow'))
             ahead += left
         for job in jobs:
             if job['status'] in ('running', 'paused'):
