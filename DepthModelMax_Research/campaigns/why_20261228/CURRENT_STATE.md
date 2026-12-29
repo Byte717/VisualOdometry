@@ -70,3 +70,10 @@ plain.  (2) After the two screens run `python -m research_reset.match.remote.cam
 detail12_blur_all__long,detail12_metric_all__long` (MATCH_CAMPAIGN = overnight) and apply stage 5.  (3) If blur passes,
 give the copy the same augmentation (needs a `moge_s` variant with `variants_twelve.Soft`), replace the unblurred copy
 seed 1 with it, and queue our final recipe.
+
+### 05:22: recipe = MoGe-2 terms (detail12_moge5_all 0.197)
+Queue now: moge_s_all (ends ~07:15) -> reference_fit_all -> detail12_moge5_blur_all (~73 min, control
+detail12_moge5_all) -> detail12_metric_all (control detail12_all) -> moge_s_all seed 1 -> reference_fit_all seed 1.
+No new reviewer round here: the choice follows their last one.  Next round when the copy's all-photo score is in.
+After the blur run: camera.py on it, apply stage 5; if it passes, queue `moge_s_blur` (all photos) + `rescore_fit
+--source moge_s_blur_all__long` as `reference_fit_blur_all`, then seed 1 of both, in place of the unblurred copy seed 1.
