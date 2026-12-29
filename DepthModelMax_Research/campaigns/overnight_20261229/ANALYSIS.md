@@ -91,3 +91,16 @@ Raw 0.2098 against 0.2106, shape 0.1247 against 0.1208 (+3.2 %, over the 2 % lim
 +0.064 (limit 0.03; control +0.078).  Rejected.  NYU 0.233 with or without the camera: keeping the guessed focal out of
 the depth does not help, because the network learns the same soft-photo cue in the size itself.  The cure was in the
 training photos, not in the wiring.
+
+## Run 7: the copy with the same blur (`moge_s_blur_all`, 10:47): the like-for-like pair, seed 0
+| camera guessed | weights / GFLOP | dev raw | shape | NYU guessed / given | iBims | DIODE |
+|---|---|---:|---:|---|---:|---:|
+| ours `detail12_moge5_blur_all` | 22.9 M / 89 | 0.1977 | 0.1060 | 0.149 / 0.117 | 0.138 | 0.280 |
+| copy `moge_s_blur_all` (its own readout is the lower) | 35.1 M / 351 | 0.1971 | 0.1061 | 0.139 / 0.119 | 0.136 | 0.306 |
+
+Ours minus copy: raw +0.0006 (95 % by scene -0.019 to +0.020), shape -0.0001 (-0.005 to +0.004), size -0.010 (-0.024 to
++0.005).  Level on everything measured; one seed, so no verdict.  The shape gap of the unblurred pair (+0.0031) is gone:
+ours improved with blur (0.109 -> 0.106), the copy did not change (0.105 -> 0.106).
+The interval is wider than the unblurred pair's (+-0.019 against +-0.012).  With 30 rooms and only 5 rendered scenes in
+development, a match within 5 % (upper end below 0.011) may not be provable however good the model is; the limit stays
+as registered, and the confirmation set (40 rooms, 20 scenes) remains a veto only.
