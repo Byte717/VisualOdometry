@@ -1,4 +1,4 @@
-# Overnight runs, 2026-12-29 (written 2026-12-28 about 23:50, before any of them started)
+# Overnight runs, 2026-12-29 (written 2026-12-28 about 23:30, before any of them started)
 
 Owner's instruction: decide at each checkpoint, consulting the Opus agent and OpenCode.  Their plans:
 `../why_20261228/reviews/PLAN_opus.md`, `PLAN_gpt63astra.md`, `PLAN_gpt62sol.md`.  All three: train the 12-layer design on

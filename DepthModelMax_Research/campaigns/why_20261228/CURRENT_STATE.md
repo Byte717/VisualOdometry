@@ -41,3 +41,8 @@ Owner, going to sleep: decide at every checkpoint how to proceed, consulting the
 - New photos: merged training lists built on the 4080 by `remote/train_more.py --make` (ARKit 26,099 photos / 447 scenes,
   Hypersim 6,780 / 113; 20 new Hypersim scenes, 1,200 photos, held out as extra test scenes).
 - Running set ends about 03:45; the paused study then resumes by itself unless a new queue is put ahead of it.
+- 23:34: overnight queue chained behind the diagnosis set (`../overnight_20261229/`): detail12 on all photos, MoGe-2 copy
+  on all photos, detail12 on all photos for 16,000 steps; about 03:47 to 07:17.  The old hand-over script (which would
+  have resumed the study at 03:47) was stopped; the new one resumes the study only after the overnight list is empty.
+  Add runs by editing `../overnight_20261229/rtx4080/manifests/jobs.json` on the 4080 (read again before every run).
+- Restart if the machine reboots: `nohup setsid sh DepthModelMax_Research/campaigns/overnight_20261229/rtx4080/run_after.sh > /dev/null 2>&1 &`
