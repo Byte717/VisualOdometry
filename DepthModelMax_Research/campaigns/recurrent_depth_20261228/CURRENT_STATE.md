@@ -57,3 +57,11 @@ The owner asked to run everything on the 4080 and remove the large data from the
 - Finished Mac runs stay as repeats: `detail_shared__long` (seed 0) and `depthpro_s__long`.
 - Large data on the Mac was deleted after the owner confirmed: 14.54 GB of downloaded data and weights and Mac-trained weights, listed in `manifests/scratch_delete_20261228.json`. Kept: `hyb221.pt` (checked against its recorded sha256), frame lists, ledgers, logs. Rerunning anything on the Mac needs a new download; study data still sits on the 4080.
 - Before running `cleanup.sh`: it copies every trained weight back to the Mac. Change it to bring back scores, logs and only the weights worth keeping.
+
+## 2026-12-28 21:20: more training data downloading on the RTX 4080
+Ledger: `manifests/downloads_20261228.json`. `./progress` shows it. If it stops (machine restart), run the same two commands
+again from the study folder there with the queue's PYTHONPATH: `python -m research_reset.match.remote.more_data arkit` and
+`... hypersim`; finished videos and scenes are kept. Training on the new set needs `data.SOURCES` to include it: change that
+only after the queued study runs are over, or their comparisons stop being like for like.
+
+Also 21:20: three OpenCode models were asked (sandboxed, outputs only) for MoGe-2-informed designs; review before use.

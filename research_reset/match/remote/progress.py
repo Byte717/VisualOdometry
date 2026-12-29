@@ -27,6 +27,7 @@ from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
 COST = 'recurrent_depth_20261228/manifests/cost.json'
+DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
 MARGIN = 0.05         # under 5 % counts as no difference (the screen rule in PREREG.md)
 STALE = 6 * 60        # a running job that has not logged for this long is flagged
@@ -165,6 +166,12 @@ def collect() -> dict:
                               'starting': not queue and any(str(p[0]) == wrapper for p in procs),
                               'paused': bool(queue) and queue[0][2] in 'Tt',
                               'jobs': [_job(base, j, procs, ended) for j in jobs]})
+    out['downloads'] = []
+    for source in ('arkit', 'hypersim'):
+        status = _json(Path(DOWNLOAD) / ('status_%s.json' % source), None)
+        if status:
+            status['alive'] = any('remote.more_data %s' % source in p[1] for p in procs)
+            out['downloads'].append(status)
     return out
 
 
@@ -338,6 +345,28 @@ def reading_lines(data: dict, res: dict, problems: list) -> list:
     return lines
 
 
+def download_lines(data: dict, problems: list) -> list:
+    lines = []
+    for d in data.get('downloads', []):
+        name = {'arkit': 'ARKit (real rooms)', 'hypersim': 'Hypersim (rendered)'}.get(d['source'], d['source'])
+        share = d['done'] / max(1, d['planned'])
+        if d.get('finished'):
+            state = paint('finished', 'green')
+        elif d['alive']:
+            took = max(1.0, data['now'] - d['started'])
+            left = took / d['done'] * (d['planned'] - d['done']) / 60 if d['done'] else None
+            state = paint('downloading', 'green') + ('' if left is None else ', about %s left' % span(left))
+        else:
+            state = paint('STOPPED before finishing', 'red', 'bold')
+            problems.append('%s download stopped' % d['source'])
+        lines.append('  %-20s [%s] %4d of %d %s  %6d photos  %4.1f of %.0f GB   %s' % (
+            name, paint(('#' * int(share * 20)).ljust(20, '-'), 'cyan'), d['done'], d['planned'],
+            'videos' if d['source'] == 'arkit' else 'scenes', d['frames'], d['bytes'] / 1e9, d['cap'] / 1e9, state))
+        if d.get('failed'):
+            lines.append(paint('  %-20s %d could not be read and were skipped' % ('', d['failed']), 'dim'))
+    return lines
+
+
 def render(data: dict, config: dict) -> str:
     rate = seconds_per_gflop(data)
     gpu = data.get('gpu')
@@ -381,6 +410,9 @@ def render(data: dict, config: dict) -> str:
             if job['status'] == 'failed':
                 lines.append(paint('  FAILED %s: %s' % (job['run'], ' / '.join(job.get('tail', []))[:150]), 'red'))
                 problems.append('%s failed' % job['run'])
+    fetching = download_lines(data, problems)
+    if fetching:
+        lines += ['', paint('MORE TRAINING PHOTOS', 'bold', 'blue')] + fetching
     res = results_by_design(data)
     lines += ['', paint('FINISHED RUNS, best first', 'bold', 'blue')] + results_lines(res)
     asked = question_lines(res)

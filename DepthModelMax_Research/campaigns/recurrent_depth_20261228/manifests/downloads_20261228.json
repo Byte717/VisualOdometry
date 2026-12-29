@@ -1,0 +1,17 @@
+{
+ "what": "extra training photos for the level field, approved by the owner 2026-12-28 (about 16 GB at most)",
+ "machine": "the RTX 4080; nothing is downloaded to the Mac",
+ "started": "2026-12-28 21:19",
+ "code": "research_reset/match/remote/more_data.py (source arkit, source hypersim)",
+ "destination": "DepthModelMax_Research/.scratch/more_data_20261228/ in the study folder there",
+ "sources": [
+  {"name": "ARKitScenes, raw, Training fold", "planned": "400 new visits x 50 frames", "cap_bytes": 12000000000,
+   "rule": "vod1 train buckets 0-79, outside V6 confirm/final, none of VOD-E038's ARKit holdout (first 150 in its hash order skipped), none already used",
+   "licence": "ARKitScenes, accepted by the owner 2026-12-20"},
+  {"name": "Hypersim, official train scenes", "planned": "150 new scenes x 60 frames", "cap_bytes": 4000000000,
+   "rule": "not used yet; no scene sharing a volume with a development scene", "licence": "CC BY-SA 3.0"}
+ ],
+ "provenance": "per-file URLs, sizes and sha256 in the destination's provenance.jsonl files and downloads.jsonl",
+ "kept_apart": "the running and queued jobs read the old arkit_vga and hypersim_vga folders, unchanged",
+ "cleanup": "pending: removed with the study folder on that machine"
+}
