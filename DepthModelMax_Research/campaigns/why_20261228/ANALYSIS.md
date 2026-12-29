@@ -48,3 +48,9 @@ all too high).  Report-only: NYU 0.197 against 0.228.
 0.121 / 0.172 against 0.130 / 0.184 (-7 % and -6 %; -0.011, -0.018 to -0.004), edges and flat areas alike.  Better on
 both sets, but under both bars (5 % raw, 8 % shape).  NYU 0.295 against 0.274 (report-only).  Predictions: Opus .257 and
 sol .257 "no pass" (right); astra .251 "pass" (wrong).
+
+## W3: an affine-invariant shape loss on 12 blocks (00:13, seed 0)
+
+`detail12_affine` 0.2344 against `detail12` 0.2341: raw unchanged (+0.000, 95 % -0.009 to +0.010).  Shape 0.100 / 0.145
+against 0.107 / 0.149 (-6 % and -3 %; overall -0.005, -0.010 to +0.000), edges better (-0.007, -0.010 to -0.003).  Under the
+8 % shape bar: not adopted.  The reviewers' rules for carrying it forward do not trigger (under 5 % overall).
