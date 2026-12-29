@@ -31,6 +31,7 @@ COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
 MARGIN = 0.05         # under 5 % counts as no difference (the screen rule in PREREG.md)
+OURS, THEIRS = 'detail12_moge5_blur_all', ('moge_s_blur_all', 'reference_fit_blur_all')   # today's recipe, and its MoGe-2
 STALE = 6 * 60        # a running job that has not logged for this long is flagged
 
 NAMES = {
@@ -375,6 +376,32 @@ def results_lines(res: dict) -> list:
     return lines[:-1]
 
 
+def like_for_like(data: dict, res: dict) -> list:
+    """The one fair comparison: same photos, same blur, same repeats.  MoGe-2 gets its better readout in each repeat."""
+    ours = res.get(OURS, {})
+    pairs = [(ours[k], min((res[d][k] for d in THEIRS if k in res.get(d, {})), key=lambda r: r['dev'])) for k in sorted(ours)
+             if any(k in res.get(d, {}) for d in THEIRS)]
+    if not pairs:
+        return []
+    lines = ['', paint('OURS AGAINST MOGE-2', 'bold', 'blue') + paint('   same photos, same training, %d repeat%s each'
+                                                                      % (len(pairs), 's' if len(pairs) > 1 else ''), 'dim'),
+             paint('  %-30s %7s %7s' % ('lower is better', 'ours', 'MoGe-2'), 'dim')]
+    for key, title in (('dev', 'error'), ('shape', 'shape only'), ('nyu', 'a camera never trained on')):
+        a, b = (sum(p[i][key] for p in pairs) / len(pairs) for i in (0, 1))
+        change = a / b - 1
+        word, colour = (('level', 'yellow') if abs(change) < MARGIN else
+                        ('%.0f%% ahead' % (-100 * change), 'green') if change < 0 else ('%.0f%% behind' % (100 * change), 'red'))
+        lines.append('  %-30s %7.3f %7.3f   %s' % (title, a, b, paint(word, colour, 'bold')))
+    mine, copy = data['cost'].get(OURS.replace('_all', ''), {}), data['cost'].get(BAR, {})
+    if mine and copy:
+        lines.append('  %-30s %6.1fM %6.1fM   %s' % ('weights', mine['params_M'], copy['params_M'],
+                                                    paint('ours %.0f%% of the size, %.0f%% of the computation'
+                                                          % (100 * mine['params_M'] / copy['params_M'],
+                                                             100 * mine['inference_GFLOP'] / copy['inference_GFLOP']), 'green')))
+    lines.append(paint('  Under 5% apart is level.  Identical repeats can differ by 0.025 in error.', 'dim'))
+    return lines
+
+
 def question_lines(res: dict) -> list:
     lines, waiting = [], 0
     for a, b, question, kind in QUESTIONS:
@@ -538,6 +565,7 @@ def render(data: dict, config: dict) -> str:
     if fetching:
         lines += ['', paint('MORE TRAINING PHOTOS', 'bold', 'blue')] + fetching
     res = results_by_design(data)
+    lines[1:1] = like_for_like(data, res)                    # first, where a short window still shows it
     lines += ['', paint('FINISHED RUNS, best first', 'bold', 'blue')] + results_lines(res)
     asked = question_lines(res)
     if asked:
