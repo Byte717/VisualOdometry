@@ -50,3 +50,12 @@ Owner, going to sleep: decide at every checkpoint how to proceed, consulting the
   as stage 3 in `../overnight_20261229/PREREG.md`: moge5 (old photos) -> detail12_all -> moge5 size-apart -> moge_s_all +
   rescore -> moge5 all -> detail12 16k.  About 80 min per MoGe-loss run.  Next decision: when moge5 finishes (about
   04:40): if it beats or matches reference_fit, queue seed 1 of it and of the copy.
+
+### Checkpoint 03:48 (replaces the earlier stage-3 order; rules in `../overnight_20261229/PREREG.md`, stage 4)
+Done: detail12_moge5 0.224 (bar 0.217); calibrated 0.2172 against the copy's 0.2159.  Results in
+`../overnight_20261229/ANALYSIS.md`.
+Queue: detail12_all (running) -> detail12_moge5_all -> moge_s_all -> reference_fit_all -> detail12_moge5_rel_all ->
+moge_s_all seed 1 -> reference_fit_all seed 1.  Ends about 10:30.
+Next checkpoints: (1) after detail12_all, apply the data rule: use all photos unless raw is not better overall or one set
+is over 2 % worse; if old photos win, drop or move the all-photo jobs.  (2) once the leading recipe is known, queue our
+seed 1.  (3) Score each new model with the size constant too (`remote/calibrate.py --runs ...`).
