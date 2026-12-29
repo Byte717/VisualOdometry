@@ -59,3 +59,14 @@ moge_s_all seed 1 -> reference_fit_all seed 1.  Ends about 10:30.
 Next checkpoints: (1) after detail12_all, apply the data rule: use all photos unless raw is not better overall or one set
 is over 2 % worse; if old photos win, drop or move the all-photo jobs.  (2) once the leading recipe is known, queue our
 seed 1.  (3) Score each new model with the size constant too (`remote/calibrate.py --runs ...`).
+
+### Checkpoints 4 and 5 (04:37; rules in `../overnight_20261229/PREREG.md`, stage 5; replaces the queue above)
+Done: detail12_all 0.211 (data rule: use all photos).  Found: the camera guess fails outside the training cameras and
+reads blur as a long lens (`../overnight_20261229/ANALYSIS.md`).
+Queue: detail12_moge5_all (running) -> moge_s_all -> reference_fit_all -> detail12_blur_all -> detail12_metric_all ->
+moge_s_all seed 1 -> reference_fit_all seed 1.  `rel` dropped.
+Next: (1) after moge5_all, recipe = MoGe-style loss if shape is 4 % better than detail12_all with raw not worse, else
+plain.  (2) After the two screens run `python -m research_reset.match.remote.camera --out .../camera_screen.json --runs
+detail12_blur_all__long,detail12_metric_all__long` (MATCH_CAMPAIGN = overnight) and apply stage 5.  (3) If blur passes,
+give the copy the same augmentation (needs a `moge_s` variant with `variants_twelve.Soft`), replace the unblurred copy
+seed 1 with it, and queue our final recipe.
