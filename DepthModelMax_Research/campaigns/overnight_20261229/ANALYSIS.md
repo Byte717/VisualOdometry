@@ -120,3 +120,18 @@ Consequences, to read all of tonight with:
 - The stage-6 interval resamples rooms only and does not include this run-to-run noise; the rule that each seed's own
   difference must also clear the bound is the only guard.  The seed spread will be reported beside the verdict.
 - Whether the copy is as noisy is not yet known (its seed 1 is training).
+
+## Two-seed reading (13:49): level, not proven within 5 %  (interim; stage 6 ends at seed 2)
+`verdict_2seeds.json`, written by `remote/verdict.py` as registered.
+
+| camera guessed | seed 0 | seed 1 | mean |
+|---|---:|---:|---:|
+| ours `detail12_moge5_blur_all`, raw | 0.1977 | 0.2230 | 0.2104 |
+| copy, lower readout per seed, raw | 0.1971 (own) | 0.1984 (fitted) | 0.1978 |
+| copy, own readout, raw | 0.1971 | 0.2335 | 0.2153 |
+| copy, fitted readout, raw | 0.1973 | 0.1984 | 0.1979 |
+
+Difference +0.0126 (95 % by room/scene -0.005 to +0.032; by seed +0.001, +0.025).  Shape +0.0005 (-0.003 to +0.004),
+size error -0.002 (-0.017 to +0.015).  The upper end is above +0.011, so no "matches".
+The copy's own readout swings as much as ours (0.197 -> 0.234); its fitted readout does not (0.197 -> 0.198), and the
+registered rule takes the lower of the two for the copy each seed, which we have no counterpart for.
