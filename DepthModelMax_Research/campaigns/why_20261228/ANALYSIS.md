@@ -61,3 +61,12 @@ against 0.107 / 0.149 (-6 % and -3 %; overall -0.005, -0.010 to +0.000), edges b
 -0.022 to -0.002), from ARKit raw 0.261 -> 0.242; shape unchanged.  Against it `detail12` (0.234) is 8 % behind (+0.017,
 95 % -0.004 to +0.038 raw; shape +0.016, +0.010 to +0.021).  Earlier statements that `detail12` was within 3 % of the copy
 compared it with the copy's weaker readout.
+
+## W5: MoGe-2's own network with our simple loss (01:20, seed 0) - the main finding
+
+`reference_simple` 0.239 against `reference_fit` 0.217 (same network and readout, MoGe-2's loss): +0.022 (95 % +0.002 to
++0.042) raw; shape 0.111 / 0.157 against 0.092 / 0.132 (+0.022, +0.015 to +0.027).  All three reviewers expected the
+simple loss to cost something (.250-.251 predicted).  Under the SAME simple loss, `detail12` (0.234) is at least as good
+as MoGe-2's network: raw -0.005 (-0.012 to +0.002), shape -0.006 (-0.009 to -0.003), with 22.9 M weights against 35.1 M.
+So MoGe-2's lead over our design comes from its supervision, not its architecture (one seed; our design's numbers).
+Next: `detail12_moge`, our design plus MoGe-2's shape terms.
