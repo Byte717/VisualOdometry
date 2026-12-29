@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 import torch
 
@@ -25,7 +26,9 @@ def main(argc: int, *argv: str) -> int:
     model.load_state_dict(saved['model'])
     device = bench.pick_device('cuda')
     model.to(device).eval()
-    result = {'status': 'scoring', 'config': {'model': 'reference_fit', 'seed': 0, 'weights_of': a.source},
+    trained = train.CAMPAIGN / 'experiments' / a.source / 'result.json'                    # absent if it was trained elsewhere
+    seed = json.loads(trained.read_text())['config']['seed'] if trained.exists() else 0
+    result = {'status': 'scoring', 'config': {'model': 'reference_fit', 'seed': seed, 'weights_of': a.source},
               'code_sha256': train.code_digest(), 'params': sum(p.numel() for p in model.parameters()), 'splits': {}}
     for split in train.SPLITS:
         for protocol in ('U', 'K'):

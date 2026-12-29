@@ -53,6 +53,7 @@ NAMES = {
     'detail12_moge': 'Ours: 12 layers, MoGe-2 loss', 'detail12_moge5': 'Ours: 12 layers, MoGe-2 loss x5',
     'detail12_moge5_split': 'Ours: MoGe loss x5, size apart',
     'detail12_moge5_all': 'Ours: MoGe loss x5, all photos',
+    'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
