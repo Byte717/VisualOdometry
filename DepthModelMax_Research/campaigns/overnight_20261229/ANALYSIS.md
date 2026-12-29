@@ -85,3 +85,9 @@ raw 0.202 < 0.254), so it is the recipe.  On clean development photos it changes
 -0.007 to +0.011).  On NYU, which took no part in the choice, the guessed-camera error falls from 0.234 to 0.149 (the
 unblurred copy: 0.122), and with the camera given 0.133 to 0.117 (copy 0.124 to 0.135).  It still reads the lens from
 content only weakly (sharpness-matched 1.3x cut: +0.12 on ARKit, +0.04 on Hypersim, ideal +0.26).
+
+## Run 6: depth without the focal multiplied in fails (`detail12_metric_all`, 08:48; control `detail12_all`)
+Raw 0.2098 against 0.2106, shape 0.1247 against 0.1208 (+3.2 %, over the 2 % limit), Gaussian blur still moves size
++0.064 (limit 0.03; control +0.078).  Rejected.  NYU 0.233 with or without the camera: keeping the guessed focal out of
+the depth does not help, because the network learns the same soft-photo cue in the size itself.  The cure was in the
+training photos, not in the wiring.
