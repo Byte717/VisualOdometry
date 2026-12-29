@@ -128,3 +128,33 @@ Reviews: `../why_20261228/reviews/VERDICT_*.md`.
    verdict and never used to choose.
 Not building: the copy's point-map-then-solve camera (all three reviewers).  Edge or shape changes are screened after the
 repeat runs, one at a time against the chosen recipe.
+
+## Checkpoint 8 (written %H:%M; seeds 0 and 1 known, no seed-2 result, no averaged weights yet)
+Reviews: `../why_20261228/reviews/SWING_*.md` (all three agreed on the first three points).
+
+**Amendments to stage 6**
+1. The confirmation set is held, not scored after this verdict: there is no positive claim for it to veto, and it is the
+   only untouched set.  It is scored once, for the first recipe that earns "matches" or "beats" under a rule registered
+   before its runs.  (Stage 6 said to score it once the verdict was written; this needs the owner's agreement to undo.)
+2. Seed 1's difference (+0.025) already rules out "matches" and "beats" for this recipe.  The seed-2 pair still runs and
+   the verdict is written as registered; the difference under each fixed copy readout is reported beside it.
+3. Correction: photos, crops and zoom are matched between the two models by seed; the random blur draws are not (they
+   come from the global generator, which building the model advances differently).
+
+**Stage 7: averaged weights** (screen; changes no earlier verdict)
+Each run trains once and is scored twice: its last weights (control) and a running average of them
+(decay min(0.999, (1+step)/(10+step))).  Runs: ours seeds 3, 4; copy seeds 2, 3 (both readouts, lower per seed).
+Adopt the averaged weights for both models in later protocols only if, for each model over its runs, mean development raw
+is not higher than with the last weights and mean shape is not more than 2 % worse.  The spread over seeds of raw and of
+signed size is reported for both, with no threshold: two runs cannot establish it.
+
+**Stage 7b: longer training** (screen, our model only)
+`detail12_moge5_blur` for 16,000 steps, seeds 0 and 1, against its 8,000-step seeds 0 and 1 (last weights).  "Longer
+helps" if shape is at least 8 % better on both development sets (seed means) with mean raw not worse.  No verdict against
+the copy comes from this (the copy trained 8,000 steps); if it helps, the copy gets the same length first.
+
+**Ranking later candidates** (from all three reviews): shape on paired seeds; raw only as a guard, and a raw or size claim
+needs at least three paired seeds, shown with their range.
+
+The paused recurrent-depth study is left as arranged: it resumes when this queue ends.  Two reviewers would keep it
+paused (old photo set, 8-block base); it is the only test queued of looping and JEPA.

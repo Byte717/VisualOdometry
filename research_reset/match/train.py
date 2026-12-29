@@ -74,6 +74,33 @@ def predictor(model, device):
     return predict
 
 
+@torch.no_grad()
+def average_in(shadow: dict, model, step: int):
+    """Running average of the weights, over about the last 1,000 steps by the end.  Training itself is untouched."""
+    decay = min(0.999, (1 + step) / (10 + step))
+    for name, value in model.state_dict().items():
+        if value.is_floating_point():
+            shadow[name].lerp_(value, 1 - decay)
+        else:
+            shadow[name].copy_(value)
+
+
+def score(model, device, run: str, result: dict, no_bench: bool):
+    """Every split's per-photo scores and result.json for the weights now in the model."""
+    out = CAMPAIGN / 'experiments' / run
+    model.eval()
+    for split in DEV if no_bench else SPLITS:
+        for protocol in ('U', 'K'):
+            if split == 'diode_in' and protocol == 'K':                               # the archive's DIODE focal is doubtful
+                continue
+            summary, _ = bench.score(predictor(model, device), split, protocol, csv_path=out / f'per_image_{split}_{protocol}.csv')
+            result['splits'][f'{split}_{protocol}'] = summary
+            write(out / 'result.json', result)
+            print(run, split, protocol, {k: round(summary[k], 4) for k in ('absrel', 'd1', 'absrel_si', 'size')}, flush=True)
+    result['status'] = 'complete'
+    write(out / 'result.json', result)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--model', required=True)
@@ -91,6 +118,7 @@ def main(argv=None) -> int:
     ap.add_argument('--zoom-min', type=float, default=None, help='shortest training zoom (default 0.8; below 1 pads)')
     ap.add_argument('--centre', type=float, default=None, help='largest crop offset from the middle, as a fraction')
     ap.add_argument('--encoder', default=None, help='adapted encoder weights under SCRATCH/runs, e.g. NAME/encoder.pt')
+    ap.add_argument('--ema-run', default=None, help='also average the weights while training and score the average as this run')
     ap.add_argument('--device', default=None)
     a = ap.parse_args(argv)
     device = bench.pick_device(a.device)
@@ -116,7 +144,7 @@ def main(argv=None) -> int:
     if a.encoder:
         identity['encoder_sha256'] = hashlib.sha256((RUNS / a.encoder).read_bytes()).hexdigest()
 
-    start, done_seconds, last = 0, 0.0, scratch / 'last.pt'
+    start, done_seconds, last, shadow = 0, 0.0, scratch / 'last.pt', None
     if last.exists():
         ck = torch.load(last, map_location='cpu', weights_only=True)
         if ck['config'] != cfg or ck['data_sha256'] != identity['data']['sha256']:
@@ -124,7 +152,11 @@ def main(argv=None) -> int:
         model.load_state_dict(ck['model'])
         opt.load_state_dict(ck['optimizer'])
         start, done_seconds = ck['step'], ck['seconds']
+        if a.ema_run:
+            shadow = {k: v.to(device) for k, v in ck['ema'].items()}
         print(f'resumed at step {start}', flush=True)
+    if a.ema_run and shadow is None:
+        shadow = {k: v.detach().clone() for k, v in model.state_dict().items()}
     write(out / 'config.json', identity)
 
     log = (out / 'train.jsonl').open('a')
@@ -151,6 +183,8 @@ def main(argv=None) -> int:
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         if torch.isfinite(norm):
             opt.step()
+            if shadow is not None:
+                average_in(shadow, model, step)
         else:
             skipped += 1
             if skipped > max(5, a.steps // 100):
@@ -165,22 +199,19 @@ def main(argv=None) -> int:
         if (step + 1) % 200 == 0 or step == a.steps - 1:
             tmp = scratch / 'last.tmp'
             torch.save({'model': model.state_dict(), 'optimizer': opt.state_dict(), 'step': step + 1, 'config': cfg,
-                        'data_sha256': identity['data']['sha256'], 'seconds': done_seconds + time.time() - began}, tmp)
+                        'data_sha256': identity['data']['sha256'], 'seconds': done_seconds + time.time() - began,
+                        **({'ema': shadow} if shadow is not None else {})}, tmp)
             os.replace(tmp, last)
 
-    model.eval()
-    result = {**identity, 'status': 'scoring', 'skipped_steps': skipped, 'train_seconds': round(done_seconds + time.time() - began, 1),
-              'splits': {}}
-    for split in DEV if a.no_bench else SPLITS:
-        for protocol in ('U', 'K'):
-            if split == 'diode_in' and protocol == 'K':                               # the archive's DIODE focal is doubtful
-                continue
-            summary, _ = bench.score(predictor(model, device), split, protocol, csv_path=out / f'per_image_{split}_{protocol}.csv')
-            result['splits'][f'{split}_{protocol}'] = summary
-            write(out / 'result.json', result)
-            print(a.run, split, protocol, {k: round(summary[k], 4) for k in ('absrel', 'd1', 'absrel_si', 'size')}, flush=True)
-    result['status'] = 'complete'
-    write(out / 'result.json', result)
+    trained = {'skipped_steps': skipped, 'train_seconds': round(done_seconds + time.time() - began, 1)}
+    score(model, device, a.run, {**identity, 'status': 'scoring', **trained, 'splits': {}}, a.no_bench)
+    if shadow is not None:                                      # the averaged weights, saved and scored as their own run
+        model.load_state_dict(shadow)
+        averaged = {**identity, 'config': {**cfg, 'run': a.ema_run, 'averaged_from': a.run}}
+        (RUNS / a.ema_run).mkdir(parents=True, exist_ok=True)
+        torch.save({'model': model.state_dict(), 'step': a.steps, 'config': averaged['config']}, RUNS / a.ema_run / 'last.pt')
+        write(CAMPAIGN / 'experiments' / a.ema_run / 'config.json', averaged)
+        score(model, device, a.ema_run, {**averaged, 'status': 'scoring', **trained, 'splits': {}}, a.no_bench)
     return 0
 
 

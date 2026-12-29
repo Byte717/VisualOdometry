@@ -56,6 +56,7 @@ NAMES = {
     'detail12_blur_all': 'Ours: blurred training, all', 'detail12_metric_all': 'Ours: no focal in depth, all',
     'detail12_moge5_blur_all': 'Ours: MoGe x5, blurred, all',
     'moge_s_blur_all': 'MoGe-2 copy, blurred, all', 'reference_fit_blur_all': 'MoGe-2 better, blurred, all',
+    'detail12_moge5_blur_all16k': 'Ours: blurred, twice as long', 'reference_fit_blur_all_ema': 'MoGe-2 better, weights averaged',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
@@ -401,7 +402,7 @@ def question_lines(res: dict) -> list:
 def reading_lines(data: dict, res: dict, problems: list) -> list:
     lines = [paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold') if problems else
              paint('  Health: fine. Nothing needs you.', 'green')]
-    ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro', 'reference'))}
+    ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro', 'reference')) and '16k' not in d}   # longer runs have no like-for-like copy
     weights = lambda d: data['cost'].get(d.replace('_all16k', '').replace('_all', ''), {}).get('params_M')
     limit = data['cost'].get(BAR, {}).get('params_M')
     if limit:                                           # the goal is a smaller model: larger ones are not "ours to beat with"
