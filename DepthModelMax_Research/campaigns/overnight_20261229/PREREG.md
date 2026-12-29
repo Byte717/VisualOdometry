@@ -112,3 +112,19 @@ The recipe rule picks MoGe-2's terms (shape 10 % better than the plain loss on t
 blur screen is run on the recipe, `detail12_moge5_blur` against `detail12_moge5_all`, with the same three conditions.  The
 `detail12_metric` screen stays on the plain loss against `detail12_all`.  If blur passes, the copy is trained with the
 same blur (`moge_s_blur`) before any verdict, and both get seed 1.
+
+## Stage 6: how the verdict is reached (written 07:22; before the blur result and before any seed-1 run)
+Reviews: `../why_20261228/reviews/VERDICT_*.md`.
+1. Recipe: with blur if `detail12_moge5_blur` passes the stage-5 gate, otherwise without (metric depth only if its screen
+   passes and then also passes with MoGe-2's terms).  The copy is trained with the same augmentation.
+2. Paired runs, same seed = same photos and augmentation draws: seeds 0 and 1 of both, then seed 2.
+3. Copy readout per seed: whichever of its own and the fitted one has the lower development raw.
+4. Difference = raw AbsRel, ours minus copy, camera guessed, averaged over seeds photo by photo (rooms are not counted
+   once per seed); interval by resampling rooms and scenes within each set.  "Beats": upper end below 0.  "Matches":
+   upper end below +0.011, and each seed's own difference below that bound too.  The limit does not move; if the interval
+   crosses it the result is "level, not proven within 5 %".  Shape and size are reported next to it.
+5. The confirmation set is scored once, after the development verdict is written down, as a veto only
+   (`remote/confirm.py`); no retuning or second candidate after it.  NYU, iBims and DIODE are reported beside every
+   verdict and never used to choose.
+Not building: the copy's point-map-then-solve camera (all three reviewers).  Edge or shape changes are screened after the
+repeat runs, one at a time against the chosen recipe.
