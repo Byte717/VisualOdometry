@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from research_reset.match import bench, data, train, variants, variants_arch, variants_loss, variants_scale, variants_twelve
+from research_reset.match import bench, data, train, variants, variants_arch, variants_loss, variants_moge, variants_scale, variants_twelve
 
 SCRATCH = bench.REPO / 'DepthModelMax_Research/.scratch'
 MERGED = SCRATCH / 'merged_train_20261229'
@@ -76,7 +76,7 @@ def main(argc: int, *argv: str) -> int:
         return make()
     assert (MERGED / 'summary.json').exists(), 'run --make first'
     data.SOURCES.update({source: MERGED / source for source in ('arkit', 'hypersim')})
-    for module in (variants_loss, variants_arch, variants_scale, variants_twelve):
+    for module in (variants_loss, variants_arch, variants_scale, variants_twelve, variants_moge):
         variants.BUILD.update(module.BUILDERS)
     return train.main(args)
 

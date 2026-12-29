@@ -50,11 +50,15 @@ NAMES = {
     'detail12_all': 'Ours: 12 layers, all photos', 'moge_s_all': 'MoGe-2 copy, all photos',
     'detail12_all16k': 'Ours: 12 layers, all, 2x steps', 'detail12_patches': 'Ours: 12 layers, MoGe losses',
     'detail12_split': 'Ours: 12 layers, split losses',
+    'detail12_moge': 'Ours: 12 layers, MoGe-2 loss', 'detail12_moge5': 'Ours: 12 layers, MoGe-2 loss x5',
+    'detail12_moge_all': 'Ours: MoGe-2 loss, all photos',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
 QUESTIONS = (
     ('detail12_all', 'reference_fit_all', 'Equal photos, MoGe-2 read its best way: keeping up?', 'same'),
     ('detail12_patches_all', 'detail12_all', 'Do the MoGe-like losses help on 12 layers?', 'better'),
+    ('detail12_moge', 'detail12', "Does MoGe-2's loss help our design?", 'better'),
+    ('detail12_moge', 'reference_fit', 'With its loss, does our design keep up with MoGe-2?', 'same'),
     ('detail12_all', 'detail12', 'Do 4x more photos help our design?', 'better'),
     ('moge_s_all', 'moge_s', 'Do 4x more photos help the MoGe-2 copy?', 'better'),
     ('detail12_all', 'moge_s_all', 'On equal photos, does our design keep up with MoGe-2?', 'same'),
