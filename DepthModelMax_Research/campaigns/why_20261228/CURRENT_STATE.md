@@ -96,3 +96,8 @@ Card 64-79 % busy, processor 1.2 of 32 cores.  Preparing one batch takes 0.11 s 
 0.46 (ours) and 0.86 s (copy) a step, prepared ahead: loading is not the limit.  Anything that would fill the card
 (mixed precision, larger micro-batches, compiling) changes the numbers slightly: decide before a round, not inside one.
 The end moved because checkpoint 8 added 10 jobs; a `./progress -w` left running since before shows the old estimate.
+
+### 15:45: owner asked to fix the scene size; reviewers at maximum reasoning, Opus may run locally
+Mac working set in `.scratch/size_20261229` (ledger `manifests/size_copy_20261229.json`; delete when the round closes;
+no confirmation photos).  Running: Opus (effort max, up to about 2 h of Mac compute), gpt-6.3-astra#max and
+gpt-6.2-sol-pro#max (read only).  Next: compare, decide, register, queue ahead of the less useful queued runs.

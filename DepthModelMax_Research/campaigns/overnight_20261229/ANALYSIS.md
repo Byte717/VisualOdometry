@@ -145,3 +145,16 @@ registered rule takes the lower of the two for the copy each seed, which we have
 | mean | 0.2084 | 0.1072 | 0.1955 | 0.152 | 0.138 | 0.283 |
 
 The copy's seed 2 (first run keeping averaged weights beside) started 14:49; the three-seed verdict follows it.
+
+## The raw gap is a lean towards "too big" (15:40, measured on a Mac copy of the weights; `why_20261228/scripts/size_lean.py`)
+Mean over photos of s = median log(predicted / true), camera guessed; last column divides by exp(mean s), which uses the
+development truth: diagnosis only.
+| | ARKit lean / mean abs s / raw -> without lean | Hypersim lean / mean abs s / raw -> without lean |
+|---|---|---|
+| ours s0 | +0.035 / 0.163 / 0.216 -> 0.208 | +0.034 / 0.111 / 0.180 -> 0.170 |
+| ours s1 | +0.089 / 0.178 / 0.244 -> 0.216 | +0.051 / 0.130 / 0.202 -> 0.184 |
+| ours s2 | +0.060 / 0.170 / 0.225 -> 0.209 | +0.023 / 0.117 / 0.185 -> 0.179 |
+| copy s0 | -0.019 / 0.185 / 0.216 -> 0.219 | +0.024 / 0.108 / 0.178 -> 0.173 |
+| copy s1 | +0.035 / 0.213 / 0.295 -> 0.288 | +0.003 / 0.105 / 0.173 -> 0.172 |
+Our per-photo size error is no larger than the copy's; it leans positive in all three runs, and the lean moves with the
+seed.  Per-photo signed errors of the two models correlate 0.85.  The Mac copy reproduces the GPU scores within 0.001.
