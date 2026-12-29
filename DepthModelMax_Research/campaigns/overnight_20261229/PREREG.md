@@ -36,7 +36,7 @@ Every run: fresh DINOv2-S, batch 6 ARKit + 2 Hypersim, train.py defaults, seed 0
 Why: on 8 blocks it gave raw -4 % and shape -7 % on both sets (a signal under the bars); all three plans port it on such a
 signal.  Runs after `moge_s_all`, before the 16,000-step run.  If stage 1 says to train on the old photos, it uses those.
 
-## Amendment (2026-12-29 00:30, before `moge_s_all` had started): the bar is the copy read its best way
+## Amendment (2026-12-29 00:17, before `moge_s_all` had started): the bar is the copy read its best way
 The copy's own weights, read through the fitted camera readout (`reference_fit`), score 0.217 against 0.227 with its own
 readout (no ground truth used by either).  Ours is therefore compared with whichever readout scores lower for the copy,
 for the old photos and for all photos (`reference_fit_all`, added after `moge_s_all`).
