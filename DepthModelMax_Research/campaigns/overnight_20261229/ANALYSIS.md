@@ -36,3 +36,12 @@ rooms), Hypersim 0.196 -> 0.200 (1.9 % worse, inside the 2 % limit), so the data
 ARKit under 1 m 0.444 -> 0.332, over 1 m 0.197 -> 0.173; signed size +0.069 -> +0.015.  The new rooms removed most of
 the too-large guessing.  The MoGe-2 copy has not run on all photos yet, so this is not a comparison with it.
 The 360 rooms of Test A are training rooms for all-photo models: a size constant fitted there is no longer held out.
+
+## The camera guess is where we lose outside the training cameras (04:10-04:35)
+NYU (diagnostic only): `detail12` 0.228 with the camera guessed, 0.154 with it given; the copy 0.144 / 0.143.  Mean log
+error of the guessed focal: NYU ours +0.24 to +0.27, copy +0.10 to +0.12; DIODE indoor (narrow lens) all about -0.35.
+Development cannot show this: its cameras are the training cameras.
+Test C (development photos, `remote/camera.py`): blur alone raises our guess by +0.08 to +0.13 (copy +0.01): H-blur is
+supported.  A 1.3x centre cut (ideal +0.26) moves ours +0.09 to +0.18, the copy +0.02; 0.8 on grey (ideal -0.22) moves
+ours -0.21 to -0.28, the copy -0.02 to -0.06.  The copy barely reads the lens and guesses about 0.9, which happens to
+suit NYU (0.83); ours reads it, partly from marks our own augmentation leaves (enlarged photos are blurrier).
