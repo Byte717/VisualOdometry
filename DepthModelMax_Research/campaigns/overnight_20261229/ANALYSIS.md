@@ -158,3 +158,18 @@ development truth: diagnosis only.
 | copy s1 | +0.035 / 0.213 / 0.295 -> 0.288 | +0.003 / 0.105 / 0.173 -> 0.172 |
 Our per-photo size error is no larger than the copy's; it leans positive in all three runs, and the lean moves with the
 seed.  Per-photo signed errors of the two models correlate 0.85.  The Mac copy reproduces the GPU scores within 0.001.
+
+## Development verdict of stage 6, three paired seeds (16:55): level, not proven within 5 %
+`verdict_3seeds.json`.  Copy readout per seed: own, fitted, fitted.
+| camera guessed | seed 0 | seed 1 | seed 2 | mean |
+|---|---:|---:|---:|---:|
+| ours, raw | 0.1977 | 0.2230 | 0.2046 | 0.2085 |
+| copy (lower readout), raw | 0.1971 | 0.1984 | 0.2031 | 0.1996 |
+
+Ours minus copy, raw +0.0089 (95 % by room/scene -0.004 to +0.023; by seed +0.001, +0.025, +0.002): the upper end is
+above +0.011.  Shape +0.0008 (-0.002 to +0.003): level.  Size error -0.006 (-0.019 to +0.006).  NYU (diagnostic) ours
+0.152, copy 0.130.  With one fixed copy readout instead: own -0.003 (-0.023 to +0.015), fitted +0.009 (-0.005 to +0.024);
+the reading is the same.  Ours 22.9 M weights / 89 GFLOP, copy 35.1 M / 351.  Confirmation set not scored (checkpoint 8).
+
+Averaged weights, first pair (copy seed 2, last -> averaged): own raw 0.2038 -> 0.2023, shape 0.1073 -> 0.1062, NYU
+0.129 -> 0.126; fitted raw 0.2031 -> 0.2020, shape 0.1075 -> 0.1064, NYU 0.126 -> 0.121.  Our pairs: seeds 3 and 4.
