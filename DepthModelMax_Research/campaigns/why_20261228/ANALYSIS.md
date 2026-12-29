@@ -26,3 +26,11 @@ official scores for all eight runs.  One seed each.  ARKit = real rooms, Hypersi
 
 `detail12` alone 0.196 s/step; with a study job beside it 0.462, the study job 0.375.  Each ran at under half speed, so
 the total was lower than one at a time.  The study was paused again.  Free memory is not free computing power here.
+
+## First result, and corrections (about 23:00)
+
+- `detail12`: dev AbsRel 0.234 against 0.269 for the 8-block base (better on both sets; seed 0).  The missing encoder
+  blocks were a large part of the gap to the MoGe-2 copy (0.227).  The study's designs all build on the 8-block base.
+- Item 2 above ("the gap is mostly shape") holds for the average of the two sets, not for ARKit's raw error; the rendered
+  set has only 5 scenes.  The "pull towards a typical distance" is expected of any uncertain estimator, not a defect.
+- See `reviews/COMPARISON.md`.
