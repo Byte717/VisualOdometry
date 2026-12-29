@@ -53,6 +53,8 @@ NAMES = {
     'detail12_moge': 'Ours: 12 layers, MoGe-2 loss', 'detail12_moge5': 'Ours: 12 layers, MoGe-2 loss x5',
     'detail12_moge5_split': 'Ours: MoGe loss x5, size apart',
     'detail12_moge5_all': 'Ours: MoGe loss x5, all photos',
+    'detail12_blur_all': 'Ours: blurred training, all', 'detail12_metric_all': 'Ours: no focal in depth, all',
+    'detail12_moge5_blur_all': 'Ours: MoGe x5, blurred, all',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }

@@ -93,3 +93,16 @@ Development uses the training cameras, so it cannot see this.
 Test C (inference only, development photos, `remote/camera.py`): guessed focal length after blurring, after a 1.3x
 centre cut, and at 0.8 on the grey canvas.  Hypothesis (H-blur): our focal head reads resampling blur as a long lens,
 so blur alone raises our guess.  Supported if blur raises it by 0.05 or more.  NYU is never used to choose a fix.
+
+## Stage 5 (written 04:27, after Test C; before either run below started)
+Cause found in the data preparation (`frames.fit`): upright ARKit photos (57 % of real training photos, fx/W 1.11
+against 0.83) were cut to landscape and enlarged 1.33x, so in training a soft photo is a long lens.
+Advice: `../why_20261228/reviews/CAMERA_*.md`.
+Screens, plain loss, all photos, 8,000 steps, control `detail12_all` (same photos and augmentation draws):
+`detail12_blur` (75 % of training photos shrunk to 0.35-0.9 and enlarged, random filters; `variants_twelve.soften`) and
+`detail12_metric` (depth not multiplied by the guessed focal).
+Adopt either if on development: raw and shape are each no more than 2 % worse than the control; Gaussian blur, never
+trained on, changes predicted size by less than 0.03 (log, mean of the two sets); and raw on Gaussian-blurred photos is
+lower than the control's.  If both pass, the lower raw on blurred photos.  An adopted augmentation is given to the
+MoGe-2 copy as well before any comparison with it.  NYU and DIODE are reported, never used to choose.
+Dropped: `detail12_moge5_rel` (the size offset it was for has nearly gone, and it tunes only our model to the score).

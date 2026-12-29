@@ -17,7 +17,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from research_reset.match import candidates as c, moge_s, variants, variants_loss
+from research_reset.match import candidates as c, moge_s, variants, variants_loss, variants_twelve
 
 losses, utils3d = moge_s.losses, moge_s.utils3d
 
@@ -125,7 +125,12 @@ class Detail12Moge5Rel(Detail12Moge5):
     relative = True
 
 
-BUILDERS = {cls.name: cls for cls in (Detail12Moge, Detail12Moge5, Detail12Moge5Split, Detail12Moge5Rel)}
+class Detail12Moge5Blur(variants_twelve.Soft, Detail12Moge5):
+    name = 'detail12_moge5_blur'
+
+
+BUILDERS = {cls.name: cls for cls in (Detail12Moge, Detail12Moge5, Detail12Moge5Split, Detail12Moge5Rel,
+                                      Detail12Moge5Blur)}
 
 
 if __name__ == '__main__':
