@@ -23,3 +23,13 @@ Primary measure and screen as in ../recurrent_depth_20261228/PREREG.md: developm
 ARKit and Hypersim; at least 5 % and better on both before seeds 1 and 2.  NYU, iBims-1, DIODE are report-only.
 The design proposals and reviews came from three outside models; one of their bug reports (a constructor in variants.py)
 was checked and is wrong.
+
+## Amendment 2026-12-28 22:47: extra measures (proposed by the outside Opus review)
+
+Added while `detail12` was being scored; none of the seven runs' scores had been read.  The primary measure and the 5 %
+screen above are unchanged and still decide.
+
+Reported beside it for every comparison: size-fixed AbsRel (shape) and mean |log size error| on each development set, and
+where per-photo files allow, a scene-paired bootstrap interval of the difference.  A run whose shape is at least 8 %
+better on both sets with raw error not worse is reported as a **shape gain**, so that it is not filed as "no difference":
+most of the raw error is overall size, which these designs do not target.  Hypersim development has only 5 scenes.
