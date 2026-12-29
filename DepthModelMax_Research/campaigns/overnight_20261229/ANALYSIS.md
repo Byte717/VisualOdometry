@@ -135,3 +135,13 @@ Difference +0.0126 (95 % by room/scene -0.005 to +0.032; by seed +0.001, +0.025)
 size error -0.002 (-0.017 to +0.015).  The upper end is above +0.011, so no "matches".
 The copy's own readout swings as much as ours (0.197 -> 0.234); its fitted readout does not (0.197 -> 0.198), and the
 registered rule takes the lower of the two for the copy each seed, which we have no counterpart for.
+
+## Run 9: our recipe, seed 2 (14:49)
+| `detail12_moge5_blur_all` | dev raw | shape | camera given | NYU | iBims | DIODE |
+|---|---:|---:|---:|---:|---:|---:|
+| seed 0 | 0.1977 | 0.1060 | 0.1871 | 0.149 | 0.138 | 0.280 |
+| seed 1 | 0.2230 | 0.1068 | 0.2033 | 0.151 | 0.141 | 0.278 |
+| seed 2 | 0.2046 | 0.1087 | 0.1960 | 0.156 | 0.136 | 0.291 |
+| mean | 0.2084 | 0.1072 | 0.1955 | 0.152 | 0.138 | 0.283 |
+
+The copy's seed 2 (first run keeping averaged weights beside) started 14:49; the three-seed verdict follows it.
