@@ -46,3 +46,7 @@ Owner, going to sleep: decide at every checkpoint how to proceed, consulting the
   have resumed the study at 03:47) was stopped; the new one resumes the study only after the overnight list is empty.
   Add runs by editing `../overnight_20261229/rtx4080/manifests/jobs.json` on the 4080 (read again before every run).
 - Restart if the machine reboots: `nohup setsid sh DepthModelMax_Research/campaigns/overnight_20261229/rtx4080/run_after.sh > /dev/null 2>&1 &`
+- 01:28: W5 came in (MoGe-2's lead is its loss).  Consulted Opus, astra, sol (`reviews/ADVICE_*.md`).  New order, registered
+  as stage 3 in `../overnight_20261229/PREREG.md`: moge5 (old photos) -> detail12_all -> moge5 size-apart -> moge_s_all +
+  rescore -> moge5 all -> detail12 16k.  About 80 min per MoGe-loss run.  Next decision: when moge5 finishes (about
+  04:40): if it beats or matches reference_fit, queue seed 1 of it and of the copy.
