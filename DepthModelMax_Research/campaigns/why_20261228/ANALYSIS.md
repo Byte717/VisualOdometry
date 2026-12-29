@@ -54,3 +54,10 @@ sol .257 "no pass" (right); astra .251 "pass" (wrong).
 `detail12_affine` 0.2344 against `detail12` 0.2341: raw unchanged (+0.000, 95 % -0.009 to +0.010).  Shape 0.100 / 0.145
 against 0.107 / 0.149 (-6 % and -3 %; overall -0.005, -0.010 to +0.000), edges better (-0.007, -0.010 to -0.003).  Under the
 8 % shape bar: not adopted.  The reviewers' rules for carrying it forward do not trigger (under 5 % overall).
+
+## The MoGe-2 copy read a second way (00:15): the bar is 0.217, not 0.227
+
+`reference_fit` (same weights as `moge_s`, camera and shift fitted by least squares): 0.217 against 0.227 (-0.010, 95 %
+-0.022 to -0.002), from ARKit raw 0.261 -> 0.242; shape unchanged.  Against it `detail12` (0.234) is 8 % behind (+0.017,
+95 % -0.004 to +0.038 raw; shape +0.016, +0.010 to +0.021).  Earlier statements that `detail12` was within 3 % of the copy
+compared it with the copy's weaker readout.

@@ -16,15 +16,16 @@ SOURCE = 'moge_s__long'
 def main(argc: int, *argv: str) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--run', required=True)
+    ap.add_argument('--source', default=SOURCE, help='the trained MoGe-2 copy whose weights are scored')
     a = ap.parse_args(argv[1:])
     out = train.CAMPAIGN / 'experiments' / a.run
     out.mkdir(parents=True, exist_ok=True)
     model = variants_loss.ReferenceFit()
-    saved = torch.load(train.RUNS / SOURCE / 'last.pt', map_location='cpu', weights_only=True)
+    saved = torch.load(train.RUNS / a.source / 'last.pt', map_location='cpu', weights_only=True)
     model.load_state_dict(saved['model'])
     device = bench.pick_device('cuda')
     model.to(device).eval()
-    result = {'status': 'scoring', 'config': {'model': 'reference_fit', 'seed': 0, 'weights_of': SOURCE},
+    result = {'status': 'scoring', 'config': {'model': 'reference_fit', 'seed': 0, 'weights_of': a.source},
               'code_sha256': train.code_digest(), 'params': sum(p.numel() for p in model.parameters()), 'splits': {}}
     for split in train.SPLITS:
         for protocol in ('U', 'K'):

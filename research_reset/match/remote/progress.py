@@ -34,7 +34,7 @@ MARGIN = 0.05         # under 5 % counts as no difference (the screen rule in PR
 STALE = 6 * 60        # a running job that has not logged for this long is flagged
 
 NAMES = {
-    'moge_s': 'MoGe-2 copy (the one to beat)', 'depthpro_s': 'Depth Pro copy',
+    'moge_s': 'MoGe-2 copy, own readout', 'depthpro_s': 'Depth Pro copy',
     'depthpro_s_nofov': 'Depth Pro copy, no focal net', 'depthpro_s_one': 'Depth Pro copy, one shared ViT',
     'detail_depth': 'Ours: base design', 'ray_range': 'Ours: ray range', 'tile_depth': 'Ours: tiles',
     'detail_shared': 'Ours: layers looped x4', 'detail_once': 'Ours: same layers run once',
@@ -45,13 +45,16 @@ NAMES = {
     'detail_depth_jepa_mask': 'Ours: JEPA pretraining (mask)', 'detail_depth_jepa_dense': 'Ours: JEPA pretraining (dense)',
     'detail_pyramid': 'Ours: pyramid decoder', 'detail_patches': 'Ours: MoGe-like losses',
     'detail12_affine': 'Ours: 12 layers + shape loss', 'reference_simple': 'MoGe-2 copy, our simple loss',
-    'reference_fit': 'MoGe-2 copy, rescored control', 'detail_vitb': 'Ours: bigger encoder (ViT-B)',
+    'reference_fit': 'MoGe-2 copy, better readout',
+    'reference_fit_all': 'MoGe-2 better readout, all photos', 'detail_vitb': 'Ours: bigger encoder (ViT-B)',
     'detail12_all': 'Ours: 12 layers, all photos', 'moge_s_all': 'MoGe-2 copy, all photos',
     'detail12_all16k': 'Ours: 12 layers, all, 2x steps', 'detail12_patches': 'Ours: 12 layers, MoGe losses',
     'detail12_split': 'Ours: 12 layers, split losses',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
 QUESTIONS = (
+    ('detail12_all', 'reference_fit_all', 'Equal photos, MoGe-2 read its best way: keeping up?', 'same'),
+    ('detail12_patches_all', 'detail12_all', 'Do the MoGe-like losses help on 12 layers?', 'better'),
     ('detail12_all', 'detail12', 'Do 4x more photos help our design?', 'better'),
     ('moge_s_all', 'moge_s', 'Do 4x more photos help the MoGe-2 copy?', 'better'),
     ('detail12_all', 'moge_s_all', 'On equal photos, does our design keep up with MoGe-2?', 'same'),
@@ -318,23 +321,30 @@ def against(value: float, reference: float):
     return change, 'yellow', 'level (%+.0f%%)' % (100 * change)
 
 
+def bar_of(res: dict):
+    """The score to beat: the MoGe-2 copy read whichever way is better for it."""
+    found = [d for d in (BAR, 'reference_fit') if d in res]
+    return min(found, key=lambda d: average(res[d], 'dev')) if found else None
+
+
 def results_lines(res: dict) -> list:
     if not res:
         return ['  none finished yet']
     lines = []
     for key, title in (('dev', 'error'), ('shape', 'shape only (each picture\'s size fixed)')):
-        bar = average(res[BAR], key) if BAR in res else None
+        best_bar = bar_of(res)
+        bar = average(res[best_bar], key) if best_bar else None
         scale = max(average(runs, key) for runs in res.values()) * 1.02
         lines.append(paint('  %s, shorter is better%s' % (title, ', \u250a = MoGe-2' if bar else ''), 'dim'))
         for design, runs in sorted(res.items(), key=lambda kv: average(kv[1], key)):
             value = average(runs, key)
-            verdict, colour = 'to beat' if design == BAR else '', 'cyan'
-            if bar and design != BAR:
+            verdict, colour = 'to beat' if design == best_bar else '', 'cyan'
+            if bar and design != best_bar:
                 _, colour, verdict = against(value, bar)
             name = NAMES.get(design, design).replace(' (the one to beat)', '')
             if len(runs) > 1:
                 name += ' x%d' % len(runs)
-            lines.append('  %-31s %s %s %s' % (name[:31], chart_bar(value, scale, 26, colour, None if design == BAR else bar),
+            lines.append('  %-31s %s %s %s' % (name[:31], chart_bar(value, scale, 26, colour, None if design == best_bar else bar),
                                              paint('%.3f' % value, 'bold'), paint(verdict, colour)))
         lines.append('')
     return lines[:-1]
@@ -369,22 +379,22 @@ def reading_lines(data: dict, res: dict, problems: list) -> list:
     lines = [paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold') if problems else
              paint('  Health: fine. Nothing needs you.', 'green')]
     ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro', 'reference'))}
-    if BAR in res and ours:
+    best_bar = bar_of(res)
+    if best_bar and ours:
         best = min(ours, key=lambda d: average(ours[d], 'dev'))
-        bar, mine = average(res[BAR], 'dev'), average(ours[best], 'dev')
+        bar, mine = average(res[best_bar], 'dev'), average(ours[best], 'dev')
         _, colour, verdict = against(mine, bar)
         lines.append('  Best of ours is "%s": %.3f against MoGe-2\'s %.3f, %s.' % (
             NAMES.get(best, best).replace('Ours: ', ''), mine, bar, paint(verdict, colour)))
-        shape, bar_shape = average(ours[best], 'shape'), average(res[BAR], 'shape')
+        shape, bar_shape = average(ours[best], 'shape'), average(res[best_bar], 'shape')
         if shape > bar_shape * (1 + MARGIN):
             lines.append('  It trails most on shape: %.3f against %.3f with each picture\'s size fixed.'
                          % (shape, bar_shape))
-        cost = data['cost']
-        if BAR in cost and 'detail_depth' in cost:
-            lines.append(paint('  Not like-for-like yet: MoGe-2 has %.1fx the weights and %.1fx the computation'
-                               % (cost[BAR]['params_M'] / cost['detail_depth']['params_M'],
-                                  cost[BAR]['inference_GFLOP'] / cost['detail_depth']['inference_GFLOP']), 'yellow'))
-            lines.append(paint('  of our base design, all 12 pretrained layers to our 8, and a richer loss.', 'yellow'))
+        cost, mine_model = data['cost'], 'detail12' if best.startswith('detail12') else best
+        if BAR in cost and mine_model in cost:
+            lines.append(paint('  MoGe-2 has %.1fx the weights and %.1fx the computation of that design.'
+                               % (cost[BAR]['params_M'] / cost[mine_model]['params_M'],
+                                  cost[BAR]['inference_GFLOP'] / cost[mine_model]['inference_GFLOP']), 'yellow'))
     hurt = []
     for design, runs in res.items():
         nyu, known = average(runs, 'nyu'), average(runs, 'nyu_known')
