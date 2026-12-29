@@ -1,0 +1,28 @@
+# Where the finished models lose accuracy (2026-12-28, development photos, camera unknown)
+
+Data: `rtx4080/analysis/` (per photo), made by `research_reset/match/remote/diagnose.py`.  Its raw errors equal the
+official scores for all eight runs.  One seed each.  ARKit = real rooms, Hypersim = rendered; 300 photos each.
+
+| | ARKit ours (base) | ARKit MoGe-2 copy | Hypersim ours | Hypersim MoGe-2 |
+|---|---:|---:|---:|---:|
+| raw error | 0.312 | 0.261 | 0.225 | 0.193 |
+| after fixing overall size | 0.130 | 0.092 | 0.184 | 0.133 |
+| after best scale and shift | 0.106 | 0.076 | 0.151 | 0.107 |
+| size-fixed, depth edges | 0.218 | 0.173 | 0.251 | 0.198 |
+| size-fixed, flat surfaces | 0.128 | 0.090 | 0.177 | 0.126 |
+| focal length, mean abs log error | 0.047 | 0.139 | 0.025 | 0.034 |
+
+1. **On real rooms most of the error is the overall size, for every model.**  Fixing it takes ours from 0.312 to 0.130
+   and MoGe-2 from 0.261 to 0.092.  The two models' size errors move together (correlation 0.71), and both pull towards a
+   typical distance (size error against true distance: slope -0.33 ours, -0.23 MoGe-2).
+2. **The gap to MoGe-2 is mostly shape, and it is broad.**  With size fixed, MoGe-2 is better on 85 % (ARKit) and 89 %
+   (Hypersim) of photos.  The raw gap, by contrast, comes mostly from a tenth of the photos (size failures).
+3. **The shape gap is as large on flat surfaces as at edges** (Hypersim +0.051 flat, +0.053 edges).  So missing fine
+   detail is not the main cause.  *Prediction, before its result:* the pyramid decoder alone will not close the gap.
+4. **The camera guess is not the problem:** ours is closer to the true focal length than the copy's.
+5. The Depth Pro copies flatten the depth range on Hypersim (predicted spread 0.72 of true, against 0.88).
+
+## Training two jobs at once (measured)
+
+`detail12` alone 0.196 s/step; with a study job beside it 0.462, the study job 0.375.  Each ran at under half speed, so
+the total was lower than one at a time.  The study was paused again.  Free memory is not free computing power here.

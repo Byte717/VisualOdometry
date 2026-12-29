@@ -25,3 +25,8 @@ Runs: `rtx4080/manifests/jobs.json` (7, hypotheses in `PREREG.md`), about 6 h.
 If the machine restarts: start them again with
 `nohup setsid sh DepthModelMax_Research/campaigns/why_20261228/rtx4080/run_after.sh > /dev/null 2>&1 &` (finished runs
 are skipped), and start the study with `run.sh` once they are over.
+
+## Check-ins and analysis (22:15-22:30)
+
+The new set started at 22:12.  A recurring check every 30 minutes was set in the owner's Claude session (session-only):
+progress, failures, `diagnose.py` on newly finished runs, findings in `ANALYSIS.md`.
