@@ -158,3 +158,27 @@ needs at least three paired seeds, shown with their range.
 
 The paused recurrent-depth study is left as arranged: it resumes when this queue ends.  Two reviewers would keep it
 paused (old photo set, 8-block base); it is the only test queued of looping and JEPA.
+
+## Stage 8: the size round (written %H:%M; seeds 0-2 known and explored; no seed-3 and no still-view result)
+Reviews: `../why_20261228/reviews/SIZE_*.md`.  Measured (Opus, checked by the lead on a Mac copy): the lean to "too
+big" is mostly our focal head guessing 5-6 % long on photos as they are (with the camera given the size is unbiased on
+training photos).  Training zooms 0.8-1.25, so no photo is ever exactly as it is and every zoom-out has a grey border; a
+3-pixel grey margin on a test photo moves our size by -0.06 to -0.07 (log).
+
+**8a. Centring** (`remote/centre.py`, after training, both models): size and focal constants from 2 photos per training
+room, as they are.  A separate protocol, "centred", reported beside the stage-6 verdict and never in place of it.
+Keep it as a standard step if on runs not yet seen (ours seed 3, then every later run) centred raw is lower than
+uncentred and camera-given raw is no more than 2 % worse.  The copy gets the same, both readouts, lower per seed.
+
+**8b. Still views** (`--still 0.5`: half of the training photos are taken as they are, so without zoom or border; same
+photos, crops and colour draws otherwise).  Ours seeds 0-2 against the same seeds without it, both uncentred.  Adopt if
+the 3-pixel margin moves size by less than 0.02 in every seed, mean raw is at least 5 % lower with both sets better,
+and shape and camera-given raw are each no more than 2 % worse.  If adopted, the copy gets the same photos (seeds 0-2)
+before any comparison with it.
+
+**Amendments** (before any result they affect)
+- Stage 7 (averaged weights): its pairs are every later run that keeps the average; our seed 4 and the copy's seed 3 are
+  dropped from the queue.
+- Stage 7b (16,000 steps): the two runs use whichever recipe 8b picks, against 8,000-step runs of that recipe.
+Not run: a per-photo size loss (two reviewers) and other size heads; Opus measured that the log-symmetric loss is not a
+cause and that attention, spatial and multi-layer readouts on frozen features give no consistent gain.
