@@ -25,7 +25,8 @@ import sys
 import time
 from pathlib import Path
 
-CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
+CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
+             ('Study', 'recurrent_depth_20261228/rtx4080'))
 COST = 'recurrent_depth_20261228/manifests/cost.json'
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
@@ -42,9 +43,16 @@ NAMES = {
     'detail_depth_wide': 'Ours: zoom crops 1-2x', 'detail_depth_narrow': 'Ours: zoom crops 1-1.25x',
     'detail_ray_wide': 'Ours: camera rays as input', 'detail_focal_wide': 'Ours: separate focal branch',
     'detail_depth_jepa_mask': 'Ours: JEPA pretraining (mask)', 'detail_depth_jepa_dense': 'Ours: JEPA pretraining (dense)',
+    'detail_pyramid': 'Ours: pyramid decoder', 'detail_patches': 'Ours: MoGe-like losses',
+    'detail12_affine': 'Ours: 12 layers + shape loss', 'reference_simple': 'MoGe-2 copy, our simple loss',
+    'reference_fit': 'MoGe-2 copy, rescored control',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
 QUESTIONS = (
+    ('detail_pyramid', 'detail12', 'Does the new pyramid decoder help?', 'better'),
+    ('detail_patches', 'detail_depth', 'Do MoGe-like losses help our design?', 'better'),
+    ('detail12_affine', 'detail12', 'Does a shape-only loss help?', 'better'),
+    ('reference_simple', 'reference_fit', 'Is our simple loss as good as MoGe-2\'s, on its own network?', 'same'),
     ('detail_shared', 'detail_once', 'Does looping the layers 4 times beat running them once?', 'better'),
     ('detail_shared', 'detail_untied', 'Do looped layers keep up with separate ones (fewer weights)?', 'same'),
     ('detail_shared', 'detail_depth', 'Does the looped design beat our base design?', 'better'),
@@ -163,7 +171,7 @@ def collect() -> dict:
                  and not p[1].startswith('sh ')]
         wrapper = _read(base / 'logs/pid').strip()
         out['queues'].append({'title': title, 'folder': str(base), 'alive': bool(queue),
-                              'starting': not queue and any(str(p[0]) == wrapper for p in procs),
+                              'starting': not queue and wrapper.isdigit() and Path('/proc', wrapper).exists(),
                               'paused': bool(queue) and queue[0][2] in 'Tt',
                               'jobs': [_job(base, j, procs, ended) for j in jobs]})
     out['downloads'] = []
@@ -315,7 +323,7 @@ def question_lines(res: dict) -> list:
 def reading_lines(data: dict, res: dict, problems: list) -> list:
     lines = [paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold') if problems else
              paint('  Health: fine. Nothing needs you.', 'green')]
-    ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro'))}
+    ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro', 'reference'))}
     if BAR in res and ours:
         best = min(ours, key=lambda d: average(ours[d], 'dev'))
         bar, mine = average(res[BAR], 'dev'), average(ours[best], 'dev')
@@ -378,6 +386,8 @@ def render(data: dict, config: dict) -> str:
     lines, problems, ahead = [top], [], 0.0
     for queue in data['queues']:
         jobs = queue['jobs']
+        if not jobs:
+            continue
         done = sum(j['status'] == 'done' for j in jobs)
         left = sum(minutes_left(j, data, rate) for j in jobs)
         if jobs and done == len(jobs):
@@ -387,7 +397,7 @@ def render(data: dict, config: dict) -> str:
         elif queue['alive']:
             state = paint('RUNNING', 'green', 'bold')
         elif queue['starting']:
-            state = paint('STARTING (checking everything first)', 'yellow', 'bold')
+            state = paint('NOT STARTED YET (waiting or checking)', 'yellow', 'bold')
         else:
             state = paint('STOPPED with %d runs left' % (len(jobs) - done), 'red', 'bold')
             problems.append('%s queue stopped' % queue['title'])

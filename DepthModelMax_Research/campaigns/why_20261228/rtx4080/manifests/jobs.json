@@ -1,0 +1,66 @@
+[
+ {
+  "run": "detail12__long",
+  "args": [
+   "--model",
+   "detail12",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail_pyramid__long",
+  "args": [
+   "--model",
+   "detail_pyramid",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ],
+  "module": "variants_arch"
+ },
+ {
+  "run": "detail_patches__long",
+  "args": [
+   "--model",
+   "detail_patches",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ],
+  "module": "variants_loss"
+ },
+ {
+  "run": "detail12_affine__long",
+  "args": [
+   "--model",
+   "detail12_affine",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ],
+  "module": "variants_scale"
+ },
+ {
+  "run": "reference_fit__long",
+  "module": "remote.rescore_fit",
+  "args": []
+ },
+ {
+  "run": "reference_simple__long",
+  "args": [
+   "--model",
+   "reference_simple",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ],
+  "module": "variants_loss"
+ }
+]
