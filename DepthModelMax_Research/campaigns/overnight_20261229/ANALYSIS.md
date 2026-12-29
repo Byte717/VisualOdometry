@@ -10,3 +10,21 @@ against 0.242.  22.9 M weights against 35.1 M.  Opus predicted .225.
 Where the rest is (ARKit dev, raw / signed log size bias; after the result, so a hint, not a test):
 photos under 1 m (91 of 300): ours 0.430 / +0.27, copy (own readout) 0.394 / +0.15; photos over 1 m: ours 0.191 / -0.01,
 copy 0.203 / -0.07.  Our design is ahead on the farther photos and loses on close-ups, which it sizes too big.
+
+One wrong label: ARKit dev photo 47895666/368861.194 is a whole washing machine labelled at 0.11 m.  Every model fails
+it.  It and the two other photos nearer than 0.3 m make 0.012 of each dev score; without them ours 0.212, the copy 0.209.
+It stays in every score.
+
+## Test A: one size constant per model, fitted on 360 new rooms (protocol "calibrated"; 03:45)
+| | size offset there | constant | dev raw, plain -> calibrated |
+|---|---:|---:|---|
+| detail12_moge5 | +0.038 +- 0.011 | -0.085 | 0.2240 -> 0.2172 |
+| detail12 | +0.025 +- 0.011 | -0.070 | 0.2341 -> 0.2309 |
+| copy, better readout | -0.050 +- 0.011 | -0.015 | 0.2172 -> 0.2159 |
+| detail_vitb | -0.003 +- 0.010 | -0.030 | 0.2087 -> 0.2074 |
+
+Calibrated, ours and the copy are level (0.2172 against 0.2159).  The offset is just under the 0.04 set for "real".  Ours
+gains much more from the constant than the copy does: the score charges too-large harder, and our loss does not.
+## Test B: the grey border
+At 0.8 on the grey canvas our predicted size moves -0.01 (ARKit) and -0.04 (Hypersim), the copy's +0.11 and +0.10.  Not
+the cause of our offset on real photos.

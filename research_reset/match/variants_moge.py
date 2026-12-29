@@ -65,7 +65,7 @@ def shape_terms(q, depth, valid, K, sharp, normals=False):
 
 class Detail12Moge(variants_loss.DetailGlobal, variants.Detail12):
     name = 'detail12_moge'
-    weight, split = 1.0, False
+    weight, split, relative = 1.0, False, False
 
     def parts(self, batch):
         """Our own terms and MoGe-2's, both unsummed, with the log-depth field they pull on."""
@@ -91,6 +91,13 @@ class Detail12Moge(variants_loss.DetailGlobal, variants.Detail12):
             ours['shape'] = .5 * c._masked(c._robust(field + level[:, None, None] - log_gt), valid)
             ours['size'] = size(estimate)
             ours['size_known'] = .5 * size(K)
+        if self.relative:
+            # The score is |predicted / true - 1|, which charges "too big" more than "too small"; the log error charges
+            # them alike.  On the one number that sets the size, the mean of the field, swap the metric term's log
+            # gradient for the score's: `u` moves only with that mean, and its robust log part cancels the metric one.
+            scene, log_gt = field.mean((-2, -1)), depth.log()
+            u = self._log_z(image, field, estimate).detach() + (scene - scene.detach())[:, None, None]
+            ours['rel_size'] = c._masked((u.clamp(-9, 9).exp() / depth - 1).abs() - c._robust(u - log_gt), valid)
         q = (field - field.mean((-2, -1), keepdim=True)).clamp(-7, 7).exp()
         return ours, shape_terms(q, depth, valid, K, batch['sharp'].bool()), field
 
@@ -113,7 +120,12 @@ class Detail12Moge5Split(Detail12Moge5):
     split = True
 
 
-BUILDERS = {cls.name: cls for cls in (Detail12Moge, Detail12Moge5, Detail12Moge5Split)}
+class Detail12Moge5Rel(Detail12Moge5):
+    name = 'detail12_moge5_rel'
+    relative = True
+
+
+BUILDERS = {cls.name: cls for cls in (Detail12Moge, Detail12Moge5, Detail12Moge5Split, Detail12Moge5Rel)}
 
 
 if __name__ == '__main__':

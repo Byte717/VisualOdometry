@@ -73,3 +73,15 @@ compare calibrated with calibrated only.  The confirmation set may veto.
 ## Test B: the grey border
 Development photos at 0.8 on the grey canvas.  If the size offset moves by 0.04 or more, train the chosen loss with no
 zoom-out padding (`--zoom-min 1.0`); otherwise drop the idea.
+
+## Stage 4 (written 03:47, after `detail12_moge5` and Tests A and B; before `detail12_all` had a result)
+Advice: `../why_20261228/reviews/NEXT_*.md`.  Dropped: `detail12_moge5_split` (2 of 3 reviewers), `detail12_all16k`
+(all three, as an unconditional run), training without grey borders (Test B: our size moves by -0.01 on real photos).
+Queue: detail12_moge5_all, moge_s_all, reference_fit_all, detail12_moge5_rel, moge_s_all seed 1 and its rescore.  Our
+seed 1 goes in once the leading recipe is known.  If the data rule says old photos, `rel` runs on old photos and the
+copy's seed runs are dropped or moved to old photos.
+
+`detail12_moge5_rel`: the field's mean takes the gradient of |predicted / true - 1| (the score) in place of the metric
+term's log error.  Hypothesis: the size offset on close real photos falls.  Control `detail12_moge5` on the same photos.
+Adopt if dev raw improves by 0.003 or more, the signed size bias under 1 m moves 0.05 or more towards zero, and neither
+ARKit photos over 1 m nor Hypersim get more than 2 % worse.
