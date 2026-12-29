@@ -45,10 +45,11 @@ NAMES = {
     'detail_depth_jepa_mask': 'Ours: JEPA pretraining (mask)', 'detail_depth_jepa_dense': 'Ours: JEPA pretraining (dense)',
     'detail_pyramid': 'Ours: pyramid decoder', 'detail_patches': 'Ours: MoGe-like losses',
     'detail12_affine': 'Ours: 12 layers + shape loss', 'reference_simple': 'MoGe-2 copy, our simple loss',
-    'reference_fit': 'MoGe-2 copy, rescored control',
+    'reference_fit': 'MoGe-2 copy, rescored control', 'detail_vitb': 'Ours: bigger encoder (ViT-B)',
 }
 # (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
 QUESTIONS = (
+    ('detail_vitb', 'detail12', 'Does a bigger encoder help?', 'better'),
     ('detail_pyramid', 'detail12', 'Does the new pyramid decoder help?', 'better'),
     ('detail_patches', 'detail_depth', 'Do MoGe-like losses help our design?', 'better'),
     ('detail12_affine', 'detail12', 'Does a shape-only loss help?', 'better'),

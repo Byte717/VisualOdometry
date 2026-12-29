@@ -14,6 +14,7 @@ Runs: RTX 4080, seed 0, 8,000 steps, the same 9,049 photos as the level field's 
 | W3 | detail12_affine | detail12 | does a shape-only auxiliary loss help | not 5 % better |
 | W4 | detail_patches | detail_depth__long | does MoGe-like global + local supervision transfer | not 5 % better |
 | W5 | reference_simple | reference_fit | is our simple loss enough on MoGe-2's own network | (B 5 % better: the loss matters) |
+| W6 | detail_vitb | detail12 | does a bigger encoder (ViT-B, 88 M weights in all) help | not 5 % better |
 
 `reference_fit` is not trained: it scores `moge_s__long`'s weights through the differentiable camera readout that
 `reference_simple` uses, so W5 compares losses and not readouts.
