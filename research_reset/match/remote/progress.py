@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Progress of the runs on the GPU machine, seen from this computer.
+
+  ./progress           one look
+  ./progress -w        refresh every 60 s (-w 20 for every 20 s); Ctrl+C stops
+
+The machine's address is read from box.local beside this file, which is not in git:
+  host=user@address
+  port=22
+  folder=/path/to/the/copy/of/this/repository
+
+Nothing is changed on the GPU machine: this file is piped to its python, which reads the run folders and prints JSON.
+Standard library only.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
+COST = 'recurrent_depth_20261228/manifests/cost.json'
+BAR = 'moge_s'        # the design to beat
+MARGIN = 0.05         # under 5 % counts as no difference (the screen rule in PREREG.md)
+STALE = 6 * 60        # a running job that has not logged for this long is flagged
+
+NAMES = {
+    'moge_s': 'MoGe-2 copy (the one to beat)', 'depthpro_s': 'Depth Pro copy',
+    'depthpro_s_nofov': 'Depth Pro copy, no focal net', 'depthpro_s_one': 'Depth Pro copy, one shared ViT',
+    'detail_depth': 'Ours: base design', 'ray_range': 'Ours: ray range', 'tile_depth': 'Ours: tiles',
+    'detail_shared': 'Ours: layers looped x4', 'detail_once': 'Ours: same layers run once',
+    'detail_untied': 'Ours: separate layers', 'detail_loop': 'Ours: loop replay', 'detail12': 'Ours: 12 encoder layers',
+    'detail_depth_8700': 'Ours: base, 8700 steps', 'detail_local': 'Ours: MoGe-like shape loss',
+    'detail_depth_wide': 'Ours: zoom crops 1-2x', 'detail_depth_narrow': 'Ours: zoom crops 1-1.25x',
+    'detail_ray_wide': 'Ours: camera rays as input', 'detail_focal_wide': 'Ours: separate focal branch',
+    'detail_depth_jepa_mask': 'Ours: JEPA pretraining (mask)', 'detail_depth_jepa_dense': 'Ours: JEPA pretraining (dense)',
+}
+# (A, B, question, kind): "better" asks whether A beats B, "same" whether A keeps up with B.  From PREREG.md.
+QUESTIONS = (
+    ('detail_shared', 'detail_once', 'Does looping the layers 4 times beat running them once?', 'better'),
+    ('detail_shared', 'detail_untied', 'Do looped layers keep up with separate ones (fewer weights)?', 'same'),
+    ('detail_shared', 'detail_depth', 'Does the looped design beat our base design?', 'better'),
+    ('detail12', 'detail_depth', 'Do four more encoder layers help?', 'better'),
+    ('detail_local', 'detail_depth', 'Does a MoGe-like shape loss help our design?', 'better'),
+    ('detail_loop', 'detail_depth', 'Does loop replay help?', 'better'),
+    ('detail_loop', 'detail12', 'Is replay as good as real extra layers?', 'same'),
+    ('detail_focal_wide', 'detail_depth_wide', 'Does a separate focal branch help?', 'better'),
+    ('detail_ray_wide', 'detail_depth_wide', 'Does giving it camera rays help?', 'better'),
+    ('detail_depth_wide', 'detail_depth_narrow', 'Does training on wider zooms help?', 'better'),
+    ('detail_depth_jepa_mask', 'detail_depth_8700', 'Does JEPA pretraining beat more labelled steps?', 'better'),
+    ('detail_depth_jepa_dense', 'detail_depth_jepa_mask', 'Is dense JEPA better than mask JEPA?', 'better'),
+)
+
+
+# ---------------------------------------------------------------- runs on the GPU machine
+
+def _read(path: Path) -> str:
+    try:
+        return path.read_text(errors='replace')
+    except OSError:
+        return ''
+
+
+def _json(path: Path, default):
+    try:
+        return json.loads(_read(path))
+    except ValueError:
+        return default
+
+
+def _lines(path: Path) -> list:
+    out = []
+    for line in _read(path).splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass                                    # a half-written last line
+    return out
+
+
+def _processes() -> list:
+    found = []
+    for d in Path('/proc').iterdir():
+        if d.name.isdigit():
+            cmd = _read(d / 'cmdline').replace('\0', ' ')
+            if 'research_reset.match' in cmd:
+                state = re.search(r'^State:\s+(\S)', _read(d / 'status'), re.M)
+                found.append((int(d.name), cmd, state.group(1) if state else '?'))
+    return found
+
+
+def _gpu():
+    for exe in ('/usr/lib/wsl/lib/nvidia-smi', 'nvidia-smi'):
+        try:
+            out = subprocess.run([exe, '--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu',
+                                  '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=15)
+            if out.returncode == 0:
+                return [int(float(x)) for x in out.stdout.splitlines()[0].split(',')]
+        except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+            pass
+    return None
+
+
+def _job(base: Path, job: dict, procs: list, ended: dict) -> dict:
+    run = job['run']
+    args = [str(a) for a in job.get('args', [])]
+    after = dict(zip(args, args[1:]))
+    folder = base / 'experiments' / run
+    item = {'run': run, 'model': after.get('--model'), 'steps': int(after.get('--steps', 0))}
+    result = _json(folder / 'result.json', {})
+    mine = [p for p in procs if ' --run %s ' % run in p[1] + ' ']
+    end = ended.get(run)
+    if result.get('status') == 'complete' or (end and end.get('exit') == 0):
+        item['status'] = 'done'
+    elif mine:
+        item['status'] = 'paused' if mine[0][2] in 'Tt' else 'running'
+    else:
+        item['status'] = 'failed' if end else 'waiting'
+    log = folder / 'train.jsonl'
+    rows = [r for r in _lines(log) if 'step' in r and 'seconds' in r]
+    if rows:
+        first, last = rows[-min(11, len(rows))], rows[-1]
+        item['step'] = last['step']
+        item['age'] = max(0.0, time.time() - log.stat().st_mtime)
+        span = last['step'] - first['step']
+        recent = (last['seconds'] - first['seconds']) / span if span > 0 else last['seconds'] / max(1, last['step'])
+        item['sps'] = recent if item['status'] != 'done' else last['seconds'] / max(1, last['step'])
+        losses = [r['loss'] for r in rows if 'loss' in r]
+        item['bad_loss'] = any(not math.isfinite(x) for x in losses[-20:])
+        if len(losses) >= 40:
+            item['loss_early'], item['loss_now'] = statistics.median(losses[5:25]), statistics.median(losses[-20:])
+    if item['status'] == 'done' and result.get('splits'):
+        item['splits'] = {k: {m: v.get(m) for m in ('absrel', 'absrel_si')} for k, v in result['splits'].items()}
+    if item['status'] == 'failed':
+        item['tail'] = _read(base / 'logs' / (run + '.log')).strip().splitlines()[-2:]
+    return item
+
+
+def collect() -> dict:
+    root = Path('DepthModelMax_Research/campaigns')
+    procs = _processes()
+    out = {'now': time.time(), 'gpu': _gpu(), 'disk_free_gb': shutil.disk_usage('.').free / 1e9,
+           'cost': _json(root / COST, {}), 'queues': []}
+    for title, sub in CAMPAIGNS:
+        base = root / sub
+        jobs = _json(base / 'manifests/jobs.json', [])
+        jobs = jobs.get('jobs', []) if isinstance(jobs, dict) else jobs
+        ended = {}
+        for e in _lines(base / 'events.jsonl'):
+            if e.get('event') == 'job_start':
+                ended.pop(e.get('run'), None)
+            elif e.get('event') == 'job_end':
+                ended[e.get('run')] = e
+        queue = [p for p in procs if 'research_reset.match.queue' in p[1] and sub + '/manifests/jobs.json' in p[1]
+                 and not p[1].startswith('sh ')]
+        wrapper = _read(base / 'logs/pid').strip()
+        out['queues'].append({'title': title, 'folder': str(base), 'alive': bool(queue),
+                              'starting': not queue and any(str(p[0]) == wrapper for p in procs),
+                              'paused': bool(queue) and queue[0][2] in 'Tt',
+                              'jobs': [_job(base, j, procs, ended) for j in jobs]})
+    return out
+
+
+# ---------------------------------------------------------------- picture on this computer
+
+COLOUR = True
+
+
+def paint(text: str, *styles: str) -> str:
+    codes = {'bold': '1', 'dim': '2', 'red': '31', 'green': '32', 'yellow': '33', 'blue': '34', 'cyan': '36'}
+    return '\033[%sm%s\033[0m' % (';'.join(codes[s] for s in styles), text) if COLOUR and styles else text
+
+
+def design_of(run: str):
+    m = re.match(r'^(.*?)(?:_s(\d))?__long$', run)
+    return (m.group(1), int(m.group(2) or 0)) if m else (None, 0)
+
+
+def span(minutes: float) -> str:
+    minutes = max(1, int(round(minutes)))
+    return '%d min' % minutes if minutes < 60 else '%d h %02d min' % (minutes // 60, minutes % 60)
+
+
+def clock(seconds_from_now: float) -> str:
+    return time.strftime('%a %H:%M', time.localtime(time.time() + seconds_from_now))
+
+
+def seconds_per_gflop(data: dict) -> float:
+    rates = [j['sps'] / data['cost'][j['model']]['train_GFLOP_per_photo'] for q in data['queues'] for j in q['jobs']
+             if j['status'] == 'done' and j.get('sps') and j.get('model') in data['cost']]
+    return statistics.median(rates) if rates else 0.0009
+
+
+def minutes_left(job: dict, data: dict, rate: float) -> float:
+    if job['status'] == 'done':
+        return 0.0
+    cost = data['cost'].get(job.get('model') or '', {}).get('train_GFLOP_per_photo')
+    sps = job['sps'] if job.get('sps') and job['status'] == 'running' else rate * cost if cost else 0.05
+    return max(0, job['steps'] - job.get('step', 0)) * sps / 60 + 3          # about 3 min to score a run
+
+
+def current_lines(job: dict, data: dict, rate: float) -> list:
+    design, seed = design_of(job['run'])
+    name = NAMES.get(design, job['run'].replace('__long', ''))
+    done = job.get('step', 0) / max(1, job['steps'])
+    bar = '#' * int(done * 30) + '-' * (30 - int(done * 30))
+    lines = ['  now   %s  %s' % (paint(name, 'bold'), paint('seed %d' % seed, 'dim')),
+             '        [%s] %3.0f%%  step %d of %d  %s' % (paint(bar, 'cyan'), 100 * done, job.get('step', 0), job['steps'],
+                                                     paint('%.2f s/step' % job['sps'], 'dim') if job.get('sps') else '')]
+    health = []
+    if job['status'] == 'paused':
+        health.append(paint('paused on purpose', 'yellow'))
+    elif job.get('age', 0) > STALE:
+        health.append(paint('NO UPDATE for %s: may be stuck' % span(job['age'] / 60), 'red', 'bold'))
+    elif done >= 0.999:
+        health.append(paint('trained, now scoring', 'green'))
+    else:
+        health.append('%s left' % span(minutes_left(job, data, rate)))
+    if job.get('bad_loss'):
+        health.append(paint('LOSS IS NOT A NUMBER: bad', 'red', 'bold'))
+    elif 'loss_now' in job:
+        falling = job['loss_now'] < 0.9 * job['loss_early']
+        health.append(paint('loss %.2f -> %.2f, %s' % (job['loss_early'], job['loss_now'],
+                                                       'learning' if falling else 'barely falling'),
+                            'green' if falling else 'yellow'))
+    lines.append('        ' + '  |  '.join(health))
+    return lines
+
+
+def results_by_design(data: dict) -> dict:
+    out: dict = {}
+    for queue in data['queues']:
+        for job in queue['jobs']:
+            design, seed = design_of(job['run'])
+            s = job.get('splits')
+            if design and s and 'arkit_dev_U' in s and 'hypersim_dev_U' in s:
+                def mean(metric, kind):
+                    return (s['arkit_dev_%s' % kind][metric] + s['hypersim_dev_%s' % kind][metric]) / 2
+                out.setdefault(design, {}).setdefault(seed, {
+                    'dev': mean('absrel', 'U'), 'shape': mean('absrel_si', 'U'), 'known': mean('absrel', 'K'),
+                    'arkit': s['arkit_dev_U']['absrel'], 'hyp': s['hypersim_dev_U']['absrel'],
+                    'nyu': s.get('nyu_U', {}).get('absrel'), 'nyu_known': s.get('nyu_K', {}).get('absrel')})
+    return out
+
+
+def average(runs: dict, key: str):
+    values = [r[key] for r in runs.values() if r.get(key) is not None]
+    return sum(values) / len(values) if values else None
+
+
+def against(value: float, reference: float):
+    change = (value - reference) / reference
+    if change <= -MARGIN:
+        return change, 'green', '%.0f%% better' % (-100 * change)
+    if change >= MARGIN:
+        return change, 'red', '%.0f%% worse' % (100 * change)
+    return change, 'yellow', 'level (%+.0f%%)' % (100 * change)
+
+
+def results_lines(res: dict) -> list:
+    if not res:
+        return ['  none finished yet']
+    bar = average(res[BAR], 'dev') if BAR in res else None
+    lines = [paint('  %-32s %4s %6s  %-14s %6s %6s' % ('design', 'runs', 'error', 'vs MoGe-2', 'shape', 'NYU'), 'dim')]
+    for design, runs in sorted(res.items(), key=lambda kv: average(kv[1], 'dev')):
+        verdict, colour = '-', 'dim'
+        if bar and design != BAR:
+            _, colour, verdict = against(average(runs, 'dev'), bar)
+        nyu = average(runs, 'nyu')
+        lines.append('  %-32s %4d %s  %s %6.3f %6s' % (
+            NAMES.get(design, design), len(runs), paint('%6.3f' % average(runs, 'dev'), 'bold'),
+            paint('%-14s' % verdict, colour), average(runs, 'shape'), '%.3f' % nyu if nyu is not None else '-'))
+    return lines
+
+
+def question_lines(res: dict) -> list:
+    lines, waiting = [], 0
+    for a, b, question, kind in QUESTIONS:
+        seeds = sorted(set(res.get(a, {})) & set(res.get(b, {})))
+        if not seeds:
+            waiting += 1
+            continue
+        runs_a, runs_b = {s: res[a][s] for s in seeds}, {s: res[b][s] for s in seeds}
+        change = sum((runs_a[s]['dev'] - runs_b[s]['dev']) / runs_b[s]['dev'] for s in seeds) / len(seeds)
+        both = all(average(runs_a, k) < average(runs_b, k) for k in ('arkit', 'hyp'))
+        if change >= MARGIN:
+            answer = paint('NO, %.0f%% worse' % (100 * change), 'red')
+        elif change <= -MARGIN and (both or kind == 'same'):
+            answer = paint('YES, %.0f%% better' % (-100 * change), 'green')
+        elif kind == 'same':
+            answer = paint('YES, level (%+.0f%%)' % (100 * change), 'green')
+        else:
+            answer = paint('not so far (%+.0f%%, too small to call)' % (100 * change), 'yellow')
+        weight = {1: '1 run each: a hint', 2: '2 runs each'}.get(len(seeds), '3 runs each')
+        lines += ['  ' + question, '      ' + answer + paint('   ' + weight, 'dim')]
+    if waiting:
+        lines.append(paint('  %d more questions are waiting for their runs' % waiting, 'dim'))
+    return lines
+
+
+def reading_lines(data: dict, res: dict, problems: list) -> list:
+    lines = [paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold') if problems else
+             paint('  Health: fine. Nothing needs you.', 'green')]
+    ours = {d: r for d, r in res.items() if not d.startswith(('moge', 'depthpro'))}
+    if BAR in res and ours:
+        best = min(ours, key=lambda d: average(ours[d], 'dev'))
+        bar, mine = average(res[BAR], 'dev'), average(ours[best], 'dev')
+        _, colour, verdict = against(mine, bar)
+        lines.append('  Best of ours is "%s": %.3f against MoGe-2\'s %.3f, %s.' % (
+            NAMES.get(best, best).replace('Ours: ', ''), mine, bar, paint(verdict, colour)))
+        shape, bar_shape = average(ours[best], 'shape'), average(res[BAR], 'shape')
+        if shape > bar_shape * (1 + MARGIN):
+            lines.append('  It trails most on shape: %.3f against %.3f once each picture\'s overall size is fixed.'
+                         % (shape, bar_shape))
+        cost = data['cost']
+        if BAR in cost and 'detail_depth' in cost:
+            lines.append(paint('  Not a like-for-like yet: MoGe-2 has %.1fx the weights and %.1fx the computation of our base design,'
+                               % (cost[BAR]['params_M'] / cost['detail_depth']['params_M'],
+                                  cost[BAR]['inference_GFLOP'] / cost['detail_depth']['inference_GFLOP']), 'yellow'))
+            lines.append(paint('  and it is trained with a richer loss.', 'yellow'))
+    hurt = []
+    for design, runs in res.items():
+        nyu, known = average(runs, 'nyu'), average(runs, 'nyu_known')
+        if nyu and known and nyu > known * 1.10:
+            hurt.append('%s %.3f -> %.3f' % (NAMES.get(design, design).replace(' (the one to beat)', ''), nyu, known))
+    if hurt:
+        lines.append('  Guessing the camera costs accuracy on an unfamiliar one (NYU, guessed -> told):')
+        lines += ['      ' + h for h in hurt]
+    lines.append(paint('  Error: average relative depth error, camera unknown, no rescaling. Lower is better.', 'dim'))
+    lines.append(paint('  Shape: the same after fixing each picture\'s overall size. Under 5% apart is a tie.', 'dim'))
+    return lines
+
+
+def render(data: dict, config: dict) -> str:
+    rate = seconds_per_gflop(data)
+    gpu = data.get('gpu')
+    top = paint('Depth runs on the GPU machine', 'bold') + paint('   ' + time.strftime('%a %H:%M:%S'), 'dim')
+    if gpu:
+        top += '\n  graphics card: %d%% busy, %.1f of %.0f GB, %s   disk free: %.0f GB' % (
+            gpu[0], gpu[1] / 1024, gpu[2] / 1024,
+            paint('%d C' % gpu[3], 'red' if gpu[3] >= 85 else 'green'), data['disk_free_gb'])
+    lines, problems, ahead = [top], [], 0.0
+    for queue in data['queues']:
+        jobs = queue['jobs']
+        done = sum(j['status'] == 'done' for j in jobs)
+        left = sum(minutes_left(j, data, rate) for j in jobs)
+        if jobs and done == len(jobs):
+            state = paint('FINISHED', 'green', 'bold')
+        elif queue['paused']:
+            state = paint('PAUSED until the runs above end', 'yellow', 'bold')
+        elif queue['alive']:
+            state = paint('RUNNING', 'green', 'bold')
+        elif queue['starting']:
+            state = paint('STARTING (checking everything first)', 'yellow', 'bold')
+        else:
+            state = paint('STOPPED with %d runs left' % (len(jobs) - done), 'red', 'bold')
+            problems.append('%s queue stopped' % queue['title'])
+        lines += ['', '%s  %s   %d of %d runs done' % (paint(queue['title'].upper(), 'bold', 'blue'), state, done, len(jobs))]
+        if jobs and done < len(jobs):
+            total = left + (ahead if queue['paused'] else 0)
+            if queue['alive']:
+                lines.append('  ends in about %s, around %s %s' % (span(total), clock(total * 60), paint('(rough)', 'dim')))
+            elif not queue['starting']:
+                lines.append(paint('  restart: ssh -p %s %s "cd %s && sh research_reset/match/remote/run.sh .venv/bin/python %s"'
+                                   % (config['port'], config['host'], config['folder'], queue['folder']), 'yellow'))
+            ahead += left
+        for job in jobs:
+            if job['status'] in ('running', 'paused'):
+                lines += current_lines(job, data, rate)
+                if job['status'] == 'running' and job.get('age', 0) > STALE:
+                    problems.append('%s looks stuck' % job['run'])
+                if job.get('bad_loss'):
+                    problems.append('%s loss is broken' % job['run'])
+            if job['status'] == 'failed':
+                lines.append(paint('  FAILED %s: %s' % (job['run'], ' / '.join(job.get('tail', []))[:150]), 'red'))
+                problems.append('%s failed' % job['run'])
+    res = results_by_design(data)
+    lines += ['', paint('FINISHED RUNS, best first', 'bold', 'blue')] + results_lines(res)
+    asked = question_lines(res)
+    if asked:
+        lines += ['', paint('QUESTIONS THE STUDY ASKS', 'bold', 'blue')] + asked
+    lines += ['', paint('WHAT IT MEANS', 'bold', 'blue')] + reading_lines(data, res, problems)
+    return '\n'.join(lines)
+
+
+# ---------------------------------------------------------------- command line
+
+def settings() -> dict:
+    path = Path(__file__).resolve().with_name('box.local')
+    config = {'port': '22'}
+    for line in _read(path).splitlines():
+        if '=' in line and not line.lstrip().startswith('#'):
+            key, value = line.split('=', 1)
+            config[key.strip()] = value.strip()
+    if 'host' not in config or 'folder' not in config:
+        raise SystemExit('Write host=, port= and folder= lines in %s' % path)
+    return config
+
+
+def fetch(config: dict) -> dict:
+    source = Path(__file__).read_bytes()
+    out = subprocess.run(['ssh', '-p', config['port'], '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=12', config['host'],
+                          "cd '%s' && python3 -I - --collect" % config['folder']],
+                         input=source, capture_output=True, timeout=90)
+    if out.returncode != 0:
+        raise OSError((out.stderr.decode(errors='replace').strip().splitlines() or ['no message'])[-1])
+    return json.loads(out.stdout)
+
+
+def main(argc: int, *argv: str) -> int:
+    global COLOUR
+    args = list(argv[1:])
+    if '--collect' in args:
+        print(json.dumps(collect()))
+        return 0
+    COLOUR = '--no-color' not in args and 'NO_COLOR' not in os.environ
+    every = 0
+    for i, a in enumerate(args):
+        if a in ('-w', '--watch'):
+            every = int(args[i + 1]) if i + 1 < len(args) and args[i + 1].isdigit() else 60
+    config = settings()
+    try:
+        while True:
+            try:
+                text = render(fetch(config), config)
+                code = 0
+            except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+                text = paint('Cannot read the GPU machine: %s' % error, 'red', 'bold') + \
+                    '\n  Is the Windows PC on, awake and on this network? Runs continue from their checkpoints once restarted.'
+                code = 1
+            if not every:
+                print(text)
+                return code
+            print('\033[2J\033[H' + text + paint('\n\n  refreshing every %d s, Ctrl+C to stop' % every, 'dim'), flush=True)
+            time.sleep(every)
+    except KeyboardInterrupt:
+        return 0
+
+
+if __name__ == '__main__':
+    argv = __import__('sys').argv
+    exit(main(len(argv), *argv))
