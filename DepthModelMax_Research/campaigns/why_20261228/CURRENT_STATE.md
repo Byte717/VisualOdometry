@@ -30,3 +30,14 @@ are skipped), and start the study with `run.sh` once they are over.
 
 The new set started at 22:12.  A recurring check every 30 minutes was set in the owner's Claude session (session-only):
 progress, failures, `diagnose.py` on newly finished runs, findings in `ANALYSIS.md`.
+
+## Overnight (from 2026-12-28 about 23:30)
+
+Owner, going to sleep: decide at every checkpoint how to proceed, consulting the Opus agent and OpenCode.
+- Limits kept: one training at a time on the 4080; existing data and weights only; no paid compute; study paused, not
+  discarded; scores ranked on development photos only, hypotheses written in PREREG.md before results.
+- Wake-ups: `research_reset/match/remote/watch.py` (background) and an hourly scheduled check.
+- Consultation on the next runs started (Opus agent; gpt-6.3-astra and gpt-6.2-sol-pro through OpenCode).
+- New photos: merged training lists built on the 4080 by `remote/train_more.py --make` (ARKit 26,099 photos / 447 scenes,
+  Hypersim 6,780 / 113; 20 new Hypersim scenes, 1,200 photos, held out as extra test scenes).
+- Running set ends about 03:45; the paused study then resumes by itself unless a new queue is put ahead of it.
