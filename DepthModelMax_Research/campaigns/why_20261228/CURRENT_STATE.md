@@ -83,3 +83,10 @@ Queue: detail12_metric_all (registered screen, fallback only) -> moge_s_blur_all
 fit (two-seed verdict about 14:10) -> ours seed 2 -> copy seed 2 + fit (about 17:20).  The unblurred copy seed 1 was
 removed.  Then: the confirmation set once (`remote/confirm.py`) after the dev verdict is written; after that edge/shape
 screens and `--zoom-max 1.6` with blur, per the checkpoint-6 reviews.
+
+### %H:%M: checkpoint 8 (two seeds in; three reviewers: `reviews/SWING_*.md`)
+Two-seed reading: level, not proven; seed 1 already excludes "matches" for this recipe.  Registered before any seed-2 or
+averaged-weight result (overnight PREREG, checkpoint 8): confirmation set HELD; averaged weights (screen, side copy, no
+change to training); ours 16,000 steps x2 (screen).  Queue: copy seed 2 + fits (live, averaged) -> ours 3 -> copy 3 ->
+ours 16k seeds 0, 1 -> ours 4; ends about 01:30 on 12-30, then the paused study resumes by itself.
+`train.py --ema-run` checked on the 4080: with one thread, weights with and without it are bit-identical.
