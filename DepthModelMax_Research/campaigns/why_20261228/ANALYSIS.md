@@ -41,3 +41,10 @@ the total was lower than one at a time.  The study was paused again.  Free memor
 (-0.001 to +0.004), and no gain at depth edges (+0.002).  The new decoder does not help on the development photos, at
 24.3 M weights against 22.9 M.  As predicted here and by all three reviewers (their expected errors, 0.241-0.258, were
 all too high).  Report-only: NYU 0.197 against 0.228.
+
+## W4: MoGe-like losses on the 8-block base (23:44, seed 0)
+
+`detail_patches` 0.258 against `detail_depth` 0.269 (4.0 % better; scene-paired -0.011, 95 % -0.020 to -0.002).  Shape
+0.121 / 0.172 against 0.130 / 0.184 (-7 % and -6 %; -0.011, -0.018 to -0.004), edges and flat areas alike.  Better on
+both sets, but under both bars (5 % raw, 8 % shape).  NYU 0.295 against 0.274 (report-only).  Predictions: Opus .257 and
+sol .257 "no pass" (right); astra .251 "pass" (wrong).

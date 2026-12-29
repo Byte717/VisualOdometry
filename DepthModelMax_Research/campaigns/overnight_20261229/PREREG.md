@@ -27,3 +27,11 @@ Every run: fresh DINOv2-S, batch 6 ARKit + 2 Hypersim, train.py defaults, seed 0
   below zero; "matches" if the interval's upper end is below +0.011 (5 % of 0.227); otherwise behind or not told apart.
   Either verdict needs seeds 1 of both, and the confirmation set agreeing in direction.
 - One seed is a screen, not a result.
+
+## Stage 2 (added 2026-12-28 23:50, after `detail_patches`, before stage 1 had started)
+| run | compared with | hypothesis |
+|---|---|---|
+| detail12_patches_all (8k) | detail12_all | the MoGe-like loss keeps its gain on 12 blocks: shape about 5 % better, raw about 3 % |
+
+Why: on 8 blocks it gave raw -4 % and shape -7 % on both sets (a signal under the bars); all three plans port it on such a
+signal.  Runs after `moge_s_all`, before the 16,000-step run.  If stage 1 says to train on the old photos, it uses those.
