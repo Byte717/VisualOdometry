@@ -63,3 +63,13 @@ Order (replaces stages 1 and 2; `detail12_patches_all` dropped: its terms are a 
 
 Rules as above.  "Beats" the copy: ours minus the copy (lower readout), raw, 95 % scene interval below zero; "matches":
 its upper end below +0.011.  Seeds 1 of both, and the confirmation set, are needed for either claim.
+
+## Test A (written 03:36, before it ran): one size constant per model
+On 2 photos of each newly downloaded ARKit room (unseen by the old-photo models, confirmation rooms excluded), for
+detail12_moge5, detail12, detail_vitb and the copy (better readout): mean signed log size offset per room, and the
+constant that minimises raw AbsRel there, applied unchanged to development.  Report every model with and without it.
+Our design's offset is "real" at 0.04 or more, "chance" under 0.02 (Opus).  A calibrated score is a separate protocol:
+compare calibrated with calibrated only.  The confirmation set may veto.
+## Test B: the grey border
+Development photos at 0.8 on the grey canvas.  If the size offset moves by 0.04 or more, train the chosen loss with no
+zoom-out padding (`--zoom-min 1.0`); otherwise drop the idea.
