@@ -65,3 +65,8 @@ again from the study folder there with the queue's PYTHONPATH: `python -m resear
 only after the queued study runs are over, or their comparisons stop being like for like.
 
 Also 21:20: three OpenCode models were asked (sandboxed, outputs only) for MoGe-2-informed designs; review before use.
+
+## Postponed behind the diagnosis runs (2026-12-28 21:40, owner's decision)
+
+The study stays paused at `detail_once_s1` step 1340 until the seven runs of `../why_20261228` end (about 04:00 on
+12-29).  Its designs build on the 8-block base; read the diagnosis results (`detail12`) before drawing conclusions from it.

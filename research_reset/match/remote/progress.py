@@ -2,7 +2,7 @@
 """Progress of the runs on the GPU machine, seen from this computer.
 
   ./progress           one look
-  ./progress -w        refresh every 60 s (-w 20 for every 20 s); Ctrl+C stops
+  ./progress -w        refresh every 60 s (-w 20 for every 20 s); Ctrl+C stops.  A short window shows the top part.
 
 The machine's address is read from box.local beside this file, which is not in git:
   host=user@address
@@ -27,7 +27,7 @@ from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
              ('Study', 'recurrent_depth_20261228/rtx4080'))
-COST = 'recurrent_depth_20261228/manifests/cost.json'
+COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
 MARGIN = 0.05         # under 5 % counts as no difference (the screen rule in PREREG.md)
@@ -144,6 +144,10 @@ def _job(base: Path, job: dict, procs: list, ended: dict) -> dict:
         item['sps'] = recent if item['status'] != 'done' else last['seconds'] / max(1, last['step'])
         losses = [r['loss'] for r in rows if 'loss' in r]
         item['bad_loss'] = any(not math.isfinite(x) for x in losses[-20:])
+        tail = [x for x in losses[3:] if math.isfinite(x)]
+        if len(tail) >= 8:
+            n = min(40, len(tail))
+            item['curve'] = [statistics.median(tail[i * len(tail) // n:(i + 1) * len(tail) // n]) for i in range(n)]
         if len(losses) >= 40:
             item['loss_early'], item['loss_now'] = statistics.median(losses[5:25]), statistics.median(losses[-20:])
     if item['status'] == 'done' and result.get('splits'):
@@ -157,7 +161,9 @@ def collect() -> dict:
     root = Path('DepthModelMax_Research/campaigns')
     procs = _processes()
     out = {'now': time.time(), 'gpu': _gpu(), 'disk_free_gb': shutil.disk_usage('.').free / 1e9,
-           'cost': _json(root / COST, {}), 'queues': []}
+           'cost': {}, 'queues': []}
+    for table in COSTS:
+        out['cost'].update({k: v for k, v in _json(root / table, {}).items() if isinstance(v, dict)})
     for title, sub in CAMPAIGNS:
         base = root / sub
         jobs = _json(base / 'manifests/jobs.json', [])
@@ -196,6 +202,28 @@ def paint(text: str, *styles: str) -> str:
     return '\033[%sm%s\033[0m' % (';'.join(codes[s] for s in styles), text) if COLOUR and styles else text
 
 
+def meter(share: float, width: int, colour: str = 'cyan') -> str:
+    filled = int(round(min(1.0, max(0.0, share)) * width))
+    return paint('\u2588' * filled, colour) + paint('\u2591' * (width - filled), 'dim')
+
+
+def chart_bar(value: float, scale: float, width: int, colour: str, mark=None) -> str:
+    """A bar from zero, in eighths of a character; mark draws the value to beat as a dotted line."""
+    full, rest = divmod(int(round(min(1.0, value / scale) * width * 8)), 8)
+    cells = ['\u2588'] * full + ([' \u258f\u258e\u258d\u258c\u258b\u258a\u2589'[rest]] if rest else [])
+    cells = (cells + [' '] * width)[:width]
+    if mark is None:
+        return paint(''.join(cells), colour)
+    at = min(width - 1, int(mark / scale * width))
+    return paint(''.join(cells[:at]), colour) + paint('\u250a', 'bold') + paint(''.join(cells[at + 1:]), colour)
+
+
+def sparkline(curve: list) -> str:
+    high, low = max(curve), min(curve)
+    low = min(low, high - 0.1 * abs(high) - 1e-9)             # a flat loss must look flat
+    return ''.join('\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588'[int(7.999 * (x - low) / (high - low))] for x in curve)
+
+
 def design_of(run: str):
     m = re.match(r'^(.*?)(?:_s(\d))?__long$', run)
     return (m.group(1), int(m.group(2) or 0)) if m else (None, 0)
@@ -228,10 +256,11 @@ def current_lines(job: dict, data: dict, rate: float) -> list:
     design, seed = design_of(job['run'])
     name = NAMES.get(design, job['run'].replace('__long', ''))
     done = job.get('step', 0) / max(1, job['steps'])
-    bar = '#' * int(done * 30) + '-' * (30 - int(done * 30))
     lines = ['  now   %s  %s' % (paint(name, 'bold'), paint('seed %d' % seed, 'dim')),
-             '        [%s] %3.0f%%  step %d of %d  %s' % (paint(bar, 'cyan'), 100 * done, job.get('step', 0), job['steps'],
-                                                     paint('%.2f s/step' % job['sps'], 'dim') if job.get('sps') else '')]
+             '        %s %3.0f%%  step %d of %d  %s' % (meter(done, 30), 100 * done, job.get('step', 0), job['steps'],
+                                                   paint('%.2f s/step' % job['sps'], 'dim') if job.get('sps') else '')]
+    if job.get('curve'):
+        lines.append('        %s %s' % (paint(sparkline(job['curve']), 'yellow'), paint('loss since the start', 'dim')))
     health = []
     if job['status'] == 'paused':
         health.append(paint('paused on purpose', 'yellow'))
@@ -285,17 +314,23 @@ def against(value: float, reference: float):
 def results_lines(res: dict) -> list:
     if not res:
         return ['  none finished yet']
-    bar = average(res[BAR], 'dev') if BAR in res else None
-    lines = [paint('  %-32s %4s %6s  %-14s %6s %6s' % ('design', 'runs', 'error', 'vs MoGe-2', 'shape', 'NYU'), 'dim')]
-    for design, runs in sorted(res.items(), key=lambda kv: average(kv[1], 'dev')):
-        verdict, colour = '-', 'dim'
-        if bar and design != BAR:
-            _, colour, verdict = against(average(runs, 'dev'), bar)
-        nyu = average(runs, 'nyu')
-        lines.append('  %-32s %4d %s  %s %6.3f %6s' % (
-            NAMES.get(design, design), len(runs), paint('%6.3f' % average(runs, 'dev'), 'bold'),
-            paint('%-14s' % verdict, colour), average(runs, 'shape'), '%.3f' % nyu if nyu is not None else '-'))
-    return lines
+    lines = []
+    for key, title in (('dev', 'error'), ('shape', 'shape only (each picture\'s size fixed)')):
+        bar = average(res[BAR], key) if BAR in res else None
+        scale = max(average(runs, key) for runs in res.values()) * 1.02
+        lines.append(paint('  %s, shorter is better%s' % (title, ', \u250a = MoGe-2' if bar else ''), 'dim'))
+        for design, runs in sorted(res.items(), key=lambda kv: average(kv[1], key)):
+            value = average(runs, key)
+            verdict, colour = 'to beat' if design == BAR else '', 'cyan'
+            if bar and design != BAR:
+                _, colour, verdict = against(value, bar)
+            name = NAMES.get(design, design).replace(' (the one to beat)', '')
+            if len(runs) > 1:
+                name += ' x%d' % len(runs)
+            lines.append('  %-31s %s %s %s' % (name[:31], chart_bar(value, scale, 26, colour, None if design == BAR else bar),
+                                             paint('%.3f' % value, 'bold'), paint(verdict, colour)))
+        lines.append('')
+    return lines[:-1]
 
 
 def question_lines(res: dict) -> list:
@@ -309,13 +344,13 @@ def question_lines(res: dict) -> list:
         change = sum((runs_a[s]['dev'] - runs_b[s]['dev']) / runs_b[s]['dev'] for s in seeds) / len(seeds)
         both = all(average(runs_a, k) < average(runs_b, k) for k in ('arkit', 'hyp'))
         if change >= MARGIN:
-            answer = paint('NO, %.0f%% worse' % (100 * change), 'red')
+            answer = paint('\u2718 NO, %.0f%% worse' % (100 * change), 'red')
         elif change <= -MARGIN and (both or kind == 'same'):
-            answer = paint('YES, %.0f%% better' % (-100 * change), 'green')
+            answer = paint('\u2714 YES, %.0f%% better' % (-100 * change), 'green')
         elif kind == 'same':
-            answer = paint('YES, level (%+.0f%%)' % (100 * change), 'green')
+            answer = paint('\u2714 YES, level (%+.0f%%)' % (100 * change), 'green')
         else:
-            answer = paint('not so far (%+.0f%%, too small to call)' % (100 * change), 'yellow')
+            answer = paint('\u2248 not so far (%+.0f%%, too small to call)' % (100 * change), 'yellow')
         weight = {1: '1 run each: a hint', 2: '2 runs each'}.get(len(seeds), '3 runs each')
         lines += ['  ' + question, '      ' + answer + paint('   ' + weight, 'dim')]
     if waiting:
@@ -335,24 +370,24 @@ def reading_lines(data: dict, res: dict, problems: list) -> list:
             NAMES.get(best, best).replace('Ours: ', ''), mine, bar, paint(verdict, colour)))
         shape, bar_shape = average(ours[best], 'shape'), average(res[BAR], 'shape')
         if shape > bar_shape * (1 + MARGIN):
-            lines.append('  It trails most on shape: %.3f against %.3f once each picture\'s overall size is fixed.'
+            lines.append('  It trails most on shape: %.3f against %.3f with each picture\'s size fixed.'
                          % (shape, bar_shape))
         cost = data['cost']
         if BAR in cost and 'detail_depth' in cost:
-            lines.append(paint('  Not a like-for-like yet: MoGe-2 has %.1fx the weights and %.1fx the computation of our base design,'
+            lines.append(paint('  Not like-for-like yet: MoGe-2 has %.1fx the weights and %.1fx the computation'
                                % (cost[BAR]['params_M'] / cost['detail_depth']['params_M'],
                                   cost[BAR]['inference_GFLOP'] / cost['detail_depth']['inference_GFLOP']), 'yellow'))
-            lines.append(paint('  and it is trained with a richer loss.', 'yellow'))
+            lines.append(paint('  of our base design, all 12 pretrained layers to our 8, and a richer loss.', 'yellow'))
     hurt = []
     for design, runs in res.items():
         nyu, known = average(runs, 'nyu'), average(runs, 'nyu_known')
         if nyu and known and nyu > known * 1.10:
             hurt.append('%s %.3f -> %.3f' % (NAMES.get(design, design).replace(' (the one to beat)', ''), nyu, known))
     if hurt:
-        lines.append('  Guessing the camera costs accuracy on an unfamiliar one (NYU, guessed -> told):')
+        lines.append('  Guessing the camera costs accuracy on a new one (NYU, guessed -> told):')
         lines += ['      ' + h for h in hurt]
-    lines.append(paint('  Error: average relative depth error, camera unknown, no rescaling. Lower is better.', 'dim'))
-    lines.append(paint('  Shape: the same after fixing each picture\'s overall size. Under 5% apart is a tie.', 'dim'))
+    lines.append(paint('  Error: average relative depth error, camera unknown. Lower is better.', 'dim'))
+    lines.append(paint('  Shape: the same with each picture\'s size fixed. Under 5% apart is a tie.', 'dim'))
     return lines
 
 
@@ -370,11 +405,11 @@ def download_lines(data: dict, problems: list) -> list:
         else:
             state = paint('STOPPED before finishing', 'red', 'bold')
             problems.append('%s download stopped' % d['source'])
-        lines.append('  %-20s [%s] %4d of %d %s  %6d photos  %4.1f of %.0f GB   %s' % (
-            name, paint(('#' * int(share * 20)).ljust(20, '-'), 'cyan'), d['done'], d['planned'],
-            'videos' if d['source'] == 'arkit' else 'scenes', d['frames'], d['bytes'] / 1e9, d['cap'] / 1e9, state))
-        if d.get('failed'):
-            lines.append(paint('  %-20s %d could not be read and were skipped' % ('', d['failed']), 'dim'))
+        lines.append('  %-20s %s %s' % (name, meter(share, 20), state))
+        skipped = ', %d skipped' % d['failed'] if d.get('failed') else ''
+        lines.append(paint('  %-20s %d/%d %s, %d photos, %.1f/%.0f GB%s' % (
+            '', d['done'], d['planned'], 'videos' if d['source'] == 'arkit' else 'scenes', d['frames'],
+            d['bytes'] / 1e9, d['cap'] / 1e9, skipped), 'dim'))
     return lines
 
 
@@ -383,10 +418,10 @@ def render(data: dict, config: dict) -> str:
     gpu = data.get('gpu')
     top = paint('Depth runs on the GPU machine', 'bold') + paint('   ' + time.strftime('%a %H:%M:%S'), 'dim')
     if gpu:
-        top += '\n  graphics card: %d%% busy, %.1f of %.0f GB, %s   disk free: %.0f GB' % (
-            gpu[0], gpu[1] / 1024, gpu[2] / 1024,
+        top += '\n  card %s %3d%% busy  memory %s %.1f/%.0f GB  %s  disk %.0f GB free' % (
+            meter(gpu[0] / 100, 10, 'green'), gpu[0], meter(gpu[1] / gpu[2], 8), gpu[1] / 1024, gpu[2] / 1024,
             paint('%d C' % gpu[3], 'red' if gpu[3] >= 85 else 'green'), data['disk_free_gb'])
-    lines, problems, ahead = [top], [], 0.0
+    lines, problems, ahead, timeline = [top], [], 0.0, []
     for queue in data['queues']:
         jobs = queue['jobs']
         if not jobs:
@@ -400,13 +435,17 @@ def render(data: dict, config: dict) -> str:
         elif queue['alive']:
             state = paint('RUNNING', 'green', 'bold')
         elif queue['starting']:
-            state = paint('NOT STARTED YET (waiting or checking)', 'yellow', 'bold')
+            state = paint('NEXT IN LINE' if queue['own_script'] else 'NOT STARTED YET (waiting or checking)', 'yellow', 'bold')
         elif not queue['begun']:
             state = paint('READY, waiting for your go-ahead', 'yellow', 'bold')
         else:
             state = paint('STOPPED with %d runs left' % (len(jobs) - done), 'red', 'bold')
             problems.append('%s queue stopped' % queue['title'])
         lines += ['', '%s  %s   %d of %d runs done' % (paint(queue['title'].upper(), 'bold', 'blue'), state, done, len(jobs))]
+        looks = {'done': ('\u2588', 'green'), 'running': ('\u2593', 'yellow'), 'paused': ('\u2593', 'yellow'),
+                 'failed': ('\u2588', 'red'), 'waiting': ('\u2591', 'dim')}
+        lines.append('  ' + ''.join(paint(*looks[j['status']]) * (3 if len(jobs) <= 20 else 1)
+                                    + (' ' if len(jobs) <= 20 else '') for j in jobs))
         if done < len(jobs) and (queue['begun'] or queue['starting']):
             total = left + (ahead if queue['paused'] else 0)
             if queue['alive']:
@@ -416,6 +455,7 @@ def render(data: dict, config: dict) -> str:
                            else 'sh research_reset/match/remote/run.sh .venv/bin/python %s') % queue['folder']
                 lines.append(paint('  restart: ssh -p %s %s "cd %s && %s"'
                                    % (config['port'], config['host'], config['folder'], command), 'yellow'))
+            timeline.append((queue['title'], ahead, left, queue['alive'] and not queue['paused']))
             ahead += left
         for job in jobs:
             if job['status'] in ('running', 'paused'):
@@ -427,6 +467,16 @@ def render(data: dict, config: dict) -> str:
             if job['status'] == 'failed':
                 lines.append(paint('  FAILED %s: %s' % (job['run'], ' / '.join(job.get('tail', []))[:150]), 'red'))
                 problems.append('%s failed' % job['run'])
+    if timeline and ahead > 0:
+        chart = ['', paint('WHAT RUNS WHEN', 'bold', 'blue') + paint('   rough estimate', 'dim')]
+        for title, start, length, running in timeline:
+            left_edge = int(start / ahead * 40)
+            width = max(1, int(round((start + length) / ahead * 40)) - left_edge)
+            when = ('until %s' % clock((start + length) * 60) if start < 1 else
+                    '%s to %s' % (clock(start * 60), clock((start + length) * 60)))
+            chart.append('  %-13s %s%s%s %s' % (title, ' ' * left_edge, paint('\u2588' * width, 'green' if running else 'cyan'),
+                                             ' ' * max(0, 40 - left_edge - width), paint(when, 'dim')))
+        lines[1:1] = chart
     fetching = download_lines(data, problems)
     if fetching:
         lines += ['', paint('MORE TRAINING PHOTOS', 'bold', 'blue')] + fetching
@@ -434,9 +484,20 @@ def render(data: dict, config: dict) -> str:
     lines += ['', paint('FINISHED RUNS, best first', 'bold', 'blue')] + results_lines(res)
     asked = question_lines(res)
     if asked:
-        lines += ['', paint('QUESTIONS THE STUDY ASKS', 'bold', 'blue')] + asked
+        lines += ['', paint('QUESTIONS BEING ASKED', 'bold', 'blue')] + asked
     lines += ['', paint('WHAT IT MEANS', 'bold', 'blue')] + reading_lines(data, res, problems)
+    if problems:                                  # also at the top, where a short window cannot hide it
+        lines.insert(1, paint('  Something needs you: ' + '; '.join(problems), 'red', 'bold'))
     return '\n'.join(lines)
+
+
+def fit(text: str, height: int) -> str:
+    """Keep the top of the page when the window is too short for all of it."""
+    rows = text.split('\n')
+    if len(rows) <= height:
+        return text
+    return '\n'.join(rows[:height] + [paint('  ... %d more lines: make the window taller, or run ./progress once'
+                                           % (len(rows) - height), 'dim')])
 
 
 # ---------------------------------------------------------------- command line
@@ -487,7 +548,8 @@ def main(argc: int, *argv: str) -> int:
             if not every:
                 print(text)
                 return code
-            print('\033[2J\033[H' + text + paint('\n\n  refreshing every %d s, Ctrl+C to stop' % every, 'dim'), flush=True)
+            text = fit(text, max(10, shutil.get_terminal_size((80, 1000)).lines - 4))
+            print('\033[2J\033[3J\033[H' + text + paint('\n\n  refreshing every %d s, Ctrl+C to stop' % every, 'dim'), flush=True)
             time.sleep(every)
     except KeyboardInterrupt:
         return 0
