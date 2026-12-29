@@ -271,7 +271,10 @@ def minutes_left(job: dict, data: dict, rate: float) -> float:
     if job['status'] == 'done':
         return 0.0
     cost = data['cost'].get(job.get('model') or '', {}).get('train_GFLOP_per_photo')
-    sps = job['sps'] if job.get('sps') and job['status'] == 'running' else rate * cost if cost else 0.05
+    same = [j['sps'] for q in data['queues'] for j in q['jobs']                  # what this very model took before
+            if j['status'] == 'done' and j.get('sps') and j.get('model') == job.get('model') and job.get('model')]
+    guess = statistics.median(same) if same else rate * cost if cost else 0.05
+    sps = job['sps'] if job.get('sps') and job['status'] == 'running' else guess
     return max(0, job['steps'] - job.get('step', 0)) * sps / 60 + 3          # about 3 min to score a run
 
 
