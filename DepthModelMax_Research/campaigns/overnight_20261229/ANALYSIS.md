@@ -28,3 +28,11 @@ gains much more from the constant than the copy does: the score charges too-larg
 ## Test B: the grey border
 At 0.8 on the grey canvas our predicted size moves -0.01 (ARKit) and -0.04 (Hypersim), the copy's +0.11 and +0.10.  Not
 the cause of our offset on real photos.
+
+## Run 2: detail12 on all photos (`detail12_all`, plain loss, 04:03)
+ARKit 24,099 photos of 407 rooms (from 6,649 of 47), Hypersim 6,780 of 113 scenes (from 2,400); same 8,000 steps.
+0.2106 against `detail12` 0.2341: -0.024 (95 % -0.042 to -0.006), 10 %.  ARKit 0.272 -> 0.221 (better in 24 of 30
+rooms), Hypersim 0.196 -> 0.200 (1.9 % worse, inside the 2 % limit), so the data rule says: use all photos.
+ARKit under 1 m 0.444 -> 0.332, over 1 m 0.197 -> 0.173; signed size +0.069 -> +0.015.  The new rooms removed most of
+the too-large guessing.  The MoGe-2 copy has not run on all photos yet, so this is not a comparison with it.
+The 360 rooms of Test A are training rooms for all-photo models: a size constant fitted there is no longer held out.
