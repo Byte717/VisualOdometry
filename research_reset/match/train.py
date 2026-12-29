@@ -117,6 +117,7 @@ def main(argv=None) -> int:
     ap.add_argument('--zoom-max', type=float, default=None, help='longest training zoom (default 1.25)')
     ap.add_argument('--zoom-min', type=float, default=None, help='shortest training zoom (default 0.8; below 1 pads)')
     ap.add_argument('--centre', type=float, default=None, help='largest crop offset from the middle, as a fraction')
+    ap.add_argument('--still', type=float, default=None, help='share of training photos kept as they are: no zoom, no border')
     ap.add_argument('--encoder', default=None, help='adapted encoder weights under SCRATCH/runs, e.g. NAME/encoder.pt')
     ap.add_argument('--ema-run', default=None, help='also average the weights while training and score the average as this run')
     ap.add_argument('--device', default=None)
@@ -129,7 +130,7 @@ def main(argv=None) -> int:
     model = build(a.model)
     model.load_encoder(torch.load(RUNS / a.encoder if a.encoder else DINO, map_location='cpu', weights_only=True))
     model.to(device).train()
-    stream = data.Stream(a.sources.split(','), a.batch, a.seed, a.zoom_max or 1.25, a.zoom_min or 0.8, a.centre)
+    stream = data.Stream(a.sources.split(','), a.batch, a.seed, a.zoom_max or 1.25, a.zoom_min or 0.8, a.centre, a.still or 0.0)
 
     cfg = {k: v for k, v in vars(a).items() if k not in ('device', 'no_bench') and v is not None}
     encoder, rest = model.param_groups()

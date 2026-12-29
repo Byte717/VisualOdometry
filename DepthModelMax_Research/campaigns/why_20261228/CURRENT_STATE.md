@@ -101,3 +101,9 @@ The end moved because checkpoint 8 added 10 jobs; a `./progress -w` left running
 Mac working set in `.scratch/size_20261229` (ledger `manifests/size_copy_20261229.json`; delete when the round closes;
 no confirmation photos).  Running: Opus (effort max, up to about 2 h of Mac compute), gpt-6.3-astra#max and
 gpt-6.2-sol-pro#max (read only).  Next: compare, decide, register, queue ahead of the less useful queued runs.
+
+### 17:35: size round decided and queued (PREREG stage 8)
+Opus's cause (grey border from zooming out; our focal guess 5-6 % long on untouched photos) and its centring gain
+(0.208 -> 0.194 over seeds 0-2) checked by the lead on the Mac copy.  Code: `train.py --still`, `remote/centre.py`,
+`remote/gate_still.py` (applies 8b and rewrites the queue).  Dropped: our seed 4, the copy's seed 3.  Reading it:
+`experiments/gate_still/result.json`, and the "size corrected (both)" line of `./progress`.

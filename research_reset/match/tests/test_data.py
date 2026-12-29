@@ -32,5 +32,22 @@ class Geometry(unittest.TestCase):
         self.assertGreater(float(np.median(shifted)), 3 * float(np.median(errors)))
 
 
+class Still(unittest.TestCase):
+    def test_photo_kept_as_it_is(self):
+        rng = np.random.default_rng(5)
+        image = rng.random((480, 640, 3)).astype(np.float32)
+        depth = 2 + rng.random((480, 640)).astype(np.float32)
+        K = np.array([[560, 0, 311.0], [0, 555, 247.0], [0, 0, 1]], np.float32)
+        for seed in range(30):
+            usual, kept = np.random.default_rng(seed), np.random.default_rng(seed)
+            data.augment(image, depth, K, usual)
+            _, out, K2 = data.augment(image, depth, K, kept, still=True)
+            mirrored = not np.array_equal(out, depth)
+            np.testing.assert_array_equal(out, depth[:, ::-1] if mirrored else depth)      # no zoom, crop or border
+            self.assertEqual((float(K2[0, 0]), float(K2[1, 1]), float(K2[1, 2])), (560.0, 555.0, 247.0))
+            self.assertEqual(float(K2[0, 2]), 640 - 311.0 if mirrored else 311.0)
+            self.assertEqual(usual.random(), kept.random())                               # later draws are unchanged
+
+
 if __name__ == '__main__':
     unittest.main()

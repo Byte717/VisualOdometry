@@ -58,6 +58,15 @@ NAMES = {
     'detail12_moge5_blur_all': 'Ours: MoGe x5, blurred, all',
     'moge_s_blur_all': 'MoGe-2 copy, blurred, all', 'reference_fit_blur_all': 'MoGe-2 better, blurred, all',
     'detail12_moge5_blur_all16k': 'Ours: blurred, twice as long', 'reference_fit_blur_all_ema': 'MoGe-2 better, weights averaged',
+    'detail12_moge5_blur_all_ema': 'Ours: weights averaged', 'moge_s_blur_all_ema': 'MoGe copy, weights averaged',
+    'detail12_moge5_blur_all_centred': 'Ours: blurred, centred', 'moge_s_blur_all_centred': 'MoGe copy, centred',
+    'reference_fit_blur_all_centred': 'MoGe-2 better, centred',
+    'detail12_moge5_blur_all_still': 'Ours: some photos untouched', 'detail12_moge5_blur_all_still_centred': 'Ours: untouched, centred',
+    'detail12_moge5_blur_all_still_ema': 'Ours: untouched, averaged', 'moge_s_blur_all_still': 'MoGe copy, untouched photos',
+    'reference_fit_blur_all_still': 'MoGe-2 better, untouched', 'moge_s_blur_all_still_ema': 'MoGe copy, untouched, avg.',
+    'reference_fit_blur_all_still_ema': 'MoGe better, untouched, avg.', 'moge_s_blur_all_still_centred': 'MoGe copy, untouched, centred',
+    'reference_fit_blur_all_still_centred': 'MoGe better, untouched, centr.',
+    'detail12_moge5_blur_all_still16k': 'Ours: untouched, 2x steps', 'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
@@ -286,6 +295,8 @@ def current_lines(job: dict, data: dict, rate: float) -> list:
     lines = ['  now   %s  %s' % (paint(name, 'bold'), paint('seed %d' % seed, 'dim')),
              '        %s %3.0f%%  step %d of %d  %s' % (meter(done, 30), 100 * done, job.get('step', 0), job['steps'],
                                                    paint('%.2f s/step' % job['sps'], 'dim') if job.get('sps') else '')]
+    if not job.get('steps'):
+        return [lines[0], '        ' + paint('scoring saved weights, a few minutes', 'dim')]
     if job.get('curve'):
         lines.append('        %s %s' % (paint(sparkline(job['curve']), 'yellow'), paint('loss since the start', 'dim')))
     health = []
@@ -339,8 +350,9 @@ def against(value: float, reference: float):
 
 
 def photos(design: str) -> str:
-    """Which training photos a run had: '_all' runs had four times as many, and are compared only with each other."""
-    return '_all' if '_all' in design else ''
+    """Which runs may be compared: '_all' runs had four times the photos; untouched-photo, centred and averaged runs are
+    compared only with MoGe-2 runs that had the same."""
+    return '_all' + ''.join(t for t in ('_still', '_centred', '_ema') if t in design) if '_all' in design else ''
 
 
 def bar_of(res: dict, group: str = ''):
@@ -354,7 +366,7 @@ def results_lines(res: dict) -> list:
         return ['  none finished yet']
     lines = []
     for key, title in (('dev', 'error'), ('shape', 'shape only (each picture\'s size fixed)')):
-        bars = {g: bar_of(res, g) for g in ('', '_all')}
+        bars = {g: bar_of(res, g) for g in {''} | {photos(d) for d in res}}
         scale = max(average(runs, key) for runs in res.values()) * 1.02
         lines.append(paint('  %s, shorter is better%s' % (title, ', \u250a = MoGe-2 trained on the same photos'
                                                             if bars[''] else ''), 'dim'))
@@ -398,8 +410,24 @@ def like_for_like(data: dict, res: dict) -> list:
                                                     paint('ours %.0f%% of the size, %.0f%% of the computation'
                                                           % (100 * mine['params_M'] / copy['params_M'],
                                                              100 * mine['inference_GFLOP'] / copy['inference_GFLOP']), 'green')))
+    lines += centred_line(res)
     lines.append(paint('  Under 5% apart is level.  Identical repeats can differ by 0.025 in error.', 'dim'))
     return lines
+
+
+def centred_line(res: dict) -> list:
+    """The same comparison after the size correction fitted on training photos, applied to both."""
+    ours = res.get(OURS + '_centred', {})
+    pairs = [(ours[k], min((res[d + '_centred'][k] for d in THEIRS if k in res.get(d + '_centred', {})), key=lambda r: r['dev']))
+             for k in sorted(ours) if any(k in res.get(d + '_centred', {}) for d in THEIRS)]
+    if not pairs:
+        return []
+    a, b = (sum(p[i]['dev'] for p in pairs) / len(pairs) for i in (0, 1))
+    change = a / b - 1
+    word, colour = (('level', 'yellow') if abs(change) < MARGIN else
+                    ('%.0f%% ahead' % (-100 * change), 'green') if change < 0 else ('%.0f%% behind' % (100 * change), 'red'))
+    return ['  %-30s %7.3f %7.3f   %s' % ('error, size corrected (both)', a, b, paint(word, colour, 'bold')),
+            paint('  (corrected: a size fix fitted on training photos, %d repeat%s each)' % (len(pairs), 's' if len(pairs) > 1 else ''), 'dim')]
 
 
 def question_lines(res: dict) -> list:

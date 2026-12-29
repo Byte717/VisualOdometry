@@ -182,3 +182,9 @@ before any comparison with it.
 - Stage 7b (16,000 steps): the two runs use whichever recipe 8b picks, against 8,000-step runs of that recipe.
 Not run: a per-photo size loss (two reviewers) and other size heads; Opus measured that the log-symmetric loss is not a
 cause and that attention, spatial and multi-layer readouts on frozen features give no consistent gain.
+
+**How 8b is applied** (17:35, before any still-view result): `remote/gate_still.py` measures the margin on every third
+development photo (both sets pooled) and takes raw, shape and camera-given raw as means over seeds 0-2.  The queue:
+centring of our seed 3 and of seeds 0-2 of both models; ours with still views, seeds 0-2, each also centred; the check;
+then, if adopted, the copy with still views (seeds 0-2, both readouts, averaged and centred) and ours at 16,000 steps
+with still views (seeds 0 and 1), otherwise ours at 16,000 steps as before.
