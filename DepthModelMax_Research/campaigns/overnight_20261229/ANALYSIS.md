@@ -58,3 +58,15 @@ picture, and ours reads sharpness instead.
 0.1967 against `detail12_all` 0.2106: -0.014 (95 %% -0.026 to -0.004).  Shape 0.109 against 0.121 (-10 %%, both sets;
 -0.012, -0.015 to -0.009).  By the rule this is the recipe.  Known camera 0.194.  NYU unchanged (0.234 guessed, 0.133
 given).  Not yet compared with a copy on the same photos (`moge_s_all` is training).
+
+## Run 4: the MoGe-2 copy on all photos (`moge_s_all` + fitted readout, 07:18): the first fair comparison
+| seed 0, camera guessed | weights / GFLOP | dev raw | shape | size (ARKit, Hypersim) | camera given | NYU guessed / given |
+|---|---|---:|---:|---|---:|---|
+| ours `detail12_moge5_all` | 22.9 M / 89 | 0.1967 | 0.1086 | 0.168, 0.109 | 0.194 | 0.234 / 0.133 |
+| copy, fitted readout (the bar) | 35.1 M / 351 | 0.1973 | 0.1054 | 0.194, 0.107 | 0.188 | 0.122 / 0.135 |
+
+Ours minus the bar: raw -0.0006 (95 %% by scene -0.012 to +0.012): level.  By the registered rule it is not yet "matches"
+(upper end +0.0124 against +0.011), and seed 1 of both and the confirmation set are still to come.  Shape +0.0031
+(+0.0014 to +0.0048): the copy is better; size -0.012 (-0.023 to -0.001): ours is better.  The shape gap is at depth
+edges (ARKit 0.186 against 0.171, Hypersim 0.218 against 0.193; flat areas 0.090 / 0.087 and 0.117 / 0.115).  Outside
+the training cameras the copy is far better (NYU 0.122 against 0.234 with the camera guessed).
