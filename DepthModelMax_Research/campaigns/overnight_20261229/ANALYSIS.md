@@ -67,6 +67,9 @@ given).  Not yet compared with a copy on the same photos (`moge_s_all` is traini
 
 Ours minus the bar: raw -0.0006 (95 %% by scene -0.012 to +0.012): level.  By the registered rule it is not yet "matches"
 (upper end +0.0124 against +0.011), and seed 1 of both and the confirmation set are still to come.  Shape +0.0031
-(+0.0014 to +0.0048): the copy is better; size -0.012 (-0.023 to -0.001): ours is better.  The shape gap is at depth
-edges (ARKit 0.186 against 0.171, Hypersim 0.218 against 0.193; flat areas 0.090 / 0.087 and 0.117 / 0.115).  Outside
+(+0.0014 to +0.0048): the copy is better; size -0.012 (-0.023 to -0.001): ours is better.  Error per edge pixel is
+higher (ARKit 0.186 against 0.171, Hypersim 0.218 against 0.193; flat 0.090 / 0.087 and 0.117 / 0.115), but edge pixels
+are only 2.3 % and 6.7 % of the picture, so they carry about a third of the gap (ARKit 0.0004 of 0.0033, Hypersim 0.0016
+of 0.0031) and flat areas the rest.  (This corrects the first version of this entry, which put the gap at the edges;
+Opus caught it.)  Outside
 the training cameras the copy is far better (NYU 0.122 against 0.234 with the camera guessed).

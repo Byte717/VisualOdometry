@@ -29,8 +29,8 @@ CONDITIONS = ('plain', 'blur', 'gauss', 'long', 'grey', 'soft', 'longsoft')
 
 
 def load_model(run: str, device):
-    if run == 'reference_fit':
-        model, weights = variants_loss.ReferenceFit(), 'moge_s__long'
+    if run.startswith('reference_fit'):                 # the copy's weights, e.g. reference_fit_all__long -> moge_s_all__long
+        model, weights = variants_loss.ReferenceFit(), 'moge_s' + (run[len('reference_fit'):] or '__long')
     else:
         name = run.split('__')[0]
         for tail in ('_s1', '_all'):
