@@ -1,58 +1,747 @@
 [
- {"run": "detail12_moge5__long", "module": "variants_moge", "args": ["--model", "detail12_moge5", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "detail12_all__long", "module": "remote.train_more", "args": ["--model", "detail12", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "detail12_moge5_all__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "moge_s_all__long", "module": "remote.train_more", "args": ["--model", "moge_s", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "reference_fit_all__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_all__long"]},
- {"run": "detail12_moge5_blur_all__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "detail12_metric_all__long", "module": "remote.train_more", "args": ["--model", "detail12_metric", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "moge_s_blur_all__long", "module": "remote.train_more", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--steps", "8000"]},
- {"run": "reference_fit_blur_all__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all__long"]},
- {"run": "detail12_moge5_blur_all_s1__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "1"]},
- {"run": "moge_s_blur_all_s1__long", "module": "remote.train_more", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "1"]},
- {"run": "reference_fit_blur_all_s1__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_s1__long"]},
- {"run": "detail12_moge5_blur_all_s2__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "2"]},
- {"run": "moge_s_blur_all_s2__long", "module": "remote.train_more", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "2", "--ema-run", "moge_s_blur_all_ema_s2__long"]},
- {"run": "reference_fit_blur_all_s2__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_s2__long"]},
- {"run": "reference_fit_blur_all_ema_s2__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_ema_s2__long"]},
- {"run": "detail12_moge5_blur_all_s3__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "3", "--ema-run", "detail12_moge5_blur_all_ema_s3__long"]},
- {"run": "detail12_moge5_blur_all_centred_s3__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_s3__long", "--readout", "own"]},
- {"run": "detail12_moge5_blur_all_centred__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all__long", "--readout", "own"]},
- {"run": "detail12_moge5_blur_all_centred_s1__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_s1__long", "--readout", "own"]},
- {"run": "detail12_moge5_blur_all_centred_s2__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_s2__long", "--readout", "own"]},
- {"run": "moge_s_blur_all_centred__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all__long", "--readout", "own"]},
- {"run": "reference_fit_blur_all_centred__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all__long", "--readout", "fitted"]},
- {"run": "moge_s_blur_all_centred_s1__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_s1__long", "--readout", "own"]},
- {"run": "reference_fit_blur_all_centred_s1__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_s1__long", "--readout", "fitted"]},
- {"run": "moge_s_blur_all_centred_s2__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_s2__long", "--readout", "own"]},
- {"run": "reference_fit_blur_all_centred_s2__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_s2__long", "--readout", "fitted"]},
- {"run": "detail12_moge5_blur_all_still__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--ema-run", "detail12_moge5_blur_all_still_ema__long", "--still", "0.5"]},
- {"run": "detail12_moge5_blur_all_still_centred__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_still__long", "--readout", "own"]},
- {"run": "detail12_moge5_blur_all_still_s1__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "1", "--ema-run", "detail12_moge5_blur_all_still_ema_s1__long", "--still", "0.5"]},
- {"run": "detail12_moge5_blur_all_still_centred_s1__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_still_s1__long", "--readout", "own"]},
- {"run": "detail12_moge5_blur_all_still_s2__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "2", "--ema-run", "detail12_moge5_blur_all_still_ema_s2__long", "--still", "0.5"]},
- {"run": "detail12_moge5_blur_all_still_centred_s2__long", "module": "remote.centre", "args": ["--source", "detail12_moge5_blur_all_still_s2__long", "--readout", "own"]},
- {"run": "gate_still", "module": "remote.gate_still", "args": []},
- {"run": "moge_s_blur_all_still__long", "module": "remote.train_more", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--ema-run", "moge_s_blur_all_still_ema__long", "--still", "0.5"]},
- {"run": "reference_fit_blur_all_still__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still__long"]},
- {"run": "reference_fit_blur_all_still_ema__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_ema__long"]},
- {"run": "moge_s_blur_all_still_centred__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_still__long", "--readout", "own"]},
- {"run": "reference_fit_blur_all_still_centred__long", "module": "remote.centre", "args": ["--source", "moge_s_blur_all_still__long", "--readout", "fitted"]},
- {"run": "detail12_moge5_blur_all_still_lr3e5__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--still", "0.5", "--lr-encoder", "3e-5", "--ema-run", "detail12_moge5_blur_all_still_lr3e5_ema__long"]},
- {"run": "detail12_moge5_blur_all_still_rooms__long", "module": "remote.train_tilt", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--still", "0.5", "--ema-run", "detail12_moge5_blur_all_still_rooms_ema__long"]},
- {"run": "detail12_moge5_blur_all_still_lr3e6__long", "module": "remote.train_more", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--still", "0.5", "--lr-encoder", "3e-6", "--ema-run", "detail12_moge5_blur_all_still_lr3e6_ema__long"]},
- {"run": "detail12_moge5_blur_all_still_rooms_s1__long", "module": "remote.train_tilt", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "1", "--still", "0.5", "--ema-run", "detail12_moge5_blur_all_still_rooms_ema_s1__long"]},
- {"run": "detail12_moge5_blur_all_still_rooms_s2__long", "module": "remote.train_tilt", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "2", "--still", "0.5", "--ema-run", "detail12_moge5_blur_all_still_rooms_ema_s2__long"]},
- {"run": "moge_s_blur_all_still_rooms__long", "module": "remote.train_tilt", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--steps", "8000", "--seed", "0", "--still", "0.5", "--ema-run", "moge_s_blur_all_still_rooms_ema__long"]},
- {"run": "reference_fit_blur_all_still_rooms__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms__long"]},
- {"run": "reference_fit_blur_all_still_rooms_ema__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms_ema__long"]},
- {"run": "detail12_moge5_blur_all_still_rooms16k__long", "module": "remote.train_tilt", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--still", "0.5", "--steps", "16000", "--seed", "0", "--ema-run", "detail12_moge5_blur_all_still_rooms16k_ema__long"]},
- {"run": "detail12_moge5_blur_all_still_rooms16k_s1__long", "module": "remote.train_tilt", "args": ["--model", "detail12_moge5_blur", "--sources", "arkit,hypersim", "--still", "0.5", "--steps", "16000", "--seed", "1", "--ema-run", "detail12_moge5_blur_all_still_rooms16k_ema_s1__long"]},
- {"run": "detail12_moge5_blur_vitb_all_still_rooms__long", "module": "remote.vitb", "args": ["--model", "detail12_moge5_blur_vitb", "--encoder", "../weights/dinov2_vitb14_pretrain.pth", "--sources", "arkit,hypersim", "--still", "0.5", "--steps", "8000", "--seed", "0", "--ema-run", "detail12_moge5_blur_vitb_all_still_rooms_ema__long"]},
- {"run": "moge_s_blur_all_still_rooms_s1__long", "module": "remote.train_tilt", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--still", "0.5", "--steps", "8000", "--seed", "1", "--ema-run", "moge_s_blur_all_still_rooms_ema_s1__long"]},
- {"run": "reference_fit_blur_all_still_rooms_s1__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms_s1__long"]},
- {"run": "reference_fit_blur_all_still_rooms_ema_s1__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms_ema_s1__long"]},
- {"run": "moge_s_blur_all_still_rooms_s2__long", "module": "remote.train_tilt", "args": ["--model", "moge_s_blur", "--sources", "arkit,hypersim", "--still", "0.5", "--steps", "8000", "--seed", "2", "--ema-run", "moge_s_blur_all_still_rooms_ema_s2__long"]},
- {"run": "reference_fit_blur_all_still_rooms_s2__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms_s2__long"]},
- {"run": "reference_fit_blur_all_still_rooms_ema_s2__long", "module": "remote.rescore_fit", "args": ["--source", "moge_s_blur_all_still_rooms_ema_s2__long"]}
+ {
+  "run": "detail12_moge5__long",
+  "module": "variants_moge",
+  "args": [
+   "--model",
+   "detail12_moge5",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail12_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail12_moge5_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "moge_s_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "moge_s",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "reference_fit_all__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_all__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "detail12_metric_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_metric",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_s1__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "1"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_s1__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "1"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_s1__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s1__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_s2__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "2"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_s2__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "2",
+   "--ema-run",
+   "moge_s_blur_all_ema_s2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_s2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_ema_s2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_ema_s2__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_s3__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "3",
+   "--ema-run",
+   "detail12_moge5_blur_all_ema_s3__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_centred_s3__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_s3__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_centred_s1__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_s1__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_centred_s2__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_s2__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all__long",
+   "--readout",
+   "fitted"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_centred_s1__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s1__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_centred_s1__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s1__long",
+   "--readout",
+   "fitted"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_centred_s2__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s2__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_centred_s2__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_s2__long",
+   "--readout",
+   "fitted"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_ema__long",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_still__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_s1__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "1",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_ema_s1__long",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_centred_s1__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_still_s1__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_s2__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "2",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_ema_s2__long",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_centred_s2__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "detail12_moge5_blur_all_still_s2__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "gate_still",
+  "module": "remote.gate_still",
+  "args": []
+ },
+ {
+  "run": "moge_s_blur_all_still__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--ema-run",
+   "moge_s_blur_all_still_ema__long",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_ema__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_ema__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_still_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still__long",
+   "--readout",
+   "own"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_centred__long",
+  "module": "remote.centre",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still__long",
+   "--readout",
+   "fitted"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_lr3e5__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--lr-encoder",
+   "3e-5",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_lr3e5_ema__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_lr3e6__long",
+  "module": "remote.train_more",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--lr-encoder",
+   "3e-6",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_lr3e6_ema__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms_s1__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "1",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms_ema_s1__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms_s2__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "2",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms_ema_s2__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_still_rooms__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "moge_s_blur_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms_ema__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms16k__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--still",
+   "0.5",
+   "--steps",
+   "16000",
+   "--seed",
+   "0",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms16k_ema__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms16k_s1__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--still",
+   "0.5",
+   "--steps",
+   "16000",
+   "--seed",
+   "1",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms16k_ema_s1__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_vitb_all_still_rooms__long",
+  "module": "remote.vitb",
+  "args": [
+   "--model",
+   "detail12_moge5_blur_vitb",
+   "--encoder",
+   "../weights/dinov2_vitb14_pretrain.pth",
+   "--sources",
+   "arkit,hypersim",
+   "--still",
+   "0.5",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--ema-run",
+   "detail12_moge5_blur_vitb_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_still_rooms_s1__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--still",
+   "0.5",
+   "--steps",
+   "8000",
+   "--seed",
+   "1",
+   "--ema-run",
+   "moge_s_blur_all_still_rooms_ema_s1__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms_s1__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms_s1__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms_ema_s1__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms_ema_s1__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_still_rooms_s2__long",
+  "module": "remote.train_tilt",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--still",
+   "0.5",
+   "--steps",
+   "8000",
+   "--seed",
+   "2",
+   "--ema-run",
+   "moge_s_blur_all_still_rooms_ema_s2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms_s2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms_s2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms_ema_s2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms_ema_s2__long"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_fine_all_still_rooms__long",
+  "module": "remote.fine",
+  "args": [
+   "--model",
+   "detail12_moge5_blur_fine",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "detail12_moge5_blur_fine_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_fine_all_still_rooms__long",
+  "module": "remote.fine",
+  "args": [
+   "--model",
+   "moge_s_blur_fine",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "moge_s_blur_fine_all_still_rooms_ema__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_fine_all_still_rooms__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_fine_all_still_rooms__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_fine_all_still_rooms_ema__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_fine_all_still_rooms_ema__long"
+  ]
+ }
 ]
