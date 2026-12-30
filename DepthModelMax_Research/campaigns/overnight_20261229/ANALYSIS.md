@@ -192,3 +192,15 @@ Seeds 0-2, camera guessed (the fix was chosen after looking at these; a separate
 Centring makes the copy slightly worse, so the stricter reading is ours centred against the copy as it is: 0.1943
 against 0.1995, about 3 % lower, level.  The confirmation set stays unscored: the rule asks for a recipe registered
 before its runs, and these runs came first.
+
+## The finest local loss term barely runs (21:20; found by gpt-6.3-astra, measured by the lead)
+`why_20261228/scripts/local_patches.py`, 24 rendered training photos, the loss grid our code uses (every 2nd pixel, 240x320):
+| MoGe term | patches with the 32 points the loss requires | median points |
+|---|---:|---:|
+| patch_4 | 100 % | 2549 |
+| patch_16 | 96.5 % | 185 |
+| patch_64 | 5.6 % | 13 |
+The pinned loss drops smaller patches and still divides by all 4,096, so level 64 has about 1/18 of its intended weight.
+Ours and the copy share it, on rendered photos only, where most of the shape gap to released MoGe-2 ViT-S lies (Hypersim
+0.124 against 0.056; ARKit 0.091 against 0.074).  Not yet tested: whether restoring it improves shape.  Existing variants
+must stay as they are (queued comparisons); a fix goes in new variant names.
