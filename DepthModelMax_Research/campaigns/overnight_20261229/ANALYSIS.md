@@ -231,6 +231,7 @@ MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a register
 
 Development photos, camera guessed.  Lower is better.  The other sets moved the same way (NYU 0.153, DIODE indoor 0.325).
 1e-4 was stopped at the start; 3e-6 runs instead, to learn whether the usual rate is already too high.
+3e-6 (03:07): raw 0.1891, shape 0.1074, ARKit 0.0930, Hypersim 0.1217: no change.  The encoder's rate is not a lever.
 
 ## Stage 11: more rendered rooms, one seed (02:06, 12-30)
 | development, camera guessed; lower is better | 113 rooms (seeds 0-2 mean, spread) | 267 rooms (seed 0) | change |

@@ -135,3 +135,5 @@ Next, in order:
 When rooms s2 finishes (about 05:10): apply the stage 11 adoption rule on three-seed means.  If adopted: before the 16k
 runs start (or stop them early), replace the two 16k still runs (old list) with 16k on the rooms list (register first),
 add copy rooms s1, s2, and move the old-list copy s1, s2 to the end.  If lr 3e-6 passes, queue its seeds 1 and 2.
+
+03:07: lr 3e-6 failed (no change); stage 10 closed.  Rooms s1 running; the decision at rooms s2 is unchanged.

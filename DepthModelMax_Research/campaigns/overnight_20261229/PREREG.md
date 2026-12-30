@@ -239,3 +239,7 @@ Seed 0 passes: Hypersim shape 0.1118 (limit 0.1178; reference 0.1227), ARKit sha
 Seeds 1 and 2 are queued; the adoption rule is as registered.  The MoGe-2 copy on the same list, seed 0, is queued after
 them whatever they show (it cannot affect adoption).  If the rooms are adopted, the copy's seeds 1 and 2 follow, and the
 two are compared by stage 6's rules with the copy's lower readout in each seed; until then one seed is provisional.
+
+## Stage 10, closed (03:07 on 12-30)
+3e-6, seed 0: shape 0.1074 (ARKit 0.0930, Hypersim 0.1217), raw 0.1891.  Fails (shape at most 0.1027 needed; no change).
+The usual 1e-5 stays: faster is clearly worse, slower changes nothing.
