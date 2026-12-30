@@ -167,3 +167,6 @@ Queued before the ViT-B copy: ours-S 16k seed 2, taught-by-ViT-B screen, 1,600-t
 primary runs.  Primary: stage 11's S against S on the rooms, raw, remote/verdict.py --margin-share 0.05 (now also needs a
 t-interval below zero), with and without --without ai_008_003,ai_037_008.  Due: copy-S seeds 1, 2 about 17:30.
 To do before any sealed-photo run: confirm.py must average seeds and pair them (today it compares to the first run).
+
+15:12 on 12-30: copy-S rooms seed 1 in (fitted read-out lower): raw 0.2113 against ours 0.2019 (clean 0.2205 / 0.2003),
+shape 0.0980 against 0.1027 (clean 0.1000 / 0.1045).  Interim only: the registered verdict waits for seed 2 (about 17:25).
