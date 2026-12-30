@@ -27,6 +27,7 @@ from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
              ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
+HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
 BAR = 'moge_s'        # the design to beat
@@ -552,6 +553,8 @@ def render(data: dict, config: dict) -> str:
         left = sum(minutes_left(j, data, rate) for j in jobs)
         if jobs and done == len(jobs):
             state = paint('FINISHED', 'green', 'bold')
+        elif queue['paused'] and queue['title'] in HELD:
+            state = paint('ON HOLD: paused, kept, and will not restart by itself', 'yellow', 'bold')
         elif queue['paused']:
             state = paint('PAUSED until the runs above end', 'yellow', 'bold')
         elif queue['alive']:
@@ -568,7 +571,7 @@ def render(data: dict, config: dict) -> str:
                  'failed': ('\u2588', 'red'), 'waiting': ('\u2591', 'dim')}
         lines.append('  ' + ''.join(paint(*looks[j['status']]) * (3 if len(jobs) <= 20 else 1)
                                     + (' ' if len(jobs) <= 20 else '') for j in jobs))
-        if done < len(jobs) and (queue['begun'] or queue['starting']):
+        if done < len(jobs) and (queue['begun'] or queue['starting']) and not (queue['paused'] and queue['title'] in HELD):
             total = left + (ahead if queue['paused'] else 0)
             if queue['alive']:
                 lines.append('  ends in about %s, around %s %s' % (span(total), clock(total * 60), paint('(rough)', 'dim')))

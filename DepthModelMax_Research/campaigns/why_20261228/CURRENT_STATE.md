@@ -141,3 +141,8 @@ add copy rooms s1, s2, and move the old-list copy s1, s2 to the end.  If lr 3e-6
 05:13 on 12-30: rooms ADOPTED (shape -4.6 %, raw unchanged).  Queue: copy rooms s0 (running), 16k rooms s0 s1 (stage 12),
 ViT-B ours (stage 13, `remote/vitb.py`), copy rooms s1 s2, old-list copy s1 s2; then the paused study resumes.  Ask the
 owner: drop the old-list copy s1 s2 (4 h, superseded), and whether the paused study should still resume.
+
+09:13 on 12-30 (owner): old-list copy s1 s2 dropped; study ON HOLD (its processes stay stopped on the 4080; the wrapper
+that would have continued them was stopped; to resume: `kill -CONT 6736 7265 32551`, valid until that machine restarts).
+Queue now: 16k rooms s1, ViT-B ours, copy rooms s1 s2; ends about 16:00, then the machine is free.
+16k s0 (one seed): shape 0.0957 against 8k's 0.1022 (ARKit -6 %, Hypersim -6 %), raw unchanged; bar is 8 % on seed means.

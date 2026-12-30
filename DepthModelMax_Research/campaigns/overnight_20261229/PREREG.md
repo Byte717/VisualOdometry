@@ -265,3 +265,8 @@ what a bigger model would buy, which the owner asked about.
 
 Queue order after the MoGe-2 copy's seed 0 on the rooms: stage 12, stage 13, the copy's rooms seeds 1 and 2 (stage 11),
 then the old-list copy's seeds 1 and 2 (stage 9).
+
+## Owner's decision (09:13 on 12-30)
+The old-list copy's seeds 1 and 2 (stage 9) are dropped from the queue: the rooms list has replaced that recipe.  Stage
+9's three-seed comparison is therefore not completed; its seed 0 stands as one seed.  The paused recurrent-depth study is
+kept paused and no longer resumes by itself when this queue ends.
