@@ -232,3 +232,10 @@ both sets, raw over 0.200.
 Amendment: the 1e-4 run was stopped after about half a minute, before any score, because the step upward already fails by
 ten times the seed spread.  In its place 3e-6 (a third of the usual rate) runs, seed 0, after the stage 11 run, under the
 same pass rule (shape at most 0.1027, neither set 2 % worse, raw at most 0.200; a pass is repeated on seeds 1 and 2).
+
+## Stage 11, one-seed result (written 02:06 on 12-30, before seeds 1 and 2 and before any MoGe-2 run on these rooms)
+Seed 0 passes: Hypersim shape 0.1118 (limit 0.1178; reference 0.1227), ARKit shape 0.0925 (limit 0.0931), raw 0.1868
+(limit 0.1949).  Both sources' scene size barely moved.  Diagnostic only: NYU rose from 0.132 to 0.142.
+Seeds 1 and 2 are queued; the adoption rule is as registered.  The MoGe-2 copy on the same list, seed 0, is queued after
+them whatever they show (it cannot affect adoption).  If the rooms are adopted, the copy's seeds 1 and 2 follow, and the
+two are compared by stage 6's rules with the copy's lower readout in each seed; until then one seed is provisional.

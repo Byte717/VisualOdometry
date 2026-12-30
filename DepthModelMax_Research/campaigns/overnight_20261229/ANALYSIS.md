@@ -231,3 +231,15 @@ MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a register
 
 Development photos, camera guessed.  Lower is better.  The other sets moved the same way (NYU 0.153, DIODE indoor 0.325).
 1e-4 was stopped at the start; 3e-6 runs instead, to learn whether the usual rate is already too high.
+
+## Stage 11: more rendered rooms, one seed (02:06, 12-30)
+| development, camera guessed; lower is better | 113 rooms (seeds 0-2 mean, spread) | 267 rooms (seed 0) | change |
+|---|---|---|---|
+| raw | 0.1911 (0.0039) | 0.1868 | -2 % |
+| shape, both | 0.1070 (0.0010) | 0.1022 | -4.5 % |
+| shape, rendered (Hypersim) | 0.1227 (0.0019) | 0.1118 | -8.9 % |
+| shape, real (ARKit) | 0.0913 (0.0011) | 0.0925 | +1.3 % |
+| scene size, rendered | 0.115 (0.011) | 0.113 | none |
+| NYU (diagnostic) | 0.132 (0.004) | 0.142 | +8 % |
+
+Passes the screen.  The shape gain is about what the second review projected; the size gain it projected did not appear.
