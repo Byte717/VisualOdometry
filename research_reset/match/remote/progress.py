@@ -66,7 +66,8 @@ NAMES = {
     'reference_fit_blur_all_still': 'MoGe-2 better, untouched', 'moge_s_blur_all_still_ema': 'MoGe copy, untouched, avg.',
     'reference_fit_blur_all_still_ema': 'MoGe better, untouched, avg.', 'moge_s_blur_all_still_centred': 'MoGe copy, untouched, centred',
     'reference_fit_blur_all_still_centred': 'MoGe better, untouched, centr.',
-    'detail12_moge5_blur_all_still16k': 'Ours: untouched, 2x steps', 'gate_still': 'Check: keep untouched photos?',
+    'detail12_moge5_blur_all_still16k': 'Ours: untouched, 2x steps', 'detail12_moge5_blur_all_still_lr3e5': 'Ours: encoder rate x3',
+    'detail12_moge5_blur_all_still_lr1e4': 'Ours: encoder rate x10', 'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
@@ -389,14 +390,19 @@ def results_lines(res: dict) -> list:
 
 
 def like_for_like(data: dict, res: dict) -> list:
-    """The one fair comparison: same photos, same blur, same repeats.  MoGe-2 gets its better readout in each repeat."""
-    ours = res.get(OURS, {})
-    pairs = [(ours[k], min((res[d][k] for d in THEIRS if k in res.get(d, {})), key=lambda r: r['dev'])) for k in sorted(ours)
-             if any(k in res.get(d, {}) for d in THEIRS)]
+    """The one fair comparison: same photos, same blur, same repeats.  MoGe-2 gets its better readout in each repeat.
+
+    Untouched photos are the newer recipe: shown as soon as both models have a repeat with them, otherwise the old one."""
+    for tail, what in (('_still', 'same training, untouched photos too'), ('', 'same training')):
+        ours, theirs = res.get(OURS + tail, {}), [d + tail for d in THEIRS]
+        pairs = [(ours[k], min((res[d][k] for d in theirs if k in res.get(d, {})), key=lambda r: r['dev'])) for k in sorted(ours)
+                 if any(k in res.get(d, {}) for d in theirs)]
+        if pairs:
+            break
     if not pairs:
         return []
-    lines = ['', paint('OURS AGAINST MOGE-2', 'bold', 'blue') + paint('   same photos, same training, %d repeat%s each'
-                                                                      % (len(pairs), 's' if len(pairs) > 1 else ''), 'dim'),
+    lines = ['', paint('OURS AGAINST MOGE-2', 'bold', 'blue') + paint('   same photos, %s, %d repeat%s each'
+                                                                      % (what, len(pairs), 's' if len(pairs) > 1 else ''), 'dim'),
              paint('  %-30s %7s %7s' % ('lower is better', 'ours', 'MoGe-2'), 'dim')]
     for key, title in (('dev', 'error'), ('shape', 'shape only'), ('nyu', 'a camera never trained on')):
         a, b = (sum(p[i][key] for p in pairs) / len(pairs) for i in (0, 1))
@@ -410,7 +416,8 @@ def like_for_like(data: dict, res: dict) -> list:
                                                     paint('ours %.0f%% of the size, %.0f%% of the computation'
                                                           % (100 * mine['params_M'] / copy['params_M'],
                                                              100 * mine['inference_GFLOP'] / copy['inference_GFLOP']), 'green')))
-    lines += centred_line(res)
+    if not tail:
+        lines += centred_line(res)
     lines.append(paint('  Under 5% apart is level.  Identical repeats can differ by 0.025 in error.', 'dim'))
     return lines
 
