@@ -27,6 +27,7 @@ from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
              ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
+TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb'}     # never timed yet: same encoder, older decoder
 HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
@@ -285,8 +286,9 @@ def minutes_left(job: dict, data: dict, rate: float) -> float:
     if job['status'] == 'done':
         return 0.0
     cost = data['cost'].get(job.get('model') or '', {}).get('train_GFLOP_per_photo')
-    same = [j['sps'] for q in data['queues'] for j in q['jobs']                  # what this very model took before
-            if j['status'] == 'done' and j.get('sps') and j.get('model') == job.get('model') and job.get('model')]
+    took = lambda model: [j['sps'] for q in data['queues'] for j in q['jobs']
+                         if model and j['status'] == 'done' and j.get('sps') and j.get('model') == model]
+    same = took(job.get('model')) or took(TIMED_AS.get(job.get('model')))        # what this model, or its like, took before
     guess = statistics.median(same) if same else rate * cost if cost else 0.05
     sps = job['sps'] if job.get('sps') and job['status'] == 'running' else guess
     return max(0, job['steps'] - job.get('step', 0)) * sps / 60 + 3          # about 3 min to score a run
