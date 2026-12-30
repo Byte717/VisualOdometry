@@ -170,3 +170,7 @@ To do before any sealed-photo run: confirm.py must average seeds and pair them (
 
 15:12 on 12-30: copy-S rooms seed 1 in (fitted read-out lower): raw 0.2113 against ours 0.2019 (clean 0.2205 / 0.2003),
 shape 0.0980 against 0.1027 (clean 0.1000 / 0.1045).  Interim only: the registered verdict waits for seed 2 (about 17:25).
+
+17:25 on 12-30 (Mac restarted about 17:00; queue unaffected, watcher and hourly check running again): stage 11 primary
+verdict is "matches" on both readings (raw 0.1936 against 0.2097; clean 0.1935 against 0.2190; t-interval stops "beats"),
+shape 3 % behind.  Sealed photos unopened; advised waiting for tonight's screens, since they open once.

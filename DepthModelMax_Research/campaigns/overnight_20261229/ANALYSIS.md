@@ -300,3 +300,26 @@ Registered bar (shape <= 0.0980, neither set 2 % worse, raw <= 0.1975): met, als
 than the small one does, so the clean rendered figure is the one to quote.  Beside it: NYU 0.1393 -> 0.1294 (diagnostic).
 This is the largest gain of any change in the round, but it is not a smaller-than-MoGe-2 model: the copy has 35.1 M, and
 no copy of that size class has been trained to set against it.
+
+## Stage 11, the primary comparison, three seeds each (17:25, 12-30): **matches**, not beats
+Ours ViT-S (22.9 M) against the MoGe-2 ViT-S copy (35.1 M), both on the rooms list, 8,000 steps, last weights, camera
+guessed; `remote/verdict.py --margin-share 0.05`; files `rtx4080/verdict_stage11_{all,clean}.json`.
+| | every development photo | without the two shared scenes |
+|---|---|---|
+| raw, ours by seed | 0.1868, 0.2019, 0.1921 | 0.1845, 0.2003, 0.1958 |
+| raw, copy by seed (lower read-out) | 0.2096, 0.2113, 0.2082 | 0.2182, 0.2205, 0.2184 |
+| raw, means | 0.1936 against 0.2097 | 0.1935 against 0.2190 |
+
+Differences, ours minus copy, with the 95 % interval over rooms and the t-interval:
+| | every development photo | without the two shared scenes |
+|---|---|---|
+| raw | -0.0161 [-0.0327, -0.0007] | t [-0.0374, +0.0053] | -0.0255 [-0.0410, -0.0070] | t [-0.0585, +0.0075] |
+| shape | +0.0030 [+0.0008, +0.0051] | t [+0.0002, +0.0057] | +0.0030 [-0.0000, +0.0059] | t [-0.0034, +0.0094] |
+| size | -0.0286 [-0.0445, -0.0142] | t [-0.0489, -0.0084] | -0.0384 [-0.0535, -0.0224] | t [-0.0669, -0.0100] |
+
+- "matches": every seed favours ours on raw, and the upper end is below 5 %% of the copy's mean.
+- Not "beats": the room interval lies below zero on both readings, but the t-interval added in stage 16 (before the copy's
+  seeds 1 and 2) crosses zero.  Under stage 6's rule as first written it would have read "beats"; the stricter rule stands.
+- Shape: ours is 0.0030 (3 %%) behind.  Scene size: ours is clearly better, and the raw lead comes from there.
+- Limits: development photos; our recipe was chosen on them and the copy's was not tuned; the copy is our restricted
+  re-implementation.  The sealed photos are unopened.
