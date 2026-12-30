@@ -130,3 +130,8 @@ Next, in order:
 
 01:03 on 12-30: lr 3e-5 failed (shape 10 % worse); lr 1e-4 stopped, lr 3e-6 queued after the rooms run.  Rooms run started
 01:02 (about 1 h).  When it finishes: judge by PREREG stage 11; a pass queues seeds 1 and 2 ahead of the 16k runs.
+
+02:06 on 12-30: rooms passed the one-seed screen (stage 11).  Running lr 3e-6; then rooms s1, s2, copy rooms s0 (+scoring).
+When rooms s2 finishes (about 05:10): apply the stage 11 adoption rule on three-seed means.  If adopted: before the 16k
+runs start (or stop them early), replace the two 16k still runs (old list) with 16k on the rooms list (register first),
+add copy rooms s1, s2, and move the old-list copy s1, s2 to the end.  If lr 3e-6 passes, queue its seeds 1 and 2.
