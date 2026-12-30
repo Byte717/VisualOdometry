@@ -153,3 +153,6 @@ After the queue: fix geometry_probe.scale_rho.  The owner wants agents on Claude
 
 11:16 on 12-30: stage 12 read (ANALYSIS.md): 16k is 5-7 % better on shape in both seeds, under the 8 % bar; not adopted.
 Queue: ViT-B ours, copy rooms s1 s2, then the stage-14 screen.
+
+13:06 on 12-30: stage 13 passes on seed 0 (ViT-B: shape -17 %, raw -12 %; clean -13 %, -8 %).  Seeds 1, 2 queued at the end.
+Asked the owner: a ViT-B-size MoGe-2 copy next (fair opponent), or distil into the small model?  Not built yet.

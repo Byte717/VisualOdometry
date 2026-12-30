@@ -283,3 +283,20 @@ The rule of stages 7b and 12 is **not met**: 8,000 steps stays the length for co
 the same direction in every pairing: both 16,000-step seeds are ahead of both 8,000-step seeds on shape, on real rooms,
 rendered rooms and the clean subset.  So longer training buys some shape, about 5-7 % for twice the hours, and raw error
 does not move.  Seen beside it, not part of the rule: NYU 0.1395 -> 0.1325, iBims 0.1469 -> 0.1349.
+
+## Stage 13: our model on a DINOv2-B encoder, seed 0 (13:06 on 12-30): the screen passes
+Rooms list, still views, 8,000 steps, camera guessed, last weights.  87.8 M parameters against 22.9 M.
+| | ViT-S, seeds 0-2 | ViT-B, seed 0 | change |
+|---|---:|---:|---:|
+| shape, mean of both sets | 0.1021 | 0.0849 | -17 % |
+| shape, real rooms | 0.0914 | 0.0742 | -19 % |
+| shape, rendered rooms | 0.1128 | 0.0955 | -15 % |
+| shape, rendered rooms, clean | 0.1172 | 0.1082 | -8 % |
+| raw, mean of both | 0.1936 | 0.1695 | -12 % |
+| raw, clean | 0.1935 | 0.1790 | -8 % |
+
+Registered bar (shape <= 0.0980, neither set 2 % worse, raw <= 0.1975): met, also without the shared buildings (shape
+0.091 against 0.104).  Seeds 1 and 2 queued, as the rule says.  The bigger model gains much more from the shared buildings
+than the small one does, so the clean rendered figure is the one to quote.  Beside it: NYU 0.1393 -> 0.1294 (diagnostic).
+This is the largest gain of any change in the round, but it is not a smaller-than-MoGe-2 model: the copy has 35.1 M, and
+no copy of that size class has been trained to set against it.
