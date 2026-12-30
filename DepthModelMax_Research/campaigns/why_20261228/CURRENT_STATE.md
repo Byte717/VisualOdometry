@@ -174,3 +174,6 @@ shape 0.0980 against 0.1027 (clean 0.1000 / 0.1045).  Interim only: the register
 17:25 on 12-30 (Mac restarted about 17:00; queue unaffected, watcher and hourly check running again): stage 11 primary
 verdict is "matches" on both readings (raw 0.1936 against 0.2097; clean 0.1935 against 0.2190; t-interval stops "beats"),
 shape 3 % behind.  Sealed photos unopened; advised waiting for tonight's screens, since they open once.
+
+18:30 on 12-30: stage 14 fails for our design (shape 0.1035 against 0.1022; no repeats).  Copy's version running; if it
+passes, repeat its seeds and redo stage 11 with the fuller copy.

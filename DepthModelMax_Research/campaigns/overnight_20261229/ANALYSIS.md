@@ -323,3 +323,14 @@ Differences, ours minus copy, with the 95 % interval over rooms and the t-interv
 - Shape: ours is 0.0030 (3 %) behind.  Scene size: ours is clearly better, and the raw lead comes from there.
 - Limits: development photos; our recipe was chosen on them and the copy's was not tuned; the copy is our restricted
   re-implementation.  The sealed photos are unopened.
+
+## Stage 14: the finest patch loss, our design (18:27, 12-30): fails the screen
+`detail12_moge5_blur_fine`, seed 0, against our rooms seed 0.
+| development, camera guessed; lower is better | rooms seed 0 | with the finest loss | change |
+|---|---|---|---|
+| shape, both (without shared scenes) | 0.1022 (0.1051) | 0.1035 (0.1055) | +1.3 % (+0.4 %) |
+| shape, real / rendered | 0.0925 / 0.1118 | 0.0927 / 0.1142 | +0.2 % / +2.1 % |
+| raw (without shared scenes) | 0.1868 (0.1845) | 0.1853 (0.1868) | -1 % (+1 %) |
+
+Needed shape 3 % lower.  No effect we can detect, so our recipe stays; no repeats.  The copy's version runs next: its
+result matters for fairness, since the copy lacked one of MoGe-2's own losses.
