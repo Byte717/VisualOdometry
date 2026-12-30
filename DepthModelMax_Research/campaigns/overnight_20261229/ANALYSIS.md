@@ -267,3 +267,19 @@ A real gain in shape on rendered rooms, nowhere else.
 The rooms helped the copy's shape about as much as ours (-4.5 % and -4.6 %), so the gain is the data's, not our
 design's, and shape stays level with the copy slightly ahead.  Ours reads lower on raw because the copy's scene size got
 worse; one run, and identical repeats differ by up to 0.025 in raw.  Its seeds 1 and 2 are queued.
+
+## Stage 12: twice the training on the rooms list, two paired seeds (11:16 on 12-30): under the bar
+Our model, last weights, camera guessed; error means lower is better.  "Clean" leaves out the two rendered test scenes
+whose building also has training rooms.
+| | 8,000 steps | 16,000 steps | change | bar |
+|---|---:|---:|---:|---:|
+| shape, real rooms | 0.0916 | 0.0867 | -5.4 % | -8 % |
+| shape, rendered rooms | 0.1132 | 0.1052 | -7.1 % | -8 % |
+| shape, rendered rooms, clean | 0.1180 | 0.1112 | -5.8 % | -8 % |
+| raw, mean of both | 0.1944 | 0.1915 | -1.5 % | not worse |
+| raw, clean | 0.1924 | 0.1934 | +0.5 % | not worse |
+
+The rule of stages 7b and 12 is **not met**: 8,000 steps stays the length for comparisons.  The gain is nevertheless in
+the same direction in every pairing: both 16,000-step seeds are ahead of both 8,000-step seeds on shape, on real rooms,
+rendered rooms and the clean subset.  So longer training buys some shape, about 5-7 % for twice the hours, and raw error
+does not move.  Seen beside it, not part of the rule: NYU 0.1395 -> 0.1325, iBims 0.1469 -> 0.1349.

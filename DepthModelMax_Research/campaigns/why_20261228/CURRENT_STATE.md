@@ -150,3 +150,6 @@ Queue now: 16k rooms s1, ViT-B ours, copy rooms s1 s2; ends about 16:00, then th
 10:46 on 12-30: audit done (overnight_20261229/AUDIT_20261230.md).  Stage 14 (finest patch loss, ours and copy) is queued
 after the copy's repeats; read it, and stages 12 and 13, with and without the shared buildings (remote/clean_dev.py).
 After the queue: fix geometry_probe.scale_rho.  The owner wants agents on Claude Opus 5.5 (subagent type opus-5-5).
+
+11:16 on 12-30: stage 12 read (ANALYSIS.md): 16k is 5-7 % better on shape in both seeds, under the 8 % bar; not adopted.
+Queue: ViT-B ours, copy rooms s1 s2, then the stage-14 screen.
