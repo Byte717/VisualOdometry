@@ -29,8 +29,9 @@ CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'w
              ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
 TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb',     # never timed yet: same encoder, older decoder
             'detail12_moge5_blur_fine': 'detail12_moge5_blur', 'moge_s_blur_fine': 'moge_s_blur',
-            'moge_b_blur': 'moge_s_blur'}
-SLOWER = {'moge_b_blur': 1.5}     # than the run it is timed as, until it has run once: 1.5 x the arithmetic per photo
+            'moge_b_blur': 'moge_s_blur', 'detail12_moge5_blur_taught': 'detail12_moge5_blur',
+            'detail12_moge5_blur_1600': 'detail12_moge5_blur'}
+SLOWER = {'moge_b_blur': 1.5, 'detail12_moge5_blur_taught': 1.5, 'detail12_moge5_blur_1600': 1.3}   # guesses until run
 HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
@@ -77,6 +78,7 @@ NAMES = {
     'detail12_moge5_blur_vitb_all_still_rooms': 'Ours: bigger encoder, more rooms', 
     'moge_b_blur_all_still_rooms': 'MoGe copy, bigger (ViT-B)', 'moge_b_blur_all_still_rooms_ema': 'MoGe copy bigger, averaged',
     'reference_fit_b_blur_all_still_rooms': 'MoGe better, bigger', 'reference_fit_b_blur_all_still_rooms_ema': 'MoGe better, bigger, avg.',
+    'detail12_moge5_blur_taught_all_still_rooms': 'Ours: taught by bigger one', 'detail12_moge5_blur_1600_all_still_rooms': 'Ours: 1600 tokens',
     'detail12_moge5_blur_fine_all_still_rooms': 'Ours: finest loss switched on', 'moge_s_blur_fine_all_still_rooms': 'MoGe copy: finest loss on',
    'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',

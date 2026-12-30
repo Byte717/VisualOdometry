@@ -161,3 +161,9 @@ Asked the owner: a ViT-B-size MoGe-2 copy next (fair opponent), or distil into t
 15), after ours ViT-B seeds 1, 2; queue ends about Thu morning.  Owner: "get a winner, consult everyone": GPT and Opus
 advice being collected.  Judge stages 11 and 15 with remote/verdict.py --margin-share 0.05, with and without
 --without ai_008_003,ai_037_008.  Sealed photos only on the owner's word.
+
+13:51 on 12-30: four reviewers consulted (two GPT, Opus 5.6, Opus 5.5).  Stage 16 registered before the copy's seeds 1, 2.
+Queued before the ViT-B copy: ours-S 16k seed 2, taught-by-ViT-B screen, 1,600-token screen, mirrored scoring of the six
+primary runs.  Primary: stage 11's S against S on the rooms, raw, remote/verdict.py --margin-share 0.05 (now also needs a
+t-interval below zero), with and without --without ai_008_003,ai_037_008.  Due: copy-S seeds 1, 2 about 17:30.
+To do before any sealed-photo run: confirm.py must average seeds and pair them (today it compares to the first run).
