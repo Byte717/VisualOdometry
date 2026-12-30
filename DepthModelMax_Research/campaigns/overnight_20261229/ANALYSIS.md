@@ -244,3 +244,15 @@ Development photos, camera guessed.  Lower is better.  The other sets moved the 
 | NYU (diagnostic) | 0.132 (0.004) | 0.142 | +8 % |
 
 Passes the screen.  The shape gain is about what the second review projected; the size gain it projected did not appear.
+
+## Stage 11, three seeds: more rendered rooms adopted (05:13, 12-30)
+| development, camera guessed; lower is better | 113 rooms | 267 rooms | change | seed spread before |
+|---|---|---|---|---|
+| raw | 0.1911 | 0.1936 | +1.3 % | 0.0039 |
+| shape, both | 0.1070 | 0.1021 | -4.6 % | 0.0010 |
+| shape, rendered | 0.1227 | 0.1128 | -8.1 % | 0.0019 |
+| shape, real | 0.0913 | 0.0914 | none | 0.0011 |
+| scene size, rendered / real | 0.115 / 0.164 | 0.116 / 0.163 | none | 0.012 / 0.005 |
+| NYU / iBims / DIODE indoor (diagnostic) | 0.132 / 0.145 / 0.312 | 0.139 / 0.144 / 0.295 | +5 / -1 / -5 % | |
+
+A real gain in shape on rendered rooms, nowhere else.

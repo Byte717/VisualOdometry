@@ -243,3 +243,25 @@ two are compared by stage 6's rules with the copy's lower readout in each seed; 
 ## Stage 10, closed (03:07 on 12-30)
 3e-6, seed 0: shape 0.1074 (ARKit 0.0930, Hypersim 0.1217), raw 0.1891.  Fails (shape at most 0.1027 needed; no change).
 The usual 1e-5 stays: faster is clearly worse, slower changes nothing.
+
+## Stage 11, result (written 05:13 on 12-30): the rooms are adopted
+Three-seed means: Hypersim shape 0.1128 (limit 0.1178; before 0.1227), ARKit shape 0.0914 (limit 0.0931; before 0.0913),
+raw 0.1936 (limit 0.1949; before 0.1911).  All three met.  The gain is in shape, on rendered rooms; raw and scene size
+did not improve.
+
+## Stage 12: 16,000 steps, on the rooms list (written 05:13, before either run)
+The two 16,000-step runs registered in stages 7b and 9 use the adopted list (`remote/train_tilt.py`), still views, seeds
+0 and 1, and are compared with the rooms' 8,000-step seeds 0 and 1 by stage 7b's rule (shape at least 8 % better on both
+development sets, mean raw not worse).  Their centred re-scorings are dropped: with still views centring changed nothing
+(seed 0: 0.1878 against 0.1866).
+
+## Stage 13: how much a bigger encoder buys (written 05:13, before the run)
+`detail12_moge5_blur_vitb` (`remote/vitb.py`): our model on DINOv2-B, 87.8 M parameters against 22.9 M; decoder, losses,
+data, steps and learning rates unchanged.  Rooms list, still views, seed 0, 8,000 steps.  Weights already on the machine.
+Reference (rooms seeds 0-2): shape 0.1021 (ARKit 0.0914, Hypersim 0.1128), raw 0.1936.  One-seed screen: the encoder is
+taken to be a real limit if shape is at most 0.0980 (4 % lower), neither set 2 % worse, raw at most 0.1975; a pass is
+repeated on seeds 1 and 2.  This is not a candidate for the smaller-than-MoGe-2 goal (the copy has 35.1 M): it measures
+what a bigger model would buy, which the owner asked about.
+
+Queue order after the MoGe-2 copy's seed 0 on the rooms: stage 12, stage 13, the copy's rooms seeds 1 and 2 (stage 11),
+then the old-list copy's seeds 1 and 2 (stage 9).

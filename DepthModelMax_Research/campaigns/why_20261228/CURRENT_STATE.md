@@ -137,3 +137,7 @@ runs start (or stop them early), replace the two 16k still runs (old list) with 
 add copy rooms s1, s2, and move the old-list copy s1, s2 to the end.  If lr 3e-6 passes, queue its seeds 1 and 2.
 
 03:07: lr 3e-6 failed (no change); stage 10 closed.  Rooms s1 running; the decision at rooms s2 is unchanged.
+
+05:13 on 12-30: rooms ADOPTED (shape -4.6 %, raw unchanged).  Queue: copy rooms s0 (running), 16k rooms s0 s1 (stage 12),
+ViT-B ours (stage 13, `remote/vitb.py`), copy rooms s1 s2, old-list copy s1 s2; then the paused study resumes.  Ask the
+owner: drop the old-list copy s1 s2 (4 h, superseded), and whether the paused study should still resume.
