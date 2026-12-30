@@ -188,3 +188,13 @@ development photo (both sets pooled) and takes raw, shape and camera-given raw a
 centring of our seed 3 and of seeds 0-2 of both models; ours with still views, seeds 0-2, each also centred; the check;
 then, if adopted, the copy with still views (seeds 0-2, both readouts, averaged and centred) and ours at 16,000 steps
 with still views (seeds 0 and 1), otherwise ours at 16,000 steps as before.
+
+## Stage 9: untouched photos carried forward (written 21:49, after 8b's result; before any copy run with them and any 16,000-step run with them)
+8b stands: **not adopted** (margin 0.021 / 0.019 / 0.022 against 0.020).  The owner decided, on the lead's advice, to
+carry `--still 0.5` forward anyway.  It is a choice made after seeing the result and is reported as such; both OpenCode
+reviewers had advised keeping the old recipe on a failed check.
+- Runs: the MoGe-2 copy with still views, seeds 0-2 (own and fitted readout, averaged weights, centred); then ours at
+  16,000 steps with still views, seeds 0 and 1.  The old-recipe 16,000-step run started at 21:31 is stopped unscored.
+- Ours (still views, seeds 0-2, already seen) against the copy (still views, fresh): the rules of stage 6, lower copy
+  readout per seed.  Because ours was seen before this comparison was fixed, its verdict cannot open the confirmation set.
+- 16,000 steps: stage 7b's rule, against our 8,000-step still-view seeds 0 and 1.

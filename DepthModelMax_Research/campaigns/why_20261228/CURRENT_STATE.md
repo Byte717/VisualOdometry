@@ -107,3 +107,7 @@ Opus's cause (grey border from zooming out; our focal guess 5-6 % long on untouc
 (0.208 -> 0.194 over seeds 0-2) checked by the lead on the Mac copy.  Code: `train.py --still`, `remote/centre.py`,
 `remote/gate_still.py` (applies 8b and rewrites the queue).  Dropped: our seed 4, the copy's seed 3.  Reading it:
 `experiments/gate_still/result.json`, and the "size corrected (both)" line of `./progress`.
+
+### 21:49: owner said "switch": untouched photos carried forward (PREREG stage 9)
+8b itself: not adopted (margin test).  Queue: copy with still views seeds 0-2, then ours 16,000 steps with them; about
+08:30 on 12-30.  The paused study still resumes by itself after the queue.
