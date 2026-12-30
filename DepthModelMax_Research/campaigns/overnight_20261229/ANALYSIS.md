@@ -256,3 +256,14 @@ Passes the screen.  The shape gain is about what the second review projected; th
 | NYU / iBims / DIODE indoor (diagnostic) | 0.132 / 0.145 / 0.312 | 0.139 / 0.144 / 0.295 | +5 / -1 / -5 % | |
 
 A real gain in shape on rendered rooms, nowhere else.
+
+## The MoGe-2 copy on the same rooms, seed 0 (07:14, 12-30; provisional, one copy run)
+| development, camera guessed | ours, 3 seeds | ours s0 | copy s0, its lower readout | copy s0 before the rooms |
+|---|---|---|---|---|
+| raw | 0.1936 | 0.1868 | 0.2096 | 0.1992 |
+| shape | 0.1021 | 0.1022 | 0.0994 | 0.1041 |
+| scene size, rendered | 0.116 | 0.113 | 0.141 | 0.117 |
+
+The rooms helped the copy's shape about as much as ours (-4.5 % and -4.6 %), so the gain is the data's, not our
+design's, and shape stays level with the copy slightly ahead.  Ours reads lower on raw because the copy's scene size got
+worse; one run, and identical repeats differ by up to 0.025 in raw.  Its seeds 1 and 2 are queued.
