@@ -31,9 +31,15 @@ CONDITIONS = ('plain', 'blur', 'gauss', 'long', 'grey', 'soft', 'longsoft')
 def load_model(run: str, device):
     """A finished run's weights, in the design its own checkpoint names; reference_fit_* reads the MoGe-2 copy's."""
     fitted = run.startswith('reference_fit')            # e.g. reference_fit_all__long -> the weights of moge_s_all__long
-    weights = 'moge_s' + (run[len('reference_fit'):] or '__long') if fitted else run
+    bigger = run.startswith('reference_fit_b_')         # and reference_fit_b_... -> those of the ViT-B copy, moge_b_...
+    head = 'reference_fit_b' if bigger else 'reference_fit'
+    weights = ('moge_b' if bigger else 'moge_s') + (run[len(head):] or '__long') if fitted else run
     saved = torch.load(train.RUNS / weights / 'last.pt', map_location='cpu', weights_only=True)
-    model = variants_loss.ReferenceFit() if fitted else diagnose.build(saved['config']['model'])
+    if bigger:
+        from research_reset.match.remote import copyb
+        model = copyb.ReferenceFitB()
+    else:
+        model = variants_loss.ReferenceFit() if fitted else diagnose.build(saved['config']['model'])
     model.load_state_dict(saved['model'])
     return model.to(device).eval()
 

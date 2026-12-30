@@ -27,7 +27,7 @@ EDGE_STEP = 0.1                      # a jump of this much in log depth between 
 
 def build(name: str):
     """Designs of this package, and of the variants_* modules where they are present."""
-    for module in ('variants_loss', 'variants_arch', 'variants_scale', 'variants_twelve', 'variants_moge', 'remote.vitb', 'remote.fine'):
+    for module in ('variants_loss', 'variants_arch', 'variants_scale', 'variants_twelve', 'variants_moge', 'remote.vitb', 'remote.fine', 'remote.copyb'):
         try:
             found = __import__('research_reset.match.' + module, fromlist=['BUILDERS']).BUILDERS
         except ImportError:

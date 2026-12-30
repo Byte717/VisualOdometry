@@ -28,7 +28,9 @@ from pathlib import Path
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
              ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
 TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb',     # never timed yet: same encoder, older decoder
-            'detail12_moge5_blur_fine': 'detail12_moge5_blur', 'moge_s_blur_fine': 'moge_s_blur'}
+            'detail12_moge5_blur_fine': 'detail12_moge5_blur', 'moge_s_blur_fine': 'moge_s_blur',
+            'moge_b_blur': 'moge_s_blur'}
+SLOWER = {'moge_b_blur': 1.5}     # than the run it is timed as, until it has run once: 1.5 x the arithmetic per photo
 HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
@@ -73,6 +75,8 @@ NAMES = {
     'detail12_moge5_blur_all_still_lr1e4': 'Ours: encoder rate x10', 'detail12_moge5_blur_all_still_rooms': 'Ours: more rendered rooms', 'detail12_moge5_blur_all_still_lr3e6': 'Ours: encoder rate /3',
     'moge_s_blur_all_still_rooms': 'MoGe copy, more rooms', 'detail12_moge5_blur_all_still_rooms16k': 'Ours: more rooms, 2x steps',
     'detail12_moge5_blur_vitb_all_still_rooms': 'Ours: bigger encoder, more rooms', 
+    'moge_b_blur_all_still_rooms': 'MoGe copy, bigger (ViT-B)', 'moge_b_blur_all_still_rooms_ema': 'MoGe copy bigger, averaged',
+    'reference_fit_b_blur_all_still_rooms': 'MoGe better, bigger', 'reference_fit_b_blur_all_still_rooms_ema': 'MoGe better, bigger, avg.',
     'detail12_moge5_blur_fine_all_still_rooms': 'Ours: finest loss switched on', 'moge_s_blur_fine_all_still_rooms': 'MoGe copy: finest loss on',
    'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
@@ -292,7 +296,8 @@ def minutes_left(job: dict, data: dict, rate: float) -> float:
     took = lambda model: [j['sps'] for q in data['queues'] for j in q['jobs']
                          if model and j['status'] == 'done' and j.get('sps') and j.get('model') == model]
     same = took(job.get('model')) or took(TIMED_AS.get(job.get('model')))        # what this model, or its like, took before
-    guess = statistics.median(same) if same else rate * cost if cost else 0.05
+    scale = 1.0 if took(job.get('model')) else SLOWER.get(job.get('model'), 1.0)
+    guess = statistics.median(same) * scale if same else rate * cost if cost else 0.05
     sps = job['sps'] if job.get('sps') and job['status'] == 'running' else guess
     return max(0, job['steps'] - job.get('step', 0)) * sps / 60 + 3          # about 3 min to score a run
 

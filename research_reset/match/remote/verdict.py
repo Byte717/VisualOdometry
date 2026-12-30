@@ -3,6 +3,9 @@
     python -m research_reset.match.remote.verdict --folder CAMPAIGN/rtx4080/experiments \\
         --ours detail12_moge5_blur_all --copy moge_s_blur_all,reference_fit_blur_all --seeds 0,1
 
+    ... --margin-share 0.05          # "matches" means within 5 % of the copy's mean raw, whatever its size
+    ... --without ai_008_003,ai_037_008          # also leave out these rooms (their buildings have training rooms)
+
 Each seed takes whichever copy readout has the lower development raw AbsRel.  Differences (ours minus copy, camera
 guessed) are averaged over seeds photo by photo, then by room or scene; the 95 % interval resamples rooms and scenes
 within the real and the rendered set, whose means count equally.  Only reads saved per-photo scores.
@@ -21,20 +24,22 @@ METRICS = ('absrel', 'absrel_si', 'size')
 MARGIN = 0.011                                      # 5 % of 0.227, fixed in PREREG
 
 
-def rows(folder: Path, design: str, seed: int) -> dict:
+def rows(folder: Path, design: str, seed: int, without: frozenset = frozenset()) -> dict:
     run = folder / (design + ('_s%d' % seed if seed else '') + '__long')
-    return {s: {r['id']: r for r in csv.DictReader((run / ('per_image_%s_U.csv' % s)).open())} for s in SPLITS}
+    return {s: {r['id']: r for r in csv.DictReader((run / ('per_image_%s_U.csv' % s)).open()) if r['group'] not in without}
+            for s in SPLITS}
 
 
 def raw(table: dict) -> float:
     return float(np.mean([np.mean([float(r['absrel']) for r in table[s].values()]) for s in SPLITS]))
 
 
-def verdict(folder: Path, ours: str, copies: list, seeds: list, draws: int = 20000) -> dict:
-    mine = [rows(folder, ours, k) for k in seeds]
+def verdict(folder: Path, ours: str, copies: list, seeds: list, draws: int = 20000, margin_share: float = None,
+            without: frozenset = frozenset()) -> dict:
+    mine = [rows(folder, ours, k, without) for k in seeds]
     theirs, readouts = [], []
     for k in seeds:
-        options = {c: rows(folder, c, k) for c in copies}
+        options = {c: rows(folder, c, k, without) for c in copies}
         best = min(options, key=lambda c: raw(options[c]))
         theirs.append(options[best])
         readouts.append(best)
@@ -56,9 +61,11 @@ def verdict(folder: Path, ours: str, copies: list, seeds: list, draws: int = 200
                        'low': float(np.percentile(boot, 2.5)), 'high': float(np.percentile(boot, 97.5)),
                        'by_seed': [float(x) for x in per_seed]}
     a = out['absrel']
+    margin = MARGIN if margin_share is None else margin_share * float(np.mean(out['copy_raw_by_seed']))
+    out['margin'], out['left_out'] = margin, sorted(without)
     if a['high'] < 0 and max(a['by_seed']) < 0:
         out['verdict'] = 'beats'
-    elif a['high'] < MARGIN and max(a['by_seed']) < MARGIN:
+    elif a['high'] < margin and max(a['by_seed']) < margin:
         out['verdict'] = 'matches'
     elif a['low'] > 0:
         out['verdict'] = 'behind'
@@ -75,8 +82,11 @@ def main(argc: int, *argv: str) -> int:
     ap.add_argument('--copy', required=True, help='the copy readouts, comma separated')
     ap.add_argument('--seeds', default='0,1')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--margin-share', type=float, default=None)
+    ap.add_argument('--without', default='', help='room or scene names to leave out, comma separated')
     a = ap.parse_args(argv[1:])
-    result = verdict(Path(a.folder), a.ours, a.copy.split(','), [int(s) for s in a.seeds.split(',')])
+    result = verdict(Path(a.folder), a.ours, a.copy.split(','), [int(s) for s in a.seeds.split(',')],
+                     margin_share=a.margin_share, without=frozenset(filter(None, a.without.split(','))))
     text = json.dumps(result, indent=1)
     if a.out:
         Path(a.out).write_text(text + '\n')

@@ -291,3 +291,18 @@ Screen, one seed, each against its own design's rooms seed 0 (ours 0.1022, copy 
 lower one): passes if shape, the mean of the two sets, is at least 3 % lower, neither set's shape is 2 % worse, and raw is
 not more than 3 % worse, on every photo and without the two scenes.  Pass: seeds 1 and 2.  Fail: recorded as no effect we
 can detect, and the recipe stays as it is.
+
+## Stage 15: the same comparison one size up (registered before any copy run at that size)
+Owner on 12-30: "Make a same-encoder-size MoGe-2 copy and queue it after the repeats", "get a winner, consult everyone".
+`moge_b_blur` (`remote/copyb.py`): the released ViT-B settings, 104.7 M, from DINOv2-B; losses, loss grid, data, steps and
+learning rates as the ViT-S copy; seeds 0-2, read through its own and the fitted read-out.  Against
+`detail12_moge5_blur_vitb` seeds 0-2 (87.8 M, 84 % of it).
+Judged by stage 6's rules (`remote/verdict.py --margin-share 0.05`): the copy's lower read-out per seed; "beats" if the raw
+interval by room and scene lies wholly below zero and every seed is below zero; "matches" if its upper end and every seed
+are below 5 % of the copy's mean raw.  The word must hold on every development photo AND without the two scenes that share
+a building with training.  Shape is reported the same way.
+The same two readings, by the same rule, apply to stage 11's ViT-S comparison (ours on the rooms against the copy's rooms
+seeds 0-2), written before the copy's seeds 1 and 2 have finished.
+A win is only announced after the sealed confirmation photos, opened once and only on the owner's word, agree.
+Not equal between the two designs, and to be said with any win: our recipe was chosen on these development photos and the
+copy's was not tuned; on real photos the copy has MoGe-2's LiDAR term set.

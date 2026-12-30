@@ -156,3 +156,8 @@ Queue: ViT-B ours, copy rooms s1 s2, then the stage-14 screen.
 
 13:06 on 12-30: stage 13 passes on seed 0 (ViT-B: shape -17 %, raw -12 %; clean -13 %, -8 %).  Seeds 1, 2 queued at the end.
 Asked the owner: a ViT-B-size MoGe-2 copy next (fair opponent), or distil into the small model?  Not built yet.
+
+13:34 on 12-30: ViT-B MoGe-2 copy built (remote/copyb.py, 104.7 M, peak 7.3 GB, no checkpointing) and queued, 3 seeds (stage
+15), after ours ViT-B seeds 1, 2; queue ends about Thu morning.  Owner: "get a winner, consult everyone": GPT and Opus
+advice being collected.  Judge stages 11 and 15 with remote/verdict.py --margin-share 0.05, with and without
+--without ai_008_003,ai_037_008.  Sealed photos only on the owner's word.
