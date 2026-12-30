@@ -111,3 +111,17 @@ Opus's cause (grey border from zooming out; our focal guess 5-6 % long on untouc
 ### 21:49: owner said "switch": untouched photos carried forward (PREREG stage 9)
 8b itself: not adopted (margin test).  Queue: copy with still views seeds 0-2, then ours 16,000 steps with them; about
 08:30 on 12-30.  The paused study still resumes by itself after the queue.
+
+## Night of 12-29, 23:05
+The owner went to sleep asking to keep monitoring and "do what you can to get an improvement" (read as the yes to the
+tilted-lens download asked just before; they were told so).  Done: queue reordered (copy still s0, lr 3e-5, lr 1e-4, 16k
+still s0 s1, copy still s1 s2); `remote/tilt_data.py` verified and fetching 159 scenes on the 4080 (about 4 GB, log
+`.scratch/tilt_data_20261230/fetch.log`); stage 11 registered in PREREG.
+Next, in order:
+1. When fetch.log says "done": on the 4080 run `python -m research_reset.match.remote.train_tilt --make`, then add to
+   jobs.json, right after the lr1e4 job: module `remote.train_tilt`, run `detail12_moge5_blur_all_still_rooms__long`, args
+   `--model detail12_moge5_blur --sources arkit,hypersim --steps 8000 --seed 0 --still 0.5 --ema-run
+   detail12_moge5_blur_all_still_rooms_ema__long`.
+2. Judge stage 10 (lr) and stage 11 by PREREG; queue seeds 1 and 2 for whatever passes; if both pass, register a run
+   with both before queueing it.
+3. After the runs that use them: delete tilt_data_20261230 and merged_train_20261230 (ledger manifests/tilt_data.json).
