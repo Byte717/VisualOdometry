@@ -199,6 +199,7 @@ def _job(base: Path, job: dict, procs: list, ended: dict) -> dict:
             item['loss_early'], item['loss_now'] = statistics.median(losses[5:25]), statistics.median(losses[-20:])
     if item['status'] == 'done' and result.get('splits'):
         item['splits'] = {k: {m: v.get(m) for m in ('absrel', 'absrel_si')} for k, v in result['splits'].items()}
+        item['params'] = result.get('params')
     if item['status'] == 'failed':
         item['tail'] = _read(base / 'logs' / (run + '.log')).strip().splitlines()[-2:]
     return item
@@ -346,6 +347,7 @@ def results_by_design(data: dict) -> dict:
                     return (s['arkit_dev_%s' % kind][metric] + s['hypersim_dev_%s' % kind][metric]) / 2
                 out.setdefault(design, {}).setdefault(seed, {
                     'dev': mean('absrel', 'U'), 'shape': mean('absrel_si', 'U'), 'known': mean('absrel', 'K'),
+                    'params': job.get('params'),
                     'arkit': s['arkit_dev_U']['absrel'], 'hyp': s['hypersim_dev_U']['absrel'],
                     'nyu': s.get('nyu_U', {}).get('absrel'), 'nyu_known': s.get('nyu_K', {}).get('absrel')})
     return out
@@ -354,6 +356,11 @@ def results_by_design(data: dict) -> dict:
 def average(runs: dict, key: str):
     values = [r[key] for r in runs.values() if r.get(key) is not None]
     return sum(values) / len(values) if values else None
+
+
+def size_of(runs: dict) -> int:
+    """The weights of a design, 0 if no result says."""
+    return max((r.get('params') or 0 for r in runs.values()), default=0)
 
 
 def against(value: float, reference: float):
@@ -391,7 +398,9 @@ def results_lines(res: dict) -> list:
             best_bar = bars[photos(design)]
             bar = average(res[best_bar], key) if best_bar else None
             verdict, colour = 'to beat' if design == best_bar else '', 'cyan'
-            if bar and design != best_bar:
+            if bar and design != best_bar and size_of(runs) > size_of(res[best_bar]) > 0:
+                colour, verdict = 'dim', 'bigger model'          # the goal is a smaller one: no green for a larger one
+            elif bar and design != best_bar:
                 _, colour, verdict = against(value, bar)
             elif not bar:
                 verdict = 'no fair MoGe-2 yet'
@@ -498,7 +507,8 @@ def reading_lines(data: dict, res: dict, problems: list) -> list:
                      % average(newest[first], 'dev'))
         lines.append('  so that number cannot be compared with it.')
     best_bar = bar_of(res, group)
-    ours = {d: r for d, r in ours.items() if photos(d) == group}
+    ours = {d: r for d, r in ours.items() if photos(d) == group
+            and not (best_bar and size_of(r) > size_of(res[best_bar]) > 0)}
     if best_bar and ours:
         best = min(ours, key=lambda d: average(ours[d], 'dev'))
         bar, mine = average(res[best_bar], 'dev'), average(ours[best], 'dev')
