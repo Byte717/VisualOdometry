@@ -204,3 +204,13 @@ The pinned loss drops smaller patches and still divides by all 4,096, so level 6
 Ours and the copy share it, on rendered photos only, where most of the shape gap to released MoGe-2 ViT-S lies (Hypersim
 0.124 against 0.056; ARKit 0.091 against 0.074).  Not yet tested: whether restoring it improves shape.  Existing variants
 must stay as they are (queued comparisons); a fix goes in new variant names.
+
+## Stage 8b verdict (21:32): not adopted, on the margin test alone (`experiments/gate_still/result.json`)
+| mean of seeds 0-2 | raw by seed | raw | shape | camera given | NYU | DIODE | 3 px margin, size change by seed |
+|---|---|---:|---:|---:|---:|---:|---|
+| without | 0.198 0.223 0.205 | 0.2085 | 0.1072 | 0.1955 | 0.152 | 0.283 | -0.064 -0.070 -0.071 |
+| `--still 0.5` | 0.187 0.194 0.193 | 0.1911 | 0.1070 | 0.1929 | 0.132 | 0.312 | -0.021 -0.019 -0.022 |
+
+Passed: raw 8.3 % lower (5 % needed), both sets lower, shape, camera given.  Failed: margin under 0.02 in every seed
+(0.021, 0.019, 0.022).  As registered, `--still` is **not adopted**, and the queue keeps the old recipe.  Against the
+MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a registered comparison.
