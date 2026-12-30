@@ -125,3 +125,5 @@ Next, in order:
 2. Judge stage 10 (lr) and stage 11 by PREREG; queue seeds 1 and 2 for whatever passes; if both pass, register a run
    with both before queueing it.
 3. After the runs that use them: delete tilt_data_20261230 and merged_train_20261230 (ledger manifests/tilt_data.json).
+
+00:00: rooms fetched and listed; `detail12_moge5_blur_all_still_rooms__long` queued after lr 1e-4 (step 1 above done).

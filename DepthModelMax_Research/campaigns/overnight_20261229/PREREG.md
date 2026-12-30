@@ -221,3 +221,7 @@ Scene size on rendered rooms (reference 0.115, spread 0.011) is reported, and al
 
 Queue order changed tonight to put the quick tests first: stage 10, stage 11, 16,000 steps, then the copy's seeds 1 and
 2.  No rule of stages 9 or 10 changes with the order.
+
+Stage 11, as prepared (written before the run): 154 scenes and 9,240 frames arrived (five skipped for a frame with no
+depth within 20 m), so the rendered list is 16,020 photos in 267 rooms, up from 6,780 in 113.  Views: scene median focal
+556-743 at 640 wide; one frame at 305 (a strongly sheared pose, verified to 0.1 px).
