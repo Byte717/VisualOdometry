@@ -306,3 +306,40 @@ seeds 0-2), written before the copy's seeds 1 and 2 have finished.
 A win is only announced after the sealed confirmation photos, opened once and only on the owner's word, agree.
 Not equal between the two designs, and to be said with any win: our recipe was chosen on these development photos and the
 copy's was not tuned; on real photos the copy has MoGe-2's LiDAR term set.
+
+## Stage 16: advice from four reviewers (written 13:48 on 12-30; copy-S seed 1 still training, its seeds 1 and 2 unseen)
+Owner: "get a winner, consult everyone".  Reviewers, independently: GPT-6.3-astra, GPT-6.2-sol-pro, Claude Opus (5.6),
+Claude Opus 5.5.
+
+**Primary comparison (unchanged, now named):** our ViT-S on the rooms list, seeds 0-2, against the ViT-S copy on the rooms
+list, seeds 0-2: 8,000 steps, last weights, camera guessed, raw, the copy's lower read-out per seed, on every development
+photo AND without the two scenes that share a building with training.
+
+**"beats" is made stricter** (stages 11 and 15): besides the registered interval and every seed below zero, a t-interval
+over rooms and scenes (Welch, the real and rendered sets weighted equally) must lie wholly below zero.  An interval that
+also resamples seeds is reported beside.  Shape and size are quoted next to every raw figure; "better" without a
+qualifier needs shape to be no more than 2 % worse as well, otherwise the claim is "lower raw error".
+
+**Secondary readings** (reported beside; chosen after seeing some of our results; cannot open the sealed photos):
+- A, equal training time: ours at 16,000 steps, seeds 0-2 (0 and 1 already seen), against the copy at 8,000 steps, seeds
+  0-2.  A run of ours takes 7,048 and 7,085 s, the copy's 6,986 s: equal within 2 %.  Same rules.
+- B, mirrored scoring (`remote/flip.py`): every run of both designs scored with each photo and its mirror image, log
+  depths averaged; the copy takes its better of mirrored or plain per seed.  Chosen after a check on 120 development
+  photos with older runs (ours raw -2.5 % and -2.9 %, copy 0 %).  Ours then costs 178 GFLOP against the copy's 351.
+
+**Screens of our ViT-S** (seed 0, rooms list, still views, 8,000 steps), each against the three-seed means of ours on the
+rooms (shape 0.1021, ARKit 0.0914, Hypersim 0.1128, raw 0.1936; without the shared scenes Hypersim 0.1172, raw 0.1935),
+on both readings.  A pass runs seeds 1 and 2 and is then judged against the copy by the primary rules, labelled as
+screened on development photos.
+- `detail12_moge5_blur_taught` (`remote/distil.py`): taught by our ViT-B run (seed 0), shape only, weight 0.5.  Pass: shape
+  at least 4 % lower, neither set 2 % worse, raw at most 3 % worse.  Any win from it is stated as "taught by our larger
+  model"; a claim about the design needs the copy taught the same way.
+- `detail12_moge5_blur_1600` (`remote/tokens.py`): 1,600 image tokens instead of 1,200.  Pass: shape at least 3 % lower,
+  neither set 2 % worse, raw at most 3 % worse.
+Not taken up: a wider decoder (a different 24.3 M decoder gave nothing), taps 2,6,9,12, room cycling, loss and camera-head
+changes, training-photo size calibration, the copy at 16,000 steps (only if reading A wins and the owner wants it).
+
+**Before the sealed photos are opened:** all six runs of the primary comparison in one command, seeds averaged photo by
+photo; the win is vetoed if the mean raw difference (ours minus copy) is zero or above.
+
+**Queue:** these run after our ViT-B seeds 1 and 2 and before the ViT-B copy, which still follows the repeats.
