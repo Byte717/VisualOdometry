@@ -313,13 +313,13 @@ guessed; `remote/verdict.py --margin-share 0.05`; files `rtx4080/verdict_stage11
 Differences, ours minus copy, with the 95 % interval over rooms and the t-interval:
 | | every development photo | without the two shared scenes |
 |---|---|---|
-| raw | -0.0161 [-0.0327, -0.0007] | t [-0.0374, +0.0053] | -0.0255 [-0.0410, -0.0070] | t [-0.0585, +0.0075] |
-| shape | +0.0030 [+0.0008, +0.0051] | t [+0.0002, +0.0057] | +0.0030 [-0.0000, +0.0059] | t [-0.0034, +0.0094] |
-| size | -0.0286 [-0.0445, -0.0142] | t [-0.0489, -0.0084] | -0.0384 [-0.0535, -0.0224] | t [-0.0669, -0.0100] |
+| raw | -0.0161 [-0.0327, -0.0007], t [-0.0374, +0.0053] | -0.0255 [-0.0410, -0.0070], t [-0.0585, +0.0075] |
+| shape | +0.0030 [+0.0008, +0.0051], t [+0.0002, +0.0057] | +0.0030 [-0.0000, +0.0059], t [-0.0034, +0.0094] |
+| size | -0.0286 [-0.0445, -0.0142], t [-0.0489, -0.0084] | -0.0384 [-0.0535, -0.0224], t [-0.0669, -0.0100] |
 
-- "matches": every seed favours ours on raw, and the upper end is below 5 %% of the copy's mean.
+- "matches": every seed favours ours on raw, and the upper end is below 5 % of the copy's mean.
 - Not "beats": the room interval lies below zero on both readings, but the t-interval added in stage 16 (before the copy's
   seeds 1 and 2) crosses zero.  Under stage 6's rule as first written it would have read "beats"; the stricter rule stands.
-- Shape: ours is 0.0030 (3 %%) behind.  Scene size: ours is clearly better, and the raw lead comes from there.
+- Shape: ours is 0.0030 (3 %) behind.  Scene size: ours is clearly better, and the raw lead comes from there.
 - Limits: development photos; our recipe was chosen on them and the copy's was not tuned; the copy is our restricted
   re-implementation.  The sealed photos are unopened.
