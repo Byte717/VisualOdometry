@@ -214,3 +214,11 @@ must stay as they are (queued comparisons); a fix goes in new variant names.
 Passed: raw 8.3 % lower (5 % needed), both sets lower, shape, camera given.  Failed: margin under 0.02 in every seed
 (0.021, 0.019, 0.022).  As registered, `--still` is **not adopted**, and the queue keeps the old recipe.  Against the
 MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a registered comparison.
+
+## Corrections from the second review (22:00; `why_20261228/reviews/WHERE_opus.md`)
+- The released MoGe-2 ViT-S shape figures are not like for like with ours (wider training that includes our two sources,
+  3,600 tokens).  The gap is about 1.2x on ARKit and 2.2x on Hypersim, not 1.6x.
+- The dead patch_64 term is real, but perfect detail finer than 16 px would improve shape only 2-5 %: not run alone.
+- More Hypersim: the last download stopped at 93 of 150 because the pool of usable scenes ran out.  191 more eligible
+  scenes have tilt-shift cameras, which our preparation does not handle (`hypersim_work`, hypersim.log).  Rerunning
+  `more_data.py` in place would also empty the present frames.jsonl.

@@ -198,3 +198,10 @@ reviewers had advised keeping the old recipe on a failed check.
 - Ours (still views, seeds 0-2, already seen) against the copy (still views, fresh): the rules of stage 6, lower copy
   readout per seed.  Because ours was seen before this comparison was fixed, its verdict cannot open the confirmation set.
 - 16,000 steps: stage 7b's rule, against our 8,000-step still-view seeds 0 and 1.
+
+## Stage 10: the encoder's learning rate (written 22:00, before either run)
+Never varied so far (1e-5).  `detail12_moge5_blur --still 0.5`, seed 0, 8,000 steps, at 3e-5 and at 1e-4; queued after
+stage 9's runs.  Reference: our seven 8,000-step all-photo runs, shape 0.1070 (ARKit 0.0912, Hypersim 0.1228; spread 0.0010).
+A rate passes this one-seed screen if development shape is at least 4 % lower (at most 0.1027), neither set's shape is
+more than 2 % worse than its reference, and raw is at most 0.200.  A rate that passes is run on seeds 1 and 2 before it
+is used; it is then used for the copy too.
