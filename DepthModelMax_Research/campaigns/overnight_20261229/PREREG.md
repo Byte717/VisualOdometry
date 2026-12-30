@@ -270,3 +270,24 @@ then the old-list copy's seeds 1 and 2 (stage 9).
 The old-list copy's seeds 1 and 2 (stage 9) are dropped from the queue: the rooms list has replaced that recipe.  Stage
 9's three-seed comparison is therefore not completed; its seed 0 stands as one seed.  The paused recurrent-depth study is
 kept paused and no longer resumes by itself when this queue ends.
+
+## Amendment (10:27 on 12-30, after seeing stage 12 seed 0): the rendered development set
+Two of its five scenes (ai_008_003, ai_037_008; 120 of its 300 photos) are in buildings that also give training scenes:
+the first Hypersim split chose by scene, not by building.  The ARKit set is clean (30 visits, none trained on).  From now
+on a two-set or rendered verdict must hold on every photo AND without those two scenes (`remote/clean_dev.py`), so the
+change can only make a pass harder.  No Hypersim building is left unused, so a new clean set cannot be downloaded.
+Read without the two scenes: old list, the copy's shape lead over ours disappears (0.104 vs 0.107 -> 0.110 vs 0.111);
+stage 11 (more rooms) still holds (ours 0.111 -> 0.104).
+
+## Stage 14: MoGe-2's finest patch loss (registered before any result)
+Defect, found in an audit: both designs take the shape losses on every second pixel, where a level-64 patch holds at most
+29 points of a surface facing the camera and the loss needs 32.  On smooth wrong surfaces the term is 0.00000-0.00002
+there and 0.00002-0.0006 on every pixel.  It was silent in our design and in the MoGe-2 copy alike, so neither had it,
+and the copy did not have all of MoGe-2's losses.
+Change: `detail12_moge5_blur_fine` and `moge_s_blur_fine` (`remote/fine.py`) add that one level on every pixel for
+rendered photos.  Everything else is the rooms recipe, 8,000 steps, seed 0.
+Expected: a small effect or none; the term is a few percent of the coarser patch terms.
+Screen, one seed, each against its own design's rooms seed 0 (ours 0.1022, copy 0.0995 shape; the copy's read-out is the
+lower one): passes if shape, the mean of the two sets, is at least 3 % lower, neither set's shape is 2 % worse, and raw is
+not more than 3 % worse, on every photo and without the two scenes.  Pass: seeds 1 and 2.  Fail: recorded as no effect we
+can detect, and the recipe stays as it is.

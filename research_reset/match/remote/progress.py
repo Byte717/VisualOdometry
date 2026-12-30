@@ -27,7 +27,8 @@ from pathlib import Path
 
 CAMPAIGNS = (('Side-by-side', 'depthpro75_20261227/rtx4080'), ('New designs', 'why_20261228/rtx4080'),
              ('Overnight', 'overnight_20261229/rtx4080'), ('Study', 'recurrent_depth_20261228/rtx4080'))
-TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb'}     # never timed yet: same encoder, older decoder
+TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb',     # never timed yet: same encoder, older decoder
+            'detail12_moge5_blur_fine': 'detail12_moge5_blur', 'moge_s_blur_fine': 'moge_s_blur'}
 HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
@@ -71,7 +72,9 @@ NAMES = {
     'detail12_moge5_blur_all_still16k': 'Ours: untouched, 2x steps', 'detail12_moge5_blur_all_still_lr3e5': 'Ours: encoder rate x3',
     'detail12_moge5_blur_all_still_lr1e4': 'Ours: encoder rate x10', 'detail12_moge5_blur_all_still_rooms': 'Ours: more rendered rooms', 'detail12_moge5_blur_all_still_lr3e6': 'Ours: encoder rate /3',
     'moge_s_blur_all_still_rooms': 'MoGe copy, more rooms', 'detail12_moge5_blur_all_still_rooms16k': 'Ours: more rooms, 2x steps',
-    'detail12_moge5_blur_vitb_all_still_rooms': 'Ours: bigger encoder, more rooms', 'gate_still': 'Check: keep untouched photos?',
+    'detail12_moge5_blur_vitb_all_still_rooms': 'Ours: bigger encoder, more rooms', 
+    'detail12_moge5_blur_fine_all_still_rooms': 'Ours: finest loss switched on', 'moge_s_blur_fine_all_still_rooms': 'MoGe copy: finest loss on',
+   'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
