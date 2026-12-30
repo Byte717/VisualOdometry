@@ -205,3 +205,19 @@ stage 9's runs.  Reference: our seven 8,000-step all-photo runs, shape 0.1070 (A
 A rate passes this one-seed screen if development shape is at least 4 % lower (at most 0.1027), neither set's shape is
 more than 2 % worse than its reference, and raw is at most 0.200.  A rate that passes is run on seeds 1 and 2 before it
 is used; it is then used for the copy too.
+
+## Stage 11: more rendered rooms (written 23:05 on 12-29, before the run; the download is under way)
+The 93 rooms added earlier used up every rendered scene with an ordinary camera.  Scenes with tilted lenses are now
+converted to ordinary views (`remote/tilt_data.py`; checked against the renderer's 3-D points on five scenes, one with a
+sheared pose: under 0.45 px, depth 0.02 %).  159 scenes are eligible (none shares a building with a development or
+confirmation scene; views narrower than focal 900 at 640 wide are dropped).  Both sources keep their share of a batch
+(6 ARKit + 2 Hypersim) and runs keep 8,000 steps, so only the rendered rooms' variety changes.
+Run: `detail12_moge5_blur --still 0.5`, seed 0, on the combined list (`remote/train_tilt.py`).
+Reference (our still-view seeds 0-2): ARKit shape 0.0913, Hypersim shape 0.1227, raw 0.1911.
+One-seed screen: passes if Hypersim development shape is at most 0.1178 (4 % lower), ARKit shape at most 0.0931 (2 %
+worse) and raw at most 0.1949 (2 % worse).  If it passes, seeds 1 and 2 are run; it is adopted if their three-seed means
+meet the same limits, and then the MoGe-2 copy is trained on the same list before any comparison between the two.
+Scene size on rendered rooms (reference 0.115, spread 0.011) is reported, and alone cannot pass or fail it.
+
+Queue order changed tonight to put the quick tests first: stage 10, stage 11, 16,000 steps, then the copy's seeds 1 and
+2.  No rule of stages 9 or 10 changes with the order.
