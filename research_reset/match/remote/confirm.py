@@ -65,8 +65,9 @@ def main(argc: int, *argv: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     device = bench.pick_device(None)
     result, first = {}, None
-    for run in a.runs.split(','):
-        rows = score(train.predictor(camera.load_model(run, device), device))
+    models = {run: camera.load_model(run, device) for run in a.runs.split(',')}     # all must load before a photo is opened
+    for run, model in models.items():
+        rows = score(train.predictor(model, device))
         for source in SETS:
             lines = ['id,group,' + ','.join(METRICS)] + [','.join([r['id'], r['group'], *(repr(r[k]) for k in METRICS)]) for r in rows[source]]
             (out / ('%s__%s.csv' % (run, source))).write_text('\n'.join(lines) + '\n')

@@ -29,14 +29,11 @@ CONDITIONS = ('plain', 'blur', 'gauss', 'long', 'grey', 'soft', 'longsoft')
 
 
 def load_model(run: str, device):
-    if run.startswith('reference_fit'):                 # the copy's weights, e.g. reference_fit_all__long -> moge_s_all__long
-        model, weights = variants_loss.ReferenceFit(), 'moge_s' + (run[len('reference_fit'):] or '__long')
-    else:
-        name = run.split('__')[0]
-        for tail in ('_s1', '_all'):
-            name = name[:-len(tail)] if name.endswith(tail) else name
-        model, weights = diagnose.build(name), run
+    """A finished run's weights, in the design its own checkpoint names; reference_fit_* reads the MoGe-2 copy's."""
+    fitted = run.startswith('reference_fit')            # e.g. reference_fit_all__long -> the weights of moge_s_all__long
+    weights = 'moge_s' + (run[len('reference_fit'):] or '__long') if fitted else run
     saved = torch.load(train.RUNS / weights / 'last.pt', map_location='cpu', weights_only=True)
+    model = variants_loss.ReferenceFit() if fitted else diagnose.build(saved['config']['model'])
     model.load_state_dict(saved['model'])
     return model.to(device).eval()
 

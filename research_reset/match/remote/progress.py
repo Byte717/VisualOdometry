@@ -427,6 +427,8 @@ def like_for_like(data: dict, res: dict) -> list:
                                                              100 * mine['inference_GFLOP'] / copy['inference_GFLOP']), 'green')))
     if not tail:
         lines += centred_line(res)
+    if len(pairs) == 1:
+        lines.append(paint('  One run each: a hint, not a result.', 'yellow', 'bold'))
     lines.append(paint('  Under 5% apart is level.  Identical repeats can differ by 0.025 in error.', 'dim'))
     return lines
 
