@@ -225,3 +225,10 @@ Queue order changed tonight to put the quick tests first: stage 10, stage 11, 16
 Stage 11, as prepared (written before the run): 154 scenes and 9,240 frames arrived (five skipped for a frame with no
 depth within 20 m), so the rendered list is 16,020 photos in 267 rooms, up from 6,780 in 113.  Views: scene median focal
 556-743 at 640 wide; one frame at 305 (a strongly sheared pose, verified to 0.1 px).
+
+## Stage 10, result and amendment (written 01:02 on 12-30, before the 3e-6 run)
+3e-5, seed 0: shape 0.1178 (ARKit 0.0990, Hypersim 0.1366), raw 0.2052.  Fails: shape 10 % worse than the reference 0.1070,
+both sets, raw over 0.200.
+Amendment: the 1e-4 run was stopped after about half a minute, before any score, because the step upward already fails by
+ten times the seed spread.  In its place 3e-6 (a third of the usual rate) runs, seed 0, after the stage 11 run, under the
+same pass rule (shape at most 0.1027, neither set 2 % worse, raw at most 0.200; a pass is repeated on seeds 1 and 2).

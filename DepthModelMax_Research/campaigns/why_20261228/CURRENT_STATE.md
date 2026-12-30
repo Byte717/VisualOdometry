@@ -127,3 +127,6 @@ Next, in order:
 3. After the runs that use them: delete tilt_data_20261230 and merged_train_20261230 (ledger manifests/tilt_data.json).
 
 00:00: rooms fetched and listed; `detail12_moge5_blur_all_still_rooms__long` queued after lr 1e-4 (step 1 above done).
+
+01:03 on 12-30: lr 3e-5 failed (shape 10 % worse); lr 1e-4 stopped, lr 3e-6 queued after the rooms run.  Rooms run started
+01:02 (about 1 h).  When it finishes: judge by PREREG stage 11; a pass queues seeds 1 and 2 ahead of the 16k runs.

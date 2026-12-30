@@ -222,3 +222,12 @@ MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a register
 - More Hypersim: the last download stopped at 93 of 150 because the pool of usable scenes ran out.  191 more eligible
   scenes have tilt-shift cameras, which our preparation does not handle (`hypersim_work`, hypersim.log).  Rerunning
   `more_data.py` in place would also empty the present frames.jsonl.
+
+## Stage 10: a faster encoder learning rate is clearly worse (01:03, 12-30)
+| ours, seed 0, still views, 8,000 steps | raw | shape | ARKit shape | Hypersim shape |
+|---|---|---|---|---|
+| encoder 1e-5 (seeds 0-2 mean) | 0.1911 | 0.1070 | 0.0913 | 0.1227 |
+| encoder 3e-5 | 0.2052 | 0.1178 | 0.0990 | 0.1366 |
+
+Development photos, camera guessed.  Lower is better.  The other sets moved the same way (NYU 0.153, DIODE indoor 0.325).
+1e-4 was stopped at the start; 3e-6 runs instead, to learn whether the usual rate is already too high.

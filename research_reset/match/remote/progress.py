@@ -67,7 +67,7 @@ NAMES = {
     'reference_fit_blur_all_still_ema': 'MoGe better, untouched, avg.', 'moge_s_blur_all_still_centred': 'MoGe copy, untouched, centred',
     'reference_fit_blur_all_still_centred': 'MoGe better, untouched, centr.',
     'detail12_moge5_blur_all_still16k': 'Ours: untouched, 2x steps', 'detail12_moge5_blur_all_still_lr3e5': 'Ours: encoder rate x3',
-    'detail12_moge5_blur_all_still_lr1e4': 'Ours: encoder rate x10', 'detail12_moge5_blur_all_still_rooms': 'Ours: more rendered rooms', 'gate_still': 'Check: keep untouched photos?',
+    'detail12_moge5_blur_all_still_lr1e4': 'Ours: encoder rate x10', 'detail12_moge5_blur_all_still_rooms': 'Ours: more rendered rooms', 'detail12_moge5_blur_all_still_lr3e6': 'Ours: encoder rate /3', 'gate_still': 'Check: keep untouched photos?',
     'moge_s_all_s1': 'MoGe copy, all photos, repeat', 'reference_fit_all_s1': 'MoGe copy read better, repeat',
     'detail12_moge5_rel_all': 'Ours: size trained as scored', 'detail12_moge5_rel': 'Ours: size trained as scored',
 }
