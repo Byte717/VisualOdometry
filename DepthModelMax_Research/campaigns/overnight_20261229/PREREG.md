@@ -445,7 +445,7 @@ and the stage 18 clarification (10:50) were wrong.  The commits (git log) are st
 amendments at 08:29; the clarification was appended at about 08:27, before the full run's first output (08:30).  Nothing
 else in them changes.  Every one of them was written before the result it covers.
 
-Stage 17, as prepared (08:55 on 12-31; before any run on the larger list).  Download finished at 8.09 GB (estimate 8.2, cap 9.5):
+Stage 17, as prepared (about 08:35 on 12-31; before any run on the larger list).  Download finished at 8.09 GB (estimate 8.2, cap 9.5):
 376 rooms and 18,497 photos arrived, 13 videos failed ("no stamp has both the photo and the depth"; the first round had 6 of 400).
 `rooms2.py --verify` passed (nothing shared with development, test, confirmation, first-round or earlier training visits; median
 depth 1.30 m against 1.25 m; mean valid-depth fraction 0.999 against 0.999; intrinsics inside the training range; one sampled
@@ -456,12 +456,12 @@ active parameters, FLOPs, latency and memory of four designs, run with the GPU o
 seed 0 and its two rescorings.  Reference for the screen unchanged: rooms three-seed means.
 
 
-## Stage 18, result (09:20): rule 1 not met -> no challenger (see ANALYSIS.md)
+## Stage 18, result (about 08:44): rule 1 not met -> no challenger (see ANALYSIS.md)
 The shape-energy gap of ours over the copy is +0.00041 (real, interval -0.00088 to +0.00168) and -0.00039 (rendered, -0.00229 to +0.00156).
 By the registered rule the constrained-detail challenger is not built or trained now.  Stage 19 stays on file with its thresholds,
 unrun.  The ViT-B pair (ours-B against the ViT-B copy) is measured when the copy's seeds exist (`stage18_decision.py`, same rules).
 
-## Stage 20: decoder transplantation on frozen trunks (written 09:25 on 12-31, before any cell ran)
+## Stage 20: decoder transplantation on frozen trunks (written about 08:45 on 12-31, before any cell ran)
 Why: the decoder and the trunk differ together between the two designs, and so do their losses.  A 2 x 2 of frozen trunks and fresh
 decoders separates the trunk (ViT features as trained by each recipe) from the decoder (and its own loss) at one schedule.
 Cells (all fresh decoders; trunk = `encoder.backbone` of the rooms seed-0 run, weights frozen, no gradient through the ViT):
@@ -482,9 +482,15 @@ full 8,000-step runs (the trunk is not adapted).  Confound stated now: each deco
 loss effect alone is read from the earlier pairs (ours with plain and MoGe-style losses; the copy with our simple loss), not repeated.
 Cost: our cells about 15 min each, the copy's about 35 min each, scoring included: about 1.7 h.  Queue order: after stage 17's four jobs.
 
-Stage 20, amendments before any cell ran (09:50): (1) the copy's decoder is scored with both read-outs (its own, and the fitted reference
+Stage 20, amendments before any cell ran (08:47): (1) the copy's decoder is scored with both read-outs (its own, and the fitted reference
 through `rescore_fit`) and the lower raw AbsRel of the two is S's source, as in every verdict; (2) code: `remote/transplant.py`
 (trunk files made once by `--make`, models `detail12_moge5_blur_frozen` and `moge_s_blur_frozen`, backbone frozen and kept in evaluation
 mode; tests `test_transplant.py`), decision script `scripts/stage20_decision.py` (applies the four rules above unchanged); (3) run names
 `xplant_<decoder>_on_<trunk>__long`, `--steps 4000 --seed 0 --still 0.5 --sources arkit,hypersim`, the same lists as the rooms runs; trunk files
 `transplant_trunks/ours.pt` and `copy.pt` hold the backbone of the rooms seed-0 runs (hashes recorded when made).
+
+Erratum 2 (12-31, about 08:50): the clock times I typed into the stage 17 preparation note, the stage 18 result, stage 20 and its amendment were hours
+ahead of the real time (I wrote them from memory instead of reading the clock; this is the second such mistake, see the first erratum).  They are
+corrected above to the commit times (`git log`: stage 17 prepared 08:37, stage 18 result and stage 20 registered 08:45, amendment and queueing
+08:48).  The order of events is unchanged and checkable: stage 20's cells had not started when the commit was made (the GPU was training the
+ViT-B copy), and the rules were written before any stage 20 number existed.

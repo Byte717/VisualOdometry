@@ -205,14 +205,14 @@ running on the 4080 (more_rooms_20261231, cap 9.5 GB).  Three read-only write-up
 DEPTHPRO_AUDIT.md).  geometry.py (stage 18) and the paired-seed confirm.py are written and tested on the Mac; stage 18 and
 19 registered before any result.  Sealed photos untouched.
 
-08:55 on 12-31: stage 17 prepared and queued (376 new rooms, 8.09 GB, verified, lists built, preflight passed).  Reports from
+about 08:35 on 12-31: stage 17 prepared and queued (376 new rooms, 8.09 GB, verified, lists built, preflight passed).  Reports from
 three agents are in: ARCHITECTURE.md, PRIOR_ART.md, DEPTHPRO_AUDIT.md.  Stage 18 geometry measurement is running on the 4080.
 Next on the GPU: ViT-B copy seed 1 (about 1 h 40 min left), then its seed 2, then profile, then stage 17.
 
 
-09:25 on 12-31: stage 18 done: the shape-energy gap is not reproduced (rule 1) -> no challenger; edges carry 12 % of the real-room AbsRel gap and 50 % of the rendered one.
+about 08:45 on 12-31: stage 18 done: the shape-energy gap is not reproduced (rule 1) -> no challenger; edges carry 12 % of the real-room AbsRel gap and 50 % of the rendered one.
 Stage 20 registered (decoder transplantation on frozen trunks, 2 x 2, 4,000 steps).  Queue: copy-B seed 1 (running) -> copy-B seed 2 -> profile -> stage 17 (ours,
 copy) -> stage 20 (to be built) -> old fuller-copy seeds.
 
-09:55 on 12-31: stage 20 queued after stage 17 (`remote/transplant.py`; trunk files made, hashes ours 284631d9..., copy ea9530ba...; four cells at 4,000 steps plus two rescorings).
+about 08:48 on 12-31: stage 20 queued after stage 17 (`remote/transplant.py`; trunk files made, hashes ours 284631d9..., copy ea9530ba...; four cells at 4,000 steps plus two rescorings).
 Queue on the 4080 is now: copy-B seed 1 (running) -> rescoring -> copy-B seed 2 -> rescoring -> profile -> stage 17 (ours, copy, two rescorings) -> stage 20 -> old fuller-copy seeds.

@@ -401,7 +401,7 @@ Each photo and its mirror image, log depths averaged; three seeds each; the copy
 Raw difference -0.0157, t [-0.0368, +0.0054] on all photos; -0.0254, t [-0.0564, +0.0055] without the shared scenes:
 "matches" on both.  Both designs gain about 1 %; the earlier 120-photo hint that only ours gains did not hold.
 
-## Stage 18: where does our relative geometry lose? (09:20, 12-31; ViT-S, rooms list, seeds 0-2): the registered rule says stop
+## Stage 18: where does our relative geometry lose? (about 08:44, 12-31; ViT-S, rooms list, seeds 0-2): the registered rule says stop
 `remote/geometry.py` on the development photos (300 real, 300 rendered), last weights, camera guessed (U), seeds averaged per
 photo, scenes resampled for the intervals (`scripts/stage18_decision.py`; data and per-photo files in `rtx4080/analysis/
 geometry_stage18/`).  The copy's readout per seed is the one with the lower raw error (seeds 0 and 1: fitted reference; seed 2:
