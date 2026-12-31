@@ -481,3 +481,16 @@ Reading: the copy's relative geometry is better (the interval excludes zero on r
 raw AbsRel, which mixes the two, is level (intervals include zero), which is what the earlier verdicts ("level, not proven within 5 %") saw.  Giving the copy the true camera narrows its scale gap (0.033 -> 0.012 on real rooms) but does not close it, and our own model
 gains nothing from the true camera (U 0.1634, K 0.1659 on real rooms): its scale is not limited by its focal guess.  Per seed, size error U: ours 0.137, 0.142, 0.140; copy 0.172, 0.170, 0.164 (no overlap; K: ours 0.137, 0.141, 0.143; copy 0.156, 0.158, 0.154).
 What this does not say: why (head input, trunk features, canonical field, loss): stage 24 splits the head from the rest.  Only the rooms recipe at 8,000 steps on one data list is covered.
+
+## Stage 21, screen 1 of 6: p3 (camera-normalised RoPE in blocks 9-12), seed 0 (11:35 on 12-31; rules as registered, `scripts/screen_decision.py`, data `analysis/stage21/`)
+Protocol: rooms recipe, 8,000 steps, development photos, own read-out, camera guessed (U) unless K is named; reference = three-seed means of `detail12_moge5_blur` (S 0.1021, raw 0.1936) and its seed 0 (S 0.1022, raw 0.1868).
+| | S (arkit / hypersim) | raw | size |
+|---|---|---|---|
+| p3, U | 0.1043 (0.0920 / 0.1165) | 0.1870 | 0.1395 |
+| baseline seed 0, U | 0.1022 (0.0925 / 0.1118) | 0.1868 | 0.1370 |
+| p3, K (true camera in encoder and read-out) | 0.1043 (0.0921 / 0.1165) | 0.1870 | 0.1396 |
+Screen: not passed (rule a needs S <= 0.0970, rule b needs raw <= 0.1839).  Against its own seed: shape +0.0021 (2.1 % worse; real rooms -0.0005, rendered +0.0047), raw unchanged.  Single seed, shape spread of a run about 0.0006, so the rendered-room loss
+is a real difference of this run, small in size; the raw difference is nothing.  The early camera estimate from block 8 is as good as the final head's (loss 0.0286 against 0.0278 at the last step): that failure mode did not occur.
+The zero-started rotation gates moved little (mean |gate| 0.0108, largest 0.077 over 768 values; the angle gain is 4 x gate): the model learned a small rotation and it did not help.  Giving the true camera in the encoder (K) changes raw by -0.0001
+and size by +0.0001: the model barely reads the camera it is given (the baseline's own K and U scores are as close).  NYU (exposed, diagnostic only, not used for ranking): raw U 0.131 against 0.142.  Decision (registered): no promotion to three seeds; p3 stays as the reference
+for the camera-aware claim, which needs p1 and cc.
