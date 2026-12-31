@@ -390,3 +390,13 @@ trained on the same photos, so on them it repeats what the labels already say.
 | raw (without shared scenes) | 0.1936 (0.1935) | 0.1896 (0.1898) | within the seed spread |
 
 Needed shape 3 % lower.  No repeats.  None of the three screens of our ViT-S (finest loss, taught, more tokens) helped.
+
+## Stage 16, reading B: mirrored scoring (05:35, 12-31; secondary): matches, unchanged
+Each photo and its mirror image, log depths averaged; three seeds each; the copy takes its better of mirrored or plain.
+| | ours plain / mirrored | copy plain / mirrored |
+|---|---|---|
+| raw | 0.1936 / 0.1910 | 0.2097 / 0.2067 |
+| shape | 0.1021 / 0.1012 | 0.0992 / 0.0982 |
+
+Raw difference -0.0157, t [-0.0368, +0.0054] on all photos; -0.0254, t [-0.0564, +0.0055] without the shared scenes:
+"matches" on both.  Both designs gain about 1 %; the earlier 120-photo hint that only ours gains did not hold.

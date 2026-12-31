@@ -191,3 +191,5 @@ photos, "beats" without shared scenes, so "matches".  Running: taught screen.
 
 05:05 on 12-31: 1,600-token screen fails.  All three ViT-S screens failed; recipe unchanged.  Running: mirrored scoring
 (reading B), then the ViT-B copy (about 9 h), fuller copy seeds; queue ends about 19:00.
+
+05:35 on 12-31: reading B (mirrored) is "matches" too.  Running: ViT-B copy (three seeds, about 9 h), then fuller copy seeds.
