@@ -216,3 +216,8 @@ copy) -> stage 20 (to be built) -> old fuller-copy seeds.
 
 about 08:48 on 12-31: stage 20 queued after stage 17 (`remote/transplant.py`; trunk files made, hashes ours 284631d9..., copy ea9530ba...; four cells at 4,000 steps plus two rescorings).
 Queue on the 4080 is now: copy-B seed 1 (running) -> rescoring -> copy-B seed 2 -> rescoring -> profile -> stage 17 (ours, copy, two rescorings) -> stage 20 -> old fuller-copy seeds.
+
+09:19 on 12-31: briefs B and C received and saved.  Stage 21 (camera-aware RoPE in the last four blocks: p3, cc, p1, p4, then p2, p5) and stage 22 (talking-heads a1, differential a2) are registered
+in PREREG and queued behind the running ViT-B copy job (before its seed 2): code `remote/camrope.py` (32 tests: every variant starts as the baseline), consistency tool `remote/consistency.py` (3 tests),
+CPU preflights of p3, a2, p5 ran end to end (training, checkpoint, scoring) and were deleted.  Oracle-focal gate answered from stage 18 (no potential for our model).  Two agent reviews are in
+(PRIOR_ART_PE.md, PRIOR_ART_ATTENTION.md).  Next: stage 21 results as they arrive; then dual-resolution and linear-attention registrations (brief B), JetViT-style conversion for the latter.
