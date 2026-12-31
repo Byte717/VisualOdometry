@@ -369,3 +369,14 @@ Ours at 16,000 steps against the copy at 8,000, three seeds each, camera guessed
 Every pair of seeds favours ours on raw, shape and size.  The word must hold on both readings, so it is "matches", not
 "beats" (the t-interval on all photos reaches +0.0032).  Training seconds: ours 7,049 / 7,085 / 7,204, copy 6,986 /
 7,230 / 6,993: 0.6 % longer on average, one pair 3 % longer.  Cannot open the sealed photos.
+
+## Stage 16 screen: taught by the ViT-B model (03:45, 12-31): fails
+`detail12_moge5_blur_taught`, seed 0, against our rooms three-seed means.
+| development, camera guessed; lower is better | ours rooms | taught | change |
+|---|---|---|---|
+| shape, both (without shared scenes) | 0.1021 (0.1043) | 0.1049 (0.1053) | +2.7 % (+1 %) |
+| shape, real / rendered | 0.0914 / 0.1128 | 0.0923 / 0.1174 | +1 % / +4 % |
+| raw (without shared scenes) | 0.1936 (0.1935) | 0.1865 (0.1855) | within the seed spread |
+
+Needed shape 4 % lower.  No repeats.  All four reviewers expected a gain.  A guess at why, not tested: the teacher was
+trained on the same photos, so on them it repeats what the labels already say.

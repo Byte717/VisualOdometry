@@ -186,3 +186,5 @@ last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all
 
 02:30 on 12-31: stage 16 reading A in: ours-S 16k ahead of copy-S 8k on raw, shape, size in every seed pair; "matches" on all
 photos, "beats" without shared scenes, so "matches".  Running: taught screen.
+
+03:45 on 12-31: taught screen fails (shape 0.1049 against 0.1021).  Running: 1,600-token screen.
