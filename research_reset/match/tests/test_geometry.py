@@ -79,3 +79,25 @@ def test_too_few_valid_pixels_or_a_bad_prediction_give_none():
     bad = depth.copy()
     bad[10, 10] = -1.0
     assert g.photo(bad, depth) is None
+
+
+def test_compare_pairs_photos_averages_runs_and_adds_the_shape_energy(tmp_path):
+
+    def fake(run, offset, split='arkit_dev'):
+        rows = []
+        for i in range(40):
+            row = {'id': 'p%d' % i, 'group': 'g%d' % (i // 4), 'absrel': 0.1, 'absrel_si': 0.05, 'size': 0.0, 'e2_global': 0.0,
+                   'e2_coarse': 0.02 + offset, 'e2_mid': 0.01, 'e2_fine': 0.005 + 2 * offset, 'absrel_si_boundary': None,
+                   'absrel_si_smooth': 0.05, 'edge_f1': None, 'cells20_absrel_si': 0.04}
+            rows.append(row)
+        for protocol in ('U', 'K'):
+            g.write_csv(tmp_path / run / ('geometry_%s_%s.csv' % (split, protocol)), rows)
+    fake('a1', 0.003)
+    fake('a2', 0.005)                                         # ours: mean offset 0.004
+    fake('b1', 0.0)
+    got = g.compare(tmp_path, ['a1', 'a2'], ['b1'], 'arkit_dev', 'U', ('e2_coarse', 'e2_fine', 'e2_shape', 'edge_f1'))
+    assert got['photos'] == 40 and got['scenes'] == 10
+    assert abs(got['e2_coarse']['difference'] - 0.004) < 1e-12 and abs(got['e2_fine']['difference'] - 0.008) < 1e-12
+    assert abs(got['e2_shape']['difference'] - 0.012) < 1e-12                 # coarse + mid + fine
+    assert got['e2_shape']['low'] <= got['e2_shape']['difference'] <= got['e2_shape']['high']
+    assert got['edge_f1'] is None                                              # no photo had a jump: no number, not NaN

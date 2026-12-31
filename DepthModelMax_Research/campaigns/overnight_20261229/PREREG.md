@@ -454,3 +454,30 @@ rendered unchanged (16,020 in 267).  A 12-step preflight read these lists (confi
 Queued after the ViT-B copy's seed 2 and before the old fuller-copy seeds (they ask less): `profile_designs` (parameters,
 active parameters, FLOPs, latency and memory of four designs, run with the GPU otherwise idle), ours seed 0, the copy's
 seed 0 and its two rescorings.  Reference for the screen unchanged: rooms three-seed means.
+
+
+## Stage 18, result (09:20): rule 1 not met -> no challenger (see ANALYSIS.md)
+The shape-energy gap of ours over the copy is +0.00041 (real, interval -0.00088 to +0.00168) and -0.00039 (rendered, -0.00229 to +0.00156).
+By the registered rule the constrained-detail challenger is not built or trained now.  Stage 19 stays on file with its thresholds,
+unrun.  The ViT-B pair (ours-B against the ViT-B copy) is measured when the copy's seeds exist (`stage18_decision.py`, same rules).
+
+## Stage 20: decoder transplantation on frozen trunks (written 09:25 on 12-31, before any cell ran)
+Why: the decoder and the trunk differ together between the two designs, and so do their losses.  A 2 x 2 of frozen trunks and fresh
+decoders separates the trunk (ViT features as trained by each recipe) from the decoder (and its own loss) at one schedule.
+Cells (all fresh decoders; trunk = `encoder.backbone` of the rooms seed-0 run, weights frozen, no gradient through the ViT):
+  O-on-O  our decoder on our trunk (`detail12_moge5_blur_all_still_rooms__long`)     O-on-C  our decoder on the copy's trunk (`moge_s_blur_all_still_rooms__long`)
+  C-on-O  the copy's decoder on our trunk                                             C-on-C  the copy's decoder on the copy's trunk
+"Our decoder" = project, rgb skip, mid skip, decoder, head and scene MLP of `detail12_moge5_blur`, trained with its own loss; "the copy's decoder" =
+neck, heads, output projections and scale head of `moge_s_blur`, with its own loss and the fitted-reference readout.  Seed 0, 4,000
+steps (half the usual), same photos and sampling as the rooms runs (batch 6 + 2, still 0.5), learning rate 2e-4 for the new parts, warm-up as usual.
+Each cell is scored as always (development sets, camera guessed).  S(d, t) = shape (mean of the two sets' scale-aligned AbsRel).
+Noise reference: three-seed spread of shape for the usual recipe is about 0.0006 (0.1015-0.1027).
+Rules, fixed now:
+  decoder matters   if S(O,t) - S(C,t) >= 0.003 on both trunks t (copy's decoder better by 3 %)
+  trunk matters     if S(d,O) - S(d,C) >= 0.003 for both decoders d (the copy's trunk better by 3 %)
+  our decoder is not limiting   if |S(O,t) - S(C,t)| < 0.0015 on both trunks
+  none of the above: the split does not explain the gap (reported as such; single seed, so a pass is repeated on a second trunk seed if cheap)
+Reading the controls: the diagonal cells show what a decoder trained on a frozen trunk reaches at this schedule; they are not comparable with the
+full 8,000-step runs (the trunk is not adapted).  Confound stated now: each decoder keeps its own loss, so "decoder" means decoder + its loss; the
+loss effect alone is read from the earlier pairs (ours with plain and MoGe-style losses; the copy with our simple loss), not repeated.
+Cost: our cells about 15 min each, the copy's about 35 min each, scoring included: about 1.7 h.  Queue order: after stage 17's four jobs.

@@ -400,3 +400,40 @@ Each photo and its mirror image, log depths averaged; three seeds each; the copy
 
 Raw difference -0.0157, t [-0.0368, +0.0054] on all photos; -0.0254, t [-0.0564, +0.0055] without the shared scenes:
 "matches" on both.  Both designs gain about 1 %; the earlier 120-photo hint that only ours gains did not hold.
+
+## Stage 18: where does our relative geometry lose? (09:20, 12-31; ViT-S, rooms list, seeds 0-2): the registered rule says stop
+`remote/geometry.py` on the development photos (300 real, 300 rendered), last weights, camera guessed (U), seeds averaged per
+photo, scenes resampled for the intervals (`scripts/stage18_decision.py`; data and per-photo files in `rtx4080/analysis/
+geometry_stage18/`).  The copy's readout per seed is the one with the lower raw error (seeds 0 and 1: fitted reference; seed 2:
+its own readout, 0.2082 against 0.2083).  Mean squared log error e^2 by band; difference is ours minus the copy, so positive means ours is worse.
+| | real rooms: ours / copy | difference [95 %] | rendered: ours / copy | difference [95 %] |
+|---|---|---|---|---|
+| global (whole-scene size) | 0.0513 / 0.0652 | -0.0139 [-0.0263, -0.0022] | 0.0207 / 0.0288 | -0.0081 [-0.0162, +0.0001] |
+| coarse (80 px cells) | 0.01942 / 0.01921 | +0.00021 [-0.00094, +0.00135] | 0.01960 / 0.02088 | -0.00128 [-0.00285, -0.00000] |
+| mid (20 px cells) | 0.00331 / 0.00328 | +0.00003 [-0.00010, +0.00016] | 0.00528 / 0.00496 | +0.00032 [+0.00009, +0.00062] |
+| fine (below 20 px) | 0.00162 / 0.00145 | +0.00017 [+0.00010, +0.00023] | 0.00592 / 0.00534 | +0.00058 [+0.00023, +0.00104] |
+| shape energy (coarse + mid + fine) | 0.02435 / 0.02394 | +0.00041 [-0.00088, +0.00168] | 0.03079 / 0.03118 | -0.00039 [-0.00229, +0.00156] |
+| scale-aligned AbsRel (the shape score) | 0.0914 / 0.0880 | +0.0034 [+0.0009, +0.0060] | 0.1128 / 0.1103 | +0.0025 [-0.0011, +0.0059] |
+| size (abs median log error) | 0.163 / 0.196 | -0.033 [-0.049, -0.017] | 0.116 / 0.141 | -0.025 [-0.051, +0.001] |
+**Registered rule 1 is not met:** the shape-energy gap is positive in the real rooms and negative in the rendered ones, and both
+intervals include zero.  So the gap in scale-aligned AbsRel (ours 3.9 % worse on real rooms, 2.3 % on rendered, the latter
+not significant here) is **not visible as a squared log error**.  The fine share f of the registered rule is meaningless
+(shape energy is about zero; the script prints 29.6): not used.  Verdict of the rule: **no challenger; the single next
+experiment is registered separately (stage 20).**
+Next to it, not part of the rule (exploratory, labelled so):
+- Fine energy is higher for ours in both sets (about +11 % relative, intervals above zero), but it is 7 % (real) and 19 % (rendered)
+  of the shape energy.  Coarse and mid are level or better.
+- On true-depth jumps (pixels within 2 px of a log-depth step above 0.1; 1.9 % of real and 5.7 % of rendered pixels) our scale-aligned
+  AbsRel is worse by 8.5 % (real) and 11.2 % (rendered); on smooth pixels by 3.6 % and 1.3 %.  The boundary condition of rule
+  2 would have been met (excess over smooth: 4.9 and 9.9 points, at least 3 needed).  Splitting the AbsRel gap exactly: real rooms
+  +0.0036 = boundary +0.0004 + smooth +0.0032; rendered +0.0025 = boundary +0.0013 + smooth +0.0013.  **Edges carry 12 % of the real-room gap
+  and 50 % of the rendered one.**  Bringing the boundary pixels to the copy's level (not to zero) would lower our shape error by about 0.5 % (real) and 1.1 % (rendered),
+  far from the 5 % target of stage 19.
+- Jump F1 (predicted log-depth step above 0.1 between neighbouring pixels, within 2 px): ours 0.045 / 0.038, the copy 0.254 / 0.228.  This
+  is partly the threshold: a step spread over several pixels never exceeds 0.1 between neighbours; not measured with a wider window.
+- Surviving at 20 px cells: 81 % of the real-room gap (+0.0028 of +0.0034), 16 % of the rendered one.
+- Camera given (oracle focal): our shape error does not change (as designed); the copy's improves slightly, so the gap grows
+  (+0.0035 real, +0.0050 rendered, both intervals above zero).  The guess of the camera is not what costs us shape.
+- Size and raw error: we are better (size -0.033 / -0.025, raw -0.011 / -0.021), as in the verdicts.
+Smoke test note: I saw output for six real and six rendered photos of two models before the full run (only to check that it ran);
+the rules were already written and are applied unchanged.

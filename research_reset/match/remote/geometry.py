@@ -161,9 +161,12 @@ def write_csv(path: Path, rows: list) -> None:
 
 
 def read_csv(path: Path) -> list:
+    """The rows as numbers (None for an empty cell); e2_shape = coarse + mid + fine is added: the energy a scale fix leaves."""
     out = []
     for r in csv.DictReader(open(path)):
-        out.append({k: (v if k in ('id', 'group') else (None if v in ('', 'None') else float(v))) for k, v in r.items()})
+        row = {k: (v if k in ('id', 'group') else (None if v in ('', 'None') else float(v))) for k, v in r.items()}
+        row['e2_shape'] = row['e2_coarse'] + row['e2_mid'] + row['e2_fine']
+        out.append(row)
     return out
 
 
@@ -190,6 +193,9 @@ def compare(folder: Path, ours: list, theirs: list, split: str, protocol: str, k
         by = {s: [v for i, v in diff.items() if group[i] == s] for s in scenes}
         by = {s: float(np.mean(v)) for s, v in by.items() if v}
         vals = np.array(list(by.values()))
+        if not len(vals):                                   # no photo has this measure (e.g. no depth jump in a real-room set)
+            out[key] = None
+            continue
         boot = [rng.choice(vals, len(vals)).mean() for _ in range(5000)]
         out[key] = {'mean_ours': float(np.mean([np.mean([p[i][key] for p in a if p[i].get(key) is not None]) for i in diff])),
                     'mean_theirs': float(np.mean([np.mean([p[i][key] for p in b if p[i].get(key) is not None]) for i in diff])),
@@ -207,7 +213,7 @@ def main(argc: int, *argv: str) -> int:
     a = ap.parse_args(argv[1:])
     out = Path(a.out)
     if a.compare:
-        keys = tuple('e2_' + k for k in BANDS) + ('absrel', 'absrel_si', 'size', 'absrel_si_boundary', 'absrel_si_smooth',
+        keys = tuple('e2_' + k for k in BANDS) + ('e2_shape', 'absrel', 'absrel_si', 'size', 'absrel_si_boundary', 'absrel_si_smooth',
                                                   'edge_f1', 'cells20_absrel_si')
         result = {f'{split}/{protocol}': compare(out, a.compare.split(','), a.theirs.split(','), split, protocol, keys)
                   for split in ('arkit_dev', 'hypersim_dev') for protocol in ('U', 'K')}
