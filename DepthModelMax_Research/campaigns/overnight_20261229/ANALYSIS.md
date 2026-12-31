@@ -529,3 +529,28 @@ Camera-aware claim (p4 at least 2 % better in shape on protocol K than BOTH p1 a
 what the camera-aware idea would predict only for p4 against cc; the differences between p4, p1 and p3 are at most 0.0017, i.e. a few seed spreads of the shape measure (0.0006) but single seeds each, so I do not rank them.
 Open: the consistency measurement under zoom, crop, resolution and aspect changes is running now for the baseline seeds, the copy and p3, cc, p1, p4; the registered retention rule (consistency at least 25 % lower, scene intervals excluding zero, S not worse than +2 %)
 is the only route left for these arms.
+
+## Stage 21, consistency under zoom, crop, resolution and aspect changes (14:51 on 12-31; `remote/consistency.py`, data `rtx4080/analysis/consistency_stage21/`, 150 photos per development set = every second photo, all scenes)
+Index = mean over five pixel-exact changes (centre zoom x 1.3, central 16:9 band, central square, half resolution, top-left 75 %) of the mean absolute log ratio of the changed photo's predicted depth to the original photo's prediction at the same scene points;
+lower is better; U = camera guessed in both, K = true cameras given (each change's camera computed exactly).  The baseline is the mean over its three seeds; each arm is one seed.  Intervals: scenes resampled.
+Noise scale: one baseline seed against the other two differs by -3.4 % to +1.9 % with intervals that include zero (U).
+| arm vs baseline (reduction of the index, positive = more consistent) | ARKit U | ARKit K | Hypersim U | Hypersim K |
+|---|---|---|---|---|
+| p3 | -7.0 % (+0.0059 [+0.0015, +0.0105]) | -4.0 % | -3.4 % (+0.0046 [+0.0028, +0.0064]) | -2.8 % |
+| cc | -18.3 % (+0.0156 [+0.0106, +0.0204]) | -2.4 % | +1.1 % | -0.1 % |
+| p1 | -9.3 % (+0.0079 [+0.0041, +0.0115]) | -2.0 % | +4.9 % (-0.0066 [-0.0106, -0.0032]) | -3.0 % |
+| p4 | -17.1 % (+0.0145 [+0.0095, +0.0199]) | -2.2 % | +0.1 % | +0.1 % |
+(values in brackets are arm minus baseline index with its interval; the baseline's index is 0.085 for ARKit U, 0.134 for Hypersim U, 0.112 and 0.118 with the camera given.)
+Registered retention rule (at least 25 % lower on both development sets, intervals excluding zero, S not worse than +2 %): met by none.  The best single entry is p1 on Hypersim with the camera guessed (+4.9 %), and p1 is worse on ARKit.
+Reading: with the camera guessed, the camera-aware arms cc and p4 are LESS consistent on real rooms (about 17-18 % higher index, outside the baseline's seed noise of about 3 %), consistent with an early camera estimate that moves under cropping and then moves the features;
+with the true camera given (K) they are as consistent as the baseline.  So camera information entering the encoder makes the model depend on the camera estimate; nothing here shows it makes the depth more robust to the changes tested.
+Camera probe (true camera in the read-out always; in the encoder: the true K, the nominal camera f = 0.9 W, or a focal 1.3 x too long; same 150 photos per set, scale-aligned S / raw AbsRel):
+| arm | ARKit true | ARKit nominal | ARKit focal x1.3 | Hypersim true | Hypersim nominal | Hypersim focal x1.3 |
+|---|---|---|---|---|---|---|
+| p1 (no camera) | 0.0929 / 0.1827 | same | same | 0.1141 / 0.1677 | same | same |
+| p3 | 0.0939 / 0.1836 | 0.0942 / 0.1833 | 0.0945 / 0.1856 | 0.1158 / 0.1693 | 0.1158 / 0.1694 | 0.1164 / 0.1700 |
+| cc | 0.0933 / 0.1769 | 0.0956 / 0.1981 | 0.0990 / 0.1857 | 0.1192 / 0.1707 | 0.1192 / 0.1714 | 0.1289 / 0.1796 |
+| p4 | 0.0942 / 0.1815 | 0.0951 / 0.1920 | 0.0976 / 0.1851 | 0.1125 / 0.1730 | 0.1127 / 0.1737 | 0.1168 / 0.1750 |
+Reading: p1's rows are identical (control: it never reads the camera).  p3 hardly reacts (its rotation gates are small: it learned to ignore the camera).  cc and p4 do use the camera in the encoder: a wrong camera costs them 0.002-0.012 in shape and up to 0.02 in raw on real rooms,
+a correct one gives them the lowest raw error of the group on real rooms (cc 0.1769, p4 0.1815, p1 0.1827, 150 photos, single seeds).  So the information is used, and wrong information hurts as much as right information helps; with the guessed camera it nets out to nothing.
+Not yet analysed: the change of the guessed focal against the ideal (stored per photo).
