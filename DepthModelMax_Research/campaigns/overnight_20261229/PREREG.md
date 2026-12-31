@@ -494,3 +494,70 @@ ahead of the real time (I wrote them from memory instead of reading the clock; t
 corrected above to the commit times (`git log`: stage 17 prepared 08:37, stage 18 result and stage 20 registered 08:45, amendment and queueing
 08:48).  The order of events is unchanged and checkable: stage 20's cells had not started when the commit was made (the GPU was training the
 ViT-B copy), and the rules were written before any stage 20 number existed.
+
+## Stage 21: camera-aware positional encoding in the last four blocks (written 09:05 on 12-31, before any arm ran or any number of it existed)
+Owner briefs B and C of 12-31 (BRIEF_20261231_B_*.md, BRIEF_20261231_C_*.md) ask first whether camera geometry placed directly in attention helps
+metric depth while keeping the pretrained features.  Order of work set by the briefs: positional encoding first, attention changes second, then the
+dual-resolution design, linear attention and the metric-reconstruction comparison, each registered before it runs.  Running jobs are not interrupted;
+the new jobs are placed after the running ViT-B copy job's rescoring and before the rest of the queue.
+Baseline and protocol: `detail12_moge5_blur` on the rooms lists, 8,000 steps, batch 6 + 2, still 0.5, learning rates 1e-5 (pretrained) and 2e-4
+(new), seed 0 for every screen.  Reference = the three-seed means of the same recipe (development, camera guessed): shape S = 0.1021
+(arkit 0.0914, hypersim 0.1128), raw 0.1936.  Seed spread of one run: shape about 0.0006, raw about 0.007 (three seeds 0.187-0.202), so a single-seed raw
+difference under 0.01 is not evidence; the screen only decides what to repeat.
+Arms (code `remote/camrope.py`, tests `tests/test_camrope.py`; every arm reproduces the baseline's output at step 0, tested; new parameters train at
+the decoder's rate; the pretrained weights keep theirs; CLS never rotates; patch coordinates are those of the 30 x 40 grid):
+  P0  baseline (existing runs, not repeated)
+  p1  absolute embeddings + gated axial 2D RoPE (x pairs, then y pairs, geometric frequencies 1 to 0.06 rad per patch; angle gate per head and pair, zero start)
+  p2  as p1 with learned mixed frequencies per head (RoPE-Mixed, random initial directions, fixed seed)
+  p3  as p1 on camera-normalised coordinates x = (u - cx) / fx, y = (v - cy) / fy, scaled by 0.9 x grid width so that the model's own camera prior gives patch units
+  p4  as p3 on atan(x), atan(y);   p4s  spherical ray angles (azimuth atan x, elevation atan2(y, sqrt(1 + x^2)))   [p4s only if p3 or p4 passes]
+  p5  2D ALiBi: bias = -(4 g_h) m_h |patch distance|, slopes m = 1/2, 1/4, 1/8, 1/16 and two heads with none (global), gate g_h zero start
+  cc  control: the same camera rays as p3 reach the tokens at the input of block 9 through a zero-initialised linear layer of Fourier features (no rotation)
+  p3e, p4e  as p3, p4 trained on the camera the model estimates itself (never sees the true K in the encoder): run only if the known-camera result passes
+Camera in the encoder: the model has no K input, so a small head on the block-8 tokens estimates the camera (trained with the existing camera loss, weight 0.4);
+known-camera arms (p3, p4, cc) are trained with the true K in the coordinates (teacher forcing; per-micro-batch K already follows zoom, crop and border
+changes of the data pipeline) and scored twice: protocol K (true K in the encoder and the read-out) and protocol U (the block-8 estimate in the encoder, the
+final head's estimate in the read-out).  p1, p2, p5 never use K in the encoder.  Probe afterwards on every camera arm: the true K replaced by the nominal camera or by
+one with focal x 1.3 (does the model use the camera it is given).
+Screen rule (the owner's): promote to three seeds if, on the development photos with the camera guessed (U), (a) shape S <= 0.0970 (5 % under 0.1021) with raw <= 0.1975
+(2 % over 0.1936), or (b) raw <= 0.1839 (5 % under) with S <= 0.1041 (2 % over).  Camera-aware claim: p3 or p4 must beat BOTH p1 (the same rotation without the camera) and cc (the same camera
+by features) by at least 2 % relative in S on protocol K and not lose on U; otherwise the benefit, if any, is not the camera geometry in attention.
+Retention for robustness (owner's second criterion): a camera arm whose consistency (below) is at least 25 % lower than the baseline's under zoom, crop, resolution
+and aspect changes on both development sets, with scene-resampled intervals excluding zero, and S not worse than +2 %, is kept even if the accuracy screen fails.
+Consistency (`remote/consistency.py`, written while the arms train; definition fixed here): for the same photo under a pixel-exact change (centre zoom x 1.3; crop of
+the central 16:9 band; central 1:1 square; resolution x 0.5), the mean absolute log ratio of the predicted depth to the unchanged photo's prediction at the corresponding
+pixels, camera guessed in both (U) and with the true cameras given (K); plus the change of the guessed log focal against the ideal.  Lower is better.
+Expected failure modes (stated before results): the gates stay near zero (reported: final mean |gate|, so "no effect" is not mistaken for "no benefit"); the early camera estimate
+is poor, so U lags K; rotation of pretrained keys damages the features (shape worse than baseline); camera arms help only because of the extra information (cc equals p3);
+eight thousand steps are too few for a zero-started gate at the decoder's rate (then p1-p5 equal the baseline within seed noise).
+Costs measured with `remote/profile.py` for any arm that is promoted: parameters, FLOPs (the counter sees only matmuls: rotation and bias are element-wise), latency and VRAM;
+the loss of fused attention kernels is measured for p5 (explicit bias) and the stage 22 arms.
+Queue order (information first): p3, cc, p1, p4, p2, p5; each about 1 h.  Run names `<model>_all_still_rooms__long` for seed 0 of `detail12_moge5_blur_<key>`.
+
+## Stage 22: attention changes in the last four blocks (written 09:06; arms start only after the stage 21 screens above)
+Same baseline, protocol, thresholds and one-seed screen.  Code in the same module, tested to start at the baseline's output.
+  a1  talking-heads: learned head mixing before and after the softmax, identity start (needs the explicit logits, so no fused kernel)
+  a2  differential attention: A1 v - lambda_h A2 v with a second query and key projection (copied from the pretrained q, k plus 1 % noise), lambda_h zero start
+      (no per-head normalisation: it would break the identity start; the paper's rescaling is therefore omitted, stated as a difference); kernels stay fused (two calls)
+  a5  a2 in heads 0-2 only                  [a5 only if a2 shows a gain]
+  a3 (V2 style), a4 (decoder-side), a6 (hybrid with linear attention) are not built until a1 or a2 passes the screen.
+Measure for a1, a2: shape and raw as above, boundary accuracy and band energies with `remote/geometry.py` (does the differential change help edges, as the brief hopes, while the
+coarse band stays level?), parameters (+1.2 M for a2), latency and VRAM with the fused kernel lost where it is.  Super attention: no experiment (see ANALYSIS: the dense N x N matrix
+is 1,201 x 1,201 = 1.4 M parameters per layer per head at this resolution and is resolution-bound; a low-rank or shared version is registered only if a1 shows that learned token
+mixing helps at all).
+
+## Oracle-focal gate (owner brief B, phase 3), answered from existing measurements (09:07)
+The brief says no independent focal ViT until an oracle-focal experiment shows potential.  Stage 18's camera-given scores of our model (same weights, true K in the read-out):
+raw AbsRel real rooms 0.2127 -> 0.2171 (+0.0044), rendered 0.1745 -> 0.1722 (-0.0023): the mean change is +0.001 (nothing).  The MoGe-2 copy gains 0.0028 and 0.0133.
+So for our model the focal estimate is not what limits raw accuracy; an independent focal network has no demonstrated potential and is not built.
+
+Stage 21/22, amendment 1 (09:02, before any arm ran): two agent reviews are in (PRIOR_ART_PE.md, PRIOR_ART_ATTENTION.md; agent-written, I have not re-opened every source).  What changes in the plan:
+(a) Pairwise, the rotation depends on coordinate differences, x_q - x_k = (u_q - u_k) / fx, so the principal point cancels: p3 is pixel RoPE with its frequencies scaled by 1 / fx (it carries the focal length only).
+    Only the nonlinear coordinates (p4 atan, p4s sphere) and the feature control cc carry the principal point and the position in the frame.  Predictions written now: p3 differs from p1 only through the focal
+    dependence; if p3 beats p1 the camera's focal is what helps; if p4 beats p3 the principal point or the nonlinearity helps; cc tells whether any of it needs attention at all.
+(b) No published monocular metric depth model with pinhole ray or angular RoPE inside the encoder was found by the agent (closest: UniDAC's latitude RoPE for equirectangular images; FishRoPE; multi-view RayRoPE and X-Lens);
+    novelty of p3/p4 for pinhole monocular depth is therefore possible but an incremental combination of RoPE (RoFormer, RoPE-ViT, DINOv3) and camera coordinates (UniDepth, PRoPE); no claim is made before ablations.
+(c) Differential attention: V1 cannot start as an exact copy of a pretrained model unless the per-head normalisation and (1 - lambda_init) are dropped, as a2 does; V2 (shared keys and values, paired query heads, one fused call)
+    with a zero gate does start exactly and is the safe form: a3 is therefore built as V2 with a zero gate if a2 or the talking-heads arm shows a gain.
+(d) JetViT (arXiv 2605.26636, per the agent) linearises pretrained Depth Anything V2 and DINOv3 keeping two full-attention blocks and reports depth about equal to the original: the linear-attention stage (D, phase 2 of brief B) follows that recipe
+    (normalised linear attention in all but two or three blocks, exact softmax row for CLS, per-block then feature alignment against the frozen original) and is registered before it runs.
