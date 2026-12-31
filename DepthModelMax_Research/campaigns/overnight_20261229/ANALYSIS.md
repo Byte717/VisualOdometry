@@ -565,3 +565,8 @@ p5, U: S 0.1026 (arkit 0.0919 / hypersim 0.1132), raw 0.1837, size 0.1355; K: S 
 Screen: PASSED by rule (b) (raw <= 0.1839 with S <= 0.1041), the only arm of the six to do so; margin 0.0002 in raw.  Against the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0004, raw -0.0031, both inside single-run spread (shape 0.0006, raw 0.007).
 The pass is largely the high three-seed reference of the baseline (its seeds 1 and 2 had raw 0.2019 and 0.1921).  Seeds 1 and 2 registered in PREREG ("Stage 21, p5 passes the screen") with the verification rule fixed before they run.
 Camera arms (p3, p4, cc) did not pass; the one arm that passes is the one with no camera in it, so the screen offers no evidence for camera geometry in attention.
+
+## Stage 22, screen 1: a1 (talking-heads attention, identity start), seed 0 (18:14 on 12-31; same protocol as stage 21)
+a1, U: S 0.1030 (arkit 0.0932 / hypersim 0.1129), raw 0.1823, size 0.1332; K: S 0.1030, raw 0.1834.  Mixing matrices after training: mean deviation from the identity 0.012 (before the softmax) and 0.021 (after), largest 0.076 over 144 values each.
+Screen: PASSED by rule (b), margin 0.0016 in raw; vs the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0008, raw -0.0045, inside single-run spread.  Training time 4,305 s against about 3,640 s for the stage 21 arms (explicit logits: no fused kernel).
+Seeds 1 and 2 registered (PREREG, "Stage 22, a1 passes the screen").  Table of the screens so far (seed 0, U; S / raw): baseline 0.1022 / 0.1868; a1 0.1030 / 0.1823; p5 0.1026 / 0.1837; p4 0.1026 / 0.1883; p1 0.1036 / 0.1870; p2 0.1039 / 0.1864; p3 0.1043 / 0.1870; cc 0.1056 / 0.1925.
