@@ -204,3 +204,7 @@ word on the download.  Rendered scenes are used up (7 left).
 running on the 4080 (more_rooms_20261231, cap 9.5 GB).  Three read-only write-ups with agents (ARCHITECTURE.md, PRIOR_ART.md,
 DEPTHPRO_AUDIT.md).  geometry.py (stage 18) and the paired-seed confirm.py are written and tested on the Mac; stage 18 and
 19 registered before any result.  Sealed photos untouched.
+
+08:55 on 12-31: stage 17 prepared and queued (376 new rooms, 8.09 GB, verified, lists built, preflight passed).  Reports from
+three agents are in: ARCHITECTURE.md, PRIOR_ART.md, DEPTHPRO_AUDIT.md.  Stage 18 geometry measurement is running on the 4080.
+Next on the GPU: ViT-B copy seed 1 (about 1 h 40 min left), then its seed 2, then profile, then stage 17.

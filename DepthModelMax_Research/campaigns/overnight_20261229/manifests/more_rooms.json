@@ -1,0 +1,26 @@
+{
+ "what": "second round of real ARKit rooms (PREREG stage 17)",
+ "source": "ARKitScenes raw (public), one video per visit, 50 photos each",
+ "tool": "research_reset/match/remote/more_data.py with MORE_DATA_ROOT / MORE_DATA_SKIP / MORE_DATA_ARKIT_CAP",
+ "destination": "the 4080, DepthModelMax_Research/.scratch/more_rooms_20261231 (3.4 GB on disk) and .scratch/merged_train_20261231 (52 MB of lists)",
+ "owner_approval": "chat, 12-31 (\"Yes, download it\"; brief of 12-31 section 2)",
+ "expected_bytes": 8200000000.0,
+ "cap_bytes": 9500000000.0,
+ "actual_bytes_downloaded": 8091097689,
+ "rooms": 376,
+ "photos": 18497,
+ "rooms_failed_to_fetch": 13,
+ "verify": "manifests/more_rooms_verify.json (passed: no shared visit with development, test, confirmation, first round or earlier training; units and intrinsics consistent)",
+ "lists": {
+  "arkit": {
+   "photos": 42596,
+   "rooms": 783
+  },
+  "hypersim": {
+   "photos": 16020,
+   "rooms": 267
+  }
+ },
+ "cleanup": "pending: delete more_rooms_20261231 and merged_train_20261231 after the last run that reads them (and keep verify.json, the ledger)",
+ "cumulative_download_this_campaign_note": "about 8.1 GB new; earlier campaign downloads are in manifests/tilt_data.json and why_20261228/manifests"
+}

@@ -1,0 +1,519 @@
+{
+ "detail12_moge5_blur": {
+  "params": 22937974,
+  "trainable": 22937590,
+  "active_params_estimated_camera": 22937590,
+  "inference_GFLOP": 88.85,
+  "train_GFLOP_per_photo": 278.51,
+  "components": [
+   {
+    "component": "encoder: patch embedding 14x14",
+    "params": 226176,
+    "inference_GFLOP": 0.542
+   },
+   {
+    "component": "encoder: 12 transformer blocks",
+    "params": 21302784,
+    "inference_GFLOP": 77.59
+   },
+   {
+    "component": "encoder: rest (cls / pos / mask token, final norm)",
+    "params": 527616,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "project: 1x1 conv 4C->128 + GN + SiLU",
+    "params": 196864,
+    "inference_GFLOP": 0.472
+   },
+   {
+    "component": "rgb: 3x3 conv 48->48 on 4x4-unshuffled photo",
+    "params": 20832,
+    "inference_GFLOP": 0.796
+   },
+   {
+    "component": "mid: 3x3 conv 48->48 at 1/8",
+    "params": 20832,
+    "inference_GFLOP": 0.199
+   },
+   {
+    "component": "decoder.convs (level projections)",
+    "params": 104448,
+    "inference_GFLOP": 0.56
+   },
+   {
+    "component": "decoder.fusions.2 (1/16 -> 1/8)",
+    "params": 94400,
+    "inference_GFLOP": 0.256
+   },
+   {
+    "component": "decoder.fusions.1 (1/8 -> 1/4)",
+    "params": 168256,
+    "inference_GFLOP": 1.73
+   },
+   {
+    "component": "decoder.fusions.0 (at 1/4)",
+    "params": 151872,
+    "inference_GFLOP": 5.82
+   },
+   {
+    "component": "head: 3x3 conv 64->32 + 1x1 conv 32->145 (depth + convex weights)",
+    "params": 23281,
+    "inference_GFLOP": 0.886
+   },
+   {
+    "component": "scene MLP (log scale, focal, principal point)",
+    "params": 100613,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "detail12_moge5_blur_vitb": {
+  "params": 87758326,
+  "trainable": 87757558,
+  "active_params_estimated_camera": 87757558,
+  "inference_GFLOP": 269.46,
+  "train_GFLOP_per_photo": 833.1,
+  "components": [
+   {
+    "component": "encoder: patch embedding 14x14",
+    "params": 452352,
+    "inference_GFLOP": 1.084
+   },
+   {
+    "component": "encoder: 12 transformer blocks",
+    "params": 85072896,
+    "inference_GFLOP": 257.186
+   },
+   {
+    "component": "encoder: rest (cls / pos / mask token, final norm)",
+    "params": 1055232,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "project: 1x1 conv 4C->128 + GN + SiLU",
+    "params": 393472,
+    "inference_GFLOP": 0.944
+   },
+   {
+    "component": "rgb: 3x3 conv 48->48 on 4x4-unshuffled photo",
+    "params": 20832,
+    "inference_GFLOP": 0.796
+   },
+   {
+    "component": "mid: 3x3 conv 48->48 at 1/8",
+    "params": 20832,
+    "inference_GFLOP": 0.199
+   },
+   {
+    "component": "decoder.convs (level projections)",
+    "params": 104448,
+    "inference_GFLOP": 0.56
+   },
+   {
+    "component": "decoder.fusions.2 (1/16 -> 1/8)",
+    "params": 94400,
+    "inference_GFLOP": 0.256
+   },
+   {
+    "component": "decoder.fusions.1 (1/8 -> 1/4)",
+    "params": 168256,
+    "inference_GFLOP": 1.73
+   },
+   {
+    "component": "decoder.fusions.0 (at 1/4)",
+    "params": 151872,
+    "inference_GFLOP": 5.82
+   },
+   {
+    "component": "head: 3x3 conv 64->32 + 1x1 conv 32->145 (depth + convex weights)",
+    "params": 23281,
+    "inference_GFLOP": 0.886
+   },
+   {
+    "component": "scene MLP (log scale, focal, principal point)",
+    "params": 200453,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "moge_s_blur": {
+  "params": 35103656,
+  "trainable": 35103656,
+  "active_params_estimated_camera": 28832932,
+  "inference_GFLOP": 351.0,
+  "train_GFLOP_per_photo": 1065.68,
+  "components": [
+   {
+    "component": "encoder: patch embedding 14x14",
+    "params": 226176,
+    "inference_GFLOP": 0.542
+   },
+   {
+    "component": "encoder: 12 transformer blocks",
+    "params": 21302784,
+    "inference_GFLOP": 77.59
+   },
+   {
+    "component": "encoder: rest (cls / pos / mask token, final norm)",
+    "params": 527616,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "encoder.output_projections (2 x 1x1 conv, summed)",
+    "params": 295680,
+    "inference_GFLOP": 0.708
+   },
+   {
+    "component": "neck (shared ConvStack, 5 levels)",
+    "params": 3049792,
+    "inference_GFLOP": 66.175
+   },
+   {
+    "component": "points_head (ConvStack, 5 levels)",
+    "params": 3135203,
+    "inference_GFLOP": 68.675
+   },
+   {
+    "component": "normal_head (ConvStack, 5 levels)",
+    "params": 3135203,
+    "inference_GFLOP": 68.675
+   },
+   {
+    "component": "mask_head (ConvStack, 5 levels)",
+    "params": 3135137,
+    "inference_GFLOP": 68.636
+   },
+   {
+    "component": "scale_head (MLP on cls token)",
+    "params": 296065,
+    "inference_GFLOP": 0.001
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "reference_fit": {
+  "params": 35103656,
+  "trainable": 35103656,
+  "active_params_estimated_camera": 28832932,
+  "inference_GFLOP": 351.0,
+  "train_GFLOP_per_photo": 1065.68,
+  "components": [
+   {
+    "component": "encoder: patch embedding 14x14",
+    "params": 226176,
+    "inference_GFLOP": 0.542
+   },
+   {
+    "component": "encoder: 12 transformer blocks",
+    "params": 21302784,
+    "inference_GFLOP": 77.59
+   },
+   {
+    "component": "encoder: rest (cls / pos / mask token, final norm)",
+    "params": 527616,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "encoder.output_projections (2 x 1x1 conv, summed)",
+    "params": 295680,
+    "inference_GFLOP": 0.708
+   },
+   {
+    "component": "neck (shared ConvStack, 5 levels)",
+    "params": 3049792,
+    "inference_GFLOP": 66.175
+   },
+   {
+    "component": "points_head (ConvStack, 5 levels)",
+    "params": 3135203,
+    "inference_GFLOP": 68.675
+   },
+   {
+    "component": "normal_head (ConvStack, 5 levels)",
+    "params": 3135203,
+    "inference_GFLOP": 68.675
+   },
+   {
+    "component": "mask_head (ConvStack, 5 levels)",
+    "params": 3135137,
+    "inference_GFLOP": 68.636
+   },
+   {
+    "component": "scale_head (MLP on cls token)",
+    "params": 296065,
+    "inference_GFLOP": 0.001
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "moge_b_blur": {
+  "params": 104743592,
+  "trainable": 104743592,
+  "active_params_estimated_camera": 96800548,
+  "inference_GFLOP": 541.29,
+  "train_GFLOP_per_photo": 1649.29,
+  "components": [
+   {
+    "component": "encoder: patch embedding 14x14",
+    "params": 452352,
+    "inference_GFLOP": 1.084
+   },
+   {
+    "component": "encoder: 12 transformer blocks",
+    "params": 85072896,
+    "inference_GFLOP": 257.186
+   },
+   {
+    "component": "encoder: rest (cls / pos / mask token, final norm)",
+    "params": 1055232,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "encoder.output_projections (2 x 1x1 conv, summed)",
+    "params": 1181184,
+    "inference_GFLOP": 2.831
+   },
+   {
+    "component": "neck (shared ConvStack, 5 levels)",
+    "params": 3886528,
+    "inference_GFLOP": 68.182
+   },
+   {
+    "component": "points_head (ConvStack, 5 levels)",
+    "params": 3971171,
+    "inference_GFLOP": 70.681
+   },
+   {
+    "component": "normal_head (ConvStack, 5 levels)",
+    "params": 3971171,
+    "inference_GFLOP": 70.681
+   },
+   {
+    "component": "mask_head (ConvStack, 5 levels)",
+    "params": 3971105,
+    "inference_GFLOP": 70.641
+   },
+   {
+    "component": "scale_head (MLP on cls token)",
+    "params": 1181953,
+    "inference_GFLOP": 0.002
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "depthpro_s": {
+  "params": 67662906,
+  "trainable": 67662906,
+  "active_params_estimated_camera": 67589050,
+  "inference_GFLOP": 145.63,
+  "train_GFLOP_per_photo": 436.94,
+  "components": [
+   {
+    "component": "patch_encoder ViT (35 crops of 128 px)",
+    "params": 21624192,
+    "inference_GFLOP": 100.66
+   },
+   {
+    "component": "image_encoder ViT (whole photo at 128 px; shared in _one)",
+    "params": 21624192,
+    "inference_GFLOP": 2.876
+   },
+   {
+    "component": "encoder upsample_latent0/1 (hooked blocks 3 and 6)",
+    "params": 131072,
+    "inference_GFLOP": 0.973
+   },
+   {
+    "component": "encoder upsample0/1/2 (final tokens, 3 pyramid levels)",
+    "params": 835584,
+    "inference_GFLOP": 0.466
+   },
+   {
+    "component": "encoder upsample_lowres + fuse_lowres",
+    "params": 524800,
+    "inference_GFLOP": 0.117
+   },
+   {
+    "component": "decoder.convs (level projections)",
+    "params": 405504,
+    "inference_GFLOP": 2.189
+   },
+   {
+    "component": "decoder.fusions (5 FeatureFusionBlock2d)",
+    "params": 824896,
+    "inference_GFLOP": 27.67
+   },
+   {
+    "component": "head (conv, deconv x2, conv, ReLU, 1x1 conv, ReLU)",
+    "params": 31873,
+    "inference_GFLOP": 7.801
+   },
+   {
+    "component": "fov: own ViT + Linear 384->32",
+    "params": 21636512,
+    "inference_GFLOP": 2.878
+   },
+   {
+    "component": "fov: downsample + conv head",
+    "params": 24281,
+    "inference_GFLOP": 0.003
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "depthpro_s_nofov": {
+  "params": 46038714,
+  "trainable": 46038714,
+  "active_params_estimated_camera": 45964858,
+  "inference_GFLOP": 142.76,
+  "train_GFLOP_per_photo": 428.31,
+  "components": [
+   {
+    "component": "patch_encoder ViT (35 crops of 128 px)",
+    "params": 21624192,
+    "inference_GFLOP": 100.66
+   },
+   {
+    "component": "image_encoder ViT (whole photo at 128 px; shared in _one)",
+    "params": 21624192,
+    "inference_GFLOP": 2.876
+   },
+   {
+    "component": "encoder upsample_latent0/1 (hooked blocks 3 and 6)",
+    "params": 131072,
+    "inference_GFLOP": 0.973
+   },
+   {
+    "component": "encoder upsample0/1/2 (final tokens, 3 pyramid levels)",
+    "params": 835584,
+    "inference_GFLOP": 0.466
+   },
+   {
+    "component": "encoder upsample_lowres + fuse_lowres",
+    "params": 524800,
+    "inference_GFLOP": 0.117
+   },
+   {
+    "component": "decoder.convs (level projections)",
+    "params": 405504,
+    "inference_GFLOP": 2.189
+   },
+   {
+    "component": "decoder.fusions (5 FeatureFusionBlock2d)",
+    "params": 824896,
+    "inference_GFLOP": 27.67
+   },
+   {
+    "component": "head (conv, deconv x2, conv, ReLU, 1x1 conv, ReLU)",
+    "params": 31873,
+    "inference_GFLOP": 7.801
+   },
+   {
+    "component": "fov: image_projection 1x1 conv 384->32",
+    "params": 12320,
+    "inference_GFLOP": 0.002
+   },
+   {
+    "component": "fov: downsample + conv head",
+    "params": 24281,
+    "inference_GFLOP": 0.003
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ },
+ "depthpro_s_one": {
+  "params": 24414522,
+  "trainable": 24414522,
+  "active_params_estimated_camera": 24340666,
+  "inference_GFLOP": 139.88,
+  "train_GFLOP_per_photo": 419.68,
+  "components": [
+   {
+    "component": "patch_encoder ViT (35 crops of 128 px)",
+    "params": 21624192,
+    "inference_GFLOP": 100.66
+   },
+   {
+    "component": "image_encoder: the same module as patch_encoder (its low-resolution crop output is reused)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   },
+   {
+    "component": "encoder upsample_latent0/1 (hooked blocks 3 and 6)",
+    "params": 131072,
+    "inference_GFLOP": 0.973
+   },
+   {
+    "component": "encoder upsample0/1/2 (final tokens, 3 pyramid levels)",
+    "params": 835584,
+    "inference_GFLOP": 0.466
+   },
+   {
+    "component": "encoder upsample_lowres + fuse_lowres",
+    "params": 524800,
+    "inference_GFLOP": 0.117
+   },
+   {
+    "component": "decoder.convs (level projections)",
+    "params": 405504,
+    "inference_GFLOP": 2.189
+   },
+   {
+    "component": "decoder.fusions (5 FeatureFusionBlock2d)",
+    "params": 824896,
+    "inference_GFLOP": 27.67
+   },
+   {
+    "component": "head (conv, deconv x2, conv, ReLU, 1x1 conv, ReLU)",
+    "params": 31873,
+    "inference_GFLOP": 7.801
+   },
+   {
+    "component": "fov: image_projection 1x1 conv 384->32",
+    "params": 12320,
+    "inference_GFLOP": 0.002
+   },
+   {
+    "component": "fov: downsample + conv head",
+    "params": 24281,
+    "inference_GFLOP": 0.003
+   },
+   {
+    "component": "not in a module (convex upsampling, resizes, read-out)",
+    "params": 0,
+    "inference_GFLOP": 0.0
+   }
+  ]
+ }
+}

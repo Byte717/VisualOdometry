@@ -1019,6 +1019,66 @@
   ]
  },
  {
+  "run": "profile_designs_20261231__long",
+  "module": "remote.profile",
+  "args": [
+   "--designs",
+   "detail12_moge5_blur,detail12_moge5_blur_vitb,moge_s_blur,moge_b_blur"
+  ]
+ },
+ {
+  "run": "detail12_moge5_blur_all_still_rooms2__long",
+  "module": "remote.rooms2",
+  "args": [
+   "--model",
+   "detail12_moge5_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "detail12_moge5_blur_all_still_rooms2_ema__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_all_still_rooms2__long",
+  "module": "remote.rooms2",
+  "args": [
+   "--model",
+   "moge_s_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "moge_s_blur_all_still_rooms2_ema__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_all_still_rooms2_ema__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_all_still_rooms2_ema__long"
+  ]
+ },
+ {
   "run": "moge_s_blur_fine_all_still_rooms_s1__long",
   "module": "remote.fine",
   "args": [

@@ -444,3 +444,13 @@ Erratum (08:35 on 12-31): the clock times I wrote in the stage 17 header (08:50)
 and the stage 18 clarification (10:50) were wrong.  The commits (git log) are stage 17 at 08:14, stages 18 and 19 and the
 amendments at 08:29; the clarification was appended at about 08:27, before the full run's first output (08:30).  Nothing
 else in them changes.  Every one of them was written before the result it covers.
+
+Stage 17, as prepared (08:55 on 12-31; before any run on the larger list).  Download finished at 8.09 GB (estimate 8.2, cap 9.5):
+376 rooms and 18,497 photos arrived, 13 videos failed ("no stamp has both the photo and the depth"; the first round had 6 of 400).
+`rooms2.py --verify` passed (nothing shared with development, test, confirmation, first-round or earlier training visits; median
+depth 1.30 m against 1.25 m; mean valid-depth fraction 0.999 against 0.999; intrinsics inside the training range; one sampled
+photo under 10 % valid against none in the older sample).  Lists: ARKit 42,596 photos in 783 rooms (from 24,099 in 407),
+rendered unchanged (16,020 in 267).  A 12-step preflight read these lists (config digest recorded) and scored finite.
+Queued after the ViT-B copy's seed 2 and before the old fuller-copy seeds (they ask less): `profile_designs` (parameters,
+active parameters, FLOPs, latency and memory of four designs, run with the GPU otherwise idle), ours seed 0, the copy's
+seed 0 and its two rescorings.  Reference for the screen unchanged: rooms three-seed means.
