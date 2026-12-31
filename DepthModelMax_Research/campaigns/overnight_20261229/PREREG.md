@@ -481,3 +481,10 @@ Reading the controls: the diagonal cells show what a decoder trained on a frozen
 full 8,000-step runs (the trunk is not adapted).  Confound stated now: each decoder keeps its own loss, so "decoder" means decoder + its loss; the
 loss effect alone is read from the earlier pairs (ours with plain and MoGe-style losses; the copy with our simple loss), not repeated.
 Cost: our cells about 15 min each, the copy's about 35 min each, scoring included: about 1.7 h.  Queue order: after stage 17's four jobs.
+
+Stage 20, amendments before any cell ran (09:50): (1) the copy's decoder is scored with both read-outs (its own, and the fitted reference
+through `rescore_fit`) and the lower raw AbsRel of the two is S's source, as in every verdict; (2) code: `remote/transplant.py`
+(trunk files made once by `--make`, models `detail12_moge5_blur_frozen` and `moge_s_blur_frozen`, backbone frozen and kept in evaluation
+mode; tests `test_transplant.py`), decision script `scripts/stage20_decision.py` (applies the four rules above unchanged); (3) run names
+`xplant_<decoder>_on_<trunk>__long`, `--steps 4000 --seed 0 --still 0.5 --sources arkit,hypersim`, the same lists as the rooms runs; trunk files
+`transplant_trunks/ours.pt` and `copy.pt` hold the backbone of the rooms seed-0 runs (hashes recorded when made).

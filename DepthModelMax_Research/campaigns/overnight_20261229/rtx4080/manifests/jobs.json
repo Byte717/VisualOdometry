@@ -1079,6 +1079,94 @@
   ]
  },
  {
+  "run": "xplant_ours_on_ours__long",
+  "module": "remote.transplant",
+  "args": [
+   "--model",
+   "detail12_moge5_blur_frozen",
+   "--encoder",
+   "transplant_trunks/ours.pt",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "4000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "xplant_ours_on_copy__long",
+  "module": "remote.transplant",
+  "args": [
+   "--model",
+   "detail12_moge5_blur_frozen",
+   "--encoder",
+   "transplant_trunks/copy.pt",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "4000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "xplant_copy_on_ours__long",
+  "module": "remote.transplant",
+  "args": [
+   "--model",
+   "moge_s_blur_frozen",
+   "--encoder",
+   "transplant_trunks/ours.pt",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "4000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "reference_fit_xplant_copy_on_ours__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "xplant_copy_on_ours__long"
+  ]
+ },
+ {
+  "run": "xplant_copy_on_copy__long",
+  "module": "remote.transplant",
+  "args": [
+   "--model",
+   "moge_s_blur_frozen",
+   "--encoder",
+   "transplant_trunks/copy.pt",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "4000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "reference_fit_xplant_copy_on_copy__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "xplant_copy_on_copy__long"
+  ]
+ },
+ {
   "run": "moge_s_blur_fine_all_still_rooms_s1__long",
   "module": "remote.fine",
   "args": [
