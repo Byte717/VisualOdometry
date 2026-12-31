@@ -180,3 +180,6 @@ passes, repeat its seeds and redo stage 11 with the fuller copy.
 
 20:45 on 12-30: stage 14 fails for the copy too (shape unchanged; raw -2.6 % on one seed).  Fuller copy seeds 1, 2 queued
 last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all_still_rooms, seeds 0,1,2, both readings.
+
+00:20 on 12-31: stage 13 complete (ViT-B three seeds: shape 0.0870, raw 0.1777; ViT-S 0.1021, 0.1936).  Running: ours-S
+16k seed 2, then taught and 1,600-token screens, mirrored scoring, ViT-B copy, fuller copy seeds.

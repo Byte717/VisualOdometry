@@ -344,3 +344,14 @@ result matters for fairness, since the copy lacked one of MoGe-2's own losses.
 
 No recipe change.  Our rooms seed 0 (raw 0.1868) is still ahead of this fuller copy on the matched seed.  Two more seeds of
 the fuller copy are queued at the end (PREREG addendum).
+
+## Stage 13, three seeds (00:20, 12-31): the ViT-B encoder holds
+| development, camera guessed, means of three seeds; lower is better | ViT-S (22.9 M) | ViT-B (87.8 M) | change |
+|---|---|---|---|
+| shape, both (without shared scenes) | 0.1021 (0.1043) | 0.0870 (0.0916) | -15 % (-12 %) |
+| shape, real / rendered | 0.0914 / 0.1128 | 0.0746 / 0.0995 | -18 % / -12 % |
+| raw (without shared scenes) | 0.1936 (0.1935) | 0.1777 (0.1851) | -8 % (-4 %) |
+| NYU / iBims / DIODE indoor (diagnostic) | 0.139 / 0.144 / 0.295 | 0.118 / 0.138 / 0.313 | |
+
+By seed, raw 0.1695 / 0.1774 / 0.1862: the first was the luckiest.  Shape is steady (0.0849 / 0.0883 / 0.0879).  The
+bigger encoder buys shape; raw gains are smaller than the first run said.  Its opponent is the ViT-B copy (stage 15).
