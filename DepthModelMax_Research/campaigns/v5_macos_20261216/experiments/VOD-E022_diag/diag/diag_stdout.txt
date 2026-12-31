@@ -1,0 +1,163 @@
+VALIDATION
+  mask14_vs_heal_ab_per_image: n=4368 id_mismatch=0 max|d| raw=0.00e+00 oracle=0.00e+00 s_i=0.00e+00
+  mask8_vs_heal_b_per_image: n=2496 id_mismatch=0 max|d| raw=0.00e+00 oracle=0.00e+00 s_i=0.00e+00
+  bootstrap_heal_b: 186/186 printed lines reproduced at 2 dp; max|d| x100 0.0050; comparisons.csv full precision n=186 max|d| 3.40e-16
+  bootstrap_heal_ab: 336/336 printed lines reproduced at 2 dp; max|d| x100 0.0050; comparisons.csv full precision n=336 max|d| 3.40e-16
+  control equality across runs: {'vitl': {'raw_absrel': 0.0, 'oracle_absrel': 0.0, 's_i': 0.0, 'delta1': 0.0, 'signed_log': 0.0, 'mean_log': 0.0, 'medalign_absrel': 0.0, 'log_metric_scale': 0.0, 'pred_fx_n': 0.0, 'focal_log_err': 0.0, 'kc_factor': 0.0}, 'vitb': {'raw_absrel': 0.0, 'oracle_absrel': 0.0, 's_i': 0.0, 'delta1': 0.0, 'signed_log': 0.0, 'mean_log': 0.0, 'medalign_absrel': 0.0, 'log_metric_scale': 0.0, 'pred_fx_n': 0.0, 'focal_log_err': 0.0, 'kc_factor': 0.0}}
+  u0 same-trunk equality: {'a@u0 vs b1@u0 (T-ps+wf)': 0.0, 'a2@u0 vs b2@u0 (W-ridge)': 0.0}
+TASK1 (lp vs L; |s_i|, |fle|, d1 natural-log/fraction, family-equal)  own-mask | mask14
+         U_raw     U_oracle   U_medalign        K_raw       Kc_raw U_mean_abs_s U_mean_abs_f     U_delta1
+  vitl                           own_       0.0000       0.0000       0.0000       0.0000       0.0000       0.0608       0.0593       0.9032
+  vitl                           mask       0.0000       0.0000       0.0000       0.0000       0.0000       0.0608       0.0593       0.9032
+  vitb                           own_      13.6965      11.9295      12.0904      23.4492      25.9112       0.0690       0.0595       0.9037
+  vitb                           mask      13.6967      11.9298      12.0908      23.4495      25.9114       0.0690       0.0595       0.9036
+  a_heal_tied_lr2e5@u0000        own_       6.1779      14.0803      14.2433      12.3735      14.7475       0.0527       0.0472       0.8946
+  a_heal_tied_lr2e5@u0000        mask       6.1783      14.0807      14.2439      12.3738      14.7479       0.0527       0.0472       0.8945
+  a_heal_tied_lr2e5@u0100        own_       8.3375      14.5089      14.6855       8.9809      11.1482       0.0559       0.0581       0.8922
+  a_heal_tied_lr2e5@u0100        mask       8.3376      14.5091      14.6855       8.9815      11.1484       0.0559       0.0581       0.8921
+  a_heal_tied_lr2e5@u0250        own_       8.9541      13.1213      13.2986      10.3868      11.9584       0.0626       0.0655       0.8889
+  a_heal_tied_lr2e5@u0250        mask       8.9544      13.1216      13.2994      10.3870      11.9587       0.0626       0.0655       0.8889
+  b1_heal_tied_heads@u0000       own_       6.1779      14.0803      14.2433      12.3735      14.7475       0.0527       0.0472       0.8946
+  b1_heal_tied_heads@u0000       mask       6.1783      14.0807      14.2439      12.3738      14.7479       0.0527       0.0472       0.8945
+  b1_heal_tied_heads@u0100       own_      10.2339      18.3589      18.6197      15.2461      15.2293       0.0585       0.0452       0.8950
+  b1_heal_tied_heads@u0100       mask      10.2339      18.3590      18.6197      15.2465      15.2294       0.0585       0.0452       0.8949
+  b1_heal_tied_heads@u0250       own_       9.7982      15.8634      16.0886      13.0160      15.7915       0.0583       0.0660       0.8959
+  b1_heal_tied_heads@u0250       mask       9.7983      15.8635      16.0886      13.0163      15.7916       0.0583       0.0660       0.8958
+  a2_heal_width_lr2e5@u0000      own_      13.7931       9.2120       9.3748      20.7941      22.3668       0.0670       0.0460       0.8923
+  a2_heal_width_lr2e5@u0000      mask      13.7932       9.2122       9.3749      20.7942      22.3670       0.0670       0.0460       0.8923
+  a2_heal_width_lr2e5@u0100      own_      20.1323       8.5301       8.5903      24.1686      22.4851       0.0859       0.0624       0.8774
+  a2_heal_width_lr2e5@u0100      mask      20.1324       8.5303       8.5909      24.1689      22.4854       0.0859       0.0624       0.8773
+  a2_heal_width_lr2e5@u0250      own_      21.6829       7.9685       8.0162      21.9624      21.1012       0.0830       0.0629       0.8709
+  a2_heal_width_lr2e5@u0250      mask      21.6830       7.9686       8.0159      21.9626      21.1014       0.0830       0.0629       0.8708
+  b2_heal_width_heads@u0000      own_      13.7931       9.2120       9.3748      20.7941      22.3668       0.0670       0.0460       0.8923
+  b2_heal_width_heads@u0000      mask      13.7932       9.2122       9.3749      20.7942      22.3670       0.0670       0.0460       0.8923
+  b2_heal_width_heads@u0100      own_       9.8951       8.4899       8.6473       9.1535      10.5440       0.0692       0.0609       0.8940
+  b2_heal_width_heads@u0100      mask       9.8954       8.4903       8.6473       9.1538      10.5443       0.0692       0.0609       0.8940
+  b2_heal_width_heads@u0250      own_      13.0162       7.7498       7.8422       8.9556       9.1280       0.0717       0.0630       0.8912
+  b2_heal_width_heads@u0250      mask      13.0162       7.7498       7.8422       8.9556       9.1281       0.0717       0.0630       0.8911
+TASK2 (U, within arm, mask14 | registered-analysis mask)
+  b2:u0250-u0000:mask14: raw -0.78[-8.68,+7.88] oracle -1.46[-3.29,+0.27] |s_i| +0.47[-0.54,+1.44] |fle| +1.70[+1.12,+2.22] K -11.84[-19.25,-4.18] Kc -13.24[-20.10,-6.23]
+  b2:u0250-u0000:registered_analysis_mask: raw -0.78[-8.68,+7.88] oracle -1.46[-3.29,+0.27] |s_i| +0.47[-0.54,+1.44] |fle| +1.70[+1.12,+2.22] K -11.84[-19.25,-4.18] Kc -13.24[-20.10,-6.23]
+  b2:u0100-u0000:mask14: raw -3.90[-9.92,+2.33] oracle -0.72[-2.16,+0.65] |s_i| +0.23[-0.60,+1.01] |fle| +1.50[+1.00,+1.94] K -11.64[-17.30,-5.66] Kc -11.82[-16.80,-6.51]
+  b2:u0100-u0000:registered_analysis_mask: raw -3.90[-9.92,+2.33] oracle -0.72[-2.16,+0.65] |s_i| +0.23[-0.60,+1.01] |fle| +1.50[+1.00,+1.94] K -11.64[-17.30,-5.66] Kc -11.82[-16.80,-6.51]
+  a2:u0250-u0000:mask14: raw +7.89[+0.62,+15.48] oracle -1.24[-3.29,+0.79] |s_i| +1.60[+0.62,+2.53] |fle| +1.69[+1.13,+2.21] K +1.17[-5.85,+9.02] Kc -1.27[-8.26,+5.87]
+  a2:u0250-u0000:registered_analysis_mask: raw +7.89[+0.62,+15.48] oracle -1.24[-3.29,+0.79] |s_i| +1.60[+0.62,+2.53] |fle| +1.69[+1.13,+2.21] K +1.17[-5.85,+9.02] Kc -1.27[-8.26,+5.87]
+  a2:u0100-u0000:mask14: raw +6.34[-0.49,+12.71] oracle -0.68[-2.45,+1.05] |s_i| +1.89[+0.85,+2.86] |fle| +1.64[+1.08,+2.15] K +3.37[-3.96,+10.39] Kc +0.12[-6.94,+6.42]
+  a2:u0100-u0000:registered_analysis_mask: raw +6.34[-0.49,+12.71] oracle -0.68[-2.45,+1.05] |s_i| +1.89[+0.85,+2.86] |fle| +1.64[+1.08,+2.15] K +3.37[-3.96,+10.39] Kc +0.12[-6.94,+6.42]
+  b1:u0250-u0000:mask14: raw +3.62[-1.57,+7.81] oracle +1.78[-0.36,+4.29] |s_i| +0.56[+0.07,+1.06] |fle| +1.88[+1.51,+2.26] K +0.64[-2.56,+4.36] Kc +1.04[-1.69,+4.36]
+  b1:u0250-u0000:registered_analysis_mask: raw +3.62[-1.57,+7.81] oracle +1.78[-0.36,+4.29] |s_i| +0.56[+0.07,+1.06] |fle| +1.88[+1.51,+2.26] K +0.64[-2.56,+4.36] Kc +1.04[-1.69,+4.36]
+  b1:u0100-u0000:mask14: raw +4.06[-0.50,+9.40] oracle +4.28[+1.38,+7.52] |s_i| +0.58[+0.07,+1.11] |fle| -0.20[-0.62,+0.23] K +2.87[-2.59,+9.41] Kc +0.48[-5.39,+7.40]
+  b1:u0100-u0000:registered_analysis_mask: raw +4.06[-0.50,+9.40] oracle +4.28[+1.38,+7.52] |s_i| +0.58[+0.07,+1.11] |fle| -0.20[-0.62,+0.23] K +2.87[-2.59,+9.41] Kc +0.48[-5.39,+7.40]
+  a:u0250-u0000:mask14: raw +2.78[-0.28,+6.05] oracle -0.96[-3.03,+1.19] |s_i| +0.99[+0.51,+1.47] |fle| +1.83[+1.49,+2.17] K -1.99[-4.99,+1.10] Kc -2.79[-6.01,+0.61]
+  a:u0250-u0000:registered_analysis_mask: raw +2.78[-0.28,+6.05] oracle -0.96[-3.03,+1.19] |s_i| +0.99[+0.51,+1.47] |fle| +1.83[+1.49,+2.17] K -1.99[-4.99,+1.10] Kc -2.79[-6.01,+0.61]
+  a:u0100-u0000:mask14: raw +2.16[-0.70,+5.18] oracle +0.43[-1.50,+2.24] |s_i| +0.32[-0.05,+0.68] |fle| +1.09[+0.75,+1.42] K -3.39[-6.75,+0.43] Kc -3.60[-6.94,+0.49]
+  a:u0100-u0000:registered_analysis_mask: raw +2.16[-0.70,+5.18] oracle +0.43[-1.50,+2.24] |s_i| +0.32[-0.05,+0.68] |fle| +1.09[+0.75,+1.42] K -3.39[-6.75,+0.43] Kc -3.60[-6.94,+0.49]
+TASK3 (U, mask14, lp): G_raw = G_oracle + G_scale; counterfactual excess
+  vitb                           raw +13.70[+4.57,+23.39] orc +11.93[+6.73,+17.31] scale +1.77[-8.07,+12.02] exc_tlevel +9.74[+1.17,+18.59] exc_tsi +10.21[+1.99,+18.82]
+      ARKi r=0.63 b=0.70 sdL=0.100 sdS=0.111 sdD=0.091 m|D|=0.068; Argo r=0.59 b=0.68 sdL=0.053 sdS=0.061 sdD=0.052 m|D|=0.044; Task r=0.66 b=0.74 sdL=0.064 sdS=0.072 sdD=0.056 m|D|=0.042
+  a_heal_tied_lr2e5@u0000        raw +6.18[+0.34,+11.35] orc +14.08[+9.56,+18.18] scale -7.90[-15.26,-0.73] exc_tlevel +1.22[-4.82,+6.56] exc_tsi +0.31[-5.69,+5.63]
+      ARKi r=0.91 b=1.00 sdL=0.100 sdS=0.109 sdD=0.045 m|D|=0.036; Argo r=0.69 b=0.67 sdL=0.053 sdS=0.051 sdD=0.041 m|D|=0.060; Task r=0.89 b=0.99 sdL=0.064 sdS=0.072 sdD=0.033 m|D|=0.024
+  a_heal_tied_lr2e5@u0100        raw +8.34[+2.06,+14.34] orc +14.51[+10.50,+18.08] scale -6.17[-13.96,+1.75] exc_tlevel +3.72[-2.69,+9.82] exc_tsi +3.25[-3.07,+9.25]
+      ARKi r=0.90 b=1.00 sdL=0.100 sdS=0.111 sdD=0.049 m|D|=0.041; Argo r=0.78 b=0.74 sdL=0.053 sdS=0.050 sdD=0.034 m|D|=0.038; Task r=0.88 b=0.92 sdL=0.064 sdS=0.067 sdD=0.033 m|D|=0.026
+  a_heal_tied_lr2e5@u0250        raw +8.95[+2.31,+15.42] orc +13.12[+9.24,+16.86] scale -4.17[-11.47,+3.11] exc_tlevel +5.68[-0.89,+11.80] exc_tsi +5.33[-1.17,+11.42]
+      ARKi r=0.92 b=1.06 sdL=0.100 sdS=0.115 sdD=0.046 m|D|=0.039; Argo r=0.80 b=0.75 sdL=0.053 sdS=0.050 sdD=0.033 m|D|=0.027; Task r=0.86 b=0.89 sdL=0.064 sdS=0.066 sdD=0.034 m|D|=0.025
+  b1_heal_tied_heads@u0000       raw +6.18[+0.47,+11.42] orc +14.08[+9.56,+18.14] scale -7.90[-14.93,-0.82] exc_tlevel +1.22[-4.67,+6.64] exc_tsi +0.31[-5.57,+5.76]
+      ARKi r=0.91 b=1.00 sdL=0.100 sdS=0.109 sdD=0.045 m|D|=0.036; Argo r=0.69 b=0.67 sdL=0.053 sdS=0.051 sdD=0.041 m|D|=0.060; Task r=0.89 b=0.99 sdL=0.064 sdS=0.072 sdD=0.033 m|D|=0.024
+  b1_heal_tied_heads@u0100       raw +10.23[+4.15,+16.79] orc +18.36[+13.98,+22.82] scale -8.13[-15.78,-0.45] exc_tlevel +3.81[-2.21,+9.84] exc_tsi +4.14[-1.81,+10.06]
+      ARKi r=0.85 b=0.89 sdL=0.100 sdS=0.103 sdD=0.055 m|D|=0.042; Argo r=0.43 b=0.38 sdL=0.053 sdS=0.047 sdD=0.053 m|D|=0.059; Task r=0.75 b=0.83 sdL=0.064 sdS=0.071 sdD=0.048 m|D|=0.041
+  b1_heal_tied_heads@u0250       raw +9.80[+1.54,+16.69] orc +15.86[+12.33,+19.36] scale -6.07[-15.88,+1.99] exc_tlevel +4.31[-4.04,+10.94] exc_tsi +4.48[-3.72,+10.93]
+      ARKi r=0.87 b=0.95 sdL=0.100 sdS=0.109 sdD=0.055 m|D|=0.043; Argo r=0.52 b=0.39 sdL=0.053 sdS=0.039 sdD=0.047 m|D|=0.047; Task r=0.81 b=0.83 sdL=0.064 sdS=0.065 sdD=0.040 m|D|=0.036
+  a2_heal_width_lr2e5@u0000      raw +13.79[+4.92,+23.69] orc +9.21[+6.15,+12.14] scale +4.58[-4.86,+14.79] exc_tlevel +11.35[+2.54,+21.10] exc_tsi +11.93[+3.00,+21.67]
+      ARKi r=0.90 b=1.12 sdL=0.100 sdS=0.123 sdD=0.055 m|D|=0.044; Argo r=0.68 b=0.89 sdL=0.053 sdS=0.069 sdD=0.051 m|D|=0.066; Task r=0.76 b=0.77 sdL=0.064 sdS=0.065 sdD=0.045 m|D|=0.069
+  a2_heal_width_lr2e5@u0100      raw +20.13[+11.76,+29.81] orc +8.53[+6.07,+10.96] scale +11.60[+3.44,+21.13] exc_tlevel +17.44[+9.16,+26.96] exc_tsi +17.91[+9.60,+27.48]
+      ARKi r=0.88 b=1.22 sdL=0.100 sdS=0.137 sdD=0.068 m|D|=0.061; Argo r=0.69 b=0.87 sdL=0.053 sdS=0.067 sdD=0.049 m|D|=0.048; Task r=0.76 b=0.76 sdL=0.064 sdS=0.065 sdD=0.045 m|D|=0.039
+  a2_heal_width_lr2e5@u0250      raw +21.68[+14.43,+30.88] orc +7.97[+5.08,+10.60] scale +13.71[+6.44,+22.66] exc_tlevel +19.28[+12.16,+28.18] exc_tsi +19.86[+12.88,+28.73]
+      ARKi r=0.85 b=1.25 sdL=0.100 sdS=0.145 sdD=0.080 m|D|=0.065; Argo r=0.76 b=0.86 sdL=0.053 sdS=0.060 sdD=0.040 m|D|=0.034; Task r=0.81 b=0.83 sdL=0.064 sdS=0.066 sdD=0.040 m|D|=0.034
+  b2_heal_width_heads@u0000      raw +13.79[+4.80,+23.55] orc +9.21[+6.19,+12.15] scale +4.58[-5.03,+14.65] exc_tlevel +11.35[+2.35,+21.03] exc_tsi +11.93[+2.87,+21.64]
+      ARKi r=0.90 b=1.12 sdL=0.100 sdS=0.123 sdD=0.055 m|D|=0.044; Argo r=0.68 b=0.89 sdL=0.053 sdS=0.069 sdD=0.051 m|D|=0.066; Task r=0.76 b=0.77 sdL=0.064 sdS=0.065 sdD=0.045 m|D|=0.069
+  b2_heal_width_heads@u0100      raw +9.90[+3.99,+17.23] orc +8.49[+5.05,+11.62] scale +1.41[-4.77,+8.99] exc_tlevel +7.79[+2.02,+14.88] exc_tsi +8.31[+2.66,+15.37]
+      ARKi r=0.91 b=1.16 sdL=0.100 sdS=0.127 sdD=0.056 m|D|=0.042; Argo r=0.72 b=0.80 sdL=0.053 sdS=0.059 sdD=0.042 m|D|=0.035; Task r=0.78 b=0.72 sdL=0.064 sdS=0.060 sdD=0.041 m|D|=0.037
+  b2_heal_width_heads@u0250      raw +13.02[+7.87,+19.25] orc +7.75[+4.79,+10.53] scale +5.27[-0.01,+11.49] exc_tlevel +10.72[+5.68,+16.66] exc_tsi +11.35[+6.48,+17.20]
+      ARKi r=0.91 b=1.17 sdL=0.100 sdS=0.127 sdD=0.054 m|D|=0.041; Argo r=0.73 b=0.75 sdL=0.053 sdS=0.054 sdD=0.039 m|D|=0.030; Task r=0.83 b=0.75 sdL=0.064 sdS=0.058 sdD=0.036 m|D|=0.028
+TASK3b absolute AbsRel points (x100), family-equal: dM_raw = dM_oracle + dM_scale; at teacher level; K/Kc G
+  vitb                           M_raw_S 11.48 M_raw_L 10.23 dM_raw +1.25 dM_orc +0.63 dM_scale +0.62 share_scale 0.49 dM@Tlevel +0.47 | K G +23.45=+13.26+10.19 Kc G +25.91=+11.93+13.98
+  a_heal_tied_lr2e5@u0000        M_raw_S 10.61 M_raw_L 10.23 dM_raw +0.38 dM_orc +0.71 dM_scale -0.33 share_scale -0.85 dM@Tlevel +0.52 | K G +12.37=+15.94-3.57 Kc G +14.75=+14.08+0.67
+  a_heal_tied_lr2e5@u0100        M_raw_S 10.86 M_raw_L 10.23 dM_raw +0.63 dM_orc +0.78 dM_scale -0.15 share_scale -0.24 dM@Tlevel +0.52 | K G +8.98=+15.28-6.30 Kc G +11.15=+14.51-3.36
+  a_heal_tied_lr2e5@u0250        M_raw_S 11.06 M_raw_L 10.23 dM_raw +0.83 dM_orc +0.67 dM_scale +0.16 share_scale 0.2 dM@Tlevel +0.39 | K G +10.39=+14.32-3.93 Kc G +11.96=+13.12-1.16
+  b1_heal_tied_heads@u0000       M_raw_S 10.61 M_raw_L 10.23 dM_raw +0.38 dM_orc +0.71 dM_scale -0.33 share_scale -0.85 dM@Tlevel +0.52 | K G +12.37=+15.94-3.57 Kc G +14.75=+14.08+0.67
+  b1_heal_tied_heads@u0100       M_raw_S 11.02 M_raw_L 10.23 dM_raw +0.79 dM_orc +0.99 dM_scale -0.19 share_scale -0.24 dM@Tlevel +0.69 | K G +15.25=+21.88-6.64 Kc G +15.23=+18.36-3.13
+  b1_heal_tied_heads@u0250       M_raw_S 11.01 M_raw_L 10.23 dM_raw +0.78 dM_orc +0.87 dM_scale -0.09 share_scale -0.11 dM@Tlevel +0.62 | K G +13.02=+17.09-4.07 Kc G +15.79=+15.86-0.07
+  a2_heal_width_lr2e5@u0000      M_raw_S 11.38 M_raw_L 10.23 dM_raw +1.16 dM_orc +0.39 dM_scale +0.77 share_scale 0.66 dM@Tlevel +0.24 | K G +20.79=+10.86+9.94 Kc G +22.37=+9.21+13.15
+  a2_heal_width_lr2e5@u0100      M_raw_S 12.64 M_raw_L 10.23 dM_raw +2.41 dM_orc +0.41 dM_scale +2.00 share_scale 0.83 dM@Tlevel +0.30 | K G +24.17=+10.12+14.05 Kc G +22.49=+8.53+13.96
+  a2_heal_width_lr2e5@u0250      M_raw_S 12.46 M_raw_L 10.23 dM_raw +2.23 dM_orc +0.36 dM_scale +1.88 share_scale 0.84 dM@Tlevel +0.27 | K G +21.96=+9.79+12.17 Kc G +21.10=+7.97+13.13
+  b2_heal_width_heads@u0000      M_raw_S 11.38 M_raw_L 10.23 dM_raw +1.16 dM_orc +0.39 dM_scale +0.77 share_scale 0.66 dM@Tlevel +0.24 | K G +20.79=+10.86+9.94 Kc G +22.37=+9.21+13.15
+  b2_heal_width_heads@u0100      M_raw_S 11.27 M_raw_L 10.23 dM_raw +1.04 dM_orc +0.35 dM_scale +0.69 share_scale 0.66 dM@Tlevel +0.22 | K G +9.15=+9.23-0.07 Kc G +10.54=+8.49+2.05
+  b2_heal_width_heads@u0250      M_raw_S 11.49 M_raw_L 10.23 dM_raw +1.26 dM_orc +0.36 dM_scale +0.90 share_scale 0.71 dM@Tlevel +0.26 | K G +8.96=+8.85+0.11 Kc G +9.13=+7.75+1.38
+SIGNED family means x100 (pooled | ARKit, Argo, Task)
+  vitl                           U_s_i=+2.72(-1.7,+6.3,+3.6) K_s_i=+0.82(-0.7,+2.1,+1.1) Kc_s_i=-1.44(-0.8,-3.6,+0.1) U_focal_log_err=-4.16(+0.9,-9.9,-3.5) dlms=+0.00(+0.0,+0.0,+0.0) dfoc=+0.00(+0.0,+0.0,+0.0) mSL_U=+0.00(+0.0,+0.0,+0.0) mSL_K=+0.00(+0.0,+0.0,+0.0)
+  vitb                           U_s_i=+2.77(+0.5,+3.7,+4.1) K_s_i=+1.52(+2.9,-0.1,+1.8) Kc_s_i=-0.49(+3.0,-5.4,+0.9) U_focal_log_err=-3.25(+2.5,-9.1,-3.2) dlms=-8.53(-6.4,-10.4,-8.8) dfoc=+0.91(+1.6,+0.8,+0.3) mSL_U=-0.17(-2.2,+2.1,-0.3) mSL_K=-0.75(-3.6,+1.8,-0.5)
+  a_heal_tied_lr2e5@u0000        U_s_i=+0.29(-3.0,+0.5,+3.3) K_s_i=-0.86(-2.3,-1.2,+1.0) Kc_s_i=-1.98(-2.5,-3.7,+0.2) U_focal_log_err=-2.27(+0.5,-4.2,-3.1) dlms=+0.62(+2.1,+0.4,-0.6) dfoc=+1.90(-0.4,+5.7,+0.4) mSL_U=+2.11(+1.1,+5.1,+0.1) mSL_K=+1.49(+1.5,+2.9,+0.1)
+  a_heal_tied_lr2e5@u0100        U_s_i=+1.79(-2.2,+3.1,+4.5) K_s_i=+0.69(-0.2,+0.1,+2.2) Kc_s_i=-0.94(-0.1,-3.8,+1.1) U_focal_log_err=-2.73(+2.1,-6.9,-3.4) dlms=+0.37(+0.1,+0.7,+0.3) dfoc=+1.44(+1.2,+3.0,+0.2) mSL_U=+0.71(+0.3,+2.9,-1.1) mSL_K=-0.02(-0.6,+1.8,-1.2)
+  a_heal_tied_lr2e5@u0250        U_s_i=+2.31(-3.2,+5.8,+4.2) K_s_i=+1.11(-0.5,+1.4,+2.4) Kc_s_i=-1.13(-0.5,-4.6,+1.7) U_focal_log_err=-3.44(+2.7,-10.4,-2.6) dlms=-0.47(+0.0,-0.6,-0.8) dfoc=+0.72(+1.8,-0.6,+1.0) mSL_U=+0.14(+1.2,+0.0,-0.8) mSL_K=-0.47(-0.4,+0.3,-1.4)
+  b1_heal_tied_heads@u0000       U_s_i=+0.29(-3.0,+0.5,+3.3) K_s_i=-0.86(-2.3,-1.2,+1.0) Kc_s_i=-1.98(-2.5,-3.7,+0.2) U_focal_log_err=-2.27(+0.5,-4.2,-3.1) dlms=+0.62(+2.1,+0.4,-0.6) dfoc=+1.90(-0.4,+5.7,+0.4) mSL_U=+2.11(+1.1,+5.1,+0.1) mSL_K=+1.49(+1.5,+2.9,+0.1)
+  b1_heal_tied_heads@u0100       U_s_i=+1.59(-2.1,+1.9,+5.0) K_s_i=+1.76(+0.5,+1.3,+3.5) Kc_s_i=+1.33(+0.6,+0.4,+3.0) U_focal_log_err=-0.26(+2.7,-1.5,-2.0) dlms=-0.04(-0.4,+0.8,-0.5) dfoc=+3.91(+1.8,+8.4,+1.5) mSL_U=+0.86(+0.0,+3.9,-1.4) mSL_K=-1.02(-1.4,+0.6,-2.3)
+  b1_heal_tied_heads@u0250       U_s_i=+2.40(-1.8,+3.5,+5.5) K_s_i=+0.67(-0.3,-0.5,+2.8) Kc_s_i=-1.47(-0.3,-5.9,+1.8) U_focal_log_err=-3.87(+1.4,-9.4,-3.7) dlms=-0.10(-0.7,+2.6,-2.2) dfoc=+0.29(+0.5,+0.5,-0.2) mSL_U=+0.05(-0.2,+2.3,-2.0) mSL_K=-0.02(-0.6,+2.3,-1.8)
+  a2_heal_width_lr2e5@u0000      U_s_i=-2.72(-5.2,+0.2,-3.1) K_s_i=-3.01(-3.1,-1.1,-4.8) Kc_s_i=-3.57(-2.9,-2.8,-5.0) U_focal_log_err=-0.85(+2.3,-3.0,-1.9) dlms=+3.51(+2.9,+2.2,+5.5) dfoc=+3.31(+1.4,+6.9,+1.6) mSL_U=+5.25(+3.3,+5.9,+6.6) mSL_K=+3.82(+2.2,+3.3,+6.0)
+  a2_heal_width_lr2e5@u0100      U_s_i=+1.59(-6.8,+9.8,+1.8) K_s_i=-0.03(-5.1,+5.5,-0.5) Kc_s_i=-2.03(-5.0,-0.1,-1.0) U_focal_log_err=-3.62(+1.8,-9.9,-2.7) dlms=+0.84(+4.9,-4.3,+1.9) dfoc=+0.55(+0.9,-0.1,+0.8) mSL_U=+1.04(+4.9,-3.5,+1.7) mSL_K=+0.85(+4.3,-3.3,+1.6)
+  a2_heal_width_lr2e5@u0250      U_s_i=+2.63(-4.0,+7.4,+4.5) K_s_i=+0.96(-2.2,+2.9,+2.2) Kc_s_i=-1.12(-2.1,-2.8,+1.6) U_focal_log_err=-3.75(+1.9,-10.2,-3.0) dlms=-0.24(+1.6,-1.1,-1.2) dfoc=+0.41(+1.0,-0.3,+0.6) mSL_U=+0.01(+2.1,-1.1,-0.9) mSL_K=-0.19(+1.4,-0.9,-1.1)
+  b2_heal_width_heads@u0000      U_s_i=-2.72(-5.2,+0.2,-3.1) K_s_i=-3.01(-3.1,-1.1,-4.8) Kc_s_i=-3.57(-2.9,-2.8,-5.0) U_focal_log_err=-0.85(+2.3,-3.0,-1.9) dlms=+3.51(+2.9,+2.2,+5.5) dfoc=+3.31(+1.4,+6.9,+1.6) mSL_U=+5.25(+3.3,+5.9,+6.6) mSL_K=+3.82(+2.2,+3.3,+6.0)
+  b2_heal_width_heads@u0100      U_s_i=+1.32(-3.6,+6.0,+1.7) K_s_i=+0.52(-0.3,+2.3,-0.5) Kc_s_i=-1.11(+0.0,-2.4,-0.9) U_focal_log_err=-2.43(+3.6,-8.4,-2.6) dlms=+0.82(+0.7,+0.4,+1.4) dfoc=+1.73(+2.7,+1.5,+1.0) mSL_U=+1.27(+1.7,+0.2,+1.9) mSL_K=+0.26(-0.6,-0.2,+1.6)
+  b2_heal_width_heads@u0250      U_s_i=+2.86(-2.2,+6.5,+4.2) K_s_i=+1.28(-0.2,+2.2,+1.8) Kc_s_i=-0.66(-0.0,-3.1,+1.2) U_focal_log_err=-3.52(+2.2,-9.7,-3.1) dlms=-0.27(-0.1,-0.2,-0.6) dfoc=+0.64(+1.3,+0.2,+0.5) mSL_U=-0.20(+0.3,-0.3,-0.6) mSL_K=-0.49(-0.7,-0.1,-0.6)
+TASK4/5 dev trajectory (mean |.| x100, family-equal)
+  vitl                           dlms=0.00 mSL_U=0.00 mSL_K=0.00 mSL_U_minus_dlms=0.00 ds_U=0.00 dfoc=0.00 shape_U=0.00 afe=5.93 signed dlms=+0.00 dfoc=+0.00
+  vitb                           dlms=9.50 mSL_U=5.18 mSL_K=4.64 mSL_U_minus_dlms=9.15 ds_U=5.18 dfoc=3.27 shape_U=3.09 afe=5.95 signed dlms=-8.53 dfoc=+0.91 | reg mSL_U~dlms+dfoc b=(0.62,0.67) R2=0.55
+  a_heal_tied_lr2e5@u0000        dlms=2.53 mSL_U=3.87 mSL_K=2.90 mSL_U_minus_dlms=3.11 ds_U=4.03 dfoc=3.91 shape_U=2.43 afe=4.72 signed dlms=+0.62 dfoc=+1.90 | reg mSL_U~dlms+dfoc b=(0.78,0.72) R2=0.83
+  a_heal_tied_lr2e5@u0100        dlms=2.17 mSL_U=3.40 mSL_K=2.34 mSL_U_minus_dlms=2.72 ds_U=3.50 dfoc=3.29 shape_U=2.17 afe=5.81 signed dlms=+0.37 dfoc=+1.44 | reg mSL_U~dlms+dfoc b=(0.70,0.77) R2=0.80
+  a_heal_tied_lr2e5@u0250        dlms=2.11 mSL_U=2.96 mSL_K=2.27 mSL_U_minus_dlms=2.03 ds_U=3.04 dfoc=2.62 shape_U=2.10 afe=6.55 signed dlms=-0.47 dfoc=+0.72 | reg mSL_U~dlms+dfoc b=(0.80,0.64) R2=0.81
+  b1_heal_tied_heads@u0000       dlms=2.53 mSL_U=3.87 mSL_K=2.90 mSL_U_minus_dlms=3.11 ds_U=4.03 dfoc=3.91 shape_U=2.43 afe=4.72 signed dlms=+0.62 dfoc=+1.90 | reg mSL_U~dlms+dfoc b=(0.78,0.72) R2=0.83
+  b1_heal_tied_heads@u0100       dlms=3.17 mSL_U=4.53 mSL_K=3.20 mSL_U_minus_dlms=3.31 ds_U=4.72 dfoc=5.56 shape_U=3.05 afe=4.52 signed dlms=-0.04 dfoc=+3.91 | reg mSL_U~dlms+dfoc b=(0.68,0.63) R2=0.82
+  b1_heal_tied_heads@u0250       dlms=3.21 mSL_U=4.10 mSL_K=2.89 mSL_U_minus_dlms=2.46 ds_U=4.19 dfoc=3.36 shape_U=2.57 afe=6.60 signed dlms=-0.10 dfoc=+0.29 | reg mSL_U~dlms+dfoc b=(0.82,0.65) R2=0.89
+  a2_heal_width_lr2e5@u0000      dlms=4.95 mSL_U=5.94 mSL_K=4.81 mSL_U_minus_dlms=3.14 ds_U=5.97 dfoc=4.98 shape_U=1.92 afe=4.60 signed dlms=+3.51 dfoc=+3.31 | reg mSL_U~dlms+dfoc b=(0.93,0.57) R2=0.89
+  a2_heal_width_lr2e5@u0100      dlms=4.89 mSL_U=4.86 mSL_K=4.39 mSL_U_minus_dlms=2.11 ds_U=4.91 dfoc=2.74 shape_U=1.60 afe=6.24 signed dlms=+0.84 dfoc=+0.55 | reg mSL_U~dlms+dfoc b=(0.85,0.63) R2=0.93
+  a2_heal_width_lr2e5@u0250      dlms=3.98 mSL_U=4.45 mSL_K=3.93 mSL_U_minus_dlms=1.97 ds_U=4.42 dfoc=2.51 shape_U=1.58 afe=6.29 signed dlms=-0.24 dfoc=+0.41 | reg mSL_U~dlms+dfoc b=(0.92,0.67) R2=0.93
+  b2_heal_width_heads@u0000      dlms=4.95 mSL_U=5.94 mSL_K=4.81 mSL_U_minus_dlms=3.14 ds_U=5.97 dfoc=4.98 shape_U=1.92 afe=4.60 signed dlms=+3.51 dfoc=+3.31 | reg mSL_U~dlms+dfoc b=(0.93,0.57) R2=0.89
+  b2_heal_width_heads@u0100      dlms=3.22 mSL_U=3.82 mSL_K=3.05 mSL_U_minus_dlms=2.20 ds_U=3.80 dfoc=3.46 shape_U=1.76 afe=6.09 signed dlms=+0.82 dfoc=+1.73 | reg mSL_U~dlms+dfoc b=(0.90,0.58) R2=0.87
+  b2_heal_width_heads@u0250      dlms=2.76 mSL_U=3.35 mSL_K=2.71 mSL_U_minus_dlms=2.02 ds_U=3.31 dfoc=2.83 shape_U=1.66 afe=6.30 signed dlms=-0.27 dfoc=+0.64 | reg mSL_U~dlms+dfoc b=(0.88,0.60) R2=0.86
+  centered (family-bias removed) mean |.| x100: vitl: dlms=0.00,dfoc=0.00,mSL_U=0.00; vitb: dlms=5.10,dfoc=3.18,mSL_U=5.15; a_heal_tied_lr: dlms=2.42,dfoc=2.81,mSL_U=3.11; a_heal_tied_lr: dlms=2.13,dfoc=2.87,mSL_U=3.10; a_heal_tied_lr: dlms=2.04,dfoc=2.48,mSL_U=2.86; b1_heal_tied_h: dlms=2.42,dfoc=2.81,mSL_U=3.11; b1_heal_tied_h: dlms=3.06,dfoc=3.61,mSL_U=4.02; b1_heal_tied_h: dlms=2.49,dfoc=3.36,mSL_U=3.64; a2_heal_width_: dlms=3.42,dfoc=3.41,mSL_U=3.93; a2_heal_width_: dlms=4.19,dfoc=2.66,mSL_U=4.35; a2_heal_width_: dlms=3.97,dfoc=2.43,mSL_U=4.36; b2_heal_width_: dlms=3.42,dfoc=3.41,mSL_U=3.93; b2_heal_width_: dlms=3.10,dfoc=2.96,mSL_U=3.60; b2_heal_width_: dlms=2.73,dfoc=2.73,mSL_U=3.36
+  centered-spread change a:u0250-u0000: dlms=-0.38[-0.62,-0.07] dfoc=-0.33[-0.60,-0.06] mSL_U=-0.25[-0.51,+0.03]
+  centered-spread change b1:u0250-u0000: dlms=+0.07[-0.21,+0.39] dfoc=+0.54[+0.15,+0.88] mSL_U=+0.54[+0.10,+0.95]
+  centered-spread change a2:u0250-u0000: dlms=+0.55[+0.00,+0.97] dfoc=-0.99[-1.36,-0.62] mSL_U=+0.42[-0.09,+0.85]
+  centered-spread change b2:u0250-u0000: dlms=-0.69[-1.06,-0.22] dfoc=-0.69[-1.00,-0.37] mSL_U=-0.58[-1.07,+0.01]
+  change a:u0100-u0000: dlms=-0.36[-0.75,-0.00] dfoc=-0.62[-0.92,-0.33] mSL_U=-0.46[-0.78,-0.14] mSL_K=-0.57[-0.91,-0.22] ds_U=-0.53[-0.87,-0.18] shape_U=-0.26[-0.37,-0.15] afe=+1.09[+0.76,+1.43] signed:dlms=-0.25[-0.57,+0.06] signed:dfoc=-0.46[-0.78,-0.16] signed:mSL_U=-1.40[-1.85,-0.95]
+  change a:u0250-u0000: dlms=-0.42[-0.77,-0.06] dfoc=-1.29[-1.70,-0.87] mSL_U=-0.90[-1.43,-0.38] mSL_K=-0.63[-1.02,-0.26] ds_U=-0.99[-1.49,-0.48] shape_U=-0.33[-0.45,-0.22] afe=+1.83[+1.50,+2.17] signed:dlms=-1.09[-1.47,-0.72] signed:dfoc=-1.17[-1.50,-0.83] signed:mSL_U=-1.97[-2.43,-1.51]
+  change b1:u0100-u0000: dlms=+0.64[+0.21,+1.08] dfoc=+1.65[+1.25,+2.05] mSL_U=+0.66[+0.13,+1.21] mSL_K=+0.30[-0.28,+0.86] ds_U=+0.69[+0.19,+1.22] shape_U=+0.62[+0.48,+0.77] afe=-0.20[-0.63,+0.25] signed:dlms=-0.66[-1.22,-0.13] signed:dfoc=+2.01[+1.55,+2.47] signed:mSL_U=-1.25[-1.84,-0.69]
+  change b1:u0250-u0000: dlms=+0.68[+0.17,+1.17] dfoc=-0.55[-0.91,-0.19] mSL_U=+0.24[-0.21,+0.69] mSL_K=-0.01[-0.45,+0.39] ds_U=+0.16[-0.27,+0.63] shape_U=+0.14[+0.02,+0.26] afe=+1.88[+1.50,+2.24] signed:dlms=-0.72[-1.13,-0.32] signed:dfoc=-1.61[-2.00,-1.23] signed:mSL_U=-2.06[-2.53,-1.59]
+  change a2:u0100-u0000: dlms=-0.06[-1.03,+0.94] dfoc=-2.23[-2.80,-1.64] mSL_U=-1.07[-2.29,+0.16] mSL_K=-0.42[-1.37,+0.60] ds_U=-1.06[-2.28,+0.16] shape_U=-0.32[-0.39,-0.24] afe=+1.64[+1.08,+2.15] signed:dlms=-2.67[-3.44,-1.96] signed:dfoc=-2.76[-3.20,-2.32] signed:mSL_U=-4.20[-5.13,-3.37]
+  change a2:u0250-u0000: dlms=-0.96[-1.73,-0.20] dfoc=-2.47[-3.02,-1.89] mSL_U=-1.48[-2.50,-0.46] mSL_K=-0.88[-1.74,-0.02] ds_U=-1.55[-2.59,-0.50] shape_U=-0.34[-0.41,-0.26] afe=+1.69[+1.12,+2.21] signed:dlms=-3.76[-4.73,-2.82] signed:dfoc=-2.90[-3.33,-2.43] signed:mSL_U=-5.24[-6.41,-4.21]
+  change b2:u0100-u0000: dlms=-1.72[-2.20,-1.24] dfoc=-1.52[-2.03,-0.99] mSL_U=-2.11[-2.90,-1.31] mSL_K=-1.76[-2.37,-1.13] ds_U=-2.17[-2.94,-1.38] shape_U=-0.15[-0.21,-0.10] afe=+1.50[+0.99,+1.95] signed:dlms=-2.70[-3.13,-2.25] signed:dfoc=-1.58[-1.90,-1.27] signed:mSL_U=-3.97[-4.45,-3.50]
+  change b2:u0250-u0000: dlms=-2.19[-2.85,-1.53] dfoc=-2.15[-2.69,-1.56] mSL_U=-2.59[-3.59,-1.57] mSL_K=-2.10[-2.84,-1.38] ds_U=-2.67[-3.64,-1.68] shape_U=-0.25[-0.33,-0.19] afe=+1.70[+1.13,+2.21] signed:dlms=-3.78[-4.43,-3.13] signed:dfoc=-2.67[-3.06,-2.27] signed:mSL_U=-5.44[-6.12,-4.76]
+  change a:u0250-u0100: dlms=-0.06[-0.36,+0.26] dfoc=-0.67[-1.04,-0.31] mSL_U=-0.44[-0.86,-0.01] afe=+0.74[+0.39,+1.10]
+  change b1:u0250-u0100: dlms=+0.04[-0.27,+0.32] dfoc=-2.20[-2.65,-1.75] mSL_U=-0.43[-0.82,-0.02] afe=+2.08[+1.54,+2.59]
+  change a2:u0250-u0100: dlms=-0.90[-1.48,-0.33] dfoc=-0.24[-0.33,-0.15] mSL_U=-0.41[-0.91,+0.11] afe=+0.06[-0.04,+0.15]
+  change b2:u0250-u0100: dlms=-0.47[-0.72,-0.22] dfoc=-0.63[-0.81,-0.45] mSL_U=-0.47[-0.86,-0.11] afe=+0.20[+0.03,+0.38]
+  train b1 loss   x100 by epoch: e1:4.816 e2:22.38 e3:29.15 e4:11.43 e5:8.49 e6:7.223 e7:6.427 e8:5.604
+  train b1 scale  x100 by epoch: e1:3.11 e2:2.921 e3:3.291 e4:3.104 e5:2.636 e6:2.424 e7:2.415 e8:2.559
+  train b1 points x100 by epoch: e1:1.238 e2:1.288 e3:1.517 e4:1.681 e5:1.392 e6:1.363 e7:1.182 e8:1.212
+  train b1 normal x100 by epoch: e1:0.3667 e2:0.3874 e3:0.5027 e4:0.5943 e5:0.4829 e6:0.4529 e7:0.37 e8:0.3731
+  train b1 mask   x100 by epoch: e1:0.01265 e2:0.1877 e3:0.2477 e4:0.06624 e5:0.04522 e6:0.0346 e7:0.03144 e8:0.02233
+    epoch4_minus_epoch1: -0.01 [-0.34, +0.34] (e1 3.11 -> 3.10; n=132, g=33)
+    epoch7_minus_epoch1: -0.69 [-1.05, -0.35] (e1 3.11 -> 2.42; n=132, g=33)
+    slope u51-250 per 100 updates x100: -0.559
+    weights {'points': 1.0, 'mask': 100.0, 'scale': 0.3229063438847227, 'normal': 3.57141099496377}; corr(log|g|, mask share) 0.68; updates with mask share>0.5: 66; max share 0.988; max |g| 248.0 at u87
+    by epoch: e1:share0.21/n>0.5=2/|g|med3.81/max29.3 e2:share0.44/n>0.5=12/|g|med5.49/max198.0 e3:share0.41/n>0.5=14/|g|med4.96/max248.0 e4:share0.36/n>0.5=10/|g|med4.51/max56.3 e5:share0.35/n>0.5=10/|g|med3.73/max27.0 e6:share0.29/n>0.5=7/|g|med3.37/max22.6 e7:share0.30/n>0.5=9/|g|med3.72/max17.7 e8:share0.33/n>0.5=2/|g|med3.31/max15.2
+  train b2 loss   x100 by epoch: e1:5.15 e2:6.684 e3:6.966 e4:3.993 e5:3.442 e6:3.662 e7:3.158 e8:3.784
+  train b2 scale  x100 by epoch: e1:4.721 e2:3.324 e3:2.901 e4:2.555 e5:2.429 e6:2.19 e7:2.225 e8:2.051
+  train b2 points x100 by epoch: e1:1.229 e2:1.071 e3:1.012 e4:0.8901 e5:0.8681 e6:0.8542 e7:0.7902 e8:0.7889
+  train b2 normal x100 by epoch: e1:0.2178 e2:0.1883 e3:0.1966 e4:0.1651 e5:0.1609 e6:0.2006 e7:0.1522 e8:0.1557
+  train b2 mask   x100 by epoch: e1:0.01299 e2:0.03518 e3:0.03896 e4:0.01347 e5:0.008763 e6:0.008818 e7:0.007786 e8:0.01421
+    epoch4_minus_epoch1: -2.17 [-2.45, -1.88] (e1 4.72 -> 2.55; n=132, g=33)
+    epoch7_minus_epoch1: -2.50 [-2.86, -2.14] (e1 4.72 -> 2.23; n=132, g=33)
+    slope u51-250 per 100 updates x100: -0.549
+    weights {'points': 1.0, 'mask': 100.0, 'scale': 0.22706482302922415, 'normal': 7.118982434930567}; corr(log|g|, mask share) 0.79; updates with mask share>0.5: 27; max share 0.972; max |g| 30.3 at u57
+    by epoch: e1:share0.17/n>0.5=2/|g|med0.79/max10.0 e2:share0.25/n>0.5=9/|g|med0.79/max30.3 e3:share0.23/n>0.5=3/|g|med0.68/max20.0 e4:share0.20/n>0.5=4/|g|med0.53/max10.6 e5:share0.20/n>0.5=2/|g|med0.63/max3.1 e6:share0.17/n>0.5=4/|g|med0.54/max5.9 e7:share0.19/n>0.5=2/|g|med0.61/max3.4 e8:share0.20/n>0.5=1/|g|med0.64/max10.8
+runtime 44.4 s, max_rss 707756032

@@ -1,0 +1,51 @@
+E018 Wobs-global keeps [512, 925, 1495, 1943, 1787, 2641, 2391, 3087, 3282, 3160, 3403, 3355, 3089, 3295, 3026, 2867, 2891, 2429, 2595, 2519, 2183, 2075, 1648, 1026] pruned total 40680
+D_obs at 221: exact-mask 0.5149  sorted-merge 0.5149  max keep diff 2
+Wobs-global+ridge {'insample_err': 0.456, 'insample_ref': 2.2042, 'val_err': 0.6267, 'val_ref': 1.9882}
+Wflap-uniform+ridge {'insample_err': 0.74, 'insample_ref': 1.8978, 'val_err': 0.9101, 'val_ref': 1.7902}
+Wobs-uniform+ridge {'insample_err': 0.7036, 'insample_ref': 2.0528, 'val_err': 0.8746, 'val_ref': 1.947}
+Wflap-global+ridge {'insample_err': 0.9795, 'insample_ref': 2.3198, 'val_err': 1.1506, 'val_ref': 2.1742}
+ridge/OBS ratio: exact-mask 0.8857 ; with SMALL approx D_obs 0.8857
+untied share of D at 221: OBS 0.300 ridge-in-sample 0.281 ; untied ridge D 0.1282
+per-block ridge/OBS untied: {0: np.float64(0.283), 19: np.float64(0.871), 20: np.float64(0.849), 21: np.float64(0.844), 22: np.float64(0.845), 23: np.float64(0.95)}
+tap rel_mean / D (6 plans): [0.0626 0.0597 0.064  0.0557 0.0632 0.0596] mean 0.0608 CV 0.051
+tap rel_mean / D_val (6 plans): [0.0456 0.0481 0.0521 0.0474 0.067  0.0636] CV 0.168
+P 221.0M N 40680 D_ridge 0.4560 keep mean 2401 min 512 floor 1
+P 210.0M N 46056 D_ridge 0.6381 keep mean 2177 min 512 floor 1
+P 200.0M N 50937 D_ridge 0.8419 keep mean 1974 min 512 floor 1
+P 190.0M N 55817 D_ridge 1.0902 keep mean 1770 min 512 floor 1
+P 180.0M N 60698 D_ridge 1.3924 keep mean 1567 min 512 floor 1
+P 170.0M N 65578 D_ridge 1.7618 keep mean 1364 min 512 floor 1
+P 160.0M N 70459 D_ridge 2.2195 keep mean 1160 min 512 floor 2
+P 150.0M N 75339 D_ridge 2.8005 keep mean 957 min 512 floor 3
+P 140.0M N 80219 D_ridge 3.5684 keep mean 754 min 512 floor 3
+in-sample: D reaches D_bc 1.8978 at N 67144, trunk 166790584 (val factor 0.8857)
+held-out: D reaches D_bc 1.7902 at N 59345, trunk 182770735 (val factor 1.2172)
+B0 floor     Nu  3584 params    7343616 D_u 0.0091 (per-block ridge/OBS ratios: 0.0029) keeps [512]
+H200 W part  Nu 12416 params   25440384 D_u 0.0844 (per-block ridge/OBS ratios: 0.0771) keeps [512, 2999, 2658, 2574, 2084, 1333]
+H180 W part  Nu 18176 params   37242624 D_u 0.3096 (per-block ridge/OBS ratios: 0.2971) keeps [512, 1631, 1393, 1265, 1001, 598]
+Wu5          Nu 12416 params   25440384 D_u 0.1426 (per-block ridge/OBS ratios: 0.1312) keeps [512, 2291, 1957, 1849, 1455]
+Nu 4000      Nu  4000 params    8196000 D_u 0.0070 (per-block ridge/OBS ratios: 0.0044) keeps [1233, 4092, 4080, 4079, 3983, 3109]
+Nu 8000      Nu  8000 params   16392000 D_u 0.0295 (per-block ridge/OBS ratios: 0.0250) keeps [730, 3738, 3558, 3541, 2996, 2013]
+Nu 16000     Nu 16000 params   32784000 D_u 0.1862 (per-block ridge/OBS ratios: 0.1766) keeps [512, 2199, 1878, 1757, 1384, 846]
+Nu 20000     Nu 20000 params   40980000 D_u 0.4936 (per-block ridge/OBS ratios: 0.4753) keeps [512, 1071, 946, 845, 690, 512]
+all floor    Nu 21504 params   44061696 D_u 0.7858 (per-block ridge/OBS ratios: 0.7578) keeps [512, 512, 512, 512, 512, 512]
+dD_u/dP at Nu 12,416: 0.00902 per M
+dD/dP at W200: 0.02246 per M
+        0.49 real         0.46 user         0.02 sys
+            43712512  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3435  page reclaims
+                  17  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  28  involuntary context switches
+          4569600283  instructions retired
+          1403454939  cycles elapsed
+            36962616  peak memory footprint

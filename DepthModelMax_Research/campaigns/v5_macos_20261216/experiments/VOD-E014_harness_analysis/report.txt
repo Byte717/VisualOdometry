@@ -1,0 +1,48 @@
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 10000, 'min_pixels': 50, 'registered': True, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +70.19 [LB +53.19, UB +87.74] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +46.29 [LB +37.46, UB +54.93] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  delta1        diff      -13.39 [LB -17.92, UB -9.26] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +7.45 [LB +5.02, UB +10.43] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +65.90 [LB +51.62, UB +81.28] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +53.97 [LB +45.42, UB +63.04] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  delta1        diff      -9.26 [LB -13.40, UB -5.83] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +5.76 [LB +4.19, UB +7.57] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +61.11 [LB +46.60, UB +76.71] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +46.29 [LB +37.65, UB +54.80] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc delta1        diff      -9.71 [LB -13.51, UB -6.45] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +5.64 [LB +4.12, UB +7.45] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio +56.50 [LB +42.15, UB +69.39] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio +34.36 [LB +27.92, UB +40.76] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  delta1        diff      -13.44 [LB -17.37, UB -10.03] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      +6.64 [LB +4.47, UB +9.23] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio +42.45 [LB +28.31, UB +56.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio +40.71 [LB +34.49, UB +47.13] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  delta1        diff      -8.30 [LB -12.08, UB -5.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      +4.15 [LB +2.46, UB +6.04] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio +35.19 [LB +21.09, UB +48.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio +34.36 [LB +27.95, UB +40.77] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc delta1        diff      -8.13 [LB -11.71, UB -4.96] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      +3.36 [LB +1.76, UB +5.20] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  raw_absrel    log_ratio -13.70 [LB -23.41, UB -4.62] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  oracle_absrel log_ratio -11.93 [LB -17.27, UB -6.75] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  delta1        diff      -0.05 [LB -2.17, UB +1.91] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   U  abs_s_i       diff      -0.81 [LB -1.72, UB +0.07] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  raw_absrel    log_ratio -23.45 [LB -31.34, UB -16.09] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  oracle_absrel log_ratio -13.26 [LB -18.79, UB -8.14] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  delta1        diff      +0.96 [LB +0.25, UB +1.66] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   K  abs_s_i       diff      -1.61 [LB -2.21, UB -1.01] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc raw_absrel    log_ratio -25.91 [LB -33.71, UB -18.32] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc oracle_absrel log_ratio -11.93 [LB -17.31, UB -6.65] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc delta1        diff      +1.58 [LB +0.71, UB +2.55] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+            vitl vs vitb   Kc abs_s_i       diff      -2.28 [LB -2.89, UB -1.67] families=['ARKitScenes', 'Argoverse2', 'Taskonomy']
+
+Hypotheses for vitl-W2401:
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: W_worse_than_B  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: W is worse than B by paired LB > 0: the probe G is declared too lenient to rank routes; route choice moves to real-metric harness reads (Amendment 11)
+
+E003 reproduction: {'vitl': {'label': 'vitl', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/L1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}, 'vitb': {'label': 'vitb', 'e003': 'DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines/B1200_dev/per_image.csv', 'status': 'ok', 'n_new': 312, 'n_e003': 312, 'n_common': 312, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}}

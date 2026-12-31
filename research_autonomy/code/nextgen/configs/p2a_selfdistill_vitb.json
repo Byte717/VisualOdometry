@@ -1,0 +1,26 @@
+{
+ "_doc": "P2(a) no-harm control: MoGe-2 ViT-B trained on its own predictions (same recipe as every arm). 500 steps (lead, P2 review F1, 2026-12-29: a zero-gradient identity test needs no more). Pass (P2_RULES.md section 6): the saved EMA and raw weights equal the initial weights within bf16 resolution, |theta - theta0| <= 2^-8 max(|theta0|, 1e-6) (p2_identity.py), and the median per-photo |d ln depth| scale shift on the dev ranking tier is <= .001 on cameras U and K (p2_closure.py --drift). Targets: target.online_teacher, i.e. a frozen copy of the initial model run on each training view through the student's own forward (same crop/warp, flip, jitter, tokens, bf16 encoder) replaces the stored label (train_student.py online_targets). Why: the stored moge2_vitb labels are the teacher at another setting (photo at its stored size, 3600 tokens, fp32, 512 px, float16). On 40 smoke photos the teacher's own prediction on a training view differs from its warped stored label by mean |d log depth| 0.047 at the probe view (300k px, 2500 tokens; 0.044 on the 8 probe photos), 0.075 at the smallest training view (150k px, 1200 tokens) and 0.11-0.14 on half-area crops, 75-95% of it a per-image log-scale offset. Token count (0.045) and input resolution (0.033) explain it; float16 storage (0.0002), the 512-px resampling (0.0013) and bf16 (0.004) do not (p2a_gap.py, TRAIN_SPEED.md). Stored labels therefore have no fixed point under random views: the student would learn the view-consistency of the label setting, not stand still. Evaluating the student at the labelling setting instead would not change that training signal. With online targets the student's outputs equal the targets bit for bit at step 0, so the objective is exactly at its minimum with zero gradient (test_train.py test_online_teacher_is_an_exact_fixed_point); drift can only come from weight decay, optimizer and numerical noise, i.e. from the recipe. Weight decay pulls toward the initial weights (optim.decay_to 'init', all arms; base.json): at the fixed point that pull is exactly 0, so with zero gradients the weights do not move at all; AdamW's own decay toward 0 would leave the fixed point at the first step and AdamW would then amplify the tiny restoring gradient into steps of about lr per weight (test_train.py test_p2a_online_fixed_point_holds_with_decay_to_init: 50 steps of the real architecture leave the weights within 1.5e-8 relative with decay to init, median 1e-2 with decay to 0). Cost: one extra no-grad forward per micro-step. This online P2(a) is the primary no-harm control (gated). The stored-label self-distillation, which measures the label-pipeline effect every stored-label arm shares, was the secondary control p2a_stored_vitb.json (dropped from P2 by the lead, 2026-12-29). Mask term: BCE only on wrong-side pixels (loss.mask_margin 0). Watch probe/*/drift_rms_log. A pseudo-label sample whose teacher mask has < 64 px gets weight 0 (online/zero_weight_frac), never its stored label (lead, P2 review F1). Pool (P2_RULES.md section 3): base.json's web-only source (image shards 0-98), split train, both moge2 and moge2_vitb U labels, first 25,000 in the fixed hash order: the same photos for every P2 run (run_info.json pool_digest).",
+ "inherit": "base.json",
+ "steps": 500,
+ "checkpoint_every": 250,
+ "data": {
+  "pool_teachers": [
+   "moge2",
+   "moge2_vitb"
+  ],
+  "max_photos": 25000
+ },
+ "optim": {
+  "warmup": 200
+ },
+ "probe": {
+  "every": 100
+ },
+ "target": {
+  "mode": "single:moge2_vitb",
+  "teachers": [
+   "moge2_vitb"
+  ],
+  "online_teacher": true
+ }
+}

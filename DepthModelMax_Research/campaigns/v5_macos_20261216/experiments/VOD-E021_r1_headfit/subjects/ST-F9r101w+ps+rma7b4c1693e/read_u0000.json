@@ -1,0 +1,95 @@
+{
+  "identity": {
+    "experiment": "VOD-E021",
+    "exp": "VOD-E021_r1_headfit",
+    "subject": "ST-F9r101w+ps+rma7b4c1693e",
+    "subject_kind": "tied",
+    "subject_spec": "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan:ps:map=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json",
+    "subject_identity": {
+      "kind": "tied",
+      "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan",
+      "plan_sha256": "781dbf0d140a416e600745e4204d16e1beabb6ce0c06664fcba444494e25916b",
+      "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "spec": "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan:ps:map=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json",
+      "harness_label": "vitl-F9r101w+ps+rma7b4c1693e",
+      "layout": "F9",
+      "rank": 101,
+      "init": "aligned+split",
+      "tie_metric": "ps",
+      "ps_eps": 0.0001,
+      "rank_map": {
+        "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json",
+        "file_sha256": "dee054df47757006ba08e4614f610f6a0965f74343d87aa703a581fe45124644",
+        "default_rank": 101,
+        "digest": "a7b4c1693e543ab8f80ad2bd83a57e2a6fab19f4b4c282066b9f5e36d2cf1c84"
+      },
+      "stats_sha256": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+      "means_sha256": null,
+      "stats_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "n_stats_frames": 48,
+      "compressed_backbone": 220908544,
+      "backbone_sha256": "500699acd5acd3517ef783144723e65b60b64b0340726f9f904d3ae8a3a822b9",
+      "backbone_params": 220908544,
+      "tokens": 1200,
+      "deviations": []
+    },
+    "subject_identity_sha256": "77a6a7126683045f3ba116bad241a9bef9e562c4a011ba5c38c3137efed5cc92",
+    "update": 0,
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "heads_are_teacher": true,
+    "ckpt": null,
+    "ckpt_sha256": null,
+    "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+    "loss_weights": {
+      "points": 1.0,
+      "mask": 100.0,
+      "scale": 0.8552779179777033,
+      "normal": 4.985171657785622
+    },
+    "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+    "schedule": {
+      "updates": 1000,
+      "lr": 0.0001,
+      "batch": 4,
+      "seed": 0,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "cosine_to_zero": true
+    },
+    "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7",
+    "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+    "deviations": []
+  },
+  "result": {
+    "status": "complete",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0000_dev",
+    "n_ok": 104,
+    "seconds": 102.25971484184265,
+    "label": "VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0000",
+    "student_sha256": "500699acd5acd3517ef783144723e65b60b64b0340726f9f904d3ae8a3a822b9",
+    "skipped": false,
+    "exit_code": 0,
+    "registered": true,
+    "error": null,
+    "detail": null,
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+  },
+  "row": {
+    "time": "2026-12-25T12:51:26-0500",
+    "subject": "ST-F9r101w+ps+rma7b4c1693e",
+    "update": 0,
+    "label": "VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0000",
+    "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "ckpt_sha256": "",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0000_dev",
+    "n_ok": 104,
+    "seconds": 102.26029396057129,
+    "status": "complete",
+    "error": null
+  }
+}

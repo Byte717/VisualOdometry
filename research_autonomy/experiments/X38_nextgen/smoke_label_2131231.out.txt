@@ -1,0 +1,215 @@
+HOST ilab3.cs.rutgers.edu JOB 2131231 2026-12-28T19:16:41-05:00 CMD bash -c S=/freespace/local/$USER/ng_smoke; F=/freespace/local/$USER/datasets/egowalk/frames; [ -f $S/images/shard-000000.tar ] || python nextgen/make_test_shard.py $F $S --n 40 || exit 2; mkdir -p $S/bf16 && ln -sfn $S/images $S/bf16/images; for t in moge2 metricanything_pointmap foundationgeo unik3d unidepth_v2 moge2_vitb moge2_vits; do echo "== $t $(date -Is)"; python nextgen/label.py --teacher $t --cam U --shards 0:1 --root $S --device cuda; python nextgen/label.py --teacher $t --cam K --shards 0:1 --root $S --device cuda --smoke-fov 60; python nextgen/label.py --teacher $t --cam U --shards 0:1 --root $S/bf16 --device cuda --dtype bf16; python nextgen/shards.py check $S/labels/${t}_U $S/labels/${t}_K $S/bf16/labels/${t}_U; python nextgen/shards.py parity $S/labels/${t}_U $S/bf16/labels/${t}_U; done
+NVIDIA RTX 4500 Ada Generation, 23034 MiB
+wrote images/shard-000000.tar: 40 photos of 5736 files (20 grey/16-bit/unreadable passed over), stored sizes [(960, 600)], 4.5 MB, sha256 43661edd6b170e978056c088cd8deff93ed07a8dacd6838eabaeb3a635bfd312
+== moge2 2026-12-28T19:16:42-05:00
+X38 label run 20261228T191647-e4ae7784: teacher moge2, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 11 s; tokens 3600; fp32; weights model.pt 3eefd4abb2102f38; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 16 s = 2.55 photos/s (model 0.389 s/photo); run: 40 labelled in 30 s, 1.35 photos/s, about 0 min left
+DONE run 20261228T191647-e4ae7784: 1 shards, 40 photos labelled in 30 s
+X38 label run 20261228T191722-29ef7a4e: teacher moge2, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 7 s; tokens 3600; fp32; weights model.pt 3eefd4abb2102f38; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 13 s = 2.99 photos/s (model 0.332 s/photo); run: 40 labelled in 22 s, 1.83 photos/s, about 0 min left
+DONE run 20261228T191722-29ef7a4e: 1 shards, 40 photos labelled in 22 s
+X38 label run 20261228T191748-dc2ea36d: teacher moge2, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 7 s; tokens 3600; bf16; weights model.pt 3eefd4abb2102f38; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 6 s = 7.00 photos/s (model 0.140 s/photo); run: 40 labelled in 14 s, 2.78 photos/s, about 0 min left
+DONE run 20261228T191748-dc2ea36d: 1 shards, 40 photos labelled in 14 s
+CHECK OK {"dir": "moge2_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9584, "s_per_photo": [0.3887], "s_per_photo_median": [0.3041], "peak_gpu_gb": 2.35, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [4.051564750594589], "fov_median_deg": [94.45645942972598], "failures": []}
+CHECK OK {"dir": "moge2_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9584, "s_per_photo": [0.3318], "s_per_photo_median": [0.3059], "peak_gpu_gb": 2.35, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [7.211116447880522], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "moge2_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9583, "s_per_photo": [0.1403], "s_per_photo_median": [0.1043], "peak_gpu_gb": 2.38, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [4.063341047255848], "fov_median_deg": [94.01901597504657], "failures": []}
+PARITY {"a": "moge2_U", "b": "moge2_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.003906, "max": 0.021484, "min": 0.0}, "d_logscale": {"median": 0.003906, "max": 0.024902, "min": 0.0}, "px50": {"median": 0.003906, "max": 0.021973, "min": 0.000977}, "px90": {"median": 0.007812, "max": 0.043457, "min": 0.003418}, "iou": {"median": 1.0, "max": 1.0, "min": 0.999807}, "d_fov": {"median": 0.356316, "max": 0.671425, "min": 0.126511}, "identical": false}
+== metricanything_pointmap 2026-12-28T19:18:05-05:00
+X38 label run 20261228T191808-c1fbb15a: teacher metricanything_pointmap, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model metricanything_pointmap on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 8 s; tokens 3600; fp32; weights student_pointmap.pt f3b49bf78bc2699e; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 14 s = 2.96 photos/s (model 0.336 s/photo); run: 40 labelled in 23 s, 1.72 photos/s, about 0 min left
+DONE run 20261228T191808-c1fbb15a: 1 shards, 40 photos labelled in 23 s
+X38 label run 20261228T191835-37947fd0: teacher metricanything_pointmap, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model metricanything_pointmap on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 8 s; tokens 3600; fp32; weights student_pointmap.pt f3b49bf78bc2699e; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 14 s = 2.95 photos/s (model 0.336 s/photo); run: 40 labelled in 23 s, 1.73 photos/s, about 0 min left
+DONE run 20261228T191835-37947fd0: 1 shards, 40 photos labelled in 23 s
+X38 label run 20261228T191902-b94d0778: teacher metricanything_pointmap, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model metricanything_pointmap on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 7 s; tokens 3600; bf16; weights student_pointmap.pt f3b49bf78bc2699e; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 6 s = 7.26 photos/s (model 0.134 s/photo); run: 40 labelled in 14 s, 2.91 photos/s, about 0 min left
+DONE run 20261228T191902-b94d0778: 1 shards, 40 photos labelled in 14 s
+CHECK OK {"dir": "metricanything_pointmap_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9595, "s_per_photo": [0.3356], "s_per_photo_median": [0.3063], "peak_gpu_gb": 2.35, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [4.627125674370017], "fov_median_deg": [75.69318171283814], "failures": []}
+CHECK OK {"dir": "metricanything_pointmap_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9595, "s_per_photo": [0.336], "s_per_photo_median": [0.3072], "peak_gpu_gb": 2.35, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [6.094738854724596], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "metricanything_pointmap_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9594, "s_per_photo": [0.1343], "s_per_photo_median": [0.1033], "peak_gpu_gb": 2.38, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [4.641614477591589], "fov_median_deg": [75.48281838600087], "failures": []}
+PARITY {"a": "metricanything_pointmap_U", "b": "metricanything_pointmap_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.003906, "max": 0.017578, "min": 0.0}, "d_logscale": {"median": 0.003906, "max": 0.015625, "min": 0.000488}, "px50": {"median": 0.004639, "max": 0.017578, "min": 0.001465}, "px90": {"median": 0.008057, "max": 0.029297, "min": 0.003906}, "iou": {"median": 1.0, "max": 1.0, "min": 0.998849}, "d_fov": {"median": 0.18985, "max": 1.482502, "min": 0.004959}, "identical": false}
+== foundationgeo 2026-12-28T19:19:18-05:00
+X38 label run 20261228T191921-b32f84a0: teacher foundationgeo, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model foundationgeo on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 7 s; tokens 2500; fp32; weights FoundationGeo.pt 029f04f3afeafc22; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 9 s = 4.35 photos/s (model 0.227 s/photo); run: 40 labelled in 18 s, 2.18 photos/s, about 0 min left
+DONE run 20261228T191921-b32f84a0: 1 shards, 40 photos labelled in 18 s
+X38 label run 20261228T191943-5389afd5: teacher foundationgeo, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model foundationgeo on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 5 s; tokens 2500; fp32; weights FoundationGeo.pt 029f04f3afeafc22; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 9 s = 4.33 photos/s (model 0.228 s/photo); run: 40 labelled in 15 s, 2.61 photos/s, about 0 min left
+DONE run 20261228T191943-5389afd5: 1 shards, 40 photos labelled in 15 s
+X38 label run 20261228T192003-77884ee1: teacher foundationgeo, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model foundationgeo on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 5 s; tokens 2500; bf16; weights FoundationGeo.pt 029f04f3afeafc22; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 7.66 photos/s (model 0.128 s/photo); run: 40 labelled in 12 s, 3.41 photos/s, about 0 min left
+DONE run 20261228T192003-77884ee1: 1 shards, 40 photos labelled in 12 s
+CHECK OK {"dir": "foundationgeo_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9523, "s_per_photo": [0.2273], "s_per_photo_median": [0.2155], "peak_gpu_gb": 1.77, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [4.417088837188047], "fov_median_deg": [74.56600039427758], "failures": []}
+CHECK OK {"dir": "foundationgeo_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9523, "s_per_photo": [0.2283], "s_per_photo_median": [0.2188], "peak_gpu_gb": 1.77, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [5.743530976639843], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "foundationgeo_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9524, "s_per_photo": [0.1283], "s_per_photo_median": [0.1135], "peak_gpu_gb": 1.94, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [4.410035963649609], "fov_median_deg": [74.27861900861737], "failures": []}
+PARITY {"a": "foundationgeo_U", "b": "foundationgeo_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.003418, "max": 0.007812, "min": 0.0}, "d_logscale": {"median": 0.00293, "max": 0.009583, "min": 0.0}, "px50": {"median": 0.003906, "max": 0.007812, "min": 0.001953}, "px90": {"median": 0.008789, "max": 0.01416, "min": 0.005859}, "iou": {"median": 0.999957, "max": 1.0, "min": 0.998512}, "d_fov": {"median": 0.157906, "max": 0.691536, "min": 0.011292}, "identical": false}
+== unik3d 2026-12-28T19:20:17-05:00
+X38 label run 20261228T192020-77050a06: teacher unik3d, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/code/UniK3D/unik3d/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unik3d/ops/knn && bash compile.sh`.
+  warnings.warn(
+xFormers not available
+xFormers not available
+DINOv2 loaded from None with info: {}
+Loading weights from local directory
+model unik3d on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 18 s; tokens 9; fp32; weights model.safetensors 890be79699dd68ab; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 8 s = 4.83 photos/s (model 0.104 s/photo); run: 40 labelled in 29 s, 1.36 photos/s, about 0 min left
+DONE run 20261228T192020-77050a06: 1 shards, 40 photos labelled in 29 s
+X38 label run 20261228T192053-e607a281: teacher unik3d, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/code/UniK3D/unik3d/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unik3d/ops/knn && bash compile.sh`.
+  warnings.warn(
+xFormers not available
+xFormers not available
+DINOv2 loaded from None with info: {}
+Loading weights from local directory
+model unik3d on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 12 s; tokens 9; fp32; weights model.safetensors 890be79699dd68ab; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 8.86 photos/s (model 0.111 s/photo); run: 40 labelled in 18 s, 2.22 photos/s, about 0 min left
+DONE run 20261228T192053-e607a281: 1 shards, 40 photos labelled in 18 s
+X38 label run 20261228T192114-1922012f: teacher unik3d, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/code/UniK3D/unik3d/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unik3d/ops/knn && bash compile.sh`.
+  warnings.warn(
+xFormers not available
+xFormers not available
+DINOv2 loaded from None with info: {}
+Loading weights from local directory
+model unik3d on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 9 s; tokens 9; bf16; weights model.safetensors 890be79699dd68ab; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 8.62 photos/s (model 0.110 s/photo); run: 40 labelled in 15 s, 2.72 photos/s, about 0 min left
+DONE run 20261228T192114-1922012f: 1 shards, 40 photos labelled in 15 s
+CHECK OK {"dir": "unik3d_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 1.0, "s_per_photo": [0.1045], "s_per_photo_median": [0.0872], "peak_gpu_gb": 2.67, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [3.9206634471053925], "fov_median_deg": [92.3104476928711], "failures": []}
+CHECK OK {"dir": "unik3d_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 0.9997, "s_per_photo": [0.1107], "s_per_photo_median": [0.0906], "peak_gpu_gb": 2.85, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [5.664867173087954], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "unik3d_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 1.0, "s_per_photo": [0.1096], "s_per_photo_median": [0.0882], "peak_gpu_gb": 2.67, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [3.9206634471053925], "fov_median_deg": [92.3104476928711], "failures": []}
+PARITY {"a": "unik3d_U", "b": "unik3d_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.0, "max": 0.0, "min": 0.0}, "d_logscale": {"median": 0.0, "max": 0.0, "min": 0.0}, "px50": {"median": 0.0, "max": 0.0, "min": 0.0}, "px90": {"median": 0.0, "max": 0.0, "min": 0.0}, "iou": {"median": 1.0, "max": 1.0, "min": 1.0}, "d_fov": {"median": 0.0, "max": 0.0, "min": 0.0}, "identical": true}
+    the two runs gave identical labels: the precision setting may have had no effect
+== unidepth_v2 2026-12-28T19:21:32-05:00
+X38 label run 20261228T192134-6b69ff3a: teacher unidepth_v2, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/env/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/common/users/$USER/vo/code/UniDepth/unidepth/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unidepth/ops/knn with && bash compile.sh`.
+  warnings.warn(
+Cannot import NystromAttention, you can not run original UniDepth. UniDepthV2 is available.
+xFormers not available
+xFormers not available
+Not loading pretrained weights for backbone
+EdgeGuidedLocalSSI reverts to a non cuda-optimized operation, you will experince large slowdown, please install it:  `cd ./unidepth/ops/extract_patches && bash compile.sh`
+Loading weights from local directory
+model unidepth_v2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 10 s; tokens 9; fp32; weights model.safetensors ba73d3de735302cc; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 33 s = 1.20 photos/s (model 0.106 s/photo); run: 40 labelled in 47 s, 0.86 photos/s, about 0 min left
+DONE run 20261228T192134-6b69ff3a: 1 shards, 40 photos labelled in 47 s
+X38 label run 20261228T192224-daf009c5: teacher unidepth_v2, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/env/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/common/users/$USER/vo/code/UniDepth/unidepth/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unidepth/ops/knn with && bash compile.sh`.
+  warnings.warn(
+Cannot import NystromAttention, you can not run original UniDepth. UniDepthV2 is available.
+xFormers not available
+xFormers not available
+Not loading pretrained weights for backbone
+EdgeGuidedLocalSSI reverts to a non cuda-optimized operation, you will experince large slowdown, please install it:  `cd ./unidepth/ops/extract_patches && bash compile.sh`
+Loading weights from local directory
+model unidepth_v2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 9 s; tokens 9; fp32; weights model.safetensors ba73d3de735302cc; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 7.97 photos/s (model 0.115 s/photo); run: 40 labelled in 15 s, 2.65 photos/s, about 0 min left
+DONE run 20261228T192224-daf009c5: 1 shards, 40 photos labelled in 15 s
+X38 label run 20261228T192243-23d5150e: teacher unidepth_v2, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+/common/users/$USER/vo/env/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/common/users/$USER/vo/code/UniDepth/unidepth/utils/chamfer_distance.py:9: UserWarning: !! To run evaluation you need KNN. Please compile KNN: `cd unidepth/ops/knn with && bash compile.sh`.
+  warnings.warn(
+Cannot import NystromAttention, you can not run original UniDepth. UniDepthV2 is available.
+xFormers not available
+xFormers not available
+Not loading pretrained weights for backbone
+EdgeGuidedLocalSSI reverts to a non cuda-optimized operation, you will experince large slowdown, please install it:  `cd ./unidepth/ops/extract_patches && bash compile.sh`
+Loading weights from local directory
+model unidepth_v2 on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 12 s; tokens 9; bf16; weights model.safetensors ba73d3de735302cc; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:77: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).permute(2, 0, 1); cam = None
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 8.83 photos/s (model 0.110 s/photo); run: 40 labelled in 18 s, 2.25 photos/s, about 0 min left
+DONE run 20261228T192243-23d5150e: 1 shards, 40 photos labelled in 18 s
+CHECK OK {"dir": "unidepth_v2_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 1.0, "s_per_photo": [0.1058], "s_per_photo_median": [0.0866], "peak_gpu_gb": 2.61, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [4.467049227771412], "fov_median_deg": [90.99376889321377], "failures": []}
+CHECK OK {"dir": "unidepth_v2_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 1.0, "s_per_photo": [0.1145], "s_per_photo_median": [0.0881], "peak_gpu_gb": 2.61, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [6.214472292350153], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "unidepth_v2_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 0, "valid_mean": 1.0, "s_per_photo": [0.1097], "s_per_photo_median": [0.0884], "peak_gpu_gb": 2.61, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [4.467049227771412], "fov_median_deg": [90.99376889321377], "failures": []}
+PARITY {"a": "unidepth_v2_U", "b": "unidepth_v2_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.0, "max": 0.0, "min": 0.0}, "d_logscale": {"median": 0.0, "max": 0.0, "min": 0.0}, "px50": {"median": 0.0, "max": 0.0, "min": 0.0}, "px90": {"median": 0.0, "max": 0.0, "min": 0.0}, "iou": {"median": 1.0, "max": 1.0, "min": 1.0}, "d_fov": {"median": 0.0, "max": 0.0, "min": 0.0}, "identical": true}
+    the two runs gave identical labels: the precision setting may have had no effect
+== moge2_vitb 2026-12-28T19:23:04-05:00
+X38 label run 20261228T192307-7518bb1a: teacher moge2_vitb, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vitb on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 4 s; tokens 3600; fp32; weights model.pt 16b8110e86d5dc5a; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 8 s = 4.92 photos/s (model 0.201 s/photo); run: 40 labelled in 13 s, 3.00 photos/s, about 0 min left
+DONE run 20261228T192307-7518bb1a: 1 shards, 40 photos labelled in 13 s
+X38 label run 20261228T192323-7d786ed4: teacher moge2_vitb, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vitb on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 3 s; tokens 3600; fp32; weights model.pt 16b8110e86d5dc5a; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 8 s = 4.87 photos/s (model 0.203 s/photo); run: 40 labelled in 12 s, 3.26 photos/s, about 0 min left
+DONE run 20261228T192323-7d786ed4: 1 shards, 40 photos labelled in 12 s
+X38 label run 20261228T192339-7df242b0: teacher moge2_vitb, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vitb on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 3 s; tokens 3600; bf16; weights model.pt 16b8110e86d5dc5a; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 5 s = 8.76 photos/s (model 0.112 s/photo); run: 40 labelled in 9 s, 4.70 photos/s, about 0 min left
+DONE run 20261228T192339-7df242b0: 1 shards, 40 photos labelled in 9 s
+CHECK OK {"dir": "moge2_vitb_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9598, "s_per_photo": [0.2008], "s_per_photo_median": [0.1722], "peak_gpu_gb": 1.47, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [4.116644815654257], "fov_median_deg": [89.31211737164195], "failures": []}
+CHECK OK {"dir": "moge2_vitb_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9598, "s_per_photo": [0.2028], "s_per_photo_median": [0.1726], "peak_gpu_gb": 1.47, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [7.574365190136569], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "moge2_vitb_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.9598, "s_per_photo": [0.1117], "s_per_photo_median": [0.0793], "peak_gpu_gb": 1.5, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [4.129344901462364], "fov_median_deg": [89.18507095597806], "failures": []}
+PARITY {"a": "moge2_vitb_U", "b": "moge2_vitb_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.004395, "max": 0.010742, "min": 0.000977}, "d_logscale": {"median": 0.00415, "max": 0.012695, "min": 0.0}, "px50": {"median": 0.004883, "max": 0.010742, "min": 0.001709}, "px90": {"median": 0.008545, "max": 0.015625, "min": 0.004395}, "iou": {"median": 1.0, "max": 1.0, "min": 0.996795}, "d_fov": {"median": 0.130863, "max": 0.444443, "min": 0.000374}, "identical": false}
+== moge2_vits 2026-12-28T19:23:50-05:00
+X38 label run 20261228T192352-22494761: teacher moge2_vits, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vits on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 2 s; tokens 3600; fp32; weights model.pt 79a16621928c2bf0; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 6 s = 6.46 photos/s (model 0.152 s/photo); run: 40 labelled in 9 s, 4.41 photos/s, about 0 min left
+DONE run 20261228T192352-22494761: 1 shards, 40 photos labelled in 9 s
+X38 label run 20261228T192404-23e76381: teacher moge2_vits, camera K, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vits on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 2 s; tokens 3600; fp32; weights model.pt 79a16621928c2bf0; torch 2.11.0+cu128, python 3.12.3; SMOKE: made-up field of view 60.0 degrees for every photo
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 6 s = 6.30 photos/s (model 0.154 s/photo); run: 40 labelled in 9 s, 4.54 photos/s, about 0 min left
+DONE run 20261228T192404-23e76381: 1 shards, 40 photos labelled in 9 s
+X38 label run 20261228T192417-c54e2a96: teacher moge2_vits, camera U, shards 0:1: 1 to do, 0 done before, 0 absent; code 81895339f617f4c3
+model moge2_vits on cuda (NVIDIA RTX 4500 Ada Generation) loaded in 2 s; tokens 3600; bf16; weights model.pt 79a16621928c2bf0; torch 2.11.0+cu128, python 3.12.3
+/common/users/$USER/vo/code/ra/models.py:54: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x = torch.from_numpy(rgb).to(self.dev).permute(2, 0, 1).float()/255
+shard 000000 [1/1]: 40 labelled, 0 failed, 0 skipped (no EXIF angle) of 40 photos in 4 s = 9.15 photos/s (model 0.106 s/photo); run: 40 labelled in 7 s, 5.84 photos/s, about 0 min left
+DONE run 20261228T192417-c54e2a96: 1 shards, 40 photos labelled in 7 s
+CHECK OK {"dir": "moge2_vits_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.958, "s_per_photo": [0.1521], "s_per_photo_median": [0.124], "peak_gpu_gb": 1.17, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [], "depth_median_m": [3.7515602018745047], "fov_median_deg": [91.52573889547901], "failures": []}
+CHECK OK {"dir": "moge2_vits_K", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.958, "s_per_photo": [0.1541], "s_per_photo_median": [0.1246], "peak_gpu_gb": 1.17, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["fp32"], "smoke_fov": [60.0], "depth_median_m": [6.549547099596977], "fov_median_deg": [60.0], "failures": []}
+CHECK OK {"dir": "moge2_vits_U", "shards": 1, "complete": 1, "labels": 40, "photos": 40, "failed": 0, "skipped_no_exif": 0, "own_mask": 40, "valid_mean": 0.958, "s_per_photo": [0.1056], "s_per_photo_median": [0.0707], "peak_gpu_gb": 1.21, "gpu": ["NVIDIA RTX 4500 Ada Generation"], "dtype": ["bf16"], "smoke_fov": [], "depth_median_m": [3.7738314568765747], "fov_median_deg": [91.32603997464638], "failures": []}
+PARITY {"a": "moge2_vits_U", "b": "moge2_vits_U", "photos": 40, "unmatched": 0, "d_size": {"median": 0.003906, "max": 0.012207, "min": 0.0}, "d_logscale": {"median": 0.003906, "max": 0.013916, "min": 0.0}, "px50": {"median": 0.003906, "max": 0.012207, "min": 0.000977}, "px90": {"median": 0.007812, "max": 0.01416, "min": 0.00293}, "iou": {"median": 1.0, "max": 1.0, "min": 0.996701}, "d_fov": {"median": 0.090794, "max": 0.708366, "min": 0.004669}, "identical": false}
+EXIT 0 2026-12-28T19:24:26-05:00

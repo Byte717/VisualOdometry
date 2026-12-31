@@ -1,0 +1,810 @@
+{
+ "schema": "vod-a34-audit/1",
+ "workflow": "a34-evaluated-groups-audit (run wf_9b0845c9-728; 4 Sonnet auditors + 4 adversarial verifiers + 1 critic; read-only)",
+ "note": "Agent-produced audit; verified claims are the verifiers' corrected reports. Lead cross-checked the pool counts (395/368) independently when freezing a34_groups.json.",
+ "results": [
+  {
+   "key": "pool",
+   "audit": {
+    "summary": "Pool audit of vod1 TRAIN-bucket (0-79) groups, excluding V6-locked, VOD-E033 and the groups in native/frames.jsonl.\n\n**Pool under the task's definition (group is in the a1 exposure list):**\n- ARKitScenes: 328\n- Argoverse2: 335\n- Taskonomy: 1\n\n**Pool under the cohort tool's wider \"exposed\" flag** (a1 list plus the reproduced V6 pick prefix and sample-mode groups): 395 / 368 / 1.\n\n**Can it supply the targets?**\n- Two families (216 + 150): yes on group count, under either definition.\n- Three families (133 + 92 + 85): no. ARKitScenes and Argoverse2 are fine, but Taskonomy has only 1 exposed group.\n- Taskonomy 85 is reachable only with unexposed, unread train buildings. There are 133 of them before the 3.0e9 B rgb-size filter, whose effect is unknown.\n\n**The quoted 404 / 377** are correct as train-bucket, non-locked candidates carrying the tool's exposed flag, before the native-frame exclusion. They are not a1-list counts (335 / 344).\n\n**Two practical blockers:**\n- No \"exposed only\" or exclude-group selection exists in cohort.py. A default plan would re-pick the already fetched native groups first.\n- The remaining download budget is 71,465,013 B, far too small for a powered cohort on the Mac.\n\nScripts: /private/tmp/claude-502/s/825626827942/scratchpad/a34/pool/{pool.py,m.py,o.py}. No repository files were changed.",
+    "claims": [
+     {
+      "claim": "Candidate tables hold bucket, dataset, exposed (bool), group and role. There is no V6-lock column: locked groups are dropped by firewall() before a row is created.",
+      "evidence": "head of manifests/vod_cohort_plan_a1.candidates.jsonl; research_reset/vodepth/cohort.py:161-174 (firewall), plan_family skips firewalled candidates before rows[g]; cmd_plan writes table with dataset/group/bucket/role/exposed. Exposure sources are only in plan exposure.json and picked rows.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The candidate tables enumerate every non-locked group of the tool's enumeration, not every group of each source. ARKitScenes: one video per Training-fold visit, 556 (734 training-fold, 841 all visits). Argoverse2: train split only, 700 logs minus 144 locked = 556 (150 val logs excluded). Taskonomy: all 537 buildings minus 351 firewalled = 186.",
+      "evidence": "plan_a1.json families.*.listing and firewalled; cohort.py list_family (lines ~588-617). Candidate rows counted by pool.py: 556 / 556 / 186; bucket mismatches 0.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Train-bucket counts: ARKitScenes 457, Argoverse2 444, Taskonomy 145. Flagged exposed: 404 / 377 / 2. Of these, in the a1 exposure list: 335 / 344 / 2. Flagged only by the V6 prefix or sample-mode rule: 69 / 33 / 0.",
+      "evidence": "python -I pool.py: 'train in a1 list 335 cand-exposed not in a1 ... 69' (ARKit), '344 ... 33' (AV2), '2 ... 0' (Taskonomy). cohort.py plan_family adds 'V6 historical acquisition prefix' and 'prep sample-mode group' to the exposure.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The V6-lock and VOD-E033 exclusions remove nothing from the exposed train pools. The E033 cohort was drawn from unexposed groups only, and conf_mac1 groups equal the E033 exposure list (51 ARKit + 40 AV2).",
+      "evidence": "pool.py: 'after lock' equals start and 'removed by e033 0' for all families; 'conf==e33 True 0 0'.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Removing native/frames.jsonl groups takes ARKitScenes 335 to 328 (flag basis 404 to 395), Argoverse2 344 to 335 (377 to 368) and Taskonomy 2 to 1. Native holds 236 frames: 11 train groups per family, plus dev_select 8 / 9 / 9.",
+      "evidence": "pool.py output 'a1list start ... after native' and 'candflag ... after native'; native groups Counter.",
+      "confidence": "high"
+     },
+     {
+      "claim": "HYB221 construction, calibration and heal frames are covered by the native manifest exclusion. I did not trace every HYB221 build step's frame list individually.",
+      "evidence": "m.py grep of experiments/VOD-*/*.json (files up to 5 MB): frames.jsonl references are native (125), s7 and s6 (cohort-plan exposure scans, E002/E033 plan.json) and conf_mac1 (3). heal.py:592 takes role-train frames only; RULES.md:120 states the exclusion requirement.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Unexposed train groups still unread: ARKitScenes 0, Argoverse2 25, Taskonomy 133.",
+      "evidence": "pool.py 'unexposed train not read by e033/native 0 / 25 / 133'; plan_e033 eligible train was 51 (all picked) and 65 (40 picked).",
+      "confidence": "high"
+     },
+     {
+      "claim": "No new external reads of these families appear between the a1 scan and the E033 scan beyond what is already excluded. The E033 plan's 406 / 379 exposed train counts are 404 / 377 plus 2 native groups each.",
+      "evidence": "m.py: 44 new pairs (ARKit 12, AV2 11, Taskonomy 21), source path parts 'data' and 'v5_macos_20261216'; plan_e033.json exposed train 406 / 379 versus a1 404 / 377.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "No 'train exposed only' selection exists. The default train pool is all train groups, exposed and unexposed. train_unexposed=1 is the opposite filter, and --exposed only adds to the exposure set. An exposed-only option and an explicit exclude list (native, E033) would have to be added.",
+      "evidence": "cohort.py plan_family: `unexposed = bool(policy.get(TRAIN_UNEXPOSED)); train_pool = clean['train'] if unexposed else by_role['train']`; argparse options (cmd plan) are --families, --set, --exposed, --listing-cap, --role-cap.",
+      "confidence": "high"
+     },
+     {
+      "claim": "A default plan would pick the already fetched train groups first, because picks follow one fixed salted-hash order.",
+      "evidence": "cohort.py pick_role: deterministic_pick(rows, group, salt 'vod1-<role>:<family>'); net.py:197-199. plan_a1 train picks (11 groups per family) are the native train groups.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Frames per group are hash-picked. ARKit: one video per visit, then k frame stamps by SHA order (salt 'arkit-frames'). Argoverse2: sweeps by SHA order among lidar timestamps excluding the first and last 3, with the first k of 4 ring cameras (k=1 is front-left only). Taskonomy: k views by SHA order among those in the downloaded tar prefix. Policy limit is 1-4 per group.",
+      "evidence": "prep/arkit.py:80-101; prep/av2.py:123-132 and cohort.py av2_info; prep/taskonomy.py:68-101; cohort.py apply_overrides (MAX_FRAMES_PER_GROUP=4).",
+      "confidence": "high"
+     },
+     {
+      "claim": "For exposed groups, the tool's picks can be the identical frames earlier sessions used, not merely the same scene: every native frame whose group also appears in S6 or S7 is present there under the same frame name. The disclosure should say this.",
+      "evidence": "o.py: S7 shared native frames ARKit 8 and AV2 24, identical names 8 and 24; S6 AV2 12 and 12. s6/s7 cohort.py use the same plan(100000,'pilot',61) pool and prep fetch.",
+      "confidence": "high"
+     },
+     {
+      "claim": "A powered read cannot be fetched on the Mac under current caps: 71,465,013 B of 5.4e9 remain. At E033 and a1 per-group estimates, 133/92/85 needs about 0.84 + 0.24 + 5.7 GB.",
+      "evidence": "CURRENT_STATE.md:340; assets.py:68 DOWNLOAD_CAP; RULES.md:120 'This does not raise any cap'. plan_e033 picks: 321.3 MB / 51 ARKit groups (2 frames), 105.2 MB / 40 AV2 (1 frame); plan_a1 Taskonomy train 743.6 MB / 11 buildings (4 frames).",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The plan step also has a per-role byte cap (default 600 MB, --role-cap at most 1e9) that trims whole groups. A 133-group ARKit (2 frames) plus 92-group AV2 plan is about 1.08 GB and would be trimmed even at the maximum.",
+      "evidence": "cohort.py ROLE_CAP, trim_to_caps, and the --role-cap check '0 < a.role_cap <= 1_000_000_000'; estimate from E033 per-group bytes.",
+      "confidence": "medium"
+     }
+    ],
+    "numbers": "{\"enumerated_nonlocked\":{\"ARKitScenes\":556,\"Argoverse2\":556,\"Taskonomy\":186},\"train_bucket\":{\"ARKitScenes\":457,\"Argoverse2\":444,\"Taskonomy\":145},\"train_exposed_toolflag\":{\"ARKitScenes\":404,\"Argoverse2\":377,\"Taskonomy\":2},\"train_in_a1_list\":{\"ARKitScenes\":335,\"Argoverse2\":344,\"Taskonomy\":2},\"after_v6_lock_and_e033_a1\":{\"ARKitScenes\":335,\"Argoverse2\":344,\"Taskonomy\":2},\"final_pool_a1list\":{\"ARKitScenes\":328,\"Argoverse2\":335,\"Taskonomy\":1},\"final_pool_toolflag\":{\"ARKitScenes\":395,\"Argoverse2\":368,\"Taskonomy\":1},\"unexposed_train_unread\":{\"ARKitScenes\":0,\"Argoverse2\":25,\"Taskonomy\":133},\"targets_three_family\":[133,92,85],\"targets_two_family\":[216,150],\"download_remaining_B\":71465013,\"a1_exposure_pairs\":949,\"a1_list_sha256_prefix\":\"785747ae\"}",
+    "open_questions": [
+     "Should 'exposed' mean only the a1 list (328/335/1), or also the V6-prefix and sample-mode flag (395/368/1)? The V6-prefix groups are a conservative superset, so whether they were actually read is unknown.",
+     "May Taskonomy use unexposed train buildings? The owner's ruling speaks of exposed groups; unexposed ones are less exposed, but they were not explicitly named.",
+     "How many of the 133 unexposed Taskonomy buildings pass the rgb tar <= 3.0e9 B training filter is unknown (sizes are probed only for picked buildings), and whether that filter should apply to a confirmation read is undecided.",
+     "Where would the powered cohort be fetched? The Mac download budget cannot hold it, and RULES.md says the ruling raises no cap."
+    ]
+   },
+   "verified": {
+    "summary": "I re-ran the pool numbers with my own scripts. The auditor's counts hold. I added some caveats.\n\n**Pool** (vod1 train bucket, not V6-locked, not E033, not in native/frames.jsonl):\n\n| Exposed means | ARKitScenes | Argoverse2 | Taskonomy |\n|---|---|---|---|\n| Group is in the a1 exposure list (the task's definition) | 328 | 335 | 1 (connellsville) |\n| Cohort tool's wider flag (adds V6-prefix and sample-mode groups) | 395 | 368 | 1 |\n\n**Targets**\n- Two families (216 + 150): enough groups under either definition.\n- Three families (133 + 92 + 85): not possible from exposed groups, because Taskonomy has 1. There are 133 unexposed, unread train buildings, but the owner's ruling does not name them, and how many pass the size filter is unknown.\n\n**The quoted 404 / 377** are flag-based train candidates counted before the native-frame exclusion. The a1-list equivalents are 335 / 344.\n\n**Additions**\n- The doc's phrase \"earlier S-sessions read them\" is too narrow. Only 109 of the 328 ARKit and 112 of the 335 Argoverse2 pool groups have frames in S6/S7. The rest are evidenced by other records, mostly research_autonomy.\n- I found no HYB221 build experiment using a frame outside the native set.\n- A further 67 ARKit and 4 Argoverse2 exposed, train-bucket, non-locked-by-group-key ids lie outside the tool's enumeration. They are not needed.\n\n**Blockers**\n- cohort.py has no exposed-only or exclude-list selection.\n- The Mac has 71,465,013 B of download budget left.\n- The per-role byte cap (at most 1e9) would trim a single combined plan.\n\nMy scripts are in /private/tmp/claude-502/s/825626827942/scratchpad/a34/verify-pool/ (v1.py, v2.py, v3.py). No repository files were changed.",
+    "claims": [
+     {
+      "claim": "Candidate tables carry dataset, group, bucket, role and exposed (bool). There is no V6-lock column: locked candidates are dropped by firewall() before a row exists. Exposure sources are in the plan's .exposure.json.",
+      "evidence": "verified: research_reset/vodepth/cohort.py firewall() and plan_family (`reason = firewall(...)` then `continue`); my re-read of the code. No locked group appears in the flag pool (v2.py: locked-in-pool 0).",
+      "confidence": "high"
+     },
+     {
+      "claim": "The candidate tables list every non-locked group of the tool's own enumeration, not every group of each source. ARKit is one video per Training-fold visit: 556 of 734 training and 841 total visits. Argoverse2 is the train split only: 700 logs minus 144 locked = 556. Taskonomy is 537 buildings minus 351 firewalled = 186.",
+      "evidence": "verified: v3.py output of vod_cohort_plan_a1.json families.*.listing, firewalled and buckets; cohort.py list_family.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Train-bucket counts are ARKit 457, Argoverse2 444, Taskonomy 145. Flagged exposed: 404 / 377 / 2. In the a1 list: 335 / 344 / 2. The difference of 69 / 33 is V6-prefix or sample-mode flags with no a1-list record.",
+      "evidence": "verified: plan_a1.json buckets {'train':457/444/145}, exposed train 404/377/2 (v3.py); a1-list pools in v2.py plus the native train groups removed give these totals.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The final pool is 328 / 335 / 1 on the a1-list definition and 395 / 368 / 1 on the tool flag. The V6-lock and E033 exclusions remove nothing from the exposed train pools. The native exclusion removes 7 / 9 / 1 from the a1-list pools.",
+      "evidence": "verified: my v2.py 'a1pool 328 flagpool 395' / '335 368' / '1 1', locked-in-pool 0; auditor pool.py's 'removed by e033 0' is consistent, since E033 was drawn from unexposed groups.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The '785747ae' hash is the list_sha256 over the sorted [family, group] pairs (949 pairs), not the file's sha256. The file's sha256 starts 55d52977.",
+      "evidence": "added: v2.py reproduces 785747ae from the pairs; `shasum -a 256 manifests/vod_cohort_plan_a1.exposure.json` gives 55d52977f78f.",
+      "confidence": "high"
+     },
+     {
+      "claim": "In the experiment records, no HYB221 construction, calibration, selection or heal experiment uses a frame id outside native/frames.jsonl. So excluding the native groups covers them, along with the E033 exclusion for the later read.",
+      "evidence": "corrected (upgraded from medium): v1.py scanned every experiments/ text file. All frame ids in E004-E032 build, eval and heal folders match native ids, with no s6/s7-only ids. The s6/s7 ids appear only in the cohort_plan folders (exposure scans). The frames manifest paths in build folders are native. Limit: this covers recorded ids and paths, not design ideas carried over from older sessions.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Unread unexposed train groups are ARKit 0, Argoverse2 25, Taskonomy 133 (before the 3.0e9 B rgb filter).",
+      "evidence": "verified: plan_e033.json eligible train 51 ARKit (all 51 picked) and 65 AV2 (40 picked). Taskonomy: 145 train - 2 exposed - 10 unexposed native train groups = 133.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The only Taskonomy pool group is connellsville. The other a1-list train building, noxapater, is in the native set. The whole a1 list names only 18 Taskonomy buildings.",
+      "evidence": "added: v2.py. connellsville sources: research_reset/architecture_v1/s12/taskonomy_plan.json and extended/experiments/E055 coverage.csv and inputs.json [role=train].",
+      "confidence": "high"
+     },
+     {
+      "claim": "404 and 377 in GPU_CONFIRMATION.md section 6 are train-bucket, non-locked candidates with the tool's exposed flag, from before the native exclusion. They are not a count of groups that S-sessions read. Only 109 of the 328 ARKit and 112 of the 335 AV2 a1-list pool groups have frames in S6/S7. The others have other repository records, mostly research_autonomy.",
+      "evidence": "corrected/added: GPU_CONFIRMATION.md:102 says 'earlier S-sessions read them'. v2.py 'a1pool in s6/s7 frames 109' / '112' and the source breakdown. Whether every mentioned group was actually read is unknown. 1 AV2 pool group has id-pattern-only evidence.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Exposed groups outside the tool's enumeration exist: 67 ARKit and 4 AV2 a1-list train-bucket ids that are not V6-locked by visit or log key and are not in the candidate table. Of the 67 ARKit, 55 are Validation-fold visits with an unlocked video, 9 are Training visits with all videos locked, 1 is Validation with all videos locked, and 2 are not in the metadata. Using them would need a new enumeration and is not necessary for supply.",
+      "evidence": "added: v2.py against vod/raw/arkitscenes/metadata.csv. The AV2 sources are research_autonomy/DATASET_CANDIDATES.md and dataset_batch1*.json, which are mentions only.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "No new external reads of these families appear between the a1 and E033 scans beyond what is already excluded. The E033 plan's 406 / 379 exposed train counts are 404 / 377 plus 2 native groups each.",
+      "evidence": "verified: v3.py finds 44 new pairs (Taskonomy 21, ARKit 12, AV2 11), with sources led by native/frames.jsonl and a campaign session report. plan_e033 exposed train is 406 / 379.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "There is no 'exposed train only' selection. The default train pool is all train groups, train_unexposed=1 is the opposite filter, and --exposed only adds to the exposure set. An exposed-only option and an explicit exclude list (native, E033) would have to be added.",
+      "evidence": "verified: cohort.py plan_family `train_pool = clean['train'] if unexposed else by_role['train']`; argparse near line 1478-1480 offers --families, --set, --exposed, --listing-cap.",
+      "confidence": "high"
+     },
+     {
+      "claim": "A default plan would pick the already fetched native train groups first, because picks follow one fixed salted-hash order.",
+      "evidence": "verified: cohort.py pick_role deterministic_pick with salt 'vod1-<role>:<family>'; prep/net.py deterministic_pick is SHA-256 order; the native train set is 11 groups per family, as in plan_a1.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Frames per group are hash-picked. ARKit takes k stamps (salt 'arkit-frames') from the one chosen video. AV2 takes sweeps by hash from lidar timestamps lts[3:-3] with the first k ring cameras, so k=1 is front-left. Taskonomy takes k views by hash from the matched views in the downloaded tar prefixes. Policy allows 1-4 per group.",
+      "evidence": "verified: prep/arkit.py fetch; prep/av2.py fetch; prep/taskonomy.py fetch; cohort.py av2_info and MAX_FRAMES_PER_GROUP=4.",
+      "confidence": "high"
+     },
+     {
+      "claim": "For exposed groups the new picks can be the identical frames earlier sessions used, not only the same scene. The disclosure should say this.",
+      "evidence": "verified: re-ran the auditor's o.py. All native frames in groups shared with S7 (ARKit 8, AV2 24) and S6 (AV2 12) have identical frame names.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The powered cohort cannot be fetched on the Mac under current caps. 71,465,013 B of 5.4e9 remain, against roughly 0.84 GB (133 ARKit x 2 frames), 0.24 GB (92 AV2 x 1) and 5.7 GB (85 Taskonomy x 4). The Taskonomy part alone exceeds the 5.4e9 DOWNLOAD_CAP constant.",
+      "evidence": "verified: CURRENT_STATE.md:340; assets.py:68. v3.py plan bytes: E033 321.3 MB / 51 ARKit and 105.2 MB / 40 AV2; a1 Taskonomy train 743.6 MB / 11. Whether the same cap applies on the GPU ledger is unknown.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The per-role byte cap (600 MB default, --role-cap at most 1e9) trims whole groups. A combined 133 ARKit + 92 AV2 plan (about 1.08 GB) would be trimmed even at the maximum. Separate per-family plans would fit for ARKit and AV2 but not for 85 Taskonomy buildings.",
+      "evidence": "verified: cohort.py trim_to_caps and lines 1493-1497; the a1 plan used role caps of 1e9; byte estimates as above.",
+      "confidence": "medium"
+     }
+    ],
+    "numbers": "{\"enumerated_nonlocked\":{\"ARKitScenes\":556,\"Argoverse2\":556,\"Taskonomy\":186},\"train_bucket\":{\"ARKitScenes\":457,\"Argoverse2\":444,\"Taskonomy\":145},\"train_exposed_toolflag\":{\"ARKitScenes\":404,\"Argoverse2\":377,\"Taskonomy\":2},\"train_in_a1_list\":{\"ARKitScenes\":335,\"Argoverse2\":344,\"Taskonomy\":2},\"final_pool_a1list\":{\"ARKitScenes\":328,\"Argoverse2\":335,\"Taskonomy\":1},\"final_pool_toolflag\":{\"ARKitScenes\":395,\"Argoverse2\":368,\"Taskonomy\":1},\"pool_with_S6S7_frames\":{\"ARKitScenes\":109,\"Argoverse2\":112,\"Taskonomy\":0},\"exposed_train_outside_enumeration\":{\"ARKitScenes\":67,\"Argoverse2\":4,\"Taskonomy\":0},\"unexposed_train_unread\":{\"ARKitScenes\":0,\"Argoverse2\":25,\"Taskonomy\":133},\"targets_three_family\":[133,92,85],\"targets_two_family\":[216,150],\"download_remaining_B\":71465013,\"a1_exposure_pairs\":949,\"a1_list_sha256_prefix\":\"785747ae\",\"a1_file_sha256_prefix\":\"55d52977\"}",
+    "open_questions": [
+     "Does 'exposed' mean only the a1 list (328/335/1), or also the V6-prefix and sample-mode flag (395/368/1)? Whether the flag-only groups were ever read is unknown.",
+     "May Taskonomy use unexposed train buildings? The owner's ruling ('Use evaluated groups') and its recorded reading cover exposed groups only.",
+     "How many of the 133 unexposed Taskonomy buildings pass the rgb tar <= 3.0e9 B filter is unknown, and whether that training filter should apply to a confirmation read is undecided.",
+     "Where would the powered cohort be fetched, and which download cap applies there? RULES.md says the ruling raises no cap.",
+     "Does a group count as 'evaluated by older sessions' when the only record is a mention in a research_autonomy file? The a1 list does not separate evaluation from mention."
+    ]
+   }
+  },
+  {
+   "key": "provenance",
+   "audit": {
+    "summary": "HYB221 provenance audit. Every data-dependent step of HYB221 construction used only vod1 TRAIN-bucket cohort frames: 48 statistics frames plus 48 disjoint fidelity frames. No other calibration image set appears in the records. The manifest is vod/data/native/frames.jsonl (sha 1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673). The E018 plan's frames.csv (sha bedbc9c831eed47e) lists the 96 frames. Together they cover ALL 33 train-bucket groups of the vod cohort (11 per family), so all 33 touched construction and must be excluded.\n\nThe 33 groups:\n- **ARKitScenes:** 420693, 423461, 423611, 437294, 464755, 466739, 467179, 468659, 470318, 470340, 483987.\n- **Argoverse2:** 106d962b-911d-354d-961d-9abe93119b9c, 41b6f7d7-e431-3992-b783-74b9edf42215, 6b14d7c0-20f9-390b-af38-507a5de5998c, 81700b3c-2db4-3f72-935c-274d3607d6d2, 8aeeeeca-6a79-34ef-b667-835d53536a8f, 91923e20-9a05-32e0-ac53-8c09b0b60341, 931b76ee-63df-36f6-9f2e-7fb16f2ee721, ce34ff64-0faa-3fae-a79e-985f7a5172c9, d26b95e4-d200-34e2-92c9-c16fda4cd9dd, e331aa95-3660-3c71-be9e-030bab0b8ee2, f41d0e8f-856e-3f7d-a3f9-ff5ba7c8e06d.\n- **Taskonomy:** adrian, barahona, edgemere, goodfield, hobson, noxapater, pittsburg, sasakwa, shauck, swormville, yscloskey.\n\nThe E030 and E032 heals of HYB221, and the E028 scale-refit fit, used all 132 train frames, which are the same 33 groups. So heals add no further groups. The 91 E033 groups do not overlap these 33.\n\nHYB221 was selected on dev_select (bucket 80-89, 104 frames, 26 groups), on readouts that were not its registered primary. Its heads equal the teacher's.\n\n**Important for the powered read:** 19 of the 33 construction groups are also flagged 'exposed' by earlier sessions (ARKitScenes 9, Argoverse2 9, Taskonomy 1), so an 'exposed train' picker would select them unless they are excluded explicitly. In the a1 candidates file, exposed train groups left after removing the 33 and the E033 groups number ARKitScenes 395, Argoverse2 368 and Taskonomy 1. The planned ~85 Taskonomy groups therefore cannot come from exposed groups. That count does not re-check the V6 lock beyond what the cohort tool already applied, which I did not verify.",
+    "claims": [
+     {
+      "claim": "Stage 1 (F9 r101 tie, whitening, PS tie): statistics come from 48 vod1 train-bucket frames (16 per family, 26 groups: 9 ARKitScenes, 9 Argoverse2, 8 Taskonomy), RGB only, with salt vod1-fid120 and ids_sha256 68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe.",
+      "evidence": "session_reports/hyb221_export_check/build.json:1497 stats_ids_sha256=68046efa...; VOD-E018_wridge_plan/stats_meta.json (n_images 48, same sha); E018 frames.csv use=stats, all role train, max bucket 77; VOD-PREREG.md:1060 (no GT, no dev_select frame in statistics, construction, allocation or gates).",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 2 (water-filled rank map VOD-E020_wf_ps/rank_map.json, sha dee054df47757006): computed on DINOv2-L statistics of the same 48 frames (in48).",
+      "evidence": "VOD-E020_wf_ps/command.txt: alloc waterfill --stats .../VOD-E020_alloc_stats_in48/input_stats.pt. VOD-E020_alloc_stats_in48/frames.csv id hash equals the E018 stats set (68046efa).",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 3 (composed pair MLP): attention errors are fit on in48. MLP group errors use ho48, which is the 48 fidelity frames (salt vod1-wpfid, sha 30b27b9b...). Keep sets and fits are recomputed on the 48 statistics frames, with a ridge fit/val split of them (13 val frames, salt vod1-wpridge).",
+      "evidence": "VOD-E024_composed_cap/inputs.json (stats 68046efa salt vod1-fid120; heldout 30b27b9b salt vod1-wpfid); config.json group_error=ho; alloc_stats_ho48 frames equal E018 use=fid; E024 summary.json result/hyb/split/val_frames (13). composed.json sha 568c469d74110630.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The G24 admission gate used 8 of the fidelity frames (ids_sha256 788fcfe6...), from groups ARKit 423611, 468659, 470340; AV2 41b6f7d7, d26b95e4; Taskonomy edgemere, goodfield, pittsburg.",
+      "evidence": "VOD-E024_eval/gate.json mlp.frames (source plan fid_frames[::2][:8]); group mapping computed from frames.jsonl.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 4 (TB0, W-ridge width-pruned block 0, Wobs-global+ridge): statistics and ridge refit on the 48 statistics frames. The variant was selected by mean-tap relative MSE on the 48 fidelity frames. Adopting the block-0 splice was tested on dev_select (E023).",
+      "evidence": "VOD-E018_wridge_plan/summary.json selected=Wobs-global+ridge, selection_rule 'lowest mean over the train fidelity frames'; VOD-PREREG.md:849 and Amendment 23.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The union of construction frames (48 statistics + 48 fidelity = 96) covers all 33 train-bucket groups in the vod cohort, 11 per family.",
+      "evidence": "Script /private/tmp/claude-502/s/825626827942/scratchpad/a34/provenance/p.py on E018 frames.csv and frames.jsonl: 'construction frames 96; construction groups 33 {11,11,11}; train groups not in construction []'.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 5: no scale or head refit is in the HYB221 package; its heads equal the teacher's. The E028 SPR refit for HYB221 failed its train gate G28 and was not adopted; only the SPRb control was read.",
+      "evidence": "VOD-E033_g33b_identity/student_g33b.json: heads_equal_teacher true, g33a true, package_sha256 d4700c60..., backbone 13b3f268...; hyb221_export_check/README.md keeps teacher neck and heads; results.csv:1565 'NOT RUN: G28 failed (0.975)'.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 6: HYB221 was ranked and designated lead on dev_select only (26 groups), on oracle, K and Kc readouts that were not its registered primary. Its primary H24a was inconclusive. Earlier family choices (tied layouts, whitening) were also informed by dev_select probes, and the E006b/c whitening probe used dev_select images for its statistics.",
+      "evidence": "VOD-PREREG.md Amendment 27 sections 1-2 (l.1244-1252); VOD-E006 e006b_f9_whiten/e006c command.txt (--roles dev_select --stats-images -1); VOD-PREREG.md l.653 ('a mild leak').",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 7: the E024 HYB221 row was read on 104 dev_select frames (frozen teacher heads). Its backbone is 13b3f268, and it was rebuilt IDENTICAL in E028 and as a loaded package in E033 G33b.",
+      "evidence": "VOD-E024_eval/vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev/per_image.csv (312 data rows, split dev_select, sha 2f023885...); harness_row.json backbone_sha256 13b3f268; events.jsonl:146 and the E033 gate_result at :193; results.csv:1525 (code a793bdb9).",
+      "confidence": "high"
+     },
+     {
+      "claim": "HYB221 heals (E030, E032) trained on all 132 train frames (33 groups, ids_sha256 7c2f589d196b92c6...), with dev_select used for reads only.",
+      "evidence": "VOD-E030 and VOD-E032 frames.csv: 132 train + 104 dev_select rows; summary.json train_frames n=132; E028 frames.csv: 132 train frames, 33 groups.",
+      "confidence": "high"
+     },
+     {
+      "claim": "19 of the 33 construction groups are also 'exposed' from earlier sessions (ARKit 9, AV2 9, Taskonomy 1), so the exposed-pool picker must exclude all 33 explicitly. Exposed train groups remaining after the 33 and E033: ARKit 395, AV2 368, Taskonomy 1.",
+      "evidence": "Script output on manifests/vod_cohort_plan_a1.candidates.jsonl: 'construction groups ... exposed 19'; 'minus construction & e033 Counter(ARKitScenes 395, Argoverse2 368, Taskonomy 1)'.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The one fixed benchmark frame used in the export check (37735e05ee01fdfe) is dev_select (ARKitScenes 422148), not a train group.",
+      "evidence": "grep of frames.jsonl; hyb221_export_check/README.md.",
+      "confidence": "high"
+     }
+    ],
+    "numbers": "{\"construction_frames\":{\"stats\":48,\"fidelity\":48,\"total\":96},\"construction_train_groups\":{\"ARKitScenes\":11,\"Argoverse2\":11,\"Taskonomy\":11,\"total\":33},\"stats_only_groups\":{\"ARKitScenes\":9,\"Argoverse2\":9,\"Taskonomy\":8},\"train_frames_in_cohort\":132,\"dev_select_selection\":{\"frames\":104,\"groups\":26},\"construction_groups_also_prior_exposed\":{\"ARKitScenes\":9,\"Argoverse2\":9,\"Taskonomy\":1},\"exposed_train_remaining_after_excl_33_and_e033\":{\"ARKitScenes\":395,\"Argoverse2\":368,\"Taskonomy\":1},\"e033_groups\":91,\"e033_overlap_with_construction\":0,\"sha\":{\"frames_jsonl\":\"1c17052f0912f4bb\",\"E018_frames_csv\":\"bedbc9c831eed47e\",\"stats_ids\":\"68046efa095e2999\",\"rank_map\":\"dee054df47757006\",\"composed_json\":\"568c469d74110630\",\"gate_json\":\"c2170bc7ca72eaa8\"}}",
+    "open_questions": [
+     "Taskonomy: only 2 exposed train-bucket groups appear in the a1 candidates, 1 of which is a construction group. A ~85-group Taskonomy arm needs unexposed or newly fetched groups (the candidates list 143 unexposed train rows, which include cohort groups). Does the owner's rule allow that, or is the two-family 216+150 design intended?",
+     "Whether the a1 candidates list already removes every V6-locked group was not independently verified here. The cohort.py firewall code suggests it does (l.165-172).",
+     "MoGe-2 teacher and DINOv2 pretraining data are outside the vod records. The pre-registration states the teacher trained on the families (Amendment 33 section 7), so no generalization claim is possible from these groups. The exact teacher training groups are unknown.",
+     "E024 environment.json shows a code_identity beginning 901f997b while events.jsonl and results.csv record a793bdb9 for E024. This may be two different identity fields; I did not resolve it."
+    ]
+   },
+   "verified": {
+    "summary": "I tried to refute the provenance audit and its main conclusion holds. Every data-fitted step of the HYB221 package that the records trace used vod1 TRAIN-bucket frames only: 48 statistics frames plus 48 disjoint fidelity frames (96 frames, max bucket 77). Together they cover all 33 train-bucket groups of the vod cohort, 11 per family, so all 33 must be excluded from the powered read.\n\nThe groups:\n- ARKitScenes: 420693, 423461, 423611, 437294, 464755, 466739, 467179, 468659, 470318, 470340, 483987.\n- Argoverse2: 106d962b-911d-354d-961d-9abe93119b9c, 41b6f7d7-e431-3992-b783-74b9edf42215, 6b14d7c0-20f9-390b-af38-507a5de5998c, 81700b3c-2db4-3f72-935c-274d3607d6d2, 8aeeeeca-6a79-34ef-b667-835d53536a8f, 91923e20-9a05-32e0-ac53-8c09b0b60341, 931b76ee-63df-36f6-9f2e-7fb16f2ee721, ce34ff64-0faa-3fae-a79e-985f7a5172c9, d26b95e4-d200-34e2-92c9-c16fda4cd9dd, e331aa95-3660-3c71-be9e-030bab0b8ee2, f41d0e8f-856e-3f7d-a3f9-ff5ba7c8e06d.\n- Taskonomy: adrian, barahona, edgemere, goodfield, hobson, noxapater, pittsburg, sasakwa, shauck, swormville, yscloskey.\n\nHYB221 was selected on dev_select (26 groups). The E030 and E032 heals and the E028 refit fit add no train groups beyond these 33. The 91 E033 groups do not overlap them. None of the a1 candidates fails my re-implementation of the V6 lock.\n\nCorrections to the auditor:\n- The export-check folder is under the campaign root (C/session_reports/hyb221_export_check), not the repository root.\n- The ARKit pool claim omitted that no unexposed ARKit train group remains. Argoverse2 keeps 25.\n- The Taskonomy problem is narrower than it was framed. 133 unexposed, not-yet-fetched train candidates pass the firewall, although only 1 exposed group remains.\n- \"Exposed\" is a broad repository scan (including id-pattern hits and plan listings), not proof that a group was read.",
+    "claims": [
+     {
+      "claim": "Stage 1 (F9 r101 tie, whitening, PS tie): statistics come from 48 vod1 train frames (16 per family; 26 groups: 9 ARKitScenes, 9 Argoverse2, 8 Taskonomy), salt vod1-fid120, ids_sha256 68046efa095e2999...",
+      "evidence": "verified: C/experiments/VOD-E018_wridge_plan/stats_meta.json (n_images 48) and config.json (roles train, bucket 0-79); my p.py/v.py rerun on frames.csv and frames.jsonl (sha 1c17052f0912f4bb); C/session_reports/hyb221_export_check/build.json:1497. Path corrected: the folder is under the campaign root.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 2 (water-filled rank map VOD-E020_wf_ps/rank_map.json, sha dee054df47757006) was computed from DINOv2-L statistics of the same 48 in48 frames.",
+      "evidence": "verified: VOD-E020_wf_ps/command.txt (--stats .../VOD-E020_alloc_stats_in48/input_stats.pt); VOD-E024_composed_cap/inputs.json anchor_map_sha256 dee054df..., stats frame_ids_sha256 68046efa.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 3 (composed pair MLP, composed.json sha 568c469d74110630): fit inputs are in48 statistics, with held-out ho48 (the 48 fidelity frames, salt vod1-wpfid, ids 30b27b9b...) used for option costing. The ridge fit/val split is 35/13 of the 48 statistics frames.",
+      "evidence": "verified: VOD-E024_composed_cap/command.txt and inputs.json; VOD-E018_wridge_plan/ridge_split.csv (fit 35, val 13); build.json:1500 composed_sha256.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The G24 admission gate used 8 fidelity frames, from train groups already among the 33.",
+      "evidence": "verified: VOD-E024_eval/gate.json mlp.frames.ids has 8 entries; all E024_gates and E024_eval train ids fall in the 96-frame set.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 4 (TB0, width-pruned block 0, Wobs-global+ridge): statistics and ridge refit use the 48 statistics frames; the variant was chosen on the 48 fidelity frames; adopting the splice used dev_select reads (E023).",
+      "evidence": "verified: VOD-E018_wridge_plan/config.json (fid_n_images 48, fid_salt vod1-wpfid, ridge_val_salt vod1-wpridge); VOD-PREREG.md:1311-1312.",
+      "confidence": "high"
+     },
+     {
+      "claim": "The 96 construction frames cover all 33 train-bucket groups of the vod cohort (11 per family). There is no other fetched vod train group.",
+      "evidence": "verified: v.py shows frames.jsonl has 132 train / 104 dev_select frames, 33 train groups, max train bucket 77. Native data folder file counts (76/80/80) match the 236 manifest frames.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Across all experiment frames.csv files, every frame id is in vod/data/native/frames.jsonl, with role train or dev_select. No other image set appears as a construction or calibration input.",
+      "evidence": "added: v.py globbed experiments/**/frames.csv (0 unknown ids) and every csv/json id reference; only train and dev_select roles occur. Folders without frame ids and the teacher's and DINOv2's own pretraining data are outside this check.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Stage 5: the package has no scale or head refit; its heads equal the teacher's. The HYB221 SPR refit (E028) failed train gate G28 and was not adopted.",
+      "evidence": "verified: VOD-E033_g33b_identity/student_g33b.json (heads_equal_teacher true, g33a true, package d4700c60..., backbone 13b3f268...); shasum of hyb221.pt = d4700c60...; C/results.csv:1565 'NOT RUN: G28 failed (0.975)'.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 6: HYB221 was designated lead on dev_select readouts (oracle, K, Kc) that were not its registered primary; its primary H24a was inconclusive. Earlier layout, width and whitening probes also used dev_select, and E006b/c used dev_select images for whitening statistics (not the HYB221 statistics).",
+      "evidence": "verified: VOD-PREREG.md:1244-1252 and :653; frames.csv for the E006b/c, E010 and E015 probes contain only the 104 dev_select frames.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Stage 7: the E024 HYB221 row is 104 dev_select frames x 3 readouts (312 rows), with teacher heads. E033 G33b reproduced it identically from the loaded package.",
+      "evidence": "verified: per_image.csv 313 lines with header, sha 2f023885...; events.jsonl:193 (G33a pass, G33b ALL IDENTICAL 312/312); events.jsonl:146 (E028 rebuild identical, backbone 13b3f268).",
+      "confidence": "high"
+     },
+     {
+      "claim": "HYB221 heals E030 and E032 trained on all 132 train frames (the same 33 groups); dev_select was read only. E028_spr also used these 132 frames. So heals add no groups to the exclusion list.",
+      "evidence": "verified: v.py shows VOD-E030, E032 and E028_spr frames.csv = 132 train + 104 dev_select, 0 train groups outside the 33.",
+      "confidence": "high"
+     },
+     {
+      "claim": "19 of the 33 construction groups are also flagged exposed in the a1 candidates (ARKit 9, AV2 9, Taskonomy 1), so an exposed-train picker must exclude all 33 explicitly.",
+      "evidence": "verified: v.py on manifests/vod_cohort_plan_a1.candidates.jsonl.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Exposed train groups left after removing the 33 and E033: ARKitScenes 395, Argoverse2 368, Taskonomy 1. Unexposed train groups left: ARKitScenes 0, Argoverse2 25, Taskonomy 133.",
+      "evidence": "verified and extended: v.py output 'after Counter(395, 368, Taskonomy 1)' and 'unexposed train after Counter(Taskonomy 133, Argoverse2 25)'. These are candidate-list counts, not checked for fetchability or usable frames.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The E033 exposure list has 91 groups (ARKit 51, AV2 40), all train-bucket, with no overlap with the 33 construction groups or the dev_select groups.",
+      "evidence": "added: v.py and w.py on manifests/vod_exposure_e033.json and vod/data/conf_mac1/frames.jsonl (142 frames, all role train).",
+      "confidence": "high"
+     },
+     {
+      "claim": "The a1 candidates list contains no group that fails the V6 lock or the Taskonomy conservative rule.",
+      "evidence": "added (the auditor left this unverified): w.py re-implemented cohort.firewall with V6 salt v6split1 (prep/common.py:21-38; cohort.py:161-172) over 1298 candidates and found 0 failures. It relies on that reproduced key; the archived V6 exact manifests were not opened.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The 'exposed' flag means a group appears in the repository exposure scan (acquired, planned, evaluated or merely id-pattern matched), plus V6 acquisition prefixes. It does not by itself show that a session read the images.",
+      "evidence": "added: cohort.py:22-37 docstring; manifests/vod_cohort_plan_a1.exposure.json row sources include '[id-pattern]' hits in .md and .txt files and plan files. The scan states it cannot prove completeness (cohort.py UNVERIFIED_SOURCES).",
+      "confidence": "high"
+     },
+     {
+      "claim": "The fixed benchmark frame 37735e05ee01fdfe used in the export check is dev_select (ARKitScenes 422148), not a train group.",
+      "evidence": "verified: VOD-E024_eval per_image.csv first row (ARKitScenes,422148,dev_select,87); C/session_reports/hyb221_export_check/README.md:14.",
+      "confidence": "high"
+     }
+    ],
+    "numbers": "{\"construction_frames\":{\"stats\":48,\"fidelity\":48,\"total\":96},\"construction_train_groups\":{\"ARKitScenes\":11,\"Argoverse2\":11,\"Taskonomy\":11,\"total\":33},\"stats_only_groups\":{\"ARKitScenes\":9,\"Argoverse2\":9,\"Taskonomy\":8},\"cohort_frames\":{\"train\":132,\"dev_select\":104},\"dev_select_groups\":26,\"construction_also_exposed\":{\"ARKitScenes\":9,\"Argoverse2\":9,\"Taskonomy\":1},\"exposed_train_after_excl\":{\"ARKitScenes\":395,\"Argoverse2\":368,\"Taskonomy\":1},\"unexposed_train_after_excl\":{\"ARKitScenes\":0,\"Argoverse2\":25,\"Taskonomy\":133},\"e033_groups\":{\"ARKitScenes\":51,\"Argoverse2\":40,\"total\":91,\"overlap_with_construction\":0},\"a1_candidates\":1298,\"a1_candidates_failing_v6_lock\":0,\"sha\":{\"frames_jsonl\":\"1c17052f0912f4bb\",\"stats_ids\":\"68046efa095e2999\",\"heldout_ids\":\"30b27b9ba6f49629\",\"rank_map\":\"dee054df47757006\",\"composed_json\":\"568c469d74110630\",\"package\":\"d4700c602faaf039\"}}",
+    "open_questions": [
+     "Taskonomy: only 1 exposed train group remains, so an arm of about 85 would have to come from the 133 unexposed, unfetched train candidates. The owner's decision permits exposed groups and does not address this. Unexposed groups are not prohibited, but using them spends fresh data. Fetch size and per-group usability were not checked.",
+     "The V6 lock relies on the reproduced V6 key and pick rule. The archived V6 exact manifests were not inspected, and the Taskonomy rule is a conservative substitute because no V6 key exists.",
+     "VOD-E024_eval/environment.json records code_identity 901f997b, which does not appear in events.jsonl, results.csv or RESEARCH_JOURNAL.md; the E024 gate and results records say a793bdb9. Unresolved. It does not change which frames were used, and G33b reproduced the row identically.",
+     "Parameter totals differ between records: Amendment 27 gives 248,061,327 for HYB221, while G33a gives 247,439,912 for the package. The reason was not traced; it is not a data-provenance issue.",
+     "MoGe-2 teacher and DINOv2 pretraining data are outside the vod records. The pre-registration says the teacher trained on all the families, so no read on these groups supports a generalization claim.",
+     "dropped: nothing. All of the auditor's claims held, apart from the path correction and the added qualifications above."
+    ]
+   }
+  },
+  {
+   "key": "gpu",
+   "audit": {
+    "summary": "VERDICT: the powered parity read cannot run on a CUDA Linux box today. This was a read-only audit. No repo file was changed and nothing ran on CUDA.\n\nPaths: V=research_reset/vodepth; C=DepthModelMax_Research/campaigns/v5_macos_20261216; S=DepthModelMax_Research/.scratch/v5_macos_20261216/vod; X=C/session_reports/hyb221_export_check.\n\nHARD BLOCKERS, each with its minimal fix\nB1. Code is not on the box by git. HEAD lacks harness, prune, widthprune, scalefit, headfit, alloc, calib and teacherdist, and 7 vodepth files are modified. The working tree digest is 5191b9f7, the E033 identity. Fix: an owner-authorized commit (push is also the owner's call), or rsync the working tree.\nB2. CUDA is refused by argparse. V/harness.py:5351 has choices=('mps','cpu'), and _row_namespace (harness.py:3217-3225) goes through it for read_backbone, read_control and controls. Fix: a launcher outside vodepth wraps HA._row_namespace (parse with 'cpu', then set ns.device='cuda'). The identity stays unchanged. teacher_eval (l.1760) and HA.load_teacher already accept cuda.\nB3. The E033 reader is Mac-only. read_e033.py:22-26 hard-codes ROOT, PACKAGE and OLD_MANIFEST. l.99, 109, 116, 123 and 127 say 'mps'. run_e033.sh is zsh with /Users paths at l.5-6. Fix: a new loader and driver outside vodepth (REPO derived from __file__, --device, --package). Leave the E033 files as they are.\nB4. verify_hyb221_export.py cannot run: DEVICE=mps (l.27), torch.mps.synchronize (l.146), MPS required (l.288), identity frozen at a1671169 (l.18, 282). The current identity is 5191b9f7, so it refuses on the Mac too. Fix: do not edit it. Import only restore_layout and aliases, as read_e033 does.\nB5. The owner's cohort rule cannot be expressed in cohort.py. train_unexposed is all-or-nothing (cohort.py:532-533), and there is no group exclude list. Fix: a wrapper that drops listed groups (E033, HYB221-touched) from the plan_family candidates before picking. Build the plan on the Mac and freeze it, because the exposure scan reads records that a clone lacks.\nB6. Data does not exist yet and hits byte caps. The Mac ledger has used 5,328,534,987 of the 5,400,000,000 B DOWNLOAD_CAP (assets.py). Role caps are 600 MB (cohort.py:105). Taskonomy at about 68 MB per building (a1 plan estimate) puts 85 buildings near 5.7 GB. Fix: fetch on the box with an empty ledger, pass --role-cap, and have the wrapper raise A.DOWNLOAD_CAP (Budget reads it at call time, assets.py:236). The owner should set the new cap.\nB7. Licence record. cohort.py:718-735 requires S/data/LICENCES_ACCEPTED.json. The owner runs prepare_data.sh accept on the box with RR_DATA=<repo>/S/data (it needs RR_VENV first). No agent should write it.\n\nTRAPS (they fail or bias at run time)\nT1. Weights must sit inside the repo. moge_adapter.py:72 calls path.relative_to(ROOT). deploy/common.sh exports RR_CKPT_VITB under $HOME, and find_existing tries the env path first, so an existing file there raises ValueError. Put weights under S/weights and point RR_CKPT_* there.\nT2. The disk guard needs 20 GB free (assets MIN_FREE, via teacher_eval.py:932). A symlinked scratch or dump directory is refused. Put the repo itself on the persistent volume.\nT3. There is no GPU memory guard. MemProbe, --max-mps-bytes and mac_memory do nothing on CUDA. Fix: the wrapper checks torch.cuda.mem_get_info before and between rows.\nT4. Precision: load, forward and readout are fp32 with no autocast in the harness. PyTorch enables TF32 for cuDNN convolutions by default, and nothing in vodepth turns it off. Set both allow_tf32 flags to False and record them. eval_baseline needs use_fp16=False passed explicitly (v2.py:240 defaults to True).\nT5. Cross-device preflight: build.json holds only output hashes, so no tolerance comparison against it is possible. Compare per-frame metrics with the E024 dev row's per_image.csv. Register the tolerance first. rows_eq demands identity and will not pass.\nT6. Run harness analyze on the box: row config.json stores an absolute dump_dir.\nT7. Three tests hard-code Mac paths (test_heal_x.py:40, test_scalefit.py:1274, test_teacherdist.py:432). Preflight should run selected tests only.\n\nALREADY PORTABLE\nCache and env redirection is repo-relative (assets.py:150-167, HF offline). setup_environment.sh pins torch 2.8.0 and numpy 2.0.2, the same versions as the E033 Mac rows; Python is 3.10 against 3.9.6, with compat shims. The vendored MoGe and utils3d are fully tracked (126/126 files). The data readers use plain HTTPS (ARKit, AV2, EPFL). macOS sysctl calls fail soft.\n\nEXISTING TESTS\ntest_cohort covers the licence gate (l.668, 682). test_teacher_eval, test_harness (one MPS skipif, l.3275) and test_confirm_split cover rows and splits. I found no test for CUDA, for read_e033 or for a package loader. New tests needed: the wrapper's device override, strict package load and digest, the group exclusion, and the licence and cap behaviour. I did not run any tests.\n\nSHIP TO THE BOX (all under the same repo-relative paths)\n1. Working-tree research_reset (70 MB) and depthModelMax (3.2 MB).\n2. S/exports/HYB221_opencheck_20261225/hyb221.pt: 989,942,965 B, sha256 d4700c60..., found by a hard-coded path in read_e033.\n3. X/build.json and verify_hyb221_export.py (both untracked).\n4. ViT-L: S/weights/moge-2-vitl-normal/model.pt, 1,323,815,904 B, sha256 280741fd... ViT-B: S/weights/moge-2-vitb-normal/model.pt, 419,110,160 B, sha256 16b8110e... assets.find_existing finds and hash-checks both. They can also be downloaded with python -m research_reset.vodepth.assets weights NAME. DINOv2 is not needed for the read.\n5. The frozen plan, its candidates and exposure files, and vod_exposure_e033.json.\n6. For preflight: S/data/native/frames.jsonl (or a one-row copy), the npz of frame 37735e05ee01fdfe, and the E024 dev per_image.csv.\n\nLAUNCH (AGENTS section 9)\nOne nohup setsid command with a flock: setup --no-weights, checks (sha, backbone digest, CUDA, one-frame smoke), fetch, read L/B/S, analyze, robust. Add a separate status script. No such launcher exists for this read.",
+    "claims": [
+     {
+      "claim": "Most vodepth code, including harness.py, is untracked, so a git clone cannot run the read.",
+      "evidence": "git status --porcelain --untracked-files=all research_reset lists ?? harness.py, prune.py, widthprune.py, scalefit.py, headfit.py, alloc.py, calib.py, teacherdist.py and their tests; 7 files are M",
+      "confidence": "high"
+     },
+     {
+      "claim": "The current working-tree vodepth identity equals the E033 identity 5191b9f7.",
+      "evidence": "A python -I script reproducing teacher_eval.vodepth_digest printed 5191b9f7b90afa7139a49ea807b74719df09cb7659365bc4f69b5c3686e6438f; GPU_CONFIRMATION.md section 6",
+      "confidence": "high"
+     },
+     {
+      "claim": "harness read_backbone and read_control reject device cuda.",
+      "evidence": "harness.py:5351 choices=('mps','cpu'); harness.py:3217-3225 _row_namespace calls build_parser().parse_args(['eval',...,'--device',dev]). Established by reading code, not executed",
+      "confidence": "high"
+     },
+     {
+      "claim": "Wrapping _row_namespace from outside vodepth enables CUDA reads without changing the code identity.",
+      "evidence": "_row_namespace is a module global used by _read_row (l.3401) and read_control; the identity hashes only files under research_reset/vodepth (teacher_eval.py vodepth_digest). Untested",
+      "confidence": "medium"
+     },
+     {
+      "claim": "verify_hyb221_export.py refuses to run at the current identity and is MPS-only.",
+      "evidence": "verify_hyb221_export.py:18, 27, 146, 282-289",
+      "confidence": "high"
+     },
+     {
+      "claim": "cohort.py has no way to exclude a specific list of train groups while admitting other exposed groups.",
+      "evidence": "cohort.py:532-533 train_pool = clean['train'] if unexposed else by_role['train']; plan arguments l.1474-1481 have no exclude option",
+      "confidence": "high"
+     },
+     {
+      "claim": "The Mac VOD download ledger has 71,465,013 B left under its cap.",
+      "evidence": "Sum of bytes in S/downloads.jsonl = 5,328,534,987; assets.py DOWNLOAD_CAP = 5_400_000_000",
+      "confidence": "high"
+     },
+     {
+      "claim": "A checkpoint outside the repository raises in load_moge2.",
+      "evidence": "research_reset/models/moge_adapter.py:72 str(path.relative_to(ROOT)); assets.find_existing tries the env path first; deploy/common.sh exports RR_CKPT_VITB under RR_HOME=$HOME/rr_work",
+      "confidence": "high"
+     },
+     {
+      "claim": "The harness read is fp32 without autocast, but TF32 for cuDNN is not disabled anywhere in vodepth.",
+      "evidence": "teacher_eval.py:857 and harness load_teacher_model enforce float32; grep for allow_tf32 in research_reset/vodepth returned nothing. The TF32 default is PyTorch knowledge, not measured here",
+      "confidence": "medium"
+     },
+     {
+      "claim": "build.json cannot support a tolerance-based comparison between MPS and CUDA outputs.",
+      "evidence": "build.json probe stores shape, dtype, sha256 and three scalars (focal, shift, log_scale); there are no output tensors",
+      "confidence": "high"
+     },
+     {
+      "claim": "The Taskonomy share of the 310-group cohort needs about 5.7 GB of downloads.",
+      "evidence": "vod_cohort_plan_a1.json: 11 train buildings est 743,634,920 B, scaled to 85. An extrapolation, not measured",
+      "confidence": "low"
+     }
+    ],
+    "numbers": "{\"package_bytes\":989942965,\"vitl_bytes\":1323815904,\"vitb_bytes\":419110160,\"download_cap\":5400000000,\"ledger_used\":5328534987,\"ledger_left\":71465013,\"min_free_bytes\":20000000000,\"disk_cap_bytes\":25000000000,\"role_cap_bytes\":600000000,\"identity_now\":\"5191b9f7\",\"identity_verify_script\":\"a1671169\",\"target_groups\":{\"ARKitScenes\":133,\"Argoverse2\":92,\"Taskonomy\":85},\"a1_train_bucket_groups\":{\"ARKitScenes\":457,\"Argoverse2\":444,\"Taskonomy\":145},\"taskonomy_85_est_gb_extrapolated\":5.7}",
+    "open_questions": [
+     "Which train groups touched HYB221's construction, calibration or selection, as a machine-readable list? I did not determine this; the exclusion wrapper needs it.",
+     "Owner: what download cap applies on the box, and does box data count toward the campaign's 30 GB limit?",
+     "Owner: rsync the working tree, or authorize a commit (and push)?",
+     "Owner: may data already prepared on the Mac be copied to the box (Taskonomy terms forbid redistribution), or should the box fetch it itself?",
+     "Frames per group and family weights for the powered read must be registered before the plan is frozen (E033 used ARKitScenes 2 and Argoverse2 1; the sizing assumes Taskonomy 4).",
+     "What is the Lambda volume size, GPU type and driver? Unknown; setup defaults to cu126 and needs python3.10.",
+     "Whether the vodepth tests pass on Linux/CUDA is unknown; none were run.",
+     "Benchmark gate (a) still needs a HYB221 eval_baseline wrapper, all_benchmarks.json and benchmark data, and dev-estimate needs its separate owner-gated scorer. Neither exists; I did not audit them beyond this."
+    ]
+   },
+   "verified": {
+    "summary": "VERDICT (verified): the powered parity read cannot run on a CUDA Linux box today, and one blocker was missed. This was a read-only audit. Nothing ran on CUDA, no torch was used, no tests were run, and I changed no files.\n\nPaths: V=research_reset/vodepth; C=DepthModelMax_Research/campaigns/v5_macos_20261216; S=DepthModelMax_Research/.scratch/v5_macos_20261216/vod; X=C/session_reports/hyb221_export_check.\n\nHARD BLOCKERS, each with a minimal fix\nB0 (new, most serious). The cohort tool cannot plan this cohort. The role cap is summed over all families for 'train'. --role-cap is limited to (0, 1e9] (cohort.py:1493-1495), and trim_to_caps (480-499) drops groups until the role fits. It records them as dropped and freezes a smaller plan instead of failing. Estimated need is about 6.8 GB for three families (133/92/85 at 2/1/4 frames), about 7.9 GB at 4 frames for ARKit and AV2, and 1.68 GB for two families at 2/1 (1.05 GB at 1/1). Fix: a wrapper outside vodepth sets CO.ROLE_CAP in-process and calls the plan and fetch functions without --role-cap (check_plan reads the same dict). The new cap needs an owner decision and a registered amendment.\nB1. Code is not on the box by git. harness, prune, widthprune, scalefit, headfit, alloc, calib and teacherdist are untracked, and 7 vodepth files are modified. The working-tree digest is 5191b9f7 (recomputed, 35 files). Fix: an owner-authorised commit, or rsync of the working tree. Any stray file under vodepth changes the identity.\nB2. harness.py:5351 has choices=('mps','cpu'), and _row_namespace (3217-3229) goes through it. Fix: the outside wrapper replaces HA._row_namespace (parse with 'cpu', then set ns.device='cuda'). teacher_eval --device (l.1760) and HA.load_teacher already accept cuda. heal.py also rejects cuda (3129-3130, 4963, 5074-5089), but the read does not need it.\nB3. The E033 reader is Mac-only. read_e033.py:22-26 hard-codes paths, and l.99, 109, 116, 123 and 127 say 'mps'. run_e033.sh is zsh with /Users paths at l.5-6. Fix: a new loader and driver outside vodepth (REPO derived from __file__, --device, --package). Leave the E033 files as they are.\nB4. verify_hyb221_export.py is MPS-only (l.27, 146, 288) and pinned to identity a1671169 (l.18, 282), so it also refuses on the Mac now. Fix: import only restore_layout and aliases, as read_e033 does.\nB5. cohort.py cannot express the owner's rule. train_unexposed is all-or-nothing (532-533) and there is no group exclude list. Fix: the wrapper removes E033, HYB221-touched and locked groups from the candidates before picking. Freeze the plan on the Mac, because the exposure scan (cohort.py:195) reads research records that a partial copy lacks.\nB6. Download cap. The Mac ledger has used 5,328,534,987 of 5,400,000,000 B. The owner's records say 'No cap raise' and 'This does not raise any cap' (RULES.md, lines near 118 and 120). Fetching on the box with an empty ledger still needs more than 5.4 GB in the three-family case. An owner ruling is required before raising A.DOWNLOAD_CAP.\nB7. Licence gate. cohort.py:718-735 requires S/data/LICENCES_ACCEPTED.json. The owner runs prepare_data.sh accept on the box with RR_DATA=<repo>/S/data. That needs RR_VENV first (need_venv). No agent should write the file.\n\nTRAPS\nT1. Weights must be inside the repo. moge_adapter.py:72 calls path.relative_to(ROOT). common.sh points RR_CKPT_VITB under $HOME, and find_existing tries the env path first. Put weights in S/weights and set RR_CKPT_* there.\nT2. A 20 GB free-space floor applies (MIN_FREE), and symlinked scratch or dump directories are refused. Put the repo on the persistent volume.\nT3. There is no CUDA memory guard. MemProbe is MPS-only, and mac_memory returns None on Linux. Add a torch.cuda.mem_get_info check in the wrapper.\nT4. Precision is fp32 with no autocast on the read path. Nothing sets the TF32 flags; by PyTorch defaults (not measured here) cuDNN TF32 is on and matmul TF32 is off. Set both False and record them.\nT5. teacher_eval falls back to CPU with only a log line when the requested device is unavailable (teacher_eval.py, _setup). The vitb control loads this way. The wrapper should assert that each row's config.json says cuda.\nT6. build.json stores only hashes and scalars for its probe, so preflight must compare per-frame metrics with the E024 dev per_image.csv to a tolerance registered in advance.\nT7. Row config.json stores an absolute dump_dir, so run analyze on the box.\nT8. Tests with /Users paths: test_heal_x.py:40, test_scalefit.py:1274, test_teacherdist.py:432, plus string assertions in test_vod_prereg.py:277-283. Preflight should run selected tests only.\nT9 (eval_baseline, not this read): v2.py infer defaults use_fp16=True per the earlier audit; I did not re-check it.\n\nALREADY PORTABLE\nCaches are repo-relative and HF is offline. setup_environment.sh pins torch 2.8.0, numpy 2.0.2 and pyarrow 21.0.0, matching the Mac; Python is 3.10 on the box against 3.9.6 on the Mac, with compat shims. third_party is fully tracked (126/126). xformers is not in the lock; dinov2 guards its import. The sysctl calls on the read path fail soft.\n\nEXISTING TESTS\ntest_cohort covers the ledger cap (l.125), trim_to_caps (l.707), check_plan over-cap (l.719), the licence gate (l.668, 682) and an offline CLI run (l.430). test_harness has one MPS skipif (l.3275). I found no CUDA test and none for read_e033 or a package loader. New tests are needed for the device override, package load and digest, group exclusion, and cap and licence handling.\n\nSHIP TO THE BOX (same repo-relative paths)\n1. Working-tree research_reset (about 70 MB) and depthModelMax (3.2 MB).\n2. hyb221.pt: 989,942,965 B, sha256 d4700c60... (re-hashed). read_e033 finds it by a hard-coded path.\n3. X/build.json and verify_hyb221_export.py (both untracked).\n4. ViT-L at S/weights/moge-2-vitl-normal/model.pt (1,323,815,904 B, 280741fd...) and ViT-B at S/weights/moge-2-vitb-normal/model.pt (419,110,160 B, 16b8110e...). Both re-hashed. assets.find_existing finds them. They can also be downloaded with `python -m research_reset.vodepth.assets weights moge2_vitl` or `moge2_vitb`, which charges the ledger. DINOv2 is not needed.\n5. The frozen plan, its candidates and exposure files, and vod_exposure_e033.json (untracked).\n6. For preflight: S/data/native/frames.jsonl or its first row (frame 37735e05ee01fdfe), that frame's npz, and the E024 dev per_image.csv (untracked).\n\nLAUNCH (AGENTS section 9)\nOne detached nohup setsid command with a flock: setup --no-weights, checks (hashes, backbone digest, CUDA, one-frame smoke), fetch, read L/B/S, analyze. Add a separate status script. None of this exists. The owner does the launch; RULES.md bars the campaign from using a remote GPU. The powered read also has no pre-registration yet (no Amendment 34 found).",
+    "claims": [
+     {
+      "claim": "cohort.py cannot plan the ~310-group cohort: the train role cap is shared across families, the CLI limit is 1e9 B, and over-cap groups are trimmed rather than causing a failure.",
+      "evidence": "added (missed by auditor): cohort.py:105 ROLE_CAP; :480-499 trim_to_caps sums g['est_bytes'] by role over all families; :1493-1495 '--role-cap must be in (0, 1e9]'. My script using EST (:138-141) and the a1 Taskonomy mean gives 6.78 GB (133/92/85 at 2/1/4), 7.92 GB (4/4/4), 1.68 GB (216/150 at 2/1), 1.05 GB (1/1)",
+      "confidence": "high"
+     },
+     {
+      "claim": "Most vodepth code, including harness.py, is untracked or modified, so a git clone cannot run the read.",
+      "evidence": "verified: git status --porcelain --untracked-files=all research_reset shows ?? for harness, prune, widthprune, scalefit, headfit, alloc, calib, teacherdist and tests, and M for 7 files",
+      "confidence": "high"
+     },
+     {
+      "claim": "The working-tree vodepth identity is 5191b9f7.",
+      "evidence": "verified: own python -I reimplementation of teacher_eval.vodepth_digest printed 5191b9f7b90afa71... over 35 files",
+      "confidence": "high"
+     },
+     {
+      "claim": "harness read_backbone and read_control reject device cuda.",
+      "evidence": "verified: harness.py:5351 choices=('mps','cpu'); :3217-3229 _row_namespace parses '--device' through build_parser. Read from code, not executed",
+      "confidence": "high"
+     },
+     {
+      "claim": "Replacing HA._row_namespace from outside vodepth enables CUDA reads without changing the code identity.",
+      "evidence": "verified by reading only: module global used by _read_row and read_control; harness.py:1232-1243 passes args.device to teacher_eval, whose --device has no choices (:1760). Untested",
+      "confidence": "medium"
+     },
+     {
+      "claim": "verify_hyb221_export.py is MPS-only and refuses the current identity.",
+      "evidence": "verified: verify_hyb221_export.py:18, 27, 146, 282-289 (in C/session_reports/hyb221_export_check)",
+      "confidence": "high"
+     },
+     {
+      "claim": "cohort.py cannot exclude a listed set of train groups while admitting other exposed groups.",
+      "evidence": "verified: cohort.py:532-533; CLI options around :1474-1486 have no exclude list",
+      "confidence": "high"
+     },
+     {
+      "claim": "The Mac VOD ledger has 71,465,013 B left, and the owner's records forbid a cap raise.",
+      "evidence": "verified: sum of bytes in S/downloads.jsonl = 5,328,534,987; assets.py:68. Added: RULES.md Amendment 33 reading 'No cap raise' and the 2026-12-26 reading 'This does not raise any cap'",
+      "confidence": "high"
+     },
+     {
+      "claim": "A checkpoint outside the repository raises in load_moge2.",
+      "evidence": "verified: moge_adapter.py:28 ROOT=parents[2], :72 path.relative_to(ROOT); assets.find_existing tries the env path first; common.sh RR_CKPT_VITB under RR_HOME=$HOME/rr_work",
+      "confidence": "high"
+     },
+     {
+      "claim": "The read is fp32 without autocast, and no TF32 flag is set in vodepth.",
+      "evidence": "verified: grep for allow_tf32 and autocast over vodepth read-path files found nothing. corrected: by PyTorch default knowledge only cuDNN TF32 is on; matmul TF32 is off",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The device can silently fall back to CPU for rows teacher_eval loads itself.",
+      "evidence": "added: teacher_eval.py _setup catches RuntimeError from backend.select_device and uses cpu, logging 'device_fallback'",
+      "confidence": "high"
+     },
+     {
+      "claim": "build.json cannot support a tensor-tolerance comparison between MPS and CUDA.",
+      "evidence": "verified: auditor's reading is consistent with verify_hyb221_export.py signature() (shape, dtype, sha256) and build.json probe keys synthetic and rgb_only",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The Taskonomy share of the cohort needs about 5.7 GB of downloads at 4 frames per building.",
+      "evidence": "verified as an extrapolation: vod_cohort_plan_a1.json 11 train buildings, 743,634,920 B, per-building range 25.9-104.0 MB; taskonomy_bytes (cohort.py:423-430) depends on tar sizes and k",
+      "confidence": "low"
+     },
+     {
+      "claim": "The package and both teacher weight files on disk match the stated sizes and hashes.",
+      "evidence": "added: shasum -a 256 gave d4700c60... (hyb221.pt), 280741fd... (ViT-L), 16b8110e... (ViT-B, equal to deploy/checksums.txt:2); stat sizes 1,323,815,904 and 419,110,160",
+      "confidence": "high"
+     },
+     {
+      "claim": "Preflight and cohort inputs are untracked and must be shipped explicitly.",
+      "evidence": "added: git status shows ?? for vod_cohort_plan_e033*, vod_exposure_e033.json and all of session_reports/hyb221_export_check; git ls-files lists no E024 wb0_dev file",
+      "confidence": "high"
+     }
+    ],
+    "numbers": "{\"package_bytes\":989942965,\"vitl_bytes\":1323815904,\"vitb_bytes\":419110160,\"download_cap\":5400000000,\"ledger_used\":5328534987,\"ledger_left\":71465013,\"min_free_bytes\":20000000000,\"disk_cap_bytes\":25000000000,\"role_cap_default_bytes\":600000000,\"role_cap_cli_max_bytes\":1000000000,\"train_role_est_bytes\":{\"3fam_133_92_85_frames_2_1_4\":6780129836,\"3fam_frames_4_4_4\":7918609836,\"2fam_216_150_frames_2_1\":1680300000,\"2fam_frames_1_1\":1053900000},\"identity_now\":\"5191b9f7\",\"identity_verify_script\":\"a1671169\",\"a1_train_bucket_groups\":{\"ARKitScenes\":457,\"Argoverse2\":444,\"Taskonomy\":145},\"target_groups\":{\"ARKitScenes\":133,\"Argoverse2\":92,\"Taskonomy\":85}}",
+    "open_questions": [
+     "Which train groups touched HYB221's construction, calibration, selection or any HYB221 heal, as a machine-readable list? Not determined; the exclusion wrapper needs it.",
+     "Owner: the powered read needs more than the 1e9 B role cap, and in the three-family case more than the 5.4 GB download cap. Are these raised for the box, and does box data count toward the 30 GB campaign limit?",
+     "Owner: rsync the working tree, or authorise a commit (and push)?",
+     "Owner: may data already prepared on the Mac be copied to the box, given dataset terms, or must the box fetch it itself? The terms were not re-read.",
+     "Frames per group and family weights must be pre-registered before the plan is frozen (E033 used ARKitScenes 2 and Argoverse2 1; the sizing assumes Taskonomy 4).",
+     "Lambda volume size, GPU type, driver and python3.10 availability are unknown.",
+     "Whether the vodepth tests and the MoGe forward run correctly on Linux/CUDA is unknown; nothing was run.",
+     "Whether 85 eligible Taskonomy train buildings remain after all exclusions and the fetch filters was not checked here.",
+     "The benchmark gate (a) wrapper for eval_baseline and the owner-gated dev-estimate scorer do not exist per GPU_CONFIRMATION.md; neither was audited beyond that.",
+     "dropped: none of the auditor's claims was refuted. The use_fp16=True default (v2.py:240) was not re-checked."
+    ]
+   }
+  },
+  {
+   "key": "cost",
+   "audit": {
+    "summary": "None of the designs fits on the Mac without a cap change. The vod download budget has 71,465,013 B left (cap 5,400,000,000). The cheapest design, A, needs about 1.66 GB; the three-family designs need 5.27, 6.36 and 7.84 GB for 1, 2 and 4 Taskonomy frames per building.\n\n**Measured download cost**\n- ARKitScenes: 5.885 MB per group at 2 frames (E033, 51 groups).\n- Argoverse2: 2.562 MB per group at 1 frame (E033, 40 groups). About 1.0 MB of that is the 500,000 B flat charge on each of 2 listings.\n- Taskonomy: about 50, 63 and 80 MB per building at 1, 2 and 4 frames. Each building costs the whole point_info tar plus two equal rgb/depth prefixes that grow as sqrt(frames). The 4-frame figure comes from 20 measured buildings; the 1- and 2-frame figures are extrapolated.\n\n**Projections (bytes / new download cap needed / footprint after / read + fetch time)**\n\n| Design | Bytes | Cap needed | Footprint after | Time |\n|---|---|---|---|---|\n| A (216x2 + 150x1) | 1.66 GB | at least 6.98 GB | 25.99 GB | about 26 min |\n| B, 1 frame per building | 5.27 GB | at least 10.60 GB | 24.70 GB | about 32 min |\n| B, 2 frames per building | 6.36 GB | at least 11.69 GB | 25.01 GB | about 37 min |\n| B, 4 frames per building | 7.84 GB | at least 13.17 GB | 25.61 GB | about 46 min |\n\n**Disk**\nThe footprint is 21.854 GB now, leaving 3.15 GB to the 25 GB target (which the code enforces) and 8.15 GB to the 30 GB hard cap. The footprints above assume retained frame files plus prediction dumps for three models.\n- A and B with 4 frames go over 25 GB but stay under 30 GB.\n- B with 2 frames is over 25 GB by about 0.01 GB.\n- B with 1 frame only just fits: its peak with temporary Taskonomy prefixes is about 25.0 GB.\n\nSo every design needs a download-cap raise. Most also need either campaign-owned files cleaned up or the 25 GB limit raised. checkpoints/heal holds about 6.0 GB, but I did not check what there is safe to delete.",
+    "claims": [
+     {
+      "claim": "Remaining vod download budget is 71,465,013 B. The ledger sums to 5,328,534,987 against a 5,400,000,000 cap.",
+      "evidence": "Script a.py summing 'bytes' in vod/downloads.jsonl gave 5328534987; research_reset/vodepth/assets.py:68 DOWNLOAD_CAP = 5_400_000_000; events.jsonl VOD-E033 download event has remaining 71465013.",
+      "confidence": "high"
+     },
+     {
+      "claim": "ARKitScenes costs 5,884,717 B per group at 2 frames (2,942,359 B per frame). The 2026-12-24 fetch at 4 frames per group was 2,771,960 B per frame.",
+      "evidence": "d.py split of downloads.jsonl: E033 window 300,120,582 B for 51 groups/102 frames; 12-24 window 210,668,930 B for 19 groups/76 frames.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Argoverse2 costs 2,561,652 B per group at 1 frame; 1,000,000 B of that is flat listing charges. At 4 frames per group it was 5,260,298 B per group.",
+      "evidence": "d.py: E033 102,466,078 B / 40 groups, of which listing 40,000,000 (80 x 500,000); 12-24 105,205,951 B / 20 groups. assets.py:73 UNKNOWN_LENGTH_CHARGE = 500_000.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Taskonomy cost per building is point_info + 2*sqrt(2K/N*sr*sd) (K frames, N views, sr/sd rgb/depth tar sizes), times 1.6 on the prefixes for each retry when fewer than K frames match.",
+      "evidence": "research_reset/prep/taskonomy.py fetch: need=2K/N; a=(need*sr/sd)**0.5; b=need/a; retry a,b *= 1.6 up to 4 attempts. In the ledger rgb and depth prefix bytes are equal for every one of the 20 buildings.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Measured Taskonomy cost at K=4 is 82.4 MB mean per building (median 72.4 MB, sd 54.3 MB, 20 buildings; point_info mean 16.3 MB; 1 of 20 retried). The cohort.py formula predicts this to within 5.5%.",
+      "evidence": "d.py output 'tk n 20 ... mean final total 82416458.6 ... retries 1'; h.py with vod_cohort_plan_a1.json: measured/pred(K=4) 1.055 over 20 buildings.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Projected Taskonomy cost per building is 50.0 MB at K=1, 62.8 MB at K=2 and 80.3 MB at K=4, including an expected retry overhead.",
+      "evidence": "d.py: sqrt(K/4) scaling of the measured first-attempt K=4 prefix (31.2 MB each) plus pi 16.3 MB; retry probability from a Poisson(2K) match model (0.135, 0.092, 0.042). K=1 and K=2 were never fetched.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The sample used in cohort.py's estimate (S12, 64.3 MB per building at 8 frames) is cheaper than the vod buildings, so Taskonomy cost depends strongly on which buildings are drawn.",
+      "evidence": "research_reset/vodepth/cohort.py:136-137 comment: 16 buildings x 8 frames = 1,028,402,898 B; d.py projects about 105 MB per building at K=8 for the vod 20-building sample.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Download totals: A = 1.655 GB; B = 5.270 / 6.359 / 7.841 GB for K=1/2/4. All exceed the remaining 71.5 MB.",
+      "evidence": "e.py: n_AR*5,884,717 + n_AV2*2,561,652 + 85*Taskonomy per building. Planning/listing overhead beyond this is not included.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Footprint is 21,854,416,880 B (apparent size) under .scratch/v5_macos_20261216.",
+      "evidence": "d.py os.lstat walk; du -sk gives 21,358,708 KiB; assets.py:69-70 DISK_CAP = 25_000_000_000, MIN_FREE = 20e9; df shows about 606 GB free.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Retained data is about 3.77 MB per ARKit frame, 4.99 MB per AV2 frame and 0.53 MB per Taskonomy frame. Prediction dumps are about 1.01 MB per frame per model.",
+      "evidence": "du -sk: conf_mac1/ARKitScenes 375,576 KiB / 102; conf_mac1/Argoverse2 194,800 KiB / 40; native/Taskonomy 41,400 KiB / 80; cache/teacher_eval/VOD-E033_conf_mac1_* 139,980 KiB / 142 each.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "MPS wall time per frame at 1,200 tokens (all three routes U, K, Kc) is: ViT-L 0.65 s (E033; median 0.60 over 23 earlier runs), ViT-B 0.40 s (median 0.355 over 22), HYB221 0.63-0.64 s. Each model load adds about 14-28 s. Forward-only median is 0.47-0.48 s for ViT-L, 0.22 s for ViT-B and 0.465 s for HYB221.",
+      "evidence": "d.py parsing the start/progress/bench/summary JSON events in experiments/**/*.log, including VOD-E033_logs/conf_read.log and g33b_read.log.",
+      "confidence": "high"
+     },
+     {
+      "claim": "E033 fetched 402.6 MB (142 frames) in about 70 s, about 5.8 MB/s. Earlier rates ranged from about 0.9 MB/s (ARKit on 12-24) to 5.5 MB/s (Taskonomy, about 15 s per building at K=4).",
+      "evidence": "driver.log 14:23:00 fetch to 14:24:11 check passed; ledger timestamps per family: ARKit 12-24 210.7 MB in 242 s, Taskonomy 1.65 GB in 299 s; E033 ARKit 300 MB in 49 s.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Projected wall time (model reads for three models plus the 92 s dev identity read, plus fetch at 5.5 MB/s): A about 19+5 min; B K=1 about 15+16 min; K=2 about 18+19 min; K=4 about 22+24 min. Analysis adds 1-2 min.",
+      "evidence": "e.py: frames*(0.65+0.397+0.629)+3*27+92 s and bytes/5.5e6; E033 analyze took 11 s (driver.log).",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Cumulative campaign downloads would stay under the 30 GB AGENTS.md limit for every design; the binding download limit is the 5.4 GB vod cap.",
+      "evidence": "events.jsonl 'download' kind entries sum to 2,425,716,420 B, plus 5,328,534,987 B in the vod ledger (about 7.75 GB); the largest design adds 7.84 GB. Downloads recorded elsewhere, if any, were not checked.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The current rules say the remaining budget is spent on E033 with no cap raise, so a raise needs a new owner decision.",
+      "evidence": "campaigns/v5_macos_20261216/RULES.md:118 'No cap raise. Registered as Amendment 33'.",
+      "confidence": "high"
+     }
+    ],
+    "numbers": "{\"remaining_download_B\":71465013,\"cap_B\":5400000000,\"ledger_B\":5328534987,\"footprint_B\":21854416880,\"headroom_to_25GB_B\":3145583120,\"headroom_to_30GB_B\":8145583120,\"per_group_B\":{\"ARKit_2f\":5884717,\"AV2_1f\":2561652,\"Taskonomy_building_K1\":50020000,\"K2\":62833000,\"K4\":80271000},\"A\":{\"bytes_GB\":1.655,\"cap_needed_GB\":6.984,\"frames\":582,\"data_GB\":2.38,\"dumps_GB\":1.76,\"footprint_end_GB\":25.99,\"peak_GB\":26.04,\"fetch_min\":5,\"read_min\":19},\"B_K1\":{\"bytes_GB\":5.27,\"cap_needed_GB\":10.599,\"frames\":443,\"footprint_end_GB\":24.70,\"peak_GB\":25.0,\"fetch_min\":16,\"read_min\":15},\"B_K2\":{\"bytes_GB\":6.359,\"cap_needed_GB\":11.688,\"frames\":528,\"footprint_end_GB\":25.01,\"peak_GB\":25.31,\"fetch_min\":19,\"read_min\":18},\"B_K4\":{\"bytes_GB\":7.841,\"cap_needed_GB\":13.17,\"frames\":698,\"footprint_end_GB\":25.61,\"peak_GB\":25.91,\"fetch_min\":24,\"read_min\":22},\"s_per_frame_wall_E033\":{\"vitl\":0.65,\"vitb\":0.397,\"hyb221\":0.629}}",
+    "open_questions": [
+     "Is there any copy on disk of eligible exposed frames that could be read with no download? research_reset/architecture_v1/s6 and s7 have frame lists, but I did not establish whether their data still exists or whether the groups are eligible. S6 is V6 acquisition and may be locked.",
+     "Do enough eligible groups exist per family (about 133/92/85) after excluding construction, calibration, selection, E033 and V6-locked groups? This audit did not check that.",
+     "Which campaign-owned items (checkpoints/heal about 6.0 GB, cache/teacher_eval/heal about 2.4 GB) may be cleaned to make room under 25 GB? Their retention status was not checked.",
+     "Extra listing or metadata bytes charged while planning a 300+ group cohort are unmeasured (E033 planning added no separate charge that I isolated), so set any new cap with some margin."
+    ]
+   },
+   "verified": {
+    "summary": "I re-checked the cost audit against the files. Its core conclusion holds: none of the designs fits in the remaining Mac download budget of 71,465,013 B.\n\n**Main corrections**\n- **Taskonomy was priced too high for this read.** The auditor averaged all 20 measured buildings, including 9 dev_select buildings that the train bucket's 3 GB rgb filter does not apply to. Using only the 11 measured train buildings gives about 42.5, 54.1 and 70.0 MB per building at 1, 2 and 4 frames, against 50.0, 62.8 and 80.3 MB.\n- **The owner's decision was about the GPU side.** \"Use evaluated groups\" answered a question about what the GPU side should use, and the recorded reading says it raises no cap. The Mac projections therefore describe an alternative that has not been authorized.\n- **A second cap was missed.** cohort.py limits the train role to 600,000,000 B, and every design exceeds it.\n\n| Design | Download | Vod cap needed, at least | Footprint after | Time (read + fetch) |\n|---|---|---|---|---|\n| A (216x2 + 150x1) | 1.66 GB | 6.98 GB | 25.99 GB | about 25 min |\n| B, 1 frame per building | 4.63 GB (all-20 basis: 5.27) | 9.96 GB | 24.70 GB | about 29 min |\n| B, 2 frames per building | 5.62 GB (6.36) | 10.95 GB | 25.01 GB | about 35 min |\n| B, 4 frames per building | 6.97 GB (7.84) | 12.30 GB | 25.61 GB | about 43 min |\n\nEach footprint assumes the new frames and three models' prediction dumps are all kept.\n\n**What fits**\n- **Without a cap change:** none of them.\n- **With a download-cap raise only:** B with 1 frame per building stays under the 25 GB disk target, but only by about 0.1\u20130.3 GB.\n- **Disk:** A and B with 4 frames go over 25 GB (still under 30 GB) unless dumps are trimmed or campaign files are cleaned up. B with 2 frames is over by about 5 MB, which is within the estimate's error.\n\nI found no frames for eligible exposed groups on disk, so they would have to be downloaded again.",
+    "claims": [
+     {
+      "claim": "The remaining vod download budget is 71,465,013 B: the ledger sums to 5,328,534,987 against a cap of 5,400,000,000. The cap has no command-line override.",
+      "evidence": "verified: cost_verify/a.py summed 'bytes' in vod/downloads.jsonl to 5328534987. research_reset/vodepth/assets.py:68 DOWNLOAD_CAP; assets.py:236 uses it as the default. grep found no CLI override in assets.py or cohort.py.",
+      "confidence": "high"
+     },
+     {
+      "claim": "ARKitScenes costs 5,884,717 B per group at 2 frames (2,942,359 B per frame). The 12-24 fetch at 4 frames per group was 2,771,960 B per frame. Almost all of it is range reads of upsampling.zip.",
+      "evidence": "verified: re-ran cost/d.py. E033 window: 300,120,582 B for 51 groups, of which upsampling.zip is 298,070,658. 12-24: 210,668,930 B for 19 groups.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Argoverse2 costs 2,561,652 B per group at 1 frame, of which 1,000,000 B is two flat listing charges. Planning a new cohort can charge extra listings.",
+      "evidence": "verified: E033 102,466,078 B over 40 groups, listing 40,000,000 over 80 requests. corrected (added): the 12-24 window has 102 listing requests for 20 fetched groups, against 40 expected for the fetch alone, so about 31 MB went on planning.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Taskonomy cost per building is point_info plus two equal rgb/depth prefixes of about sqrt(2K/N*sr*sd) each. The prefixes grow 1.6x per retry, up to 4 attempts, fetching only the extension.",
+      "evidence": "verified: research_reset/prep/taskonomy.py fetch (need=2K/N; a=(need*sr/sd)**0.5; a,b*=1.6); prep/net.py:202-211 prefix_file extends in place. cohort.py:803 calls this ds.fetch. Note that the recorded total is a sum, so it is 2x the per-prefix term.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Measured K=4 cost is 82.4 MB per building over all 20 buildings. It is 68.5 MB over the 11 train-bucket buildings (median 66.4, no retries) and 99.4 MB over the 9 dev_select buildings.",
+      "evidence": "corrected: cost_verify/b.py split the ledger by the role recorded in vod_cohort_plan_a1.json. The train bucket is filtered to rgb <= 3 GB (cohort.py:109 TASKONOMY_TRAIN_MAX_RGB, applied at l.460). Some dev_select rgb tars are 4-5.9 GB. The owner's rule restricts the read to train-bucket groups.",
+      "confidence": "high"
+     },
+     {
+      "claim": "For train-bucket buildings the projected cost is about 42.5 MB at K=1, 54.1 MB at K=2 and 70.0 MB at K=4. K=1 and K=2 were never fetched.",
+      "evidence": "corrected: b.py used pi 11.88 MB, first-attempt prefix 28.33 MB each at K=4, sqrt(K/4) scaling and a Poisson retry allowance. The cohort.py formula on the <=3 GB buildings gives 37.0/47.9/63.3 MB; the all-20 measured/formula ratio is 1.055. The sample is small (11) with a wide spread.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "cohort.py's S12 basis (64.3 MB per building at 8 frames) is cheaper than the vod buildings, so Taskonomy cost depends on which buildings are drawn.",
+      "evidence": "verified: cohort.py comment on EST (16 buildings x 8 frames = 1,028,402,898 B). The same scaling at K=8 gives about 92 MB for the vod train buildings and 105 MB for all 20.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Download totals are A = 1.655 GB and B = 4.63/5.62/6.97 GB for K=1/2/4, needing vod caps of at least 6.98, 9.96, 10.95 and 12.30 GB. On the all-20 basis B is 5.27/6.36/7.84 GB. All exceed the remaining 71.5 MB.",
+      "evidence": "corrected: b.py computed n_AR*5,884,717 + n_AV2*2,561,652 + 85*train per-building cost, with no planning or listing overhead. A matches the auditor. Set any new cap with margin.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "cohort.py also caps each fetchable role at 600,000,000 B, plus per-family fetch caps. Every design exceeds the train role cap, which needs --role-cap or --max-bytes under an amendment.",
+      "evidence": "added: cohort.py:105 ROLE_CAP, l.480-498 trim_to_caps (drops whole groups), l.1068-1069 check, l.1476 --role-cap (VOD-PREREG amendment 1).",
+      "confidence": "high"
+     },
+     {
+      "claim": "The footprint is 21,854,416,880 B apparent size, leaving 3.15 GB to the code-enforced 25 GB target and 8.15 GB to the 30 GB hard cap.",
+      "evidence": "verified: re-ran the lstat walk in cost/d.py; du -sk gives 21,358,708 KiB; assets.py:69 DISK_CAP and l.189 footprint() raises above it.",
+      "confidence": "high"
+     },
+     {
+      "claim": "Retained data is about 3.77 MB per ARKit frame, 4.99 MB per AV2 frame and 0.53 MB per Taskonomy frame. Dumps are about 1.01 MB per frame per model.",
+      "evidence": "verified: du -sk conf_mac1 ARKit 375,576 KiB / 102 npz and AV2 194,800 / 40; native/Taskonomy 41,400 / 80; VOD-E033 teacher_eval directories 139,980 KiB each for 142 frames.",
+      "confidence": "high"
+     },
+     {
+      "claim": "End footprints with data plus three models' dumps are 25.99 (A), 24.70, 25.01 and 25.61 GB (B K=1/2/4). Without dumps they are 24.23, 23.36, 23.41 and 23.50 GB, so the disk breach depends on dump retention.",
+      "evidence": "verified: re-ran cost/e.py and b.py. Download bytes are not retained, so the Taskonomy correction leaves footprints unchanged. Dumps still have to exist at least temporarily, and harness records are not counted.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Besides checkpoints/heal (5.89M KiB), large areas are cache/teacher_eval (5.38M KiB), weights (2.89M), alloc (2.80M), harness (1.08M), headfit (1.04M) and exports (0.97M). Whether any may be deleted is unknown.",
+      "evidence": "added: du -sk on .scratch/v5_macos_20261216/vod/* (values in KiB).",
+      "confidence": "high"
+     },
+     {
+      "claim": "MPS wall time per frame at 1,200 tokens (three routes) is ViT-L 0.65 s, ViT-B 0.40 s and HYB221 0.63-0.64 s; earlier medians are 0.60 (23 runs) and 0.355 (22 runs). Model load is about 14 s for ViT-B and 26-29 s for ViT-L and HYB221.",
+      "evidence": "verified: re-ran cost/d.py over experiments/**/*.log, including E033 conf_read.log and g33b_read.log. Forward medians are 0.476, 0.216 and 0.465 s.",
+      "confidence": "high"
+     },
+     {
+      "claim": "E033 fetched 402.6 MB in about 70 s (5.8 MB/s). The 12-24 fetch ran all three families concurrently, 1.97 GB in about 302 s (6.5 MB/s aggregate).",
+      "evidence": "corrected: ledger timestamps show ARKit 19:37:09-19:41:11, AV2 19:37:09-19:41:20 and Taskonomy 19:37:12-19:42:11 overlapping. The auditor's 0.9 MB/s ARKit figure is one share of a parallel fetch, not a standalone rate.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Projected wall time: model reads about 19 min (A) and 15, 18 and 22 min (B K=1/2/4); fetch about 5 min (A) and 14, 17 and 21 min at 5.5 MB/s, plus 1-2 min analysis.",
+      "evidence": "corrected: e.py formula frames*1.676 + 3*27 + 92 s is consistent with E033's 318 s conf read for 142 frames; fetch recomputed with the corrected bytes. Network speed may differ.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "Cumulative campaign downloads stay under 30 GB for every design: about 7.77 GB so far, at most about 15.6 GB after.",
+      "evidence": "corrected: campaigns/v5_macos_20261216/download_ledger.json sums to 2,437,784,663 B (the auditor's events.jsonl figure of 2,425,716,420 omits small entries), plus 5,328,534,987 in the vod ledger.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "The owner's 'Use evaluated groups' answered a question about the GPU side's 310-group test, and the recorded reading says it does not raise any cap. A Mac run would need a new owner decision on the cap.",
+      "evidence": "corrected: RULES.md 'Owner messages, 2026-12-26' records the lead's question ('should the GPU side use...') and the reading ('This does not raise any cap'). RULES.md:118 'No cap raise' concerns the E033 spend. GPU_CONFIRMATION.md gives the 310 and 366 group sizing.",
+      "confidence": "high"
+     },
+     {
+      "claim": "I found no on-disk frames for eligible exposed groups that would avoid a download.",
+      "evidence": "added: .scratch holds only v5_macos_20261216. vod/data has only conf_mac1 (E033, excluded) and native (the 12-24 cohort behind construction and selection). research_reset is 72 MB in total. A find for arkit/av2/taskonomy directories under DepthModelMax_Research outside vod returned nothing. Locations outside the repository were not searched.",
+      "confidence": "medium"
+     },
+     {
+      "claim": "One data response is capped at 80,000,000 B; the largest Taskonomy response so far was 62.2 MB, so an unusually large building could be refused.",
+      "evidence": "added: assets.py:72 MAX_DATA_RESPONSE, l.353-354 raises BudgetExceeded; sorted ledger bytes show orangeburg prefixes of 62,202,931 and point_info of 61,091,840.",
+      "confidence": "medium"
+     }
+    ],
+    "numbers": "{\"remaining_download_B\":71465013,\"cap_B\":5400000000,\"ledger_B\":5328534987,\"role_cap_train_B\":600000000,\"footprint_B\":21854416880,\"headroom_to_25GB_B\":3145583120,\"headroom_to_30GB_B\":8145583120,\"per_group_B\":{\"ARKit_2f\":5884717,\"AV2_1f\":2561652},\"tk_building_B_train_basis\":{\"K1\":42504925,\"K2\":54139467,\"K4\":69972584},\"tk_building_B_all20_basis\":{\"K1\":50019820,\"K2\":62833334,\"K4\":80270880},\"A\":{\"download_GB\":1.655,\"cap_needed_GB\":6.984,\"frames\":582,\"end_fp_GB\":25.99,\"fp_no_dumps_GB\":24.23,\"fetch_min\":5,\"read_min\":19},\"B_K1\":{\"download_GB\":4.631,\"cap_needed_GB\":9.960,\"frames\":443,\"end_fp_GB\":24.70,\"fetch_min\":14,\"read_min\":15},\"B_K2\":{\"download_GB\":5.620,\"cap_needed_GB\":10.949,\"frames\":528,\"end_fp_GB\":25.01,\"fetch_min\":17,\"read_min\":18},\"B_K4\":{\"download_GB\":6.966,\"cap_needed_GB\":12.295,\"frames\":698,\"end_fp_GB\":25.61,\"fetch_min\":21,\"read_min\":22},\"s_per_frame_wall_E033\":{\"vitl\":0.65,\"vitb\":0.397,\"hyb221\":0.629}}",
+    "open_questions": [
+     "Will the powered read run on the GPU machine (the context of the owner's answer) or on the Mac? GPU-side download, disk and time costs were not measured, so they are unknown.",
+     "Are there enough eligible groups per family after the exclusions? This cost audit did not check it. The a1 candidates table has only 2 exposed Taskonomy train buildings (143 unexposed), so the Taskonomy share would mostly be unexposed groups.",
+     "Which campaign-owned items (heal checkpoints, teacher_eval dumps, alloc, harness, headfit, exports) may be deleted to stay under 25 GB? Retention status was not checked.",
+     "rgb tar sizes of the train buildings that would make up the 85 are unknown (only 11 train buildings are measured), so the Taskonomy total could differ by several hundred MB or more.",
+     "Listing and metadata bytes for planning a 300+ group cohort were not projected.",
+     "dropped: the auditor's statement that ARKit fetched at about 0.9 MB/s on 12-24 as an earlier standalone rate (the families were fetched in parallel)."
+    ]
+   }
+  }
+ ],
+ "critic": {
+  "summary": "The four audits agree on the facts that matter, and none of them has a real numeric conflict. A correct pre-registration (Amendment 34) cannot be written yet: a few owner decisions and analysis rules are still missing.\n\n**Proposed core (follows from the audits)**\n- **Pool:** vod1 train bucket, in the a1 exposure list. Exclude V6-locked groups, the 91 E033 groups and the 33 native/construction groups.\n- **Pool size:** ARKitScenes 328, Argoverse2 335, Taskonomy 1.\n- **What fits the ruling:** only the two-family design (216 + 150) fits \"evaluated groups\". The three-family design needs unexposed Taskonomy buildings.\n\n**Main integrity risk the audits did not raise: the decision rule is largely predictable from data already seen**\n- E033 gave ARKitScenes +13.3 lp and Argoverse2 -12.9 lp. These cancel in the pooled statistic, so pooled non-inferiority can pass while the model is clearly worse indoors.\n- The registered per-family guardrail (point < +8 lp, Amendment 29) then fails with high probability. If the true ARKit gap is +13.3, my normal approximation gives about a 1% pass chance at 133 groups and 0.2% at 216.\n- Amendment 34 must state in advance that the claim requires both the pooled test and every guardrail. It must disclose this prediction.\n- It must not choose families, weights, K versus U, or the guardrail to get round it.\n- The owner should know the likely outcome is \"no parity claim\" before paying for the fetch.\n\n**Still missing before registration**\n- **Design choice:** two families, or three with unexposed Taskonomy.\n- **Exclusion list:** frozen file with hash, using the a1-list definition.\n- **Selection rule:** salt and hash order after exclusions, frames per group (ARKit 2, AV2 1, matching the E033 variances), shortfall and replacement rule, and no top-up after any read.\n- **Statistics:** pooled margin and weights, guardrails, the H33d companion, the role of K and oracle readouts, and a ViT-B hypothesis (none is defined for this read).\n- **Relation to E033:** a new test, not pooled with E033.\n- **CUDA preflight:** a numeric tolerance.\n- **Caps:** role cap for any design; download cap too for three families or any Mac run.\n- **Code:** exclude-list and exposed-only selection, CUDA device override, package loader, CUDA memory guard, detached launcher and monitor, with tests; then a committed or snapshotted code identity.",
+  "claims": [
+   {
+    "claim": "No substantive contradiction between the audits. The apparent differences are bases: a1-list pool 328/335/1 vs tool flag 395/368/1; 404/377 counted before the native exclusion; 474,051,673 B remaining was before E033, 71,465,013 B after; Taskonomy costs of 5.7 and 5.95 GB are two extrapolations.",
+    "evidence": "Cross-reading the four verified audits; experiments/VOD-PREREG.md Amendment 33 item 1 for the pre-E033 figure.",
+    "confidence": "high"
+   },
+   {
+    "claim": "Under the ruling as recorded, the three-family design (133/92/85) is infeasible because Taskonomy has one eligible exposed group. The two-family 216+150 design is feasible. Using unexposed Taskonomy buildings needs an explicit owner reading, although they are less exposed than what was approved.",
+    "evidence": "Pool and provenance audits; RULES.md 'Owner messages, 2026-12-26': the reading covers 'groups that earlier sessions already read (exposed)'.",
+    "confidence": "high"
+   },
+   {
+    "claim": "Pooled non-inferiority can pass by cancellation of opposite family effects. Using E033 (ARKit +13.30, AV2 -12.94) and dev Taskonomy (-0.7), the equal-weight three-family point is about -0.1 lp; the E033 two-family point is +0.18.",
+    "evidence": "GPU_CONFIRMATION.md section 6 table and sizing; my arithmetic.",
+    "confidence": "high"
+   },
+   {
+    "claim": "The registered ARKit guardrail is likely to fail. With a true gap of +13.3 lp and per-group SD 27.2, P(point < 8) is about 0.012 at 133 groups and 0.002 at 216. The true gap is uncertain (E033 90% interval 6.8 to 19.4, on unexposed groups).",
+    "evidence": "VOD-PREREG.md Amendment 29 item 5 (guardrail +8 lp); GPU_CONFIRMATION.md section 6; my normal approximation.",
+    "confidence": "medium"
+   },
+   {
+    "claim": "The choice of primary readout matters and must stay as registered. E033 K raw was +6.59 [+2.91, +10.38] lp (would fail a +3 margin), while U raw was +0.18. The U oracle was +3.87 [+2.57, +5.22]. All must be reported next to the primary.",
+    "evidence": "experiments/VOD-E033_analysis/report.txt pooled statistics.",
+    "confidence": "high"
+   },
+   {
+    "claim": "No ViT-B test is registered for the powered read. The requested test against ViT-B needs its own hypothesis, direction, margin and role (descriptive or gating). E033 reported S vs B as descriptive only: -19.21 lp.",
+    "evidence": "VOD-PREREG.md Amendment 29 item 5 and Amendment 33 item 6.",
+    "confidence": "high"
+   },
+   {
+    "claim": "The sizing SDs come from unexposed E033 groups at 2 (ARKit) and 1 (AV2) frames and from 9 dev Taskonomy groups. Frames per group must match, and power on the exposed pool is an assumption. The Taskonomy SD is crude.",
+    "evidence": "GPU_CONFIRMATION.md section 6; the SDs are consistent with the E033 intervals (my back-calculation: SE about 3.8 x sqrt(51), 3.0 x sqrt(40)).",
+    "confidence": "high"
+   },
+   {
+    "claim": "The frozen robust companion script already handles three families with equal weights, so it can be reused unchanged.",
+    "evidence": "experiments/VOD-E033_logs/robust.py: fams = sorted(fam); pooled = mean over the families present.",
+    "confidence": "high"
+   },
+   {
+    "claim": "Scene-level overlap cannot be excluded by group id. ARKit metadata has only video_id, visit_id, sky_direction and fold, with no venue column. Argoverse2 logs may share streets with construction, E033 or V6-locked logs, and no audit checked positions. Amendment 34 should disclose both, and state that group ids do not prove scene disjointness.",
+    "evidence": "head of vod/raw/arkitscenes/metadata.csv; research_reset/prep/av2.py uses city_SE3_egovehicle poses, and the cohort candidate rows carry no city or position field. Actual overlap is unknown.",
+    "confidence": "medium"
+   },
+   {
+    "claim": "Exposure does not bias S vs R through construction once the 33 groups are removed. It can still have shaped design choices made in older sessions on the same groups, which frame-id tracing cannot detect. The disclosure should say this, that some picked frames may be identical to earlier S6/S7 frames, that the teacher trained on the families, and that no generalization claim follows.",
+    "evidence": "Provenance audit limit ('recorded ids and paths, not design ideas'); pool audit identical frame names; Amendment 33 item 7.",
+    "confidence": "medium"
+   },
+   {
+    "claim": "Clone mappings (VKITTI2 to KITTI) do not apply to this cohort, since neither is one of its families.",
+    "evidence": "VOD-PREREG.md section 5: 'The clone map is vacuous here'.",
+    "confidence": "high"
+   },
+   {
+    "claim": "A parameter count discrepancy should be settled before the parity wording is fixed: the package has 247,439,912, while Amendment 27/29 headroom (114,831) implies 248,061,327. Both are under the 248,176,158 cap.",
+    "evidence": "GPU_CONFIRMATION.md section 1; VOD-PREREG.md Amendment 29 item 5; provenance audit open question.",
+    "confidence": "medium"
+   }
+  ],
+  "numbers": "{\"eligible_a1list\":{\"ARKitScenes\":328,\"Argoverse2\":335,\"Taskonomy\":1},\"excluded\":{\"construction_native_train_groups\":33,\"e033_groups\":91},\"designs\":{\"two_family\":[216,150],\"three_family\":[133,92,85]},\"e033_U_raw_lp\":{\"two_family\":0.18,\"ARKitScenes\":13.30,\"Argoverse2\":-12.94},\"e033_K_raw_lp\":6.59,\"margin_lp\":3,\"guardrail_lp\":8,\"p_arkit_guardrail_pass_if_true_13.3\":{\"n133\":0.012,\"n216\":0.002},\"param_counts\":[247439912,248061327],\"cap\":248176158}",
+  "open_questions": [
+   "Owner: two families only (fits the ruling), or three families with unexposed Taskonomy train buildings?",
+   "Owner: is a read with a likely ARKitScenes guardrail failure still wanted now, or only after the indoor scale fix? Running it spends these groups for this candidate.",
+   "Is the parity claim defined as pooled non-inferiority AND all guardrails? This must be written before any fetch.",
+   "Where does the read run, and which role cap and download cap apply there? RULES.md says the ruling raises no cap.",
+   "Should HYB221's inherited design choices from older sessions on exposed groups count as 'touching construction'? The records do not settle it.",
+   "Do any ARKit visits share a venue, or Argoverse2 logs share streets, with excluded or V6-locked groups? Unknown.",
+   "What numeric MPS-to-CUDA preflight tolerance will be registered?"
+  ]
+ }
+}

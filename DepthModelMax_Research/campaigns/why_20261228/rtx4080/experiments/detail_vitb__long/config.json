@@ -1,0 +1,32 @@
+{
+ "config": {
+  "model": "detail_vitb",
+  "run": "detail_vitb__long",
+  "steps": 8000,
+  "batch": 8,
+  "micro": 2,
+  "seed": 0,
+  "lr_encoder": 1e-05,
+  "lr_new": 0.0002,
+  "sources": "arkit,hypersim",
+  "warmup": 200,
+  "encoder": "../weights/dinov2_vitb14_pretrain.pth"
+ },
+ "data": {
+  "frames": {
+   "arkit": 6649,
+   "hypersim": 2400
+  },
+  "share": {
+   "arkit": 6,
+   "hypersim": 2
+  },
+  "sha256": "6d2a85dbcf15cafe602c85abf3796844a131b5f393e0528e4bac9bb3bafe9189"
+ },
+ "code_sha256": "59b5de37491584483fd205d4ab3121515167edf5f089032536cd4d5455026949",
+ "git": "71bb17b8191e6eb86cce96b218b6298b938b069c",
+ "params": 87758326,
+ "torch": "2.13.0+cu130",
+ "device": "cuda",
+ "encoder_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73"
+}

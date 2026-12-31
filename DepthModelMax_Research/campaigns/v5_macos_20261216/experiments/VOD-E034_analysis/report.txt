@@ -1,0 +1,46 @@
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 10000, 'min_pixels': 50, 'registered': True, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+       hyb221pkg vs vitl   U  raw_absrel    log_ratio +1.85 [LB -1.20, UB +4.82] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   U  oracle_absrel log_ratio +4.60 [LB +3.47, UB +5.76] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   U  delta1        diff      -0.29 [LB -0.83, UB +0.23] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   U  abs_s_i       diff      -0.81 [LB -1.30, UB -0.26] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   K  raw_absrel    log_ratio +4.81 [LB +2.41, UB +7.21] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   K  oracle_absrel log_ratio +4.01 [LB +2.82, UB +5.20] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   K  delta1        diff      -0.09 [LB -0.54, UB +0.36] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   K  abs_s_i       diff      +0.14 [LB -0.25, UB +0.62] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   Kc raw_absrel    log_ratio +3.56 [LB +1.33, UB +5.69] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   Kc oracle_absrel log_ratio +4.60 [LB +3.45, UB +5.73] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   Kc delta1        diff      -0.64 [LB -1.09, UB -0.21] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitl   Kc abs_s_i       diff      -0.03 [LB -0.33, UB +0.34] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   U  raw_absrel    log_ratio -15.88 [LB -19.55, UB -12.21] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   U  oracle_absrel log_ratio -14.25 [LB -16.28, UB -12.20] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   U  delta1        diff      +3.20 [LB +2.47, UB +3.95] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   U  abs_s_i       diff      -2.12 [LB -2.57, UB -1.65] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   K  raw_absrel    log_ratio -18.24 [LB -21.60, UB -14.89] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   K  oracle_absrel log_ratio -13.71 [LB -15.70, UB -11.71] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   K  delta1        diff      +2.65 [LB +1.98, UB +3.34] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   K  abs_s_i       diff      -1.45 [LB -1.79, UB -1.10] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   Kc raw_absrel    log_ratio -21.73 [LB -25.09, UB -18.37] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   Kc oracle_absrel log_ratio -14.25 [LB -16.28, UB -12.22] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   Kc delta1        diff      +2.43 [LB +1.75, UB +3.13] families=['ARKitScenes', 'Argoverse2']
+       hyb221pkg vs vitb   Kc abs_s_i       diff      -2.19 [LB -2.54, UB -1.85] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   U  raw_absrel    log_ratio -17.74 [LB -21.22, UB -14.20] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   U  oracle_absrel log_ratio -18.84 [LB -20.75, UB -16.93] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   U  delta1        diff      +3.49 [LB +2.67, UB +4.36] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   U  abs_s_i       diff      -1.32 [LB -1.85, UB -0.83] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   K  raw_absrel    log_ratio -23.05 [LB -26.24, UB -19.74] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   K  oracle_absrel log_ratio -17.73 [LB -19.56, UB -15.87] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   K  delta1        diff      +2.75 [LB +2.08, UB +3.45] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   K  abs_s_i       diff      -1.59 [LB -2.09, UB -1.15] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   Kc raw_absrel    log_ratio -25.29 [LB -28.54, UB -22.02] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   Kc oracle_absrel log_ratio -18.84 [LB -20.77, UB -16.93] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   Kc delta1        diff      +3.07 [LB +2.38, UB +3.77] families=['ARKitScenes', 'Argoverse2']
+            vitl vs vitb   Kc abs_s_i       diff      -2.16 [LB -2.67, UB -1.72] families=['ARKitScenes', 'Argoverse2']
+
+Hypotheses for hyb221pkg (descriptive; H14 is registered for the W compressor only):
+  H14a: supported  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: refuted  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)

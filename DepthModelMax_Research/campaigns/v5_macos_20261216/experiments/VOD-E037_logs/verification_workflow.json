@@ -1,0 +1,231 @@
+{
+  "summary": "Independently recompute VOD-E037, audit the run, and try to refute the proposed cause of its failure",
+  "agentCount": 3,
+  "logs": [],
+  "result": {
+    "recompute": {
+      "all_match": true,
+      "comparisons_checked": 44,
+      "mismatches": [],
+      "primary_and_secondary": "Protocol: dev_select, 104 frames (development only), 1,200 tokens, common mask. lp = 100*ln(mean A / mean B) per family, then the equal-weight family mean; negative favours A. [LB, UB] are one-sided 95% bounds from a group bootstrap within family (10,000 draws, seed 20261224, my own resampling).\n\nH37a (primary), U raw, E037 u500 - HYB221: +20.40 [+14.08, +26.62], REFUTED (JSON [+14.09, +26.54]). Per family: ARKitScenes +32.88, Argoverse2 +22.29, Taskonomy +6.04.\n\nK raw, u500 - HYB221: +9.08 [+5.43, +12.60], refuted (JSON [+5.33, +12.49]).\n\nU oracle, u500 - HYB221: +2.52 [-0.26, +5.43], inconclusive (JSON [-0.31, +5.40]).\n\nH37b, U raw, E037 u250 - E032 u250: +10.98 [+5.57, +16.54], REFUTED (JSON [+5.54, +16.50]). Per family: ARKitScenes +23.75 [+12.75, +34.61], Argoverse2 +6.78 [-1.48, +15.00], Taskonomy +2.41 [-6.16, +11.24]. Without Argoverse2: +13.08 [+6.00, +20.16].\n\nShown beside H37b: E037 u250 - HYB221 = +12.32 [+7.70, +16.94]; E032 u250 - HYB221 = +1.34 [-1.79, +4.44].\n\nUse rule: the H37a, K-raw and U-oracle checks fail; the parameter check passes (247,439,912 <= 248,176,158). H37a is refuted, so the registered outcome is \"do not carry this target form into the GPU recipe unchanged; HYB221 stays the lead\". This matches the JSON.",
+      "levels_table": "Family mean (equal family weights, as in score_u500.json); the plain mean over all 104 frames is in parentheses. Computed from per_image.csv.\n\nmodel        | raw AbsRel U      | raw AbsRel K      | oracle AbsRel U\nViT-L        | 0.10229 (0.10323) | 0.08630 (0.08734) | 0.06356 (0.06510)\nViT-B        | 0.11479 (0.11552) | 0.10454 (0.10516) | 0.06988 (0.07144)\nHYB221 (= u0)| 0.10205 (0.10255) | 0.08698 (0.08807) | 0.06562 (0.06717)\nE032 u250    | 0.10488 (0.10558) | 0.08823 (0.08930) | 0.06600 (0.06757)\nE037 u250    | 0.11692 (0.11719) | 0.09202 (0.09321) | 0.06658 (0.06814)\nE037 u500    | 0.12741 (0.12755) | 0.09724 (0.09856) | 0.06711 (0.06863)\n\nE032 u250 has no level entry in score_u500.json, so that row has no counterpart to compare against.",
+      "notes": "WHAT MATCHED\n- All 32 main comparisons and 12 H37b entries, pooled and per family, plus 96 level values, 42 focal-error values, the verdicts and the use rule: 1,039 checks, 0 outside tolerance.\n- Largest point-estimate difference: 0.00097 lp.\n- Largest bound difference with my own RNG: 0.36 lp pooled, 0.40 lp per family.\n- As a second pass I rewrote the harness's per-comparison seeding myself; bounds then matched to 0.0014 lp.\n- I did not import or call score_e037.py or any harness function.\n\nONE THING MY FIRST PASS FLAGGED\n- It flagged 94 level values because I had set a 1e-9 tolerance. The gap is at most 1e-6 AbsRel.\n- Cause: the JSON uses the float16 per-pixel dumps (common-mask route), while per_image.csv is fp32. Recomputing from the dumps reproduces the JSON levels to 8e-17 and the common-mask points to 5e-14 lp.\n- I then set the level tolerance to 5e-6 and reran.\n\nFRAMES AND MATCHING\n- Read 10 sets: E037 u0, u250, u500, ViT-L, ViT-B; E034 hyb221pkg; E032 u0, u250, ViT-L, ViT-B.\n- Each has 312 rows (104 frames x U, K, Kc), all status ok, coverage 1.0, 0 excluded pixels, no duplicates.\n- Ids, family, group, split, bucket, n_gt, ground-truth focal and image size are identical across the reads.\n- Families: ARKitScenes 32 frames / 8 groups, Argoverse2 36 / 9, Taskonomy 36 / 9. With so few groups per family, treat the bounds as approximate.\n- The 104 ids equal the dev_select ids in the frames manifest (which holds only dev_select and 132 train rows). All reads record the same manifest sha.\n- The GT-valid mask hash is identical across the seven main reads' dumps (u0, u250, u500, ViT-L, ViT-B, HYB221, E032 u250).\n- No dev_estimate split was read.\n\nREFERENCE ROWS\n- \"HYB221\" is the E034 hyb221pkg row. E037 u0 and E032 u0 equal it exactly in raw_absrel, oracle_absrel, focal_log_err, pred_fx_n and s_i.\n- E032's ViT-L and ViT-B reads equal E037's on the same fields.\n- I did not open a separate E024 HYB221 row.\n\nDESCRIPTIVE (registered; matches the JSON)\n- Mean signed log focal error, U mode, u0 to u500: ARKitScenes +0.041 to +0.084, Argoverse2 -0.002 to +0.055, Taskonomy -0.005 to +0.018.\n- ViT-L: +0.009, -0.099, -0.035.\n\nNOT CHECKED\n- Gates G37a and G37c, driver correctness, the correction fallback rate in gt_samples.csv, Kc-mode comparisons, and anything requiring inference.\n\nNothing in the repository was edited. My scripts and outputs (recompute.py, dumps_check.py, mine.json, mine2.json) are in /private/tmp/claude-502/s/059397220510/scratchpad/e037_verify/recompute.0OVSod/."
+    },
+    "audit": {
+      "verdict": "nothing_invalidating",
+      "checks": [
+        {
+          "check": "Sign and direction of the correction (code read)",
+          "result": "pass",
+          "evidence": "MoGe 'exp' remap: (u,v,l) -> (u*z, v*z, z), z=exp(l). recover_focal_shift minimises |f*xy/(z+t) - uv| with uv relative to the half diagonal. Scaling u,v by s leaves t unchanged and turns f_T into f_T/s, so s=f_T/f_gt gives f_gt. Depth = exp(log_scale)*(z+t), so log_scale + median(log Z_gt - log(exp(l_T)(z_T+t_T))) gives median log error 0. corrected() multiplies points channels 0 and 1 by s, leaves channel 2 (log z) alone, and adds c to log_scale."
+        },
+        {
+          "check": "Sign and direction (own synthetic CPU test using the real driver functions and the real MoGe solver)",
+          "result": "pass",
+          "evidence": "Off-centre crop, with and without flip; teacher f=1.7, true f_gt=2.33333, teacher depth 1.25x too small. Result: s=0.72857, c=0.22314=log 1.25, target focal 2.33333, shift 0.35 unchanged, median log(D/GT) about 1.5e-8 and max about 1.4e-7. Reversed-direction control gave focal 1.2386 and median log error -0.446, so a sign error would have been visible."
+        },
+        {
+          "check": "Correction applied once, to the teacher target only, not to evaluation or the weight rule",
+          "result": "pass",
+          "evidence": "Code read: the patched heads_loss arms one teacher_raw call, disarms on use, and raises if it was not consumed. The no-grad u0 weight rule passes through unpatched. In heal.py teacher_raw is called only in heads_loss and in gradient_check_heads (unarmed there). harness_read exports the student and calls HA.read_backbone, not teacher_raw or heads_loss. gt_samples.csv has exactly one row per micro-sample."
+        },
+        {
+          "check": "Configuration against E032 and Amendment 37",
+          "result": "pass",
+          "evidence": "Flattened config.json differs from E032 only in exp_dir, resume (E032's last start was a resume), updates 500 vs 250, max_hours 4 vs 6, reads 0,250,500 vs 0,100,250. All match the registered command. weights.json differs only in config_sha256, time and seconds. invocations.jsonl has one start and one exit record; exit 0, 6214.1 s, no resume. LR warms up 4e-7 to 2e-5 by update 50, then stays constant."
+        },
+        {
+          "check": "Code identity and driver hash",
+          "result": "pass",
+          "evidence": "Recomputed vodepth digest is 5191b9f7..., as registered. heal_gt.py sha256 is ee540914..., the same as in gt_config.json, g37a.json and the pre-run code event. E032 ran under an older identity (56fb92d8...; harness.py and cohort.py differ, plus an added tests/test_confirm_split.py), but the u0, ViT-L and ViT-B reads of the two runs are identical in all scored columns."
+        },
+        {
+          "check": "Gates G37a, G37b, G37c",
+          "result": "pass",
+          "evidence": "G37a: the recorded result says identity mode equals E032 train_log rows 1-3 with max relative difference 0.0 (I read the gate file, did not rerun it). G37b: I recompared u0000 with the E024 HYB221 read, 312 rows, same keys; only model name, timing and memory columns differ. u0000 is also identical to the E034 hyb221pkg row used by the scorer. G37c: I diffed weights.json myself."
+        },
+        {
+          "check": "Updates 1..500 without gaps",
+          "result": "pass",
+          "evidence": "train_log.csv has 500 rows, updates 1..500 in order, samples = 4*update, all loss terms and gradient norms finite."
+        },
+        {
+          "check": "gt_samples.csv completeness, roles, separation from dev",
+          "result": "pass",
+          "evidence": "2000 rows, sample 0..1999 once each in order, update = sample//4+1, all gt_mode=correct, frame lists equal train_log.csv. 132 distinct frames, all role train in frames.jsonl (manifest sha256 matches gt_config.json). Overlap with the 104 dev_select frames: 0 frames and 0 family/group pairs (33 train groups, 26 dev groups)."
+        },
+        {
+          "check": "Recomputation of f_gt and s for all 2000 rows",
+          "result": "pass",
+          "evidence": "Manifest k equals npz k for all 132 train frames (tolerance 1e-6). Capped size from label_hw and the 400000-pixel cap matches every row. I regenerated frame order, crop and flip from the seeded RNG: 0 mismatches. f_gt, s_measured and applied s all reproduce with difference 0.0. fy/fx in pixels is 0.9991 to 1.0009, so using fx only is safe. s uses the logged f_T, which I could not recompute."
+        },
+        {
+          "check": "Fallbacks",
+          "result": "pass",
+          "evidence": "0 of 2000 rows have a fallback; applied c equals c_measured in every row; minimum usable GT pixels 11411 (Argoverse2)."
+        },
+        {
+          "check": "Recomputation of c, f_T, t_T and usable counts on real samples",
+          "result": "not_checked",
+          "evidence": "Needs teacher outputs (model inference) and train depth arrays, both outside my limits. Covered only by the code read, the synthetic test and the logged values being internally consistent."
+        },
+        {
+          "check": "Checkpoint hashes",
+          "result": "pass",
+          "evidence": "Recomputed sha256 of base_u0.pt, u0000.pt, u0250.pt, u0500.pt and the final latest.pt all match checkpoints.csv. The ckpt_sha256 in harness_reads.csv for u0, u250, u500 matches the same values. I did not load the checkpoints."
+        },
+        {
+          "check": "Evaluation reads complete and not stale",
+          "result": "pass",
+          "evidence": "All five E037 reads have 104 ok frames in each of U, K, Kc with coverage 1.0. All 312 rows of u0250 and u0500 differ from u0000 in raw_absrel."
+        },
+        {
+          "check": "Headline numbers from per_image.csv",
+          "result": "pass",
+          "evidence": "U raw family means u0 -> u500: ARKitScenes 0.0891 -> 0.1238, Argoverse2 0.1489 -> 0.1861, Taskonomy 0.0682 -> 0.0724. The log ratios of family means average about +20.4 lp, matching the scorer's +20.40 [+14.09, +26.54]. I did not rerun the bootstrap. K raw is +9.08 [+5.33, +12.49] and U oracle +2.52 [-0.31, +5.40] in the score file."
+        },
+        {
+          "check": "Is the direction of the damage what the targets ask for",
+          "result": "pass",
+          "evidence": "Mean applied log s is -0.034 / -0.139 / -0.034 and mean c is +0.018 / +0.099 / +0.019 (ARKitScenes / Argoverse2 / Taskonomy), so targets ask for longer focal and larger scale. On dev, mean log focal error moved from +0.041 / -0.002 / -0.005 at u0 to +0.084 / +0.055 / +0.018 at u500, and log metric scale rose in all families. The student followed the correction and overshot, because HYB221 already had little of the teacher's focal bias on Argoverse2 and Taskonomy and was already too long on ARKitScenes."
+        }
+      ],
+      "problems": [
+        "Not invalidating, but limits the interpretation: the correction depends on crop size, while evaluation uses full frames. Mean log s for crops of 50-60 % area vs 90-100 % area is -0.076 vs +0.003 (ARKitScenes), -0.189 vs -0.099 (Argoverse2), -0.047 vs -0.025 (Taskonomy); c moves the opposite way (+0.055 vs -0.024, +0.140 vs +0.067, +0.034 vs +0.009). So part of the applied focal and scale push exists only on zoomed-in crops. That this contributes to the full-frame overshoot is my hypothesis, not tested. The result refutes this target form with this crop augmentation, not ground-truth correction in general.",
+        "Registered design inconsistency: the normal target is left unchanged while u and v are scaled by s, so the corrected points and the teacher normals describe slightly different geometry. The effect on the result was not measured.",
+        "Registered simplification: the principal-point offset of off-centre crops is ignored in f_gt. The effect was not measured.",
+        "command.txt in the run folder names plain `python -m research_reset.vodepth.heal`, not the heal_gt.py driver. Re-running that line would reproduce a teacher-only heal, not E037. The true command is in gt_invocations.jsonl.",
+        "f_T, t_T, c and usable-pixel counts on real samples were not independently recomputed, because that needs teacher inference.",
+        "The driver folder VOD-E037_logs is untracked in git; its identity rests on the sha256 values in events.jsonl and gt_config.json."
+      ]
+    },
+    "skeptic": {
+      "explanation_verdict": "partly_survives",
+      "claims": [
+        {
+          "claim": "1. The correction was measured on random crops; the teacher's apparent focal/scale bias grows strongly as the crop shrinks, and is near zero on near-full ARKitScenes and Taskonomy images and smaller on Argoverse2 (checked within frame).",
+          "verdict": "confirmed",
+          "numbers": "Confirmed for ARKitScenes and Argoverse2; NOT supported as 'strong' for Taskonomy. Data: 2000 crops of 132 train frames, 0 fallbacks. Within-frame slope of log s on log(linear crop size), 95% group bootstrap: ARKit +0.305 [0.253, 0.358], Argoverse2 +0.332 [0.291, 0.379], Taskonomy +0.043 [0.009, 0.082]. Same for c: -0.250 [-0.318, -0.180], -0.268 [-0.327, -0.216], -0.047 [-0.104, +0.008]. Pooled mean log s, crop area 0.5-0.6 vs >0.95: ARKit -0.076 vs +0.009; Argoverse2 -0.189 vs -0.099; Taskonomy -0.046 vs -0.015. c: +0.055 vs -0.016; +0.140 vs +0.068; +0.033 vs -0.002. Strongest check: the E003 ViT-L full-frame reads (mode U) of the SAME 132 train frames. Mean log focal error full vs crop: ARKit +0.010 vs -0.034; Argoverse2 -0.095 vs -0.139; Taskonomy -0.026 vs -0.034. Mean c needed at full frame (-signed_log) vs applied: -0.017 vs +0.018; +0.065 vs +0.099; +0.015 vs +0.019. So cropping added about 0.044 focal and 0.034 scale for ARKit and Argoverse2, but only 0.008 and 0.005 for Taskonomy. About two thirds of the Argoverse2 correction is a real full-frame teacher bias. Principal-point confound: at crop area <0.65, low vs high offset (about 0.11 vs 0.23 half-diagonals) gives similar focal excess over full frame (ARKit -0.090 vs -0.077; Argoverse2 -0.089 vs -0.082), and the crop-size slope does not shrink when offset is added. Off-centre crops are therefore not the main cause there."
+        },
+        {
+          "claim": "2. HYB221 already had almost no median scale bias on full dev frames (K and U), even where ViT-L is biased, so the correction had little to fix.",
+          "verdict": "confirmed",
+          "numbers": "The measurement mostly holds; the inference is incomplete. Mean / median signed_log of HYB221 u0. U: ARKit +0.043 / +0.015, Argoverse2 +0.002 / -0.004, Taskonomy -0.012 / +0.005. K: +0.006 / -0.005, +0.001 / +0.003, -0.007 / -0.001. ViT-L Argoverse2: U -0.072 / -0.075, K -0.034 / -0.039. Exception: HYB221 ARKit in U has a positive mean bias and focal error +0.040, so a positive correction goes the wrong way there. Per-frame errors were not zero (mean |signed_log| 0.033-0.070). Limit on the inference: HYB221's low Argoverse2 bias is an offset from its teacher (focal +0.097, U signed_log +0.075 vs ViT-L), and teacher-only healing (E032) removed it: Argoverse2 focal error went -0.002 to -0.092 and U signed_log +0.002 to -0.068 by u250. Relative to that trajectory there was something to correct on Argoverse2. HYB221 was also selected on this dev set."
+        },
+        {
+          "claim": "3a. Student scale and focal moved on dev by about the average train correction (as worded: change from before training vs family means of c and -log s).",
+          "verdict": "refuted",
+          "numbers": "Direction is right, the size match from u0 is not. u500 - u0 log_metric_scale: ARKit +0.035, Argoverse2 +0.112, Taskonomy +0.028, vs mean c +0.018, +0.099, +0.019. Focal: +0.044, +0.057, +0.022 vs mean -log s +0.034, +0.139, +0.034; Argoverse2 moved well under half. The claim does hold against the matched control. E037 u250 - E032 u250 focal: +0.049, +0.146, +0.036; scale: +0.016, +0.097, +0.012. Reason: the loss pulls toward teacher + correction, and the student started above the teacher. At u500 it exceeds ViT-L by focal +0.075, +0.154, +0.053 and scale +0.043, +0.127, +0.033, more than the average correction."
+        },
+        {
+          "claim": "3b. This shift pushed dev predictions too far, and shape changed comparatively little.",
+          "verdict": "confirmed",
+          "numbers": "U signed_log mean u0 to u500: ARKit +0.043 to +0.098, Argoverse2 +0.002 to +0.079, Taskonomy -0.012 to +0.015; share of frames moved farther 97%, 100%, 81%. u500 vs HYB221, 100 x log ratio: U raw +20.4 [14.1, 26.5]; U oracle +2.5 [-0.3, +5.4]; K raw +9.1 [5.3, 12.5]; K oracle +2.1 [-0.9, +5.1] (one-sided 95% bounds). After per-frame median alignment U is only +2.6, so a global per-frame scale error accounts for most of the loss. K raw also worsened, so it is not focal alone. Exception: ARKit U oracle worsened +8.5 [+1.4, +16.2]; Taskonomy improved -3.6. ARKit raw U was +32.9, the largest family loss."
+        },
+        {
+          "claim": "4. The scale loss stayed near 0.06, so the per-sample part of the target was not learned; mainly its average was.",
+          "verdict": "refuted",
+          "numbers": "Mean scale loss per 50 updates: 0.081, 0.069, 0.061, 0.056, 0.056, 0.052, 0.053, 0.044, 0.047, 0.046. It fell rather than staying near 0.06. Reference: a student matching the teacher plus the family-median c would have loss about 0.072 (mean |c| is 0.086). The last 100 updates average 0.046, below that, so some frame- or sample-specific correction was fitted on train. It was still incomplete: E032's scale loss at u201-250 was about 0.016. The residual still tracks sample deviations (correlation of per-update scale loss with |c - family median| 0.69 over updates 401-500). On dev, the scale change relative to ViT-L correlates with the per-frame correction ViT-L needed only on Argoverse2 (+0.74); ARKit -0.33, Taskonomy +0.14. So poor transfer of the frame-specific part is supported for two families; 'only the average was learned' is not."
+        },
+        {
+          "claim": "Note: HYB221's aggregate raw closeness to ViT-L is partly cancellation, while its shape is worse.",
+          "verdict": "confirmed",
+          "numbers": "HYB221 vs ViT-L, 100 x log ratio. U raw +1.8 [-4.2, +7.3] = ARKit +13.5, Argoverse2 -7.5, Taskonomy -0.7. U oracle +4.8 [1.9, 7.5]: +8.4, +2.1, +3.8 (worse in every family). K raw +1.6 [-3.2, +5.5]: -0.7, -0.5, +6.0. K oracle +6.1 [3.1, 9.2]. The Argoverse2 gain in U disappears when focal is known (-0.5), consistent with it coming from focal/scale bias rather than shape. In U the 'worse elsewhere' part is ARKit only."
+        },
+        {
+          "claim": "Confound check: E037 and E032 differ in something other than the targets.",
+          "verdict": "refuted",
+          "numbers": "No other training difference found up to u250. Config differences are updates 500 vs 250, read points, max_hours 4 vs 6, and resume (E032 stopped on a disk cap and resumed at u100). Learning rate 2e-5 / 4e-6, warm-up 50, seed 0, loss weights and frozen heads are the same. The 3-update identity-mode gate reproduced E032 with maximum relative difference 0.0, and u0 reads agree. Train frames are balanced (44 per family; 663-669 crops each). E032 ended at u250, so there is no matched control for u500."
+        }
+      ],
+      "better_or_additional_cause": "Better framing: the target is teacher + correction, not HYB221 + correction. Three parts add up. (1) On ARKitScenes and Argoverse2 the correction was inflated by cropping: about +0.044 log focal and +0.034 log scale beyond what the same frames need at full size. On ARKitScenes this flips the sign of the scale correction (needed -0.017, applied +0.018). On Taskonomy cropping added almost nothing. (2) HYB221 already sat above its teacher in focal (+0.032, +0.097, +0.030 for ARKitScenes, Argoverse2, Taskonomy), so a positive correction took it past zero bias instead of up to it. This matters even for the genuine full-frame part of the Argoverse2 correction. (3) The student ended further above ViT-L than the average correction (focal +0.075, +0.154, +0.053 vs +0.034, +0.139, +0.034), and dev error was still rising from u250 to u500 (U raw +8.1 [5.2, 10.7]). The records do not explain this excess; incomplete return to the teacher and poor transfer of frame-specific corrections from 132 train frames are hypotheses. Off-centre principal point, learning rate, frozen heads and family imbalance are not supported as the reason E037 did worse than E032 at u250.",
+      "safe_wording": "E037 got worse mainly because its predictions became too far in global scale: at 500 updates, unknown-focal raw error rose 20.4 (100 x log ratio, one-sided 95% bounds 14.1 to 26.5) against HYB221, but only about 2.6 after per-frame median alignment, although ARKitScenes shape also worsened. The targets added positive focal and scale corrections measured on random crops; on the same train frames at full size the teacher needed smaller corrections for ARKitScenes and Argoverse2 (little difference for Taskonomy), and HYB221 already had little median scale bias on dev. At 250 updates, the focal and scale difference from the uncorrected-target run E032 is close to the average correction in each family, which supports the corrected targets as the cause of the shift; how much of the loss is due to cropping specifically was not isolated by an experiment.",
+      "unmeasured": [
+        "HYB221's or the healed student's own focal and scale bias on crops, or on the 132 train frames at full size: I found no such read among these runs, and no inference was allowed.",
+        "A causal test of the crop effect: no run used full-frame corrections or uncropped training, so the crop share of the dev loss is not quantified.",
+        "A matched uncorrected-target control at 500 updates: E032 stopped at 250.",
+        "Seed variance: E037 and E032 are single runs with seed 0.",
+        "Separate effects of the focal correction (s) and the scale correction (c): they were always applied together and are strongly correlated (ls vs c: -0.55 ARKitScenes, -0.92 Argoverse2, -0.87 Taskonomy).",
+        "Why the student exceeded ViT-L by more than the average correction, and whether the train scale-loss drop is memorisation of frames.",
+        "The 0.072 scale-loss reference assumes the student otherwise matches the teacher's scale; student-teacher error on each crop was not logged.",
+        "I read the driver's correction code and recorded gate results but did not rerun its tests or recompute teacher outputs. My dev family changes in focal, scale and signed_log are frame means without bootstrap intervals; the bounded comparisons come from score_u500.json.",
+        "Generalisation beyond this dev set: it has been read many times and HYB221 was selected on it."
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "recompute",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a420f232640f5c66e",
+      "model": "claude-sonnet-5-6",
+      "state": "done",
+      "startedAt": 1798367217400,
+      "queuedAt": 1798367217273,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Protocol: dev_select, 104 frames (development only), 1,200 …",
+      "promptPreview": "Repository root: /Users/Shared/Code/Projects/VisualOdometry. Campaign experiments folder: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments.\nHard rules: read-only. Do not edit, create or delete anything inside the repository (scratch notes go only in /private/tmp/claude-502/s/059397220510/scratchpad/e037_verify/<your own subfolder>). No model…",
+      "promptFramed": true,
+      "lastProgressAt": 1798367384595,
+      "tokens": 146996,
+      "toolCalls": 20,
+      "durationMs": 167195,
+      "resultPreview": "{\"all_match\":true,\"comparisons_checked\":44,\"mismatches\":[],\"primary_and_secondary\":\"Protocol: dev_select, 104 frames (development only), 1,200 tokens, common mask. lp = 100*ln(mean A / mean B) per family, then the equal-weight family mean; negative favours A. [LB, UB] are one-sided 95% bounds from a group bootstrap within family (10,000 draws, seed 20261224, my own resampling).\\n\\nH37a (primary), …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "audit",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a98fd8953b039616a",
+      "model": "claude-opus-5-6",
+      "state": "done",
+      "startedAt": 1798367217400,
+      "queuedAt": 1798367217273,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "nothing_invalidating",
+      "promptPreview": "Repository root: /Users/Shared/Code/Projects/VisualOdometry. Campaign experiments folder: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments.\nHard rules: read-only. Do not edit, create or delete anything inside the repository (scratch notes go only in /private/tmp/claude-502/s/059397220510/scratchpad/e037_verify/<your own subfolder>). No model…",
+      "promptFramed": true,
+      "lastProgressAt": 1798367382562,
+      "tokens": 163655,
+      "toolCalls": 20,
+      "durationMs": 165162,
+      "resultPreview": "{\"verdict\":\"nothing_invalidating\",\"checks\":[{\"check\":\"Sign and direction of the correction (code read)\",\"result\":\"pass\",\"evidence\":\"MoGe 'exp' remap: (u,v,l) -> (u*z, v*z, z), z=exp(l). recover_focal_shift minimises |f*xy/(z+t) - uv| with uv relative to the half diagonal. Scaling u,v by s leaves t unchanged and turns f_T into f_T/s, so s=f_T/f_gt gives f_gt. Depth = exp(log_scale)*(z+t), so log_sc…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "skeptic",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a85f26ba1d864dee1",
+      "model": "claude-opus-5-6",
+      "state": "done",
+      "startedAt": 1798367217400,
+      "queuedAt": 1798367217273,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "partly_survives",
+      "promptPreview": "Repository root: /Users/Shared/Code/Projects/VisualOdometry. Campaign experiments folder: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments.\nHard rules: read-only. Do not edit, create or delete anything inside the repository (scratch notes go only in /private/tmp/claude-502/s/059397220510/scratchpad/e037_verify/<your own subfolder>). No model…",
+      "promptFramed": true,
+      "lastProgressAt": 1798367373688,
+      "tokens": 136541,
+      "toolCalls": 11,
+      "durationMs": 156288,
+      "resultPreview": "{\"explanation_verdict\":\"partly_survives\",\"claims\":[{\"claim\":\"1. The correction was measured on random crops; the teacher's apparent focal/scale bias grows strongly as the crop shrinks, and is near zero on near-full ARKitScenes and Taskonomy images and smaller on Argoverse2 (checked within frame).\",\"verdict\":\"confirmed\",\"numbers\":\"Confirmed for ARKitScenes and Argoverse2; NOT supported as 'strong' …"
+    }
+  ],
+  "totalTokens": 447192,
+  "totalToolCalls": 51
+}

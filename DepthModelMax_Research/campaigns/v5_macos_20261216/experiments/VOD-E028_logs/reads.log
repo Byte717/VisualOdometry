@@ -1,0 +1,262 @@
+WARNING: --resume with a different configuration; see config.resume*.json
+[     0.0s] train frames 132 in 33 groups {'ARKitScenes': 44, 'Argoverse2': 44, 'Taskonomy': 44} (firewall passed; 26 dev_select groups)
+[     4.2s] ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0: features reused (sha256 verified; identity as recorded)
+[     4.2s] teacher features reused (sha256 verified)
+[     5.5s] ST-F9r101w+ps+rma7b4c1693e: features reused (sha256 verified; identity as recorded)
+[     5.5s] SE-VOD-E022_b2_heal_width_heads-u0250: features reused (sha256 verified; identity as recorded)
+[     5.5s] SW-Wobs-global+ridge: features reused (sha256 verified; identity as recorded)
+[     5.6s] ST-F9r101w+ps+rma7b4c1693e+wb0: features reused (sha256 verified; identity as recorded)
+[     8.4s] SL: lambda 10^-1 x base, CV rms SPR 0.000 lp vs SPRb 0.000 lp (ratio 0.983733380259458); G28 FAILED (vitl pipeline control: not applied)
+[    11.2s] ST-F9r101w+ps+rma7b4c1693e: lambda 10^1 x base, CV rms SPR 4.343 lp vs SPRb 4.462 lp (ratio 0.9733123809054742); G28 FAILED
+[    14.0s] SE-VOD-E022_b2_heal_width_heads-u0250: lambda 10^2 x base, CV rms SPR 2.573 lp vs SPRb 2.553 lp (ratio 1.0081391241405593); G28 FAILED
+[    16.7s] SW-Wobs-global+ridge: lambda 10^-1 x base, CV rms SPR 4.061 lp vs SPRb 5.481 lp (ratio 0.7409578211540846); G28 passed
+[    19.5s] ST-F9r101w+ps+rma7b4c1693e+wb0: lambda 10^1 x base, CV rms SPR 4.330 lp vs SPRb 4.461 lp (ratio 0.9707403804386284); G28 FAILED
+[    22.3s] ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0: lambda 10^2 x base, CV rms SPR 2.490 lp vs SPRb 2.553 lp (ratio 0.9753346759248646); G28 FAILED
+{"event": "start", "t": 1798237768.57, "model": "vitl", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__L1200_dev"}
+{"event": "bench", "t": 1798237793.769, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4553122915000003, "p10_s": 0.45036009549999745, "p90_s": 0.46294272109999923, "mean_s": 0.45634224584000066, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798237794.51, "i": 0, "of": 104, "seconds": 26.0, "mps_driver_peak": 2320449536, "rss_max": 2968584192, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798237800.623, "i": 10, "of": 104, "seconds": 32.2, "mps_driver_peak": 2425733120, "rss_max": 2968584192, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798237806.783, "i": 20, "of": 104, "seconds": 38.3, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798237812.906, "i": 30, "of": 104, "seconds": 44.4, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798237818.93, "i": 40, "of": 104, "seconds": 50.5, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798237824.958, "i": 50, "of": 104, "seconds": 56.5, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798237831.182, "i": 60, "of": 104, "seconds": 62.7, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798237837.307, "i": 70, "of": 104, "seconds": 68.8, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798237843.516, "i": 80, "of": 104, "seconds": 75.0, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798237849.476, "i": 90, "of": 104, "seconds": 81.0, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798237855.3, "i": 100, "of": 104, "seconds": 86.8, "mps_driver_peak": 2425896960, "rss_max": 2968584192, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798237857.006, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4553122915000003, "p10_s": 0.45036009549999745, "p90_s": 0.46294272109999923, "mean_s": 0.45634224584000066, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+{"event": "start", "t": 1798237858.807, "model": "vitb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 84, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__B1200_dev"}
+{"event": "bench", "t": 1798237870.688, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.21234481249999249, "p10_s": 0.21042190829999896, "p90_s": 0.21828570029999383, "mean_s": 0.21329234847999884, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798237871.133, "i": 0, "of": 104, "seconds": 13.5, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798237874.56, "i": 10, "of": 104, "seconds": 17.0, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798237878.126, "i": 20, "of": 104, "seconds": 20.5, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798237881.774, "i": 30, "of": 104, "seconds": 24.2, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798237885.393, "i": 40, "of": 104, "seconds": 27.8, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798237888.992, "i": 50, "of": 104, "seconds": 31.4, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798237892.723, "i": 60, "of": 104, "seconds": 35.1, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798237896.364, "i": 70, "of": 104, "seconds": 38.8, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798237900.0, "i": 80, "of": 104, "seconds": 42.4, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798237903.646, "i": 90, "of": 104, "seconds": 46.0, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798237907.125, "i": 100, "of": 104, "seconds": 49.5, "mps_driver_peak": 3508043776, "rss_max": 2968584192, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798237908.094, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.21234481249999249, "p10_s": 0.21042190829999896, "p90_s": 0.21828570029999383, "mean_s": 0.21329234847999884, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   162.6s] controls vitl / vitb (140s)
+{"event": "start", "t": 1798237910.257, "model": "VOD-E028_spr-SL", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 82, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SL_dev"}
+{"event": "bench", "t": 1798237935.851, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4622807710000103, "p10_s": 0.4567197996999937, "p90_s": 0.4682707714999822, "mean_s": 0.4632798675199979, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798237936.603, "i": 0, "of": 104, "seconds": 26.5, "mps_driver_peak": 2337865728, "rss_max": 2968584192, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798237942.834, "i": 10, "of": 104, "seconds": 32.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798237948.973, "i": 20, "of": 104, "seconds": 38.8, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798237955.13, "i": 30, "of": 104, "seconds": 45.0, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798237961.204, "i": 40, "of": 104, "seconds": 51.1, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798237967.269, "i": 50, "of": 104, "seconds": 57.1, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798237973.465, "i": 60, "of": 104, "seconds": 63.3, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798237979.52, "i": 70, "of": 104, "seconds": 69.4, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798237985.667, "i": 80, "of": 104, "seconds": 75.5, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798237991.827, "i": 90, "of": 104, "seconds": 81.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798237997.794, "i": 100, "of": 104, "seconds": 87.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798237999.54, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4622807710000103, "p10_s": 0.4567197996999937, "p90_s": 0.4682707714999822, "mean_s": 0.4632798675199979, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   254.7s] read VOD-E028_spr-SL: complete (n_ok 104, 91s)
+{"event": "start", "t": 1798238007.713, "model": "VOD-E028_spr-SL+SPR", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SL+SPR_dev"}
+{"event": "bench", "t": 1798238033.278, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.46248168699997905, "p10_s": 0.45822418359998096, "p90_s": 0.4680793622000124, "mean_s": 0.46254689413999583, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238034.026, "i": 0, "of": 104, "seconds": 26.4, "mps_driver_peak": 2428043264, "rss_max": 2968584192, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238040.262, "i": 10, "of": 104, "seconds": 32.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238046.349, "i": 20, "of": 104, "seconds": 38.8, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238052.449, "i": 30, "of": 104, "seconds": 44.9, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238058.55, "i": 40, "of": 104, "seconds": 51.0, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238064.665, "i": 50, "of": 104, "seconds": 57.1, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238070.888, "i": 60, "of": 104, "seconds": 63.3, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238076.985, "i": 70, "of": 104, "seconds": 69.4, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238083.072, "i": 80, "of": 104, "seconds": 75.5, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238089.324, "i": 90, "of": 104, "seconds": 81.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238095.27, "i": 100, "of": 104, "seconds": 87.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238097.004, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.46248168699997905, "p10_s": 0.45822418359998096, "p90_s": 0.4680793622000124, "mean_s": 0.46254689413999583, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   352.2s] read VOD-E028_spr-SL+SPR: complete (n_ok 104, 91s)
+{"event": "start", "t": 1798238099.316, "model": "VOD-E028_spr-SL+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 82, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SL+SPRb_dev"}
+{"event": "bench", "t": 1798238124.646, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4558578959999977, "p10_s": 0.45345640440002055, "p90_s": 0.4677712079999822, "mean_s": 0.4584639874599998, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238125.402, "i": 0, "of": 104, "seconds": 26.2, "mps_driver_peak": 2434334720, "rss_max": 2968584192, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238131.662, "i": 10, "of": 104, "seconds": 32.5, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238137.872, "i": 20, "of": 104, "seconds": 38.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238144.043, "i": 30, "of": 104, "seconds": 44.8, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238150.253, "i": 40, "of": 104, "seconds": 51.1, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238156.428, "i": 50, "of": 104, "seconds": 57.2, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238162.689, "i": 60, "of": 104, "seconds": 63.5, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238168.725, "i": 70, "of": 104, "seconds": 69.5, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238174.872, "i": 80, "of": 104, "seconds": 75.7, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238181.116, "i": 90, "of": 104, "seconds": 81.9, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238187.16, "i": 100, "of": 104, "seconds": 88.0, "mps_driver_peak": 3516465152, "rss_max": 2968584192, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238188.909, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4558578959999977, "p10_s": 0.45345640440002055, "p90_s": 0.4677712079999822, "mean_s": 0.4584639874599998, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   444.1s] read VOD-E028_spr-SL+SPRb: complete (n_ok 104, 92s)
+{"event": "start", "t": 1798238326.721, "model": "VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2946.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e_dev"}
+{"event": "bench", "t": 1798238355.215, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5156923960000199, "p10_s": 0.510838141700026, "p90_s": 0.521034679199954, "mean_s": 0.5158846542200013, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238356.006, "i": 0, "of": 104, "seconds": 29.4, "mps_driver_peak": 3471376384, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238362.641, "i": 10, "of": 104, "seconds": 36.1, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238369.347, "i": 20, "of": 104, "seconds": 42.8, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238376.157, "i": 30, "of": 104, "seconds": 49.6, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238382.805, "i": 40, "of": 104, "seconds": 56.2, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238389.534, "i": 50, "of": 104, "seconds": 63.0, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238396.399, "i": 60, "of": 104, "seconds": 69.8, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238403.081, "i": 70, "of": 104, "seconds": 76.5, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238409.801, "i": 80, "of": 104, "seconds": 83.2, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238416.628, "i": 90, "of": 104, "seconds": 90.1, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238423.327, "i": 100, "of": 104, "seconds": 96.7, "mps_driver_peak": 3576233984, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238425.267, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5156923960000199, "p10_s": 0.510838141700026, "p90_s": 0.521034679199954, "mean_s": 0.5158846542200013, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   680.5s] read VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e: complete (n_ok 104, 101s)
+[   687.4s] ST-F9r101w+ps+rma7b4c1693e: +SPR not read (G28 failed)
+{"event": "start", "t": 1798238434.686, "model": "VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb_dev"}
+{"event": "bench", "t": 1798238463.448, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5188925209999979, "p10_s": 0.5134350380999194, "p90_s": 0.5281122914000435, "mean_s": 0.5199623324799972, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238464.246, "i": 0, "of": 104, "seconds": 29.7, "mps_driver_peak": 3569942528, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238471.008, "i": 10, "of": 104, "seconds": 36.4, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238477.744, "i": 20, "of": 104, "seconds": 43.2, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238484.511, "i": 30, "of": 104, "seconds": 49.9, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238491.229, "i": 40, "of": 104, "seconds": 56.7, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238497.934, "i": 50, "of": 104, "seconds": 63.4, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238504.805, "i": 60, "of": 104, "seconds": 70.2, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238511.518, "i": 70, "of": 104, "seconds": 77.0, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238518.208, "i": 80, "of": 104, "seconds": 83.6, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238525.076, "i": 90, "of": 104, "seconds": 90.5, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238531.686, "i": 100, "of": 104, "seconds": 97.1, "mps_driver_peak": 3584622592, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238533.607, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5188925209999979, "p10_s": 0.5134350380999194, "p90_s": 0.5281122914000435, "mean_s": 0.5199623324799972, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   788.8s] read VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb: complete (n_ok 104, 101s)
+[2026-12-25T17:42:23-0500 u=0] --objective heads: frozen teacher neck / heads kept (26,532,904 params, modules ['encoder.output_projections', 'neck', 'points_head', 'normal_head', 'mask_head', 'scale_head'], sha256 750b0741d0f4)
+[2026-12-25T17:42:23-0500 u=0] trunk source moge-vitl: teacher backbone DinoVisionTransformer (304,368,640 params, sha256 643f6f9b6bf3) mapped bit-exactly (24 blocks, max |diff| 0.0); teacher released (8s)
+[2026-12-25T17:42:24-0500 u=0] layout W: plan Wobs-global+ridge (harness, digest fe539edc99c1, keep 512-3403), rank 88 (--match-trainable 27,965,440: 27,771,288 trainable; rank 89 would train 28,083,144); merged backbone 221,015,320; local term: none: layout W (width-sliced, nothing tied) has no tied pair; local term = 0, L_heal = taps + CLS (VOD-PREREG Amendment 15 / E017)
+{"event": "start", "t": 1798238546.361, "model": "VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 75, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250_dev"}
+{"event": "bench", "t": 1798238568.826, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4047101875000294, "p10_s": 0.3996900830999948, "p90_s": 0.41156520769997085, "mean_s": 0.4055610791400022, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238569.533, "i": 0, "of": 104, "seconds": 23.3, "mps_driver_peak": 4511596544, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238575.201, "i": 10, "of": 104, "seconds": 29.0, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238580.828, "i": 20, "of": 104, "seconds": 34.6, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238586.492, "i": 30, "of": 104, "seconds": 40.3, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238592.079, "i": 40, "of": 104, "seconds": 45.9, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238597.692, "i": 50, "of": 104, "seconds": 51.5, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238603.373, "i": 60, "of": 104, "seconds": 57.2, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238608.978, "i": 70, "of": 104, "seconds": 62.8, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238614.518, "i": 80, "of": 104, "seconds": 68.3, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238620.168, "i": 90, "of": 104, "seconds": 74.0, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238625.618, "i": 100, "of": 104, "seconds": 79.4, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238627.171, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4047101875000294, "p10_s": 0.3996900830999948, "p90_s": 0.41156520769997085, "mean_s": 0.4055610791400022, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   882.4s] read VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250: complete (n_ok 104, 83s)
+[   887.4s] SE-VOD-E022_b2_heal_width_heads-u0250: +SPR not read (G28 failed)
+{"event": "start", "t": 1798238634.5, "model": "VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 73, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb_dev"}
+{"event": "bench", "t": 1798238657.579, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.41564929150001717, "p10_s": 0.40984377499996755, "p90_s": 0.42802492559992517, "mean_s": 0.4175289483599977, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238658.276, "i": 0, "of": 104, "seconds": 24.0, "mps_driver_peak": 4601774080, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238663.884, "i": 10, "of": 104, "seconds": 29.6, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238669.552, "i": 20, "of": 104, "seconds": 35.2, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238675.288, "i": 30, "of": 104, "seconds": 41.0, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238680.92, "i": 40, "of": 104, "seconds": 46.6, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238686.566, "i": 50, "of": 104, "seconds": 52.2, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238692.354, "i": 60, "of": 104, "seconds": 58.0, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238697.905, "i": 70, "of": 104, "seconds": 63.6, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238703.484, "i": 80, "of": 104, "seconds": 69.2, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238709.156, "i": 90, "of": 104, "seconds": 74.8, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238714.671, "i": 100, "of": 104, "seconds": 80.3, "mps_driver_peak": 4608065536, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238716.258, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.41564929150001717, "p10_s": 0.40984377499996755, "p90_s": 0.42802492559992517, "mean_s": 0.4175289483599977, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[   971.4s] read VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb: complete (n_ok 104, 84s)
+{"event": "start", "t": 1798238720.186, "model": "VOD-E028_spr-SW-Wobs-global+ridge", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SW-Wobs-global+ridge_dev"}
+{"event": "bench", "t": 1798238743.029, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4120267919999492, "p10_s": 0.4060744672999249, "p90_s": 0.42266256249990874, "mean_s": 0.41313428261999663, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238743.712, "i": 0, "of": 104, "seconds": 23.7, "mps_driver_peak": 3509157888, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238749.327, "i": 10, "of": 104, "seconds": 29.3, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238755.018, "i": 20, "of": 104, "seconds": 35.0, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238760.714, "i": 30, "of": 104, "seconds": 40.7, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238766.279, "i": 40, "of": 104, "seconds": 46.3, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238771.949, "i": 50, "of": 104, "seconds": 52.0, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238777.724, "i": 60, "of": 104, "seconds": 57.7, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238783.337, "i": 70, "of": 104, "seconds": 63.4, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238788.967, "i": 80, "of": 104, "seconds": 69.0, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238794.788, "i": 90, "of": 104, "seconds": 74.8, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238800.305, "i": 100, "of": 104, "seconds": 80.3, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238801.891, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4120267919999492, "p10_s": 0.4060744672999249, "p90_s": 0.42266256249990874, "mean_s": 0.41313428261999663, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1057.1s] read VOD-E028_spr-SW-Wobs-global+ridge: complete (n_ok 104, 84s)
+{"event": "start", "t": 1798238809.23, "model": "VOD-E028_spr-SW-Wobs-global+ridge+SPR", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SW-Wobs-global+ridge+SPR_dev"}
+{"event": "bench", "t": 1798238832.165, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.41340156249987103, "p10_s": 0.40724178339996797, "p90_s": 0.42366890360001436, "mean_s": 0.4141159150599924, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238832.86, "i": 0, "of": 104, "seconds": 23.8, "mps_driver_peak": 3502866432, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238838.518, "i": 10, "of": 104, "seconds": 29.5, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238844.141, "i": 20, "of": 104, "seconds": 35.1, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238849.857, "i": 30, "of": 104, "seconds": 40.8, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238855.456, "i": 40, "of": 104, "seconds": 46.4, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238861.113, "i": 50, "of": 104, "seconds": 52.1, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238866.85, "i": 60, "of": 104, "seconds": 57.8, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238872.518, "i": 70, "of": 104, "seconds": 63.5, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238878.126, "i": 80, "of": 104, "seconds": 69.1, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238883.881, "i": 90, "of": 104, "seconds": 74.8, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238889.396, "i": 100, "of": 104, "seconds": 80.3, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238890.966, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.41340156249987103, "p10_s": 0.40724178339996797, "p90_s": 0.42366890360001436, "mean_s": 0.4141159150599924, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1146.1s] read VOD-E028_spr-SW-Wobs-global+ridge+SPR: complete (n_ok 104, 84s)
+{"event": "start", "t": 1798238893.322, "model": "VOD-E028_spr-SW-Wobs-global+ridge+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-SW-Wobs-global+ridge+SPRb_dev"}
+{"event": "bench", "t": 1798238916.413, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4166098125000417, "p10_s": 0.4097899124999458, "p90_s": 0.42673282860018846, "mean_s": 0.41783950912001727, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798238917.11, "i": 0, "of": 104, "seconds": 23.9, "mps_driver_peak": 3509157888, "rss_max": 4724850688, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798238922.812, "i": 10, "of": 104, "seconds": 29.6, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798238928.526, "i": 20, "of": 104, "seconds": 35.4, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798238934.146, "i": 30, "of": 104, "seconds": 41.0, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798238939.789, "i": 40, "of": 104, "seconds": 46.6, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798238945.393, "i": 50, "of": 104, "seconds": 52.2, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798238951.127, "i": 60, "of": 104, "seconds": 58.0, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798238956.689, "i": 70, "of": 104, "seconds": 63.5, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798238962.322, "i": 80, "of": 104, "seconds": 69.2, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798238968.043, "i": 90, "of": 104, "seconds": 74.9, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798238973.533, "i": 100, "of": 104, "seconds": 80.4, "mps_driver_peak": 3517546496, "rss_max": 4724850688, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798238975.135, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4166098125000417, "p10_s": 0.4097899124999458, "p90_s": 0.42673282860018846, "mean_s": 0.41783950912001727, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1230.3s] read VOD-E028_spr-SW-Wobs-global+ridge+SPRb: complete (n_ok 104, 84s)
+{"event": "start", "t": 1798239118.025, "model": "VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 81, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0_dev"}
+{"event": "bench", "t": 1798239146.919, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.52169327099989, "p10_s": 0.5157863118998648, "p90_s": 0.5325007246998894, "mean_s": 0.5229908541799932, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798239147.734, "i": 0, "of": 104, "seconds": 29.9, "mps_driver_peak": 3471409152, "rss_max": 4855119872, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798239154.443, "i": 10, "of": 104, "seconds": 36.6, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798239161.288, "i": 20, "of": 104, "seconds": 43.4, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798239168.149, "i": 30, "of": 104, "seconds": 50.3, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798239174.882, "i": 40, "of": 104, "seconds": 57.0, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798239181.583, "i": 50, "of": 104, "seconds": 63.7, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798239188.495, "i": 60, "of": 104, "seconds": 70.6, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798239195.133, "i": 70, "of": 104, "seconds": 77.3, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798239201.889, "i": 80, "of": 104, "seconds": 84.0, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798239208.697, "i": 90, "of": 104, "seconds": 90.8, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798239215.347, "i": 100, "of": 104, "seconds": 97.5, "mps_driver_peak": 3576266752, "rss_max": 4855119872, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798239217.268, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.52169327099989, "p10_s": 0.5157863118998648, "p90_s": 0.5325007246998894, "mean_s": 0.5229908541799932, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1472.4s] read VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0: complete (n_ok 104, 101s)
+[  1479.5s] ST-F9r101w+ps+rma7b4c1693e+wb0: +SPR not read (G28 failed)
+{"event": "start", "t": 1798239226.734, "model": "VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 80, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb_dev"}
+{"event": "bench", "t": 1798239256.051, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5293255000000272, "p10_s": 0.5220081798000364, "p90_s": 0.5407189496999762, "mean_s": 0.5309416509400126, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798239256.909, "i": 0, "of": 104, "seconds": 30.3, "mps_driver_peak": 3569975296, "rss_max": 4855119872, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798239263.793, "i": 10, "of": 104, "seconds": 37.2, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798239270.608, "i": 20, "of": 104, "seconds": 44.0, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798239277.622, "i": 30, "of": 104, "seconds": 51.0, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798239284.449, "i": 40, "of": 104, "seconds": 57.9, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798239291.297, "i": 50, "of": 104, "seconds": 64.7, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798239298.303, "i": 60, "of": 104, "seconds": 71.7, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798239304.929, "i": 70, "of": 104, "seconds": 78.3, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798239311.66, "i": 80, "of": 104, "seconds": 85.1, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798239318.492, "i": 90, "of": 104, "seconds": 91.9, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798239325.144, "i": 100, "of": 104, "seconds": 98.6, "mps_driver_peak": 3584655360, "rss_max": 4855119872, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798239327.068, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.5293255000000272, "p10_s": 0.5220081798000364, "p90_s": 0.5407189496999762, "mean_s": 0.5309416509400126, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1582.2s] read VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb: complete (n_ok 104, 103s)
+{"event": "start", "t": 1798239547.891, "model": "VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 80, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev"}
+{"event": "bench", "t": 1798239574.226, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4756176459999324, "p10_s": 0.46866920029997344, "p90_s": 0.48347828369992385, "mean_s": 0.476197795879998, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798239574.986, "i": 0, "of": 104, "seconds": 27.3, "mps_driver_peak": 3446243328, "rss_max": 9248636928, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798239581.194, "i": 10, "of": 104, "seconds": 33.5, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798239587.49, "i": 20, "of": 104, "seconds": 39.8, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798239593.842, "i": 30, "of": 104, "seconds": 46.1, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798239600.104, "i": 40, "of": 104, "seconds": 52.4, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798239606.351, "i": 50, "of": 104, "seconds": 58.6, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798239612.69, "i": 60, "of": 104, "seconds": 65.0, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798239618.855, "i": 70, "of": 104, "seconds": 71.1, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798239625.111, "i": 80, "of": 104, "seconds": 77.4, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798239631.469, "i": 90, "of": 104, "seconds": 83.7, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798239637.612, "i": 100, "of": 104, "seconds": 89.9, "mps_driver_peak": 3551100928, "rss_max": 9248636928, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798239639.43, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4756176459999324, "p10_s": 0.46866920029997344, "p90_s": 0.48347828369992385, "mean_s": 0.476197795879998, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1894.6s] read VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0: complete (n_ok 104, 94s)
+[  1900.8s] ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0: +SPR not read (G28 failed)
+{"event": "start", "t": 1798239647.974, "model": "VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2938.69, "free_pct": 77, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/scalefit/VOD-E028_spr/reads__VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb_dev"}
+{"event": "bench", "t": 1798239674.535, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.47965706249999585, "p10_s": 0.4721014541999239, "p90_s": 0.49046262049996586, "mean_s": 0.4804619900400121, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798239675.282, "i": 0, "of": 104, "seconds": 27.5, "mps_driver_peak": 3544809472, "rss_max": 9248636928, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798239681.558, "i": 10, "of": 104, "seconds": 33.7, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798239687.894, "i": 20, "of": 104, "seconds": 40.1, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798239694.256, "i": 30, "of": 104, "seconds": 46.4, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798239700.479, "i": 40, "of": 104, "seconds": 52.7, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798239706.669, "i": 50, "of": 104, "seconds": 58.8, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798239713.046, "i": 60, "of": 104, "seconds": 65.2, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798239719.271, "i": 70, "of": 104, "seconds": 71.4, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798239725.486, "i": 80, "of": 104, "seconds": 77.7, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798239731.838, "i": 90, "of": 104, "seconds": 84.0, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798239738.103, "i": 100, "of": 104, "seconds": 90.3, "mps_driver_peak": 3559489536, "rss_max": 9248636928, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798239739.88, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.47965706249999585, "p10_s": 0.4721014541999239, "p90_s": 0.49046262049996586, "mean_s": 0.4804619900400121, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[  1995.0s] read VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb: complete (n_ok 104, 94s)
+scalefit run complete (exit 0)
+rc=0

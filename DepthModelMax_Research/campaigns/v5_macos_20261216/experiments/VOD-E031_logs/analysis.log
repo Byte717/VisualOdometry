@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 5442, in <module>
+    exit(main(len(argv), *argv))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 5435, in main
+    return execute(args, list(argv[1:]))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 5144, in execute
+    out = Path(args.out) if getattr(args, 'out', None) else P.allocate_dir(args.exp_id, args.name, args.resume,
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/p1.py", line 206, in allocate_dir
+    raise FileExistsError(f'{out} exists; pass --resume to continue it or choose another --exp-id')
+FileExistsError: /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E031_analysis exists; pass --resume to continue it or choose another --exp-id

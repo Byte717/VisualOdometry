@@ -1,0 +1,58 @@
+{
+  "protocol": "dev_select 104 frames, 26 groups; common mask, 1200 tokens; family-mean paired log ratio, 10000 stratified group bootstrap draws, one-sided 95% bounds",
+  "H31a": {
+    "point": "-0.6432862401194607",
+    "lb95": "-3.239358860355989",
+    "ub95": "1.7065327388298645",
+    "verdict": "inconclusive"
+  },
+  "H31b": {
+    "point": "-4.26330968374559",
+    "lb95": "-7.190243238487685",
+    "ub95": "-0.7270124034336695",
+    "verdict": "supported"
+  },
+  "H31c": {
+    "id": "H31c",
+    "protocol": "train-side only; qkv,proj,fc1 u0000 to u0250, b1 input second moment; train_log loss unweighted across updates in each bin",
+    "displacement": "0.9117",
+    "displacement_source": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E031_logs/dwc.txt",
+    "displacement_pass": true,
+    "loss_source": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E031_b1_heal_tied_heads_lr4e6/train_log.csv",
+    "loss_bins": [
+      {
+        "window": "1\u201325",
+        "n_updates": 25,
+        "mean_loss": "0.0486546301376074554"
+      },
+      {
+        "window": "26\u201350",
+        "n_updates": 25,
+        "mean_loss": "0.04497938701417297084"
+      },
+      {
+        "window": "51\u2013100",
+        "n_updates": 50,
+        "mean_loss": "0.06247569489991292468"
+      },
+      {
+        "window": "101\u2013150",
+        "n_updates": 50,
+        "mean_loss": "0.07047980427742004328"
+      },
+      {
+        "window": "151\u2013200",
+        "n_updates": 50,
+        "mean_loss": "0.0447310433280654251"
+      },
+      {
+        "window": "201\u2013250",
+        "n_updates": 50,
+        "mean_loss": "0.0453232817817479372"
+      }
+    ],
+    "loss_pass": true,
+    "verdict": "supported"
+  },
+  "use": "Otherwise Use: E030 uses 4e-6 for the tie factors, disclosed as unconfirmed."
+}

@@ -1,0 +1,212 @@
+input results/x22/records.jsonl.gz ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d
+input results/x36/records.jsonl.gz 1b1c32ff4e39d74b34d49b04b467422de5e997d430ea895f6abf17bdc4cfc0f2
+input code/x12/e28_without_diode.py 850286a30f9c6fa23a1a50f902b986675c0f486fe15c5696edf14601be4b60ba
+numpy 2.4.6; draws 10000, seed 20261223; sets ['NYUv2', 'KITTI', 'ETH3D', 'iBims-1', 'DDAD', 'HAMMER']; constant 0.0407
+
+W frame: 3554 photos valid in U and K for all six models; lost 0: []
+photos | places per set: NYUv2 654 | 157, KITTI 652 | 28, ETH3D 373 | 10, iBims-1 100 | 100, DDAD 1000 | 50, HAMMER 775 | 7
+
+CONTROLS
+C1 MoGe-2: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 7.3e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C1 MetricAnything: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 5.8e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C1 FoundationGeo: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 6.1e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C1 UniK3D: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 6.1e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C1 UniDepthV2: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 6.1e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C1 DepthPro2-H: planted focal errors (random sd .10, +.10, -.10; a_p 1 and .74): max |readout - e_K| 1.1e-16, max |slope - a_p| 8.8e-14, min R2 1.0000000, max |gain| 2.2e-14: holds
+C2 DepthPro2-H, U rescaled to the true focal against its stored K: 3554 photos, median |diff| 0.00000, share within .01 1.0000, largest 0.0000: holds
+C2 DepthPro2-H, focal x1.10 (X) against K: 179 photos, median e_X - e_K 0.09531 (ln 1.10 = 0.09531): holds
+C3 MoGe-2: six-set W size error U 0.1236 (X37 0.124), K 0.0919 (X37 0.092): holds
+C3 MetricAnything: six-set W size error U 0.1045 (X37 0.105), K 0.1061 (X37 0.106): holds
+C3 FoundationGeo: six-set W size error U 0.1143 (X37 0.114), K 0.0961 (X37 0.096): holds
+C3 UniK3D: six-set W size error U 0.1130 (X37 0.113), K 0.0843 (X37 0.084): holds
+C3 UniDepthV2: six-set W size error U 0.1366 (X37 0.137), K 0.1085 (X37 0.109): holds
+C3 DepthPro2-H: six-set W size error U 0.1059 (X37 0.106), K 0.0714 (X37 0.071): holds
+description, MoGe-2 K rows: |fov returned - fov_true| median 0.00001 deg, largest 0.0000
+description, MetricAnything K rows: |fov returned - fov_true| median 0.00001 deg, largest 0.0000
+description, FoundationGeo K rows: |fov returned - fov_true| median 0.00001 deg, largest 0.0000
+all controls hold
+
+SIX-SET MEAN, W frame, raw, camera unknown (U) vs own true-camera mode (K) vs rescale of U by (f_true/f_U)^a; size error [95% CI]; gains in % with CI
+
+MoGe-2: LOSO a per held-out set {'NYUv2': 0.75, 'KITTI': 0.7, 'ETH3D': 0.78, 'iBims-1': 0.74, 'DDAD': 0.75, 'HAMMER': 0.87}; in-hindsight a over six sets 0.76 (description)
+  U        0.124 [0.108, 0.140]
+  K        0.092 [0.074, 0.113]
+  a=0.5    0.095 [0.078, 0.115] | over own K -3.2 [-7.9, 0.5] | over U 23.2 [16.4, 30.6]
+  a=0.74   0.089 [0.071, 0.109] | over own K 3.2 [1.8, 5.0] | over U 28.1 [19.3, 37.4]
+  a=0.87   0.090 [0.072, 0.111] | over own K 2.1 [0.7, 3.8] | over U 27.2 [18.2, 36.9]
+  a=1.0    0.094 [0.076, 0.114] | over own K -1.9 [-4.1, 0.0] | over U 24.2 [15.3, 33.8]
+  LOSO a   0.091 [0.073, 0.112] | over own K 0.5 [-0.9, 2.0] | over U 26.0 [17.2, 35.5]
+  own K over U 25.7 [16.8, 35.0]
+
+MetricAnything: LOSO a per held-out set {'NYUv2': 0.46, 'KITTI': 0.54, 'ETH3D': 0.35, 'iBims-1': 0.28, 'DDAD': 0.19, 'HAMMER': 0.36}; in-hindsight a over six sets 0.36 (description)
+  U        0.105 [0.088, 0.123]
+  K        0.106 [0.089, 0.125]
+  a=0.5    0.101 [0.083, 0.121] | over own K 4.9 [3.0, 7.0] | over U 3.5 [-0.8, 8.4]
+  a=0.74   0.105 [0.087, 0.124] | over own K 1.0 [0.1, 2.1] | over U -0.4 [-6.0, 5.4]
+  a=0.87   0.109 [0.091, 0.128] | over own K -2.7 [-4.1, -1.5] | over U -4.2 [-10.4, 1.7]
+  a=1.0    0.114 [0.097, 0.133] | over own K -7.4 [-10.0, -5.2] | over U -9.0 [-16.0, -2.5]
+  LOSO a   0.105 [0.088, 0.124] | over own K 1.0 [-1.7, 3.6] | over U -0.5 [-3.8, 3.2]
+  own K over U -1.5 [-7.3, 4.2]
+
+FoundationGeo: LOSO a per held-out set {'NYUv2': 0.62, 'KITTI': 0.62, 'ETH3D': 0.62, 'iBims-1': 0.6, 'DDAD': 0.54, 'HAMMER': 0.76}; in-hindsight a over six sets 0.63 (description)
+  U        0.114 [0.101, 0.129]
+  K        0.096 [0.076, 0.117]
+  a=0.5    0.090 [0.073, 0.108] | over own K 6.3 [-0.4, 11.4] | over U 21.2 [13.5, 29.8]
+  a=0.74   0.090 [0.071, 0.109] | over own K 6.8 [4.7, 8.9] | over U 21.6 [11.4, 33.0]
+  a=0.87   0.093 [0.073, 0.113] | over own K 3.3 [1.7, 5.0] | over U 18.7 [7.3, 31.4]
+  a=1.0    0.099 [0.078, 0.120] | over own K -2.7 [-5.6, 0.3] | over U 13.7 [1.2, 27.8]
+  LOSO a   0.092 [0.074, 0.112] | over own K 3.9 [1.8, 5.9] | over U 19.2 [9.2, 30.7]
+  own K over U 15.9 [4.7, 28.8]
+
+UniK3D: LOSO a per held-out set {'NYUv2': 0.61, 'KITTI': 0.67, 'ETH3D': 0.59, 'iBims-1': 0.61, 'DDAD': 0.51, 'HAMMER': 0.66}; in-hindsight a over six sets 0.62 (description)
+  U        0.113 [0.095, 0.130]
+  K        0.084 [0.066, 0.102]
+  a=0.5    0.086 [0.068, 0.104] | over own K -2.4 [-4.5, -0.7] | over U 23.6 [18.3, 30.7]
+  a=0.74   0.087 [0.068, 0.104] | over own K -2.7 [-5.4, -0.5] | over U 23.3 [16.9, 31.3]
+  a=0.87   0.092 [0.074, 0.109] | over own K -9.0 [-14.0, -5.1] | over U 18.7 [11.6, 26.7]
+  a=1.0    0.100 [0.082, 0.117] | over own K -18.5 [-26.7, -12.5] | over U 11.5 [3.8, 19.4]
+  LOSO a   0.088 [0.070, 0.105] | over own K -4.4 [-6.8, -2.6] | over U 22.1 [16.3, 29.4]
+  own K over U 25.4 [19.5, 32.9]
+
+UniDepthV2: LOSO a per held-out set {'NYUv2': 0.63, 'KITTI': 0.76, 'ETH3D': 0.58, 'iBims-1': 0.64, 'DDAD': 0.69, 'HAMMER': 0.58}; in-hindsight a over six sets 0.64 (description)
+  U        0.137 [0.114, 0.159]
+  K        0.109 [0.088, 0.129]
+  a=0.5    0.103 [0.083, 0.122] | over own K 5.4 [3.7, 7.2] | over U 24.9 [20.6, 30.1]
+  a=0.74   0.101 [0.083, 0.120] | over own K 6.6 [4.3, 9.0] | over U 25.8 [20.4, 32.0]
+  a=0.87   0.106 [0.088, 0.124] | over own K 2.5 [-1.7, 5.8] | over U 22.5 [16.8, 28.5]
+  a=1.0    0.113 [0.096, 0.130] | over own K -3.8 [-10.5, 1.2] | over U 17.5 [11.1, 23.4]
+  LOSO a   0.105 [0.086, 0.125] | over own K 2.9 [1.3, 4.4] | over U 22.9 [18.0, 28.7]
+  own K over U 20.6 [15.6, 26.6]
+
+DepthPro2-H: LOSO a per held-out set {'NYUv2': 0.86, 'KITTI': 0.81, 'ETH3D': 0.88, 'iBims-1': 0.8, 'DDAD': 0.84, 'HAMMER': 0.94}; in-hindsight a over six sets 0.86 (description)
+  U        0.106 [0.097, 0.117]
+  K        0.071 [0.064, 0.080]
+  a=0.5    0.078 [0.070, 0.088] | over own K -9.2 [-15.9, -2.6] | over U 26.3 [22.7, 30.3]
+  a=0.74   0.071 [0.063, 0.081] | over own K 0.7 [-3.2, 4.8] | over U 33.0 [28.3, 38.0]
+  a=0.87   0.070 [0.063, 0.079] | over own K 1.8 [-0.2, 4.0] | over U 33.7 [28.8, 38.8]
+  a=1.0    0.071 [0.064, 0.080] | over own K -0.0 [-0.0, -0.0] | over U 32.5 [27.1, 37.9]
+  LOSO a   0.072 [0.064, 0.080] | over own K -0.2 [-2.0, 1.8] | over U 32.4 [27.4, 37.5]
+  own K over U 32.5 [27.1, 37.9]
+
+PER SET, W: size error U | own K | rescale a=1 (lowest marked *); gain of rescale over own K; over U; mean signed e (places equal) U | K | rescale
+MoGe-2
+  NYUv2    0.065 | 0.050* | 0.050; resc over K -0.3 [-2.9, 2.1]; resc over U 22.9 [17.0, 28.3]; signed -0.032 | -0.006 | +0.001; winner K
+  KITTI    0.143 | 0.088 | 0.080*; resc over K 9.9 [4.2, 15.7]; resc over U 44.5 [33.7, 52.9]; signed -0.142 | -0.086 | -0.076; winner rescale
+  ETH3D    0.091* | 0.094 | 0.098; resc over K -4.6 [-11.5, 0.8]; resc over U -7.5 [-32.9, 10.9]; signed +0.002 | +0.025 | +0.031; winner U
+  iBims-1  0.114 | 0.079 | 0.077*; resc over K 2.9 [-3.1, 8.8]; resc over U 32.4 [20.8, 42.9]; signed -0.045 | +0.010 | +0.023; winner rescale
+  DDAD     0.127 | 0.061* | 0.064; resc over K -5.6 [-13.5, 1.9]; resc over U 49.4 [43.8, 54.8]; signed -0.007 | +0.009 | +0.018; winner K
+  HAMMER   0.201 | 0.179* | 0.193; resc over K -7.7 [-20.1, -4.2]; resc over U 4.1 [-22.8, 37.5]; signed +0.015 | +0.174 | +0.189; winner K
+MetricAnything
+  NYUv2    0.082* | 0.106 | 0.120; resc over K -13.0 [-15.3, -10.8]; resc over U -47.2 [-58.4, -36.6]; signed -0.036 | -0.096 | -0.114; winner U
+  KITTI    0.079* | 0.108 | 0.136; resc over K -25.3 [-34.2, -18.0]; resc over U -72.3 [-110.0, -41.7]; signed -0.059 | -0.106 | -0.135; winner U
+  ETH3D    0.096 | 0.091* | 0.094; resc over K -3.0 [-9.7, 4.1]; resc over U 1.7 [-21.6, 19.2]; signed -0.004 | -0.026 | -0.031; winner K
+  iBims-1  0.115 | 0.090 | 0.086*; resc over K 4.1 [0.2, 8.0]; resc over U 25.2 [15.2, 33.7]; signed -0.040 | -0.022 | -0.017; winner rescale
+  DDAD     0.085 | 0.054 | 0.053*; resc over K 3.3 [-3.9, 10.0]; resc over U 38.1 [31.5, 43.9]; signed +0.039 | +0.014 | -0.008; winner rescale
+  HAMMER   0.171* | 0.187 | 0.195; resc over K -4.5 [-12.0, -2.0]; resc over U -13.8 [-36.6, 0.8]; signed +0.095 | +0.179 | +0.190; winner U
+FoundationGeo
+  NYUv2    0.063 | 0.051* | 0.051; resc over K -0.1 [-2.5, 2.3]; resc over U 17.9 [11.4, 23.9]; signed -0.002 | -0.014 | -0.019; winner K
+  KITTI    0.076 | 0.043* | 0.051; resc over K -17.6 [-31.7, -3.8]; resc over U 32.9 [13.3, 48.2]; signed +0.061 | -0.009 | -0.039; winner K
+  ETH3D    0.158 | 0.141 | 0.140*; resc over K 0.9 [-6.6, 7.6]; resc over U 11.7 [-1.6, 25.2]; signed +0.012 | -0.001 | -0.002; winner rescale
+  iBims-1  0.090 | 0.062 | 0.061*; resc over K 1.4 [-4.9, 7.3]; resc over U 32.1 [18.9, 43.6]; signed -0.056 | -0.000 | +0.011; winner rescale
+  DDAD     0.146 | 0.069* | 0.069; resc over K -0.5 [-10.9, 9.1]; resc over U 52.4 [45.8, 58.1]; signed +0.086 | +0.033 | -0.002; winner K
+  HAMMER   0.154* | 0.210 | 0.220; resc over K -4.5 [-9.6, 0.5]; resc over U -42.9 [-94.6, 15.2]; signed +0.007 | +0.177 | +0.194; winner U
+UniK3D
+  NYUv2    0.067 | 0.046* | 0.050; resc over K -10.2 [-26.0, 1.6]; resc over U 25.2 [8.3, 37.3]; signed +0.039 | +0.023 | +0.009; winner K
+  KITTI    0.060 | 0.038* | 0.070; resc over K -85.5 [-101.1, -72.1]; resc over U -17.2 [-40.9, 4.1]; signed +0.050 | -0.032 | -0.068; winner K
+  ETH3D    0.146 | 0.109 | 0.106*; resc over K 3.0 [-4.4, 12.7]; resc over U 27.3 [10.1, 42.8]; signed +0.084 | +0.059 | +0.053; winner rescale
+  iBims-1  0.066 | 0.053* | 0.054; resc over K -1.6 [-12.2, 7.9]; resc over U 17.3 [0.7, 30.8]; signed +0.020 | +0.008 | +0.011; winner K
+  DDAD     0.140 | 0.048* | 0.075; resc over K -57.6 [-71.3, -45.3]; resc over U 46.1 [40.9, 50.8]; signed +0.038 | -0.034 | -0.047; winner K
+  HAMMER   0.200* | 0.212 | 0.244; resc over K -14.9 [-39.3, -5.1]; resc over U -22.1 [-60.8, -3.9]; signed +0.177 | +0.206 | +0.234; winner U
+UniDepthV2
+  NYUv2    0.075 | 0.053 | 0.053*; resc over K 0.0 [-16.0, 12.0]; resc over U 29.6 [16.8, 39.6]; signed +0.064 | +0.037 | +0.020; winner rescale
+  KITTI    0.041* | 0.065 | 0.122; resc over K -87.4 [-100.0, -77.7]; resc over U -194.7 [-266.6, -138.3]; signed +0.035 | -0.064 | -0.122; winner U
+  ETH3D    0.203 | 0.140 | 0.125*; resc over K 11.2 [-4.2, 25.6]; resc over U 38.6 [22.9, 53.0]; signed +0.144 | +0.092 | +0.050; winner rescale
+  iBims-1  0.075 | 0.057* | 0.062; resc over K -10.0 [-27.0, 4.0]; resc over U 16.8 [-0.9, 31.5]; signed -0.029 | -0.006 | +0.027; winner K
+  DDAD     0.133 | 0.078* | 0.101; resc over K -29.9 [-36.7, -23.9]; resc over U 24.3 [17.1, 30.9]; signed +0.044 | -0.073 | -0.078; winner K
+  HAMMER   0.292 | 0.258 | 0.213*; resc over K 17.4 [11.3, 24.3]; resc over U 26.9 [18.1, 36.9]; signed +0.291 | +0.258 | +0.210; winner rescale
+DepthPro2-H
+  NYUv2    0.092 | 0.084* | 0.084; resc over K -0.0 [-0.0, -0.0]; resc over U 8.0 [1.5, 14.3]; signed +0.078 | +0.079 | +0.079; winner K
+  KITTI    0.091 | 0.033 | 0.033*; resc over K 0.0 [0.0, 0.0]; resc over U 63.8 [54.8, 71.2]; signed -0.056 | +0.018 | +0.018; winner rescale
+  ETH3D    0.121 | 0.085 | 0.085*; resc over K 0.0 [-0.0, 0.0]; resc over U 29.9 [18.7, 40.5]; signed +0.013 | -0.022 | -0.022; winner rescale
+  iBims-1  0.115 | 0.070* | 0.070; resc over K -0.0 [-0.0, -0.0]; resc over U 39.1 [26.0, 50.0]; signed +0.100 | +0.057 | +0.057; winner K
+  DDAD     0.105 | 0.056* | 0.056; resc over K -0.0 [-0.0, -0.0]; resc over U 46.9 [40.8, 52.3]; signed +0.014 | +0.033 | +0.033; winner K
+  HAMMER   0.112 | 0.101 | 0.101*; resc over K 0.0 [0.0, 0.0]; resc over U 10.0 [-21.3, 31.7]; signed +0.000 | +0.089 | +0.089; winner rescale
+
+U->K CHANGE EXPLAINED BY THE FOCAL RATIO: regress d = e_K - e_U on rho = ln(f_true/f_U), places equal (pooled: sets equal). slope [CI]; intercept [CI]; R2 [CI]; pure-rescale share 1 - sum w(d-rho)^2/sum w d^2 [CI]; mean |rho|
+MoGe-2
+  six sets  slope 0.76 [0.73, 0.78]; intercept 0.006 [0.005, 0.007]; R2 0.94 [0.92, 0.95]; pure-rescale share 0.87 [0.85, 0.90]; mean |rho| 0.096
+  NYUv2     slope 0.79 [0.77, 0.82]; intercept 0.000 [-0.001, 0.001]; R2 0.93 [0.92, 0.95]; pure-rescale share 0.89 [0.86, 0.92]; mean |rho| 0.044
+  KITTI     slope 0.80 [0.75, 0.87]; intercept 0.003 [-0.000, 0.005]; R2 0.95 [0.90, 0.97]; pure-rescale share 0.92 [0.87, 0.95]; mean |rho| 0.079
+  ETH3D     slope 0.73 [0.68, 0.82]; intercept 0.002 [-0.000, 0.004]; R2 0.90 [0.86, 0.96]; pure-rescale share 0.80 [0.72, 0.92]; mean |rho| 0.056
+  iBims-1   slope 0.83 [0.76, 0.90]; intercept -0.002 [-0.006, 0.002]; R2 0.94 [0.90, 0.96]; pure-rescale share 0.91 [0.86, 0.95]; mean |rho| 0.081
+  DDAD      slope 0.62 [0.60, 0.64]; intercept 0.001 [-0.001, 0.002]; R2 0.97 [0.96, 0.97]; pure-rescale share 0.60 [0.53, 0.66]; mean |rho| 0.134
+  HAMMER    slope 0.92 [0.89, 0.93]; intercept -0.001 [-0.006, 0.003]; R2 0.97 [0.91, 0.98]; pure-rescale share 0.98 [0.98, 0.99]; mean |rho| 0.181
+MetricAnything
+  six sets  slope 0.73 [0.71, 0.76]; intercept 0.005 [0.003, 0.006]; R2 0.93 [0.92, 0.94]; pure-rescale share 0.79 [0.75, 0.83]; mean |rho| 0.078
+  NYUv2     slope 0.75 [0.71, 0.80]; intercept -0.001 [-0.004, 0.002]; R2 0.84 [0.80, 0.88]; pure-rescale share 0.86 [0.82, 0.89]; mean |rho| 0.081
+  KITTI     slope 0.62 [0.56, 0.67]; intercept -0.000 [-0.005, 0.004]; R2 0.89 [0.83, 0.93]; pure-rescale share 0.59 [0.47, 0.70]; mean |rho| 0.090
+  ETH3D     slope 0.73 [0.67, 0.80]; intercept -0.002 [-0.005, 0.000]; R2 0.91 [0.88, 0.94]; pure-rescale share 0.82 [0.70, 0.90]; mean |rho| 0.051
+  iBims-1   slope 0.86 [0.73, 0.93]; intercept -0.002 [-0.006, 0.002]; R2 0.96 [0.92, 0.98]; pure-rescale share 0.93 [0.82, 0.97]; mean |rho| 0.058
+  DDAD      slope 0.56 [0.54, 0.59]; intercept 0.001 [-0.000, 0.003]; R2 0.92 [0.91, 0.94]; pure-rescale share 0.34 [0.21, 0.46]; mean |rho| 0.089
+  HAMMER    slope 0.86 [0.83, 0.89]; intercept 0.002 [-0.001, 0.004]; R2 0.96 [0.88, 0.99]; pure-rescale share 0.97 [0.95, 0.98]; mean |rho| 0.100
+FoundationGeo
+  six sets  slope 0.75 [0.73, 0.77]; intercept 0.008 [0.007, 0.010]; R2 0.94 [0.93, 0.95]; pure-rescale share 0.84 [0.80, 0.87]; mean |rho| 0.111
+  NYUv2     slope 0.81 [0.78, 0.83]; intercept 0.002 [0.001, 0.002]; R2 0.96 [0.95, 0.97]; pure-rescale share 0.90 [0.88, 0.92]; mean |rho| 0.040
+  KITTI     slope 0.63 [0.55, 0.69]; intercept -0.008 [-0.016, -0.003]; R2 0.73 [0.58, 0.82]; pure-rescale share 0.75 [0.68, 0.81]; mean |rho| 0.102
+  ETH3D     slope 0.74 [0.65, 0.86]; intercept -0.002 [-0.009, 0.005]; R2 0.91 [0.88, 0.96]; pure-rescale share 0.80 [0.64, 0.93]; mean |rho| 0.077
+  iBims-1   slope 0.82 [0.77, 0.88]; intercept 0.000 [-0.002, 0.003]; R2 0.91 [0.86, 0.95]; pure-rescale share 0.92 [0.87, 0.95]; mean |rho| 0.075
+  DDAD      slope 0.57 [0.55, 0.59]; intercept -0.003 [-0.006, -0.001]; R2 0.92 [0.90, 0.94]; pure-rescale share 0.44 [0.33, 0.52]; mean |rho| 0.176
+  HAMMER    slope 0.88 [0.84, 0.92]; intercept 0.004 [-0.003, 0.010]; R2 0.97 [0.96, 0.98]; pure-rescale share 0.98 [0.98, 0.99]; mean |rho| 0.198
+UniK3D
+  six sets  slope 0.64 [0.61, 0.67]; intercept -0.007 [-0.009, -0.005]; R2 0.96 [0.94, 0.98]; pure-rescale share 0.69 [0.59, 0.76]; mean |rho| 0.103
+  NYUv2     slope 0.48 [0.37, 0.62]; intercept -0.002 [-0.007, 0.004]; R2 0.88 [0.82, 1.00]; pure-rescale share -0.09 [-1.37, 0.59]; mean |rho| 0.069
+  KITTI     slope 0.65 [0.63, 0.67]; intercept -0.005 [-0.007, -0.003]; R2 0.99 [0.98, 0.99]; pure-rescale share 0.79 [0.76, 0.81]; mean |rho| 0.122
+  ETH3D     slope 0.66 [0.60, 0.73]; intercept -0.004 [-0.006, -0.002]; R2 0.99 [0.98, 1.00]; pure-rescale share 0.74 [0.57, 0.87]; mean |rho| 0.086
+  iBims-1   slope 0.59 [0.57, 0.62]; intercept -0.007 [-0.009, -0.006]; R2 0.97 [0.95, 0.98]; pure-rescale share 0.54 [0.44, 0.63]; mean |rho| 0.051
+  DDAD      slope 0.70 [0.69, 0.71]; intercept -0.012 [-0.014, -0.011]; R2 0.99 [0.98, 0.99]; pure-rescale share 0.83 [0.82, 0.85]; mean |rho| 0.185
+  HAMMER    slope 0.54 [0.53, 0.56]; intercept -0.002 [-0.005, -0.000]; R2 0.99 [0.99, 0.99]; pure-rescale share 0.23 [0.19, 0.28]; mean |rho| 0.105
+UniDepthV2
+  six sets  slope 0.63 [0.60, 0.66]; intercept -0.004 [-0.007, -0.002]; R2 0.90 [0.87, 0.93]; pure-rescale share 0.64 [0.55, 0.71]; mean |rho| 0.120
+  NYUv2     slope 0.33 [0.27, 0.49]; intercept -0.012 [-0.015, -0.004]; R2 0.84 [0.81, 0.96]; pure-rescale share -1.48 [-3.47, 0.12]; mean |rho| 0.068
+  KITTI     slope 0.62 [0.56, 0.67]; intercept -0.002 [-0.009, 0.005]; R2 0.89 [0.77, 0.95]; pure-rescale share 0.65 [0.61, 0.68]; mean |rho| 0.156
+  ETH3D     slope 0.58 [0.49, 0.62]; intercept 0.002 [-0.001, 0.005]; R2 0.97 [0.94, 0.99]; pure-rescale share 0.45 [-0.19, 0.63]; mean |rho| 0.130
+  iBims-1   slope 0.48 [0.45, 0.52]; intercept -0.004 [-0.007, -0.002]; R2 0.95 [0.93, 0.97]; pure-rescale share -0.42 [-0.71, -0.20]; mean |rho| 0.079
+  DDAD      slope 0.78 [0.77, 0.79]; intercept -0.021 [-0.024, -0.019]; R2 0.98 [0.97, 0.98]; pure-rescale share 0.93 [0.92, 0.94]; mean |rho| 0.187
+  HAMMER    slope 0.41 [0.28, 0.45]; intercept 0.000 [-0.014, 0.002]; R2 0.93 [0.62, 0.98]; pure-rescale share -1.04 [-1.57, -0.52]; mean |rho| 0.101
+DepthPro2-H
+  six sets  slope 1.00 [1.00, 1.00]; intercept -0.000 [-0.000, -0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.084
+  NYUv2     slope 1.00 [1.00, 1.00]; intercept -0.000 [-0.000, -0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.048
+  KITTI     slope 1.00 [1.00, 1.00]; intercept 0.000 [0.000, 0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.098
+  ETH3D     slope 1.00 [1.00, 1.00]; intercept -0.000 [-0.000, 0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.090
+  iBims-1   slope 1.00 [1.00, 1.00]; intercept -0.000 [-0.000, -0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.071
+  DDAD      slope 1.00 [1.00, 1.00]; intercept -0.000 [-0.000, -0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.096
+  HAMMER    slope 1.00 [1.00, 1.00]; intercept 0.000 [-0.000, 0.000]; R2 1.00 [1.00, 1.00]; pure-rescale share 1.00 [1.00, 1.00]; mean |rho| 0.103
+
+X MODE (fed a focal 1.10 times too long, W, 179 photos): median (e_X - e_K)/ln 1.10 [pure rescale = 1]; median e_X - e_K
+  MoGe-2: 179 photos, slope 0.836, change +0.0797
+  MetricAnything: 179 photos, slope 0.774, change +0.0738
+  FoundationGeo: 179 photos, slope 0.794, change +0.0757
+  UniK3D: 179 photos, slope 0.650, change +0.0619
+  UniDepthV2: 179 photos, slope 0.575, change +0.0548
+  DepthPro2-H: 179 photos, slope 1.000, change +0.0953
+
+THE CONSTANT (+.0407 on MoGe-2): gain of MoGe-2 + constant over MoGe-2, six sets and per set
+  U        six sets 6.9 [3.5, 10.6]; NYUv2 11.4 [5.0, 17.2]; KITTI 24.9 [21.1, 28.9]; ETH3D -7.1 [-22.6, 8.5]; iBims-1 11.9 [5.5, 18.6]; DDAD -10.8 [-14.0, -7.5]; HAMMER 7.3 [-1.0, 21.1]
+  K        six sets -6.4 [-9.9, -3.4]; NYUv2 -10.8 [-19.6, -2.4]; KITTI 38.1 [34.0, 42.4]; ETH3D -11.1 [-22.6, 2.8]; iBims-1 -5.4 [-14.7, 3.8]; DDAD -20.0 [-27.9, -12.4]; HAMMER -20.5 [-48.4, -12.6]
+  rescale  six sets -8.8 [-12.6, -5.7]; NYUv2 -18.3 [-27.0, -9.8]; KITTI 39.9 [34.7, 44.7]; ETH3D -11.1 [-23.0, 3.5]; iBims-1 -13.6 [-23.1, -4.5]; DDAD -19.6 [-26.7, -12.5]; HAMMER -19.8 [-42.1, -12.8]
+
+L FRAME (loader cut, 179 photos, description only): six-set mean size error U | own K | rescale a=1; rescale over own K
+  179 photos, lost 0; per set NYUv2 33, KITTI 33, ETH3D 19, iBims-1 5, DDAD 50, HAMMER 39
+  MoGe-2: 0.149 | 0.088 | 0.088; rescale over K 0.2 [-5.9, 6.3]; over U 40.9 [28.5, 52.9]; KITTI U|K|resc 0.201 | 0.034 | 0.034
+  MetricAnything: 0.113 | 0.108 | 0.111; rescale over K -3.5 [-7.8, 0.0]; over U 1.5 [-13.5, 13.7]; KITTI U|K|resc 0.084 | 0.062 | 0.059
+  FoundationGeo: 0.119 | 0.097 | 0.100; rescale over K -3.5 [-8.9, 1.4]; over U 16.2 [-1.2, 34.3]; KITTI U|K|resc 0.055 | 0.062 | 0.068
+  UniK3D: 0.111 | 0.089 | 0.101; rescale over K -14.3 [-28.8, -3.2]; over U 8.4 [-12.4, 25.0]; KITTI U|K|resc 0.072 | 0.036 | 0.036
+  UniDepthV2: 0.120 | 0.097 | 0.098; rescale over K -0.1 [-8.2, 7.8]; over U 18.9 [7.8, 29.9]; KITTI U|K|resc 0.064 | 0.029 | 0.036
+  DepthPro2-H: 0.107 | 0.075 | 0.075; rescale over K -0.0 [-0.0, -0.0]; over U 29.7 [12.0, 44.0]; KITTI U|K|resc 0.092 | 0.078 | 0.078
+
+VERDICT (pre-set marks, W, six-set mean, a = 1, MoGe-type models)
+  MoGe-2: rescale over own K -1.9 [-4.1, 0.0]; HAMMER U 0.201, K 0.179, rescale 0.193 -> K harm absent, rescale not above U
+  MetricAnything: rescale over own K -7.4 [-10.0, -5.2]; HAMMER U 0.171, K 0.187, rescale 0.195 -> K harm present, rescale ABOVE U
+  FoundationGeo: rescale over own K -2.7 [-5.6, 0.3]; HAMMER U 0.154, K 0.210, rescale 0.220 -> K harm present, rescale ABOVE U
+  rescale ahead of own K with CI > 0: []; behind with CI < 0: ['MetricAnything']
+  VERDICT: UNCLEAR   (RELLIS-3D: not measured, no stored field of view)

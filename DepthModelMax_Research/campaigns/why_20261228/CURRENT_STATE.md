@@ -1,0 +1,182 @@
+# Diagnosis runs: current state (2026-12-28 evening)
+
+**Queued on the RTX 4080 at 21:40 on the owner's word ("run them first").**  They start when the level field's long
+pass ends (about 22:13) and should end about 04:00; the paused study then continues by itself.
+
+Checked before queueing: all seven designs took training steps and predicted on the graphics card (peak 4.9 GB); the
+three new module entry points each did a two-step run with scoring on the real 9,049 photos (same data digest
+6d2a85dbcf15 as the controls; the trial runs were deleted); `detail_vitb`'s weights are downloaded
+(`manifests/downloads_20261228.json`).
+
+Source: three outside reviews (GPT-6.3-astra, GPT-6.2-astra-pro, GPT-6.2-sol-pro, via a sandboxed OpenCode job) given our
+code, the MoGe-2 copy's code and the finished results.  Their code is in `research_reset/match/variants_{loss,arch,scale}.py`
+(22 designs; all built and took two training steps on the 4080's processor; the ViT-B ones without pretrained weights).
+
+Their claims, checked against the code:
+- Right: the base design loads only encoder blocks 1-8 of 12 (`candidates.py`, `load_encoder`).
+- Wrong: the reported constructor bug in `variants.py` (`ds` does have a bias).
+- Right but intended: `detail_ray` trains half of its unknown-camera photos with the true camera's rays; test time always
+  uses estimated rays.  Read the study's ray comparison with that in mind.
+- Not checked against the photo convention: a half-pixel offset in the augmented intrinsics (`data.py`).  It applies to
+  every model alike.
+
+Runs: `rtx4080/manifests/jobs.json` (7, hypotheses in `PREREG.md`), about 6 h.
+
+If the machine restarts: start them again with
+`nohup setsid sh DepthModelMax_Research/campaigns/why_20261228/rtx4080/run_after.sh > /dev/null 2>&1 &` (finished runs
+are skipped), and start the study with `run.sh` once they are over.
+
+## Check-ins and analysis (22:15-22:30)
+
+The new set started at 22:12.  A recurring check every 30 minutes was set in the owner's Claude session (session-only):
+progress, failures, `diagnose.py` on newly finished runs, findings in `ANALYSIS.md`.
+
+## Overnight (from 2026-12-28 about 23:30)
+
+Owner, going to sleep: decide at every checkpoint how to proceed, consulting the Opus agent and OpenCode.
+- Limits kept: one training at a time on the 4080; existing data and weights only; no paid compute; study paused, not
+  discarded; scores ranked on development photos only, hypotheses written in PREREG.md before results.
+- Wake-ups: `research_reset/match/remote/watch.py` (background) and an hourly scheduled check.
+- Consultation on the next runs started (Opus agent; gpt-6.3-astra and gpt-6.2-sol-pro through OpenCode).
+- New photos: merged training lists built on the 4080 by `remote/train_more.py --make` (ARKit 26,099 photos / 447 scenes,
+  Hypersim 6,780 / 113; 20 new Hypersim scenes, 1,200 photos, held out as extra test scenes).
+- Running set ends about 03:45; the paused study then resumes by itself unless a new queue is put ahead of it.
+- 23:34: overnight queue chained behind the diagnosis set (`../overnight_20261229/`): detail12 on all photos, MoGe-2 copy
+  on all photos, detail12 on all photos for 16,000 steps; about 03:47 to 07:17.  The old hand-over script (which would
+  have resumed the study at 03:47) was stopped; the new one resumes the study only after the overnight list is empty.
+  Add runs by editing `../overnight_20261229/rtx4080/manifests/jobs.json` on the 4080 (read again before every run).
+- Restart if the machine reboots: `nohup setsid sh DepthModelMax_Research/campaigns/overnight_20261229/rtx4080/run_after.sh > /dev/null 2>&1 &`
+- 01:28: W5 came in (MoGe-2's lead is its loss).  Consulted Opus, astra, sol (`reviews/ADVICE_*.md`).  New order, registered
+  as stage 3 in `../overnight_20261229/PREREG.md`: moge5 (old photos) -> detail12_all -> moge5 size-apart -> moge_s_all +
+  rescore -> moge5 all -> detail12 16k.  About 80 min per MoGe-loss run.  Next decision: when moge5 finishes (about
+  04:40): if it beats or matches reference_fit, queue seed 1 of it and of the copy.
+
+### Checkpoint 03:48 (replaces the earlier stage-3 order; rules in `../overnight_20261229/PREREG.md`, stage 4)
+Done: detail12_moge5 0.224 (bar 0.217); calibrated 0.2172 against the copy's 0.2159.  Results in
+`../overnight_20261229/ANALYSIS.md`.
+Queue: detail12_all (running) -> detail12_moge5_all -> moge_s_all -> reference_fit_all -> detail12_moge5_rel_all ->
+moge_s_all seed 1 -> reference_fit_all seed 1.  Ends about 10:30.
+Next checkpoints: (1) after detail12_all, apply the data rule: use all photos unless raw is not better overall or one set
+is over 2 % worse; if old photos win, drop or move the all-photo jobs.  (2) once the leading recipe is known, queue our
+seed 1.  (3) Score each new model with the size constant too (`remote/calibrate.py --runs ...`).
+
+### Checkpoints 4 and 5 (04:37; rules in `../overnight_20261229/PREREG.md`, stage 5; replaces the queue above)
+Done: detail12_all 0.211 (data rule: use all photos).  Found: the camera guess fails outside the training cameras and
+reads blur as a long lens (`../overnight_20261229/ANALYSIS.md`).
+Queue: detail12_moge5_all (running) -> moge_s_all -> reference_fit_all -> detail12_blur_all -> detail12_metric_all ->
+moge_s_all seed 1 -> reference_fit_all seed 1.  `rel` dropped.
+Next: (1) after moge5_all, recipe = MoGe-style loss if shape is 4 % better than detail12_all with raw not worse, else
+plain.  (2) After the two screens run `python -m research_reset.match.remote.camera --out .../camera_screen.json --runs
+detail12_blur_all__long,detail12_metric_all__long` (MATCH_CAMPAIGN = overnight) and apply stage 5.  (3) If blur passes,
+give the copy the same augmentation (needs a `moge_s` variant with `variants_twelve.Soft`), replace the unblurred copy
+seed 1 with it, and queue our final recipe.
+
+### 05:22: recipe = MoGe-2 terms (detail12_moge5_all 0.197)
+Queue now: moge_s_all (ends ~07:15) -> reference_fit_all -> detail12_moge5_blur_all (~73 min, control
+detail12_moge5_all) -> detail12_metric_all (control detail12_all) -> moge_s_all seed 1 -> reference_fit_all seed 1.
+No new reviewer round here: the choice follows their last one.  Next round when the copy's all-photo score is in.
+After the blur run: camera.py on it, apply stage 5; if it passes, queue `moge_s_blur` (all photos) + `rescore_fit
+--source moge_s_blur_all__long` as `reference_fit_blur_all`, then seed 1 of both, in place of the unblurred copy seed 1.
+
+### 08:23: blur passed, so the recipe is detail12_moge5_blur (stage 6 of PREREG)
+Queue: detail12_metric_all (registered screen, fallback only) -> moge_s_blur_all + fit -> ours seed 1 -> copy seed 1 +
+fit (two-seed verdict about 14:10) -> ours seed 2 -> copy seed 2 + fit (about 17:20).  The unblurred copy seed 1 was
+removed.  Then: the confirmation set once (`remote/confirm.py`) after the dev verdict is written; after that edge/shape
+screens and `--zoom-max 1.6` with blur, per the checkpoint-6 reviews.
+
+### %H:%M: checkpoint 8 (two seeds in; three reviewers: `reviews/SWING_*.md`)
+Two-seed reading: level, not proven; seed 1 already excludes "matches" for this recipe.  Registered before any seed-2 or
+averaged-weight result (overnight PREREG, checkpoint 8): confirmation set HELD; averaged weights (screen, side copy, no
+change to training); ours 16,000 steps x2 (screen).  Queue: copy seed 2 + fits (live, averaged) -> ours 3 -> copy 3 ->
+ours 16k seeds 0, 1 -> ours 4; ends about 01:30 on 12-30, then the paused study resumes by itself.
+`train.py --ema-run` checked on the 4080: with one thread, weights with and without it are bit-identical.
+
+### 15:12: speed check (owner asked why the end time moves)
+Card 64-79 % busy, processor 1.2 of 32 cores.  Preparing one batch takes 0.11 s (files 0.03, augmentation 0.07) against
+0.46 (ours) and 0.86 s (copy) a step, prepared ahead: loading is not the limit.  Anything that would fill the card
+(mixed precision, larger micro-batches, compiling) changes the numbers slightly: decide before a round, not inside one.
+The end moved because checkpoint 8 added 10 jobs; a `./progress -w` left running since before shows the old estimate.
+
+### 15:45: owner asked to fix the scene size; reviewers at maximum reasoning, Opus may run locally
+Mac working set in `.scratch/size_20261229` (ledger `manifests/size_copy_20261229.json`; delete when the round closes;
+no confirmation photos).  Running: Opus (effort max, up to about 2 h of Mac compute), gpt-6.3-astra#max and
+gpt-6.2-sol-pro#max (read only).  Next: compare, decide, register, queue ahead of the less useful queued runs.
+
+### 17:35: size round decided and queued (PREREG stage 8)
+Opus's cause (grey border from zooming out; our focal guess 5-6 % long on untouched photos) and its centring gain
+(0.208 -> 0.194 over seeds 0-2) checked by the lead on the Mac copy.  Code: `train.py --still`, `remote/centre.py`,
+`remote/gate_still.py` (applies 8b and rewrites the queue).  Dropped: our seed 4, the copy's seed 3.  Reading it:
+`experiments/gate_still/result.json`, and the "size corrected (both)" line of `./progress`.
+
+### 21:49: owner said "switch": untouched photos carried forward (PREREG stage 9)
+8b itself: not adopted (margin test).  Queue: copy with still views seeds 0-2, then ours 16,000 steps with them; about
+08:30 on 12-30.  The paused study still resumes by itself after the queue.
+
+## Night of 12-29, 23:05
+The owner went to sleep asking to keep monitoring and "do what you can to get an improvement" (read as the yes to the
+tilted-lens download asked just before; they were told so).  Done: queue reordered (copy still s0, lr 3e-5, lr 1e-4, 16k
+still s0 s1, copy still s1 s2); `remote/tilt_data.py` verified and fetching 159 scenes on the 4080 (about 4 GB, log
+`.scratch/tilt_data_20261230/fetch.log`); stage 11 registered in PREREG.
+Next, in order:
+1. When fetch.log says "done": on the 4080 run `python -m research_reset.match.remote.train_tilt --make`, then add to
+   jobs.json, right after the lr1e4 job: module `remote.train_tilt`, run `detail12_moge5_blur_all_still_rooms__long`, args
+   `--model detail12_moge5_blur --sources arkit,hypersim --steps 8000 --seed 0 --still 0.5 --ema-run
+   detail12_moge5_blur_all_still_rooms_ema__long`.
+2. Judge stage 10 (lr) and stage 11 by PREREG; queue seeds 1 and 2 for whatever passes; if both pass, register a run
+   with both before queueing it.
+3. After the runs that use them: delete tilt_data_20261230 and merged_train_20261230 (ledger manifests/tilt_data.json).
+
+00:00: rooms fetched and listed; `detail12_moge5_blur_all_still_rooms__long` queued after lr 1e-4 (step 1 above done).
+
+01:03 on 12-30: lr 3e-5 failed (shape 10 % worse); lr 1e-4 stopped, lr 3e-6 queued after the rooms run.  Rooms run started
+01:02 (about 1 h).  When it finishes: judge by PREREG stage 11; a pass queues seeds 1 and 2 ahead of the 16k runs.
+
+02:06 on 12-30: rooms passed the one-seed screen (stage 11).  Running lr 3e-6; then rooms s1, s2, copy rooms s0 (+scoring).
+When rooms s2 finishes (about 05:10): apply the stage 11 adoption rule on three-seed means.  If adopted: before the 16k
+runs start (or stop them early), replace the two 16k still runs (old list) with 16k on the rooms list (register first),
+add copy rooms s1, s2, and move the old-list copy s1, s2 to the end.  If lr 3e-6 passes, queue its seeds 1 and 2.
+
+03:07: lr 3e-6 failed (no change); stage 10 closed.  Rooms s1 running; the decision at rooms s2 is unchanged.
+
+05:13 on 12-30: rooms ADOPTED (shape -4.6 %, raw unchanged).  Queue: copy rooms s0 (running), 16k rooms s0 s1 (stage 12),
+ViT-B ours (stage 13, `remote/vitb.py`), copy rooms s1 s2, old-list copy s1 s2; then the paused study resumes.  Ask the
+owner: drop the old-list copy s1 s2 (4 h, superseded), and whether the paused study should still resume.
+
+09:13 on 12-30 (owner): old-list copy s1 s2 dropped; study ON HOLD (its processes stay stopped on the 4080; the wrapper
+that would have continued them was stopped; to resume: `kill -CONT 6736 7265 32551`, valid until that machine restarts).
+Queue now: 16k rooms s1, ViT-B ours, copy rooms s1 s2; ends about 16:00, then the machine is free.
+16k s0 (one seed): shape 0.0957 against 8k's 0.1022 (ARKit -6 %, Hypersim -6 %), raw unchanged; bar is 8 % on seed means.
+
+10:46 on 12-30: audit done (overnight_20261229/AUDIT_20261230.md).  Stage 14 (finest patch loss, ours and copy) is queued
+after the copy's repeats; read it, and stages 12 and 13, with and without the shared buildings (remote/clean_dev.py).
+After the queue: fix geometry_probe.scale_rho.  The owner wants agents on Claude Opus 5.5 (subagent type opus-5-5).
+
+11:16 on 12-30: stage 12 read (ANALYSIS.md): 16k is 5-7 % better on shape in both seeds, under the 8 % bar; not adopted.
+Queue: ViT-B ours, copy rooms s1 s2, then the stage-14 screen.
+
+13:06 on 12-30: stage 13 passes on seed 0 (ViT-B: shape -17 %, raw -12 %; clean -13 %, -8 %).  Seeds 1, 2 queued at the end.
+Asked the owner: a ViT-B-size MoGe-2 copy next (fair opponent), or distil into the small model?  Not built yet.
+
+13:34 on 12-30: ViT-B MoGe-2 copy built (remote/copyb.py, 104.7 M, peak 7.3 GB, no checkpointing) and queued, 3 seeds (stage
+15), after ours ViT-B seeds 1, 2; queue ends about Thu morning.  Owner: "get a winner, consult everyone": GPT and Opus
+advice being collected.  Judge stages 11 and 15 with remote/verdict.py --margin-share 0.05, with and without
+--without ai_008_003,ai_037_008.  Sealed photos only on the owner's word.
+
+13:51 on 12-30: four reviewers consulted (two GPT, Opus 5.6, Opus 5.5).  Stage 16 registered before the copy's seeds 1, 2.
+Queued before the ViT-B copy: ours-S 16k seed 2, taught-by-ViT-B screen, 1,600-token screen, mirrored scoring of the six
+primary runs.  Primary: stage 11's S against S on the rooms, raw, remote/verdict.py --margin-share 0.05 (now also needs a
+t-interval below zero), with and without --without ai_008_003,ai_037_008.  Due: copy-S seeds 1, 2 about 17:30.
+To do before any sealed-photo run: confirm.py must average seeds and pair them (today it compares to the first run).
+
+15:12 on 12-30: copy-S rooms seed 1 in (fitted read-out lower): raw 0.2113 against ours 0.2019 (clean 0.2205 / 0.2003),
+shape 0.0980 against 0.1027 (clean 0.1000 / 0.1045).  Interim only: the registered verdict waits for seed 2 (about 17:25).
+
+17:25 on 12-30 (Mac restarted about 17:00; queue unaffected, watcher and hourly check running again): stage 11 primary
+verdict is "matches" on both readings (raw 0.1936 against 0.2097; clean 0.1935 against 0.2190; t-interval stops "beats"),
+shape 3 % behind.  Sealed photos unopened; advised waiting for tonight's screens, since they open once.
+
+18:30 on 12-30: stage 14 fails for our design (shape 0.1035 against 0.1022; no repeats).  Copy's version running; if it
+passes, repeat its seeds and redo stage 11 with the fuller copy.
+
+20:45 on 12-30: stage 14 fails for the copy too (shape unchanged; raw -2.6 % on one seed).  Fuller copy seeds 1, 2 queued
+last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all_still_rooms, seeds 0,1,2, both readings.

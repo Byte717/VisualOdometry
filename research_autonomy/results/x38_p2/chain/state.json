@@ -1,0 +1,342 @@
+{
+ "jobs": {
+  "E1": 2134916,
+  "E2": 2134917,
+  "E3": 2134918,
+  "PRE": 2134919,
+  "J1": 2134920,
+  "J2": 2134921,
+  "J3": 2134922,
+  "EVA": 2134923,
+  "EVB0": 2134924,
+  "EVB1": 2134925
+ },
+ "deploy": "git archive 2de64ed1:research_autonomy/code, tgz sha256 60d6fdaa\u2026; train_student.code_digest train_student.py 2c9d0e46\u2026, targets.py 96c48e49\u2026, augment.py 01e55681\u2026, fastloss.py 1bedfedf\u2026, moge.train.losses 2867fa9b\u2026, moge.model.v2 d70c1be8\u2026; the 20 frozen file sha256 equal the commit (SHA256_P2.txt); previous ra_y2 kept as ra_y2_prev_7c334d38",
+ "events": [
+  "2026-12-29T08:10:03-05:00 deployed commit 2de64ed1 to $VO/code/ra_y2 (DEPLOYED_Y2.txt, SHA256_P2.txt, CODE_DIGEST_P2.json)",
+  "2026-12-29T08:10:42-05:00 submitted the ten P2 jobs (E1 queued; the other nine held), --nice=10, -w ilab3: {\"E1\": 2134916, \"E2\": 2134917, \"E3\": 2134918, \"PRE\": 2134919, \"J1\": 2134920, \"J2\": 2134921, \"J3\": 2134922, \"EVA\": 2134923, \"EVB0\": 2134924, \"EVB1\": 2134925}",
+  "2026-12-29T08:56:18-05:00 released E2 (2134917): moge2 evaluation (U); our GPUs 3; projected total 17.25 GPU-h",
+  "2026-12-29T09:16:32-05:00 launch condition met: moge2_U and moge2_vitb_U have 40/40 Commons shards, no .part file, no ng_label_moge2* job",
+  "2026-12-29T09:16:33-05:00 k (p2_offset.py) started on ilab3 (CPU, nice 15)",
+  "2026-12-29T09:19:03-05:00 released E3 (2134918): parity evaluation (5%, U + K); our GPUs 1; projected total 15.83 GPU-h",
+  "2026-12-29T09:21:34-05:00 k = -0.01587 from 24998 pool photos (pool digest 5d93ad93e5f8666e)",
+  "2026-12-29T09:24:05-05:00 released PRE (2134919): preflight (online, batch 2); our GPUs 1; projected total 15.85 GPU-h",
+  "2026-12-29T09:26:35-05:00 preflight: 3.14 views/s, worst-view peak 16.19 GiB; P2(a) projection 1.621 GPU-h",
+  "2026-12-29T09:41:42-05:00 step 1 written: (b1) readable (E_B+k - E_L [0.02227658070755892, 0.008449064153408988, 0.03512264849691859]), design_ok True, PC4 pass",
+  "2026-12-29T09:41:42-05:00 released J1 (2134920): p2a_s0 training, 500 steps + identity; our GPUs 0; projected total 15.03 GPU-h",
+  "2026-12-29T10:36:47-05:00 p2a_s0 run check passed; identity PASS (max relative 1.04e-10 raw, 0.00e+00 EMA)",
+  "2026-12-29T10:36:47-05:00 released J2 (2134921): p2b_s0 training; our GPUs 0; projected total 15.23 GPU-h",
+  "2026-12-30T16:37:33-05:00 p2b_s0 run check passed",
+  "2026-12-30T16:37:33-05:00 released J3 (2134922): p2b_s1 training; our GPUs 0; projected total 15.05 GPU-h",
+  "2026-12-30T16:40:12-05:00 J3 (2134922, p2b_s1) held again by Y2 before it started: X38a was resubmitted (dev array 2152585 of 2 tasks -> validity -> four parallel fit lanes), so X38a alone may hold 4 GPUs and p2b_s1 (2 GPUs) would take our total to 6 > 4; the waiter (stopped 16:40, SIGTERM) now counts that peak and releases J3 when X38a + P2 fit in 4",
+  "2026-12-30T16:41:00-05:00 waiter code updated (peak demand of X38a/labelling by dependency level, array tasks expanded; re-hold of released unstarted P2 jobs; clean exit 4 after 3 consecutive NOT LOGGED IN polls; failed copies retried instead of stopping)",
+  "2026-12-30T16:46:00-05:00 waiter stopped (SIGTERM) for the lead ruling (our limit 6 while X38a runs); code updated, restarting",
+  "2026-12-30T16:45:20-05:00 released J3 (2134922): p2b_s1 training; our GPUs 0 running, X38a/labelling peak 4; projected total 15.05 GPU-h"
+ ],
+ "released": [
+  "E1",
+  "E2",
+  "E3",
+  "PRE",
+  "J1",
+  "J2",
+  "J3"
+ ],
+ "proj": {
+  "E1": 0.376,
+  "E2": 0.8,
+  "E3": 0.05,
+  "PRE": 0.2,
+  "J1": 1.621,
+  "J2": 5.8,
+  "J3": 5.711,
+  "EVA": 0.05,
+  "EVB0": 0.376,
+  "EVB1": 0.376
+ },
+ "gates": {
+  "labels": "2026-12-29T09:16:32-05:00",
+  "k_started": "2026-12-29T09:16:33-05:00",
+  "k": "2026-12-29T09:21:34-05:00",
+  "preflight": "2026-12-29T09:26:35-05:00",
+  "step1": "2026-12-29T09:41:42-05:00",
+  "identity": "2026-12-29T10:36:47-05:00",
+  "run_J2": "2026-12-30T16:37:33-05:00"
+ },
+ "status": {
+  "E1": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 1355,
+   "gpus": 1,
+   "limit_min": 75,
+   "start": "2026-12-29T08:54:42",
+   "end": "2026-12-29T09:17:17",
+   "reason": null
+  },
+  "E2": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 1990,
+   "gpus": 1,
+   "limit_min": 75,
+   "start": "2026-12-29T09:06:08",
+   "end": "2026-12-29T09:39:18",
+   "reason": null
+  },
+  "E3": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 254,
+   "gpus": 1,
+   "limit_min": 15,
+   "start": "2026-12-29T09:19:04",
+   "end": "2026-12-29T09:23:18",
+   "reason": null
+  },
+  "PRE": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 44,
+   "gpus": 1,
+   "limit_min": 20,
+   "start": "2026-12-29T09:24:05",
+   "end": "2026-12-29T09:24:49",
+   "reason": null
+  },
+  "J1": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 3260,
+   "gpus": 2,
+   "limit_min": 75,
+   "start": "2026-12-29T09:41:42",
+   "end": "2026-12-29T10:36:02",
+   "reason": null
+  },
+  "J2": {
+   "state": "COMPLETED",
+   "exit": "0:0",
+   "elapsed": 10280,
+   "gpus": 2,
+   "limit_min": 195,
+   "start": "2026-12-29T10:36:48",
+   "end": "2026-12-29T13:28:08",
+   "reason": null
+  },
+  "J3": {
+   "state": "RUNNING",
+   "exit": "0:0",
+   "elapsed": 663,
+   "gpus": 2,
+   "limit_min": 195,
+   "start": "2026-12-30T21:52:26",
+   "end": "Unknown",
+   "reason": "None"
+  },
+  "EVA": {
+   "state": "PENDING",
+   "exit": "0:0",
+   "elapsed": 0,
+   "gpus": 0,
+   "limit_min": 15,
+   "start": "Unknown",
+   "end": "Unknown",
+   "reason": "JobHeldUser"
+  },
+  "EVB0": {
+   "state": "PENDING",
+   "exit": "0:0",
+   "elapsed": 0,
+   "gpus": 0,
+   "limit_min": 75,
+   "start": "Unknown",
+   "end": "Unknown",
+   "reason": "JobHeldUser"
+  },
+  "EVB1": {
+   "state": "PENDING",
+   "exit": "0:0",
+   "elapsed": 0,
+   "gpus": 0,
+   "limit_min": 75,
+   "start": "Unknown",
+   "end": "Unknown",
+   "reason": "JobHeldUser"
+  }
+ },
+ "ours_gpus": 2,
+ "polled": "2026-12-30T22:03:29-05:00",
+ "ledger": {
+  "spent": 8.902,
+  "finished": 8.534,
+  "cap": 18.0,
+  "projected_total": 15.047
+ },
+ "labels_check": "moge2_U 40 0\nmoge2_vitb_U 40 0\nJOBS 0",
+ "waiting": {
+  "EVA": "waiting for J3",
+  "EVB0": "waiting for J3",
+  "EVB1": "waiting for J3"
+ },
+ "k": {
+  "k": -0.015869140625,
+  "photos": 24998,
+  "pool": 25000,
+  "pool_digest": "5d93ad93e5f8666e685289011b7878f41e8245cc5c76f824c232928126648585",
+  "skipped": {
+   "too_few_common_pixels": 2
+  },
+  "mean": 0.0025923912303811485,
+  "sd": 0.28837153988804226,
+  "quantiles_5_25_50_75_95": [
+   -0.38222045898437496,
+   -0.134765625,
+   -0.015869140625,
+   0.111328125,
+   0.47900390625
+  ],
+  "config_sha256": "52ca08a6f304a055690761fdd699e517894b5fe3f24bb66cc1d6f6f7be1b234d",
+  "seconds": 221.0
+ },
+ "preflight": {
+  "option": "online",
+  "B": 2,
+  "views_per_s": 3.142645718436887,
+  "worst_mem_gb": 16.193535804748535,
+  "run_mem_gb": 11.601327419281006,
+  "alloc_retries": 0,
+  "data_s": 0.0015997886657714844,
+  "gpu_h": {
+   "P2": 5.66,
+   "P3": 11.31
+  },
+  "device": "NVIDIA RTX 4500 Ada Generation"
+ },
+ "dev_reads": [
+  "2026-12-29T09:41:38-05:00 step 1: vitb_init, moge2, moge2_vitb_parity records (PC2-PC4)"
+ ],
+ "step1": {
+  "readable": true,
+  "denominator": [
+   0.02227658070755892,
+   0.008449064153408988,
+   0.03512264849691859
+  ],
+  "design_ok": true,
+  "plant": {
+   "0.0": 0.0221,
+   "0.25": 0.1688,
+   "0.5": 0.513,
+   "0.75": 0.8414,
+   "1.0": 0.9706
+  },
+  "plant_sets": [
+   "ZEDD",
+   "RELLIS-3D",
+   "FIORD",
+   "InSpaceType",
+   "CARLA",
+   "Infinigen",
+   "ORAD-3D"
+  ],
+  "plant_photos": 3029,
+  "raw_L_over_B": [
+   7.267728052465349,
+   0.8511544882685058,
+   12.972335846582611
+  ],
+  "raw_word": "ahead",
+  "raw_sets": [
+   "ZEDD",
+   "RELLIS-3D",
+   "FIORD",
+   "InSpaceType",
+   "CARLA",
+   "Infinigen",
+   "ORAD-3D"
+  ],
+  "pc4": true,
+  "parity": {
+   "U": {
+    "photos": 240,
+    "max": 0.0,
+    "median": 0.0
+   },
+   "K": {
+    "photos": 160,
+    "max": 0.0,
+    "median": 0.0
+   }
+  },
+  "lead_note_needed": false
+ },
+ "runs": {
+  "p2a_s0": {
+   "pool_digest": "5d93ad93e5f8666e685289011b7878f41e8245cc5c76f824c232928126648585",
+   "code": {
+    "train_student.py": "2c9d0e4681ed8974",
+    "targets.py": "96c48e49a0385c85",
+    "augment.py": "01e5568172a9f725",
+    "fastloss.py": "1bedfedf571c40d8",
+    "moge.train.losses": "2867fa9bfeeb71a5",
+    "moge.model.v2": "d70c1be8c7c62770"
+   },
+   "done": true,
+   "skipped": 0.0,
+   "steps": 500,
+   "zero_weight_frac": 0.0,
+   "stored_frac": 0.0,
+   "world": 2,
+   "identity": {
+    "model": {
+     "max_abs": 1.0408340855860843e-16,
+     "max_rel": 1.0408340855860843e-10,
+     "max_rel_in_tol": 2.6645352591003757e-08,
+     "worst": "encoder.backbone.blocks.5.mlp.fc2.weight",
+     "over": 0,
+     "exact_tensors": 336,
+     "tensors": 337,
+     "pass": true
+    },
+    "ema": {
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "max_rel_in_tol": 0.0,
+     "worst": null,
+     "over": 0,
+     "exact_tensors": 337,
+     "tensors": 337,
+     "pass": true
+    },
+    "pass": true,
+    "step": 500
+   }
+  },
+  "p2b_s0": {
+   "pool_digest": "5d93ad93e5f8666e685289011b7878f41e8245cc5c76f824c232928126648585",
+   "code": {
+    "train_student.py": "2c9d0e4681ed8974",
+    "targets.py": "96c48e49a0385c85",
+    "augment.py": "01e5568172a9f725",
+    "fastloss.py": "1bedfedf571c40d8",
+    "moge.train.losses": "2867fa9bfeeb71a5",
+    "moge.model.v2": "d70c1be8c7c62770"
+   },
+   "done": true,
+   "skipped": 0.0,
+   "steps": 2000,
+   "zero_weight_frac": null,
+   "stored_frac": null,
+   "world": 2
+  }
+ },
+ "other_demand": 1,
+ "other_levels": {
+  "0": 1
+ },
+ "rulings": [
+  "2026-12-30 (after 16:44) lead ruling: while X38a runs, our total may go up to 6 GPUs (group limit 8); P2 stays <= 2 GPUs. Release p2b1 now and proceed. Implemented in p2_chain.py as our limit = 6 while any X38a job is running or may start, else 4 (P2_RULES v3.1 said <= 4 in total)"
+ ],
+ "our_cap": 6
+}

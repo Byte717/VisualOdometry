@@ -1,0 +1,19 @@
+{
+ "inherit": "base.json",
+ "_doc": "2x2 (privileged x EXIF focal) on the EXIF photos, cell (0, 0): consensus of U labels, U focal. Pool = photos with fov_x_exif and U and K labels from all five teachers (identical in the four cells; data.require_exif, data.pool_teachers_k). The 2x2 separates H2 (K-label depth) from H4 (EXIF focal) and measures their interaction.",
+ "data": {
+  "require_exif": true,
+  "pool_teachers_k": [
+   "moge2",
+   "metricanything_pointmap",
+   "foundationgeo",
+   "unik3d",
+   "unidepth_v2"
+  ]
+ },
+ "target": {
+  "privileged": false,
+  "use_exif": false,
+  "focal_from": "U"
+ }
+}

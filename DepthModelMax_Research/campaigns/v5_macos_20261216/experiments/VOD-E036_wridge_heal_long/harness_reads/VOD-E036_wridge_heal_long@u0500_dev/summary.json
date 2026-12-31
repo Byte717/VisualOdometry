@@ -1,0 +1,271 @@
+{
+ "status": "complete",
+ "exit_code": 0,
+ "detail": null,
+ "failure_fraction": {
+  "U": 0.0,
+  "K": 0.0,
+  "Kc": 0.0
+ },
+ "warnings": [],
+ "started": 1798352986.4167302,
+ "finished": 1798353066.687985,
+ "wall_s": 80.27125477790833,
+ "model": "VOD-E036_wridge_heal_long@u0500",
+ "tokens": 1200,
+ "device": "mps",
+ "device_fallback": null,
+ "precision": "fp32",
+ "batch": 1,
+ "decode_grid": "image",
+ "max_area": 400000,
+ "readouts": [
+  "U",
+  "K",
+  "Kc"
+ ],
+ "shared_forward": true,
+ "frames": {
+  "in_file": 236,
+  "selected": 104,
+  "excluded_by_split": {
+   "train": 132
+  },
+  "resumed_done": 0,
+  "processed_this_process": 104,
+  "not_run": 0
+ },
+ "counts": {
+  "dev_select/U/ok": 104,
+  "dev_select/K/ok": 104,
+  "dev_select/Kc/ok": 104
+ },
+ "latency": {
+  "bench": {
+   "frame": "37735e05ee01fdfe",
+   "input_hw": [
+    548,
+    730
+   ],
+   "gt_hw": [
+    548,
+    730
+   ],
+   "warmup": 5,
+   "repeats": 50,
+   "median_s": 0.40536777100010113,
+   "p10_s": 0.39865380000005646,
+   "p90_s": 0.4070394212003066,
+   "mean_s": 0.403844705060028,
+   "note": "forward only (encode + decode), synchronized, E001 logger detached"
+  },
+  "per_frame": {
+   "n": 101,
+   "median_s": 0.43075004199999967,
+   "p10_s": 0.42117275000009613,
+   "p90_s": 0.43874429200013765,
+   "mean_s": 0.43162950498021074,
+   "warmup_excluded": 3,
+   "note": "scoring pass; E001 logger attached (synchronizing hooks) when memlog=e001; inputs vary in size"
+  },
+  "readout": {
+   "n": 101,
+   "median_s": 0.008344999999735592,
+   "p10_s": 0.007945792000100482,
+   "p90_s": 0.013019166999583831,
+   "mean_s": 0.009269153881168767
+  }
+ },
+ "memory": {
+  "mps_current_allocated_peak": 6081097216,
+  "mps_driver_allocated_peak": 7080427520,
+  "process_max_rss": 5097979904,
+  "e001_logger": {
+   "mode": "e001",
+   "global_max": {
+    "alloc": 6169849856,
+    "driver": 7080427520,
+    "rss": 2998124544,
+    "footprint": 9883749832
+   },
+   "global_max_phase": {
+    "alloc": "mask_head",
+    "driver": null,
+    "rss": "mask_head",
+    "footprint": "mask_head"
+   },
+   "peak": {
+    "alloc_phase": "mask_head",
+    "alloc_value": 6169849856,
+    "alloc_growth_phase": "neck",
+    "alloc_growth_value": 10253624320,
+    "driver_phase": "encoder",
+    "driver_value": 7080427520,
+    "driver_growth_phase": "encoder",
+    "driver_growth_value": 96468992,
+    "rss_phase": "mask_head",
+    "rss_value": 2998124544,
+    "rss_growth_phase": "mask_head",
+    "rss_growth_value": 3342336,
+    "footprint_phase": "mask_head",
+    "footprint_value": 9883749832,
+    "footprint_growth_phase": "encoder",
+    "footprint_growth_value": 577978368,
+    "primary_metric": "alloc",
+    "peak_phase": "mask_head"
+   },
+   "n_samples": 18928,
+   "file": "memory.csv"
+  },
+  "sampling": "MPS has no peak counter: maxima over hook samples"
+ },
+ "dump": {
+  "dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E036_wridge_heal_long/harness_reads__VOD-E036_wridge_heal_long@u0500_dev",
+  "bytes": 82070100,
+  "dtype": "float16",
+  "note": "scratch; delete after analysis (campaign cleanup rule)"
+ },
+ "descriptive_means": [
+  {
+   "split": "dev_select",
+   "family": "ARKitScenes",
+   "mode": "K",
+   "n_frames": 32,
+   "n_groups": 8,
+   "mean_raw_absrel": 0.06542342868726671,
+   "mean_s_i": -0.0032545605366915793,
+   "mean_oracle_absrel": 0.027428580668291333,
+   "mean_delta1": 0.9601392018044594,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.06542342868726671,
+   "mean_focal_log_err": 2.7395556556121083e-08
+  },
+  {
+   "split": "dev_select",
+   "family": "ARKitScenes",
+   "mode": "Kc",
+   "n_frames": 32,
+   "n_groups": 8,
+   "mean_raw_absrel": 0.06408213163833418,
+   "mean_s_i": -0.002267245738736724,
+   "mean_oracle_absrel": 0.02666454646685791,
+   "mean_delta1": 0.9609586015593665,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.06408213163833418,
+   "mean_focal_log_err": 0.012980455314722129
+  },
+  {
+   "split": "dev_select",
+   "family": "ARKitScenes",
+   "mode": "U",
+   "n_frames": 32,
+   "n_groups": 8,
+   "mean_raw_absrel": 0.09831023044132739,
+   "mean_s_i": -0.015247695807062062,
+   "mean_oracle_absrel": 0.026664546477182218,
+   "mean_delta1": 0.9098912558443863,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.09831023044132739,
+   "mean_focal_log_err": 0.012980455314722129
+  },
+  {
+   "split": "dev_select",
+   "family": "Argoverse2",
+   "mode": "K",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.1515904573064359,
+   "mean_s_i": 0.016787131691269747,
+   "mean_oracle_absrel": 0.13688964955436933,
+   "mean_delta1": 0.8286436919490965,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.15059527665645323,
+   "mean_focal_log_err": 1.2188981091668613e-08
+  },
+  {
+   "split": "dev_select",
+   "family": "Argoverse2",
+   "mode": "Kc",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.16024232999940521,
+   "mean_s_i": -0.04317321102244645,
+   "mean_oracle_absrel": 0.13669956428724606,
+   "mean_delta1": 0.8400748669663298,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.15899604911270365,
+   "mean_focal_log_err": -0.10568959817220265
+  },
+  {
+   "split": "dev_select",
+   "family": "Argoverse2",
+   "mode": "U",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.16731708465846518,
+   "mean_s_i": 0.06251637793471888,
+   "mean_oracle_absrel": 0.13669956427352564,
+   "mean_delta1": 0.8140729379771577,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.16639294674646232,
+   "mean_focal_log_err": -0.10568959817220265
+  },
+  {
+   "split": "dev_select",
+   "family": "Taskonomy",
+   "mode": "K",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.05822887125272057,
+   "mean_s_i": 0.014567152758017815,
+   "mean_oracle_absrel": 0.03676438770045234,
+   "mean_delta1": 0.9669463679729395,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.05822887125272057,
+   "mean_focal_log_err": 4.380074615559198e-09
+  },
+  {
+   "split": "dev_select",
+   "family": "Taskonomy",
+   "mode": "Kc",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.05683094583746224,
+   "mean_s_i": 0.00800767696285864,
+   "mean_oracle_absrel": 0.03849974662355198,
+   "mean_delta1": 0.9671832195183688,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.05683094583746224,
+   "mean_focal_log_err": -0.030104840097022786
+  },
+  {
+   "split": "dev_select",
+   "family": "Taskonomy",
+   "mode": "U",
+   "n_frames": 36,
+   "n_groups": 9,
+   "mean_raw_absrel": 0.07144250774075785,
+   "mean_s_i": 0.038112512993068656,
+   "mean_oracle_absrel": 0.03849974663320846,
+   "mean_delta1": 0.9562632737466252,
+   "mean_coverage": 1.0,
+   "mean_raw_absrel_masked": 0.07144250774075785,
+   "mean_focal_log_err": -0.030104840097022786
+  }
+ ],
+ "protocol": {
+  "label": "common <= 0.4 MP",
+  "registered": true,
+  "score_grid_frames": {
+   "joint": 104
+  },
+  "min_pixels": 50,
+  "intrinsics": "U (recovered), K = K_a (GT fx/W -> fov_x), Kc (U x f_K/f_U)",
+  "alignment": "raw primary; oracle-scalar and median-aligned are diagnostics",
+  "mask": "apply_mask=False per row here; analyze applies the common mask",
+  "tokens": 1200,
+  "precision": "fp32",
+  "device": "mps"
+ },
+ "exposure": "MoGe-2 trained on all five families, with unknown splits. This favours the teacher and any student distilled from it. Dev numbers are not evidence of generalization. (l.3880; ARKitScenes, Argoverse 2 and Taskonomy are home-field for the teacher: exposed, diagnostic only; VOD-PREREG section 2.)"
+}

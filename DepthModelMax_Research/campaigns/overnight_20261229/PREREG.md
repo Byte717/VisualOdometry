@@ -1,0 +1,351 @@
+# Overnight runs, 2026-12-29 (written 2026-12-28 about 23:30, before any of them started)
+
+Owner's instruction: decide at each checkpoint, consulting the Opus agent and OpenCode.  Their plans:
+`../why_20261228/reviews/PLAN_opus.md`, `PLAN_gpt63astra.md`, `PLAN_gpt62sol.md`.  All three: train the 12-layer design on
+old and new photos first, then the MoGe-2 copy on the same photos; do not resume the 8-block study as it stands.
+
+## Data
+"all" = old training photos plus the new downloads, minus the confirmation set (`remote/train_more.py`).
+ARKit 24,099 photos / 407 rooms; Hypersim 6,780 / 113 scenes.  Confirmation: 40 new ARKit rooms (2,000 photos) and 20
+Hypersim scenes (1,200 photos) from buildings no earlier split used.  It may veto a finding, never rank candidates.
+Every run: fresh DINOv2-S, batch 6 ARKit + 2 Hypersim, train.py defaults, seed 0 unless said.
+
+## Stage 1 (queued now, starts when the diagnosis set ends)
+| run | compared with | hypothesis | 
+|---|---|---|
+| detail12_all (8k) | detail12, old photos (0.234) | more rooms lower the error, mostly its size part |
+| moge_s_all (8k) | moge_s, old photos (0.227); and detail12_all | the MoGe-2 copy gains too; the comparison on equal data |
+| detail12_all16k | detail12_all | four times the photos need more than 8,000 steps |
+
+## Rules (fixed before results)
+- Score: mean of arkit_dev and hypersim_dev raw AbsRel, camera unknown.  Report raw, shape and size error, with a
+  scene-paired bootstrap interval.  NYU, iBims, DIODE never choose.
+- A change "helps": raw 5 % better with both sets better; "shape gain": shape 8 % better on both with raw not worse.
+- Which photos later runs train on (a choice of pool, not a claim): all, unless raw is not better overall or either set is
+  more than 2 % worse.
+- Ours against the MoGe-2 copy on equal photos: "beats" if the raw difference (ours minus copy) has its 95 % interval
+  below zero; "matches" if the interval's upper end is below +0.011 (5 % of 0.227); otherwise behind or not told apart.
+  Either verdict needs seeds 1 of both, and the confirmation set agreeing in direction.
+- One seed is a screen, not a result.
+
+## Stage 2 (added 2026-12-28 23:50, after `detail_patches`, before stage 1 had started)
+| run | compared with | hypothesis |
+|---|---|---|
+| detail12_patches_all (8k) | detail12_all | the MoGe-like loss keeps its gain on 12 blocks: shape about 5 % better, raw about 3 % |
+
+Why: on 8 blocks it gave raw -4 % and shape -7 % on both sets (a signal under the bars); all three plans port it on such a
+signal.  Runs after `moge_s_all`, before the 16,000-step run.  If stage 1 says to train on the old photos, it uses those.
+
+## Amendment (2026-12-29 00:17, before `moge_s_all` had started): the bar is the copy read its best way
+The copy's own weights, read through the fitted camera readout (`reference_fit`), score 0.217 against 0.227 with its own
+readout (no ground truth used by either).  Ours is therefore compared with whichever readout scores lower for the copy,
+for the old photos and for all photos (`reference_fit_all`, added after `moge_s_all`).
+
+## Stage 3 (written 2026-12-29 01:28, before any overnight run had started)
+W5: MoGe-2's own network with our simple loss scores 0.239 against 0.217 with its loss, and our design (0.234) is at least
+as good as that network under the same loss.  Advice: `../why_20261228/reviews/ADVICE_*.md`.
+
+`detail12_moge5` = detail12's network and loss, plus 5 x MoGe-2's global, patch and (rendered only) edge terms, called as
+the copy calls them, one photo at a time, on the predicted relative depth unprojected with the TRUE camera.  No normal
+term (from points it pulled 6.5 x as hard as our terms per pixel).  Measured pull of the global term at weight 5 on
+16 x 16 blocks: 1.6 x our terms (trained detail12, real photos).
+`detail12_moge5_split` = the same with our own size and shape apart (shape 0.5, size 1 estimated + 0.5 true camera).
+
+Order (replaces stages 1 and 2; `detail12_patches_all` dropped: its terms are a subset of these):
+| # | run | photos | compared with | hypothesis |
+|---|---|---|---|---|
+| 1 | detail12_moge5 | old | detail12 0.234; reference_fit 0.217 | the loss closes most of the gap: shape 10 % better |
+| 2 | detail12_all | all | detail12 0.234 | more rooms lower the error |
+| 3 | detail12_moge5_split | old | detail12_moge5 | size apart adds shape or size accuracy |
+| 4 | moge_s_all, reference_fit_all | all | moge_s / reference_fit, old | the bar on equal photos |
+| 5 | detail12_moge5_all | all | reference_fit_all, detail12_all | the best loss, on the pool rule 2 chooses |
+| 6 | detail12_all16k | all | detail12_all | 8,000 steps are too few for this much data |
+
+Rules as above.  "Beats" the copy: ours minus the copy (lower readout), raw, 95 % scene interval below zero; "matches":
+its upper end below +0.011.  Seeds 1 of both, and the confirmation set, are needed for either claim.
+
+## Test A (written 03:36, before it ran): one size constant per model
+On 2 photos of each newly downloaded ARKit room (unseen by the old-photo models, confirmation rooms excluded), for
+detail12_moge5, detail12, detail_vitb and the copy (better readout): mean signed log size offset per room, and the
+constant that minimises raw AbsRel there, applied unchanged to development.  Report every model with and without it.
+Our design's offset is "real" at 0.04 or more, "chance" under 0.02 (Opus).  A calibrated score is a separate protocol:
+compare calibrated with calibrated only.  The confirmation set may veto.
+## Test B: the grey border
+Development photos at 0.8 on the grey canvas.  If the size offset moves by 0.04 or more, train the chosen loss with no
+zoom-out padding (`--zoom-min 1.0`); otherwise drop the idea.
+
+## Stage 4 (written 03:47, after `detail12_moge5` and Tests A and B; before `detail12_all` had a result)
+Advice: `../why_20261228/reviews/NEXT_*.md`.  Dropped: `detail12_moge5_split` (2 of 3 reviewers), `detail12_all16k`
+(all three, as an unconditional run), training without grey borders (Test B: our size moves by -0.01 on real photos).
+Queue: detail12_moge5_all, moge_s_all, reference_fit_all, detail12_moge5_rel, moge_s_all seed 1 and its rescore.  Our
+seed 1 goes in once the leading recipe is known.  If the data rule says old photos, `rel` runs on old photos and the
+copy's seed runs are dropped or moved to old photos.
+
+`detail12_moge5_rel`: the field's mean takes the gradient of |predicted / true - 1| (the score) in place of the metric
+term's log error.  Hypothesis: the size offset on close real photos falls.  Control `detail12_moge5` on the same photos.
+Adopt if dev raw improves by 0.003 or more, the signed size bias under 1 m moves 0.05 or more towards zero, and neither
+ARKit photos over 1 m nor Hypersim get more than 2 % worse.
+
+## Finding (04:14), and Test C written before it ran
+On NYU (diagnostic only) our focal guess is 0.24-0.27 too long in log terms (copy 0.10-0.12); on DIODE (narrow lens)
+every model, the copy included, is about 0.33-0.36 too short.  With the camera given, NYU raw is level with the copy.
+Development uses the training cameras, so it cannot see this.
+Test C (inference only, development photos, `remote/camera.py`): guessed focal length after blurring, after a 1.3x
+centre cut, and at 0.8 on the grey canvas.  Hypothesis (H-blur): our focal head reads resampling blur as a long lens,
+so blur alone raises our guess.  Supported if blur raises it by 0.05 or more.  NYU is never used to choose a fix.
+
+## Stage 5 (written 04:27, after Test C; before either run below started)
+Cause found in the data preparation (`frames.fit`): upright ARKit photos (57 % of real training photos, fx/W 1.11
+against 0.83) were cut to landscape and enlarged 1.33x, so in training a soft photo is a long lens.
+Advice: `../why_20261228/reviews/CAMERA_*.md`.
+Screens, plain loss, all photos, 8,000 steps, control `detail12_all` (same photos and augmentation draws):
+`detail12_blur` (75 % of training photos shrunk to 0.35-0.9 and enlarged, random filters; `variants_twelve.soften`) and
+`detail12_metric` (depth not multiplied by the guessed focal).
+Adopt either if on development: raw and shape are each no more than 2 % worse than the control; Gaussian blur, never
+trained on, changes predicted size by less than 0.03 (log, mean of the two sets); and raw on Gaussian-blurred photos is
+lower than the control's.  If both pass, the lower raw on blurred photos.  An adopted augmentation is given to the
+MoGe-2 copy as well before any comparison with it.  NYU and DIODE are reported, never used to choose.
+Dropped: `detail12_moge5_rel` (the size offset it was for has nearly gone, and it tunes only our model to the score).
+
+## Stage 5, amendment (written 05:18; `detail12_moge5_all` is in, no camera run has started)
+The recipe rule picks MoGe-2's terms (shape 10 % better than the plain loss on the same photos, raw 6.6 % better).  So the
+blur screen is run on the recipe, `detail12_moge5_blur` against `detail12_moge5_all`, with the same three conditions.  The
+`detail12_metric` screen stays on the plain loss against `detail12_all`.  If blur passes, the copy is trained with the
+same blur (`moge_s_blur`) before any verdict, and both get seed 1.
+
+## Stage 6: how the verdict is reached (written 07:22; before the blur result and before any seed-1 run)
+Reviews: `../why_20261228/reviews/VERDICT_*.md`.
+1. Recipe: with blur if `detail12_moge5_blur` passes the stage-5 gate, otherwise without (metric depth only if its screen
+   passes and then also passes with MoGe-2's terms).  The copy is trained with the same augmentation.
+2. Paired runs, same seed = same photos and augmentation draws: seeds 0 and 1 of both, then seed 2.
+3. Copy readout per seed: whichever of its own and the fitted one has the lower development raw.
+4. Difference = raw AbsRel, ours minus copy, camera guessed, averaged over seeds photo by photo (rooms are not counted
+   once per seed); interval by resampling rooms and scenes within each set.  "Beats": upper end below 0.  "Matches":
+   upper end below +0.011, and each seed's own difference below that bound too.  The limit does not move; if the interval
+   crosses it the result is "level, not proven within 5 %".  Shape and size are reported next to it.
+5. The confirmation set is scored once, after the development verdict is written down, as a veto only
+   (`remote/confirm.py`); no retuning or second candidate after it.  NYU, iBims and DIODE are reported beside every
+   verdict and never used to choose.
+Not building: the copy's point-map-then-solve camera (all three reviewers).  Edge or shape changes are screened after the
+repeat runs, one at a time against the chosen recipe.
+
+## Checkpoint 8 (written %H:%M; seeds 0 and 1 known, no seed-2 result, no averaged weights yet)
+Reviews: `../why_20261228/reviews/SWING_*.md` (all three agreed on the first three points).
+
+**Amendments to stage 6**
+1. The confirmation set is held, not scored after this verdict: there is no positive claim for it to veto, and it is the
+   only untouched set.  It is scored once, for the first recipe that earns "matches" or "beats" under a rule registered
+   before its runs.  (Stage 6 said to score it once the verdict was written; this needs the owner's agreement to undo.)
+2. Seed 1's difference (+0.025) already rules out "matches" and "beats" for this recipe.  The seed-2 pair still runs and
+   the verdict is written as registered; the difference under each fixed copy readout is reported beside it.
+3. Correction: photos, crops and zoom are matched between the two models by seed; the random blur draws are not (they
+   come from the global generator, which building the model advances differently).
+
+**Stage 7: averaged weights** (screen; changes no earlier verdict)
+Each run trains once and is scored twice: its last weights (control) and a running average of them
+(decay min(0.999, (1+step)/(10+step))).  Runs: ours seeds 3, 4; copy seeds 2, 3 (both readouts, lower per seed).
+Adopt the averaged weights for both models in later protocols only if, for each model over its runs, mean development raw
+is not higher than with the last weights and mean shape is not more than 2 % worse.  The spread over seeds of raw and of
+signed size is reported for both, with no threshold: two runs cannot establish it.
+
+**Stage 7b: longer training** (screen, our model only)
+`detail12_moge5_blur` for 16,000 steps, seeds 0 and 1, against its 8,000-step seeds 0 and 1 (last weights).  "Longer
+helps" if shape is at least 8 % better on both development sets (seed means) with mean raw not worse.  No verdict against
+the copy comes from this (the copy trained 8,000 steps); if it helps, the copy gets the same length first.
+
+**Ranking later candidates** (from all three reviews): shape on paired seeds; raw only as a guard, and a raw or size claim
+needs at least three paired seeds, shown with their range.
+
+The paused recurrent-depth study is left as arranged: it resumes when this queue ends.  Two reviewers would keep it
+paused (old photo set, 8-block base); it is the only test queued of looping and JEPA.
+
+## Stage 8: the size round (written %H:%M; seeds 0-2 known and explored; no seed-3 and no still-view result)
+Reviews: `../why_20261228/reviews/SIZE_*.md`.  Measured (Opus, checked by the lead on a Mac copy): the lean to "too
+big" is mostly our focal head guessing 5-6 % long on photos as they are (with the camera given the size is unbiased on
+training photos).  Training zooms 0.8-1.25, so no photo is ever exactly as it is and every zoom-out has a grey border; a
+3-pixel grey margin on a test photo moves our size by -0.06 to -0.07 (log).
+
+**8a. Centring** (`remote/centre.py`, after training, both models): size and focal constants from 2 photos per training
+room, as they are.  A separate protocol, "centred", reported beside the stage-6 verdict and never in place of it.
+Keep it as a standard step if on runs not yet seen (ours seed 3, then every later run) centred raw is lower than
+uncentred and camera-given raw is no more than 2 % worse.  The copy gets the same, both readouts, lower per seed.
+
+**8b. Still views** (`--still 0.5`: half of the training photos are taken as they are, so without zoom or border; same
+photos, crops and colour draws otherwise).  Ours seeds 0-2 against the same seeds without it, both uncentred.  Adopt if
+the 3-pixel margin moves size by less than 0.02 in every seed, mean raw is at least 5 % lower with both sets better,
+and shape and camera-given raw are each no more than 2 % worse.  If adopted, the copy gets the same photos (seeds 0-2)
+before any comparison with it.
+
+**Amendments** (before any result they affect)
+- Stage 7 (averaged weights): its pairs are every later run that keeps the average; our seed 4 and the copy's seed 3 are
+  dropped from the queue.
+- Stage 7b (16,000 steps): the two runs use whichever recipe 8b picks, against 8,000-step runs of that recipe.
+Not run: a per-photo size loss (two reviewers) and other size heads; Opus measured that the log-symmetric loss is not a
+cause and that attention, spatial and multi-layer readouts on frozen features give no consistent gain.
+
+**How 8b is applied** (17:35, before any still-view result): `remote/gate_still.py` measures the margin on every third
+development photo (both sets pooled) and takes raw, shape and camera-given raw as means over seeds 0-2.  The queue:
+centring of our seed 3 and of seeds 0-2 of both models; ours with still views, seeds 0-2, each also centred; the check;
+then, if adopted, the copy with still views (seeds 0-2, both readouts, averaged and centred) and ours at 16,000 steps
+with still views (seeds 0 and 1), otherwise ours at 16,000 steps as before.
+
+## Stage 9: untouched photos carried forward (written 21:49, after 8b's result; before any copy run with them and any 16,000-step run with them)
+8b stands: **not adopted** (margin 0.021 / 0.019 / 0.022 against 0.020).  The owner decided, on the lead's advice, to
+carry `--still 0.5` forward anyway.  It is a choice made after seeing the result and is reported as such; both OpenCode
+reviewers had advised keeping the old recipe on a failed check.
+- Runs: the MoGe-2 copy with still views, seeds 0-2 (own and fitted readout, averaged weights, centred); then ours at
+  16,000 steps with still views, seeds 0 and 1.  The old-recipe 16,000-step run started at 21:31 is stopped unscored.
+- Ours (still views, seeds 0-2, already seen) against the copy (still views, fresh): the rules of stage 6, lower copy
+  readout per seed.  Because ours was seen before this comparison was fixed, its verdict cannot open the confirmation set.
+- 16,000 steps: stage 7b's rule, against our 8,000-step still-view seeds 0 and 1.
+
+## Stage 10: the encoder's learning rate (written 22:00, before either run)
+Never varied so far (1e-5).  `detail12_moge5_blur --still 0.5`, seed 0, 8,000 steps, at 3e-5 and at 1e-4; queued after
+stage 9's runs.  Reference: our seven 8,000-step all-photo runs, shape 0.1070 (ARKit 0.0912, Hypersim 0.1228; spread 0.0010).
+A rate passes this one-seed screen if development shape is at least 4 % lower (at most 0.1027), neither set's shape is
+more than 2 % worse than its reference, and raw is at most 0.200.  A rate that passes is run on seeds 1 and 2 before it
+is used; it is then used for the copy too.
+
+## Stage 11: more rendered rooms (written 23:05 on 12-29, before the run; the download is under way)
+The 93 rooms added earlier used up every rendered scene with an ordinary camera.  Scenes with tilted lenses are now
+converted to ordinary views (`remote/tilt_data.py`; checked against the renderer's 3-D points on five scenes, one with a
+sheared pose: under 0.45 px, depth 0.02 %).  159 scenes are eligible (none shares a building with a development or
+confirmation scene; views narrower than focal 900 at 640 wide are dropped).  Both sources keep their share of a batch
+(6 ARKit + 2 Hypersim) and runs keep 8,000 steps, so only the rendered rooms' variety changes.
+Run: `detail12_moge5_blur --still 0.5`, seed 0, on the combined list (`remote/train_tilt.py`).
+Reference (our still-view seeds 0-2): ARKit shape 0.0913, Hypersim shape 0.1227, raw 0.1911.
+One-seed screen: passes if Hypersim development shape is at most 0.1178 (4 % lower), ARKit shape at most 0.0931 (2 %
+worse) and raw at most 0.1949 (2 % worse).  If it passes, seeds 1 and 2 are run; it is adopted if their three-seed means
+meet the same limits, and then the MoGe-2 copy is trained on the same list before any comparison between the two.
+Scene size on rendered rooms (reference 0.115, spread 0.011) is reported, and alone cannot pass or fail it.
+
+Queue order changed tonight to put the quick tests first: stage 10, stage 11, 16,000 steps, then the copy's seeds 1 and
+2.  No rule of stages 9 or 10 changes with the order.
+
+Stage 11, as prepared (written before the run): 154 scenes and 9,240 frames arrived (five skipped for a frame with no
+depth within 20 m), so the rendered list is 16,020 photos in 267 rooms, up from 6,780 in 113.  Views: scene median focal
+556-743 at 640 wide; one frame at 305 (a strongly sheared pose, verified to 0.1 px).
+
+## Stage 10, result and amendment (written 01:02 on 12-30, before the 3e-6 run)
+3e-5, seed 0: shape 0.1178 (ARKit 0.0990, Hypersim 0.1366), raw 0.2052.  Fails: shape 10 % worse than the reference 0.1070,
+both sets, raw over 0.200.
+Amendment: the 1e-4 run was stopped after about half a minute, before any score, because the step upward already fails by
+ten times the seed spread.  In its place 3e-6 (a third of the usual rate) runs, seed 0, after the stage 11 run, under the
+same pass rule (shape at most 0.1027, neither set 2 % worse, raw at most 0.200; a pass is repeated on seeds 1 and 2).
+
+## Stage 11, one-seed result (written 02:06 on 12-30, before seeds 1 and 2 and before any MoGe-2 run on these rooms)
+Seed 0 passes: Hypersim shape 0.1118 (limit 0.1178; reference 0.1227), ARKit shape 0.0925 (limit 0.0931), raw 0.1868
+(limit 0.1949).  Both sources' scene size barely moved.  Diagnostic only: NYU rose from 0.132 to 0.142.
+Seeds 1 and 2 are queued; the adoption rule is as registered.  The MoGe-2 copy on the same list, seed 0, is queued after
+them whatever they show (it cannot affect adoption).  If the rooms are adopted, the copy's seeds 1 and 2 follow, and the
+two are compared by stage 6's rules with the copy's lower readout in each seed; until then one seed is provisional.
+
+## Stage 10, closed (03:07 on 12-30)
+3e-6, seed 0: shape 0.1074 (ARKit 0.0930, Hypersim 0.1217), raw 0.1891.  Fails (shape at most 0.1027 needed; no change).
+The usual 1e-5 stays: faster is clearly worse, slower changes nothing.
+
+## Stage 11, result (written 05:13 on 12-30): the rooms are adopted
+Three-seed means: Hypersim shape 0.1128 (limit 0.1178; before 0.1227), ARKit shape 0.0914 (limit 0.0931; before 0.0913),
+raw 0.1936 (limit 0.1949; before 0.1911).  All three met.  The gain is in shape, on rendered rooms; raw and scene size
+did not improve.
+
+## Stage 12: 16,000 steps, on the rooms list (written 05:13, before either run)
+The two 16,000-step runs registered in stages 7b and 9 use the adopted list (`remote/train_tilt.py`), still views, seeds
+0 and 1, and are compared with the rooms' 8,000-step seeds 0 and 1 by stage 7b's rule (shape at least 8 % better on both
+development sets, mean raw not worse).  Their centred re-scorings are dropped: with still views centring changed nothing
+(seed 0: 0.1878 against 0.1866).
+
+## Stage 13: how much a bigger encoder buys (written 05:13, before the run)
+`detail12_moge5_blur_vitb` (`remote/vitb.py`): our model on DINOv2-B, 87.8 M parameters against 22.9 M; decoder, losses,
+data, steps and learning rates unchanged.  Rooms list, still views, seed 0, 8,000 steps.  Weights already on the machine.
+Reference (rooms seeds 0-2): shape 0.1021 (ARKit 0.0914, Hypersim 0.1128), raw 0.1936.  One-seed screen: the encoder is
+taken to be a real limit if shape is at most 0.0980 (4 % lower), neither set 2 % worse, raw at most 0.1975; a pass is
+repeated on seeds 1 and 2.  This is not a candidate for the smaller-than-MoGe-2 goal (the copy has 35.1 M): it measures
+what a bigger model would buy, which the owner asked about.
+
+Queue order after the MoGe-2 copy's seed 0 on the rooms: stage 12, stage 13, the copy's rooms seeds 1 and 2 (stage 11),
+then the old-list copy's seeds 1 and 2 (stage 9).
+
+## Owner's decision (09:13 on 12-30)
+The old-list copy's seeds 1 and 2 (stage 9) are dropped from the queue: the rooms list has replaced that recipe.  Stage
+9's three-seed comparison is therefore not completed; its seed 0 stands as one seed.  The paused recurrent-depth study is
+kept paused and no longer resumes by itself when this queue ends.
+
+## Amendment (10:27 on 12-30, after seeing stage 12 seed 0): the rendered development set
+Two of its five scenes (ai_008_003, ai_037_008; 120 of its 300 photos) are in buildings that also give training scenes:
+the first Hypersim split chose by scene, not by building.  The ARKit set is clean (30 visits, none trained on).  From now
+on a two-set or rendered verdict must hold on every photo AND without those two scenes (`remote/clean_dev.py`), so the
+change can only make a pass harder.  No Hypersim building is left unused, so a new clean set cannot be downloaded.
+Read without the two scenes: old list, the copy's shape lead over ours disappears (0.104 vs 0.107 -> 0.110 vs 0.111);
+stage 11 (more rooms) still holds (ours 0.111 -> 0.104).
+
+## Stage 14: MoGe-2's finest patch loss (registered before any result)
+Defect, found in an audit: both designs take the shape losses on every second pixel, where a level-64 patch holds at most
+29 points of a surface facing the camera and the loss needs 32.  On smooth wrong surfaces the term is 0.00000-0.00002
+there and 0.00002-0.0006 on every pixel.  It was silent in our design and in the MoGe-2 copy alike, so neither had it,
+and the copy did not have all of MoGe-2's losses.
+Change: `detail12_moge5_blur_fine` and `moge_s_blur_fine` (`remote/fine.py`) add that one level on every pixel for
+rendered photos.  Everything else is the rooms recipe, 8,000 steps, seed 0.
+Expected: a small effect or none; the term is a few percent of the coarser patch terms.
+Screen, one seed, each against its own design's rooms seed 0 (ours 0.1022, copy 0.0995 shape; the copy's read-out is the
+lower one): passes if shape, the mean of the two sets, is at least 3 % lower, neither set's shape is 2 % worse, and raw is
+not more than 3 % worse, on every photo and without the two scenes.  Pass: seeds 1 and 2.  Fail: recorded as no effect we
+can detect, and the recipe stays as it is.
+
+## Stage 15: the same comparison one size up (registered before any copy run at that size)
+Owner on 12-30: "Make a same-encoder-size MoGe-2 copy and queue it after the repeats", "get a winner, consult everyone".
+`moge_b_blur` (`remote/copyb.py`): the released ViT-B settings, 104.7 M, from DINOv2-B; losses, loss grid, data, steps and
+learning rates as the ViT-S copy; seeds 0-2, read through its own and the fitted read-out.  Against
+`detail12_moge5_blur_vitb` seeds 0-2 (87.8 M, 84 % of it).
+Judged by stage 6's rules (`remote/verdict.py --margin-share 0.05`): the copy's lower read-out per seed; "beats" if the raw
+interval by room and scene lies wholly below zero and every seed is below zero; "matches" if its upper end and every seed
+are below 5 % of the copy's mean raw.  The word must hold on every development photo AND without the two scenes that share
+a building with training.  Shape is reported the same way.
+The same two readings, by the same rule, apply to stage 11's ViT-S comparison (ours on the rooms against the copy's rooms
+seeds 0-2), written before the copy's seeds 1 and 2 have finished.
+A win is only announced after the sealed confirmation photos, opened once and only on the owner's word, agree.
+Not equal between the two designs, and to be said with any win: our recipe was chosen on these development photos and the
+copy's was not tuned; on real photos the copy has MoGe-2's LiDAR term set.
+
+## Stage 16: advice from four reviewers (written 13:48 on 12-30; copy-S seed 1 still training, its seeds 1 and 2 unseen)
+Owner: "get a winner, consult everyone".  Reviewers, independently: GPT-6.3-astra, GPT-6.2-sol-pro, Claude Opus (5.6),
+Claude Opus 5.5.
+
+**Primary comparison (unchanged, now named):** our ViT-S on the rooms list, seeds 0-2, against the ViT-S copy on the rooms
+list, seeds 0-2: 8,000 steps, last weights, camera guessed, raw, the copy's lower read-out per seed, on every development
+photo AND without the two scenes that share a building with training.
+
+**"beats" is made stricter** (stages 11 and 15): besides the registered interval and every seed below zero, a t-interval
+over rooms and scenes (Welch, the real and rendered sets weighted equally) must lie wholly below zero.  An interval that
+also resamples seeds is reported beside.  Shape and size are quoted next to every raw figure; "better" without a
+qualifier needs shape to be no more than 2 % worse as well, otherwise the claim is "lower raw error".
+
+**Secondary readings** (reported beside; chosen after seeing some of our results; cannot open the sealed photos):
+- A, equal training time: ours at 16,000 steps, seeds 0-2 (0 and 1 already seen), against the copy at 8,000 steps, seeds
+  0-2.  A run of ours takes 7,048 and 7,085 s, the copy's 6,986 s: equal within 2 %.  Same rules.
+- B, mirrored scoring (`remote/flip.py`): every run of both designs scored with each photo and its mirror image, log
+  depths averaged; the copy takes its better of mirrored or plain per seed.  Chosen after a check on 120 development
+  photos with older runs (ours raw -2.5 % and -2.9 %, copy 0 %).  Ours then costs 178 GFLOP against the copy's 351.
+
+**Screens of our ViT-S** (seed 0, rooms list, still views, 8,000 steps), each against the three-seed means of ours on the
+rooms (shape 0.1021, ARKit 0.0914, Hypersim 0.1128, raw 0.1936; without the shared scenes Hypersim 0.1172, raw 0.1935),
+on both readings.  A pass runs seeds 1 and 2 and is then judged against the copy by the primary rules, labelled as
+screened on development photos.
+- `detail12_moge5_blur_taught` (`remote/distil.py`): taught by our ViT-B run (seed 0), shape only, weight 0.5.  Pass: shape
+  at least 4 % lower, neither set 2 % worse, raw at most 3 % worse.  Any win from it is stated as "taught by our larger
+  model"; a claim about the design needs the copy taught the same way.
+- `detail12_moge5_blur_1600` (`remote/tokens.py`): 1,600 image tokens instead of 1,200.  Pass: shape at least 3 % lower,
+  neither set 2 % worse, raw at most 3 % worse.
+Not taken up: a wider decoder (a different 24.3 M decoder gave nothing), taps 2,6,9,12, room cycling, loss and camera-head
+changes, training-photo size calibration, the copy at 16,000 steps (only if reading A wins and the owner wants it).
+
+**Before the sealed photos are opened:** all six runs of the primary comparison in one command, seeds averaged photo by
+photo; the win is vetoed if the mean raw difference (ours minus copy) is zero or above.
+
+**Queue:** these run after our ViT-B seeds 1 and 2 and before the ViT-B copy, which still follows the repeats.
+
+## Stage 14, addendum (20:45 on 12-30: both screens seen; no seed 1 or 2 with the loss has run)
+Both screens fail on shape, so no recipe changes.  The copy's raw error did fall, 0.2096 to 0.2042 on seed 0 (the copy's
+three rooms seeds span 0.208-0.211), and the loss is one of MoGe-2's own, so for fairness `moge_s_blur_fine` seeds 1 and 2
+are run at the END of the queue and stage 11's comparison is also reported against that fuller copy, by the same rules.
+The registered verdict is not replaced; if this reading is worse than "matches", that is said with every claim.

@@ -1,0 +1,105 @@
+{
+ "_doc": "X38 P3 programme defaults (all arms inherit; every other key takes train_student.DEFAULTS). Env (train.sbatch sets defaults): NG = shard root (node-local), MOGE2_VITB = MoGe-2 ViT-B model.pt (a glob is resolved: $VO/weights/hf/hub/models--microsoft--moge-2-vitb-normal/snapshots/*/model.pt; init_sha256 = X34's file, models.py SMALL_SHA), NG_DEV_MANIFEST = prep_dev.py manifest (required: its exclude_from_training families and sites are dropped), NG_THIRD_PARTY = dir with moge_pinned/. Pool = web photos only (lead 2026-12-29): image shards 0-98 (Open Images 0-58, Commons 59-98; widen the span when web shards are added; X38a's C1 shards 900000+ under the same root are used only by arms that need truth, never by this default pool), split train (dev_holdout excluded), with U labels from all five teachers, minus $NG/manifests/excluded_after_shard.txt (required file; empty = nothing excluded), first max_photos in a fixed hash order (nested subsets for the 25k/50k/100k curve: --set data.max_photos=25000). Depth Pro 2 H excluded (owner decision pending). Loss: MoGe-2 recipe B with Huber beta 0.03 on the affine-invariant point terms and the focal term (plain L1: --set loss.beta=0), and the mask BCE only on wrong-side pixels (loss.mask_margin 0; 3 = until p >= .953 / <= .047; MoGe's plain BCE: --set loss.mask_margin=null). Validity: a pixel is a target only if a teacher with its own mask accepts it. Views: zoom area 0.35-1 re-centred by rotation (MoGe's warp); each micro-batch holds photos of similar aspect and its view aspect is within x/÷1.33 of every photo's aspect (clipped to 0.5-2); long side <= 1.5 x the 512-px label side (768 px), image area 150k-450k px per step; a view stretching its labels > 4x in area is redrawn (up to 8 times), then the centred full-aspect view is used (fallback share logged per epoch in events.jsonl). EMA 0.999 with warm-up min(0.999, (1+t)/(10+t)). Weight decay: decoupled, toward the initial weights (optim.decay_to 'init', theta <- theta - lr wd (theta - theta0); 'zero' = plain AdamW decay toward 0), so a student that starts at its teacher is not pulled away from it by the regulariser. Speed (lead decision 2026-12-29, TRAIN_SPEED.md options bench): no activation checkpointing at batch_per_gpu 2 (effective_batch 32 reached by micro-steps); same objective as MoGe's checkpointed recipe, +14% views/s on the RTX 4500 Ada, peak 16.5 GiB at the worst view.",
+ "init": "${MOGE2_VITB}",
+ "init_sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6",
+ "seed": 0,
+ "steps": 4000,
+ "batch_per_gpu": 2,
+ "effective_batch": 32,
+ "precision": "bf16",
+ "grad_checkpointing": false,
+ "checkpoint_every": 250,
+ "data": {
+  "sources": [
+   {
+    "name": "ng",
+    "root": "${NG}",
+    "kind": "pseudo",
+    "weight": 1.0,
+    "exclude_keys": [
+     "{root}/manifests/excluded_after_shard.txt"
+    ],
+    "shards": [
+     0,
+     98
+    ]
+   }
+  ],
+  "pool_teachers": [
+   "moge2",
+   "metricanything_pointmap",
+   "foundationgeo",
+   "unik3d",
+   "unidepth_v2"
+  ],
+  "max_photos": 100000,
+  "num_workers": 6,
+  "dev_manifest": "${NG_DEV_MANIFEST}"
+ },
+ "target": {
+  "mode": "consensus",
+  "teachers": [
+   "moge2",
+   "metricanything_pointmap",
+   "foundationgeo",
+   "unik3d",
+   "unidepth_v2"
+  ],
+  "k": 2,
+  "privileged": false,
+  "use_exif": false,
+  "min_common": 64,
+  "focal_from": "U",
+  "mask_teachers": []
+ },
+ "augment": {
+  "crop": "warp",
+  "area_frac": [
+   0.35,
+   1.0
+  ],
+  "image_area": [
+   150000,
+   450000
+  ],
+  "label_long_side": 512,
+  "max_long_ratio": 1.5,
+  "max_label_upsample": 4.0,
+  "aspect": [
+   0.5,
+   2.0
+  ],
+  "aspect_spread": 1.33,
+  "redraws": 8
+ },
+ "loss": {
+  "beta": 0.03,
+  "mask_margin": 0.0,
+  "focal": {
+   "weight": 0.1,
+   "beta": null
+  },
+  "solver": "fast"
+ },
+ "optim": {
+  "lr_head": 5e-05,
+  "lr_encoder": 1e-05,
+  "layer_decay": 0.85,
+  "lr_scale_head": null,
+  "weight_decay": 0.01,
+  "warmup": 300,
+  "min_lr_ratio": 0.1,
+  "clip": 1.0,
+  "decay_to": "init"
+ },
+ "ema": {
+  "decay": 0.999,
+  "warmup": true
+ },
+ "probe": {
+  "n": 16,
+  "every": 250,
+  "tokens": 2500,
+  "area": 300000
+ }
+}

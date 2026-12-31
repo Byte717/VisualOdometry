@@ -1,0 +1,1502 @@
+{
+  "status": "complete",
+  "code_identity": "a1671169fff1c23289e5eefbf12420f2b02dd688b78a5c9f931ab354f7569c8f",
+  "check_script_sha256": "5add719c2f60b7d3f6d0dac244edbabf10912e05084735ff1cb3463b2700ee7c",
+  "config": {
+    "encoder": {
+      "backbone": "dinov2_vitl14",
+      "intermediate_layers": [
+        5,
+        11,
+        17,
+        23
+      ],
+      "dim_out": 1024
+    },
+    "neck": {
+      "dim_in": [
+        1026,
+        2,
+        2,
+        2,
+        2
+      ],
+      "dim_out": null,
+      "dim_res_blocks": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "num_res_blocks": [
+        0,
+        2,
+        2,
+        2,
+        0
+      ],
+      "res_block_in_norm": "none",
+      "res_block_hidden_norm": "none",
+      "resamplers": [
+        "conv_transpose",
+        "conv_transpose",
+        "conv_transpose",
+        "bilinear"
+      ]
+    },
+    "points_head": {
+      "dim_in": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "dim_out": [
+        null,
+        null,
+        null,
+        null,
+        3
+      ],
+      "dim_res_blocks": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "num_res_blocks": [
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "res_block_in_norm": "none",
+      "res_block_hidden_norm": "none",
+      "resamplers": [
+        "conv_transpose",
+        "conv_transpose",
+        "conv_transpose",
+        "bilinear"
+      ]
+    },
+    "normal_head": {
+      "dim_in": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "dim_out": [
+        null,
+        null,
+        null,
+        null,
+        3
+      ],
+      "dim_res_blocks": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "num_res_blocks": [
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "res_block_in_norm": "none",
+      "res_block_hidden_norm": "none",
+      "resamplers": [
+        "conv_transpose",
+        "conv_transpose",
+        "conv_transpose",
+        "bilinear"
+      ]
+    },
+    "mask_head": {
+      "dim_in": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "dim_out": [
+        null,
+        null,
+        null,
+        null,
+        1
+      ],
+      "dim_res_blocks": [
+        1024,
+        256,
+        128,
+        64,
+        32
+      ],
+      "num_res_blocks": [
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "res_block_in_norm": "none",
+      "res_block_hidden_norm": "none",
+      "resamplers": [
+        "conv_transpose",
+        "conv_transpose",
+        "conv_transpose",
+        "bilinear"
+      ]
+    },
+    "scale_head": {
+      "dims": [
+        1024,
+        1024,
+        1024,
+        1
+      ]
+    },
+    "remap_output": "exp",
+    "num_tokens_range": [
+      1200,
+      3600
+    ]
+  },
+  "layout": [
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            512,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            512
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.attn.qkv.shared_weight",
+          "rank": 23,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.attn.proj.shared_weight",
+          "rank": 1,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.mlp.fc1.shared_weight",
+          "rank": 14,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.mlp.fc2.shared_weight",
+          "rank": 48,
+          "scale": 1.0
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.attn.qkv.shared_weight",
+          "rank": 23,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.attn.proj.shared_weight",
+          "rank": 1,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.mlp.fc1.shared_weight",
+          "rank": 14,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.1.mlp.fc2.shared_weight",
+          "rank": 48,
+          "scale": 1.0
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.attn.qkv.shared_weight",
+          "rank": 48,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.attn.proj.shared_weight",
+          "rank": 15,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.mlp.fc1.shared_weight",
+          "rank": 94,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.mlp.fc2.shared_weight",
+          "rank": 61,
+          "scale": 1.0
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.attn.qkv.shared_weight",
+          "rank": 48,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.attn.proj.shared_weight",
+          "rank": 15,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.mlp.fc1.shared_weight",
+          "rank": 94,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.3.mlp.fc2.shared_weight",
+          "rank": 61,
+          "scale": 1.0
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.attn.qkv.shared_weight",
+          "rank": 124,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.attn.proj.shared_weight",
+          "rank": 53,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2048,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.mlp.fc1.shared_weight",
+          "rank": 101,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2048
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2048,
+        "keep_sha256": "d556e55a24f13f4b7acf0c83f5a1fb36795aea0f70348fe9ed275a30ae002fcc"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.attn.qkv.shared_weight",
+          "rank": 124,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.attn.proj.shared_weight",
+          "rank": 53,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2048,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.5.mlp.fc1.shared_weight",
+          "rank": 101,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2048
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.6.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2048,
+        "keep_sha256": "d556e55a24f13f4b7acf0c83f5a1fb36795aea0f70348fe9ed275a30ae002fcc"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.attn.qkv.shared_weight",
+          "rank": 128,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.attn.proj.shared_weight",
+          "rank": 115,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.mlp.fc1.shared_weight",
+          "rank": 150,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2560,
+        "keep_sha256": "7b5aa62049a8059b9570988dda0799ea749d0e5e7385999d4234dca3d26f8b0d"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.attn.qkv.shared_weight",
+          "rank": 128,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.attn.proj.shared_weight",
+          "rank": 115,
+          "scale": 1.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.7.mlp.fc1.shared_weight",
+          "rank": 150,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.8.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2560,
+        "keep_sha256": "7b5aa62049a8059b9570988dda0799ea749d0e5e7385999d4234dca3d26f8b0d"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.attn.qkv.shared_weight",
+          "rank": 153,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.mlp.fc1.shared_weight",
+          "rank": 206,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2560,
+        "keep_sha256": "4b91c16a8c0dd56687d468bbf286579f65d49fe2fd0142ff12cb53a11797798d"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.attn.qkv.shared_weight",
+          "rank": 153,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.10.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.9.mlp.fc1.shared_weight",
+          "rank": 206,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.10.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 2560,
+        "keep_sha256": "4b91c16a8c0dd56687d468bbf286579f65d49fe2fd0142ff12cb53a11797798d"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.attn.qkv.shared_weight",
+          "rank": 231,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.mlp.fc1.shared_weight",
+          "rank": 250,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "cc1d88ec78a407e2fe5737c1d0dd0300377075839b1595d96c8013b3060d1752"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.attn.qkv.shared_weight",
+          "rank": 231,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.12.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.11.mlp.fc1.shared_weight",
+          "rank": 250,
+          "scale": 1.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.12.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "cc1d88ec78a407e2fe5737c1d0dd0300377075839b1595d96c8013b3060d1752"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.13.attn.qkv.shared_weight",
+          "rank": 250,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.13.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.13.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.13.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "4fbca44091793f3dd2673e54bf7c3aa0b1bf9555afd1b5c80cb3ac0946abda6f"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.13.attn.qkv.shared_weight",
+          "rank": 250,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.14.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.14.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.14.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "4fbca44091793f3dd2673e54bf7c3aa0b1bf9555afd1b5c80cb3ac0946abda6f"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.15.attn.qkv.shared_weight",
+          "rank": 273,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.15.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.15.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.15.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "ff2635e5a9a7f8819e17deff9a6e690d48f686cd1e754c326aa3bbf43f0340f8"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.15.attn.qkv.shared_weight",
+          "rank": 273,
+          "scale": 1.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.16.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.16.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.16.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "ff2635e5a9a7f8819e17deff9a6e690d48f686cd1e754c326aa3bbf43f0340f8"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.17.attn.qkv.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.17.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.17.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.17.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "9f69533fd782c9d5db79ab968564112f9426badc34e8a3397de8974ac4844b1b"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.18.attn.qkv.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "attn.proj": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.18.attn.proj.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc1": {
+          "kind": "tied",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.18.mlp.fc1.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        },
+        "mlp.fc2": {
+          "kind": "tied",
+          "shape": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "weight": "encoder.backbone.blocks.18.mlp.fc2.shared_weight",
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "composed": {
+        "kappa": 3072,
+        "keep_sha256": "9f69533fd782c9d5db79ab968564112f9426badc34e8a3397de8974ac4844b1b"
+      }
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    },
+    {
+      "linears": {
+        "attn.qkv": {
+          "kind": "dense",
+          "shape": [
+            3072,
+            1024
+          ],
+          "bias": true
+        },
+        "attn.proj": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc1": {
+          "kind": "dense",
+          "shape": [
+            4096,
+            1024
+          ],
+          "bias": true
+        },
+        "mlp.fc2": {
+          "kind": "dense",
+          "shape": [
+            1024,
+            4096
+          ],
+          "bias": true
+        }
+      },
+      "composed": null
+    }
+  ],
+  "aliases": {
+    "encoder.backbone.blocks.10.attn.qkv.shared_weight": "encoder.backbone.blocks.9.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.10.mlp.fc1.shared_weight": "encoder.backbone.blocks.9.mlp.fc1.shared_weight",
+    "encoder.backbone.blocks.12.attn.qkv.shared_weight": "encoder.backbone.blocks.11.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.12.mlp.fc1.shared_weight": "encoder.backbone.blocks.11.mlp.fc1.shared_weight",
+    "encoder.backbone.blocks.14.attn.qkv.shared_weight": "encoder.backbone.blocks.13.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.16.attn.qkv.shared_weight": "encoder.backbone.blocks.15.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.2.attn.proj.shared_weight": "encoder.backbone.blocks.1.attn.proj.shared_weight",
+    "encoder.backbone.blocks.2.attn.qkv.shared_weight": "encoder.backbone.blocks.1.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.2.mlp.fc1.shared_weight": "encoder.backbone.blocks.1.mlp.fc1.shared_weight",
+    "encoder.backbone.blocks.2.mlp.fc2.shared_weight": "encoder.backbone.blocks.1.mlp.fc2.shared_weight",
+    "encoder.backbone.blocks.4.attn.proj.shared_weight": "encoder.backbone.blocks.3.attn.proj.shared_weight",
+    "encoder.backbone.blocks.4.attn.qkv.shared_weight": "encoder.backbone.blocks.3.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.4.mlp.fc1.shared_weight": "encoder.backbone.blocks.3.mlp.fc1.shared_weight",
+    "encoder.backbone.blocks.4.mlp.fc2.shared_weight": "encoder.backbone.blocks.3.mlp.fc2.shared_weight",
+    "encoder.backbone.blocks.6.attn.proj.shared_weight": "encoder.backbone.blocks.5.attn.proj.shared_weight",
+    "encoder.backbone.blocks.6.attn.qkv.shared_weight": "encoder.backbone.blocks.5.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.6.mlp.fc1.shared_weight": "encoder.backbone.blocks.5.mlp.fc1.shared_weight",
+    "encoder.backbone.blocks.8.attn.proj.shared_weight": "encoder.backbone.blocks.7.attn.proj.shared_weight",
+    "encoder.backbone.blocks.8.attn.qkv.shared_weight": "encoder.backbone.blocks.7.attn.qkv.shared_weight",
+    "encoder.backbone.blocks.8.mlp.fc1.shared_weight": "encoder.backbone.blocks.7.mlp.fc1.shared_weight"
+  },
+  "probe": {
+    "synthetic": {
+      "input": {
+        "shape": [
+          1,
+          3,
+          56,
+          70
+        ],
+        "dtype": "float32",
+        "sha256": "a30f096219b0305147bc96ee054325925cdee037834424839a80f1d09c720c83"
+      },
+      "tokens": 64,
+      "grid": [
+        7,
+        9
+      ],
+      "outputs": {
+        "points": {
+          "shape": [
+            1,
+            56,
+            70,
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "b4ad01eaf29fa27237b3d7a0c3de4ffae48dcafe3203b083a96963cf5f3eaead"
+        },
+        "mask": {
+          "shape": [
+            1,
+            56,
+            70
+          ],
+          "dtype": "float32",
+          "sha256": "fd32a6abcbec90e197484f8f30fc3d0187fc78561d6a5ef2d981c03408818f22"
+        },
+        "log_scale": {
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "f7502a10c069d708b1b843b3b8eb7e6b5cc7842a670bacede841595af7890270"
+        },
+        "normal": {
+          "shape": [
+            1,
+            56,
+            70,
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "3650f272c1f3f6eee6a21ca143ad535b96667917f2acfea8a24a7092bb0a051b"
+        }
+      }
+    },
+    "rgb_only": {
+      "frame": "37735e05ee01fdfe",
+      "input": {
+        "shape": [
+          1,
+          3,
+          548,
+          730
+        ],
+        "dtype": "float32",
+        "sha256": "3d3793c241b34419610a9afd0e5f3b3a185e77b1e51686410af18255d08886e9"
+      },
+      "tokens": 1200,
+      "grid": [
+        30,
+        40
+      ],
+      "outputs": {
+        "points": {
+          "shape": [
+            1,
+            548,
+            730,
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "276b723c623d2cfcca61a43ddef87cb896d79a8d5faeba75a6d3686391bbf2a4"
+        },
+        "mask": {
+          "shape": [
+            1,
+            548,
+            730
+          ],
+          "dtype": "float32",
+          "sha256": "168df48cbb4a9d5377684c46daeb3b9d4ae009d970d62dbfc90e55cd80c5448d"
+        },
+        "log_scale": {
+          "shape": [
+            1
+          ],
+          "dtype": "float32",
+          "sha256": "ce1fbaa0f10117a1182e08cfa77e4c0820aa2d63fa083787a8a3dfd47c6d7dcc"
+        },
+        "normal": {
+          "shape": [
+            1,
+            548,
+            730,
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "59e09d86cc796c717457c0a7e5a656dd40ccbdccfe15f9a44dafd7c082dfea36"
+        }
+      },
+      "U": {
+        "depth": {
+          "shape": [
+            548,
+            730
+          ],
+          "dtype": "float32",
+          "sha256": "55a28af8b5a274c531650696caa4ed1cfa69686119191b0f0b46b2138ecdfe34"
+        },
+        "valid": {
+          "shape": [
+            548,
+            730
+          ],
+          "dtype": "bool",
+          "sha256": "8d253b9ffb21d8f9029fcd2c960d97f777ec23417e88e36979cba31ef6966b73"
+        },
+        "valid_masked": {
+          "shape": [
+            548,
+            730
+          ],
+          "dtype": "bool",
+          "sha256": "8d253b9ffb21d8f9029fcd2c960d97f777ec23417e88e36979cba31ef6966b73"
+        }
+      },
+      "U_scalars": {
+        "focal": 1.2551302909851074,
+        "shift": -0.014426806010305882,
+        "log_scale": 0.12294068187475204
+      }
+    }
+  },
+  "params": 247439912,
+  "backbone_params": 220907008,
+  "cap": 248176158,
+  "backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+  "weights_bytes": 989942965,
+  "tensor_bytes": 989759672,
+  "weights_sha256": "d4700c602faaf0394ef18bdaf9012cf6db36bfce75deadcc24fd5a7deebebcaa",
+  "stats_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+  "stats_sha256": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+  "hyb_moments_sha256": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+  "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+  "teacher_archive_sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01"
+}

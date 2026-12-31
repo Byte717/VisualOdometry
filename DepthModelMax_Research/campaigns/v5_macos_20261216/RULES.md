@@ -70,3 +70,67 @@ Context: reasonedIdeas/REASONED_IDEAS.md Rounds 12-17; decisions D98-D99 in rese
 - 2026-12-24: "also info, if yoy need you may use this machine to run tests, just delete any data you downloaded afterward"
 - 2026-12-24: "dont worry, we have time, no crunch here, just find working stuff"
 
+## OpenCode lab-operator handoff (owner prompt, verbatim, 2026-12-25)
+
+You are the unattended lab operator for a running research campaign on this Mac. You will work for SEVERAL HOURS (6–8+). Jobs take 1–2 hours each, and your job is to babysit them, run the registered analyses, and record results correctly. Launching a job is NOT finishing it. Ending your turn while a job runs or a queue item remains is a failure.
+
+STEP 0. Read these files first, in this order, fully:
+1. AGENTS.md (repo rules)
+2. DepthModelMax_Research/campaigns/v5_macos_20261216/HANDOFF_OPENCODE.md (your runbook, with exact commands; it is the authority)
+3. The last ~120 lines of DepthModelMax_Research/campaigns/v5_macos_20261216/CURRENT_STATE.md
+4. The last two amendments (29 and 30) at the end of DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-PREREG.md
+Then create DepthModelMax_Research/campaigns/v5_macos_20261216/HANDOFF_STATUS.md with a checklist of every queue item in the runbook (§2 E028, §3 E031 incl. cleanup, §4 E029, §5 owner report, §6 S1, S2). Each item is TODO / RUNNING (pid, log) / DONE (evidence file) / BLOCKED (exact reason).
+
+NON-NEGOTIABLE RULES (details in runbook §0):
+- Never open or search credential files (apikeys.txt, github-recovery-codes.txt, ~/.local/share/opencode/*).
+- No git writes of any kind.
+- Never edit research_reset/vodepth/, depthModelMax/, or VOD-PREREG.md. Before every run, verify the code identity is a1671169fff1c23289e5eefbf12420f2b02dd688b78a5c9f931ab354f7569c8f. If it differs, stop and report.
+- ONE MPS job at a time. Check `pgrep -fl "vodepth\.(heal|harness|headfit|scalefit)"` before launching anything. Never kill a process you did not start.
+- Never touch /private/tmp/claude-502/.
+- No new experiments, downloads or installs.
+- The only deletion allowed is runbook §3 step 6, with every check passing.
+- Every shell running Python starts with: source /Users/Shared/Code/Globals/globalEnv/bin/activate &&
+- Never invent, estimate or "round" a result. Every number you write must be copied from a file you just read, with its protocol (dev_select 104 frames, U/K/Kc, raw AbsRel, lp = 100·ln ratio, 95% one-sided bounds). Failed runs and guard stops are results: record them.
+- Records are append-only: results.csv rows, events.jsonl lines, dated "## Update" sections in CURRENT_STATE.md.
+
+HOW TO WORK FOR HOURS WITHOUT STOPPING EARLY:
+- Launch long jobs detached (nohup … &), exactly as the runbook says.
+- Wait with polling loops: run `sleep 240; tail -3 <log>; pgrep -fl vodepth` again and again until the job ends. A tool timeout is not a failure: check the process and the log.
+- After EVERY step, update HANDOFF_STATUS.md before doing anything else.
+- When a job ends, check the real exit status (the rc= line in its log, or summary.json), not just whether files exist.
+- If something blocks one item, mark it BLOCKED with the exact error and continue with the next item that does not depend on it.
+- If you think you are finished, re-open HANDOFF_STATUS.md and the runbook. For every item, confirm DONE with an evidence path or BLOCKED with a reason. Only then may you end your turn.
+
+QUEUE (runbook order):
+(1) E028: wait for F1 to finish, run the F2a/F2b gates, R1 reads (~1–1.5 h), R2a/R2b checks, A1/A2 analyses, then record.
+(2) E031: tied heal at lr 4e-6 (~1 h) with its built-in guards, then G31c, analysis, TD1, H31c (dwc.py and the loss bins), verdicts by the Amendment 30 rules, record, then the guarded cleanup.
+(3) E029: compose (~0.6 h), analyze --h29, teacherdist, record.
+(4) Owner report: session_reports/OPENCODE_REPORT_20261225.md in plain language. Did the scale refit help HYB221 (H28e)? Did a smaller learning rate fix tied healing (H31a/H31c)? What does that mean for the GPU recipe?
+(5) Stretch S1 (descriptive CV on E028's saved train features) and S2 (step-matched learning-rate design note), in new folders only.
+
+Definition of done: every queue item is DONE or BLOCKED with evidence in HANDOFF_STATUS.md, the owner report exists, and CURRENT_STATE.md has your final update. Until then, keep working.
+
+
+## Owner messages, 2026-12-26 (verbatim)
+
+- "ok continue, theres stuff on git for you to pull, use sonnet where you can"
+- Lead's question: "Should I spend the remaining download budget on a fresh confirmation cohort, or keep it and hand the confirmation to the GPU machine?" Owner's answer: "both"
+- Reading: spend the remaining 5.4 GB-cap download budget (474,051,673 B) on one fresh local confirmation cohort, AND prepare the GPU-side confirmation. No cap raise. Registered as Amendment 33 (experiments/VOD-PREREG.md).
+- Lead's question (2026-12-26, after VOD-E033): "For the 310-group parity test, should the GPU side use the training-split scene groups that older sessions already evaluated, or wait for a new data source you name?" Owner's answer: "Use evaluated groups"
+- Reading: the powered parity read may use vod1 train-bucket groups that earlier sessions already read (exposed), provided that (i) groups that touched HYB221's construction, calibration, selection or any HYB221 heal are excluded, (ii) the exposure is disclosed next to every number, and (iii) the read is pre-registered and done once. dev-estimate stays sealed for its own read. This does not raise any cap.
+- Lead's question (2026-12-26, after the E034 driver and plan were ready): "Should I raise the Mac download cap from 5.4 GB to 7.6 GB and run the read here now? That limit includes margin for replacements and the 15% oversize allowance." Owner's answer: "Raise it, run here"
+- Reading: the VO-Depth Mac download cap becomes 7,600,000,000 B cumulative for VOD-E034 only (the 30 GB AGENTS §4 limits are unchanged; the 25 GB scratch working cap is kept by freeing regenerable campaign scratch). Recorded for the driver in experiments/VOD-E034_logs/owner_caps.json. E034 runs on the Mac (MPS).
+
+## Owner message, 2026-12-26 (verbatim, new session)
+
+- "can you continue working where the last session left off, use opus agents where needed"
+- Reading: continue the VO-Depth work (a model at least 25 % smaller than MoGe-2 ViT-L at parity); Opus subagents allowed. No new download cap, git or GPU authorization is implied.
+
+- 2026-12-26, same session, verbatim: "if you want you can run multiple runs in parallel to train, etc"
+- Reading: parallel runs on this Mac are allowed where memory and disk safety permit (stop rules unchanged). No GPU box, download or git authorization is implied.
+
+## Owner messages, 2026-12-27 (verbatim): GPU training code
+
+- "Write the GPU code\nWrite and test the training code here; you start it on your GPU machine" (reply to the lead's question whether to write GPU training code for the current best model for the owner to run)
+- "and then also give a guide for nother claude model next to taht file"
+- Reading: the agent writes and tests GPU training code in this repository, plus a guide for another Claude next to it. The owner starts it on their own GPU machine. This authorizes no remote connection by the agent, no paid compute started by the agent, no download on the Mac and no git commit or push.

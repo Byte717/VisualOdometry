@@ -31,6 +31,8 @@ This folder holds all the context a new chat needs to pick up the VisualOdometry
   - Only 14 of 43 "kills" were clean (PA1).
   - The ground-truth-error bound failed (TB1).
   - Several retests are running (X18, X20, X21, X23, X24, X26, X27).
+- **New since 2026-12-28 (NEXTGEN):** the owner's new goal is a smaller model (≤ 0.40× MoGe-2 ViT-L, default) that beats the major metric-depth models. Read `plans/NEXTGEN/STATE.md` first, then `INDEX.md` → NEXTGEN and `COLLECTIVE_KNOWLEDGE.md` §2.7.
+- **Delta-space lab (2026-12-29 → 30, owner's idea):** digest in `knowledge/delta_space.md`. The raw records stay local in `delta_space_lab/` (git-ignored at the owner's request); its `STATUS.md` says which agents are running and how to add threads without clashing.
 - **A second human collaborator** (GitHub Byte717, who owns the GitHub repo) runs a separate "VO-Depth Mac campaign" with their own Claude. See `knowledge/vo_depth.md`, and don't duplicate or disturb it.
 
 ## People and roles

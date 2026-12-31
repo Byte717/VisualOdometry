@@ -1,0 +1,25 @@
+{
+ "_doc": "NOT RUN in P2 (lead ruling 2026-12-29: P2(b) already exercises the stored-label path; the online P2(a) is the gate). Kept as a diagnostic config. P2(a') secondary control, reported, not gated: MoGe-2 ViT-B trained on its own stored U labels (the original P2(a) design), same recipe as every arm (including weight decay toward the initial weights). Not a fixed point: on training views the teacher differs from its own warped stored labels by 0.04-0.14 mean |d log depth| (token count and input resolution; mostly a per-image log-scale offset; p2a_selfdistill_vitb.json _doc, TRAIN_SPEED.md). Its drift measures what the label pipeline alone does to a student that starts at its teacher, which every stored-label arm shares. The gated no-harm control is P2(a) (online targets, exact fixed point). Pool (P2_RULES.md section 3): base.json's web-only source (image shards 0-98), split train, both moge2 and moge2_vitb U labels, first 25,000 in the fixed hash order: the same photos for both P2 runs (run_info.json pool_digest).",
+ "inherit": "base.json",
+ "steps": 2000,
+ "checkpoint_every": 250,
+ "data": {
+  "pool_teachers": [
+   "moge2",
+   "moge2_vitb"
+  ],
+  "max_photos": 25000
+ },
+ "optim": {
+  "warmup": 200
+ },
+ "probe": {
+  "every": 100
+ },
+ "target": {
+  "mode": "single:moge2_vitb",
+  "teachers": [
+   "moge2_vitb"
+  ]
+ }
+}

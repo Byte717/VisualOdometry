@@ -1,0 +1,111 @@
+{
+  "role": "tra_control",
+  "compressor": "teacher+TRA",
+  "label": "vitl+TRA",
+  "model_key": "vitl",
+  "teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+  "weights": {
+    "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/weights/moge-2-vitl-normal/model.pt",
+    "size": 1323815904,
+    "sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "shared": false,
+    "expected_sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "source": "vodepth.assets.find_existing"
+  },
+  "identity": {
+    "compressor": "teacher+TRA",
+    "label": "vitl+TRA",
+    "teacher": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+    "tokens": 1200,
+    "tra": {
+      "chosen_ratio": {
+        "cls": 0.0001,
+        "tap11": 0.0001,
+        "tap17": 0.0001,
+        "tap23": 0.0001,
+        "tap5": 0.0001
+      },
+      "lambdas": {
+        "cls": 0.002042911691241266,
+        "tap11": 49.58372531680803,
+        "tap17": 36.46401436307088,
+        "tap23": 3.840784878424697,
+        "tap5": 30.723837312445372
+      },
+      "prior": "zero",
+      "ratios": [
+        0.0001,
+        0.001,
+        0.01,
+        0.1
+      ],
+      "source_sha256": "e6b23d3893ffaa3461dc16db4bf6ca3a170b1d07db8911dfe417e669c7656091",
+      "stats_sha256": "33302b44510059dc29c39dfe74a7e21a2b71250a0afc8205c3fd619aa09f0b1e"
+    }
+  },
+  "dir": "vitl+TRA_dev",
+  "tra_registered": true,
+  "tra": {
+    "stats_sha256": "33302b44510059dc29c39dfe74a7e21a2b71250a0afc8205c3fd619aa09f0b1e",
+    "prior": "zero",
+    "chosen_ratio": {
+      "tap5": 0.0001,
+      "tap11": 0.0001,
+      "tap17": 0.0001,
+      "tap23": 0.0001,
+      "cls": 0.0001
+    },
+    "lambdas": {
+      "tap5": 30.723837312445372,
+      "tap11": 49.58372531680803,
+      "tap17": 36.46401436307088,
+      "tap23": 3.840784878424697,
+      "cls": 0.002042911691241266
+    },
+    "record": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E016_tra_eval_z/vitl+TRA_dev/tra_fit.json"
+  },
+  "counts": {
+    "compressed_total": 330901544,
+    "tra_params_added": 0
+  },
+  "teacher_eval_argv": [
+    "run",
+    "--model",
+    "vitl",
+    "--tokens",
+    "1200",
+    "--frames",
+    "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+    "--splits",
+    "dev_select",
+    "--out",
+    "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E016_tra_eval_z/vitl+TRA_dev",
+    "--device",
+    "mps",
+    "--max-minutes",
+    "40",
+    "--expect-sha",
+    "pinned",
+    "--bench-repeats",
+    "50",
+    "--bench-warmup",
+    "5",
+    "--memlog",
+    "e001",
+    "--max-mps-bytes",
+    "1.25e+10",
+    "--min-free-pct",
+    "20",
+    "--max-swap-growth-mib",
+    "768",
+    "--weights",
+    "{'path': '/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/weights/moge-2-vitl-normal/model.pt', 'size': 1323815904, 'sha256': '280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01', 'shared': False, 'expected_sha256': '280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01', 'source': 'vodepth.assets.find_existing'}"
+  ],
+  "resumed": false,
+  "started": 1798182244.032212,
+  "exit_code": 0,
+  "status": "complete",
+  "detail": null,
+  "finished": 1798182329.95723,
+  "per_image": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E016_tra_eval_z/vitl+TRA_dev/per_image.csv"
+}

@@ -1,0 +1,240 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "command": "waterfill",
+  "experiment": "VOD-E023_wf_tb0r",
+  "elapsed_s": 0.7726058959960938,
+  "registration": "NOT REGISTERED: unregistered diagnostic until a VOD-PREREG amendment registers it",
+  "protocol": {
+    "cmd": "waterfill",
+    "layout": "F9",
+    "f8_untie": null,
+    "metric": "ps",
+    "ps_eps": 0.0001,
+    "meanc_eps": 1e-06,
+    "uniform_rank": 101,
+    "budget": "37129728",
+    "trunk_cap": 221021839,
+    "granularity": 0,
+    "stats": {
+      "file_sha256": "b0e7d6f614ce9eefa3872437e42b8fc96f20d4a7b915162b9e7d9c1dfd4e1512",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "4667c09e63615445f082330b09a96b67a7fb0da5c0dff65d8b8251885bdea255",
+      "means_sha256": "76dfba81b9c7e72f190e58ccaac93bf010af461ce3d352328ef8facff29bb5e8",
+      "n_frames": 48,
+      "frame_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-fid120",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "spectra_sha256": "979d4b1372a2e6866d423a3bd6c3c2765e60b638c87674d6ea11b19e8ca265fb",
+    "rates": null,
+    "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+    "solver": "exact DP over gcd parameter units",
+    "width_credit": 7343616
+  },
+  "protocol_sha256": "9714014e331f314d7e10fe76addd8b697c0dd433dbe03126dfed792c995f9b7f",
+  "vodepth_sha256": "12b6fd5dc8d5b8bda88dbd988b5f6d2f1c9612dc117a65c02718043e49b9cc70",
+  "memory": {
+    "process_max_rss_bytes": 260784128
+  },
+  "result": {
+    "items": 36,
+    "budget": 37129728,
+    "budget_rule": "37129728",
+    "trunk_rank0": 191122432,
+    "trunk_cap": 221021839,
+    "granularity": 2048,
+    "capacity_units": 18129,
+    "exact": true,
+    "dp": {
+      "value": 2.737375986181396,
+      "cost": 37128192,
+      "slack": 1536,
+      "seconds": 0.26485109329223633
+    },
+    "certificates": {
+      "lp_bound": 2.737402492283989,
+      "greedy": 2.7373759861813878,
+      "gap_dp_to_lp": 2.6506102592804837e-05,
+      "greedy_cost": 37128192
+    },
+    "objective": {
+      "definition": "sum_pm w_pm rho_pm(choice_pm) (dimensionless; w = 1 without --rates)",
+      "rank0": 3.1857808111235504,
+      "uniform": 0.8290777894968553,
+      "optimum": 0.44840482494215417,
+      "change_vs_uniform": -0.4591522886962406
+    },
+    "uniform": {
+      "rank": 101,
+      "cost": 29786112,
+      "feasible": true,
+      "trunk": 220908544,
+      "value": 2.356703021626695
+    },
+    "planned_trunk": 228250624,
+    "n_untied": 4,
+    "width_credit": 7343616,
+    "planned_trunk_net": 220907008,
+    "rank_hist": {
+      "0": 1,
+      "106": 1,
+      "124": 1,
+      "148": 1,
+      "154": 1,
+      "167": 2,
+      "17": 1,
+      "177": 1,
+      "181": 1,
+      "184": 1,
+      "189": 1,
+      "19": 1,
+      "194": 2,
+      "21": 1,
+      "220": 1,
+      "236": 1,
+      "239": 1,
+      "247": 1,
+      "32": 2,
+      "47": 1,
+      "5": 2,
+      "66": 1,
+      "72": 1,
+      "77": 1,
+      "78": 1,
+      "8": 1,
+      "80": 1,
+      "99": 1,
+      "untie": 4
+    },
+    "rank_map": {
+      "default_rank": 101,
+      "pairs": {
+        "1-2": {
+          "qkv": 17,
+          "proj": 0,
+          "fc1": 5,
+          "fc2": 19
+        },
+        "3-4": {
+          "qkv": 21,
+          "proj": 5,
+          "fc1": 47,
+          "fc2": 8
+        },
+        "5-6": {
+          "qkv": 72,
+          "proj": 32,
+          "fc1": 106,
+          "fc2": 32
+        },
+        "7-8": {
+          "qkv": 78,
+          "proj": 66,
+          "fc1": 189,
+          "fc2": 77
+        },
+        "9-10": {
+          "qkv": 99,
+          "proj": 184,
+          "fc1": 194,
+          "fc2": 80
+        },
+        "11-12": {
+          "qkv": 154,
+          "proj": "untie",
+          "fc1": 220,
+          "fc2": 124
+        },
+        "13-14": {
+          "qkv": 167,
+          "proj": "untie",
+          "fc1": 236,
+          "fc2": 177
+        },
+        "15-16": {
+          "qkv": 181,
+          "proj": "untie",
+          "fc1": 239,
+          "fc2": 167
+        },
+        "17-18": {
+          "qkv": 194,
+          "proj": "untie",
+          "fc1": 247,
+          "fc2": 148
+        }
+      }
+    },
+    "rank_map_digest": "ba4fd8da0e40a2512d6c7a33b5a11dc103866e4d5555202ec6ad523912bf935d",
+    "label": "F9|svd101|i3split+w+ps@0.0001|rmba4fd8da0e",
+    "rank_map_file": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E023_wf_tb0r/rank_map.json",
+    "rank_map_sha256": "ce28bb6d23ad3be52907568bd76b1c892cc9db805827da3e65fe49238ccd555e",
+    "spectra_file": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/spectra.json",
+    "spectra_sha256": "979d4b1372a2e6866d423a3bd6c3c2765e60b638c87674d6ea11b19e8ca265fb",
+    "stats": {
+      "file_sha256": "b0e7d6f614ce9eefa3872437e42b8fc96f20d4a7b915162b9e7d9c1dfd4e1512",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "4667c09e63615445f082330b09a96b67a7fb0da5c0dff65d8b8251885bdea255",
+      "means_sha256": "76dfba81b9c7e72f190e58ccaac93bf010af461ce3d352328ef8facff29bb5e8",
+      "n_frames": 48,
+      "frame_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-fid120",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "rates": null,
+    "metric": "ps",
+    "eps": 0.0001,
+    "geometry": {
+      "depth": 24,
+      "d": 1024,
+      "hidden": 4096,
+      "n_pos": 1370,
+      "patch": 14
+    },
+    "complete": true,
+    "heal_options": "--layout F9 --rank 101 --init aligned+split --whiten on --tie-metric ps --ps-eps 0.0001 --rank-map /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E023_wf_tb0r/rank_map.json"
+  }
+}

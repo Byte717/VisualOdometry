@@ -1,0 +1,583 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "command": "composed",
+  "experiment": "VOD-E024_composed_iso",
+  "elapsed_s": 480.5520210266113,
+  "registration": "NOT REGISTERED: unregistered diagnostic until a VOD-PREREG amendment registers it",
+  "protocol": {
+    "cmd": "composed",
+    "layout": "F9",
+    "f8_untie": null,
+    "metric": "ps",
+    "ps_eps": 0.0001,
+    "pairs": [
+      "5-6",
+      "7-8",
+      "9-10",
+      "11-12",
+      "13-14",
+      "15-16",
+      "17-18"
+    ],
+    "kappas": [
+      4096,
+      3584,
+      3072,
+      2560,
+      2048,
+      1536
+    ],
+    "r1_grid": [
+      0,
+      10,
+      15,
+      25,
+      50,
+      75,
+      101,
+      150,
+      206,
+      250,
+      300,
+      "untie"
+    ],
+    "r2_grid": [
+      0,
+      15,
+      50,
+      101,
+      150,
+      200,
+      300,
+      "untie"
+    ],
+    "ridge_eps": 0.1,
+    "obs_damp": 0.01,
+    "group_error": "ho",
+    "uniform_rank": 101,
+    "budget": "cap",
+    "trunk_cap": 220908544,
+    "width_credit": 7343616,
+    "granularity": 0,
+    "iso_phi": 0.661,
+    "iso_grid": 1000000,
+    "gh_nodes": 80,
+    "stats": {
+      "file_sha256": "b0e7d6f614ce9eefa3872437e42b8fc96f20d4a7b915162b9e7d9c1dfd4e1512",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "4667c09e63615445f082330b09a96b67a7fb0da5c0dff65d8b8251885bdea255",
+      "means_sha256": "76dfba81b9c7e72f190e58ccaac93bf010af461ce3d352328ef8facff29bb5e8",
+      "n_frames": 48,
+      "frame_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-fid120",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "heldout": {
+      "file_sha256": "be2496b8d068dda4a4e98ee2747fc1cc500f2d2f7da40e3013668fb7a1a9e7d6",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "eb9512c40c948d9b2f7786f019985c65f06df2cd1af7685c84493a236f47d332",
+      "means_sha256": "733115bacafdf92ead2940473143717f834cd43864a40b3b4453c38862136f4f",
+      "n_frames": 48,
+      "frame_ids_sha256": "30b27b9ba6f49629590bd22cf3697e7d9412901e6633fe67c91959c5c0525651",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-wpfid",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "spectra_sha256": "979d4b1372a2e6866d423a3bd6c3c2765e60b638c87674d6ea11b19e8ca265fb",
+    "anchor_map_sha256": "dee054df47757006ba08e4614f610f6a0965f74343d87aa703a581fe45124644",
+    "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+    "construction": "joint OBS (widthprune.obs_path_joint) on --stats fc2 covariances; ridge targets (widthprune.ridge_targets_pair); fc2 PSc on Sigma_KK and fc1 PS of the kept rows (tying.ps_tie_ranks); errors: fc2 exact, fc1 K-FAC GELU transfer; rho = rho_wf e / e_wf",
+    "solver": "exact DP over gcd parameter units with per-group cost shifts"
+  },
+  "protocol_sha256": "57902fd4b23e1e6979c7f72c7eb13f1ff2830b32afcddfeb7dee93df401fb201",
+  "vodepth_sha256": "12b6fd5dc8d5b8bda88dbd988b5f6d2f1c9612dc117a65c02718043e49b9cc70",
+  "memory": {
+    "process_max_rss_bytes": 8598650880
+  },
+  "result": {
+    "items": 22,
+    "groups": 7,
+    "budget": -778816,
+    "budget_rule": "-778816",
+    "trunk_rank0": 191122432,
+    "trunk_cap": 220908544,
+    "granularity": 1024,
+    "capacity_units": 35114,
+    "exact": true,
+    "shift": -36736000,
+    "shifted_budget": 35957184,
+    "dp": {
+      "value": 2.314290425291492,
+      "cost": -780288,
+      "slack": 1472,
+      "seconds": 0.3793020248413086
+    },
+    "certificates": {
+      "lp_bound": 2.3143214196499544,
+      "greedy": 2.3142589587230105,
+      "gap_dp_to_lp": 3.0994358462432814e-05,
+      "greedy_cost": -782336
+    },
+    "objective": {
+      "definition": "sum over rank items of rho_pm(choice_pm) + sum over composed pairs of the picked option rho (dimensionless)",
+      "rank0": 2.965343383781056,
+      "uniform": 0.7174589669769573,
+      "optimum": 0.6510529584895641,
+      "change_vs_uniform": -0.09255722144946854
+    },
+    "uniform": {
+      "rank": 101,
+      "cost": 29786112,
+      "feasible": false,
+      "value": 2.247884416804099
+    },
+    "planned_trunk": 190342144,
+    "n_untied": 4,
+    "width_credit": 7343616,
+    "planned_trunk_net": 182998528,
+    "rank_hist": {
+      "0": 1,
+      "107": 1,
+      "14": 1,
+      "166": 1,
+      "18": 1,
+      "180": 1,
+      "192": 1,
+      "195": 1,
+      "209": 1,
+      "24": 1,
+      "25": 1,
+      "36": 1,
+      "5": 1,
+      "55": 1,
+      "7": 1,
+      "73": 1,
+      "80": 1,
+      "85": 1,
+      "untie": 4
+    },
+    "rank_map": {
+      "default_rank": 101,
+      "pairs": {
+        "1-2": {
+          "qkv": 18,
+          "proj": 0,
+          "fc1": 5,
+          "fc2": 24
+        },
+        "3-4": {
+          "qkv": 25,
+          "proj": 7,
+          "fc1": 55,
+          "fc2": 14
+        },
+        "5-6": {
+          "qkv": 80,
+          "proj": 36
+        },
+        "7-8": {
+          "qkv": 85,
+          "proj": 73
+        },
+        "9-10": {
+          "qkv": 107,
+          "proj": 192
+        },
+        "11-12": {
+          "qkv": 166,
+          "proj": "untie"
+        },
+        "13-14": {
+          "qkv": 180,
+          "proj": "untie"
+        },
+        "15-16": {
+          "qkv": 195,
+          "proj": "untie"
+        },
+        "17-18": {
+          "qkv": 209,
+          "proj": "untie"
+        }
+      }
+    },
+    "rank_map_digest": "7ab39d1ed719ceb6f389bb8bdd2fc6fdc6ecdf531a7f7058b27fdf58e0112a1b",
+    "mlp_plan": {
+      "pairs": {
+        "5-6": {
+          "kappa": 1536,
+          "r1": 75,
+          "fc2": 200,
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "7-8": {
+          "kappa": 2048,
+          "r1": 101,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "9-10": {
+          "kappa": 1536,
+          "r1": 101,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "11-12": {
+          "kappa": 1536,
+          "r1": 150,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "13-14": {
+          "kappa": 2048,
+          "r1": 206,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "15-16": {
+          "kappa": 2048,
+          "r1": 206,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        },
+        "17-18": {
+          "kappa": 1536,
+          "r1": 150,
+          "fc2": "untie",
+          "eps": 0.1,
+          "damp": 0.01
+        }
+      }
+    },
+    "mlp_plan_digest": "288c41457d0ebce01244fda6bec08a4178bfe16093c04b18a36c81faad0129f2",
+    "label": "F9|svd101|i3split+w+ps@0.0001|rm7ab39d1ed7|mp288c41457d",
+    "composed_file": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_iso/composed.json",
+    "composed_sha256": "a2fac3b00c63cfc29d01252fa8211f630616d14def7d33651f6dbe5d2a19db86",
+    "rank_map_file": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_iso/rank_map.json",
+    "rank_map_sha256": "ce4a2caa97310c6eb09d233936fc52e11b831c8bc9656e62e628275fb5f27848",
+    "spectra_file": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/spectra.json",
+    "spectra_sha256": "979d4b1372a2e6866d423a3bd6c3c2765e60b638c87674d6ea11b19e8ca265fb",
+    "anchor_map": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json",
+    "anchor_map_sha256": "dee054df47757006ba08e4614f610f6a0965f74343d87aa703a581fe45124644",
+    "stats": {
+      "file_sha256": "b0e7d6f614ce9eefa3872437e42b8fc96f20d4a7b915162b9e7d9c1dfd4e1512",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "4667c09e63615445f082330b09a96b67a7fb0da5c0dff65d8b8251885bdea255",
+      "means_sha256": "76dfba81b9c7e72f190e58ccaac93bf010af461ce3d352328ef8facff29bb5e8",
+      "n_frames": 48,
+      "frame_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-fid120",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "heldout": {
+      "file_sha256": "be2496b8d068dda4a4e98ee2747fc1cc500f2d2f7da40e3013668fb7a1a9e7d6",
+      "format": "vod-heal-stats-v2",
+      "stats_sha256": "eb9512c40c948d9b2f7786f019985c65f06df2cd1af7685c84493a236f47d332",
+      "means_sha256": "733115bacafdf92ead2940473143717f834cd43864a40b3b4453c38862136f4f",
+      "n_frames": 48,
+      "frame_ids_sha256": "30b27b9ba6f49629590bd22cf3697e7d9412901e6633fe67c91959c5c0525651",
+      "blocks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "tokens": 1200,
+      "salt": "vod1-wpfid",
+      "weights_l_sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    },
+    "metric": "ps",
+    "eps": 0.0001,
+    "geometry": {
+      "depth": 24,
+      "d": 1024,
+      "hidden": 4096,
+      "n_pos": 1370,
+      "patch": 14
+    },
+    "iso": {
+      "trunk": 183000000,
+      "budget": -778816,
+      "objective": 0.6510529584895641,
+      "target": 0.661,
+      "grid": 1000000,
+      "evaluations": [
+        [
+          166000000,
+          1.0168912602102038
+        ],
+        [
+          176000000,
+          0.7697293828069087
+        ],
+        [
+          181000000,
+          0.682150199790633
+        ],
+        [
+          182000000,
+          0.6669821507276543
+        ],
+        [
+          183000000,
+          0.6510529584895641
+        ],
+        [
+          185000000,
+          0.6204644000384985
+        ],
+        [
+          223000000,
+          0.21912585808542762
+        ],
+        [
+          298000000,
+          0.0
+        ]
+      ]
+    },
+    "phi": 0.6510529584895641,
+    "phi_in": 0.6893865423772793,
+    "phi_ho": 0.6510529584895643,
+    "pairs": {
+      "5-6": {
+        "kappa": 1536,
+        "keep_sha256": "8412c1c7164cf36045a4fb8e88a7891d19e311a0e3b317640271e8d0f2235b3b",
+        "r1": 75,
+        "fc2_mode": "psc",
+        "fc2": 200,
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -3840000,
+        "phi_in": 0.054315009430983684,
+        "phi_ho": 0.05157511546163737,
+        "e_in": 2.3471737573587426,
+        "e_ho": 2.4933608419843125,
+        "rho_wf": 0.040175834987732806,
+        "anchor_ranks": [
+          88,
+          15
+        ],
+        "e_wf_in": 1.736162187047121,
+        "e_wf_ho": 1.942271051762296,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "7-8": {
+        "kappa": 2048,
+        "keep_sha256": "bf5dc0036819e183ee08a423925ef0e6556d05083aa199ff7f42036c0851a3d8",
+        "r1": 101,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -1480704,
+        "phi_in": 0.05632158284684738,
+        "phi_ho": 0.054661627515860386,
+        "e_in": 3.4460233315146835,
+        "e_ho": 3.705440024492135,
+        "rho_wf": 0.05174070166552552,
+        "anchor_ranks": [
+          162,
+          47
+        ],
+        "e_wf_in": 3.1657431505997167,
+        "e_wf_ho": 3.5074342927516353,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "9-10": {
+        "kappa": 1536,
+        "keep_sha256": "4a14a91241072e649d4342dacd8fb178060c703ae3e6d9231414a64beca24de7",
+        "r1": 101,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -3158016,
+        "phi_in": 0.08379818964000209,
+        "phi_ho": 0.07883802051149733,
+        "e_in": 4.504499059976028,
+        "e_ho": 4.860547666937454,
+        "rho_wf": 0.05258817279089971,
+        "anchor_ranks": [
+          166,
+          51
+        ],
+        "e_wf_in": 2.826831652570517,
+        "e_wf_ho": 3.2421833895491434,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "11-12": {
+        "kappa": 1536,
+        "keep_sha256": "7bcd7bfb6d9a5f0b1ab8cfa25bd43d56402ce1b7f830b8dd03465fed39aec0ef",
+        "r1": 150,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -2907136,
+        "phi_in": 0.09925394847737869,
+        "phi_ho": 0.09170773755319597,
+        "e_in": 4.302835853167197,
+        "e_ho": 4.906613861047301,
+        "rho_wf": 0.05883548926447064,
+        "anchor_ranks": [
+          189,
+          86
+        ],
+        "e_wf_in": 2.550623491855303,
+        "e_wf_ho": 3.1478590013094356,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "13-14": {
+        "kappa": 2048,
+        "keep_sha256": "734e75a231163cdc88079f4a3fcff55aed9e776acbafdb8f9a5e73008d9826bc",
+        "r1": 206,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -835584,
+        "phi_in": 0.08233331143509813,
+        "phi_ho": 0.07825523049492772,
+        "e_in": 3.0477947342281753,
+        "e_ho": 3.799860577415676,
+        "rho_wf": 0.06262204229349816,
+        "anchor_ranks": [
+          201,
+          131
+        ],
+        "e_wf_in": 2.3181277106677363,
+        "e_wf_ho": 3.0407555927363137,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "15-16": {
+        "kappa": 2048,
+        "keep_sha256": "5af0c17b3a8ba6675a3034811bd26c4f57afda576bbea0773084475f0660138e",
+        "r1": 206,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -835584,
+        "phi_in": 0.07288330134025552,
+        "phi_ho": 0.069165138922277,
+        "e_in": 2.262764505765878,
+        "e_ho": 3.1049750552461477,
+        "rho_wf": 0.06571430938086815,
+        "anchor_ranks": [
+          200,
+          120
+        ],
+        "e_wf_in": 2.0401930765150054,
+        "e_wf_ho": 2.9500597350004747,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      },
+      "17-18": {
+        "kappa": 1536,
+        "keep_sha256": "c1bff77473fd28534e2674493a8ba397508dbb65adf717a298e14d69b412ffa6",
+        "r1": 150,
+        "fc2_mode": "untie",
+        "fc2": "untie",
+        "eps": 0.1,
+        "damp": 0.01,
+        "cost": -2907136,
+        "phi_in": 0.11063823348556373,
+        "phi_ho": 0.09700712230901853,
+        "e_in": 4.177527334481841,
+        "e_ho": 5.467180500193569,
+        "rho_wf": 0.06757848637971095,
+        "anchor_ranks": [
+          206,
+          101
+        ],
+        "e_wf_in": 2.5516583660113095,
+        "e_wf_ho": 3.8086253274354083,
+        "keep_source": "joint OBS on --stats (DINOv2-L) fc2 covariances; the build recomputes keep sets on its own statistics"
+      }
+    },
+    "complete": true
+  }
+}

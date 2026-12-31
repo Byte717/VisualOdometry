@@ -1,0 +1,427 @@
+--- research_reset/vodepth/harness.py	2026-12-25 11:39:19
++++ /private/tmp/claude-502/s/825626827942/scratchpad/vodstage8/research_reset/vodepth/harness.py	2026-12-26 13:46:55
+@@ -171,6 +171,9 @@
+     controls(teacher, out_dir, manifest, device, tokens=1200) writes the vitl / vitb rows (L/B<tokens>_dev), skipped
+     when present under the same code identity and (review fix) the same recorded row identity (teacher, protocol:
+     frames, tokens, limit), refused otherwise. Both results also carry error / detail (the failure reason).
++  VOD-E033: read_backbone / read_model / controls take the row option splits='train' (default 'dev_select'; folders
++    *_train), read_control(model_key, ...) reads one control row on a chosen split, and analyze --split train analyses
++    such rows and controls only (no --e003).
+   analyze --rows DIR[,DIR...] (row folders, eval directories or folders of *_dev rows) [--controls DIR with
+     L<tokens>_dev / B<tokens>_dev]: the same paired family-mean log ratios; rows scored with different code identities
+     (teacher_eval environment.json vodepth_sha256.combined) are refused unless --allow-mixed-code (recorded, then not
+@@ -304,6 +307,10 @@
+ COMPARE_FIELDS = ['subject', 'ref', 'mode', 'metric', 'kind', 'status', 'point', 'lb95', 'ub95', 'se', 'draws',
+                   'ratio_point', 'n_families', 'families', 'excluded_families', 'per_family']
+ ROW_DIRS = {'vitl': 'L{tokens}_dev', 'vitb': 'B{tokens}_dev'}     # E003 row-folder names
++# VOD-E033: the split a row reads (row option 'splits') and analyze --split; dev_estimate / final are never offered.
++# Row folders end in ROW_SUFFIX[split]; the default 'dev_select' keeps every historical name and record.
++ROW_SPLITS = ('dev_select', 'train')
++ROW_SUFFIX = {'dev_select': '_dev', 'train': '_train'}
+ # VOD-E018 / VOD-E017 (Amendment 15). None of these changes a default: each new option defaults to the old behaviour.
+ MOMENT_DTYPE = 'float64'             # harness plan: CPU accumulator of the fc2-input second moments (obs / ridge only)
+ PLAN_SO_DEFAULTS = dict(ridge_grid=WP.RIDGE_GRID, ridge_val_frac=WP.RIDGE_VAL_FRAC, ridge_val_salt=WP.RIDGE_SALT,
+@@ -319,7 +326,7 @@
+                     gate_only=False, h23=None,
+                     # VOD-E024 (Amendment 23): HYB rows, the G24 gate, the W row skip, --h24
+                     tied_mlp_plan=None, gate_mlp_ratio=None, gate_mlp_frames=8, gate_mlp_scope='each',
+-                    no_w_row=False, h24=None)
++                    no_w_row=False, h24=None, split='dev_select')
+ H18_ROLES = ('wbc', 'wridge', 'tmeanc', 'tps', 'tpsc')
+ # Amendment 17 (review fix): the added E018 row T-ps+wf = the ps tie (eps 1e-4) of F9 r101 i3split+w with the rank map
+ # of VOD-E020_wf_ps/rank_map.json (water-filled at T2's LoRA budget on DINOv2-L train statistics; default_rank 101;
+@@ -340,7 +347,8 @@
+ H21A_MAX_LOG = 0.03
+ H21_REQUIRED = ('L', 'W')            # --h21 roles: L = S_L (procedure control), W = S_W (H21b / H21c); others H21d only
+ ROW_OPTIONS = ('bench_repeats', 'bench_warmup', 'warmup', 'memlog', 'max_mps_bytes', 'data_root', 'dump_root', 'limit',
+-               'expect_sha', 'row_max_minutes', 'min_free_pct', 'max_swap_growth_mib', 'max_rss_gb', 'weights_b')
++               'expect_sha', 'row_max_minutes', 'min_free_pct', 'max_swap_growth_mib', 'max_rss_gb', 'weights_b',
++               'splits')
+ # VOD-E023 (Amendment 23; ALG-2 synthesis #1 and #3). New options only; every default reproduces the behaviour above.
+ # TB0 = T-ps+wf with block 0's MLP spliced from the E018 W-ridge plan (Wobs-global+ridge: block 0 keep 512, OBS path,
+ # ridge/Schur fc2 arrays); TB0r = TB0 with the rank map `alloc waterfill --budget 37129728 --width-credit 7343616`
+@@ -1219,10 +1227,11 @@
+ 
+ def row_args(args, model_key: str, label: str, out: Path, weights: Optional[str], minutes: float,
+              argv: Sequence[str]) -> argparse.Namespace:
+-    """teacher_eval run arguments of one row: the E003 registered settings (dev_select, 1200 tokens, max_area 400,000,
+-    decode_grid image, grid_mismatch error, min_pixels 50, per-pixel dumps); the model label replaces --model."""
++    """teacher_eval run arguments of one row: the E003 registered settings (dev_select, or args.splits = 'train' for a
++    row read with that option, 1200 tokens, max_area 400,000, decode_grid image, grid_mismatch error, min_pixels 50,
++    per-pixel dumps); the model label replaces --model."""
+     a = ['run', '--model', model_key, '--tokens', str(args.tokens), '--frames', str(args.manifest), '--splits',
+-         'dev_select', '--out', str(out), '--device', args.device, '--max-minutes', f'{minutes:g}',
++         _row_split(args), '--out', str(out), '--device', args.device, '--max-minutes', f'{minutes:g}',
+          '--expect-sha', args.expect_sha, '--bench-repeats', str(args.bench_repeats), '--bench-warmup',
+          str(args.bench_warmup), '--memlog', args.memlog, '--max-mps-bytes', f'{args.max_mps_bytes:g}',
+          *te_guard_args(args)]
+@@ -1244,6 +1253,18 @@
+     return ns
+ 
+ 
++def _row_split(args) -> str:
++    """The split of a row: args.splits if set (row option 'splits'), else 'dev_select'. Anything else is refused."""
++    split = getattr(args, 'splits', 'dev_select')
++    if not isinstance(split, str) or split not in ROW_SPLITS:
++        raise ValueError(f"row option splits={split!r}: exactly one of {ROW_SPLITS}")
++    return split
++
++
++def _control_dir(key: str, tokens: int, split: str) -> str:
++    return ROW_DIRS[key].format(tokens=int(tokens))[:-len(ROW_SUFFIX['dev_select'])] + ROW_SUFFIX[split]
++
++
+ def _row_status(out: Path) -> Optional[str]:
+     p = out / 'summary.json'
+     try:
+@@ -3204,11 +3225,12 @@
+                                     str(int(tokens))])
+     for k, v in opts.items():
+         setattr(ns, k, v)
++    _row_split(ns)                      # a bad split is refused here, before anything is written
+     return ns
+ 
+ 
+ def _row_protocol(ns) -> dict:
+-    return dict(splits='dev_select', tokens=int(ns.tokens), max_area=TE.MAX_AREA, decode_grid='image',
++    return dict(splits=_row_split(ns), tokens=int(ns.tokens), max_area=TE.MAX_AREA, decode_grid='image',
+                 grid_mismatch='error', min_pixels=TE.MIN_PIXELS, frames_sha256=T.sha256_file(Path(ns.manifest)),
+                 limit=ns.limit or None)
+ 
+@@ -3293,6 +3315,7 @@
+     the registered dev_select evaluation runs exactly as an `eval` row (teacher_eval.run with the E003 settings: 1200
+     tokens, max_area 400,000, decode_grid image, grid_mismatch error, min_pixels 50, per-pixel float16 dumps for the
+     common mask); the teacher backbone is restored (asserted: the same module object, and its state sha256 unchanged).
++    With row option splits='train' the frames of that split are read instead and the folder is <out_dir>/<label>_train.
+     Writes <out_dir>/<label>_dev/per_image.csv (E003 format) and the rest of a teacher_eval row, plus identity.json:
+     label, student_sha256 (sha256 over every tensor of the student's state_dict: names, shapes, dtypes, bytes), the
+     caller's `identity` dict, the code identity, the teacher identity and the protocol. The student is read in eval
+@@ -3380,7 +3403,7 @@
+         heads_sha = state_digest(heads_state)
+         th0 = state_digest({n: p.detach() for n, p in own_heads.items()})
+     ns0 = _row_namespace(manifest, device, tokens, row_opts)
+-    out = Path(out_dir) / f'{label}_dev'
++    out = Path(out_dir) / f'{label}{ROW_SUFFIX[_row_split(ns0)]}'
+     row_id = _canon(dict(kind='read_backbone', label=label, student_sha256=student_sha, identity=identity or {},
+                          teacher=t_id, code=code_identity(), protocol=_row_protocol(ns0)))
+     if heads_state is not None:
+@@ -3459,6 +3482,9 @@
+     return res
+ 
+ 
++PINNED_TEACHER = 'teacher_eval resolve_weights (pinned sha256)'
++
++
+ def controls(teacher, out_dir, manifest, device, tokens: int = TOKENS, *, models: Optional[Dict[str, nn.Module]] = None,
+              **row_opts) -> dict:
+     """The vitl and vitb control rows (the eval's L<tokens>_dev / B<tokens>_dev, labels vitl / vitb) into out_dir, with
+@@ -3469,15 +3495,12 @@
+     must also carry the same row identity (identity.json: teacher, code and protocol: frames, tokens, limit, ...), as
+     read_backbone requires; a smoke (--limit) row or a row of another manifest or teacher used to be skipped as the
+     complete control. Returns {'vitl': ..., 'vitb': ...} with the keys of read_backbone's result."""
++    ns0 = _row_namespace(manifest, device, tokens, row_opts)    # refuses bad options before anything is written
+     out_dir = Path(out_dir)
+     out_dir.mkdir(parents=True, exist_ok=True)
+     code = code_identity()
+-    ns0 = _row_namespace(manifest, device, tokens, row_opts)
+-    dev = _row_deviations(ns0)
+     res = {}
+     for key in ('vitl', 'vitb'):
+-        t0 = time.time()
+-        out = out_dir / ROW_DIRS[key].format(tokens=int(tokens))
+         d_vitl = None
+         if key == 'vitl':
+             t = teacher
+@@ -3487,51 +3510,97 @@
+             t = TE.MoGeTeacher(models['vitb'])
+             t_id = injected_record(models['vitb'])['identity']
+         else:
+-            t, t_id = None, 'teacher_eval resolve_weights (pinned sha256)'
+-        row_id = _canon(dict(kind='control', label=key, teacher=t_id, code=code, protocol=_row_protocol(ns0)))
+-        idp = out / 'identity.json'
+-        if (out / 'per_image.csv').exists():
+-            prev = row_code_identity(out)
+-            if prev != code:
+-                raise ResumeRefused(f'control row {out}: scored with code identity {prev}, current {code}; controls '
+-                                    'pair only with reads of the same code (use another out_dir)')
+-            if idp.exists():        # written by controls(): the whole row identity must match
+-                try:
+-                    prev_id = json.loads(idp.read_text()).get('row_identity')
+-                except Exception as e:  # noqa: BLE001
+-                    prev_id = f'unreadable identity.json ({type(e).__name__})'
+-                if prev_id != row_id:
+-                    diff = (sorted(k for k in set(prev_id) | set(row_id) if prev_id.get(k) != row_id.get(k))
+-                            if isinstance(prev_id, dict) else prev_id)
+-                    raise ResumeRefused(f'control row {out} was scored under another row identity (differs in '
+-                                        f'{diff}); use another out_dir')
+-            if _row_status(out) == 'complete':
+-                res[key] = dict(status='complete', skipped=True, row_dir=str(out), n_ok=_n_ok(out), seconds=0.0,
+-                                label=key, exit_code=0, registered=not dev, error=None, detail=None)
+-                continue
+-        out.mkdir(parents=True, exist_ok=True)
+-        minutes = float(ns0.row_max_minutes)
+-        ns = row_args(ns0, key, key, out, getattr(ns0, 'weights_b', None) if key == 'vitb' else None, minutes,
+-                      ['controls', key])
+-        rec = dict(row_identity=row_id,
+-                   api='harness.controls', harness=VERSION, label=key, model_key=key, teacher=t_id, code=code,
+-                   registered=not dev, deviations=dev, options={k: v for k, v in row_opts.items()},
+-                   teacher_eval_argv=ns.teacher_eval_argv, resumed=bool(ns.resume), started=time.time())
+-        P.atomic_json(idp, rec)
+-        rec = _te_call(ns, t, out, idp, rec, list(t.m.modules()) if t is not None else [])
+-        rec['seconds'] = time.time() - t0
+-        P.atomic_json(idp, rec)
+-        _raise_for(rec)
+-        res[key] = dict(status=rec['status'], row_dir=str(out), n_ok=rec['n_ok'], seconds=rec['seconds'], label=key,
+-                        skipped=False, exit_code=rec['exit_code'], registered=not dev, error=rec.get('error'),
+-                        detail=rec.get('detail'))
+-        if d_vitl is not None and backbone_digest(teacher_backbone(teacher)) != d_vitl:
+-            raise AssertionError('controls: the teacher backbone changed during the vitl row')
+-        del t
++            t, t_id = None, PINNED_TEACHER
++        res[key] = _control_row(key, t, t_id, d_vitl, ns0, out_dir, tokens, device, code, row_opts, 'controls')
++        del t                            # the last reference to a vitb teacher built here
++        if not res[key]['skipped']:
++            P.free(torch.device(device) if isinstance(device, str) else device)
++    return res
++
++
++def read_control(model_key: str, *, out_dir, manifest, device: str, tokens: int = TOKENS, splits: str = 'train',
++                 teacher=None, **row_opts) -> dict:
++    """VOD-E033: ONE control row ('vitl' or 'vitb') on a chosen split ('train' or 'dev_select'), with the settings of
++    controls(), into <out_dir>/{L,B}<tokens>_{train,dev}. teacher None: teacher_eval loads the pinned weights itself
++    (sha256-checked), as `harness eval` does for its control rows; otherwise the given teacher object is read (vitl: a
++    teacher as load_teacher returns, its backbone unmodified). Resume and identity as controls(): a complete row of the
++    same identity is skipped, another code or row identity (teacher, protocol incl. splits) is refused (ResumeRefused).
++    Returns a dict with the keys of read_backbone's result (without student_sha256); raises as read_backbone does."""
++    if model_key not in ROW_DIRS:
++        raise ValueError(f'read_control: model_key {model_key!r} is not one of {tuple(ROW_DIRS)}')
++    ns0 = _row_namespace(manifest, device, tokens, dict(row_opts, splits=splits))
++    opts = dict(row_opts, splits=splits)
++    d_vitl = None
++    if model_key == 'vitb' and getattr(teacher, 'harness_record', None):
++        raise ValueError('read_control vitb: the teacher given is the load_teacher (vitl) object')
++    if teacher is None:
++        _env_setup()                    # scratch-local caches, offline hub
++        t_id = (PINNED_TEACHER if ns0.expect_sha == 'pinned'
++                else f'teacher_eval resolve_weights (expect_sha {ns0.expect_sha})')
++    elif model_key == 'vitl':
++        d_vitl = backbone_digest(teacher_backbone(teacher))
++        t_id = _teacher_identity(teacher, d_vitl)
++    else:
++        t_id = injected_record(teacher.m)['identity']
++    out_dir = Path(out_dir)
++    out_dir.mkdir(parents=True, exist_ok=True)
++    res = _control_row(model_key, teacher, t_id, d_vitl, ns0, out_dir, tokens, device, code_identity(), opts,
++                       'read_control')
++    if not res['skipped']:
+         P.free(torch.device(device) if isinstance(device, str) else device)
+     return res
+ 
+ 
++def _control_row(key: str, t, t_id: str, d_vitl: Optional[str], ns0, out_dir: Path, tokens: int, device, code: str,
++                 row_opts: dict, api: str) -> dict:
++    """One control row of controls() / read_control(): identity check, skip or teacher_eval run, record. `t` None:
++    teacher_eval loads the weights; d_vitl: the injected vitl backbone's sha256, asserted unchanged afterwards."""
++    t0 = time.time()
++    dev = _row_deviations(ns0)
++    out = out_dir / _control_dir(key, tokens, _row_split(ns0))
++    row_id = _canon(dict(kind='control', label=key, teacher=t_id, code=code, protocol=_row_protocol(ns0)))
++    idp = out / 'identity.json'
++    if (out / 'per_image.csv').exists():
++        prev = row_code_identity(out)
++        if prev != code:
++            raise ResumeRefused(f'control row {out}: scored with code identity {prev}, current {code}; controls '
++                                'pair only with reads of the same code (use another out_dir)')
++        if not idp.exists() and (api == 'read_control' or _row_split(ns0) != 'dev_select'):
++            raise ResumeRefused(f'control row {out}: per_image.csv without identity.json (its frames and teacher are '
++                                'unknown); use another out_dir')
++        if idp.exists():        # written by controls(): the whole row identity must match
++            try:
++                prev_id = json.loads(idp.read_text()).get('row_identity')
++            except Exception as e:  # noqa: BLE001
++                prev_id = f'unreadable identity.json ({type(e).__name__})'
++            if prev_id != row_id:
++                diff = (sorted(k for k in set(prev_id) | set(row_id) if prev_id.get(k) != row_id.get(k))
++                        if isinstance(prev_id, dict) else prev_id)
++                raise ResumeRefused(f'control row {out} was scored under another row identity (differs in '
++                                    f'{diff}); use another out_dir')
++        if _row_status(out) == 'complete':
++            return dict(status='complete', skipped=True, row_dir=str(out), n_ok=_n_ok(out), seconds=0.0,
++                        label=key, exit_code=0, registered=not dev, error=None, detail=None)
++    out.mkdir(parents=True, exist_ok=True)
++    minutes = float(ns0.row_max_minutes)
++    ns = row_args(ns0, key, key, out, getattr(ns0, 'weights_b', None) if key == 'vitb' else None, minutes,
++                  [api, key])
++    rec = dict(row_identity=row_id,
++               api=f'harness.{api}', harness=VERSION, label=key, model_key=key, teacher=t_id, code=code,
++               registered=not dev, deviations=dev, options={k: v for k, v in row_opts.items()},
++               teacher_eval_argv=ns.teacher_eval_argv, resumed=bool(ns.resume), started=time.time())
++    P.atomic_json(idp, rec)
++    rec = _te_call(ns, t, out, idp, rec, list(t.m.modules()) if t is not None else [])
++    rec['seconds'] = time.time() - t0
++    P.atomic_json(idp, rec)
++    _raise_for(rec)
++    if d_vitl is not None and backbone_digest(teacher_backbone(t)) != d_vitl:
++        raise AssertionError(f'{api}: the teacher backbone changed during the vitl row')
++    return dict(status=rec['status'], row_dir=str(out), n_ok=rec['n_ok'], seconds=rec['seconds'], label=key,
++                skipped=False, exit_code=rec['exit_code'], registered=not dev, error=rec.get('error'),
++                detail=rec.get('detail'))
++
++
+ # --------------------------------------------------------------------------------------------------------------------
+ # analyze
+ # --------------------------------------------------------------------------------------------------------------------
+@@ -4426,9 +4495,9 @@
+     return out
+ 
+ 
+-def _row_entries(d: Path) -> List[dict]:
++def _row_entries(d: Path, suffix: str = ROW_SUFFIX['dev_select']) -> List[dict]:
+     """The teacher_eval rows of one --rows entry: a row folder (per_image.csv), a harness eval directory (its rows), or
+-    a folder of row folders (*_dev with per_image.csv)."""
++    a folder of row folders (*_dev, or *_train with `suffix`, with per_image.csv)."""
+     d = Path(d)
+     if (d / 'per_image.csv').is_file():
+         labs = csv_labels(d / 'per_image.csv')
+@@ -4450,24 +4519,25 @@
+                                 eval_status=s.get('status')))
+             return out
+     if d.is_dir():
+-        subs = sorted(p for p in d.iterdir() if p.is_dir() and p.name.endswith('_dev') and
++        subs = sorted(p for p in d.iterdir() if p.is_dir() and p.name.endswith(suffix) and
+                       (p / 'per_image.csv').is_file())
+         if subs:
+-            return [e for p in subs for e in _row_entries(p)]
+-    raise ValueError(f'--rows {d}: not a row folder (per_image.csv), a harness eval directory or a folder of *_dev '
++            return [e for p in subs for e in _row_entries(p, suffix)]
++    raise ValueError(f'--rows {d}: not a row folder (per_image.csv), a harness eval directory or a folder of *{suffix} '
+                      'row folders')
+ 
+ 
+-def _control_entries(d: Path, ref_l: str, ref_b: str) -> List[dict]:
+-    """--controls DIR: exactly one L<tokens>_dev (label ref_l) and one B<tokens>_dev (label ref_b)."""
++def _control_entries(d: Path, ref_l: str, ref_b: str, suffix: str = ROW_SUFFIX['dev_select']) -> List[dict]:
++    """--controls DIR: exactly one L<tokens>_dev (label ref_l) and one B<tokens>_dev (label ref_b); *_train with
++    `suffix`."""
+     d = Path(d)
+     out = []
+-    for pat, lab in ((r'L\d+_dev', ref_l), (r'B\d+_dev', ref_b)):
++    for pat, lab in ((r'L\d+' + suffix, ref_l), (r'B\d+' + suffix, ref_b)):
+         hits = sorted(p for p in d.iterdir() if p.is_dir() and re.fullmatch(pat, p.name)
+                       and (p / 'per_image.csv').is_file()) if d.is_dir() else []
+         if len(hits) != 1:
+             raise ValueError(f'--controls {d}: expected one {pat} row folder, found {[p.name for p in hits]}')
+-        e = _row_entries(hits[0])[0]
++        e = _row_entries(hits[0], suffix)[0]
+         if e['label'] != lab:
+             raise ValueError(f'--controls {hits[0]}: row label {e["label"]!r}, expected {lab!r}')
+         out.append(dict(e, kind='control'))
+@@ -4480,10 +4550,11 @@
+     ref_b among --rows are then ignored, and recorded) or else exactly one row each from --rows. Every row read must
+     carry the same code identity (teacher_eval environment.json vodepth_sha256.combined); otherwise the analysis is
+     refused unless --allow-mixed-code, which is recorded and makes the analysis unregistered."""
+-    entries = [e for d in str(args.rows).split(',') if d.strip() for e in _row_entries(Path(d.strip()))]
++    suffix = ROW_SUFFIX[_analyze_split(args)]
++    entries = [e for d in str(args.rows).split(',') if d.strip() for e in _row_entries(Path(d.strip()), suffix)]
+     ignored = []
+     if getattr(args, 'controls', None):
+-        refs = _control_entries(Path(args.controls), args.ref_l, args.ref_b)
++        refs = _control_entries(Path(args.controls), args.ref_l, args.ref_b, suffix)
+         ignored = [dict(label=e['label'], path=str(e['path'])) for e in entries
+                    if e['label'] in (args.ref_l, args.ref_b)]
+         entries = [e for e in entries if e['label'] not in (args.ref_l, args.ref_b)]
+@@ -4633,6 +4704,33 @@
+         if cfg.get('protocol_registered') is False:
+             out.append(f'{p}: protocol_registered false')
+     return out
++
++
++def _analyze_split(args) -> str:
++    """analyze --split (absent from the namespace unless given, so default runs record the same config)."""
++    split = getattr(args, 'split', 'dev_select')
++    if split not in ROW_SPLITS:
++        raise ValueError(f'analyze split={split!r}: exactly one of {ROW_SPLITS}')
++    return split
++
++
++def check_row_splits(paths: Sequence[Path], split: str) -> None:
++    """The protocol split each row folder records (teacher_eval config.json `splits`; read_backbone / control
++    identity.json protocol.splits) must be the analysed one. Unrecorded is left to the per-row split column. A
++    dev_select analysis accepts a teacher_eval config that lists dev_select among several splits (E003 form)."""
++    for p in paths:
++        d = Path(p).parent
++        if (d / 'config.json').is_file():
++            rec = json.loads((d / 'config.json').read_text()).get('splits')
++            if rec is not None:
++                got = {TE.norm_split(x) for x in str(rec).split(',')}
++                if (split not in got) if split == 'dev_select' else (got != {split}):
++                    raise ValueError(f'{d / "config.json"}: row recorded splits {rec!r}, analyze --split {split}')
++        if (d / 'identity.json').is_file():
++            rec = ((json.loads((d / 'identity.json').read_text()).get('row_identity') or {}).get('protocol')
++                   or {}).get('splits')
++            if rec is not None and rec != split:
++                raise ValueError(f'{d / "identity.json"}: row protocol splits {rec!r}, analyze --split {split}')
+ 
+ 
+ def run_analyze(run: P.Run, args) -> dict:
+@@ -4647,8 +4745,10 @@
+     meta = TE.run_meta(paths)
+     bucket = TE.check_buckets(rows, args.bucket_check)
+     splits = sorted({r['split'] for r in rows})
+-    if splits != ['dev_select']:
+-        raise ValueError(f'VOD-E014 reads dev_select rows only; got splits {splits}')
++    split = _analyze_split(args)
++    if splits != [split]:
++        raise ValueError(f'VOD-E014 reads {split} rows only; got splits {splits}')
++    check_row_splits(paths, split)
+     tokens = sorted({r['tokens'] for r in rows})
+     if len(tokens) != 1:
+         raise ValueError(f'rows at different token counts {tokens}')
+@@ -4664,7 +4764,7 @@
+     # VOD-E018 / E017: the rows the H18 / H17 reads name are subjects too (if read)
+     subjects = subjects + [x for x in dict.fromkeys(_h_labels(args)) if x in labels and x not in subjects
+                            and x not in (args.ref_l, args.ref_b)]
+-    km = lambda lab, mode: ((lab, tok, 'dev_select'), mode)  # noqa: E731
++    km = lambda lab, mode: ((lab, tok, split), mode)  # noqa: E731
+     comp: Dict[tuple, dict] = {}
+     pairs = [(s, r) for s in subjects for r in (args.ref_l, args.ref_b)] + [(args.ref_l, args.ref_b)]
+     for s, r in pairs:
+@@ -4732,8 +4832,9 @@
+         crows = TE.read_rows(cpaths)
+         cmeta = TE.run_meta(cpaths)
+         TE.check_buckets(crows, args.bucket_check)
+-        if sorted({r['split'] for r in crows}) != ['dev_select'] or sorted({r['tokens'] for r in crows}) != [tok]:
+-            raise ValueError(f'H16c control read {ctl}: rows must be dev_select at {tok} tokens')
++        if sorted({r['split'] for r in crows}) != [split] or sorted({r['tokens'] for r in crows}) != [tok]:
++            raise ValueError(f'H16c control read {ctl}: rows must be {split} at {tok} tokens')
++        check_row_splits(cpaths, split)
+         c_ok = all(v['protocol'].get('decode_grid') == 'image' and v['protocol'].get('max_area') == TE.MAX_AREA
+                    and v['protocol'].get('min_pixels') == TE.MIN_PIXELS for v in cmeta.values())
+         A2 = TE.Analysis(crows, None, cmeta, args.mask, args.weighting, min_pixels=TE.MIN_PIXELS,
+@@ -4829,7 +4930,7 @@
+                               'independently, draws aligned (teacher_eval.pooled)',
+                       units='log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric '
+                             'units'),
+-        protocol='common <= 0.4 MP, dev_select, 1200 tokens, raw (no alignment) primary; oracle-scalar AbsRel and |s_i| '
++        protocol=f'common <= 0.4 MP, {split}, 1200 tokens, raw (no alignment) primary; oracle-scalar AbsRel and |s_i| '
+                  'are oracle diagnostics; U unknown intrinsics, K = K_a known focal, Kc known focal as a scale',
+         exposure=TE.EXPOSURE, bucket_check=bucket, runs=runs,
+         common_mask=(dict(excluded_frames=len(A.common_excluded),
+@@ -5067,6 +5168,8 @@
+ 
+ 
+ def check_analyze_args(args) -> None:
++    if _analyze_split(args) != 'dev_select' and args.e003:
++        raise ValueError('--e003 compares with E003\'s dev_select controls; not with --split train')
+     rows = bool(getattr(args, 'rows', None))
+     if rows and (args.eval or args.runs):
+         raise ValueError('--rows replaces --eval / --runs')
+@@ -5401,6 +5504,8 @@
+     a.add_argument('--h21-final', default=NEW_DEFAULTS['h21_final'], help='tag of the re-fit read (default u1000)')
+     a.add_argument('--h21-zero', default=NEW_DEFAULTS['h21_zero'], help='tag of the frozen-head read (default u0000)')
+     a.add_argument('--h21-mid', default=NEW_DEFAULTS['h21_mid'], help='tag of the descriptive mid read (u0250)')
++    a.add_argument('--split', choices=ROW_SPLITS, default=argparse.SUPPRESS,
++                   help='split of every row and control (default dev_select; rows of another split are refused)')
+     a.add_argument('--runs', nargs='*', default=None, help='per_image.csv of every row (instead of --eval)')
+     a.add_argument('--subjects', default='', help='comma list of compressed-row labels (default: from --eval)')
+     a.add_argument('--w-subjects', default='', help='comma list of the W subjects the H14 hypotheses are registered '

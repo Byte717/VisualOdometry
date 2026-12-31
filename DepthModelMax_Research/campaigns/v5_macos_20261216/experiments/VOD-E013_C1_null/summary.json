@@ -1,0 +1,243 @@
+{
+  "status": "complete",
+  "command": "null",
+  "experiment": "VOD-E013_C1_null",
+  "elapsed_s": 4.2310121059417725,
+  "memory": {
+    "process_max_rss_bytes": 1061879808
+  },
+  "result": {
+    "phase": "VOD-E013 C1",
+    "registration": "VOD-PREREG Amendment 11, VOD-E013 probe calibration: description only, no decision attached; zero-shot probe reads are diagnostics (rule 3)",
+    "diagnostic_only": true,
+    "computed": "C1",
+    "n_images": 104,
+    "n_groups": 26,
+    "excluded": [],
+    "load_failures": [],
+    "frames_eligible": 104,
+    "protocol_hash": "e39b747b74d9d1d5e217b2a82b35716dcf8de60df897f85f2591eb84707af18e",
+    "protocol_hash_without_model": "8451f370ec62ef5a8ba12a1fefdbaad9963810c1962d16e904999e91afd8c773",
+    "l_identity": {
+      "sha256": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428",
+      "source": "file",
+      "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/weights/dinov2/dinov2_vitl14_pretrain.pth",
+      "bytes": 1217586395,
+      "deserialised": false
+    },
+    "model_identity": null,
+    "p1d_ref": {
+      "status": "match",
+      "reason": "protocol hash equal",
+      "differences": [],
+      "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe",
+      "selection_differences": [],
+      "hash_mine": "e39b747b74d9d1d5e217b2a82b35716dcf8de60df897f85f2591eb84707af18e",
+      "hash_ref": "e39b747b74d9d1d5e217b2a82b35716dcf8de60df897f85f2591eb84707af18e",
+      "ref_status": "complete",
+      "weights_b_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+      "configs": [
+        "B",
+        "F8|svd64|i3",
+        "F8|svd64|i3split",
+        "F8|svd64|vanilla",
+        "F9|svd32|i3",
+        "F9|svd32|i3split",
+        "F9|svd32|vanilla",
+        "F9|svd64|i3",
+        "F9|svd64|i3split",
+        "F9|svd64|vanilla",
+        "L",
+        "T22|svd32|vanilla",
+        "T22|svd64|vanilla",
+        "T24|svd32|vanilla",
+        "T24|svd64|vanilla"
+      ]
+    },
+    "rows": [],
+    "sources": {
+      "L": "p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe",
+      "B": "p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe",
+      "C1": "computed"
+    },
+    "meta": {
+      "C1": {
+        "predictor": "zero (mean-removed patch log depth)",
+        "model": null,
+        "fit": null,
+        "seconds": 0.0016138553619384766
+      }
+    },
+    "not_run": [],
+    "complete": true,
+    "table": {
+      "G": {
+        "L": 0.23094942091476864,
+        "B": 0.23852555193718808,
+        "C1": 0.49078248993941614
+      },
+      "G_ci": {
+        "L": [
+          0.21299891803928533,
+          0.24960528314516603
+        ],
+        "B": [
+          0.22075248989113364,
+          0.25747470991467675
+        ],
+        "C1": [
+          0.45847331436393346,
+          0.5244602643360579
+        ]
+      },
+      "diff_vs_L": {
+        "B": {
+          "point": 0.007576131022419441,
+          "ci": [
+            0.004124498665866065,
+            0.010785071035265548
+          ]
+        },
+        "C1": {
+          "point": 0.25983306902464753,
+          "ci": [
+            0.2328490727538185,
+            0.2877895673689968
+          ]
+        }
+      },
+      "gap_B_minus_L": {
+        "point": 0.007576131022419441,
+        "ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ],
+        "informative": true
+      },
+      "closure": {
+        "C1": {
+          "point": -33.29627447779667,
+          "ci": [
+            -62.69231468827634,
+            -22.70711945504979
+          ]
+        }
+      }
+    },
+    "paired": [
+      {
+        "x": "B",
+        "y": "L",
+        "point": 0.007576131022419441,
+        "ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ],
+        "ub_below_zero": false,
+        "lb_above_zero": true,
+        "n_images": 104,
+        "x_alias": "B",
+        "y_alias": "L"
+      },
+      {
+        "x": "C1",
+        "y": "L",
+        "point": 0.25983306902464753,
+        "ci": [
+          0.2328490727538185,
+          0.2877895673689968
+        ],
+        "ub_below_zero": false,
+        "lb_above_zero": true,
+        "n_images": 104,
+        "x_alias": "C1",
+        "y_alias": "L"
+      }
+    ],
+    "calibration": [
+      {
+        "label": "L",
+        "n_images": 104,
+        "G": 0.23094942091476864,
+        "G_ci": [
+          0.21299891803928533,
+          0.24960528314516603
+        ],
+        "diff_vs_L": 0.0,
+        "diff_vs_L_ci": [
+          0.0,
+          0.0
+        ],
+        "excess_c1": 0.0,
+        "excess_c1_ci": [
+          0.0,
+          0.0
+        ],
+        "excess_c1_dropped_draws": 0,
+        "excess_c1_denominator_ci_excludes_0": true
+      },
+      {
+        "label": "B",
+        "n_images": 104,
+        "G": 0.23852555193718808,
+        "G_ci": [
+          0.22075248989113364,
+          0.25747470991467675
+        ],
+        "diff_vs_L": 0.007576131022419441,
+        "diff_vs_L_ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ],
+        "excess_c1": 0.029157685936045254,
+        "excess_c1_ci": [
+          0.015700482344410047,
+          0.042181421608567
+        ],
+        "excess_c1_dropped_draws": 0,
+        "excess_c1_denominator_ci_excludes_0": true
+      },
+      {
+        "label": "C1",
+        "n_images": 104,
+        "G": 0.49078248993941614,
+        "G_ci": [
+          0.45847331436393346,
+          0.5244602643360579
+        ],
+        "diff_vs_L": 0.25983306902464753,
+        "diff_vs_L_ci": [
+          0.2328490727538185,
+          0.2877895673689968
+        ],
+        "excess_c1": 1.0,
+        "excess_c1_ci": [
+          1.0,
+          1.0
+        ],
+        "excess_c1_dropped_draws": 0,
+        "excess_c1_denominator_ci_excludes_0": true
+      }
+    ],
+    "calibration_info": {
+      "draws": 10000,
+      "seed": 20261224,
+      "denominators": {
+        "C1": {
+          "point": 0.25983306902464753,
+          "ci": [
+            0.2328490727538185,
+            0.2877895673689968
+          ],
+          "ci_excludes_0": true
+        }
+      },
+      "registered": "excess (against C2); excess_c1 is an unregistered description"
+    },
+    "G": {
+      "L": 0.23094942091476864,
+      "B": 0.23852555193718808,
+      "C1": 0.49078248993941614
+    }
+  }
+}

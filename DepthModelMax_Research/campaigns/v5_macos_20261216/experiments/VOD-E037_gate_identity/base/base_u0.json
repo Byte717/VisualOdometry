@@ -1,0 +1,1680 @@
+{
+  "format": "vod-heal-x-base-v1",
+  "time": "2026-12-27T03:30:40-0500",
+  "student_spec": "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:ps:mlp=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json:wplan=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0",
+  "student_ref": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_eval/vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev",
+  "spec_label": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+  "role": "HYB",
+  "harness_label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+  "tokens": 1200,
+  "device": "mps",
+  "teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+  "teacher_backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+  "ref_backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+  "backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+  "backbone_params": 220907008,
+  "positions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "spliced": [
+    0
+  ],
+  "structure": {
+    "0": {
+      "matrices": {
+        "qkv": {
+          "cls": "Linear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "proj": {
+          "cls": "Linear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "Linear",
+          "weight": [
+            512,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "Linear",
+          "weight": [
+            1024,
+            512
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": true,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "Mlp"
+      }
+    },
+    "1": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 23,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 1,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "rank": 14,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "rank": 48,
+          "scale": 1.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "Mlp"
+      }
+    },
+    "2": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 23,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 1,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "rank": 14,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "rank": 48,
+          "scale": 1.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "Mlp"
+      }
+    },
+    "3": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 48,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 15,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "rank": 94,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "rank": 61,
+          "scale": 1.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "Mlp"
+      }
+    },
+    "4": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 48,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 15,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            4096,
+            1024
+          ],
+          "bias": true,
+          "rank": 94,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            4096
+          ],
+          "bias": true,
+          "rank": 61,
+          "scale": 1.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "Mlp"
+      }
+    },
+    "5": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 124,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 53,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2048,
+            1024
+          ],
+          "bias": true,
+          "rank": 101,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2048
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2048,
+        "keep_sha256": "d556e55a24f13f4b7acf0c83f5a1fb36795aea0f70348fe9ed275a30ae002fcc"
+      }
+    },
+    "6": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 124,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 53,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2048,
+            1024
+          ],
+          "bias": true,
+          "rank": 101,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2048
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2048,
+        "keep_sha256": "d556e55a24f13f4b7acf0c83f5a1fb36795aea0f70348fe9ed275a30ae002fcc"
+      }
+    },
+    "7": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 128,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 115,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "rank": 150,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2560,
+        "keep_sha256": "7b5aa62049a8059b9570988dda0799ea749d0e5e7385999d4234dca3d26f8b0d"
+      }
+    },
+    "8": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 128,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 115,
+          "scale": 1.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "rank": 150,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2560,
+        "keep_sha256": "7b5aa62049a8059b9570988dda0799ea749d0e5e7385999d4234dca3d26f8b0d"
+      }
+    },
+    "9": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 153,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "rank": 206,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2560,
+        "keep_sha256": "4b91c16a8c0dd56687d468bbf286579f65d49fe2fd0142ff12cb53a11797798d"
+      }
+    },
+    "10": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 153,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            2560,
+            1024
+          ],
+          "bias": true,
+          "rank": 206,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            2560
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 2560,
+        "keep_sha256": "4b91c16a8c0dd56687d468bbf286579f65d49fe2fd0142ff12cb53a11797798d"
+      }
+    },
+    "11": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 231,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 250,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "cc1d88ec78a407e2fe5737c1d0dd0300377075839b1595d96c8013b3060d1752"
+      }
+    },
+    "12": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 231,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 250,
+          "scale": 1.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "cc1d88ec78a407e2fe5737c1d0dd0300377075839b1595d96c8013b3060d1752"
+      }
+    },
+    "13": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 250,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "4fbca44091793f3dd2673e54bf7c3aa0b1bf9555afd1b5c80cb3ac0946abda6f"
+      }
+    },
+    "14": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 250,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "4fbca44091793f3dd2673e54bf7c3aa0b1bf9555afd1b5c80cb3ac0946abda6f"
+      }
+    },
+    "15": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 273,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "ff2635e5a9a7f8819e17deff9a6e690d48f686cd1e754c326aa3bbf43f0340f8"
+      }
+    },
+    "16": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 273,
+          "scale": 1.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "ff2635e5a9a7f8819e17deff9a6e690d48f686cd1e754c326aa3bbf43f0340f8"
+      }
+    },
+    "17": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "9f69533fd782c9d5db79ab968564112f9426badc34e8a3397de8974ac4844b1b"
+      }
+    },
+    "18": {
+      "matrices": {
+        "qkv": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "proj": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc1": {
+          "cls": "TiedLinear",
+          "weight": [
+            3072,
+            1024
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        },
+        "fc2": {
+          "cls": "TiedLinear",
+          "weight": [
+            1024,
+            3072
+          ],
+          "bias": true,
+          "rank": 0,
+          "scale": 0.0
+        }
+      },
+      "spliced": false,
+      "block_class": "Block",
+      "mlp": {
+        "cls": "ComposedMLP",
+        "kappa": 3072,
+        "keep_sha256": "9f69533fd782c9d5db79ab968564112f9426badc34e8a3397de8974ac4844b1b"
+      }
+    }
+  },
+  "tie_groups": [
+    [
+      "blocks.1.attn.qkv.shared_weight",
+      "blocks.2.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.1.attn.proj.shared_weight",
+      "blocks.2.attn.proj.shared_weight"
+    ],
+    [
+      "blocks.1.mlp.fc1.shared_weight",
+      "blocks.2.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.1.mlp.fc2.shared_weight",
+      "blocks.2.mlp.fc2.shared_weight"
+    ],
+    [
+      "blocks.3.attn.qkv.shared_weight",
+      "blocks.4.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.3.attn.proj.shared_weight",
+      "blocks.4.attn.proj.shared_weight"
+    ],
+    [
+      "blocks.3.mlp.fc1.shared_weight",
+      "blocks.4.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.3.mlp.fc2.shared_weight",
+      "blocks.4.mlp.fc2.shared_weight"
+    ],
+    [
+      "blocks.5.attn.qkv.shared_weight",
+      "blocks.6.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.5.attn.proj.shared_weight",
+      "blocks.6.attn.proj.shared_weight"
+    ],
+    [
+      "blocks.5.mlp.fc1.shared_weight",
+      "blocks.6.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.7.attn.qkv.shared_weight",
+      "blocks.8.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.7.attn.proj.shared_weight",
+      "blocks.8.attn.proj.shared_weight"
+    ],
+    [
+      "blocks.7.mlp.fc1.shared_weight",
+      "blocks.8.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.9.attn.qkv.shared_weight",
+      "blocks.10.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.9.mlp.fc1.shared_weight",
+      "blocks.10.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.11.attn.qkv.shared_weight",
+      "blocks.12.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.11.mlp.fc1.shared_weight",
+      "blocks.12.mlp.fc1.shared_weight"
+    ],
+    [
+      "blocks.13.attn.qkv.shared_weight",
+      "blocks.14.attn.qkv.shared_weight"
+    ],
+    [
+      "blocks.15.attn.qkv.shared_weight",
+      "blocks.16.attn.qkv.shared_weight"
+    ]
+  ],
+  "names": [
+    "blocks.0.attn.proj.bias",
+    "blocks.0.attn.proj.weight",
+    "blocks.0.attn.qkv.bias",
+    "blocks.0.attn.qkv.weight",
+    "blocks.0.ls1.gamma",
+    "blocks.0.ls2.gamma",
+    "blocks.0.mlp.fc1.bias",
+    "blocks.0.mlp.fc1.weight",
+    "blocks.0.mlp.fc2.bias",
+    "blocks.0.mlp.fc2.weight",
+    "blocks.0.norm1.bias",
+    "blocks.0.norm1.weight",
+    "blocks.0.norm2.bias",
+    "blocks.0.norm2.weight",
+    "blocks.1.attn.proj.bias",
+    "blocks.1.attn.proj.lora_A",
+    "blocks.1.attn.proj.lora_B",
+    "blocks.1.attn.proj.shared_weight",
+    "blocks.1.attn.qkv.bias",
+    "blocks.1.attn.qkv.lora_A",
+    "blocks.1.attn.qkv.lora_B",
+    "blocks.1.attn.qkv.shared_weight",
+    "blocks.1.ls1.gamma",
+    "blocks.1.ls2.gamma",
+    "blocks.1.mlp.fc1.bias",
+    "blocks.1.mlp.fc1.lora_A",
+    "blocks.1.mlp.fc1.lora_B",
+    "blocks.1.mlp.fc1.shared_weight",
+    "blocks.1.mlp.fc2.bias",
+    "blocks.1.mlp.fc2.lora_A",
+    "blocks.1.mlp.fc2.lora_B",
+    "blocks.1.mlp.fc2.shared_weight",
+    "blocks.1.norm1.bias",
+    "blocks.1.norm1.weight",
+    "blocks.1.norm2.bias",
+    "blocks.1.norm2.weight",
+    "blocks.10.attn.proj.bias",
+    "blocks.10.attn.proj.shared_weight",
+    "blocks.10.attn.qkv.bias",
+    "blocks.10.attn.qkv.lora_A",
+    "blocks.10.attn.qkv.lora_B",
+    "blocks.10.attn.qkv.shared_weight",
+    "blocks.10.ls1.gamma",
+    "blocks.10.ls2.gamma",
+    "blocks.10.mlp.fc1.bias",
+    "blocks.10.mlp.fc1.lora_A",
+    "blocks.10.mlp.fc1.lora_B",
+    "blocks.10.mlp.fc1.shared_weight",
+    "blocks.10.mlp.fc2.bias",
+    "blocks.10.mlp.fc2.shared_weight",
+    "blocks.10.norm1.bias",
+    "blocks.10.norm1.weight",
+    "blocks.10.norm2.bias",
+    "blocks.10.norm2.weight",
+    "blocks.11.attn.proj.bias",
+    "blocks.11.attn.proj.shared_weight",
+    "blocks.11.attn.qkv.bias",
+    "blocks.11.attn.qkv.lora_A",
+    "blocks.11.attn.qkv.lora_B",
+    "blocks.11.attn.qkv.shared_weight",
+    "blocks.11.ls1.gamma",
+    "blocks.11.ls2.gamma",
+    "blocks.11.mlp.fc1.bias",
+    "blocks.11.mlp.fc1.lora_A",
+    "blocks.11.mlp.fc1.lora_B",
+    "blocks.11.mlp.fc1.shared_weight",
+    "blocks.11.mlp.fc2.bias",
+    "blocks.11.mlp.fc2.shared_weight",
+    "blocks.11.norm1.bias",
+    "blocks.11.norm1.weight",
+    "blocks.11.norm2.bias",
+    "blocks.11.norm2.weight",
+    "blocks.12.attn.proj.bias",
+    "blocks.12.attn.proj.shared_weight",
+    "blocks.12.attn.qkv.bias",
+    "blocks.12.attn.qkv.lora_A",
+    "blocks.12.attn.qkv.lora_B",
+    "blocks.12.attn.qkv.shared_weight",
+    "blocks.12.ls1.gamma",
+    "blocks.12.ls2.gamma",
+    "blocks.12.mlp.fc1.bias",
+    "blocks.12.mlp.fc1.lora_A",
+    "blocks.12.mlp.fc1.lora_B",
+    "blocks.12.mlp.fc1.shared_weight",
+    "blocks.12.mlp.fc2.bias",
+    "blocks.12.mlp.fc2.shared_weight",
+    "blocks.12.norm1.bias",
+    "blocks.12.norm1.weight",
+    "blocks.12.norm2.bias",
+    "blocks.12.norm2.weight",
+    "blocks.13.attn.proj.bias",
+    "blocks.13.attn.proj.shared_weight",
+    "blocks.13.attn.qkv.bias",
+    "blocks.13.attn.qkv.lora_A",
+    "blocks.13.attn.qkv.lora_B",
+    "blocks.13.attn.qkv.shared_weight",
+    "blocks.13.ls1.gamma",
+    "blocks.13.ls2.gamma",
+    "blocks.13.mlp.fc1.bias",
+    "blocks.13.mlp.fc1.shared_weight",
+    "blocks.13.mlp.fc2.bias",
+    "blocks.13.mlp.fc2.shared_weight",
+    "blocks.13.norm1.bias",
+    "blocks.13.norm1.weight",
+    "blocks.13.norm2.bias",
+    "blocks.13.norm2.weight",
+    "blocks.14.attn.proj.bias",
+    "blocks.14.attn.proj.shared_weight",
+    "blocks.14.attn.qkv.bias",
+    "blocks.14.attn.qkv.lora_A",
+    "blocks.14.attn.qkv.lora_B",
+    "blocks.14.attn.qkv.shared_weight",
+    "blocks.14.ls1.gamma",
+    "blocks.14.ls2.gamma",
+    "blocks.14.mlp.fc1.bias",
+    "blocks.14.mlp.fc1.shared_weight",
+    "blocks.14.mlp.fc2.bias",
+    "blocks.14.mlp.fc2.shared_weight",
+    "blocks.14.norm1.bias",
+    "blocks.14.norm1.weight",
+    "blocks.14.norm2.bias",
+    "blocks.14.norm2.weight",
+    "blocks.15.attn.proj.bias",
+    "blocks.15.attn.proj.shared_weight",
+    "blocks.15.attn.qkv.bias",
+    "blocks.15.attn.qkv.lora_A",
+    "blocks.15.attn.qkv.lora_B",
+    "blocks.15.attn.qkv.shared_weight",
+    "blocks.15.ls1.gamma",
+    "blocks.15.ls2.gamma",
+    "blocks.15.mlp.fc1.bias",
+    "blocks.15.mlp.fc1.shared_weight",
+    "blocks.15.mlp.fc2.bias",
+    "blocks.15.mlp.fc2.shared_weight",
+    "blocks.15.norm1.bias",
+    "blocks.15.norm1.weight",
+    "blocks.15.norm2.bias",
+    "blocks.15.norm2.weight",
+    "blocks.16.attn.proj.bias",
+    "blocks.16.attn.proj.shared_weight",
+    "blocks.16.attn.qkv.bias",
+    "blocks.16.attn.qkv.lora_A",
+    "blocks.16.attn.qkv.lora_B",
+    "blocks.16.attn.qkv.shared_weight",
+    "blocks.16.ls1.gamma",
+    "blocks.16.ls2.gamma",
+    "blocks.16.mlp.fc1.bias",
+    "blocks.16.mlp.fc1.shared_weight",
+    "blocks.16.mlp.fc2.bias",
+    "blocks.16.mlp.fc2.shared_weight",
+    "blocks.16.norm1.bias",
+    "blocks.16.norm1.weight",
+    "blocks.16.norm2.bias",
+    "blocks.16.norm2.weight",
+    "blocks.17.attn.proj.bias",
+    "blocks.17.attn.proj.shared_weight",
+    "blocks.17.attn.qkv.bias",
+    "blocks.17.attn.qkv.shared_weight",
+    "blocks.17.ls1.gamma",
+    "blocks.17.ls2.gamma",
+    "blocks.17.mlp.fc1.bias",
+    "blocks.17.mlp.fc1.shared_weight",
+    "blocks.17.mlp.fc2.bias",
+    "blocks.17.mlp.fc2.shared_weight",
+    "blocks.17.norm1.bias",
+    "blocks.17.norm1.weight",
+    "blocks.17.norm2.bias",
+    "blocks.17.norm2.weight",
+    "blocks.18.attn.proj.bias",
+    "blocks.18.attn.proj.shared_weight",
+    "blocks.18.attn.qkv.bias",
+    "blocks.18.attn.qkv.shared_weight",
+    "blocks.18.ls1.gamma",
+    "blocks.18.ls2.gamma",
+    "blocks.18.mlp.fc1.bias",
+    "blocks.18.mlp.fc1.shared_weight",
+    "blocks.18.mlp.fc2.bias",
+    "blocks.18.mlp.fc2.shared_weight",
+    "blocks.18.norm1.bias",
+    "blocks.18.norm1.weight",
+    "blocks.18.norm2.bias",
+    "blocks.18.norm2.weight",
+    "blocks.2.attn.proj.bias",
+    "blocks.2.attn.proj.lora_A",
+    "blocks.2.attn.proj.lora_B",
+    "blocks.2.attn.proj.shared_weight",
+    "blocks.2.attn.qkv.bias",
+    "blocks.2.attn.qkv.lora_A",
+    "blocks.2.attn.qkv.lora_B",
+    "blocks.2.attn.qkv.shared_weight",
+    "blocks.2.ls1.gamma",
+    "blocks.2.ls2.gamma",
+    "blocks.2.mlp.fc1.bias",
+    "blocks.2.mlp.fc1.lora_A",
+    "blocks.2.mlp.fc1.lora_B",
+    "blocks.2.mlp.fc1.shared_weight",
+    "blocks.2.mlp.fc2.bias",
+    "blocks.2.mlp.fc2.lora_A",
+    "blocks.2.mlp.fc2.lora_B",
+    "blocks.2.mlp.fc2.shared_weight",
+    "blocks.2.norm1.bias",
+    "blocks.2.norm1.weight",
+    "blocks.2.norm2.bias",
+    "blocks.2.norm2.weight",
+    "blocks.3.attn.proj.bias",
+    "blocks.3.attn.proj.lora_A",
+    "blocks.3.attn.proj.lora_B",
+    "blocks.3.attn.proj.shared_weight",
+    "blocks.3.attn.qkv.bias",
+    "blocks.3.attn.qkv.lora_A",
+    "blocks.3.attn.qkv.lora_B",
+    "blocks.3.attn.qkv.shared_weight",
+    "blocks.3.ls1.gamma",
+    "blocks.3.ls2.gamma",
+    "blocks.3.mlp.fc1.bias",
+    "blocks.3.mlp.fc1.lora_A",
+    "blocks.3.mlp.fc1.lora_B",
+    "blocks.3.mlp.fc1.shared_weight",
+    "blocks.3.mlp.fc2.bias",
+    "blocks.3.mlp.fc2.lora_A",
+    "blocks.3.mlp.fc2.lora_B",
+    "blocks.3.mlp.fc2.shared_weight",
+    "blocks.3.norm1.bias",
+    "blocks.3.norm1.weight",
+    "blocks.3.norm2.bias",
+    "blocks.3.norm2.weight",
+    "blocks.4.attn.proj.bias",
+    "blocks.4.attn.proj.lora_A",
+    "blocks.4.attn.proj.lora_B",
+    "blocks.4.attn.proj.shared_weight",
+    "blocks.4.attn.qkv.bias",
+    "blocks.4.attn.qkv.lora_A",
+    "blocks.4.attn.qkv.lora_B",
+    "blocks.4.attn.qkv.shared_weight",
+    "blocks.4.ls1.gamma",
+    "blocks.4.ls2.gamma",
+    "blocks.4.mlp.fc1.bias",
+    "blocks.4.mlp.fc1.lora_A",
+    "blocks.4.mlp.fc1.lora_B",
+    "blocks.4.mlp.fc1.shared_weight",
+    "blocks.4.mlp.fc2.bias",
+    "blocks.4.mlp.fc2.lora_A",
+    "blocks.4.mlp.fc2.lora_B",
+    "blocks.4.mlp.fc2.shared_weight",
+    "blocks.4.norm1.bias",
+    "blocks.4.norm1.weight",
+    "blocks.4.norm2.bias",
+    "blocks.4.norm2.weight",
+    "blocks.5.attn.proj.bias",
+    "blocks.5.attn.proj.lora_A",
+    "blocks.5.attn.proj.lora_B",
+    "blocks.5.attn.proj.shared_weight",
+    "blocks.5.attn.qkv.bias",
+    "blocks.5.attn.qkv.lora_A",
+    "blocks.5.attn.qkv.lora_B",
+    "blocks.5.attn.qkv.shared_weight",
+    "blocks.5.ls1.gamma",
+    "blocks.5.ls2.gamma",
+    "blocks.5.mlp.fc1.bias",
+    "blocks.5.mlp.fc1.lora_A",
+    "blocks.5.mlp.fc1.lora_B",
+    "blocks.5.mlp.fc1.shared_weight",
+    "blocks.5.mlp.fc2.bias",
+    "blocks.5.mlp.fc2.shared_weight",
+    "blocks.5.norm1.bias",
+    "blocks.5.norm1.weight",
+    "blocks.5.norm2.bias",
+    "blocks.5.norm2.weight",
+    "blocks.6.attn.proj.bias",
+    "blocks.6.attn.proj.lora_A",
+    "blocks.6.attn.proj.lora_B",
+    "blocks.6.attn.proj.shared_weight",
+    "blocks.6.attn.qkv.bias",
+    "blocks.6.attn.qkv.lora_A",
+    "blocks.6.attn.qkv.lora_B",
+    "blocks.6.attn.qkv.shared_weight",
+    "blocks.6.ls1.gamma",
+    "blocks.6.ls2.gamma",
+    "blocks.6.mlp.fc1.bias",
+    "blocks.6.mlp.fc1.lora_A",
+    "blocks.6.mlp.fc1.lora_B",
+    "blocks.6.mlp.fc1.shared_weight",
+    "blocks.6.mlp.fc2.bias",
+    "blocks.6.mlp.fc2.shared_weight",
+    "blocks.6.norm1.bias",
+    "blocks.6.norm1.weight",
+    "blocks.6.norm2.bias",
+    "blocks.6.norm2.weight",
+    "blocks.7.attn.proj.bias",
+    "blocks.7.attn.proj.lora_A",
+    "blocks.7.attn.proj.lora_B",
+    "blocks.7.attn.proj.shared_weight",
+    "blocks.7.attn.qkv.bias",
+    "blocks.7.attn.qkv.lora_A",
+    "blocks.7.attn.qkv.lora_B",
+    "blocks.7.attn.qkv.shared_weight",
+    "blocks.7.ls1.gamma",
+    "blocks.7.ls2.gamma",
+    "blocks.7.mlp.fc1.bias",
+    "blocks.7.mlp.fc1.lora_A",
+    "blocks.7.mlp.fc1.lora_B",
+    "blocks.7.mlp.fc1.shared_weight",
+    "blocks.7.mlp.fc2.bias",
+    "blocks.7.mlp.fc2.shared_weight",
+    "blocks.7.norm1.bias",
+    "blocks.7.norm1.weight",
+    "blocks.7.norm2.bias",
+    "blocks.7.norm2.weight",
+    "blocks.8.attn.proj.bias",
+    "blocks.8.attn.proj.lora_A",
+    "blocks.8.attn.proj.lora_B",
+    "blocks.8.attn.proj.shared_weight",
+    "blocks.8.attn.qkv.bias",
+    "blocks.8.attn.qkv.lora_A",
+    "blocks.8.attn.qkv.lora_B",
+    "blocks.8.attn.qkv.shared_weight",
+    "blocks.8.ls1.gamma",
+    "blocks.8.ls2.gamma",
+    "blocks.8.mlp.fc1.bias",
+    "blocks.8.mlp.fc1.lora_A",
+    "blocks.8.mlp.fc1.lora_B",
+    "blocks.8.mlp.fc1.shared_weight",
+    "blocks.8.mlp.fc2.bias",
+    "blocks.8.mlp.fc2.shared_weight",
+    "blocks.8.norm1.bias",
+    "blocks.8.norm1.weight",
+    "blocks.8.norm2.bias",
+    "blocks.8.norm2.weight",
+    "blocks.9.attn.proj.bias",
+    "blocks.9.attn.proj.shared_weight",
+    "blocks.9.attn.qkv.bias",
+    "blocks.9.attn.qkv.lora_A",
+    "blocks.9.attn.qkv.lora_B",
+    "blocks.9.attn.qkv.shared_weight",
+    "blocks.9.ls1.gamma",
+    "blocks.9.ls2.gamma",
+    "blocks.9.mlp.fc1.bias",
+    "blocks.9.mlp.fc1.lora_A",
+    "blocks.9.mlp.fc1.lora_B",
+    "blocks.9.mlp.fc1.shared_weight",
+    "blocks.9.mlp.fc2.bias",
+    "blocks.9.mlp.fc2.shared_weight",
+    "blocks.9.norm1.bias",
+    "blocks.9.norm1.weight",
+    "blocks.9.norm2.bias",
+    "blocks.9.norm2.weight"
+  ],
+  "content_digest": "5ff0e403a1fa487867889643b612cd3cf8c6f67f5d55ce4eba133f9633dfa372",
+  "unique_params": 155905536,
+  "file": {
+    "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E037_gate_identity/base_u0.pt",
+    "sha256": "30febd46326bf29c56747b59cea99a98e09f013d80e28f85da8fbee3e85ef619",
+    "bytes": 633384375
+  },
+  "gs": {
+    "input": [
+      1,
+      3,
+      84,
+      112
+    ],
+    "seed": 0,
+    "grid": [
+      6,
+      8
+    ],
+    "device": "mps",
+    "outputs": 96,
+    "digest": "db5196f71ed67d338f31cfb09a73b61cb5145fbca64ce38be1b9875ac6162366",
+    "max_abs": 76.76570892333984,
+    "what": "get_intermediate_layers(n = every block, return_class_token=True), norm False and True"
+  },
+  "ga": {
+    "gate": "G-A",
+    "rule": "the built backbone sha256 must equal the reference row's (scalefit hyb_admit)",
+    "reference": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_eval/vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev",
+    "reference_backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+    "built_backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+    "passed": true
+  },
+  "identity_vs_reference": {
+    "available": true,
+    "all_equal": true,
+    "mismatched": [],
+    "fields": {
+      "label": {
+        "subject": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+        "reference": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+        "equal": true
+      },
+      "spec": {
+        "subject": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+        "reference": "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+        "equal": true
+      },
+      "stats_sha256": {
+        "subject": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+        "reference": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+        "equal": true
+      },
+      "stats_ids_sha256": {
+        "subject": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+        "reference": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+        "equal": true
+      },
+      "compressed_backbone": {
+        "subject": 220907008,
+        "reference": 220907008,
+        "equal": true
+      },
+      "backbone_sha256": {
+        "subject": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+        "reference": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+        "equal": true
+      },
+      "tokens": {
+        "subject": 1200,
+        "reference": 1200,
+        "equal": true
+      },
+      "tie_metric": {
+        "subject": "ps",
+        "reference": "ps",
+        "equal": true
+      },
+      "ps_eps": {
+        "subject": 0.0001,
+        "reference": 0.0001,
+        "equal": true
+      },
+      "rank_map_digest": {
+        "subject": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+        "reference": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+        "equal": true
+      },
+      "rank_map_file_sha256": {
+        "subject": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+        "reference": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+        "equal": true
+      },
+      "width_plan_sha256": {
+        "subject": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+        "reference": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+        "equal": true
+      },
+      "width_plan_name": {
+        "subject": "Wobs-global+ridge",
+        "reference": "Wobs-global+ridge",
+        "equal": true
+      },
+      "width_plan_digest": {
+        "subject": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+        "reference": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+        "equal": true
+      },
+      "width_blocks": {
+        "subject": [
+          0
+        ],
+        "reference": [
+          0
+        ],
+        "equal": true
+      },
+      "width_keep": {
+        "subject": {
+          "0": 512
+        },
+        "reference": {
+          "0": 512
+        },
+        "equal": true
+      },
+      "width_comp_digest": {
+        "subject": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+        "reference": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+        "equal": true
+      },
+      "mlp_plan_digest": {
+        "subject": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+        "reference": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+        "equal": true
+      },
+      "composed_sha256": {
+        "subject": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+        "reference": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+        "equal": true
+      },
+      "hyb_role": {
+        "subject": "cap",
+        "reference": "cap",
+        "equal": true
+      },
+      "hyb_moments_sha256": {
+        "subject": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+        "reference": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+        "equal": true
+      },
+      "hyb_ridge": {
+        "subject": {
+          "grid": [
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01,
+            0.1,
+            1.0,
+            Infinity
+          ],
+          "val_frac": 0.25,
+          "salt": "vod1-wpridge",
+          "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+          "dtype": "float64"
+        },
+        "reference": {
+          "grid": [
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01,
+            0.1,
+            1.0,
+            Infinity
+          ],
+          "val_frac": 0.25,
+          "salt": "vod1-wpridge",
+          "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+          "dtype": "float64"
+        },
+        "equal": true
+      }
+    },
+    "teacher": {
+      "subject": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "reference": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01"
+    }
+  },
+  "digests": {
+    "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+    "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+    "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+    "stats_sha256": "b08548bbb71fa23ea9785f344ab12ba855e8ec9201c57b05e749951fd71795a8",
+    "stats_ids_sha256": "68046efa095e29999580d0b1f6998eaf6d9f80ca4e5d74a0ffbb9f8eeec12dfe",
+    "hyb_moments_sha256": "1fa474681231a2aa2af354ebe4846e8a2d0d4d62deba6fe213aee87c4dfc952e",
+    "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+    "hyb_split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+    "width_splice": {
+      "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+      "name": "Wobs-global+ridge",
+      "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "blocks": [
+        0
+      ],
+      "keep": {
+        "0": 512
+      },
+      "block_comp_digest": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+      "removed_params": 7343616
+    }
+  },
+  "deviations": [],
+  "counts": {
+    "F": 18542080,
+    "P": 80896,
+    "tie_lora": 18272256,
+    "vectors": 269824,
+    "positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "spliced": [
+      0
+    ],
+    "tied_applications": 18
+  },
+  "code": "5191b9f7b90afa7139a49ea807b74719df09cb7659365bc4f69b5c3686e6438f"
+}

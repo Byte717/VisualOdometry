@@ -1,0 +1,16 @@
+tied VOD-E022_b1_heal_tied_heads
+  fc1   n 18  B-side/fresh     12.91  A-side/fresh      0.74  R     13.65  sqrt(R)   3.69  lr multiplier 0.271
+  fc2   n 18  B-side/fresh    332.34  A-side/fresh      1.46  R    333.80  sqrt(R)  18.27  lr multiplier 0.055
+  proj  n 12  B-side/fresh     44.09  A-side/fresh      0.23  R     44.32  sqrt(R)   6.66  lr multiplier 0.150
+  qkv   n 18  B-side/fresh     13.72  A-side/fresh      1.03  R     14.75  sqrt(R)   3.84  lr multiplier 0.260
+  ALL  R 14.71  sqrt(R) 3.83  lr multiplier 0.261
+  per-matrix sqrt(R): min 1.98  median 7.02  max 170.25  (n 66)
+width VOD-E022_b2_heal_width_heads (teacher C approximates its inputs)
+  fc1   n 18  B-side/fresh      1.01  A-side/fresh      0.00  R      1.01  sqrt(R)   1.00  lr multiplier 0.996
+  proj  n 18  B-side/fresh      0.99  A-side/fresh      0.00  R      0.99  sqrt(R)   1.00  lr multiplier 1.003
+  qkv   n 18  B-side/fresh      1.01  A-side/fresh      0.00  R      1.01  sqrt(R)   1.00  lr multiplier 0.996
+  ALL  R 1.01  sqrt(R) 1.00  lr multiplier 0.996
+  per-matrix sqrt(R): min 0.95  median 1.01  max 1.03  (n 54)
+largest per-matrix sqrt(R) (block, class, rank, sqrt R): [(3, 'fc2', 3, 170.2), (1, 'fc2', 11, 106.8), (5, 'fc2', 15, 62.9), (4, 'fc2', 3, 42.3), (1, 'fc1', 3, 38.0), (7, 'fc2', 47, 23.4), (9, 'fc2', 51, 22.3), (6, 'fc2', 15, 22.2)]
+fraction of matrices with sqrt(R) > 5 (still > 1 after lr x0.2): 0.621
+per class median sqrt(R): {'fc2': 16.87, 'fc1': 3.85, 'proj': 7.34, 'qkv': 4.0}

@@ -1,0 +1,434 @@
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+cohort default plan_family / POLICY / apply_overrides identical
+row folders ['B48_dev', 'L48_dev', 'copy_dev'] : identity.json and teacher_eval argv identical
+[     0.0s] device cpu (requested explicitly)
+[     0.0s] plan: 4 stats + 4 fidelity train frames prepared, RGB only (stats {'FamA': 2, 'FamB': 2}, fidelity {'FamA': 2, 'FamB': 2}; 0 failed to load)
+[     0.1s] backbone DinoVisionTransformer: depth 8, d 32, m 128, heads 2, registers 0, params 164,960 (ViT-L checks FAIL); keep 80: predicted backbone 140,000
+[     0.1s] neuron statistics on 4 train frames through the teacher encode path (196 tokens per block, 0s)
+[     0.1s] reference taps of the unpruned teacher on 4 fidelity frames (0s)
+[     0.3s] Wact-uniform: backbone 140,000 (predicted 140,000), keep 80-80, fid rel_mean 0.056263888681998546 (0s)
+[     0.3s] Wact-uniform+bc: backbone 140,000 (predicted 140,000), keep 80-80, fid rel_mean 0.042773996360396284 (0s)
+[     0.4s] Wact-global: backbone 140,000 (predicted 140,000), keep 67-94, fid rel_mean 0.05706546194316611 (0s)
+[     0.4s] Wact-global+bc: backbone 140,000 (predicted 140,000), keep 67-94, fid rel_mean 0.043018602506457324 (0s)
+[     0.4s] Wflap-uniform: backbone 140,000 (predicted 140,000), keep 80-80, fid rel_mean 0.051613891879902535 (0s)
+[     0.5s] Wflap-uniform+bc: backbone 140,000 (predicted 140,000), keep 80-80, fid rel_mean 0.03423300159172168 (0s)
+[     0.5s] Wflap-global: backbone 140,000 (predicted 140,000), keep 74-87, fid rel_mean 0.04411635754948419 (0s)
+[     0.5s] Wflap-global+bc: backbone 140,000 (predicted 140,000), keep 74-87, fid rel_mean 0.026952655561122058 (0s)
+[     0.6s] harness plan complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/VOD-E900_hplan
+[     0.0s] device cpu (requested explicitly)
+[     0.1s] W Wflap-global+bc: backbone 140,000 of 164,960 (expected 140,000); compressed teacher 191,413
+[     0.1s] row vitl-W80: teacher_eval run -> /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/VOD-E901_heval/vitl-W80_dev (new)
+{"event": "start", "t": 1798312110.239, "model": "vitl-W80", "tokens": 48, "device": "cpu", "frames": 8, "done": 0, "excluded": {"train": 8}, "swap_mib": 100.0, "free_pct": 50, "dump_dir": "/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/dumps/VOD-E901_heval__vitl-W80_dev"}
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/amp/autocast_mode.py:283: UserWarning: In CPU autocast, but the target dtype is not supported. Disabling autocast.
+CPU Autocast only supports dtype of torch.bfloat16, torch.float16 currently.
+  warnings.warn(error_message)
+{"event": "progress", "t": 1798312110.248, "i": 0, "of": 8, "seconds": 0.1, "mps_driver_peak": 0, "rss_max": 457900032, "dump_bytes": 10674}
+{"event": "summary", "t": 1798312110.283, "status": "complete", "counts": {"dev_select/U/ok": 8, "dev_select/K/ok": 8, "dev_select/Kc/ok": 8}, "bench": null}
+[     0.2s] row vitl-W80: complete (exit 0)
+[     0.2s] row vitl: teacher_eval run -> /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/VOD-E901_heval/L48_dev (new)
+{"event": "start", "t": 1798312110.403, "model": "vitl", "tokens": 48, "device": "cpu", "frames": 8, "done": 0, "excluded": {"train": 8}, "swap_mib": 100.0, "free_pct": 50, "dump_dir": "/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/dumps/VOD-E901_heval__L48_dev"}
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/amp/autocast_mode.py:283: UserWarning: In CPU autocast, but the target dtype is not supported. Disabling autocast.
+CPU Autocast only supports dtype of torch.bfloat16, torch.float16 currently.
+  warnings.warn(error_message)
+{"event": "progress", "t": 1798312110.41, "i": 0, "of": 8, "seconds": 0.1, "mps_driver_peak": 0, "rss_max": 458080256, "dump_bytes": 10674}
+{"event": "summary", "t": 1798312110.444, "status": "complete", "counts": {"dev_select/U/ok": 8, "dev_select/K/ok": 8, "dev_select/Kc/ok": 8}, "bench": null}
+[     0.3s] row vitl: complete (exit 0)
+[     0.4s] row vitb: teacher_eval run -> /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/VOD-E901_heval/B48_dev (new)
+{"event": "start", "t": 1798312110.539, "model": "vitb", "tokens": 48, "device": "cpu", "frames": 8, "done": 0, "excluded": {"train": 8}, "swap_mib": 100.0, "free_pct": 50, "dump_dir": "/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/dumps/VOD-E901_heval__B48_dev"}
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/amp/autocast_mode.py:283: UserWarning: In CPU autocast, but the target dtype is not supported. Disabling autocast.
+CPU Autocast only supports dtype of torch.bfloat16, torch.float16 currently.
+  warnings.warn(error_message)
+{"event": "progress", "t": 1798312110.548, "i": 0, "of": 8, "seconds": 0.1, "mps_driver_peak": 0, "rss_max": 458080256, "dump_bytes": 10674}
+{"event": "summary", "t": 1798312110.583, "status": "complete", "counts": {"dev_select/U/ok": 8, "dev_select/K/ok": 8, "dev_select/Kc/ok": 8}, "bench": null}
+[     0.5s] row vitb: complete (exit 0)
+[     0.5s] harness eval complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/exp/VOD-E901_heval
+VOD-E018 real-metric zero-shot algorithm ladder through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  raw_absrel    log_ratio +13.03 [LB +11.51, UB +15.01] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  abs_s_i       diff      +13.00 [LB +11.50, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  raw_absrel    log_ratio +13.03 [LB +11.02, UB +14.52] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  abs_s_i       diff      +13.00 [LB +11.48, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc raw_absrel    log_ratio +13.03 [LB +11.51, UB +14.52] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc abs_s_i       diff      +13.00 [LB +11.50, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.49] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 U  raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 K  raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 Kc raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W2401 (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-W2401+ridge (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+VOD-E018 hypotheses (Amendment 15) (descriptive: analysis not registered):
+  H18a: supported  vitl-W2401+ridge vs vitl-W2401: -0.06970 (ratio 0.9327) [LB -0.08490, UB -0.05475]  (W-ridge < W-bc in U raw AbsRel (paired UB < 0))
+  H18b: not_estimable  None vs None: n/a  (T-ps or T-psc < T-meanC in U raw AbsRel (paired UB < 0))
+  H18c: not_estimable  None vs vitl-W2401+ridge: n/a  (the best tied row < the best width row (paired; descriptive))
+  H18d: not_estimable  None vs None: n/a  (T-ps+wf < T-ps in U raw AbsRel (paired UB < 0; Amendment 17))
+  scores (U pooled log ratio vs vitl): {'vitl-W2401': 0.1999999880790705, 'vitl-W2401+ridge': 0.13030000419415783}
+  use: E017 width arm: vitl-W2401+ridge
+  use: E017 tied arm: not determined (no tied row read)
+  missing rows: ['vitl-F9r101w', 'vitl-F9r101w+ps', 'vitl-F9r101w+psc']
+  missing Amendment 17 row (H18d not estimable; not in the E017 tied-arm choice): ['vitl-F9r101w+ps+rma7b4c1693e']
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/rows
+VOD-E018 real-metric zero-shot algorithm ladder through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': True, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  raw_absrel    log_ratio +13.03 [LB +11.51, UB +15.01] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   U  abs_s_i       diff      +13.00 [LB +11.50, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  raw_absrel    log_ratio +13.03 [LB +11.02, UB +14.52] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   K  abs_s_i       diff      +13.00 [LB +11.48, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc raw_absrel    log_ratio +13.03 [LB +11.51, UB +14.52] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl   Kc abs_s_i       diff      +13.00 [LB +11.50, UB +14.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   U  abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.49] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   K  abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc raw_absrel    log_ratio -16.97 [LB -18.49, UB -15.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc oracle_absrel log_ratio +0.00 [LB -0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitb   Kc abs_s_i       diff      -17.00 [LB -18.50, UB -15.50] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 U  raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 K  raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 Kc raw_absrel    log_ratio -6.97 [LB -8.49, UB -5.48] families=['FamA', 'FamB']
+  vitl-W2401+ridge vs vitl-W2401 Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W2401 (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+Hypotheses for vitl-W2401+ridge (descriptive; H14 is registered for the W compressor only):
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: descriptive only: H14a-c and their uses are registered for the W compressor (Amendment 11)
+
+VOD-E018 hypotheses (Amendment 15) (descriptive: analysis not registered):
+  H18a: supported  vitl-W2401+ridge vs vitl-W2401: -0.06970 (ratio 0.9327) [LB -0.08490, UB -0.05475]  (W-ridge < W-bc in U raw AbsRel (paired UB < 0))
+  H18b: not_estimable  None vs None: n/a  (T-ps or T-psc < T-meanC in U raw AbsRel (paired UB < 0))
+  H18c: not_estimable  None vs vitl-W2401+ridge: n/a  (the best tied row < the best width row (paired; descriptive))
+  H18d: not_estimable  None vs None: n/a  (T-ps+wf < T-ps in U raw AbsRel (paired UB < 0; Amendment 17))
+  scores (U pooled log ratio vs vitl): {'vitl-W2401': 0.1999999880790705, 'vitl-W2401+ridge': 0.13030000419415783}
+  use: E017 width arm: vitl-W2401+ridge
+  use: E017 tied arm: not determined (no tied row read)
+  missing rows: ['vitl-F9r101w', 'vitl-F9r101w+ps', 'vitl-F9r101w+psc']
+  missing Amendment 17 row (H18d not estimable; not in the E017 tied-arm choice): ['vitl-F9r101w+ps+rma7b4c1693e']
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/rows
+analyze rows compared ['comparisons.csv', 'config', 'family_table.csv', 'per_image.csv', 'report.txt', 'result'] differences: []
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': None, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W2401:
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: H14b holds: width is the lead S0 trunk route for the GPU plan, ahead of tying (Amendment 11)
+
+E003 reproduction: {'vitl': {'label': 'vitl', 'e003': '/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/rows/L1200_dev/per_image.csv', 'status': 'ok', 'n_new': 36, 'n_e003': 36, 'n_common': 36, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}, 'vitb': {'label': 'vitb', 'e003': '/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/rows/B1200_dev/per_image.csv', 'status': 'ok', 'n_new': 36, 'n_e003': 36, 'n_common': 36, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}}
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/runs
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': None, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+      vitl-W2401 vs vitl   U  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   U  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   K  abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc raw_absrel    log_ratio +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc oracle_absrel log_ratio +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc delta1        diff      +0.00 [LB +0.00, UB +0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitl   Kc abs_s_i       diff      +20.00 [LB +20.00, UB +20.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   U  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   K  abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc raw_absrel    log_ratio -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+      vitl-W2401 vs vitb   Kc abs_s_i       diff      -10.00 [LB -10.00, UB -10.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio -0.00 [LB -0.00, UB -0.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      -50.00 [LB -50.00, UB -50.00] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -30.00 [LB -30.00, UB -30.00] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W2401:
+  H14a: refuted  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: H14b holds: width is the lead S0 trunk route for the GPU plan, ahead of tying (Amendment 11)
+
+E003 reproduction: {'vitl': {'label': 'vitl', 'e003': '/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/rows/L1200_dev/per_image.csv', 'status': 'ok', 'n_new': 36, 'n_e003': 36, 'n_common': 36, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}, 'vitb': {'label': 'vitb', 'e003': '/private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/rows/B1200_dev/per_image.csv', 'status': 'ok', 'n_new': 36, 'n_e003': 36, 'n_common': 36, 'status_mismatch': 0, 'max_abs_diff_raw_absrel': 0.0, 'mean_abs_diff_raw_absrel': 0.0}}
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/runs
+analyze runs compared ['comparisons.csv', 'config', 'family_table.csv', 'per_image.csv', 'report.txt', 'result'] differences: []
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': False, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+        vitl-W80 vs vitl   U  raw_absrel    log_ratio -0.60 [LB -0.79, UB -0.41] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  delta1        diff      +0.23 [LB +0.15, UB +0.31] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  raw_absrel    log_ratio -0.60 [LB -0.79, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  delta1        diff      +0.23 [LB +0.15, UB +0.31] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc raw_absrel    log_ratio -0.85 [LB -1.10, UB -0.63] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc delta1        diff      +0.51 [LB +0.33, UB +0.69] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  raw_absrel    log_ratio -20.51 [LB -21.67, UB -19.43] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  oracle_absrel log_ratio +191.46 [LB +183.83, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  delta1        diff      +3.77 [LB +1.86, UB +4.82] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  abs_s_i       diff      -33.04 [LB -33.54, UB -32.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  raw_absrel    log_ratio -20.51 [LB -21.67, UB -19.43] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  oracle_absrel log_ratio +191.46 [LB +177.01, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  delta1        diff      +3.77 [LB +2.76, UB +5.68] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  abs_s_i       diff      -33.04 [LB -33.54, UB -32.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc raw_absrel    log_ratio -31.44 [LB -32.28, UB -30.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc oracle_absrel log_ratio +191.46 [LB +177.01, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc delta1        diff      +18.64 [LB +14.71, UB +22.57] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc abs_s_i       diff      -33.04 [LB -33.54, UB -32.65] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -19.92 [LB -20.88, UB -19.02] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio +191.45 [LB +177.01, UB +209.42] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      +3.54 [LB +1.71, UB +5.37] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -32.46 [LB -32.91, UB -32.02] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -19.92 [LB -20.88, UB -19.32] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio +191.45 [LB +177.01, UB +200.49] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      +3.54 [LB +1.71, UB +5.37] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -32.46 [LB -32.91, UB -32.02] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.58 [LB -31.32, UB -29.91] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio +191.45 [LB +177.01, UB +209.42] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      +18.13 [LB +14.34, UB +20.17] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -32.46 [LB -32.86, UB -32.02] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W80:
+  H14a: supported  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: H14b holds: width is the lead S0 trunk route for the GPU plan, ahead of tying (Amendment 11)
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/eval
+VOD-E014 real-metric route test through the MoGe-2 ViT-L teacher heads (diagnostic harness; exposed families)
+settings {'mask': 'common', 'weighting': 'frame', 'seed': 20261224, 'draws': 300, 'min_pixels': 50, 'registered': False, 'run_protocols_registered': True, 'row_deviations': [], 'eval_registered': False, 'bound': 'one-sided 95%: LB = 5th, UB = 95th percentile of the group bootstrap', 'pooling': 'equal-weight mean over families of per-family statistics; families resampled independently, draws aligned (teacher_eval.pooled)', 'units': 'log ratios in natural-log units (x100 = percent of natural-log units); diffs in metric units'}
+
+Pooled paired statistics (log ratios and diffs x100; percent of natural-log units for log ratios):
+        vitl-W80 vs vitl   U  raw_absrel    log_ratio -0.60 [LB -0.79, UB -0.41] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  delta1        diff      +0.23 [LB +0.15, UB +0.31] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   U  abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  raw_absrel    log_ratio -0.60 [LB -0.79, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  delta1        diff      +0.23 [LB +0.15, UB +0.31] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   K  abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc raw_absrel    log_ratio -0.85 [LB -1.10, UB -0.63] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc oracle_absrel log_ratio +0.01 [LB -0.00, UB +0.02] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc delta1        diff      +0.51 [LB +0.33, UB +0.69] families=['FamA', 'FamB']
+        vitl-W80 vs vitl   Kc abs_s_i       diff      -0.58 [LB -0.74, UB -0.42] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  raw_absrel    log_ratio -20.51 [LB -21.67, UB -19.43] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  oracle_absrel log_ratio +191.46 [LB +183.83, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  delta1        diff      +3.77 [LB +1.86, UB +4.82] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   U  abs_s_i       diff      -33.04 [LB -33.54, UB -32.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  raw_absrel    log_ratio -20.51 [LB -21.67, UB -19.43] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  oracle_absrel log_ratio +191.46 [LB +177.01, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  delta1        diff      +3.77 [LB +2.76, UB +5.68] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   K  abs_s_i       diff      -33.04 [LB -33.54, UB -32.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc raw_absrel    log_ratio -31.44 [LB -32.28, UB -30.54] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc oracle_absrel log_ratio +191.46 [LB +177.01, UB +209.44] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc delta1        diff      +18.64 [LB +14.71, UB +22.57] families=['FamA', 'FamB']
+        vitl-W80 vs vitb   Kc abs_s_i       diff      -33.04 [LB -33.54, UB -32.65] families=['FamA', 'FamB']
+            vitl vs vitb   U  raw_absrel    log_ratio -19.92 [LB -20.88, UB -19.02] families=['FamA', 'FamB']
+            vitl vs vitb   U  oracle_absrel log_ratio +191.45 [LB +177.01, UB +209.42] families=['FamA', 'FamB']
+            vitl vs vitb   U  delta1        diff      +3.54 [LB +1.71, UB +5.37] families=['FamA', 'FamB']
+            vitl vs vitb   U  abs_s_i       diff      -32.46 [LB -32.91, UB -32.02] families=['FamA', 'FamB']
+            vitl vs vitb   K  raw_absrel    log_ratio -19.92 [LB -20.88, UB -19.32] families=['FamA', 'FamB']
+            vitl vs vitb   K  oracle_absrel log_ratio +191.45 [LB +177.01, UB +200.49] families=['FamA', 'FamB']
+            vitl vs vitb   K  delta1        diff      +3.54 [LB +1.71, UB +5.37] families=['FamA', 'FamB']
+            vitl vs vitb   K  abs_s_i       diff      -32.46 [LB -32.91, UB -32.02] families=['FamA', 'FamB']
+            vitl vs vitb   Kc raw_absrel    log_ratio -30.58 [LB -31.32, UB -29.91] families=['FamA', 'FamB']
+            vitl vs vitb   Kc oracle_absrel log_ratio +191.45 [LB +177.01, UB +209.42] families=['FamA', 'FamB']
+            vitl vs vitb   Kc delta1        diff      +18.13 [LB +14.34, UB +20.17] families=['FamA', 'FamB']
+            vitl vs vitb   Kc abs_s_i       diff      -32.46 [LB -32.86, UB -32.02] families=['FamA', 'FamB']
+
+Hypotheses for vitl-W80:
+  H14a: supported  (W raises U raw AbsRel by <= 5% relative to L; supported if UB(log M_W/M_L) <= log 1.05; refuted if LB > log 1.05; else inconclusive)
+  H14b: supported  (W beats MoGe-2 ViT-B: paired UB of log(W/B) < 0 in U; supported if UB < 0; W_worse_than_B if LB > 0; else inconclusive)
+  H14c: supported  (the K readout behaves the same as U; supported if the H14a and H14b verdicts in K equal those in U)
+  use: H14b holds: width is the lead S0 trunk route for the GPU plan, ahead of tying (Amendment 11)
+
+[     0.1s] harness analyze complete: /private/tmp/claude-502/s/825626827942/scratchpad/a33/tmph_kefn7y/an/eval
+analyze eval compared ['comparisons.csv', 'config', 'family_table.csv', 'per_image.csv', 'report.txt', 'result'] differences: []

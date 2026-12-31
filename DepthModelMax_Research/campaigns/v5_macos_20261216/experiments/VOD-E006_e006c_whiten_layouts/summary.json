@@ -1,0 +1,168 @@
+{
+  "status": "complete",
+  "command": "p1d",
+  "experiment": "VOD-E006_e006c_whiten_layouts",
+  "elapsed_s": 82.77253413200378,
+  "memory": {
+    "process_max_rss_bytes": 4703289344
+  },
+  "result": {
+    "phase": "P1d",
+    "diagnostic_only": true,
+    "norm": "ln",
+    "n_images": 104,
+    "excluded": [],
+    "n_groups": 26,
+    "folds": 5,
+    "fold_salt": "vod1-probe",
+    "ridge_penalty": "plain",
+    "lambdas": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "bootstrap": {
+      "draws": 10000,
+      "seed": 20261224,
+      "cluster": "family:group",
+      "stratified_by": "family"
+    },
+    "drops": [
+      6,
+      19
+    ],
+    "f8_untie": [
+      15,
+      16
+    ],
+    "not_run": [],
+    "meta": {},
+    "G": {
+      "L": 0.23094942091476864,
+      "B": 0.23852555193718808,
+      "T22|svd64|i3split+w": 0.2600639541592216,
+      "T24|svd64|i3split+w": 0.24450151060819605,
+      "F8|svd64|i3split+w": 0.24157301647170767
+    },
+    "G_ci": {
+      "L": [
+        0.21299891803928533,
+        0.24960528314516603
+      ],
+      "B": [
+        0.22075248989113364,
+        0.25747470991467675
+      ],
+      "T22|svd64|i3split+w": [
+        0.23983705202622269,
+        0.28094701667817856
+      ],
+      "T24|svd64|i3split+w": [
+        0.2250072944865095,
+        0.2646658768194897
+      ],
+      "F8|svd64|i3split+w": [
+        0.22227512953496525,
+        0.2615857391757477
+      ]
+    },
+    "diff_vs_L": {
+      "B": {
+        "point": 0.007576131022419441,
+        "ci": [
+          0.004124498665866065,
+          0.010785071035265548
+        ]
+      },
+      "T22|svd64|i3split+w": {
+        "point": 0.029114533244452984,
+        "ci": [
+          0.021649934760129236,
+          0.037219100747032406
+        ]
+      },
+      "T24|svd64|i3split+w": {
+        "point": 0.013552089693427416,
+        "ci": [
+          0.008115080724518895,
+          0.019146109755927773
+        ]
+      },
+      "F8|svd64|i3split+w": {
+        "point": 0.010623595556939036,
+        "ci": [
+          0.005591477295265354,
+          0.015780283882447572
+        ]
+      }
+    },
+    "gap_B_minus_L": {
+      "point": 0.007576131022419441,
+      "ci": [
+        0.004124498665866065,
+        0.010785071035265548
+      ],
+      "informative": true
+    },
+    "closure": {
+      "T22|svd64|i3split+w": {
+        "point": -2.842928951241295,
+        "ci": [
+          -6.258588136541469,
+          -1.5267535415558529
+        ]
+      },
+      "T24|svd64|i3split+w": {
+        "point": -0.7887876613173395,
+        "ci": [
+          -2.508507881619289,
+          -0.0027058582649182243
+        ]
+      },
+      "F8|svd64|i3split+w": {
+        "point": -0.4022454898815076,
+        "ci": [
+          -1.9068842836482565,
+          0.29935925731130925
+        ]
+      }
+    },
+    "rule4": {},
+    "rule4_primary": {
+      "variant": "F9",
+      "mode": "i3split",
+      "mode_source": "P1c row5 survivor_mode",
+      "result": "not run"
+    },
+    "notes": "Rule 4 margin read as an absolute closure difference (svd64 closes > 0.30 more of the B->L gap); relative_30pct gives the 1.3x reading. Probe results are zero-shot diagnostics (rule 3).",
+    "load_failures": [],
+    "eligible_frames": 104,
+    "subset": {
+      "salt": "vod1-p1d",
+      "balanced": false,
+      "manifest_records_not_ok": [],
+      "pool": 104,
+      "pool_by_family": {
+        "ARKitScenes": 32,
+        "Argoverse2": 36,
+        "Taskonomy": 36
+      },
+      "n": 104,
+      "by_family": {
+        "ARKitScenes": 32,
+        "Argoverse2": 36,
+        "Taskonomy": 36
+      },
+      "eligible_by_family": {
+        "ARKitScenes": 32,
+        "Argoverse2": 36,
+        "Taskonomy": 36
+      },
+      "ids_file": null
+    }
+  }
+}

@@ -1,0 +1,459 @@
+{
+ "t": "2026-12-26T17:39:30-0500",
+ "experiment": "VOD-E034",
+ "verdicts": {
+  "H34a": {
+   "verdict": "inconclusive",
+   "point": 1.8542159193396275,
+   "lb95": -1.1963595417424657,
+   "ub95": 4.818098298705052,
+   "se": 1.8327192745475211,
+   "margin": 3.0,
+   "statement": "two-family U raw, S vs R, non-inferiority +3 lp (primary)"
+  },
+  "H34b": {
+   "verdict": "fail",
+   "point": 9.48440173686405,
+   "lb95": 5.269918919899812,
+   "ub95": 13.695076736328138,
+   "groups": 216,
+   "frames": 431,
+   "limit": 8.0,
+   "statement": "ARKitScenes guardrail: point < +8 lp"
+  },
+  "H34b_argoverse2_check": {
+   "verdict": "pass",
+   "point": -5.775969898184796,
+   "limit": 8.0
+  },
+  "H34c": {
+   "verdict": "supported",
+   "point": -5.775969898184796,
+   "lb95": -10.057758459289838,
+   "ub95": -1.4770698008121368,
+   "groups": 150,
+   "frames": 150,
+   "statement": "Argoverse2 advantage: UB < 0"
+  },
+  "H34d": {
+   "verdict": "supported",
+   "point": -0.14504512005468229,
+   "lb95": -3.959665751450188,
+   "ub95": 2.7677785979344005,
+   "disagrees_with_H34a": true,
+   "statement": "robust companion (two-family median), H34a rule; H34a decides"
+  },
+  "H34e": {
+   "verdict": "inconclusive",
+   "point": 4.807344428783901,
+   "lb95": 2.413415412358548,
+   "ub95": 7.21050471670616,
+   "margin": 3.0,
+   "per_family": {
+    "ARKitScenes": 7.828855057265996,
+    "Argoverse2": 1.7858338003018055
+   },
+   "statement": "two-family K raw, S vs R, +3 lp"
+  },
+  "parity_claim": {
+   "made": false,
+   "rule": "H34a supported AND both family points < +8 lp (Addendum 34.1)",
+   "family_points": {
+    "ARKitScenes": 9.48440173686405,
+    "Argoverse2": -5.775969898184796
+   }
+  }
+ },
+ "descriptive": {
+  "comparisons": {
+   "S_vs_R/U/raw_absrel": {
+    "point": 1.8542159193396275,
+    "lb95": -1.1963595417424657,
+    "ub95": 4.818098298705052,
+    "se": 1.8327192745475211,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 9.48440173686405,
+     "Argoverse2": -5.775969898184796
+    }
+   },
+   "S_vs_R/U/oracle_absrel": {
+    "point": 4.598448715507769,
+    "lb95": 3.4739902042834827,
+    "ub95": 5.756288130967901,
+    "se": 0.6891318738167763,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 7.122020645707153,
+     "Argoverse2": 2.0748767853083847
+    }
+   },
+   "S_vs_R/K/raw_absrel": {
+    "point": 4.807344428783901,
+    "lb95": 2.413415412358548,
+    "ub95": 7.21050471670616,
+    "se": 1.4641453176196133,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 7.828855057265996,
+     "Argoverse2": 1.7858338003018055
+    }
+   },
+   "S_vs_R/K/oracle_absrel": {
+    "point": 4.01340279237194,
+    "lb95": 2.8169577311767258,
+    "ub95": 5.1956167974413745,
+    "se": 0.7221395284498797,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 7.135161896632948,
+     "Argoverse2": 0.8916436881109314
+    }
+   },
+   "S_vs_R/Kc/raw_absrel": {
+    "point": 3.561131725977748,
+    "lb95": 1.3252409360523176,
+    "ub95": 5.693825293857459,
+    "se": 1.3166448141722933,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 8.429675521161775,
+     "Argoverse2": -1.3074120692062792
+    }
+   },
+   "S_vs_R/Kc/oracle_absrel": {
+    "point": 4.598448715507768,
+    "lb95": 3.452725864243196,
+    "ub95": 5.725178825106924,
+    "se": 0.6970431460821342,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 7.122020645707174,
+     "Argoverse2": 2.0748767853083634
+    }
+   },
+   "S_vs_B/U/raw_absrel": {
+    "point": -15.881092141134001,
+    "lb95": -19.54651408469398,
+    "ub95": -12.205012571152862,
+    "se": 2.2225329920678893,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -20.36832978336232,
+     "Argoverse2": -11.39385449890568
+    }
+   },
+   "S_vs_B/U/oracle_absrel": {
+    "point": -14.245471502414544,
+    "lb95": -16.28342880821852,
+    "ub95": -12.199821623493643,
+    "se": 1.2448025584895814,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -22.880406828689697,
+     "Argoverse2": -5.610536176139391
+    }
+   },
+   "S_vs_B/K/raw_absrel": {
+    "point": -18.242662814414544,
+    "lb95": -21.604597709530378,
+    "ub95": -14.886264391971082,
+    "se": 2.024175252386845,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -30.190742892430766,
+     "Argoverse2": -6.2945827363983256
+    }
+   },
+   "S_vs_B/K/oracle_absrel": {
+    "point": -13.713419860762095,
+    "lb95": -15.703051986231578,
+    "ub95": -11.705139497451949,
+    "se": 1.226398601047452,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -21.119418817835278,
+     "Argoverse2": -6.307420903688908
+    }
+   },
+   "S_vs_B/Kc/raw_absrel": {
+    "point": -21.729661074327762,
+    "lb95": -25.090952056626886,
+    "ub95": -18.370815634522828,
+    "se": 2.05465810291598,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -30.127883579972924,
+     "Argoverse2": -13.3314385686826
+    }
+   },
+   "S_vs_B/Kc/oracle_absrel": {
+    "point": -14.24547150241455,
+    "lb95": -16.2758807866864,
+    "ub95": -12.22447140980024,
+    "se": 1.2302853410521555,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -22.880406828689697,
+     "Argoverse2": -5.610536176139403
+    }
+   },
+   "R_vs_B/U/raw_absrel": {
+    "point": -17.735308060473628,
+    "lb95": -21.22296501634723,
+    "ub95": -14.20492400723184,
+    "se": 2.140785628354674,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -29.852731520226378,
+     "Argoverse2": -5.61788460072088
+    }
+   },
+   "R_vs_B/U/oracle_absrel": {
+    "point": -18.843920217922314,
+    "lb95": -20.750090469481584,
+    "ub95": -16.931899263547017,
+    "se": 1.174753122617514,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -30.002427474396853,
+     "Argoverse2": -7.685412961447775
+    }
+   },
+   "R_vs_B/K/raw_absrel": {
+    "point": -23.050007243198458,
+    "lb95": -26.238799795599764,
+    "ub95": -19.735447677526366,
+    "se": 1.977726239291668,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -38.01959794969677,
+     "Argoverse2": -8.080416536700143
+    }
+   },
+   "R_vs_B/K/oracle_absrel": {
+    "point": -17.726822653134022,
+    "lb95": -19.561820018951913,
+    "ub95": -15.872131252375937,
+    "se": 1.125260908833049,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -28.254580714468215,
+     "Argoverse2": -7.199064591799834
+    }
+   },
+   "R_vs_B/Kc/raw_absrel": {
+    "point": -25.290792800305507,
+    "lb95": -28.53736143735432,
+    "ub95": -22.02360796972426,
+    "se": 1.97569494048277,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -38.55755910113468,
+     "Argoverse2": -12.024026499476328
+    }
+   },
+   "R_vs_B/Kc/oracle_absrel": {
+    "point": -18.84392021792232,
+    "lb95": -20.772337851972924,
+    "ub95": -16.9317138074631,
+    "se": 1.167101734247447,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": -30.00242747439687,
+     "Argoverse2": -7.685412961447775
+    }
+   },
+   "B_vs_R/U/raw_absrel": {
+    "point": 17.735308060473628,
+    "lb95": 14.20492400723184,
+    "ub95": 21.22296501634723,
+    "se": 2.140785628354674,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 29.852731520226378,
+     "Argoverse2": 5.61788460072088
+    }
+   },
+   "B_vs_R/U/oracle_absrel": {
+    "point": 18.843920217922314,
+    "lb95": 16.931899263547017,
+    "ub95": 20.750090469481584,
+    "se": 1.174753122617514,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 30.002427474396853,
+     "Argoverse2": 7.685412961447775
+    }
+   },
+   "B_vs_R/K/raw_absrel": {
+    "point": 23.050007243198458,
+    "lb95": 19.735447677526366,
+    "ub95": 26.238799795599764,
+    "se": 1.977726239291668,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 38.01959794969677,
+     "Argoverse2": 8.080416536700143
+    }
+   },
+   "B_vs_R/K/oracle_absrel": {
+    "point": 17.726822653134022,
+    "lb95": 15.872131252375937,
+    "ub95": 19.561820018951913,
+    "se": 1.125260908833049,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 28.254580714468215,
+     "Argoverse2": 7.199064591799834
+    }
+   },
+   "B_vs_R/Kc/raw_absrel": {
+    "point": 25.290792800305507,
+    "lb95": 22.02360796972426,
+    "ub95": 28.53736143735432,
+    "se": 1.97569494048277,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 38.55755910113468,
+     "Argoverse2": 12.024026499476328
+    }
+   },
+   "B_vs_R/Kc/oracle_absrel": {
+    "point": 18.84392021792232,
+    "lb95": 16.9317138074631,
+    "ub95": 20.772337851972924,
+    "se": 1.167101734247447,
+    "unit": "lp",
+    "per_family": {
+     "ARKitScenes": 30.00242747439687,
+     "Argoverse2": 7.685412961447775
+    }
+   }
+  },
+  "a1_list_only": {
+   "U": {
+    "ARKitScenes": {
+     "all_point_lp": 9.484401736864172,
+     "all_groups": 216,
+     "all_frames": 431,
+     "a1_point_lp": 8.755296971121911,
+     "a1_groups": 176,
+     "a1_frames": 351
+    },
+    "Argoverse2": {
+     "all_point_lp": -5.775969898184844,
+     "all_groups": 150,
+     "all_frames": 150,
+     "a1_point_lp": -5.291076134311072,
+     "a1_groups": 138,
+     "a1_frames": 138
+    }
+   },
+   "K": {
+    "ARKitScenes": {
+     "all_point_lp": 7.8288550572660585,
+     "all_groups": 216,
+     "all_frames": 431,
+     "a1_point_lp": 9.103870375508798,
+     "a1_groups": 176,
+     "a1_frames": 351
+    },
+    "Argoverse2": {
+     "all_point_lp": 1.785833800301849,
+     "all_groups": 150,
+     "all_frames": 150,
+     "a1_point_lp": 2.127796863870257,
+     "a1_groups": 138,
+     "a1_frames": 138
+    }
+   }
+  },
+  "teacher_tail_post_hoc": {
+   "ARKitScenes": {
+    "n": 22,
+    "of": 431,
+    "ids": [
+     "e9634e09aec40ff3",
+     "096ac0c82048e83a",
+     "2aed384c25f5fa83",
+     "e8b02a10bc797236",
+     "37de08329ba988a8",
+     "a4764c167fae1ad6",
+     "47b294b0050898b9",
+     "36dd6820d0a2bde7",
+     "f8ac750fa6c9684f",
+     "cf15be6ad8433b63",
+     "4153d684ab5ec0df",
+     "3ae761d90b179e57",
+     "24aa22a9699a3613",
+     "5400dcf754ad03c8",
+     "cbbf21859a8b7f77",
+     "5d344e129950e557",
+     "4b96e672b34da4c8",
+     "8730f1e0a542aa70",
+     "b0d427306259de4d",
+     "f94e2791e60d0858",
+     "100a8cd10291532e",
+     "5573ecc3bf612d2e"
+    ],
+    "mean_s": 0.3362266416819752,
+    "mean_r": 0.29036414523999504,
+    "point_without_tail_lp": 8.095558199910952
+   },
+   "Argoverse2": {
+    "n": 1,
+    "of": 150,
+    "ids": [
+     "a30b3fc521c45cb2"
+    ],
+    "mean_s": 1.5461529666740725,
+    "mean_r": 1.1864460141243756,
+    "point_without_tail_lp": -7.959487615823652
+   }
+  },
+  "focal_log_errors": {
+   "hyb221pkg/ARKitScenes": {
+    "mean": 0.030852604070751907,
+    "mean_abs": 0.04665388530322776,
+    "frames": 431
+   },
+   "hyb221pkg/Argoverse2": {
+    "mean": -0.008188331047104966,
+    "mean_abs": 0.03038010727746593,
+    "frames": 150
+   },
+   "vitb/ARKitScenes": {
+    "mean": 0.02002238058358666,
+    "mean_abs": 0.05091051660705365,
+    "frames": 431
+   },
+   "vitb/Argoverse2": {
+    "mean": -0.09452624022635207,
+    "mean_abs": 0.0952585516995078,
+    "frames": 150
+   },
+   "vitl/ARKitScenes": {
+    "mean": 0.007991603321232258,
+    "mean_abs": 0.039236569708999997,
+    "frames": 431
+   },
+   "vitl/Argoverse2": {
+    "mean": -0.09798943302427107,
+    "mean_abs": 0.09808298632324357,
+    "frames": 150
+   }
+  },
+  "pooled_e033_e034_U": {
+   "point": 1.2392212790768775,
+   "se": 1.457665945378284
+  }
+ },
+ "warnings": [],
+ "inputs": {
+  "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E034_analysis/comparisons.csv": "931d4e9312f8965e8d01881cb07cbf1ecc1751937c3baa70fd20c70675f58865",
+  "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E034_analysis/per_image.csv": "5a7e2f45de8a7a2d1a9cca86aed8663c888bfcb333cc0c731e6d133c7e5c67be",
+  "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E034_logs/h34d_robust.json": "4d244e2ce5df0b5408bf60e33e4ca4f72cdd5576f4d5f81948ef5cc62616f9fc"
+ },
+ "units": "lp = 100 ln for log ratios"
+}

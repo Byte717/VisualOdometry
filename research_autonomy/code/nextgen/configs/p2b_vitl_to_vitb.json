@@ -1,0 +1,25 @@
+{
+ "_doc": "P2(b) positive control: MoGe-2 ViT-L (teacher name moge2) -> ViT-B on the same ~25k photos as P2(a). Two seeds always (seed 0 and --set seed=1). Pass (P2_RULES.md section 6, lead's P2 review decisions F2-F4): residual gap closure f_res = (E_B+k - E_S)/(E_B+k - E_L) on the dev ranking tier, camera U, size error, seeds averaged, f_res >= .5 with the lower 95% end > 0, where B+k = ViT-B shifted by k, the median log-scale offset of the moge2 labels over the moge2_vitb labels on this training pool (p2_offset.py); UNREADABLE when the interval of E_B+k - E_L reaches 0; and harm guards against the untouched ViT-B (p2_closure.py --guard). Pool (P2_RULES.md section 3): base.json's web-only source (image shards 0-98), split train, both moge2 and moge2_vitb U labels, first 25,000 in the fixed hash order: the same photos for every P2 run (run_info.json pool_digest).",
+ "inherit": "base.json",
+ "steps": 2000,
+ "checkpoint_every": 250,
+ "data": {
+  "pool_teachers": [
+   "moge2",
+   "moge2_vitb"
+  ],
+  "max_photos": 25000
+ },
+ "optim": {
+  "warmup": 200
+ },
+ "probe": {
+  "every": 100
+ },
+ "target": {
+  "mode": "single:moge2",
+  "teachers": [
+   "moge2"
+  ]
+ }
+}

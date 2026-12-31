@@ -1,0 +1,59 @@
+{
+  "exp_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E028_spr",
+  "manifest": "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+  "subject": [
+    "vitl",
+    "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan:ps:map=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json",
+    "heal:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads@u0250",
+    "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+    "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan:ps:map=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E020_wf_ps/rank_map.json:wplan=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0",
+    "tied:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:ps:mlp=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json:wplan=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan:wname=Wobs-global+ridge:wblocks=0"
+  ],
+  "ref": [
+    "SE-VOD-E022_b2_heal_width_heads-u0250=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads/harness_reads/VOD-E022_b2_heal_width_heads@u0250_dev",
+    "ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_eval/vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev",
+    "ST-F9r101w+ps+rma7b4c1693e+wb0=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E023_eval/vitl-F9r101w+ps+rma7b4c1693e+wb0_dev",
+    "ST-F9r101w+ps+rma7b4c1693e=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wbc_eval/vitl-F9r101w+ps+rma7b4c1693e_dev",
+    "SW-Wobs-global+ridge=DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_ladder_eval/vitl-W2401+ridge_dev"
+  ],
+  "e003": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E003_teacher_baselines",
+  "views": 8,
+  "lambda_exps": "-4,-3,-2,-1,0,1,2",
+  "g28_ratio": 0.9,
+  "seed": 0,
+  "phi_dev_frames": 16,
+  "fits_only": false,
+  "device": "mps",
+  "tokens": 1200,
+  "abort_gb": 12.0,
+  "max_mem_gb": 24.0,
+  "min_free_pct": 20.0,
+  "max_swap_growth_mib": 768.0,
+  "min_disk_free_gb": 20.0,
+  "resume": true,
+  "experiment": "VOD-E028",
+  "version": "scalefit-1 (2026-12-25, track SF)",
+  "registration": "VOD-PREREG Amendment 26 section 7 (VOD-E028 scale-path refit, SPR)",
+  "rng_tag": 379422,
+  "pipeline_raw_tol": 1e-06,
+  "oracle_rel_tol": 1e-06,
+  "phi_tol": 1e-05,
+  "falsifier_ratio": 0.95,
+  "augmentation": {
+    "area": [
+      0.5,
+      1.0
+    ],
+    "flip_p": 0.5,
+    "brightness": 0.1,
+    "contrast": 0.1,
+    "saturation": 0.1,
+    "enabled": true,
+    "function": "heal.augment_moge",
+    "rng": "np.random.default_rng([seed, 0x5ca1e, frame index, view])",
+    "view0": "harness.rgb_input + moge_adapter.encode_layers (device)"
+  },
+  "precision": "fit float64 CPU; features fp32 on the device; fold cast to fp32",
+  "manifest_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+  "code": "a1671169fff1c23289e5eefbf12420f2b02dd688b78a5c9f931ab354f7569c8f"
+}

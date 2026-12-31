@@ -1,0 +1,18 @@
+{
+ "inherit": "base.json",
+ "_doc": "GT-only control: the same student and recipe on metric-GT samples only (shard format, labels/gt_K, root NG_GT). Pool = every photo with a gt label (max_photos off). Every GT photo json must carry family and scene (part optional, defaults to family) so that the dev manifest's family and site exclusions can be checked; exclude_keys lists further key files if needed.",
+ "data": {
+  "sources": [
+   {
+    "name": "gt",
+    "root": "${NG_GT}",
+    "kind": "gt",
+    "teacher": "gt",
+    "weight": 1.0,
+    "exclude_keys": []
+   }
+  ],
+  "pool_teachers": [],
+  "max_photos": null
+ }
+}

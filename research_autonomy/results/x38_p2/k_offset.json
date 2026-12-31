@@ -1,0 +1,47 @@
+{
+ "k": -0.015869140625,
+ "L": "moge2",
+ "B": "moge2_vitb",
+ "cam": "U",
+ "photos": 24998,
+ "pool": 25000,
+ "pool_digest": "5d93ad93e5f8666e685289011b7878f41e8245cc5c76f824c232928126648585",
+ "skipped": {
+  "too_few_common_pixels": 2
+ },
+ "mean": 0.0025923912303811485,
+ "sd": 0.28837153988804226,
+ "quantiles_5_25_50_75_95": [
+  -0.38222045898437496,
+  -0.134765625,
+  -0.015869140625,
+  0.111328125,
+  0.47900390625
+ ],
+ "config": "/common/users/$USER/vo/code/ra_y2/nextgen/configs/p2b_vitl_to_vitb.json",
+ "config_sha256": "52ca08a6f304a055690761fdd699e517894b5fe3f24bb66cc1d6f6f7be1b234d",
+ "pool_report": [
+  {
+   "name": "ng",
+   "kind": "pseudo",
+   "root": "/freespace/local/$USER/ng",
+   "photos": 25000,
+   "eligible": 97083,
+   "dropped": {
+    "excluded_after_shard": 1,
+    "missing_labels": 12,
+    "outside_shards": 12394
+   },
+   "exclusion_lists": [
+    {
+     "path": "/freespace/local/$USER/ng/manifests/excluded_after_shard.txt",
+     "sha256": "0ce7804d368b313caa2a49f7a084bbd1700b5261ede09fe9e7282bd95ef33400",
+     "lines": 1
+    }
+   ],
+   "excluded_listed_not_in_shards": 0
+  }
+ ],
+ "definition": "k = median_i o_i, o_i = median over pixels valid in both labels of (logd_L - logd_B)",
+ "seconds": 221.0
+}

@@ -1,0 +1,346 @@
+# Overnight results (seed 0 unless said; dev AbsRel raw, camera unknown)
+
+## Run 1: detail12 with MoGe-2's shape terms x 5 (`detail12_moge5`, old photos, 03:30)
+0.224 against `detail12` 0.234: -0.010 (95 % -0.019 to -0.001), 4.3 %: under the 5 % bar.  Shape 0.099 / 0.136 against
+0.107 / 0.149 (-7.4 % / -8.8 %; -0.0105, -0.015 to -0.006): under the 8 % bar on ARKit, over it on Hypersim, so not a
+"shape gain" by the rule.  Against the MoGe-2 copy read its best way (0.217): +0.007 (-0.007 to +0.022), neither beaten
+nor matched; shape still behind (+0.006, +0.002 to +0.009).  Hypersim raw 0.184 against the copy's 0.192, ARKit 0.264
+against 0.242.  22.9 M weights against 35.1 M.  Opus predicted .225.
+
+Where the rest is (ARKit dev, raw / signed log size bias; after the result, so a hint, not a test):
+photos under 1 m (91 of 300): ours 0.430 / +0.27, copy (own readout) 0.394 / +0.15; photos over 1 m: ours 0.191 / -0.01,
+copy 0.203 / -0.07.  Our design is ahead on the farther photos and loses on close-ups, which it sizes too big.
+
+One wrong label: ARKit dev photo 47895666/368861.194 is a whole washing machine labelled at 0.11 m.  Every model fails
+it.  It and the two other photos nearer than 0.3 m make 0.012 of each dev score; without them ours 0.212, the copy 0.209.
+It stays in every score.
+
+## Test A: one size constant per model, fitted on 360 new rooms (protocol "calibrated"; 03:45)
+| | size offset there | constant | dev raw, plain -> calibrated |
+|---|---:|---:|---|
+| detail12_moge5 | +0.038 +- 0.011 | -0.085 | 0.2240 -> 0.2172 |
+| detail12 | +0.025 +- 0.011 | -0.070 | 0.2341 -> 0.2309 |
+| copy, better readout | -0.050 +- 0.011 | -0.015 | 0.2172 -> 0.2159 |
+| detail_vitb | -0.003 +- 0.010 | -0.030 | 0.2087 -> 0.2074 |
+
+Calibrated, ours and the copy are level (0.2172 against 0.2159).  The offset is just under the 0.04 set for "real".  Ours
+gains much more from the constant than the copy does: the score charges too-large harder, and our loss does not.
+## Test B: the grey border
+At 0.8 on the grey canvas our predicted size moves -0.01 (ARKit) and -0.04 (Hypersim), the copy's +0.11 and +0.10.  Not
+the cause of our offset on real photos.
+
+## Run 2: detail12 on all photos (`detail12_all`, plain loss, 04:03)
+ARKit 24,099 photos of 407 rooms (from 6,649 of 47), Hypersim 6,780 of 113 scenes (from 2,400); same 8,000 steps.
+0.2106 against `detail12` 0.2341: -0.024 (95 % -0.042 to -0.006), 10 %.  ARKit 0.272 -> 0.221 (better in 24 of 30
+rooms), Hypersim 0.196 -> 0.200 (1.9 % worse, inside the 2 % limit), so the data rule says: use all photos.
+ARKit under 1 m 0.444 -> 0.332, over 1 m 0.197 -> 0.173; signed size +0.069 -> +0.015.  The new rooms removed most of
+the too-large guessing.  The MoGe-2 copy has not run on all photos yet, so this is not a comparison with it.
+The 360 rooms of Test A are training rooms for all-photo models: a size constant fitted there is no longer held out.
+
+## The camera guess is where we lose outside the training cameras (04:10-04:25)
+NYU (diagnostic only): `detail12` 0.228 with the camera guessed, 0.154 with it given; the copy 0.144 / 0.143.  Mean log
+error of the guessed focal: NYU ours +0.24 to +0.27, copy +0.10 to +0.12; DIODE indoor (narrow lens) all about -0.35.
+Development cannot show this: its cameras are the training cameras.
+Test C (development photos, `remote/camera.py`): blur alone raises our guess by +0.08 to +0.13 (copy +0.01): H-blur is
+supported.  A 1.3x centre cut (ideal +0.26) moves ours +0.09 to +0.18, the copy +0.02; 0.8 on grey (ideal -0.22) moves
+ours -0.21 to -0.28, the copy -0.02 to -0.06.  The copy barely reads the lens and guesses about 0.9, which happens to
+suit NYU (0.83); ours reads it, partly from marks our own augmentation leaves (enlarged photos are blurrier).
+
+Cause in the data (`frames.fit`): upright ARKit photos, 57 % of the real training photos, were cut to landscape and
+enlarged 1.33x, so their focal length is longer (fx/W 1.11 against 0.83) and they are softer.
+Controls measured before the camera runs (04:37; `rtx4080/analysis/camera_screen.json`), `detail12_all` / copy:
+Gaussian blur (never trained on) moves the guessed focal +0.21 / +0.01 to +0.03, size +0.03 to +0.12 / -0.01 to -0.03,
+and raw from 0.221, 0.200 to 0.290, 0.274 / 0.242, 0.192 to 0.239, 0.205.  With sharpness matched, a 1.3x cut (ideal
++0.26) moves our guess only +0.05 to +0.07 (copy +0.01 to +0.02): neither model reads the lens from what is in the
+picture, and ours reads sharpness instead.
+
+## Run 3: MoGe-2's terms x 5 on all photos (`detail12_moge5_all`, 05:16, 73 min)
+0.1967 against `detail12_all` 0.2106: -0.014 (95 %% -0.026 to -0.004).  Shape 0.109 against 0.121 (-10 %%, both sets;
+-0.012, -0.015 to -0.009).  By the rule this is the recipe.  Known camera 0.194.  NYU unchanged (0.234 guessed, 0.133
+given).  Not yet compared with a copy on the same photos (`moge_s_all` is training).
+
+## Run 4: the MoGe-2 copy on all photos (`moge_s_all` + fitted readout, 07:18): the first fair comparison
+| seed 0, camera guessed | weights / GFLOP | dev raw | shape | size (ARKit, Hypersim) | camera given | NYU guessed / given |
+|---|---|---:|---:|---|---:|---|
+| ours `detail12_moge5_all` | 22.9 M / 89 | 0.1967 | 0.1086 | 0.168, 0.109 | 0.194 | 0.234 / 0.133 |
+| copy, fitted readout (the bar) | 35.1 M / 351 | 0.1973 | 0.1054 | 0.194, 0.107 | 0.188 | 0.122 / 0.135 |
+
+Ours minus the bar: raw -0.0006 (95 %% by scene -0.012 to +0.012): level.  By the registered rule it is not yet "matches"
+(upper end +0.0124 against +0.011), and seed 1 of both and the confirmation set are still to come.  Shape +0.0031
+(+0.0014 to +0.0048): the copy is better; size -0.012 (-0.023 to -0.001): ours is better.  Error per edge pixel is
+higher (ARKit 0.186 against 0.171, Hypersim 0.218 against 0.193; flat 0.090 / 0.087 and 0.117 / 0.115), but edge pixels
+are only 2.3 % and 6.7 % of the picture, so they carry about a third of the gap (ARKit 0.0004 of 0.0033, Hypersim 0.0016
+of 0.0031) and flat areas the rest.  (This corrects the first version of this entry, which put the gap at the edges;
+Opus caught it.)  Outside
+the training cameras the copy is far better (NYU 0.122 against 0.234 with the camera guessed).
+
+## Run 5: blurred training passes (`detail12_moge5_blur_all`, 08:18, 60 min; control `detail12_moge5_all`)
+| seed 0 | dev raw | shape | Gaussian blur: size change, raw | NYU guessed / given | iBims | DIODE |
+|---|---:|---:|---|---|---:|---:|
+| without blur | 0.1967 | 0.1086 | +0.085, 0.254 | 0.234 / 0.133 | 0.143 | 0.309 |
+| with blur | 0.1977 | 0.1060 | +0.004, 0.202 | 0.149 / 0.117 | 0.138 | 0.280 |
+
+All three conditions of stage 5 hold (raw +0.5 %%, shape -2.4 %%, both within 2 %% worse; size change 0.004 < 0.03; blurred
+raw 0.202 < 0.254), so it is the recipe.  On clean development photos it changes nothing measurable (raw +0.001, 95 %%
+-0.007 to +0.011).  On NYU, which took no part in the choice, the guessed-camera error falls from 0.234 to 0.149 (the
+unblurred copy: 0.122), and with the camera given 0.133 to 0.117 (copy 0.124 to 0.135).  It still reads the lens from
+content only weakly (sharpness-matched 1.3x cut: +0.12 on ARKit, +0.04 on Hypersim, ideal +0.26).
+
+## Run 6: depth without the focal multiplied in fails (`detail12_metric_all`, 08:48; control `detail12_all`)
+Raw 0.2098 against 0.2106, shape 0.1247 against 0.1208 (+3.2 %, over the 2 % limit), Gaussian blur still moves size
++0.064 (limit 0.03; control +0.078).  Rejected.  NYU 0.233 with or without the camera: keeping the guessed focal out of
+the depth does not help, because the network learns the same soft-photo cue in the size itself.  The cure was in the
+training photos, not in the wiring.
+
+## Run 7: the copy with the same blur (`moge_s_blur_all`, 10:47): the like-for-like pair, seed 0
+| camera guessed | weights / GFLOP | dev raw | shape | NYU guessed / given | iBims | DIODE |
+|---|---|---:|---:|---|---:|---:|
+| ours `detail12_moge5_blur_all` | 22.9 M / 89 | 0.1977 | 0.1060 | 0.149 / 0.117 | 0.138 | 0.280 |
+| copy `moge_s_blur_all` (its own readout is the lower) | 35.1 M / 351 | 0.1971 | 0.1061 | 0.139 / 0.119 | 0.136 | 0.306 |
+
+Ours minus copy: raw +0.0006 (95 % by scene -0.019 to +0.020), shape -0.0001 (-0.005 to +0.004), size -0.010 (-0.024 to
++0.005).  Level on everything measured; one seed, so no verdict.  The shape gap of the unblurred pair (+0.0031) is gone:
+ours improved with blur (0.109 -> 0.106), the copy did not change (0.105 -> 0.106).
+The interval is wider than the unblurred pair's (+-0.019 against +-0.012).  With 30 rooms and only 5 rendered scenes in
+development, a match within 5 % (upper end below 0.011) may not be provable however good the model is; the limit stays
+as registered, and the confirmation set (40 rooms, 20 scenes) remains a veto only.
+
+## Run 8: our recipe, seed 1 (11:50): the raw score is noisy between identical runs
+| `detail12_moge5_blur_all` | dev raw | shape | signed size, ARKit / Hypersim | NYU guessed / given | Gaussian, iBims, DIODE |
+|---|---:|---:|---|---|---|
+| seed 0 | 0.1977 | 0.1060 | +0.035 / +0.034 | 0.149 / 0.117 | iBims 0.138, DIODE 0.280 |
+| seed 1 | 0.2230 | 0.1068 | +0.089 / +0.051 | 0.151 / 0.118 | iBims 0.141, DIODE 0.278 |
+
+Both trained normally (no skipped steps).  Shape and the outside sets repeat closely; the raw score differs by 0.025,
+nearly all of it one shift in judged size on the development rooms (seed 1 minus seed 0, ARKit: +0.054 in log size).
+Consequences, to read all of tonight with:
+- A raw difference of a few percent between two single runs is inside this noise.  That covers "blur costs nothing", the
+  seed-0 "level" of ours and the copy, and the raw part of the MoGe-2-terms gain (its 10 % shape gain is far outside the
+  shape noise and stands).
+- The stage-6 interval resamples rooms only and does not include this run-to-run noise; the rule that each seed's own
+  difference must also clear the bound is the only guard.  The seed spread will be reported beside the verdict.
+- Whether the copy is as noisy is not yet known (its seed 1 is training).
+
+## Two-seed reading (13:49): level, not proven within 5 %  (interim; stage 6 ends at seed 2)
+`verdict_2seeds.json`, written by `remote/verdict.py` as registered.
+
+| camera guessed | seed 0 | seed 1 | mean |
+|---|---:|---:|---:|
+| ours `detail12_moge5_blur_all`, raw | 0.1977 | 0.2230 | 0.2104 |
+| copy, lower readout per seed, raw | 0.1971 (own) | 0.1984 (fitted) | 0.1978 |
+| copy, own readout, raw | 0.1971 | 0.2335 | 0.2153 |
+| copy, fitted readout, raw | 0.1973 | 0.1984 | 0.1979 |
+
+Difference +0.0126 (95 % by room/scene -0.005 to +0.032; by seed +0.001, +0.025).  Shape +0.0005 (-0.003 to +0.004),
+size error -0.002 (-0.017 to +0.015).  The upper end is above +0.011, so no "matches".
+The copy's own readout swings as much as ours (0.197 -> 0.234); its fitted readout does not (0.197 -> 0.198), and the
+registered rule takes the lower of the two for the copy each seed, which we have no counterpart for.
+
+## Run 9: our recipe, seed 2 (14:49)
+| `detail12_moge5_blur_all` | dev raw | shape | camera given | NYU | iBims | DIODE |
+|---|---:|---:|---:|---:|---:|---:|
+| seed 0 | 0.1977 | 0.1060 | 0.1871 | 0.149 | 0.138 | 0.280 |
+| seed 1 | 0.2230 | 0.1068 | 0.2033 | 0.151 | 0.141 | 0.278 |
+| seed 2 | 0.2046 | 0.1087 | 0.1960 | 0.156 | 0.136 | 0.291 |
+| mean | 0.2084 | 0.1072 | 0.1955 | 0.152 | 0.138 | 0.283 |
+
+The copy's seed 2 (first run keeping averaged weights beside) started 14:49; the three-seed verdict follows it.
+
+## The raw gap is a lean towards "too big" (15:40, measured on a Mac copy of the weights; `why_20261228/scripts/size_lean.py`)
+Mean over photos of s = median log(predicted / true), camera guessed; last column divides by exp(mean s), which uses the
+development truth: diagnosis only.
+| | ARKit lean / mean abs s / raw -> without lean | Hypersim lean / mean abs s / raw -> without lean |
+|---|---|---|
+| ours s0 | +0.035 / 0.163 / 0.216 -> 0.208 | +0.034 / 0.111 / 0.180 -> 0.170 |
+| ours s1 | +0.089 / 0.178 / 0.244 -> 0.216 | +0.051 / 0.130 / 0.202 -> 0.184 |
+| ours s2 | +0.060 / 0.170 / 0.225 -> 0.209 | +0.023 / 0.117 / 0.185 -> 0.179 |
+| copy s0 | -0.019 / 0.185 / 0.216 -> 0.219 | +0.024 / 0.108 / 0.178 -> 0.173 |
+| copy s1 | +0.035 / 0.213 / 0.295 -> 0.288 | +0.003 / 0.105 / 0.173 -> 0.172 |
+Our per-photo size error is no larger than the copy's; it leans positive in all three runs, and the lean moves with the
+seed.  Per-photo signed errors of the two models correlate 0.85.  The Mac copy reproduces the GPU scores within 0.001.
+
+## Development verdict of stage 6, three paired seeds (16:55): level, not proven within 5 %
+`verdict_3seeds.json`.  Copy readout per seed: own, fitted, fitted.
+| camera guessed | seed 0 | seed 1 | seed 2 | mean |
+|---|---:|---:|---:|---:|
+| ours, raw | 0.1977 | 0.2230 | 0.2046 | 0.2085 |
+| copy (lower readout), raw | 0.1971 | 0.1984 | 0.2031 | 0.1996 |
+
+Ours minus copy, raw +0.0089 (95 % by room/scene -0.004 to +0.023; by seed +0.001, +0.025, +0.002): the upper end is
+above +0.011.  Shape +0.0008 (-0.002 to +0.003): level.  Size error -0.006 (-0.019 to +0.006).  NYU (diagnostic) ours
+0.152, copy 0.130.  With one fixed copy readout instead: own -0.003 (-0.023 to +0.015), fitted +0.009 (-0.005 to +0.024);
+the reading is the same.  Ours 22.9 M weights / 89 GFLOP, copy 35.1 M / 351.  Confirmation set not scored (checkpoint 8).
+
+Averaged weights, first pair (copy seed 2, last -> averaged): own raw 0.2038 -> 0.2023, shape 0.1073 -> 0.1062, NYU
+0.129 -> 0.126; fitted raw 0.2031 -> 0.2020, shape 0.1075 -> 0.1064, NYU 0.126 -> 0.121.  Our pairs: seeds 3 and 4.
+
+## Stage 8a: centring (18:20; size/focal constants from 2 untouched photos per training room)
+Fresh check, our seed 3 (run not seen before the rule): raw 0.2107 -> 0.1946, camera given 0.1926 -> 0.1963 (+1.9 %, limit
+2 %): **kept as a standard step**.  DIODE 0.274 -> 0.300.  Averaged weights, our first pair: 0.2107 -> 0.2078.
+
+Seeds 0-2, camera guessed (the fix was chosen after looking at these; a separate protocol, never in place of stage 6):
+| | raw | camera given | NYU | iBims | DIODE |
+|---|---:|---:|---:|---:|---:|
+| ours | 0.2085 | 0.1955 | 0.152 | 0.139 | 0.283 |
+| ours centred | 0.1943 | 0.1972 | 0.133 | 0.145 | 0.309 |
+| copy own | 0.2115 | 0.1935 | 0.132 | 0.138 | 0.321 |
+| copy own centred | 0.2134 | 0.1962 | 0.136 | 0.138 | 0.318 |
+| copy fitted | 0.1996 | 0.1941 | 0.129 | 0.140 | 0.329 |
+| copy fitted centred | 0.2046 | 0.2008 | 0.141 | 0.137 | 0.317 |
+
+`verdict_centred_3seeds.json` (lower readout per seed): 0.1943 against 0.2030, -0.0087 (-0.019 to +0.002): "matches".
+Centring makes the copy slightly worse, so the stricter reading is ours centred against the copy as it is: 0.1943
+against 0.1995, about 3 % lower, level.  The confirmation set stays unscored: the rule asks for a recipe registered
+before its runs, and these runs came first.
+
+## The finest local loss term barely runs (21:20; found by gpt-6.3-astra, measured by the lead)
+`why_20261228/scripts/local_patches.py`, 24 rendered training photos, the loss grid our code uses (every 2nd pixel, 240x320):
+| MoGe term | patches with the 32 points the loss requires | median points |
+|---|---:|---:|
+| patch_4 | 100 % | 2549 |
+| patch_16 | 96.5 % | 185 |
+| patch_64 | 5.6 % | 13 |
+The pinned loss drops smaller patches and still divides by all 4,096, so level 64 has about 1/18 of its intended weight.
+Ours and the copy share it, on rendered photos only, where most of the shape gap to released MoGe-2 ViT-S lies (Hypersim
+0.124 against 0.056; ARKit 0.091 against 0.074).  Not yet tested: whether restoring it improves shape.  Existing variants
+must stay as they are (queued comparisons); a fix goes in new variant names.
+
+## Stage 8b verdict (21:32): not adopted, on the margin test alone (`experiments/gate_still/result.json`)
+| mean of seeds 0-2 | raw by seed | raw | shape | camera given | NYU | DIODE | 3 px margin, size change by seed |
+|---|---|---:|---:|---:|---:|---:|---|
+| without | 0.198 0.223 0.205 | 0.2085 | 0.1072 | 0.1955 | 0.152 | 0.283 | -0.064 -0.070 -0.071 |
+| `--still 0.5` | 0.187 0.194 0.193 | 0.1911 | 0.1070 | 0.1929 | 0.132 | 0.312 | -0.021 -0.019 -0.022 |
+
+Passed: raw 8.3 % lower (5 % needed), both sets lower, shape, camera given.  Failed: margin under 0.02 in every seed
+(0.021, 0.019, 0.022).  As registered, `--still` is **not adopted**, and the queue keeps the old recipe.  Against the
+MoGe-2 copy without untouched photos: -0.0085 (-0.019 to +0.003); not a registered comparison.
+
+## Corrections from the second review (22:00; `why_20261228/reviews/WHERE_opus.md`)
+- The released MoGe-2 ViT-S shape figures are not like for like with ours (wider training that includes our two sources,
+  3,600 tokens).  The gap is about 1.2x on ARKit and 2.2x on Hypersim, not 1.6x.
+- The dead patch_64 term is real, but perfect detail finer than 16 px would improve shape only 2-5 %: not run alone.
+- More Hypersim: the last download stopped at 93 of 150 because the pool of usable scenes ran out.  191 more eligible
+  scenes have tilt-shift cameras, which our preparation does not handle (`hypersim_work`, hypersim.log).  Rerunning
+  `more_data.py` in place would also empty the present frames.jsonl.
+
+## Stage 10: a faster encoder learning rate is clearly worse (01:03, 12-30)
+| ours, seed 0, still views, 8,000 steps | raw | shape | ARKit shape | Hypersim shape |
+|---|---|---|---|---|
+| encoder 1e-5 (seeds 0-2 mean) | 0.1911 | 0.1070 | 0.0913 | 0.1227 |
+| encoder 3e-5 | 0.2052 | 0.1178 | 0.0990 | 0.1366 |
+
+Development photos, camera guessed.  Lower is better.  The other sets moved the same way (NYU 0.153, DIODE indoor 0.325).
+1e-4 was stopped at the start; 3e-6 runs instead, to learn whether the usual rate is already too high.
+3e-6 (03:07): raw 0.1891, shape 0.1074, ARKit 0.0930, Hypersim 0.1217: no change.  The encoder's rate is not a lever.
+
+## Stage 11: more rendered rooms, one seed (02:06, 12-30)
+| development, camera guessed; lower is better | 113 rooms (seeds 0-2 mean, spread) | 267 rooms (seed 0) | change |
+|---|---|---|---|
+| raw | 0.1911 (0.0039) | 0.1868 | -2 % |
+| shape, both | 0.1070 (0.0010) | 0.1022 | -4.5 % |
+| shape, rendered (Hypersim) | 0.1227 (0.0019) | 0.1118 | -8.9 % |
+| shape, real (ARKit) | 0.0913 (0.0011) | 0.0925 | +1.3 % |
+| scene size, rendered | 0.115 (0.011) | 0.113 | none |
+| NYU (diagnostic) | 0.132 (0.004) | 0.142 | +8 % |
+
+Passes the screen.  The shape gain is about what the second review projected; the size gain it projected did not appear.
+
+## Stage 11, three seeds: more rendered rooms adopted (05:13, 12-30)
+| development, camera guessed; lower is better | 113 rooms | 267 rooms | change | seed spread before |
+|---|---|---|---|---|
+| raw | 0.1911 | 0.1936 | +1.3 % | 0.0039 |
+| shape, both | 0.1070 | 0.1021 | -4.6 % | 0.0010 |
+| shape, rendered | 0.1227 | 0.1128 | -8.1 % | 0.0019 |
+| shape, real | 0.0913 | 0.0914 | none | 0.0011 |
+| scene size, rendered / real | 0.115 / 0.164 | 0.116 / 0.163 | none | 0.012 / 0.005 |
+| NYU / iBims / DIODE indoor (diagnostic) | 0.132 / 0.145 / 0.312 | 0.139 / 0.144 / 0.295 | +5 / -1 / -5 % | |
+
+A real gain in shape on rendered rooms, nowhere else.
+
+## The MoGe-2 copy on the same rooms, seed 0 (07:14, 12-30; provisional, one copy run)
+| development, camera guessed | ours, 3 seeds | ours s0 | copy s0, its lower readout | copy s0 before the rooms |
+|---|---|---|---|---|
+| raw | 0.1936 | 0.1868 | 0.2096 | 0.1992 |
+| shape | 0.1021 | 0.1022 | 0.0994 | 0.1041 |
+| scene size, rendered | 0.116 | 0.113 | 0.141 | 0.117 |
+
+The rooms helped the copy's shape about as much as ours (-4.5 % and -4.6 %), so the gain is the data's, not our
+design's, and shape stays level with the copy slightly ahead.  Ours reads lower on raw because the copy's scene size got
+worse; one run, and identical repeats differ by up to 0.025 in raw.  Its seeds 1 and 2 are queued.
+
+## Stage 12: twice the training on the rooms list, two paired seeds (11:16 on 12-30): under the bar
+Our model, last weights, camera guessed; error means lower is better.  "Clean" leaves out the two rendered test scenes
+whose building also has training rooms.
+| | 8,000 steps | 16,000 steps | change | bar |
+|---|---:|---:|---:|---:|
+| shape, real rooms | 0.0916 | 0.0867 | -5.4 % | -8 % |
+| shape, rendered rooms | 0.1132 | 0.1052 | -7.1 % | -8 % |
+| shape, rendered rooms, clean | 0.1180 | 0.1112 | -5.8 % | -8 % |
+| raw, mean of both | 0.1944 | 0.1915 | -1.5 % | not worse |
+| raw, clean | 0.1924 | 0.1934 | +0.5 % | not worse |
+
+The rule of stages 7b and 12 is **not met**: 8,000 steps stays the length for comparisons.  The gain is nevertheless in
+the same direction in every pairing: both 16,000-step seeds are ahead of both 8,000-step seeds on shape, on real rooms,
+rendered rooms and the clean subset.  So longer training buys some shape, about 5-7 % for twice the hours, and raw error
+does not move.  Seen beside it, not part of the rule: NYU 0.1395 -> 0.1325, iBims 0.1469 -> 0.1349.
+
+## Stage 13: our model on a DINOv2-B encoder, seed 0 (13:06 on 12-30): the screen passes
+Rooms list, still views, 8,000 steps, camera guessed, last weights.  87.8 M parameters against 22.9 M.
+| | ViT-S, seeds 0-2 | ViT-B, seed 0 | change |
+|---|---:|---:|---:|
+| shape, mean of both sets | 0.1021 | 0.0849 | -17 % |
+| shape, real rooms | 0.0914 | 0.0742 | -19 % |
+| shape, rendered rooms | 0.1128 | 0.0955 | -15 % |
+| shape, rendered rooms, clean | 0.1172 | 0.1082 | -8 % |
+| raw, mean of both | 0.1936 | 0.1695 | -12 % |
+| raw, clean | 0.1935 | 0.1790 | -8 % |
+
+Registered bar (shape <= 0.0980, neither set 2 % worse, raw <= 0.1975): met, also without the shared buildings (shape
+0.091 against 0.104).  Seeds 1 and 2 queued, as the rule says.  The bigger model gains much more from the shared buildings
+than the small one does, so the clean rendered figure is the one to quote.  Beside it: NYU 0.1393 -> 0.1294 (diagnostic).
+This is the largest gain of any change in the round, but it is not a smaller-than-MoGe-2 model: the copy has 35.1 M, and
+no copy of that size class has been trained to set against it.
+
+## Stage 11, the primary comparison, three seeds each (17:25, 12-30): **matches**, not beats
+Ours ViT-S (22.9 M) against the MoGe-2 ViT-S copy (35.1 M), both on the rooms list, 8,000 steps, last weights, camera
+guessed; `remote/verdict.py --margin-share 0.05`; files `rtx4080/verdict_stage11_{all,clean}.json`.
+| | every development photo | without the two shared scenes |
+|---|---|---|
+| raw, ours by seed | 0.1868, 0.2019, 0.1921 | 0.1845, 0.2003, 0.1958 |
+| raw, copy by seed (lower read-out) | 0.2096, 0.2113, 0.2082 | 0.2182, 0.2205, 0.2184 |
+| raw, means | 0.1936 against 0.2097 | 0.1935 against 0.2190 |
+
+Differences, ours minus copy, with the 95 % interval over rooms and the t-interval:
+| | every development photo | without the two shared scenes |
+|---|---|---|
+| raw | -0.0161 [-0.0327, -0.0007], t [-0.0374, +0.0053] | -0.0255 [-0.0410, -0.0070], t [-0.0585, +0.0075] |
+| shape | +0.0030 [+0.0008, +0.0051], t [+0.0002, +0.0057] | +0.0030 [-0.0000, +0.0059], t [-0.0034, +0.0094] |
+| size | -0.0286 [-0.0445, -0.0142], t [-0.0489, -0.0084] | -0.0384 [-0.0535, -0.0224], t [-0.0669, -0.0100] |
+
+- "matches": every seed favours ours on raw, and the upper end is below 5 % of the copy's mean.
+- Not "beats": the room interval lies below zero on both readings, but the t-interval added in stage 16 (before the copy's
+  seeds 1 and 2) crosses zero.  Under stage 6's rule as first written it would have read "beats"; the stricter rule stands.
+- Shape: ours is 0.0030 (3 %) behind.  Scene size: ours is clearly better, and the raw lead comes from there.
+- Limits: development photos; our recipe was chosen on them and the copy's was not tuned; the copy is our restricted
+  re-implementation.  The sealed photos are unopened.
+
+## Stage 14: the finest patch loss, our design (18:27, 12-30): fails the screen
+`detail12_moge5_blur_fine`, seed 0, against our rooms seed 0.
+| development, camera guessed; lower is better | rooms seed 0 | with the finest loss | change |
+|---|---|---|---|
+| shape, both (without shared scenes) | 0.1022 (0.1051) | 0.1035 (0.1055) | +1.3 % (+0.4 %) |
+| shape, real / rendered | 0.0925 / 0.1118 | 0.0927 / 0.1142 | +0.2 % / +2.1 % |
+| raw (without shared scenes) | 0.1868 (0.1845) | 0.1853 (0.1868) | -1 % (+1 %) |
+
+Needed shape 3 % lower.  No effect we can detect, so our recipe stays; no repeats.  The copy's version runs next: its
+result matters for fairness, since the copy lacked one of MoGe-2's own losses.
+
+## Stage 14: the finest patch loss, the copy (20:40, 12-30): fails the screen on shape
+| copy, seed 0, lower read-out | rooms | with the finest loss | change |
+|---|---|---|---|
+| shape (without shared scenes) | 0.0994 (0.1003) | 0.0995 (0.1007) | none |
+| shape, real / rendered | 0.0886 / 0.1103 | 0.0871 / 0.1119 | -1.7 % / +1.5 % |
+| raw (without shared scenes) | 0.2096 (0.2182) | 0.2042 (0.2083) | -2.6 % (-4.5 %) |
+
+No recipe change.  Our rooms seed 0 (raw 0.1868) is still ahead of this fuller copy on the matched seed.  Two more seeds of
+the fuller copy are queued at the end (PREREG addendum).

@@ -1,0 +1,71 @@
+[     0.3s] teacherdist: 16 rows (16 files), split dev_select, 1200 tokens, mask common, reference vitl; 6 pairs
+[     3.2s] per-image distances in 2.9 s; 0 frames excluded by the common mask
+teacherdist (teacherdist-v1): GT-free distances to the teacher row vitl; DESCRIPTIVE
+split dev_select, 1200 tokens; mask common; bootstrap seed 20261224, 10000 draws, frame weighting; mechanics registered: True
+RNG label per family: diag|<label A>|<label B>|<family>|<metric>
+units: lp = 100 x natural log. dlms: dl = log_metric_scale_S - _L (scale-head output); dfoc: dphi = ln(pred_fx_n_S / pred_fx_n_L) (U readout focal); mSL_U: median_p ln(D_S / D_L) on the U dumps (depth level); rms_U: rms_p ln(D_S / D_L) on the U dumps (level + shape); dfle: focal_log_err_S - focal_log_err_L (QA only; equals dfoc)
+common mask: {'excluded_frames': 0, 'examples': {}}
+QA: {'max_abs_l_mode_spread': 0.0, 'max_abs_dfoc_minus_dfle': 2.498001805406602e-16, 'max_dump_vs_csv_raw_absrel': 2.6936904628072078e-05, 'n_dump_vs_csv': 1664, 'family_group_mismatch': 0, 'frames_without_reference': 0, 'nonfinite': {}}
+
+Levels vs L (family-equal mean over frames, lp):
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250 (n=104): abs:dlms +2.76  abs:dfoc +2.83  abs:mSL_U +3.35  rms_U +4.87  dlms -0.27  dfoc +0.64  mSL_U -0.20
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb (n=104): abs:dlms +2.74  abs:dfoc +2.83  abs:mSL_U +3.36  rms_U +4.87  dlms -0.06  dfoc +0.64  mSL_U +0.01
+  VOD-E028_spr-SL (n=104): abs:dlms +0.00  abs:dfoc +0.00  abs:mSL_U +0.00  rms_U +0.00  dlms +0.00  dfoc +0.00  mSL_U +0.00
+  VOD-E028_spr-SL+SPR (n=104): abs:dlms +0.00  abs:dfoc +0.00  abs:mSL_U +0.00  rms_U +0.00  dlms -0.00  dfoc +0.00  mSL_U +0.00
+  VOD-E028_spr-SL+SPRb (n=104): abs:dlms +0.00  abs:dfoc +0.00  abs:mSL_U +0.00  rms_U +0.00  dlms -0.00  dfoc +0.00  mSL_U +0.00
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0 (n=104): abs:dlms +1.79  abs:dfoc +5.54  abs:mSL_U +4.68  rms_U +5.88  dlms +0.93  dfoc +5.29  mSL_U +4.24
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb (n=104): abs:dlms +1.68  abs:dfoc +5.54  abs:mSL_U +4.05  rms_U +5.37  dlms +0.04  dfoc +5.29  mSL_U +3.34
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e (n=104): abs:dlms +2.53  abs:dfoc +3.91  abs:mSL_U +3.87  rms_U +6.06  dlms +0.62  dfoc +1.90  mSL_U +2.11
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb (n=104): abs:dlms +2.54  abs:dfoc +3.91  abs:mSL_U +3.69  rms_U +5.97  dlms -0.31  dfoc +1.90  mSL_U +1.18
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0 (n=104): abs:dlms +2.56  abs:dfoc +3.96  abs:mSL_U +3.92  rms_U +6.10  dlms +0.65  dfoc +2.01  mSL_U +2.21
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb (n=104): abs:dlms +2.58  abs:dfoc +3.96  abs:mSL_U +3.71  rms_U +5.98  dlms -0.30  dfoc +2.01  mSL_U +1.27
+  VOD-E028_spr-SW-Wobs-global+ridge (n=104): abs:dlms +4.95  abs:dfoc +4.98  abs:mSL_U +5.94  rms_U +7.12  dlms +3.51  dfoc +3.31  mSL_U +5.25
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR (n=104): abs:dlms +2.86  abs:dfoc +4.98  abs:mSL_U +3.96  rms_U +5.39  dlms -0.79  dfoc +3.31  mSL_U +0.94
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb (n=104): abs:dlms +3.60  abs:dfoc +4.98  abs:mSL_U +4.30  rms_U +5.72  dlms -0.73  dfoc +3.31  mSL_U +1.00
+  vitb (n=104): abs:dlms +9.50  abs:dfoc +3.27  abs:mSL_U +5.18  rms_U +8.32  dlms -8.53  dfoc +0.91  mSL_U -0.17
+
+Paired changes A - B (lp, point [LB, UB], one-sided 95%):
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  abs:dlms: +0.01 [-0.18, +0.21]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  abs:mSL_U: -0.18 [-0.32, -0.04]  closer to L  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  rms_U: -0.10 [-0.21, +0.02]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  dlms: -0.93 [-0.93, -0.93]  lower  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e  mSL_U: -0.93 [-0.93, -0.93]  lower  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  abs:dlms: -0.02 [-0.06, +0.03]  inconclusive  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  abs:mSL_U: +0.01 [-0.04, +0.05]  inconclusive  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  rms_U: -0.01 [-0.04, +0.03]  inconclusive  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  dlms: +0.21 [+0.21, +0.21]  higher  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250+SPRb - VOD-E028_spr-SE-VOD-E022_b2_heal_width_heads-u0250  mSL_U: +0.21 [+0.21, +0.21]  higher  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  abs:dlms: -2.09 [-2.85, -1.34]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  abs:mSL_U: -1.97 [-2.81, -1.17]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  rms_U: -1.73 [-2.49, -0.98]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  dlms: -4.30 [-5.06, -3.60]  lower  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPR - VOD-E028_spr-SW-Wobs-global+ridge  mSL_U: -4.30 [-5.04, -3.60]  lower  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  abs:dlms: -1.35 [-2.13, -0.58]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  abs:mSL_U: -1.63 [-2.32, -0.92]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  rms_U: -1.40 [-1.99, -0.79]  closer to L  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  dlms: -4.25 [-4.25, -4.25]  lower  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-SW-Wobs-global+ridge+SPRb - VOD-E028_spr-SW-Wobs-global+ridge  mSL_U: -4.25 [-4.25, -4.24]  lower  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  abs:dlms: +0.01 [-0.19, +0.21]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  abs:mSL_U: -0.21 [-0.35, -0.07]  closer to L  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  rms_U: -0.11 [-0.23, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  dlms: -0.94 [-0.94, -0.94]  lower  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rma7b4c1693e+wb0  mSL_U: -0.94 [-0.94, -0.94]  lower  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  abs:dlms: -0.11 [-0.24, +0.03]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  abs:dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  abs:mSL_U: -0.64 [-0.74, -0.53]  closer to L  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  rms_U: -0.51 [-0.61, -0.42]  closer to L  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  dlms: -0.90 [-0.90, -0.90]  lower  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  dfoc: +0.00 [+0.00, +0.00]  inconclusive  (n=104)
+  VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0+SPRb - VOD-E028_spr-ST-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0  mSL_U: -0.90 [-0.90, -0.89]  lower  (n=104)
+
+[     3.4s] teacherdist analyze complete (exit 0): /Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E028_teacherdist

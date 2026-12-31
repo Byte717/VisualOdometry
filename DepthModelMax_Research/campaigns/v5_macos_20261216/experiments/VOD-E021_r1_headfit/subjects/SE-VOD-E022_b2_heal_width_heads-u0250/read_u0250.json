@@ -1,0 +1,95 @@
+{
+  "identity": {
+    "experiment": "VOD-E021",
+    "exp": "VOD-E021_r1_headfit",
+    "subject": "SE-VOD-E022_b2_heal_width_heads-u0250",
+    "subject_kind": "heal",
+    "subject_spec": "heal:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads@u0250",
+    "subject_identity": {
+      "kind": "heal",
+      "exp_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads",
+      "exp_name": "VOD-E022_b2_heal_width_heads",
+      "update": 250,
+      "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E022_b2_heal_width_heads/u0250.pt",
+      "ckpt_sha256": "b73a2ebb8f07783d3c214fa1ae91cca0b6e0558747e73ac96ea6fbc7c485ebe0",
+      "heal_config_sha256": "a22017f7920dbd04d32f1a2886efb218df4ce0544bca2791a72ca8776cd8424c",
+      "spec": "heal:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads@u0250",
+      "layout": "W",
+      "trunk_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+      "teacher_weights_sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "width_plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "stats_sha256": null,
+      "means_sha256": null,
+      "heal_vodepth_sha256": "c346f9fc21f1f46ce068433b2f4bfda5f5aa1d0217b73b3de5a62e9719541882",
+      "export": "heal.export_backbone (LoRA merged)",
+      "backbone_sha256": "1723536f8c64d587d3c39afe676546696c36ea1a97b0e96bf6e52e1919a204a6",
+      "backbone_params": 221015320,
+      "heal_read": {
+        "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b2_heal_width_heads/harness_reads/VOD-E022_b2_heal_width_heads@u0250_dev/identity.json",
+        "student_sha256": "1723536f8c64d587d3c39afe676546696c36ea1a97b0e96bf6e52e1919a204a6",
+        "ckpt_sha256": "b73a2ebb8f07783d3c214fa1ae91cca0b6e0558747e73ac96ea6fbc7c485ebe0",
+        "same_checkpoint": true,
+        "match": true
+      },
+      "deviations": []
+    },
+    "subject_identity_sha256": "c1269327428acad3d8a8d2016eb3dc1c87239cca11ecb0c2526119349800ed05",
+    "update": 250,
+    "heads_sha256": "0f81c46ea22f0da8037329bef896a7f08a691df46829c24196ec3d1c3a8c54eb",
+    "teacher_heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad",
+    "heads_are_teacher": false,
+    "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_r1_headfit/ckpt/SE-VOD-E022_b2_heal_width_heads-u0250/u0250.pt",
+    "ckpt_sha256": "eef74aa4bbb5c60564abb91f6ca1844a5699e3f20f9656ccb5ba6a54811578b7",
+    "loss": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+    "loss_weights": {
+      "points": 1.0,
+      "mask": 100.0,
+      "scale": 0.8552779179777033,
+      "normal": 4.985171657785622
+    },
+    "loss_weights_rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+    "schedule": {
+      "updates": 1000,
+      "lr": 0.0001,
+      "batch": 4,
+      "seed": 0,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "cosine_to_zero": true
+    },
+    "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7",
+    "code": "a793bdb9afc7e39da657359f95dfe97fa642de92d2af26c4cdebd3631cb3f95c",
+    "deviations": []
+  },
+  "result": {
+    "status": "complete",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0250_dev",
+    "n_ok": 104,
+    "seconds": 78.53006315231323,
+    "label": "VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0250",
+    "student_sha256": "1723536f8c64d587d3c39afe676546696c36ea1a97b0e96bf6e52e1919a204a6",
+    "skipped": false,
+    "exit_code": 0,
+    "registered": true,
+    "error": null,
+    "detail": null,
+    "heads_sha256": "0f81c46ea22f0da8037329bef896a7f08a691df46829c24196ec3d1c3a8c54eb"
+  },
+  "row": {
+    "time": "2026-12-25T13:36:50-0500",
+    "subject": "SE-VOD-E022_b2_heal_width_heads-u0250",
+    "update": 250,
+    "label": "VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0250",
+    "heads_sha256": "0f81c46ea22f0da8037329bef896a7f08a691df46829c24196ec3d1c3a8c54eb",
+    "ckpt_sha256": "eef74aa4bbb5c60564abb91f6ca1844a5699e3f20f9656ccb5ba6a54811578b7",
+    "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E021_r1_headfit/reads/VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0250_dev",
+    "n_ok": 104,
+    "seconds": 78.53065228462219,
+    "status": "complete",
+    "error": null
+  }
+}

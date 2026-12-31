@@ -1,0 +1,24 @@
+=== 2026-12-26T17:39:30-0500 stage verdicts device mps ===
+VOD-E034 verdicts (common <= 0.4 MP, 1200 tokens, common mask, raw AbsRel, lp = 100 ln, one-sided 95%)
+Exposed groups (cohort-tool flag); MoGe-2 training includes both families; no generalization claim.
+H34a: inconclusive  point +1.85 [LB -1.20, UB +4.82]  (two-family U raw, S vs R, non-inferiority +3 lp (primary))
+H34b: fail  point +9.48 [LB +5.27, UB +13.70]  (ARKitScenes guardrail: point < +8 lp)
+H34c: supported  point -5.78 [LB -10.06, UB -1.48]  (Argoverse2 advantage: UB < 0)
+H34d: supported  point -0.15 [LB -3.96, UB +2.77]  (robust companion (two-family median), H34a rule; H34a decides)
+H34e: inconclusive  point +4.81 [LB +2.41, UB +7.21]  (two-family K raw, S vs R, +3 lp)
+H34d disagrees with H34a (reported; H34a decides).
+Argoverse2 point < +8 check: pass (-5.78)
+Parity claim: NOT made (H34a supported AND both family points < +8 lp (Addendum 34.1))
+Descriptive: B vs R (sign-reversed R vs B) U raw +17.74 [LB +14.20, UB +21.22]
+Descriptive: B vs R (sign-reversed R vs B) K raw +23.05 [LB +19.74, UB +26.24]
+Descriptive: S vs B U raw -15.88 [LB -19.55, UB -12.21]
+Descriptive: S vs B K raw -18.24 [LB -21.60, UB -14.89]
+Descriptive: a1-list-only sensitivity (Addendum 34.1)
+  U ARKitScenes: a1-only +8.76 (176 groups) vs all +9.48 (216 groups)
+  U Argoverse2: a1-only -5.29 (138 groups) vs all -5.78 (150 groups)
+  K ARKitScenes: a1-only +9.10 (176 groups) vs all +7.83 (216 groups)
+  K Argoverse2: a1-only +2.13 (138 groups) vs all +1.79 (150 groups)
+Descriptive: inverse-variance E033 + E034 two-family U point +1.24 (SE 1.46)
+Post hoc: ARKitScenes teacher-failure tail 22 of 431 frames
+Post hoc: Argoverse2 teacher-failure tail 1 of 150 frames
+

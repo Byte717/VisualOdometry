@@ -1,0 +1,258 @@
+X37: descriptive ceiling of an equal-weight log-space ensemble of the runnable teachers, on whole photos (W), camera unknown (U) and known (K).
+inputs, sha256:
+  x22 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d
+  x36 1b1c32ff4e39d74b34d49b04b467422de5e997d430ea895f6abf17bdc4cfc0f2
+  x25 78971d7f3d0463b3c822427b6459b8921c803e604d7a1c55ce05d4e4a57064e1
+photos of Table 5 in the six sets: 3554; every record place equals the Table 5 place (NYUv2 blocks of 8 ids, DDAD blocks of 80)
+
+== MISSING / LOST (lost = no usable map or < 99% of measured points), W frame, six sets ==
+  MoGe-2 U: lost 0 of 3554
+  MoGe-2 K: lost 0 of 3554
+  MetricAnything U: lost 0 of 3554
+  MetricAnything K: lost 0 of 3554
+  FoundationGeo-1.1 U: lost 0 of 3554
+  FoundationGeo-1.1 K: lost 0 of 3554
+  UniK3D-L U: lost 0 of 3554
+  UniK3D-L K: lost 0 of 3554
+  UniDepthV2-L U: lost 0 of 3554
+  UniDepthV2-L K: lost 0 of 3554
+  DepthPro2-largest U: lost 0 of 3554
+  DepthPro2-largest K: lost 0 of 3554
+  smallest share of measured points with a prediction (W, U and K): MoGe-2 1.0000, MetricAnything 1.0000, FoundationGeo-1.1 1.0000, UniK3D-L 1.0000, UniDepthV2-L 1.0000, DepthPro2-largest 1.0000
+  photos with a value for all six teachers, U and K: 3554 of 3554
+  photos per set: NYUv2 654 (157 places), KITTI 652 (28 places), ETH3D 373 (10 places), iBims-1 100 (100 places), DDAD 1000 (50 places), HAMMER 775 (7 places)
+  fov_true agrees between models: largest spread 0.00e+00 deg
+  stored fov with K (the model's output fov) minus fov_true, median | largest |.|, deg: MoGe-2 0.000 | 0.000, MetricAnything 0.000 | 0.000, FoundationGeo-1.1 0.000 | 0.000, UniK3D-L 0.181 | 0.637, UniDepthV2-L 5.940 | 52.809, DepthPro2-largest 0.000 | 0.000 (K results use e only; the fov columns below are U only)
+
+== 1. SIZE ERROR PER MODEL, W, six sets (places equal, sets equal); per set points, then six-set mean [95%] ==
+  U MoGe-2             NYUv2 0.065 KITTI 0.143 ETH3D 0.091 iBims-1 0.114 DDAD 0.127 HAMMER 0.201 | mean 0.124 [0.108, 0.140]
+  U MetricAnything     NYUv2 0.082 KITTI 0.079 ETH3D 0.096 iBims-1 0.115 DDAD 0.085 HAMMER 0.171 | mean 0.105 [0.088, 0.123]
+  U FoundationGeo-1.1  NYUv2 0.063 KITTI 0.076 ETH3D 0.158 iBims-1 0.090 DDAD 0.146 HAMMER 0.154 | mean 0.114 [0.101, 0.129]
+  U UniK3D-L           NYUv2 0.067 KITTI 0.060 ETH3D 0.146 iBims-1 0.066 DDAD 0.140 HAMMER 0.200 | mean 0.113 [0.095, 0.130]
+  U UniDepthV2-L       NYUv2 0.075 KITTI 0.041 ETH3D 0.203 iBims-1 0.075 DDAD 0.133 HAMMER 0.292 | mean 0.137 [0.114, 0.159]
+  U DepthPro2-largest  NYUv2 0.092 KITTI 0.091 ETH3D 0.121 iBims-1 0.115 DDAD 0.105 HAMMER 0.112 | mean 0.106 [0.097, 0.117]
+  U MoGe-2 + .0407     NYUv2 0.058 KITTI 0.108 ETH3D 0.098 iBims-1 0.101 DDAD 0.140 HAMMER 0.186 | mean 0.115 [0.098, 0.134]
+  K MoGe-2             NYUv2 0.050 KITTI 0.088 ETH3D 0.094 iBims-1 0.079 DDAD 0.061 HAMMER 0.179 | mean 0.092 [0.074, 0.113]
+  K MetricAnything     NYUv2 0.106 KITTI 0.108 ETH3D 0.091 iBims-1 0.090 DDAD 0.054 HAMMER 0.187 | mean 0.106 [0.089, 0.125]
+  K FoundationGeo-1.1  NYUv2 0.051 KITTI 0.043 ETH3D 0.141 iBims-1 0.062 DDAD 0.069 HAMMER 0.210 | mean 0.096 [0.076, 0.117]
+  K UniK3D-L           NYUv2 0.046 KITTI 0.038 ETH3D 0.109 iBims-1 0.053 DDAD 0.048 HAMMER 0.212 | mean 0.084 [0.066, 0.102]
+  K UniDepthV2-L       NYUv2 0.053 KITTI 0.065 ETH3D 0.140 iBims-1 0.057 DDAD 0.078 HAMMER 0.258 | mean 0.109 [0.088, 0.129]
+  K DepthPro2-largest  NYUv2 0.084 KITTI 0.033 ETH3D 0.085 iBims-1 0.070 DDAD 0.056 HAMMER 0.101 | mean 0.071 [0.064, 0.080]
+  K MoGe-2 + .0407     NYUv2 0.055 KITTI 0.055 ETH3D 0.104 iBims-1 0.084 DDAD 0.073 HAMMER 0.215 | mean 0.098 [0.079, 0.119]   (description; the constant is meant for U)
+  reproduction check, six sets: MetricAnything over MoGe-2, U 15.4 [9.0, 22.1] (X25 RESULT: 15.4 [9.0, 22.1]); Depth Pro 2 over MoGe-2, K 22.2 [8.2, 34.2] (X36 RESULT: 22.2 [8.4, 33.9])
+
+== 2. ENSEMBLES (e_ens = mean of member e; approximation, see 2c) ==
+  best single models chosen leave-one-set-out (on the other five sets), per held-out set; and in hindsight on all six (description):
+    U pool of 6: NYUv2->DepthPro2-largest, KITTI->DepthPro2-largest, ETH3D->DepthPro2-largest, iBims-1->MetricAnything, DDAD->DepthPro2-largest, HAMMER->MetricAnything | hindsight MetricAnything
+    U pool of 5: NYUv2->MetricAnything, KITTI->MetricAnything, ETH3D->FoundationGeo-1.1, iBims-1->MetricAnything, DDAD->UniK3D-L, HAMMER->MetricAnything | hindsight MetricAnything
+    U pool of 4: NYUv2->MetricAnything, KITTI->MetricAnything, ETH3D->FoundationGeo-1.1, iBims-1->MetricAnything, DDAD->UniK3D-L, HAMMER->MetricAnything | hindsight MetricAnything
+    K pool of 6: NYUv2->DepthPro2-largest, KITTI->DepthPro2-largest, ETH3D->DepthPro2-largest, iBims-1->DepthPro2-largest, DDAD->DepthPro2-largest, HAMMER->UniK3D-L | hindsight DepthPro2-largest
+    K pool of 5: NYUv2->UniK3D-L, KITTI->MoGe-2, ETH3D->UniK3D-L, iBims-1->UniK3D-L, DDAD->UniK3D-L, HAMMER->UniK3D-L | hindsight UniK3D-L
+    K pool of 4: NYUv2->UniK3D-L, KITTI->UniK3D-L, ETH3D->UniK3D-L, iBims-1->UniK3D-L, DDAD->UniK3D-L, HAMMER->UniK3D-L | hindsight UniK3D-L
+  U (a) all 6 teachers: size error 0.083 [0.069, 0.097]; per set NYUv2 0.053 KITTI 0.041 ETH3D 0.096 iBims-1 0.072 DDAD 0.098 HAMMER 0.135
+      gain over best single of its own members (LOSO): 28.7 [23.8, 33.5]  [best-LOSO size error 0.116 [0.100, 0.134]]
+      gain over hindsight-best own member MetricAnything (description, chosen on the scored sets): 21.0 [15.8, 25.5]
+      gain over MoGe-2: 33.2 [27.3, 39.1]; over MoGe-2 + .0407: 28.3 [22.6, 33.6]
+      per set gain over best LOSO: NYUv2 42.4 [36.6, 47.7]; KITTI 54.5 [45.0, 61.5]; ETH3D 21.0 [-1.3, 36.2]; iBims-1 37.7 [30.4, 44.1]; DDAD 6.2 [-2.6, 13.9]; HAMMER 20.9 [5.8, 32.8]
+      per set gain over MoGe-2: NYUv2 18.8 [10.7, 26.5]; KITTI 71.1 [67.1, 74.7]; ETH3D -4.9 [-32.2, 12.8]; iBims-1 37.3 [29.4, 44.7]; DDAD 22.4 [17.4, 27.3]; HAMMER 32.6 [13.9, 55.0]
+HEADLINE U ens(a) 0.083 [0.069, 0.097] | vs bestLOSO 28.7 [23.8, 33.5] | vs MoGe-2 33.2 [27.3, 39.1] | vs MoGe-2+.0407 28.3 [22.6, 33.6]
+  U (b) 5 without Depth Pro 2: size error 0.089 [0.074, 0.105]; per set NYUv2 0.053 KITTI 0.039 ETH3D 0.101 iBims-1 0.079 DDAD 0.110 HAMMER 0.152
+      gain over best single of its own members (LOSO): 28.3 [22.4, 34.8]  [best-LOSO size error 0.124 [0.105, 0.145]]
+      gain over best single of all six (LOSO): 23.1 [17.0, 29.4]
+      gain over hindsight-best own member MetricAnything (description, chosen on the scored sets): 14.8 [8.7, 20.3]
+      gain over MoGe-2: 27.9 [20.6, 35.3]; over MoGe-2 + .0407: 22.6 [15.8, 29.2]
+      per set gain over best LOSO: NYUv2 35.0 [29.6, 40.1]; KITTI 50.0 [43.0, 56.9]; ETH3D 36.3 [15.3, 52.1]; iBims-1 31.6 [25.3, 37.1]; DDAD 21.3 [16.0, 26.0]; HAMMER 11.1 [-6.4, 26.2]
+      per set gain over MoGe-2: NYUv2 18.3 [11.4, 24.9]; KITTI 72.5 [67.5, 77.1]; ETH3D -10.3 [-43.5, 11.1]; iBims-1 31.1 [24.8, 37.1]; DDAD 13.1 [7.5, 18.3]; HAMMER 24.2 [1.6, 50.9]
+SENS U ens(b) 0.089 [0.074, 0.105] | vs bestLOSO-own 28.3 [22.4, 34.8] | vs MoGe-2 27.9 [20.6, 35.3] | vs MoGe-2+.0407 22.6 [15.8, 29.2]
+  U (c) R2/Gate-1 four (MA, FG, UD, UK): size error 0.092 [0.076, 0.108]; per set NYUv2 0.055 KITTI 0.041 ETH3D 0.112 iBims-1 0.072 DDAD 0.108 HAMMER 0.162
+      gain over best single of its own members (LOSO): 26.0 [18.5, 33.9]  [best-LOSO size error 0.124 [0.105, 0.145]]
+      gain over best single of all six (LOSO): 20.7 [12.7, 28.3]
+      gain over hindsight-best own member MetricAnything (description, chosen on the scored sets): 12.2 [3.6, 19.6]
+      gain over MoGe-2: 25.7 [16.4, 34.5]; over MoGe-2 + .0407: 20.2 [10.9, 28.6]
+      per set gain over best LOSO: NYUv2 32.7 [26.3, 38.8]; KITTI 47.7 [33.9, 58.1]; ETH3D 29.0 [6.5, 47.7]; iBims-1 37.3 [30.1, 43.4]; DDAD 22.6 [18.0, 26.9]; HAMMER 5.5 [-24.1, 26.4]
+      per set gain over MoGe-2: NYUv2 15.4 [6.9, 23.4]; KITTI 71.2 [63.1, 77.3]; ETH3D -22.9 [-65.2, 5.0]; iBims-1 36.9 [28.9, 44.1]; DDAD 14.6 [7.7, 20.9]; HAMMER 19.4 [-10.3, 50.2]
+SENS U ens(c) 0.092 [0.076, 0.108] | vs bestLOSO-own 26.0 [18.5, 33.9] | vs MoGe-2 25.7 [16.4, 34.5] | vs MoGe-2+.0407 20.2 [10.9, 28.6]
+  K (a) all 6 teachers: size error 0.074 [0.058, 0.090]; per set NYUv2 0.042 KITTI 0.050 ETH3D 0.075 iBims-1 0.057 DDAD 0.038 HAMMER 0.181
+      gain over best single of its own members (LOSO): 18.1 [10.6, 25.1]  [best-LOSO size error 0.090 [0.072, 0.108]]
+      gain over hindsight-best own member DepthPro2-largest (description, chosen on the scored sets): -3.1 [-20.3, 13.5]
+      gain over MoGe-2: 19.8 [12.0, 26.4]
+      per set gain over best LOSO: NYUv2 50.4 [45.3, 55.3]; KITTI -50.9 [-95.7, -17.5]; ETH3D 11.9 [-4.5, 25.0]; iBims-1 18.8 [2.9, 31.6]; DDAD 31.6 [24.1, 38.6]; HAMMER 14.7 [-5.2, 30.9]
+      per set gain over MoGe-2: NYUv2 16.3 [11.5, 21.1]; KITTI 43.9 [40.5, 47.4]; ETH3D 20.2 [8.7, 30.7]; iBims-1 28.7 [21.5, 35.3]; DDAD 37.3 [33.0, 41.3]; HAMMER -1.2 [-48.3, 17.2]
+HEADLINE K ens(a) 0.074 [0.058, 0.090] | vs bestLOSO 18.1 [10.6, 25.1] | vs MoGe-2 19.8 [12.0, 26.4]
+  K (b) 5 without Depth Pro 2: size error 0.082 [0.065, 0.100]; per set NYUv2 0.045 KITTI 0.061 ETH3D 0.083 iBims-1 0.062 DDAD 0.041 HAMMER 0.200
+      gain over best single of its own members (LOSO): 11.5 [3.6, 19.2]  [best-LOSO size error 0.093 [0.074, 0.111]]
+      gain over best single of all six (LOSO): 8.8 [0.6, 16.7]
+      gain over hindsight-best own member UniK3D-L (description, chosen on the scored sets): 2.7 [-6.4, 11.1]
+      gain over MoGe-2: 10.7 [2.2, 18.1]
+      per set gain over best LOSO: NYUv2 0.3 [-10.4, 9.7]; KITTI 30.7 [26.7, 34.7]; ETH3D 23.9 [6.1, 38.5]; iBims-1 -15.3 [-28.6, -4.1]; DDAD 14.7 [6.9, 22.1]; HAMMER 5.7 [-13.4, 23.5]
+      per set gain over MoGe-2: NYUv2 9.0 [4.4, 13.7]; KITTI 30.7 [26.7, 34.7]; ETH3D 11.7 [-2.3, 23.8]; iBims-1 22.6 [15.1, 29.0]; DDAD 32.8 [27.9, 37.3]; HAMMER -12.0 [-62.7, 8.5]
+SENS K ens(b) 0.082 [0.065, 0.100] | vs bestLOSO-own 11.5 [3.6, 19.2] | vs MoGe-2 10.7 [2.2, 18.1]
+  K (c) R2/Gate-1 four (MA, FG, UD, UK): size error 0.082 [0.065, 0.100]; per set NYUv2 0.046 KITTI 0.055 ETH3D 0.086 iBims-1 0.058 DDAD 0.040 HAMMER 0.208
+      gain over best single of its own members (LOSO): 2.7 [-4.6, 9.4]  [best-LOSO size error 0.084 [0.066, 0.102]]
+      gain over best single of all six (LOSO): 8.8 [2.0, 15.5]
+      gain over hindsight-best own member UniK3D-L (description, chosen on the scored sets): 2.7 [-4.6, 9.4]
+      gain over MoGe-2: 10.7 [-0.1, 19.8]
+      per set gain over best LOSO: NYUv2 -0.5 [-11.2, 9.1]; KITTI -45.4 [-56.3, -35.6]; ETH3D 21.2 [4.4, 34.7]; iBims-1 -9.4 [-21.8, 0.7]; DDAD 16.6 [9.9, 22.9]; HAMMER 2.2 [-12.9, 14.8]
+      per set gain over MoGe-2: NYUv2 8.4 [2.6, 14.2]; KITTI 37.8 [32.8, 42.8]; ETH3D 8.6 [-10.3, 23.7]; iBims-1 26.5 [17.2, 34.4]; DDAD 34.2 [28.2, 39.8]; HAMMER -16.1 [-81.5, 9.5]
+SENS K ens(c) 0.082 [0.065, 0.100] | vs bestLOSO-own 2.7 [-4.6, 9.4] | vs MoGe-2 10.7 [-0.1, 19.8]
+  sensitivity: ensemble (a) and (b) leaving out DDAD and iBims-1 (axis far from the middle), gain over MoGe-2 | over best LOSO (choices as above):
+    U (a): 35.0 [26.4, 43.9] | 31.5 [24.8, 38.5]
+    U (b): 31.0 [20.3, 41.9] | 29.5 [20.8, 39.2]
+    K (a): 15.5 [4.4, 24.0] | 16.2 [6.3, 25.0]
+    K (b): 5.1 [-7.0, 14.8] | 14.4 [4.9, 23.6]
+
+== 2c. THE AVERAGING APPROXIMATION ==
+  e_ens = mean_t median(r_t) stands in for median(mean_t r_t), r_t the per-pixel ln(pred_t/truth). Exact when the maps r_t are comonotone (same pixel order),
+  shifted copies being one case. Bound from stored fields: q = per-pixel quantiles (.10,.25,.75,.90) of r_t. For T teachers, mean_t r_t < mean_t q_t(.10) needs some r_t < q_t(.10),
+  i.e. at most 10%*T of the pixels; for T = 4 that is < 50%, so median(mean r) lies in [mean q10, mean q90]. For T = 5 (50%) and T = 6 (60%) the stored quantiles give NO bound.
+  Requires the same measured pixels for every member (share above). Bound on the size error of ensemble (c), six-set means:
+    U: approximation 0.092 [0.076, 0.108]; lowest possible 0.048 [0.034, 0.063]; highest possible 0.157 [0.139, 0.176]; MetricAnything 0.105 [0.088, 0.123]
+       per photo width mean q90 - mean q10: median 0.122; interval contains 0 for 51.2% of photos
+    K: approximation 0.082 [0.065, 0.100]; lowest possible 0.043 [0.026, 0.059]; highest possible 0.151 [0.132, 0.170]; MetricAnything 0.106 [0.089, 0.125]
+       per photo width mean q90 - mean q10: median 0.132; interval contains 0 for 56.5% of photos
+  Empirical check on stored Gate-1 records (R2, fresh-then families ZEDD, RELLIS-3D, FIORD; four members MA, FG, UD, UK; arm "ensemble" = pixelwise geometric mean, e of the averaged map):
+    U ZEDD: 46 photos; exact minus approximation: median +0.0001, mean |.| 0.0034, 90th pct |.| 0.0054, max |.| 0.0478; size error exact 0.2511 approx 0.2513
+    U RELLIS-3D: 200 photos; exact minus approximation: median +0.0007, mean |.| 0.0018, 90th pct |.| 0.0038, max |.| 0.0126; size error exact 0.1360 approx 0.1352
+    U FIORD: 92 photos; exact minus approximation: median -0.0001, mean |.| 0.0029, 90th pct |.| 0.0073, max |.| 0.0171; size error exact 0.1046 approx 0.1053
+    U families equal: size error exact 0.1639, approximation 0.1639 (+0.0%); gain over MetricAnything exact 16.5, approximation 16.5
+APPROX U gate1 exact 0.1639 approx 0.1639 gainMA exact 16.5 approx 16.5
+    K ZEDD: 46 photos; exact minus approximation: median -0.0002, mean |.| 0.0048, 90th pct |.| 0.0132, max |.| 0.0208; size error exact 0.2057 approx 0.2067
+    K RELLIS-3D: 200 photos; exact minus approximation: median +0.0054, mean |.| 0.0069, 90th pct |.| 0.0150, max |.| 0.0254; size error exact 0.3430 approx 0.3368
+    K FIORD: 92 photos; exact minus approximation: median -0.0001, mean |.| 0.0029, 90th pct |.| 0.0070, max |.| 0.0175; size error exact 0.0811 approx 0.0812
+    K families equal: size error exact 0.2099, approximation 0.2083 (-0.8%); gain over MetricAnything exact 22.7, approximation 23.3
+APPROX K gate1 exact 0.2099 approx 0.2083 gainMA exact 22.7 approx 23.3
+  Not measured: the gap for five or six members, and on the six exposed sets.
+
+== 3. LEAVE-ONE-TEACHER-OUT (sensitivity only; marginal value = gain of the full ensemble over the ensemble without the teacher) ==
+  U (a) without MoGe-2            : size error 0.083 [0.069, 0.097]; marginal value 0.1 [-2.6, 2.9]
+  U (a) without MetricAnything    : size error 0.083 [0.071, 0.097]; marginal value 1.0 [-1.1, 3.1]
+  U (a) without FoundationGeo-1.1 : size error 0.086 [0.071, 0.102]; marginal value 4.0 [0.4, 7.0]
+  U (a) without UniK3D-L          : size error 0.082 [0.070, 0.096]; marginal value -0.3 [-2.3, 1.8]
+  U (a) without UniDepthV2-L      : size error 0.082 [0.071, 0.095]; marginal value -0.6 [-4.7, 3.7]
+  U (a) without DepthPro2-largest : size error 0.089 [0.074, 0.105]; marginal value 7.3 [4.9, 9.5]
+  U (b) without MoGe-2            : size error 0.092 [0.076, 0.108]; marginal value 3.0 [0.0, 6.0]
+  U (b) without MetricAnything    : size error 0.091 [0.076, 0.108]; marginal value 2.6 [0.5, 4.8]
+  U (b) without FoundationGeo-1.1 : size error 0.094 [0.076, 0.113]; marginal value 5.2 [1.2, 8.6]
+  U (b) without UniK3D-L          : size error 0.091 [0.076, 0.107]; marginal value 2.0 [-0.3, 4.2]
+  U (b) without UniDepthV2-L      : size error 0.089 [0.076, 0.104]; marginal value 0.4 [-3.7, 4.9]
+  K (a) without MoGe-2            : size error 0.072 [0.057, 0.088]; marginal value -2.3 [-4.5, 0.0]
+  K (a) without MetricAnything    : size error 0.072 [0.057, 0.089]; marginal value -1.6 [-3.9, 0.4]
+  K (a) without FoundationGeo-1.1 : size error 0.076 [0.061, 0.092]; marginal value 3.1 [0.3, 6.6]
+  K (a) without UniK3D-L          : size error 0.074 [0.059, 0.091]; marginal value 0.7 [-1.4, 2.8]
+  K (a) without UniDepthV2-L      : size error 0.071 [0.057, 0.087]; marginal value -3.1 [-5.0, -0.9]
+  K (a) without DepthPro2-largest : size error 0.082 [0.065, 0.100]; marginal value 10.2 [8.4, 11.9]
+  K (b) without MoGe-2            : size error 0.082 [0.065, 0.100]; marginal value 0.0 [-2.3, 2.5]
+  K (b) without MetricAnything    : size error 0.081 [0.064, 0.099]; marginal value -0.9 [-3.6, 1.3]
+  K (b) without FoundationGeo-1.1 : size error 0.087 [0.070, 0.106]; marginal value 5.8 [3.0, 9.1]
+  K (b) without UniK3D-L          : size error 0.085 [0.067, 0.103]; marginal value 3.1 [1.0, 5.4]
+  K (b) without UniDepthV2-L      : size error 0.081 [0.065, 0.099]; marginal value -0.9 [-3.0, 1.5]
+
+== 4. FIELD OF VIEW, U only: focal error |ln(f_pred/f_true)| = |ln(tan(fov_true/2)/tan(fov/2))|, horizontal; ensemble focal = mean of ln focal ==
+  MoGe-2             NYUv2 0.043 KITTI 0.080 ETH3D 0.057 iBims-1 0.081 DDAD 0.135 HAMMER 0.175 | mean 0.095 [0.087, 0.104]
+  MetricAnything     NYUv2 0.080 KITTI 0.089 ETH3D 0.052 iBims-1 0.058 DDAD 0.090 HAMMER 0.096 | mean 0.077 [0.072, 0.083]
+  FoundationGeo-1.1  NYUv2 0.040 KITTI 0.102 ETH3D 0.080 iBims-1 0.075 DDAD 0.175 HAMMER 0.187 | mean 0.110 [0.103, 0.117]
+  UniK3D-L           NYUv2 0.073 KITTI 0.120 ETH3D 0.090 iBims-1 0.051 DDAD 0.186 HAMMER 0.106 | mean 0.104 [0.096, 0.113]
+  UniDepthV2-L       NYUv2 0.070 KITTI 0.157 ETH3D 0.147 iBims-1 0.079 DDAD 0.189 HAMMER 0.096 | mean 0.123 [0.113, 0.135]
+  DepthPro2-largest  NYUv2 0.045 KITTI 0.099 ETH3D 0.090 iBims-1 0.071 DDAD 0.096 HAMMER 0.107 | mean 0.085 [0.078, 0.093]
+  ensemble (a) all 6 teachers: NYUv2 0.037 KITTI 0.058 ETH3D 0.063 iBims-1 0.049 DDAD 0.126 HAMMER 0.088 | mean 0.070 [0.065, 0.076]
+      gain over best single focal of its members (LOSO): 9.4 [3.3, 14.7]; over each: MoGe-2 26.1 [19.3, 32.2]; MetricAnything 9.4 [3.3, 14.7]; FoundationGeo-1.1 36.1 [31.0, 40.7]; UniK3D-L 32.7 [29.5, 35.7]; UniDepthV2-L 42.9 [38.0, 47.1]; DepthPro2-largest 17.2 [8.9, 24.4]
+HEADLINE focal ens(a) 0.070 [0.065, 0.076] | vs best LOSO 9.4 [3.3, 14.7] | MoGe-2 0.095 [0.087, 0.104]; MetricAnything 0.077 [0.072, 0.083]; FoundationGeo-1.1 0.110 [0.103, 0.117]; UniK3D-L 0.104 [0.096, 0.113]; UniDepthV2-L 0.123 [0.113, 0.135]; DepthPro2-largest 0.085 [0.078, 0.093]
+  ensemble (b) 5 without Depth Pro 2: NYUv2 0.042 KITTI 0.080 ETH3D 0.063 iBims-1 0.054 DDAD 0.148 HAMMER 0.087 | mean 0.079 [0.073, 0.085]
+      gain over best single focal of its members (LOSO): -1.9 [-8.6, 3.9]; over each: MoGe-2 17.0 [9.0, 24.2]; MetricAnything -1.9 [-8.6, 3.9]; FoundationGeo-1.1 28.2 [22.9, 33.1]; UniK3D-L 24.3 [20.9, 27.4]; UniDepthV2-L 35.8 [30.7, 40.2]
+  ensemble (c) R2/Gate-1 four (MA, FG, UD, UK): NYUv2 0.053 KITTI 0.113 ETH3D 0.072 iBims-1 0.050 DDAD 0.152 HAMMER 0.066 | mean 0.085 [0.078, 0.091]
+      gain over best single focal of its members (LOSO): -9.2 [-17.4, -2.0]; over each: MetricAnything -9.2 [-17.4, -2.0]; FoundationGeo-1.1 23.1 [16.7, 28.7]; UniDepthV2-L 31.2 [26.0, 35.7]; UniK3D-L 18.9 [15.6, 22.0]
+    focal, pool of 6, LOSO best: NYUv2->MetricAnything, KITTI->MetricAnything, ETH3D->MetricAnything, iBims-1->MetricAnything, DDAD->MetricAnything, HAMMER->MetricAnything | hindsight MetricAnything
+    focal, pool of 5, LOSO best: NYUv2->MetricAnything, KITTI->MetricAnything, ETH3D->MetricAnything, iBims-1->MetricAnything, DDAD->MetricAnything, HAMMER->MetricAnything | hindsight MetricAnything
+    focal, pool of 4, LOSO best: NYUv2->MetricAnything, KITTI->MetricAnything, ETH3D->MetricAnything, iBims-1->MetricAnything, DDAD->MetricAnything, HAMMER->MetricAnything | hindsight MetricAnything
+  mean signed ln(f_pred/f_true) per set (negative = view guessed too wide), places equal:
+    MoGe-2             NYUv2 -0.032 KITTI -0.066 ETH3D -0.030 iBims-1 -0.069 DDAD -0.024 HAMMER -0.175
+    MetricAnything     NYUv2 +0.078 KITTI +0.076 ETH3D +0.026 iBims-1 -0.023 DDAD +0.047 HAMMER -0.095
+    FoundationGeo-1.1  NYUv2 +0.017 KITTI +0.099 ETH3D +0.014 iBims-1 -0.067 DDAD +0.087 HAMMER -0.187
+    UniK3D-L           NYUv2 +0.030 KITTI +0.118 ETH3D +0.032 iBims-1 +0.009 DDAD +0.085 HAMMER -0.057
+    UniDepthV2-L       NYUv2 +0.044 KITTI +0.157 ETH3D +0.094 iBims-1 -0.056 DDAD +0.123 HAMMER +0.081
+    DepthPro2-largest  NYUv2 -0.001 KITTI -0.074 ETH3D +0.035 iBims-1 +0.043 DDAD -0.019 HAMMER -0.089
+  rank correlation (within set, places equal, mean over six sets) of focal error and size error, U:
+    MoGe-2             signed ln focal vs signed e: +0.60 [+0.52, +0.66]; |focal| vs |e|: +0.39 [+0.31, +0.47]
+CORR MoGe-2 signed +0.60 [+0.52, +0.66] abs +0.39 [+0.31, +0.47]
+    MetricAnything     signed ln focal vs signed e: +0.60 [+0.52, +0.67]; |focal| vs |e|: +0.06 [-0.03, +0.14]
+    FoundationGeo-1.1  signed ln focal vs signed e: +0.48 [+0.40, +0.57]; |focal| vs |e|: +0.38 [+0.31, +0.44]
+    UniK3D-L           signed ln focal vs signed e: +0.65 [+0.58, +0.72]; |focal| vs |e|: +0.45 [+0.37, +0.53]
+    UniDepthV2-L       signed ln focal vs signed e: +0.64 [+0.56, +0.68]; |focal| vs |e|: +0.53 [+0.45, +0.58]
+    DepthPro2-largest  signed ln focal vs signed e: +0.71 [+0.68, +0.75]; |focal| vs |e|: +0.45 [+0.39, +0.52]
+    ensemble (a)       signed ln focal vs signed e: +0.60 [+0.53, +0.66]; |focal| vs |e|: +0.18 [+0.11, +0.25]
+CORR ensemble (a) signed +0.60 [+0.53, +0.66] abs +0.18 [+0.11, +0.25]
+    ensemble (b)       signed ln focal vs signed e: +0.57 [+0.49, +0.64]; |focal| vs |e|: +0.19 [+0.12, +0.27]
+    ensemble (c)       signed ln focal vs signed e: +0.57 [+0.49, +0.64]; |focal| vs |e|: +0.29 [+0.21, +0.37]
+
+== 5. TOKEN LEVELS (x25), W frame: averaging e over levels (test-time-augmentation proxy) vs the default (top) level ==
+  MoGe-like: low/mid/top = 1200/1800/3600 tokens (FoundationGeo top 2500). mid and top exist on W only for the 179 control photos; low on all.
+  photos with all three levels for the five x22 models, U and K: 179 (NYUv2 33, KITTI 33, ETH3D 19, iBims-1 5, DDAD 50, HAMMER 39)
+  x25 top against x22 W on these photos, largest |difference|: MoGe-2 0.0003, MetricAnything 0.0012, FoundationGeo-1.1 0.0006, UniK3D-L 0.0115, UniDepthV2-L 0.0156
+  U MoGe-2: low 0.132 [0.109, 0.156], mid 0.139 [0.115, 0.164], top 0.140 [0.116, 0.165], average 0.136 [0.112, 0.160]
+      gain of the average over top (default): 2.9 [0.4, 5.3]; over low: -3.0 [-5.7, -0.3]
+TTA U MoGe-2 3-level avg vs top 2.9 [0.4, 5.3] (n=179)
+  U MetricAnything: low 0.121 [0.096, 0.148], mid 0.118 [0.091, 0.147], top 0.114 [0.089, 0.140], average 0.115 [0.089, 0.143]
+      gain of the average over top (default): -1.1 [-5.4, 3.1]; over low: 5.1 [2.0, 8.7]
+TTA U MetricAnything 3-level avg vs top -1.1 [-5.4, 3.1] (n=179)
+  U FoundationGeo-1.1: low 0.119 [0.101, 0.142], mid 0.113 [0.095, 0.134], top 0.115 [0.096, 0.139], average 0.116 [0.097, 0.138]
+      gain of the average over top (default): -0.1 [-2.5, 1.9]; over low: 3.3 [0.7, 6.0]
+TTA U FoundationGeo-1.1 3-level avg vs top -0.1 [-2.5, 1.9] (n=179)
+  U UniK3D-L (Uni model: level sets image size; extra): low 0.095 [0.079, 0.111], mid 0.093 [0.077, 0.110], top 0.101 [0.084, 0.120], average 0.094 [0.078, 0.111]
+      gain of the average over top (default): 7.0 [2.3, 11.2]; over low: 0.4 [-5.1, 6.1]
+  U UniDepthV2-L (Uni model: level sets image size; extra): low 0.125 [0.102, 0.147], mid 0.123 [0.100, 0.146], top 0.117 [0.094, 0.141], average 0.120 [0.097, 0.143]
+      gain of the average over top (default): -2.3 [-6.0, 0.9]; over low: 3.5 [1.1, 6.3]
+  U ensemble (a) with the three MoGe-like members level-averaged vs ensemble (a) at default levels: 0.078 [0.063, 0.094] vs 0.078 [0.064, 0.093], gain 0.4 [-1.5, 2.4]
+  K MoGe-2: low 0.103 [0.082, 0.127], mid 0.100 [0.078, 0.123], top 0.095 [0.075, 0.118], average 0.099 [0.078, 0.122]
+      gain of the average over top (default): -3.8 [-6.9, -1.1]; over low: 4.3 [1.5, 7.2]
+TTA K MoGe-2 3-level avg vs top -3.8 [-6.9, -1.1] (n=179)
+  K MetricAnything: low 0.126 [0.103, 0.150], mid 0.120 [0.097, 0.145], top 0.114 [0.092, 0.139], average 0.119 [0.097, 0.144]
+      gain of the average over top (default): -4.4 [-7.3, -1.7]; over low: 5.1 [2.7, 7.6]
+TTA K MetricAnything 3-level avg vs top -4.4 [-7.3, -1.7] (n=179)
+  K FoundationGeo-1.1: low 0.091 [0.069, 0.117], mid 0.087 [0.064, 0.113], top 0.092 [0.068, 0.121], average 0.089 [0.066, 0.116]
+      gain of the average over top (default): 3.2 [0.6, 5.5]; over low: 2.1 [-0.9, 5.9]
+TTA K FoundationGeo-1.1 3-level avg vs top 3.2 [0.6, 5.5] (n=179)
+  K UniK3D-L (Uni model: level sets image size; extra): low 0.088 [0.069, 0.107], mid 0.085 [0.065, 0.105], top 0.083 [0.064, 0.102], average 0.084 [0.065, 0.103]
+      gain of the average over top (default): -1.6 [-6.3, 2.7]; over low: 4.0 [-0.4, 9.0]
+  K UniDepthV2-L (Uni model: level sets image size; extra): low 0.099 [0.079, 0.119], mid 0.099 [0.078, 0.119], top 0.101 [0.080, 0.122], average 0.099 [0.079, 0.119]
+      gain of the average over top (default): 2.2 [-1.3, 5.5]; over low: 0.2 [-2.5, 2.9]
+  K ensemble (a) with the three MoGe-like members level-averaged vs ensemble (a) at default levels: 0.075 [0.059, 0.091] vs 0.074 [0.058, 0.090], gain -1.1 [-2.7, 0.5]
+  two levels (low + top), all photos with both: 3554
+  U MoGe-2: low 0.118 [0.102, 0.137], top 0.124 [0.108, 0.140], average of the two 0.120 [0.104, 0.137]; gain over top 3.2 [1.6, 5.1]
+TTA2 U MoGe-2 low+top avg vs top 3.2 [1.6, 5.1] (n=3554)
+  U MetricAnything: low 0.111 [0.093, 0.130], top 0.105 [0.088, 0.123], average of the two 0.105 [0.088, 0.124]; gain over top -0.5 [-2.7, 1.9]
+TTA2 U MetricAnything low+top avg vs top -0.5 [-2.7, 1.9] (n=3554)
+  U FoundationGeo-1.1: low 0.115 [0.103, 0.128], top 0.114 [0.101, 0.129], average of the two 0.114 [0.101, 0.128]; gain over top 0.4 [-1.0, 1.6]
+TTA2 U FoundationGeo-1.1 low+top avg vs top 0.4 [-1.0, 1.6] (n=3554)
+  K MoGe-2: low 0.094 [0.076, 0.115], top 0.092 [0.074, 0.113], average of the two 0.092 [0.074, 0.113]; gain over top -0.5 [-1.8, 0.8]
+TTA2 K MoGe-2 low+top avg vs top -0.5 [-1.8, 0.8] (n=3554)
+  K MetricAnything: low 0.109 [0.092, 0.128], top 0.106 [0.089, 0.125], average of the two 0.107 [0.090, 0.126]; gain over top -0.7 [-2.0, 0.4]
+TTA2 K MetricAnything low+top avg vs top -0.7 [-2.0, 0.4] (n=3554)
+  K FoundationGeo-1.1: low 0.094 [0.076, 0.114], top 0.096 [0.076, 0.117], average of the two 0.094 [0.075, 0.115]; gain over top 1.9 [0.8, 2.9]
+TTA2 K FoundationGeo-1.1 low+top avg vs top 1.9 [0.8, 2.9] (n=3554)
+
+== 6. CUT (L, the loader's cut photo, scored on its own truth) vs WHOLE (W), same 179 photos ==
+  photos with L and W for all six teachers, U and K: 179 (NYUv2 33, KITTI 33, ETH3D 19, iBims-1 5, DDAD 50, HAMMER 39)
+  U (a) all 6 teachers: L 0.076 [0.061, 0.094], W 0.078 [0.064, 0.093]; gain of W over L -2.2 [-14.1, 6.6]; per set W-L NYUv2 -0.005 KITTI -0.005 ETH3D +0.001 iBims-1 +0.009 DDAD +0.011 HAMMER -0.001
+  U (b) 5 without Depth Pro 2: L 0.088 [0.071, 0.108], W 0.089 [0.071, 0.107]; gain of W over L -0.1 [-9.7, 7.8]
+  U (c) R2/Gate-1 four (MA, FG, UD, UK): L 0.084 [0.066, 0.105], W 0.086 [0.069, 0.104]; gain of W over L -1.6 [-11.7, 6.2]
+  U MoGe-2: L 0.149 [0.127, 0.173], W 0.140 [0.116, 0.165]; gain of W over L 6.1 [-0.8, 12.8]
+  U MetricAnything: L 0.113 [0.087, 0.143], W 0.114 [0.089, 0.141]; gain of W over L -0.5 [-11.4, 8.2]
+  U FoundationGeo-1.1: L 0.119 [0.099, 0.142], W 0.115 [0.096, 0.139]; gain of W over L 3.3 [-2.9, 9.3]
+  U UniK3D-L: L 0.111 [0.090, 0.132], W 0.101 [0.084, 0.120]; gain of W over L 8.3 [0.1, 16.0]
+  U UniDepthV2-L: L 0.120 [0.098, 0.143], W 0.117 [0.094, 0.140]; gain of W over L 2.5 [-4.3, 9.0]
+  U DepthPro2-largest: L 0.107 [0.088, 0.127], W 0.110 [0.096, 0.126]; gain of W over L -3.2 [-15.6, 6.7]
+  U L: ensemble (a) over MoGe-2 48.9 [41.6, 56.5]
+  U W: ensemble (a) over MoGe-2 44.3 [36.5, 51.6]
+CUT U ens(a) L 0.076 [0.061, 0.094] W 0.078 [0.064, 0.093] gain W over L -2.2 [-14.1, 6.6] | vs MoGe-2 L 48.9 [41.6, 56.5] W 44.3 [36.5, 51.6]
+  K (a) all 6 teachers: L 0.071 [0.055, 0.089], W 0.074 [0.058, 0.090]; gain of W over L -4.4 [-11.3, 1.1]; per set W-L NYUv2 -0.001 KITTI +0.026 ETH3D +0.003 iBims-1 +0.004 DDAD -0.002 HAMMER -0.012
+  K (b) 5 without Depth Pro 2: L 0.078 [0.060, 0.099], W 0.083 [0.065, 0.102]; gain of W over L -6.3 [-13.1, -0.9]
+  K (c) R2/Gate-1 four (MA, FG, UD, UK): L 0.078 [0.060, 0.099], W 0.083 [0.065, 0.101]; gain of W over L -5.2 [-12.2, 0.2]
+  K MoGe-2: L 0.088 [0.067, 0.112], W 0.095 [0.075, 0.118]; gain of W over L -7.5 [-13.7, -2.3]
+  K MetricAnything: L 0.108 [0.084, 0.134], W 0.114 [0.092, 0.139]; gain of W over L -6.4 [-12.0, -1.4]
+  K FoundationGeo-1.1: L 0.097 [0.071, 0.125], W 0.092 [0.068, 0.121]; gain of W over L 4.3 [-1.3, 9.7]
+  K UniK3D-L: L 0.089 [0.069, 0.108], W 0.083 [0.064, 0.102]; gain of W over L 6.3 [2.0, 10.7]
+  K UniDepthV2-L: L 0.097 [0.076, 0.119], W 0.101 [0.080, 0.121]; gain of W over L -3.7 [-9.3, 0.9]
+  K DepthPro2-largest: L 0.075 [0.065, 0.086], W 0.070 [0.060, 0.081]; gain of W over L 6.8 [0.1, 13.1]
+  K L: ensemble (a) over MoGe-2 19.9 [8.8, 28.5]
+  K W: ensemble (a) over MoGe-2 22.2 [12.8, 29.3]
+CUT K ens(a) L 0.071 [0.055, 0.089] W 0.074 [0.058, 0.090] gain W over L -4.4 [-11.3, 1.1] | vs MoGe-2 L 19.9 [8.8, 28.5] W 22.2 [12.8, 29.3]

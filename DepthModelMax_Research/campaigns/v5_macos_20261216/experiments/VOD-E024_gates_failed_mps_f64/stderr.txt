@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 5193, in execute
+    result = run_eval(run, args, device, argv, dict(models or {}))
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2893, in run_eval
+    mgates = run_mlp_gate(run, args, model, device, mcfg, pinfo.get('fid_frames') or [],
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2083, in run_mlp_gate
+    ref = mlp_errors({k: rapps[rspec.blocks.index(k)].mlp for k in blocks}, teacher, X)
+  File "/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/Users/Shared/Code/Projects/VisualOdometry/research_reset/vodepth/harness.py", line 2048, in mlp_errors
+    y = ref[k](x.to(rdev)).to('cpu', torch.float64)
+TypeError: Cannot convert a float64 Tensor to MPS as the MPS framework doesn't support float64. Please use float32 instead.

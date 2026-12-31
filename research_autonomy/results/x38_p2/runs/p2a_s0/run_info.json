@@ -1,0 +1,463 @@
+{
+ "config": {
+  "init": "${MOGE2_VITB}",
+  "init_sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6",
+  "third_party": null,
+  "seed": 0,
+  "steps": 500,
+  "batch_per_gpu": 2,
+  "effective_batch": 32,
+  "device": "auto",
+  "precision": "bf16",
+  "heads_precision": "fp32",
+  "tf32_matmul": false,
+  "grad_checkpointing": false,
+  "target": {
+   "mode": "single:moge2_vitb",
+   "teachers": [
+    "moge2_vitb"
+   ],
+   "k": 2,
+   "privileged": false,
+   "use_exif": false,
+   "min_common": 64,
+   "focal_from": "U",
+   "mask_teachers": [],
+   "online_teacher": true
+  },
+  "data": {
+   "sources": [
+    {
+     "name": "ng",
+     "root": "${NG}",
+     "kind": "pseudo",
+     "weight": 1.0,
+     "exclude_keys": [
+      "{root}/manifests/excluded_after_shard.txt"
+     ],
+     "shards": [
+      0,
+      98
+     ]
+    }
+   ],
+   "pool_teachers": [
+    "moge2",
+    "moge2_vitb"
+   ],
+   "pool_teachers_k": [],
+   "require_exif": false,
+   "max_photos": 25000,
+   "split": "train",
+   "dev_manifest": "${NG_DEV_MANIFEST}",
+   "num_workers": 6,
+   "normals": true,
+   "block": 1000,
+   "index_wait_s": 21600
+  },
+  "augment": {
+   "area_frac": [
+    0.35,
+    1.0
+   ],
+   "aspect": [
+    0.5,
+    2.0
+   ],
+   "image_area": [
+    150000,
+    450000
+   ],
+   "max_long_side": null,
+   "label_long_side": 512,
+   "max_long_ratio": 1.5,
+   "max_label_upsample": 4.0,
+   "redraws": 8,
+   "min_valid_frac": 0.05,
+   "aspect_spread": 1.33,
+   "tokens": [
+    1200,
+    3600
+   ],
+   "flip": 0.5,
+   "jitter": true,
+   "crop": "warp",
+   "max_offset": 1.0
+  },
+  "loss": {
+   "pseudo": {
+    "points": {
+     "global": {
+      "function": "affine_invariant_global_loss",
+      "weight": 1.0,
+      "params": {
+       "align_resolution": 48
+      }
+     },
+     "patch_4": {
+      "function": "affine_invariant_local_loss",
+      "weight": 1.0,
+      "params": {
+       "level": 4,
+       "align_resolution": 24,
+       "num_patches": 16
+      }
+     },
+     "patch_16": {
+      "function": "affine_invariant_local_loss",
+      "weight": 1.0,
+      "params": {
+       "level": 16,
+       "align_resolution": 12,
+       "num_patches": 256
+      }
+     },
+     "edge": {
+      "function": "edge_loss",
+      "weight": 1.0
+     }
+    },
+    "metric_scale": {
+     "metric_scale": {
+      "function": "metric_scale_loss",
+      "weight": 0.1
+     }
+    },
+    "normal": {
+     "normal_map": {
+      "function": "normal_map_loss",
+      "weight": 0.1
+     }
+    },
+    "mask": {
+     "mask": {
+      "function": "mask_bce_loss",
+      "weight": 0.1
+     }
+    }
+   },
+   "gt": {
+    "points": {
+     "global": {
+      "function": "affine_invariant_global_loss",
+      "weight": 1.0,
+      "params": {
+       "align_resolution": 48
+      }
+     },
+     "patch_4": {
+      "function": "affine_invariant_local_loss",
+      "weight": 1.0,
+      "params": {
+       "level": 4,
+       "align_resolution": 24,
+       "num_patches": 16
+      }
+     }
+    },
+    "metric_scale": {
+     "metric_scale": {
+      "function": "metric_scale_loss",
+      "weight": 0.1
+     }
+    },
+    "mask": {
+     "mask": {
+      "function": "mask_bce_loss",
+      "weight": 0.1
+     }
+    }
+   },
+   "focal": {
+    "weight": 0.1,
+    "beta": null
+   },
+   "beta": 0.03,
+   "mask_margin": 0.0,
+   "solver": "fast"
+  },
+  "optim": {
+   "lr_head": 5e-05,
+   "lr_encoder": 1e-05,
+   "layer_decay": 0.85,
+   "lr_scale_head": null,
+   "weight_decay": 0.01,
+   "betas": [
+    0.9,
+    0.999
+   ],
+   "eps": 1e-08,
+   "warmup": 200,
+   "min_lr_ratio": 0.1,
+   "clip": 1.0,
+   "freeze": [
+    "encoder.backbone.mask_token"
+   ],
+   "fused": null,
+   "decay_to": "init",
+   "init_dtype": "fp32",
+   "freeze_blocks": 0
+  },
+  "ema": {
+   "decay": 0.999,
+   "warmup": true
+  },
+  "checkpoint_every": 250,
+  "keep_checkpoints": 2,
+  "log_every": 1,
+  "probe": {
+   "n": 16,
+   "every": 100,
+   "tokens": 2500,
+   "area": 300000
+  },
+  "_doc": "P2(a) no-harm control: MoGe-2 ViT-B trained on its own predictions (same recipe as every arm). 500 steps (lead, P2 review F1, 2026-12-29: a zero-gradient identity test needs no more). Pass (P2_RULES.md section 6): the saved EMA and raw weights equal the initial weights within bf16 resolution, |theta - theta0| <= 2^-8 max(|theta0|, 1e-6) (p2_identity.py), and the median per-photo |d ln depth| scale shift on the dev ranking tier is <= .001 on cameras U and K (p2_closure.py --drift). Targets: target.online_teacher, i.e. a frozen copy of the initial model run on each training view through the student's own forward (same crop/warp, flip, jitter, tokens, bf16 encoder) replaces the stored label (train_student.py online_targets). Why: the stored moge2_vitb labels are the teacher at another setting (photo at its stored size, 3600 tokens, fp32, 512 px, float16). On 40 smoke photos the teacher's own prediction on a training view differs from its warped stored label by mean |d log depth| 0.047 at the probe view (300k px, 2500 tokens; 0.044 on the 8 probe photos), 0.075 at the smallest training view (150k px, 1200 tokens) and 0.11-0.14 on half-area crops, 75-95% of it a per-image log-scale offset. Token count (0.045) and input resolution (0.033) explain it; float16 storage (0.0002), the 512-px resampling (0.0013) and bf16 (0.004) do not (p2a_gap.py, TRAIN_SPEED.md). Stored labels therefore have no fixed point under random views: the student would learn the view-consistency of the label setting, not stand still. Evaluating the student at the labelling setting instead would not change that training signal. With online targets the student's outputs equal the targets bit for bit at step 0, so the objective is exactly at its minimum with zero gradient (test_train.py test_online_teacher_is_an_exact_fixed_point); drift can only come from weight decay, optimizer and numerical noise, i.e. from the recipe. Weight decay pulls toward the initial weights (optim.decay_to 'init', all arms; base.json): at the fixed point that pull is exactly 0, so with zero gradients the weights do not move at all; AdamW's own decay toward 0 would leave the fixed point at the first step and AdamW would then amplify the tiny restoring gradient into steps of about lr per weight (test_train.py test_p2a_online_fixed_point_holds_with_decay_to_init: 50 steps of the real architecture leave the weights within 1.5e-8 relative with decay to init, median 1e-2 with decay to 0). Cost: one extra no-grad forward per micro-step. This online P2(a) is the primary no-harm control (gated). The stored-label self-distillation, which measures the label-pipeline effect every stored-label arm shares, was the secondary control p2a_stored_vitb.json (dropped from P2 by the lead, 2026-12-29). Mask term: BCE only on wrong-side pixels (loss.mask_margin 0). Watch probe/*/drift_rms_log. A pseudo-label sample whose teacher mask has < 64 px gets weight 0 (online/zero_weight_frac), never its stored label (lead, P2 review F1). Pool (P2_RULES.md section 3): base.json's web-only source (image shards 0-98), split train, both moge2 and moge2_vitb U labels, first 25,000 in the fixed hash order: the same photos for every P2 run (run_info.json pool_digest)."
+ },
+ "config_hash": "b20fc3fd147fbac2",
+ "code": {
+  "train_student.py": "2c9d0e4681ed8974",
+  "targets.py": "96c48e49a0385c85",
+  "augment.py": "01e5568172a9f725",
+  "fastloss.py": "1bedfedf571c40d8",
+  "moge.train.losses": "2867fa9bfeeb71a5",
+  "moge.model.v2": "d70c1be8c7c62770"
+ },
+ "third_party": "/common/users/$USER/vo/code/third_party",
+ "torch": "2.11.0+cu128",
+ "python": "3.12.3",
+ "host": "ilab3.cs.rutgers.edu",
+ "device": "cuda:0",
+ "device_name": "NVIDIA RTX 4500 Ada Generation",
+ "world": 2,
+ "batch_per_gpu": 2,
+ "accum": 8,
+ "effective_batch": 32,
+ "bf16": true,
+ "params_total": 104743592,
+ "params_trainable": 104742824,
+ "frozen": [
+  "encoder.backbone.mask_token"
+ ],
+ "groups": [
+  {
+   "name": "enc00",
+   "lr": 7.112087856808604e-09,
+   "wd": 0.0,
+   "numel": 451584
+  },
+  {
+   "name": "enc00_nd",
+   "lr": 7.112087856808604e-09,
+   "wd": 0.0,
+   "numel": 1053696
+  },
+  {
+   "name": "enc01",
+   "lr": 8.36716218448071e-09,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc01_nd",
+   "lr": 8.36716218448071e-09,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc02",
+   "lr": 9.843720217036131e-09,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc02_nd",
+   "lr": 9.843720217036131e-09,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc03",
+   "lr": 1.1580847314160153e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc03_nd",
+   "lr": 1.1580847314160153e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc04",
+   "lr": 1.3624526251953124e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc04_nd",
+   "lr": 1.3624526251953124e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc05",
+   "lr": 1.6028854414062498e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc05_nd",
+   "lr": 1.6028854414062498e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc06",
+   "lr": 1.885747578125e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc06_nd",
+   "lr": 1.885747578125e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc07",
+   "lr": 2.2185265624999997e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc07_nd",
+   "lr": 2.2185265624999997e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc08",
+   "lr": 2.6100312499999997e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc08_nd",
+   "lr": 2.6100312499999997e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc09",
+   "lr": 3.070625e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc09_nd",
+   "lr": 3.070625e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc10",
+   "lr": 3.6125e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc10_nd",
+   "lr": 3.6125e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc11",
+   "lr": 4.2500000000000003e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc11_nd",
+   "lr": 4.2500000000000003e-08,
+   "wd": 0.0,
+   "numel": 11520
+  },
+  {
+   "name": "enc12",
+   "lr": 5.0000000000000004e-08,
+   "wd": 0.0,
+   "numel": 7077888
+  },
+  {
+   "name": "enc12_nd",
+   "lr": 5.0000000000000004e-08,
+   "wd": 0.0,
+   "numel": 13056
+  },
+  {
+   "name": "head",
+   "lr": 2.5000000000000004e-07,
+   "wd": 0.0,
+   "numel": 18147744
+  },
+  {
+   "name": "head_nd",
+   "lr": 2.5000000000000004e-07,
+   "wd": 0.0,
+   "numel": 15368
+  }
+ ],
+ "pool": [
+  {
+   "name": "ng",
+   "kind": "pseudo",
+   "root": "/freespace/local/$USER/ng",
+   "photos": 25000,
+   "eligible": 97083,
+   "dropped": {
+    "excluded_after_shard": 1,
+    "missing_labels": 12,
+    "outside_shards": 12394
+   },
+   "exclusion_lists": [
+    {
+     "path": "/freespace/local/$USER/ng/manifests/excluded_after_shard.txt",
+     "sha256": "0ce7804d368b313caa2a49f7a084bbd1700b5261ede09fe9e7282bd95ef33400",
+     "lines": 1
+    }
+   ],
+   "excluded_listed_not_in_shards": 0
+  }
+ ],
+ "pool_digest": "5d93ad93e5f8666e685289011b7878f41e8245cc5c76f824c232928126648585",
+ "dev_manifest": {
+  "path": "/common/users/$USER/vo/ng_dev/manifest.json",
+  "sha256": "0c64d07b9aaae55a197d1da6afb9d0b8e7d2eb706c6b2bc4fd8863798c4c2174",
+  "families": [
+   "CARLA",
+   "FIORD",
+   "FIORD-indoor",
+   "FIORD-outdoor",
+   "InSpaceType",
+   "Infinigen",
+   "Infinigen2",
+   "ORAD-3D",
+   "PanoInfinigen",
+   "RELLIS-3D",
+   "UniSIN",
+   "ZEDD",
+   "fiord",
+   "infinigen2",
+   "inspacetype",
+   "orad3d",
+   "rellis",
+   "zedd"
+  ],
+  "sites": 305
+ },
+ "resumed_at": null,
+ "init_path": "/common/users/$USER/vo/weights/hf/hub/models--microsoft--moge-2-vitb-normal/snapshots/a32d7d4f2bfc13a25229a5a660683971ba5d51b7/model.pt",
+ "init_sha256": "16b8110e86d5dc5a849db120ca96ef3a223fd30b0c9146d1d81db504073da5f6",
+ "cuda_alloc_conf": "expandable_segments:True"
+}

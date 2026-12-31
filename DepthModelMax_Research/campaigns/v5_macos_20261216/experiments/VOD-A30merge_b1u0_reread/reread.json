@@ -1,0 +1,79 @@
+{
+ "purpose": "VOD-PREREG Amendment 26 section 5 merge check: heal checkpoint re-read under the current code",
+ "argv": [
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-A26merge_logs/heal_reread.py",
+  "--exp",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b1_heal_tied_heads",
+  "--update",
+  "0",
+  "--out",
+  "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-A30merge_b1u0_reread",
+  "--controls",
+  "off",
+  "--device",
+  "mps"
+ ],
+ "exp": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b1_heal_tied_heads",
+ "update": 0,
+ "label": "VOD-E022_b1_heal_tied_heads@u0000",
+ "manifest": "DepthModelMax_Research/.scratch/v5_macos_20261216/vod/data/native/frames.jsonl",
+ "tokens": 1200,
+ "device": "mps",
+ "controls": "off",
+ "dump_root": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/merge_check/VOD-A30merge_b1u0_reread",
+ "code_identity": "3f8dde86d7885a495715a9fe37cea3c4287b37b95be80ce782318918f1a1cb96",
+ "vodepth_combined": "3f8dde86d7885a495715a9fe37cea3c4287b37b95be80ce782318918f1a1cb96",
+ "time_start": "2026-12-26T09:22:29-0500",
+ "build_s": 150.89623999595642,
+ "build": {
+  "kind": "heal",
+  "exp_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b1_heal_tied_heads",
+  "exp_name": "VOD-E022_b1_heal_tied_heads",
+  "update": 0,
+  "ckpt": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/checkpoints/heal/VOD-E022_b1_heal_tied_heads/u0000.pt",
+  "ckpt_sha256": "d4e64e805eef823ddfd5b7e5494697a97c3f35118b4a9619d6ae2ac5417b9e37",
+  "heal_config_sha256": "fa263f29ba370e19e4e02814503212d958b710df173877cff98ec985fa370acd",
+  "spec": "F9|svd101|i3split+w+ps@0.0001|rma7b4c1693e",
+  "layout": "F9",
+  "trunk_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+  "teacher_weights_sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+  "width_plan_digest": null,
+  "stats_sha256": "5914431f77b1145987027f7b00f6aa1c03490863f0e6a8698250d91acdfc9231",
+  "means_sha256": null,
+  "heal_vodepth_sha256": "c346f9fc21f1f46ce068433b2f4bfda5f5aa1d0217b73b3de5a62e9719541882",
+  "export": "heal.export_backbone (LoRA merged)",
+  "backbone_sha256": "6a6e57603869cb45a2e48c0d9db7a7124fd841fe5be1666909e1e5be126921c1",
+  "backbone_params": 304368640,
+  "heal_read": {
+   "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E022_b1_heal_tied_heads/harness_reads/VOD-E022_b1_heal_tied_heads@u0000_dev/identity.json",
+   "student_sha256": "6a6e57603869cb45a2e48c0d9db7a7124fd841fe5be1666909e1e5be126921c1",
+   "ckpt_sha256": "d4e64e805eef823ddfd5b7e5494697a97c3f35118b4a9619d6ae2ac5417b9e37",
+   "same_checkpoint": true,
+   "match": true
+  },
+  "deviations": [
+   "update 0 is not the run's final update 250"
+  ]
+ },
+ "results": {
+  "VOD-E022_b1_heal_tied_heads@u0000": {
+   "status": "complete",
+   "row_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-A30merge_b1u0_reread/VOD-E022_b1_heal_tied_heads@u0000_dev",
+   "n_ok": 104,
+   "seconds": 94.04761910438538,
+   "label": "VOD-E022_b1_heal_tied_heads@u0000",
+   "student_sha256": "6a6e57603869cb45a2e48c0d9db7a7124fd841fe5be1666909e1e5be126921c1",
+   "skipped": false,
+   "exit_code": 0,
+   "registered": true,
+   "error": null,
+   "detail": null
+  }
+ },
+ "read_s": 94.04816007614136,
+ "seconds": 250.99619507789612,
+ "rss_max_bytes": 4626841600,
+ "time_end": "2026-12-26T09:26:40-0500",
+ "status": "complete",
+ "exit_code": 0
+}

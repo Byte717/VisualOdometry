@@ -1,0 +1,139 @@
+[2026-12-26T09:26:58-0500 u=0] train frames 132 {'ARKitScenes': 44, 'Argoverse2': 44, 'Taskonomy': 44} (0 failed); probe 104 kept of 104 prepared (104 eligible dev_select)
+[2026-12-26T09:26:59-0500 u=0] layout X: materialising the frozen base in a child process (log DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E030_hyb221_heal_heads/base/materialize.log)
+[2026-12-26T09:31:12-0500 u=0] layout X: base materialised in 253s -> base_u0.pt (633.4 MB, sha256 30febd46326b; G-A passed, backbone 13b3f2688ee5)
+[2026-12-26T09:31:20-0500 u=0] --objective heads: frozen teacher neck / heads kept (26,532,904 params, modules ['encoder.output_projections', 'neck', 'points_head', 'normal_head', 'mask_head', 'scale_head'], sha256 750b0741d0f4)
+[2026-12-26T09:31:20-0500 u=0] trunk source moge-vitl: teacher backbone DinoVisionTransformer (304,368,640 params, sha256 643f6f9b6bf3) mapped bit-exactly (24 blocks, max |diff| 0.0); teacher released (8s)
+[2026-12-26T09:31:22-0500 u=0] layout X: F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8 (HYB) assembled from the admitted base (G-A' 13b3f2688ee5, G-S max |diff| 0, bit-equal True); adapters rank 116 on 22 sites (--match-trainable N: the largest r with F + r P <= N): 27,926,016 trainable (F 18,542,080 + 116 x 80,896)
+[2026-12-26T09:31:22-0500 u=0] --objective heads: MPS memory ESTIMATE at ViT-L / 1200 tokens, --head-checkpoint off: ~8.3 GB driver (up to 9.5 GB; E017 tied measured 5.87 GB + heads activations 2.0 GB + frozen heads 0.106 GB + teacher heads forward 0.3 GB; early abort 12.0 GB); estimate (not measured); the MPS smoke run replaces it
+[2026-12-26T09:31:22-0500 u=0] student F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8: 27,926,016 trainable {'embed': 2010112, 'norm': 77824, 'untied': 80740352, 'bias': 153088, 'layerscale': 38912, 'lora': 27656192, 'shared': 56623104, 'boundary': 62991360}, unique 230,290,944; teacher 304,368,640; LN fix modules 38; built in 264s
+[2026-12-26T09:31:23-0500 u=0] memory after build: {'process_max_rss_bytes': 2888859648, 'mps_current_allocated_bytes': 2032023296, 'mps_driver_allocated_bytes': 3419160576, 'phys_footprint_bytes': 4845013440, 'swap_used_mib': 2114.81, 'free_pct': 66}
+[2026-12-26T09:31:23-0500 u=0] p1d reference: none (no --p1d-ref)
+[2026-12-26T09:31:27-0500 u=0] loss weights (computed; scaled, u0 terms {'points': 0.010049487464129925, 'mask': 7.240799959618016e-09, 'scale': 0.010084579698741436, 'normal': 0.0014033974293852225}, ratio 1392743.8618637715): {'points': 1.0, 'mask': 100.0, 'scale': 0.9965202085104359, 'normal': 7.160827897862291} (sha256 e8c9a7cf7fea)
+[2026-12-26T09:31:32-0500 u=0] gradient check (heads path) mps vs cpu on applications 18..24 (taps [18, 24] in the segment, [6, 12] before) + final norm + frozen neck / heads: {'norm': 1.6539215257524325e-05, 'bias': 1.5983145007565003e-05, 'layerscale': 1.757157798654689e-05, 'lora': 1.6067102466228923e-05}, head grads {'device': 0, 'cpu': 0} -> PASS
+[2026-12-26T09:31:32-0500 u=0] gradient check mps vs cpu on pair 17-18 + applications 18..24 (taps [18, 24]): {'norm': 5.223591179641742e-05, 'bias': 3.2985937903999565e-05, 'layerscale': 5.856208125607775e-05, 'lora': 3.511808274276912e-05} -> PASS
+[2026-12-26T09:31:33-0500 u=0] checkpoint milestone -> u0000.pt (111.8 MB, sha256 89f7025dc388)
+[2026-12-26T09:31:33-0500 u=0] closure read at update 0 (zero-shot: the student as built, before any optimiser step)
+[2026-12-26T09:32:48-0500 u=0] fidelity read u0 (--no-probe-reads): tap cos [0.99226, 0.96366, 0.96203, 0.99407], rel_mean 0.04399 (75s)
+{"event": "start", "t": 1798295574.229, "model": "vitl", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2106.81, "free_pct": 65, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E030_hyb221_heal_heads/harness_reads__L1200_dev"}
+{"event": "bench", "t": 1798295599.666, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.45792737499999703, "p10_s": 0.45192147470003763, "p90_s": 0.46853991220000923, "mean_s": 0.45946211251999786, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798295600.456, "i": 0, "of": 104, "seconds": 26.4, "mps_driver_peak": 4578656256, "rss_max": 4826710016, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798295606.835, "i": 10, "of": 104, "seconds": 32.8, "mps_driver_peak": 5749096448, "rss_max": 4826710016, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798295613.15, "i": 20, "of": 104, "seconds": 39.1, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798295619.272, "i": 30, "of": 104, "seconds": 45.2, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798295627.416, "i": 40, "of": 104, "seconds": 53.3, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798295636.325, "i": 50, "of": 104, "seconds": 62.2, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798295642.841, "i": 60, "of": 104, "seconds": 68.8, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798295649.049, "i": 70, "of": 104, "seconds": 75.0, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798295655.269, "i": 80, "of": 104, "seconds": 81.2, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798295661.503, "i": 90, "of": 104, "seconds": 87.4, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798295667.646, "i": 100, "of": 104, "seconds": 93.6, "mps_driver_peak": 5749260288, "rss_max": 4826710016, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798295669.395, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.45792737499999703, "p10_s": 0.45192147470003763, "p90_s": 0.46853991220000923, "mean_s": 0.45946211251999786, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+{"event": "start", "t": 1798295671.259, "model": "vitb", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2106.81, "free_pct": 65, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E030_hyb221_heal_heads/harness_reads__B1200_dev"}
+{"event": "bench", "t": 1798295683.854, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.23010052099999712, "p10_s": 0.21522868720001043, "p90_s": 0.23524426310002014, "mean_s": 0.22748980578000327, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798295684.711, "i": 0, "of": 104, "seconds": 14.6, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798295691.01, "i": 10, "of": 104, "seconds": 20.9, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798295696.929, "i": 20, "of": 104, "seconds": 26.9, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798295703.143, "i": 30, "of": 104, "seconds": 33.1, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798295708.515, "i": 40, "of": 104, "seconds": 38.5, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798295712.162, "i": 50, "of": 104, "seconds": 42.1, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798295715.963, "i": 60, "of": 104, "seconds": 45.9, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798295719.631, "i": 70, "of": 104, "seconds": 49.6, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798295723.247, "i": 80, "of": 104, "seconds": 53.2, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798295727.284, "i": 90, "of": 104, "seconds": 57.2, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798295732.474, "i": 100, "of": 104, "seconds": 62.4, "mps_driver_peak": 5757665280, "rss_max": 4826710016, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798295733.736, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.23010052099999712, "p10_s": 0.21522868720001043, "p90_s": 0.23524426310002014, "mean_s": 0.22748980578000327, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[2026-12-26T09:35:33-0500 u=0] harness controls: ['vitb', 'vitl'] (160s)
+{"event": "start", "t": 1798295735.351, "model": "VOD-E030_hyb221_heal_heads@u0000", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2106.81, "free_pct": 46, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E030_hyb221_heal_heads/harness_reads__VOD-E030_hyb221_heal_heads@u0000_dev"}
+{"event": "bench", "t": 1798295765.0, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4561744375000103, "p10_s": 0.4516932743999291, "p90_s": 0.6494540291999783, "mean_s": 0.525990384999991, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798295765.725, "i": 0, "of": 104, "seconds": 30.6, "mps_driver_peak": 5711560704, "rss_max": 4826710016, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798295771.782, "i": 10, "of": 104, "seconds": 36.6, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798295777.812, "i": 20, "of": 104, "seconds": 42.6, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798295783.847, "i": 30, "of": 104, "seconds": 48.7, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798295789.794, "i": 40, "of": 104, "seconds": 54.6, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798295795.693, "i": 50, "of": 104, "seconds": 60.5, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798295801.711, "i": 60, "of": 104, "seconds": 66.5, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798295807.622, "i": 70, "of": 104, "seconds": 72.5, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798295813.536, "i": 80, "of": 104, "seconds": 78.4, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798295819.577, "i": 90, "of": 104, "seconds": 84.4, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798295825.785, "i": 100, "of": 104, "seconds": 90.6, "mps_driver_peak": 5808029696, "rss_max": 4826710016, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798295827.55, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.4561744375000103, "p10_s": 0.4516932743999291, "p90_s": 0.6494540291999783, "mean_s": 0.525990384999991, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[2026-12-26T09:37:08-0500 u=0] harness read VOD-E030_hyb221_heal_heads@u0000: complete (n_ok 104, 259s; backbone 220,907,008 params, student sha256 13b3f2688ee5)
+[2026-12-26T09:37:08-0500 u=0] G-B passed: the u0 read equals vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0_dev in every scored column (312 rows)
+[2026-12-26T09:37:08-0500 u=0] checkpoint latest@read -> latest.pt (111.8 MB, sha256 3381a520e342)
+[2026-12-26T09:37:20-0500 u=1] loss 0.0301493 (points 0.010049, mask 7.2408e-09, scale 0.010085, normal 0.0014034) lr 8.00e-08 |g| 3.349e+00 11.97s/update driver 6.86 GB
+[2026-12-26T09:37:32-0500 u=2] loss 0.0496583 (points 0.014979, mask 1.6154e-06, scale 0.018048, normal 0.0023087) lr 1.60e-07 |g| 3.536e+00 11.66s/update driver 7.94 GB
+[2026-12-26T09:37:43-0500 u=3] loss 0.12913 (points 0.021797, mask 0.00011434, scale 0.040191, normal 0.007799) lr 2.40e-07 |g| 4.287e+00 10.84s/update driver 7.94 GB
+[2026-12-26T09:37:54-0500 u=4] loss 0.0859304 (points 0.014556, mask 0.00019084, scale 0.033631, normal 0.0026221) lr 3.20e-07 |g| 7.581e+00 10.82s/update driver 7.94 GB
+[2026-12-26T09:38:04-0500 u=5] loss 0.0315854 (points 0.0056142, mask 1.7696e-05, scale 0.013279, normal 0.0015318) lr 4.00e-07 |g| 2.496e+00 10.54s/update driver 7.94 GB
+[2026-12-26T09:38:17-0500 u=6] loss 0.0529245 (points 0.013631, mask 8.3824e-05, scale 0.021509, normal 0.0013234) lr 4.80e-07 |g| 5.160e+00 12.56s/update driver 7.94 GB
+[2026-12-26T09:38:31-0500 u=7] loss 0.0337708 (points 0.014571, mask 1.32e-06, scale 0.010034, normal 0.0012665) lr 5.60e-07 |g| 4.451e+00 14.72s/update driver 7.94 GB
+[2026-12-26T09:38:46-0500 u=8] loss 0.078449 (points 0.0143, mask 0.00012873, scale 0.029158, normal 0.003103) lr 6.40e-07 |g| 3.663e+00 14.31s/update driver 7.94 GB
+[2026-12-26T09:38:56-0500 u=9] loss 0.0374876 (points 0.010208, mask 5.3822e-06, scale 0.010599, normal 0.0022595) lr 7.20e-07 |g| 3.210e+00 10.45s/update driver 7.94 GB
+[2026-12-26T09:39:07-0500 u=10] loss 0.0717061 (points 0.015936, mask 0.00026556, scale 0.0083905, normal 0.002912) lr 8.00e-07 |g| 5.226e+01 10.51s/update driver 7.94 GB
+[2026-12-26T09:41:02-0500 u=20] projection: 11.67 s/update x 250 = 0.81 h (<= 5.5 h) -> continue
+[2026-12-26T09:41:02-0500 u=20] loss 0.0594781 (points 0.013873, mask 6.9804e-05, scale 0.019066, normal 0.0027405) lr 1.60e-06 |g| 4.750e+01 10.43s/update driver 8.03 GB
+[2026-12-26T09:43:21-0500 u=30] loss 0.0506951 (points 0.013627, mask 8.6776e-09, scale 0.028714, normal 0.0011804) lr 2.40e-06 |g| 4.843e+00 16.58s/update driver 7.94 GB
+[2026-12-26T09:45:23-0500 u=40] loss 0.0438833 (points 0.010133, mask 5.6301e-05, scale 0.017458, normal 0.0014974) lr 3.20e-06 |g| 2.359e+00 10.29s/update driver 8.03 GB
+[2026-12-26T09:47:10-0500 u=50] loss 0.0568646 (points 0.009896, mask 0.00014546, scale 0.015224, normal 0.002409) lr 4.00e-06 |g| 2.856e+00 10.96s/update driver 7.94 GB
+[2026-12-26T09:48:58-0500 u=60] loss 0.046993 (points 0.010221, mask 9.4577e-05, scale 0.014941, normal 0.0017352) lr 4.00e-06 |g| 3.911e+00 10.67s/update driver 7.94 GB
+[2026-12-26T09:50:43-0500 u=70] loss 0.0595776 (points 0.011638, mask 0.000111, scale 0.017951, normal 0.0026466) lr 4.00e-06 |g| 3.309e+00 10.33s/update driver 7.94 GB
+[2026-12-26T09:52:28-0500 u=80] loss 0.046472 (points 0.010911, mask 5.948e-05, scale 0.0137, normal 0.0022288) lr 4.00e-06 |g| 1.458e+01 10.56s/update driver 7.94 GB
+[2026-12-26T09:54:16-0500 u=90] loss 0.0510533 (points 0.0089096, mask 9.8058e-05, scale 0.015153, normal 0.0024072) lr 4.00e-06 |g| 3.594e+00 10.37s/update driver 7.94 GB
+[2026-12-26T09:56:02-0500 u=100] loss 0.0486498 (points 0.0077108, mask 2.0681e-05, scale 0.019095, normal 0.002771) lr 4.00e-06 |g| 3.937e+00 10.68s/update driver 7.94 GB
+[2026-12-26T09:56:03-0500 u=100] checkpoint milestone -> u0100.pt (111.8 MB, sha256 975e7fef8b59)
+[2026-12-26T09:56:04-0500 u=100] checkpoint latest@milestone -> latest.pt (335.5 MB, sha256 2919e5879f35)
+[2026-12-26T09:56:04-0500 u=100] closure read at update 100 (HL-1 diagnostic)
+[2026-12-26T09:57:23-0500 u=100] fidelity read u100 (--no-probe-reads): tap cos [0.99031, 0.96155, 0.962, 0.99477], rel_mean 0.04569 (79s)
+{"event": "start", "t": 1798297050.201, "model": "VOD-E030_hyb221_heal_heads@u0100", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2106.81, "free_pct": 45, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E030_hyb221_heal_heads/harness_reads__VOD-E030_hyb221_heal_heads@u0100_dev"}
+{"event": "bench", "t": 1798297077.059, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.47473102050003035, "p10_s": 0.4607306042000346, "p90_s": 0.504139283299969, "mean_s": 0.4806239991999973, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798297077.949, "i": 0, "of": 104, "seconds": 27.9, "mps_driver_peak": 7977893888, "rss_max": 4826710016, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798297084.324, "i": 10, "of": 104, "seconds": 34.3, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798297090.461, "i": 20, "of": 104, "seconds": 40.4, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798297096.56, "i": 30, "of": 104, "seconds": 46.5, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798297102.564, "i": 40, "of": 104, "seconds": 52.5, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798297108.656, "i": 50, "of": 104, "seconds": 58.6, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798297114.796, "i": 60, "of": 104, "seconds": 64.8, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798297120.822, "i": 70, "of": 104, "seconds": 70.8, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798297126.833, "i": 80, "of": 104, "seconds": 76.8, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798297133.06, "i": 90, "of": 104, "seconds": 83.0, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798297139.078, "i": 100, "of": 104, "seconds": 89.1, "mps_driver_peak": 8082751488, "rss_max": 4826710016, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798297140.872, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.47473102050003035, "p10_s": 0.4607306042000346, "p90_s": 0.504139283299969, "mean_s": 0.4806239991999973, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[2026-12-26T09:59:01-0500 u=100] harness read VOD-E030_hyb221_heal_heads@u0100: complete (n_ok 104, 98s; backbone 220,907,008 params, student sha256 60c946a356ba)
+[2026-12-26T09:59:02-0500 u=100] checkpoint latest@read -> latest.pt (335.5 MB, sha256 35c6c4c3ad10)
+[2026-12-26T10:00:55-0500 u=110] loss 0.0425026 (points 0.0054776, mask 1.0339e-08, scale 0.025177, normal 0.0016666) lr 4.00e-06 |g| 2.595e+00 10.73s/update driver 9.01 GB
+[2026-12-26T10:02:42-0500 u=120] loss 0.0531275 (points 0.010169, mask 6.7696e-05, scale 0.018938, normal 0.0024183) lr 4.00e-06 |g| 3.810e+00 10.89s/update driver 9.01 GB
+[2026-12-26T10:04:31-0500 u=130] loss 0.0291574 (points 0.0069587, mask 2.4183e-05, scale 0.0041576, normal 0.0021837) lr 4.00e-06 |g| 2.617e+00 10.53s/update driver 9.01 GB
+[2026-12-26T10:06:17-0500 u=140] loss 0.0324569 (points 0.0078927, mask 4.493e-06, scale 0.013444, normal 0.0014968) lr 4.00e-06 |g| 5.077e+00 10.45s/update driver 9.01 GB
+[2026-12-26T10:08:01-0500 u=150] loss 0.0656436 (points 0.0082859, mask 0.00013755, scale 0.011598, normal 0.004475) lr 4.00e-06 |g| 8.450e+00 10.32s/update driver 9.01 GB
+[2026-12-26T10:09:46-0500 u=160] loss 0.0367935 (points 0.0078133, mask 3.5088e-05, scale 0.015515, normal 0.001398) lr 4.00e-06 |g| 3.066e+00 10.45s/update driver 9.01 GB
+[2026-12-26T10:11:30-0500 u=170] loss 0.0338905 (points 0.007403, mask 2.9749e-05, scale 0.01168, normal 0.0016581) lr 4.00e-06 |g| 4.737e+01 10.17s/update driver 9.01 GB
+[2026-12-26T10:13:16-0500 u=180] loss 0.0291991 (points 0.0059267, mask 1.9379e-05, scale 0.013159, normal 0.0011481) lr 4.00e-06 |g| 3.415e+00 10.48s/update driver 9.01 GB
+[2026-12-26T10:14:59-0500 u=190] loss 0.0390811 (points 0.0098575, mask 1.3498e-05, scale 0.017348, normal 0.0014783) lr 4.00e-06 |g| 4.699e+00 10.19s/update driver 9.01 GB
+[2026-12-26T10:16:42-0500 u=200] loss 0.0490276 (points 0.0093161, mask 1.4152e-08, scale 0.017727, normal 0.0030785) lr 4.00e-06 |g| 3.786e+00 10.53s/update driver 9.01 GB
+[2026-12-26T10:18:27-0500 u=210] loss 0.0449299 (points 0.012053, mask 1.9915e-05, scale 0.014271, normal 0.0023271) lr 4.00e-06 |g| 4.043e+00 10.45s/update driver 9.01 GB
+[2026-12-26T10:20:10-0500 u=220] loss 0.0306783 (points 0.0050934, mask 6.8727e-09, scale 0.021674, normal 0.00055655) lr 4.00e-06 |g| 4.769e+00 10.18s/update driver 9.01 GB
+[2026-12-26T10:21:52-0500 u=230] loss 0.0171846 (points 0.0036761, mask 1.2535e-08, scale 0.0054551, normal 0.0011271) lr 4.00e-06 |g| 2.404e+01 10.26s/update driver 9.01 GB
+[2026-12-26T10:23:37-0500 u=240] loss 0.043662 (points 0.008515, mask 8.2659e-05, scale 0.011975, normal 0.0020874) lr 4.00e-06 |g| 3.463e+00 10.56s/update driver 9.11 GB
+[2026-12-26T10:25:22-0500 u=250] loss 0.0392697 (points 0.0081842, mask 6.5712e-05, scale 0.0089673, normal 0.0021755) lr 4.00e-06 |g| 2.419e+00 10.48s/update driver 9.01 GB
+[2026-12-26T10:25:23-0500 u=250] checkpoint milestone -> u0250.pt (111.8 MB, sha256 2dc3b7111f33)
+[2026-12-26T10:25:23-0500 u=250] checkpoint latest@milestone -> latest.pt (335.5 MB, sha256 0e27c78a43b4)
+[2026-12-26T10:25:23-0500 u=250] closure read at update 250 (final)
+[2026-12-26T10:26:37-0500 u=250] fidelity read u250 (--no-probe-reads): tap cos [0.98926, 0.96055, 0.96185, 0.99489], rel_mean 0.04672 (74s)
+{"event": "start", "t": 1798298803.387, "model": "VOD-E030_hyb221_heal_heads@u0250", "tokens": 1200, "device": "mps", "frames": 104, "done": 0, "excluded": {"train": 132}, "swap_mib": 2098.81, "free_pct": 47, "dump_dir": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/cache/teacher_eval/heal/VOD-E030_hyb221_heal_heads/harness_reads__VOD-E030_hyb221_heal_heads@u0250_dev"}
+{"event": "bench", "t": 1798298828.456, "frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.45317918799992185, "p10_s": 0.45167512500024715, "p90_s": 0.45414239999977324, "mean_s": 0.45324969002003856, "note": "forward only (encode + decode), synchronized, E001 logger detached"}
+{"event": "progress", "t": 1798298829.173, "i": 0, "of": 104, "seconds": 26.0, "mps_driver_peak": 9051635712, "rss_max": 4826710016, "dump_bytes": 1467798}
+{"event": "progress", "t": 1798298835.176, "i": 10, "of": 104, "seconds": 32.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 8936346}
+{"event": "progress", "t": 1798298841.165, "i": 20, "of": 104, "seconds": 38.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 17305438}
+{"event": "progress", "t": 1798298847.193, "i": 30, "of": 104, "seconds": 44.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 25916178}
+{"event": "progress", "t": 1798298853.147, "i": 40, "of": 104, "seconds": 49.9, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 33303054}
+{"event": "progress", "t": 1798298859.162, "i": 50, "of": 104, "seconds": 56.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 41747262}
+{"event": "progress", "t": 1798298865.237, "i": 60, "of": 104, "seconds": 62.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 50644122}
+{"event": "progress", "t": 1798298871.17, "i": 70, "of": 104, "seconds": 68.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 57421614}
+{"event": "progress", "t": 1798298877.126, "i": 80, "of": 104, "seconds": 73.9, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 65935902}
+{"event": "progress", "t": 1798298883.17, "i": 90, "of": 104, "seconds": 80.0, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 74534354}
+{"event": "progress", "t": 1798298889.039, "i": 100, "of": 104, "seconds": 85.8, "mps_driver_peak": 9156493312, "rss_max": 4826710016, "dump_bytes": 79996722}
+{"event": "summary", "t": 1798298890.727, "status": "complete", "counts": {"dev_select/U/ok": 104, "dev_select/K/ok": 104, "dev_select/Kc/ok": 104}, "bench": {"frame": "37735e05ee01fdfe", "input_hw": [548, 730], "gt_hw": [548, 730], "warmup": 5, "repeats": 50, "median_s": 0.45317918799992185, "p10_s": 0.45167512500024715, "p90_s": 0.45414239999977324, "mean_s": 0.45324969002003856, "note": "forward only (encode + decode), synchronized, E001 logger detached"}}
+[2026-12-26T10:28:11-0500 u=250] harness read VOD-E030_hyb221_heal_heads@u0250: complete (n_ok 104, 94s; backbone 220,907,008 params, student sha256 e9654d02742b)
+[2026-12-26T10:28:12-0500 u=250] checkpoint latest@read -> latest.pt (335.5 MB, sha256 38219528bfc5)
+[2026-12-26T10:28:12-0500 u=250] heal complete: update 250/250; rule 6: not applicable (not applicable: --no-probe-reads (no P1d probe G; VOD-PREREG Amendment 15: rule 6 is not read for E017, the probe was declared too lenient for route ranking))
+rc=0

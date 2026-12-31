@@ -1,0 +1,145 @@
+X42: mode vs mean of the teachers' per-photo size errors (IDEAS_R1 idea 4, CPU pre-check) and same-camera focal pooling (idea 2(b) Stage 0) [E].
+== 0. SELF-TESTS (synthetic) ==
+  noiseless (all six e_t = u*, 50 draws of u*), beta 1: max |mode - u*| 0.0000; max |compat decode - u*| 0.0000; inside form 0.0000
+  noiseless (all six e_t = u*, 50 draws of u*), beta 4: max |mode - u*| 0.0000; max |compat decode - u*| 0.0000; inside form 0.0000
+  noiseless (all six e_t = u*, 50 draws of u*), beta 16: max |mode - u*| 0.0000; max |compat decode - u*| 0.0000; inside form 0.0000
+  random spread .1: grid mode vs best teacher point, max |diff| 0.0505 (RULES expected <= .0005; see amendment: near-ties)
+  amended check: objective at the grid mode is within beta*T*STEP/2 of the exact maximum: largest loss 0.00244 <= 0.01200: True; photos whose location differs by > .001: 1.0%
+  compat decode (IDEAS form) is the same for every beta: max |beta 1 - beta 4| 0.0000, |beta 1 - beta 16| 0.0000
+  worked example e = (0,0,0,0,.6,.6): mean 0.200, median 0.000, mode1 0.000, mode4 0.000, mode16 0.000, compat1 0.158, compat4 0.158, compat16 0.158, compat-inside1 0.158, compat-inside4 0.207, compat-inside16 0.280
+  worked example e = (-.05,-.03,0,.02,.04,.4) (one outlier): mean 0.063, median 0.010, mode1 0.000, mode4 0.000, mode16 0.000, compat1 0.046, compat4 0.046, compat16 0.046, compat-inside1 0.046, compat-inside4 0.057, compat-inside16 0.118
+
+inputs, sha256:
+  x22 ea51f211e1df9ee66736a1b2a53c665c96d680c0e442d9f4a79bbc7cefa2277d
+  x36 1b1c32ff4e39d74b34d49b04b467422de5e997d430ea895f6abf17bdc4cfc0f2
+photos with all six teachers in U and K (W): 3554 of 3554; per set NYUv2 654 (157 places), KITTI 652 (28 places), ETH3D 373 (10 places), iBims-1 100 (100 places), DDAD 1000 (50 places), HAMMER 775 (7 places)
+
+== A. ESTIMATORS OF THE ENSEMBLE SIZE ERROR, per photo from the teachers' e_t; photo error = |estimate| ==
+  a U: grid mode (beta 4) vs best teacher point, max |diff| 0.2542; beta 1: largest loss 0.00098 <= 0.00300: True; photos whose location differs by > .001: 0.4%; beta 4: largest loss 0.00369 <= 0.01200: True; photos whose location differs by > .001: 0.3%; beta 16: largest loss 0.01485 <= 0.04800: True; photos whose location differs by > .001: 0.9%
+      compat decode beta 1 vs 16 max |diff| 0.0000; per photo |compat - mean| median 0.0017, |compat - tail midpoint (ln mean e^e - ln mean e^-e)/2| median 0.0016, |tail midpoint - mean| median 0.0000; teacher spread (max-min) median 0.261
+  a K: grid mode (beta 4) vs best teacher point, max |diff| 0.0585; beta 1: largest loss 0.00090 <= 0.00300: True; photos whose location differs by > .001: 0.4%; beta 4: largest loss 0.00336 <= 0.01200: True; photos whose location differs by > .001: 0.4%; beta 16: largest loss 0.01446 <= 0.04800: True; photos whose location differs by > .001: 0.9%
+      compat decode beta 1 vs 16 max |diff| 0.0000; per photo |compat - mean| median 0.0008, |compat - tail midpoint (ln mean e^e - ln mean e^-e)/2| median 0.0008, |tail midpoint - mean| median 0.0000; teacher spread (max-min) median 0.170
+  b U: grid mode (beta 4) vs best teacher point, max |diff| 0.0996; beta 1: largest loss 0.00077 <= 0.00250: True; photos whose location differs by > .001: 0.0%; beta 4: largest loss 0.00284 <= 0.01000: True; photos whose location differs by > .001: 0.1%; beta 16: largest loss 0.01459 <= 0.04000: True; photos whose location differs by > .001: 0.7%
+      compat decode beta 1 vs 16 max |diff| 0.0000; per photo |compat - mean| median 0.0013, |compat - tail midpoint (ln mean e^e - ln mean e^-e)/2| median 0.0013, |tail midpoint - mean| median 0.0000; teacher spread (max-min) median 0.226
+  b K: grid mode (beta 4) vs best teacher point, max |diff| 0.0089; beta 1: largest loss 0.00089 <= 0.00250: True; photos whose location differs by > .001: 0.0%; beta 4: largest loss 0.00335 <= 0.01000: True; photos whose location differs by > .001: 0.0%; beta 16: largest loss 0.01386 <= 0.04000: True; photos whose location differs by > .001: 0.5%
+      compat decode beta 1 vs 16 max |diff| 0.0000; per photo |compat - mean| median 0.0006, |compat - tail midpoint (ln mean e^e - ln mean e^-e)/2| median 0.0006, |tail midpoint - mean| median 0.0000; teacher spread (max-min) median 0.140
+  mean |error| [95%], six sets equal, places equal; gain over the equal-log mean of the same teachers and camera:
+  U (a) 6 teachers:
+      mean       0.083 [0.069, 0.097]
+      median     0.084 [0.070, 0.100]   gain over mean -1.7 [-5.4, 2.0]
+      mode1      0.089 [0.074, 0.106]   gain over mean -8.3 [-14.4, -1.8]
+      mode4      0.089 [0.075, 0.106]   gain over mean -8.2 [-14.2, -1.7]
+      mode16     0.094 [0.079, 0.112]   gain over mean -14.3 [-21.4, -7.1]
+      modex1     0.090 [0.075, 0.107]   gain over mean -8.5 [-14.7, -1.9]
+      modex4     0.089 [0.075, 0.106]   gain over mean -8.2 [-14.2, -1.8]
+      modex16    0.094 [0.079, 0.112]   gain over mean -14.3 [-21.3, -7.1]
+      compat1    0.083 [0.069, 0.097]   gain over mean -0.0 [-0.7, 0.6]
+      compat4    0.083 [0.069, 0.097]   gain over mean -0.0 [-0.7, 0.6]
+      compat16   0.083 [0.069, 0.097]   gain over mean -0.0 [-0.7, 0.6]
+      compatin1  0.083 [0.069, 0.097]   gain over mean -0.0 [-0.7, 0.6]
+      compatin4  0.083 [0.069, 0.097]   gain over mean 0.1 [-0.2, 0.3]
+      compatin16 0.085 [0.072, 0.098]   gain over mean -2.4 [-4.9, 0.2]
+MARK U a: mode beta 4 vs mean -8.2 [-14.2, -1.7] -> KILL (PRIMARY) [exact maximiser: -8.2 [-14.2, -1.8] -> KILL]; mean 0.083 [0.069, 0.097] mode4 0.089 [0.075, 0.106] median 0.084 [0.070, 0.100] compat 0.083 [0.069, 0.097]
+      per set mean | mode4 | median | compat: NYUv2 0.053 0.058 0.054 0.053; KITTI 0.041 0.043 0.036 0.040; ETH3D 0.096 0.106 0.100 0.096; iBims-1 0.072 0.073 0.073 0.072; DDAD 0.098 0.105 0.100 0.098; HAMMER 0.135 0.150 0.141 0.136
+      |mode4 - mean| per photo: median 0.0383, 90th pct 0.0891; |compat4 - mean|: median 0.0017; |compat4 - median|: median 0.0145
+  K (a) 6 teachers:
+      mean       0.074 [0.058, 0.090]
+      median     0.075 [0.059, 0.092]   gain over mean -1.9 [-5.2, 0.9]
+      mode1      0.078 [0.062, 0.095]   gain over mean -5.5 [-10.8, -0.8]
+      mode4      0.078 [0.062, 0.095]   gain over mean -5.4 [-10.7, -0.6]
+      mode16     0.079 [0.063, 0.097]   gain over mean -7.3 [-13.2, -1.9]
+      modex1     0.078 [0.062, 0.095]   gain over mean -5.6 [-10.9, -0.9]
+      modex4     0.078 [0.062, 0.095]   gain over mean -5.4 [-10.8, -0.7]
+      modex16    0.079 [0.063, 0.097]   gain over mean -7.4 [-13.3, -1.9]
+      compat1    0.074 [0.058, 0.090]   gain over mean -0.3 [-0.8, 0.2]
+      compat4    0.074 [0.058, 0.090]   gain over mean -0.3 [-0.8, 0.2]
+      compat16   0.074 [0.058, 0.090]   gain over mean -0.3 [-0.8, 0.2]
+      compatin1  0.074 [0.058, 0.090]   gain over mean -0.3 [-0.8, 0.2]
+      compatin4  0.074 [0.058, 0.090]   gain over mean -0.2 [-0.8, 0.3]
+      compatin16 0.074 [0.059, 0.089]   gain over mean -0.4 [-3.0, 2.3]
+MARK K a: mode beta 4 vs mean -5.4 [-10.7, -0.6] -> KILL (secondary) [exact maximiser: -5.4 [-10.8, -0.7] -> KILL]; mean 0.074 [0.058, 0.090] mode4 0.078 [0.062, 0.095] median 0.075 [0.059, 0.092] compat 0.074 [0.058, 0.090]
+      per set mean | mode4 | median | compat: NYUv2 0.042 0.045 0.042 0.042; KITTI 0.050 0.052 0.051 0.050; ETH3D 0.075 0.084 0.078 0.074; iBims-1 0.057 0.059 0.057 0.057; DDAD 0.038 0.046 0.041 0.038; HAMMER 0.181 0.179 0.182 0.183
+      |mode4 - mean| per photo: median 0.0230, 90th pct 0.0593; |compat4 - mean|: median 0.0008; |compat4 - median|: median 0.0101
+  U (b) 5 without Depth Pro 2:
+      mean       0.089 [0.074, 0.105]
+      median     0.090 [0.075, 0.107]   gain over mean -1.4 [-5.0, 2.3]
+      mode1      0.090 [0.075, 0.107]   gain over mean -1.4 [-5.1, 2.2]
+      mode4      0.092 [0.076, 0.109]   gain over mean -3.3 [-8.0, 1.2]
+      mode16     0.100 [0.084, 0.118]   gain over mean -12.6 [-19.3, -6.6]
+      modex1     0.090 [0.075, 0.107]   gain over mean -1.4 [-5.0, 2.3]
+      modex4     0.092 [0.076, 0.109]   gain over mean -3.3 [-7.8, 1.2]
+      modex16    0.100 [0.084, 0.118]   gain over mean -12.6 [-19.2, -6.6]
+      compat1    0.089 [0.074, 0.105]   gain over mean 0.1 [-0.4, 0.6]
+      compat4    0.089 [0.074, 0.105]   gain over mean 0.1 [-0.4, 0.6]
+      compat16   0.089 [0.074, 0.105]   gain over mean 0.1 [-0.4, 0.6]
+      compatin1  0.089 [0.074, 0.105]   gain over mean 0.1 [-0.4, 0.6]
+      compatin4  0.089 [0.074, 0.105]   gain over mean -0.0 [-0.2, 0.2]
+      compatin16 0.091 [0.076, 0.107]   gain over mean -2.2 [-3.6, -1.0]
+MARK U b: mode beta 4 vs mean -3.3 [-8.0, 1.2] -> TIE (secondary) [exact maximiser: -3.3 [-7.8, 1.2] -> TIE]; mean 0.089 [0.074, 0.105] mode4 0.092 [0.076, 0.109] median 0.090 [0.075, 0.107] compat 0.089 [0.074, 0.105]
+      per set mean | mode4 | median | compat: NYUv2 0.053 0.056 0.056 0.053; KITTI 0.039 0.038 0.038 0.039; ETH3D 0.101 0.113 0.107 0.101; iBims-1 0.079 0.079 0.079 0.079; DDAD 0.110 0.108 0.108 0.110; HAMMER 0.152 0.158 0.153 0.152
+      |mode4 - mean| per photo: median 0.0209, 90th pct 0.0647; |compat4 - mean|: median 0.0013; |compat4 - median|: median 0.0193
+  K (b) 5 without Depth Pro 2:
+      mean       0.082 [0.065, 0.100]
+      median     0.083 [0.065, 0.100]   gain over mean -0.6 [-2.7, 1.3]
+      mode1      0.083 [0.066, 0.101]   gain over mean -0.6 [-2.7, 1.3]
+      mode4      0.083 [0.066, 0.101]   gain over mean -1.0 [-3.6, 1.3]
+      mode16     0.085 [0.067, 0.103]   gain over mean -3.2 [-6.6, -0.2]
+      modex1     0.083 [0.065, 0.100]   gain over mean -0.6 [-2.7, 1.3]
+      modex4     0.083 [0.066, 0.101]   gain over mean -1.0 [-3.5, 1.3]
+      modex16    0.085 [0.067, 0.103]   gain over mean -3.2 [-6.5, -0.1]
+      compat1    0.082 [0.065, 0.100]   gain over mean 0.3 [0.1, 0.5]
+      compat4    0.082 [0.065, 0.100]   gain over mean 0.3 [0.1, 0.5]
+      compat16   0.082 [0.065, 0.100]   gain over mean 0.3 [0.1, 0.5]
+      compatin1  0.082 [0.065, 0.100]   gain over mean 0.3 [0.1, 0.5]
+      compatin4  0.082 [0.065, 0.100]   gain over mean -0.1 [-0.6, 0.1]
+      compatin16 0.083 [0.066, 0.101]   gain over mean -1.6 [-3.0, -0.5]
+MARK K b: mode beta 4 vs mean -1.0 [-3.6, 1.3] -> TIE (secondary) [exact maximiser: -1.0 [-3.5, 1.3] -> TIE]; mean 0.082 [0.065, 0.100] mode4 0.083 [0.066, 0.101] median 0.083 [0.065, 0.100] compat 0.082 [0.065, 0.100]
+      per set mean | mode4 | median | compat: NYUv2 0.045 0.043 0.043 0.045; KITTI 0.061 0.062 0.062 0.061; ETH3D 0.083 0.091 0.089 0.082; iBims-1 0.062 0.060 0.060 0.062; DDAD 0.041 0.045 0.045 0.041; HAMMER 0.200 0.196 0.197 0.200
+      |mode4 - mean| per photo: median 0.0134, 90th pct 0.0382; |compat4 - mean|: median 0.0006; |compat4 - median|: median 0.0130
+
+== A2. SHARED-FAILURE SUBSET F: >= 4 teachers with e_t > .2, or >= 4 with e_t < -.2 ==
+  U (a) 6 teachers: 248 of 3554 photos (7.0%, photos equal); places and sets equal 6.0% [3.3, 9.0]; per set NYUv2 13, KITTI 1, ETH3D 23, iBims-1 5, DDAD 42, HAMMER 164
+      F     (6 sets: NYUv2,KITTI,ETH3D,iBims-1,DDAD,HAMMER): mean 0.255 [0.229, 0.283], median 0.281 [0.255, 0.309], mode4 0.285 [0.260, 0.312], mode16 0.290 [0.266, 0.315], compat 0.257 [0.230, 0.287]; mode4 over mean -11.9 [-15.7, -8.4]; exact mode4 over mean -11.9 [-15.7, -8.4]
+FSUB U a F: n 248 mean 0.255 [0.229, 0.283] mode4 0.285 [0.260, 0.312] gain -11.9 [-15.7, -8.4]
+      not F (6 sets: NYUv2,KITTI,ETH3D,iBims-1,DDAD,HAMMER): mean 0.065 [0.060, 0.070], median 0.065 [0.061, 0.068], mode4 0.070 [0.066, 0.075], mode16 0.076 [0.070, 0.081], compat 0.064 [0.060, 0.069]; mode4 over mean -8.4 [-17.7, 0.4]; exact mode4 over mean -8.5 [-17.7, 0.4]
+FSUB U a not F: n 3306 mean 0.065 [0.060, 0.070] mode4 0.070 [0.066, 0.075] gain -8.4 [-17.7, 0.4]
+      on F: share of teachers on the failing side (median over photos) 1.00; mean signed ensemble e on F +0.354
+  K (a) 6 teachers: 195 of 3554 photos (5.5%, photos equal); places and sets equal 4.4% [1.5, 7.5]; per set NYUv2 5, KITTI 0, ETH3D 5, iBims-1 3, DDAD 1, HAMMER 181
+      F     (5 sets: NYUv2,ETH3D,iBims-1,DDAD,HAMMER): mean 0.294 [0.258, 0.331], median 0.311 [0.275, 0.348], mode4 0.319 [0.281, 0.357], mode16 0.319 [0.284, 0.355], compat 0.296 [0.260, 0.333]; mode4 over mean -8.3 [-13.5, -3.2]; exact mode4 over mean -8.4 [-13.5, -3.3]
+FSUB K a F: n 195 mean 0.294 [0.258, 0.331] mode4 0.319 [0.281, 0.357] gain -8.3 [-13.5, -3.2]
+      not F (6 sets: NYUv2,KITTI,ETH3D,iBims-1,DDAD,HAMMER): mean 0.058 [0.052, 0.064], median 0.058 [0.053, 0.063], mode4 0.059 [0.054, 0.064], mode16 0.060 [0.055, 0.065], compat 0.058 [0.052, 0.064]; mode4 over mean -1.6 [-8.1, 4.1]; exact mode4 over mean -1.7 [-8.3, 4.0]
+FSUB K a not F: n 3359 mean 0.058 [0.052, 0.064] mode4 0.059 [0.054, 0.064] gain -1.6 [-8.1, 4.1]
+      on F: share of teachers on the failing side (median over photos) 1.00; mean signed ensemble e on F +0.494
+  U (b) 5 without Depth Pro 2: 215 of 3554 photos (6.0%, photos equal); places and sets equal 4.6% [2.0, 7.5]; per set NYUv2 10, KITTI 0, ETH3D 10, iBims-1 2, DDAD 29, HAMMER 164
+      F     (5 sets: NYUv2,ETH3D,iBims-1,DDAD,HAMMER): mean 0.314 [0.269, 0.360], median 0.316 [0.278, 0.355], mode4 0.317 [0.278, 0.357], mode16 0.322 [0.283, 0.361], compat 0.318 [0.270, 0.365]; mode4 over mean -1.0 [-5.3, 2.8]; exact mode4 over mean -1.0 [-5.3, 2.8]
+      not F (6 sets: NYUv2,KITTI,ETH3D,iBims-1,DDAD,HAMMER): mean 0.072 [0.066, 0.078], median 0.072 [0.068, 0.077], mode4 0.074 [0.069, 0.079], mode16 0.083 [0.077, 0.090], compat 0.072 [0.066, 0.078]; mode4 over mean -3.1 [-9.0, 2.5]; exact mode4 over mean -3.0 [-8.9, 2.5]
+      on F: share of teachers on the failing side (median over photos) 1.00; mean signed ensemble e on F +0.426
+  K (b) 5 without Depth Pro 2: 189 of 3554 photos (5.3%, photos equal); places and sets equal 4.2% [1.4, 7.3]; per set NYUv2 1, KITTI 0, ETH3D 4, iBims-1 3, DDAD 0, HAMMER 181
+      F     (4 sets: NYUv2,ETH3D,iBims-1,HAMMER): mean 0.348 [0.288, 0.406], median 0.350 [0.298, 0.402], mode4 0.350 [0.297, 0.400], mode16 0.326 [0.278, 0.371], compat 0.348 [0.289, 0.406]; mode4 over mean -0.5 [-5.0, 3.2]; exact mode4 over mean -0.5 [-5.0, 3.2]
+      not F (6 sets: NYUv2,KITTI,ETH3D,iBims-1,DDAD,HAMMER): mean 0.065 [0.059, 0.071], median 0.065 [0.059, 0.071], mode4 0.065 [0.060, 0.071], mode16 0.067 [0.061, 0.073], compat 0.065 [0.059, 0.071]; mode4 over mean -0.6 [-3.6, 1.9]; exact mode4 over mean -0.6 [-3.6, 1.9]
+      on F: share of teachers on the failing side (median over photos) 1.00; mean signed ensemble e on F +0.561
+
+== B. SAME-CAMERA FOCAL POOLING (idea 2(b) Stage 0), U only, label error |ln f_label / f_true| ==
+  Feasibility: local stored per-photo, per-teacher U fov with a true camera exists only in X37's records (results/x22, x36: fov, fov_true, fed per photo and teacher).
+  ARKitScenes / Argoverse 2 / OctoSense: no local per-photo teacher-fov records (R2 gate2_*.json hold aggregates only). Groups here = exposed benchmark scenes/blocks.
+  fov_true spread between models: 0.00e+00 deg; fed size identical between models: True
+  groups "place": 556 groups; photos in groups of >= 2: 95.8%; group size median 3, max 142; per set groups NYUv2 157, KITTI 28, ETH3D 27, iBims-1 100, DDAD 237, HAMMER 7
+  groups "camera": 54 groups; photos in groups of >= 2: 99.9%; group size median 24, max 775; per set groups NYUv2 1, KITTI 5, ETH3D 27, iBims-1 4, DDAD 16, HAMMER 1
+  (a) 6 teachers: per-photo ensemble focal error 0.070 [0.065, 0.076] (X37: .070 [.065, .076])
+      groups place  pool: 0.067 [0.061, 0.074]; gain over per-photo 4.4 [1.8, 7.0] -> KILL (PRIMARY)
+POOL a place-groups self-included: own 0.070 [0.065, 0.076] pooled 0.067 [0.061, 0.074] gain 4.4 [1.8, 7.0] -> KILL (PRIMARY)
+      groups place  loo : 0.067 [0.061, 0.074]; gain over per-photo 4.1 [1.5, 6.6] -> KILL (no mark; sensitivity)
+        decomposition (photos in groups >= 2): mean |group median| 0.077; mean |photo - group median| 0.028
+      groups camera pool: 0.060 [0.056, 0.065]; gain over per-photo 14.0 [9.1, 19.1] -> NEITHER (no mark; sensitivity)
+      groups camera loo : 0.060 [0.056, 0.065]; gain over per-photo 14.1 [9.1, 19.2] -> NEITHER (no mark; sensitivity)
+        decomposition (photos in groups >= 2): mean |group median| 0.072; mean |photo - group median| 0.039
+      per set per-photo | pooled (place groups): NYUv2 0.037 0.029; KITTI 0.058 0.054; ETH3D 0.063 0.055; iBims-1 0.049 0.049; DDAD 0.126 0.126; HAMMER 0.088 0.091
+  (b) 5 without Depth Pro 2: per-photo ensemble focal error 0.079 [0.073, 0.085]
+      groups place  pool: 0.076 [0.069, 0.084]; gain over per-photo 4.0 [1.2, 6.7] -> KILL (secondary)
+POOL b place-groups self-included: own 0.079 [0.073, 0.085] pooled 0.076 [0.069, 0.084] gain 4.0 [1.2, 6.7] -> KILL (secondary)
+      groups place  loo : 0.076 [0.069, 0.084]; gain over per-photo 3.7 [1.1, 6.1] -> KILL (no mark; sensitivity)
+        decomposition (photos in groups >= 2): mean |group median| 0.088; mean |photo - group median| 0.029
+      groups camera pool: 0.070 [0.066, 0.076]; gain over per-photo 10.9 [5.7, 16.1] -> NEITHER (no mark; sensitivity)
+      groups camera loo : 0.070 [0.066, 0.075]; gain over per-photo 11.0 [5.9, 16.1] -> NEITHER (no mark; sensitivity)
+        decomposition (photos in groups >= 2): mean |group median| 0.083; mean |photo - group median| 0.040
+      per set per-photo | pooled (place groups): NYUv2 0.042 0.034; KITTI 0.080 0.077; ETH3D 0.063 0.054; iBims-1 0.054 0.054; DDAD 0.148 0.148; HAMMER 0.087 0.087

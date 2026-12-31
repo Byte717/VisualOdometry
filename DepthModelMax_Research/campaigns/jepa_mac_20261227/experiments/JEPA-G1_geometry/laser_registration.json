@@ -1,0 +1,111 @@
+{
+ "gate": "JEPA-LASER",
+ "passed": true,
+ "rule": "per sky direction and overall, >= 50 photos: every shift of 2 or 3 px raises the error at depth edges by > 5 % and the best sub-pixel offset is < 0.75 px on each axis; per photo the laser camera equals the photo camera within 0.05 px of the 256 x 192 image",
+ "metric": "mean min(|ln laser - ln lidar|, 0.5) near laser depth edges, key = (dx, dy) in 280 x 210 px",
+ "camera_gap_px_max": 0.001,
+ "photos": 400,
+ "median_abs_rel_laser_vs_lidar": {
+  "median": 0.015,
+  "p95": 0.0258
+ },
+ "result": {
+  "Down": {
+   "photos": 64,
+   "edge_error": {
+    "(0, 0)": 0.0494,
+    "(-3, 0)": 0.0914,
+    "(-2, 0)": 0.0702,
+    "(-1, 0)": 0.054,
+    "(1, 0)": 0.0585,
+    "(2, 0)": 0.078,
+    "(3, 0)": 0.1013,
+    "(0, -3)": 0.0673,
+    "(0, -2)": 0.0585,
+    "(0, -1)": 0.0518,
+    "(0, 1)": 0.0512,
+    "(0, 2)": 0.0572,
+    "(0, 3)": 0.065
+   },
+   "best_offset_px_xy": [
+    -0.16,
+    0.08
+   ],
+   "unshifted_better_fraction_2px": 0.766,
+   "passed": true
+  },
+  "Left": {
+   "photos": 140,
+   "edge_error": {
+    "(0, 0)": 0.0553,
+    "(-3, 0)": 0.093,
+    "(-2, 0)": 0.0745,
+    "(-1, 0)": 0.0607,
+    "(1, 0)": 0.0607,
+    "(2, 0)": 0.0735,
+    "(3, 0)": 0.0898,
+    "(0, -3)": 0.0782,
+    "(0, -2)": 0.0681,
+    "(0, -1)": 0.0602,
+    "(0, 1)": 0.0548,
+    "(0, 2)": 0.0596,
+    "(0, 3)": 0.0683
+   },
+   "best_offset_px_xy": [
+    0.0,
+    0.61
+   ],
+   "unshifted_better_fraction_2px": 0.65,
+   "passed": true
+  },
+  "Up": {
+   "photos": 90,
+   "edge_error": {
+    "(0, 0)": 0.0577,
+    "(-3, 0)": 0.1053,
+    "(-2, 0)": 0.085,
+    "(-1, 0)": 0.0678,
+    "(1, 0)": 0.06,
+    "(2, 0)": 0.0728,
+    "(3, 0)": 0.0902,
+    "(0, -3)": 0.0833,
+    "(0, -2)": 0.0714,
+    "(0, -1)": 0.0625,
+    "(0, 1)": 0.0591,
+    "(0, 2)": 0.0667,
+    "(0, 3)": 0.0797
+   },
+   "best_offset_px_xy": [
+    0.31,
+    0.27
+   ],
+   "unshifted_better_fraction_2px": 0.678,
+   "passed": true
+  },
+  "all": {
+   "photos": 294,
+   "edge_error": {
+    "(0, 0)": 0.0547,
+    "(-3, 0)": 0.0964,
+    "(-2, 0)": 0.0768,
+    "(-1, 0)": 0.0614,
+    "(1, 0)": 0.06,
+    "(2, 0)": 0.0743,
+    "(3, 0)": 0.0924,
+    "(0, -3)": 0.0774,
+    "(0, -2)": 0.067,
+    "(0, -1)": 0.0591,
+    "(0, 1)": 0.0553,
+    "(0, 2)": 0.0613,
+    "(0, 3)": 0.0711
+   },
+   "best_offset_px_xy": [
+    0.06,
+    0.38
+   ],
+   "unshifted_better_fraction_2px": 0.69,
+   "passed": true
+  }
+ },
+ "manifest_digest": "1010b958e1eb12ad"
+}

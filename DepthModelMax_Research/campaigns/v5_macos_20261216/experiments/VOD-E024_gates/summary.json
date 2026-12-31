@@ -1,0 +1,961 @@
+{
+  "status": "complete",
+  "command": "eval",
+  "experiment": "VOD-E024_gates",
+  "elapsed_s": 484.77526473999023,
+  "memory": {
+    "process_max_rss_bytes": 9573466112,
+    "mps_current_allocated_bytes": 0,
+    "mps_driver_allocated_bytes": 1769472
+  },
+  "result": {
+    "phase": "harness-eval",
+    "experiment": "VOD-E024",
+    "harness": "harness-v1",
+    "registration": "VOD-PREREG Amendment 11, VOD-E014 (diagnostic harness; zero-shot, rule 3); Amendment 23, VOD-E023 (T0 / TB0 / TB0r / WL2 rows, R3 train gates); Amendment 23, VOD-E024 (HYB rows: composed pair MLPs, G24 train gate)",
+    "rows": [],
+    "hyb": {
+      "split": {
+        "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+        "n_fit": 35,
+        "n_val": 13,
+        "val_frames": [
+          "94c7b97bcca35c57",
+          "c20bd47a8281cfff",
+          "c398c824446bc537",
+          "0118056a5b78bda7",
+          "4a1d9daed7e1fc43",
+          "c458c55c5c81db78",
+          "371aa5afe5a1a59f",
+          "b3a02266f0f3bcc5",
+          "c043a5c99bc81aea",
+          "f34140bc98c04b21",
+          "47f038821636eac0",
+          "a824e3703880bf01",
+          "8f4674c395445746"
+        ],
+        "val_frac": 0.25,
+        "salt": "vod1-wpridge",
+        "grid": [
+          1e-06,
+          1e-05,
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0,
+          Infinity
+        ],
+        "plan_split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+        "matches_plan": true
+      },
+      "plans": [
+        {
+          "label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+          "role": "cap",
+          "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_cap/composed.json",
+          "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+          "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+          "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15",
+          "spliced": true
+        },
+        {
+          "label": "vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0",
+          "role": "iso",
+          "path": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E024_composed_iso/composed.json",
+          "composed_sha256": "a2fac3b00c63cfc29d01252fa8211f630616d14def7d33651f6dbe5d2a19db86",
+          "mlp_plan_digest": "288c41457d0ebce01244fda6bec08a4178bfe16093c04b18a36c81faad0129f2",
+          "rank_map_digest": "7ab39d1ed719ceb6f389bb8bdd2fc6fdc6ecdf531a7f7058b27fdf58e0112a1b",
+          "spliced": true
+        }
+      ]
+    },
+    "teacher": {
+      "identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "weights": {
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/weights/moge-2-vitl-normal/model.pt",
+        "size": 1323815904,
+        "sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+        "shared": false,
+        "expected_sha256": "280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+        "source": "vodepth.assets.find_existing"
+      },
+      "backbone": {
+        "cls": "DinoVisionTransformer",
+        "block_cls": "Block",
+        "mlp_cls": "Mlp",
+        "act": "GELU",
+        "mlp_fc1_fc2": true,
+        "layerscale": true,
+        "depth": 24,
+        "d": 1024,
+        "hidden": 4096,
+        "heads": 16,
+        "head_dim": 64,
+        "registers": 0,
+        "chunked": false,
+        "mask_token": true,
+        "patch_size": 14,
+        "pos_embed": [
+          1,
+          1370,
+          1024
+        ],
+        "uniform_blocks": true,
+        "params": {
+          "full": 304368640,
+          "embed": 2008064,
+          "norm": 2048,
+          "block": 12598272,
+          "blocks": 302358528,
+          "sum_check": true
+        },
+        "neuron": 2049,
+        "head": 262336,
+        "vitl_checks": {
+          "depth": true,
+          "d": true,
+          "hidden": true,
+          "heads": true,
+          "registers": true,
+          "unchunked": true,
+          "gelu": true,
+          "mlp": true,
+          "layerscale": true,
+          "uniform": true,
+          "full": true,
+          "block": true,
+          "embed": true,
+          "norm": true,
+          "neuron": true,
+          "sum": true
+        },
+        "is_vitl": true
+      }
+    },
+    "plan": {
+      "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+      "name": "Wobs-global+ridge",
+      "digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "protocol_hash": "f660253a622fbe01dd63cd9201c9514b6f74dee492f474eca1fe296ad6c6800c",
+      "keep": 2401,
+      "allocation": "global",
+      "criterion": "obs",
+      "bias_comp": true,
+      "comp": "ridge",
+      "comp_digest": "fcd61664357df6bdf1151c68f41ec73a54700818ccee5d0c8772cb64e6e2b15b",
+      "ridge_file": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/harness/VOD-E018_wridge_plan/ridge_Wobs-global_ridge.npz"
+    },
+    "tied_width": {
+      "dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E018_wridge_plan",
+      "name": "Wobs-global+ridge",
+      "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "criterion": "obs",
+      "allocation": "global",
+      "comp": "ridge",
+      "bias_comp": true,
+      "plan_comp_digest": "fcd61664357df6bdf1151c68f41ec73a54700818ccee5d0c8772cb64e6e2b15b",
+      "blocks": [
+        0
+      ],
+      "keep": {
+        "0": 512
+      },
+      "block_comp_digest": "70f63e572943c2e27092db3eeb3f48bbef3f5defcc9d127575426697426347e1",
+      "removed_params": 7343616,
+      "suffix": "+wb0",
+      "stats_frames": [
+        "94c7b97bcca35c57",
+        "c20bd47a8281cfff",
+        "9ff0754ca337b943",
+        "953e91145496d90a",
+        "b43ecb6bdd4ef9ab",
+        "99885a3e124a7898",
+        "c398c824446bc537",
+        "7bdfdc3b7ceb6f78",
+        "0118056a5b78bda7",
+        "846cb34e62c8fc94",
+        "86dee3b19548129c",
+        "4fc3012b8bce2812",
+        "0e01e69df59ee07a",
+        "90053231ad6d183c",
+        "89a6e7bb0757327d",
+        "3360b03ccc5a6c04",
+        "b2aedc74c8433c6f",
+        "954cb277e1746371",
+        "5404e40381fe1d85",
+        "f852610681d1fe63",
+        "4a1d9daed7e1fc43",
+        "f5bfcd4c561c2a49",
+        "97b7333d512b7533",
+        "c458c55c5c81db78",
+        "5882bf0ff7e4e2c1",
+        "9d51248faccd38e2",
+        "371aa5afe5a1a59f",
+        "9b3fd65205b300a0",
+        "b3754ab6a3a9ce1c",
+        "1cba5c6ad757ad09",
+        "f6b44e740d86a24c",
+        "5c1b588baed612fa",
+        "db0a38809f9f792a",
+        "9f407ce77740b87c",
+        "b3a02266f0f3bcc5",
+        "f4563658e700d73a",
+        "0ac28f2c2aea2bd6",
+        "36266f6360f0186d",
+        "50302f408b03b564",
+        "c043a5c99bc81aea",
+        "f34140bc98c04b21",
+        "47f038821636eac0",
+        "4b9f3bd727f9df13",
+        "8f2300c1ad07d3b8",
+        "a824e3703880bf01",
+        "2a41c3857ff0f33f",
+        "c006b22887c2cbc6",
+        "8f4674c395445746"
+      ],
+      "fid_frames": [
+        "7712a5e3318f7f17",
+        "b9dfa27d77e4da57",
+        "ade6ce5e1ced1725",
+        "7e6da71ea693c508",
+        "7bf7813d4ee12b07",
+        "499fd115626830cf",
+        "ba97e5bc43dbb3cf",
+        "c5632f7b193c4e3c",
+        "bea2752ae2241c21",
+        "38ec417c798d756b",
+        "f33b71e66b29f105",
+        "53d8b40bc2b4c521",
+        "1051af6385e9c57f",
+        "219cfda16170a0e1",
+        "e1db580d5eca5d66",
+        "b5ddfa66f25e0909",
+        "af682cd3edc0213d",
+        "c6c1b183ac2ad722",
+        "4521a46698c3c381",
+        "a979fccd0fc4c54f",
+        "a9238eab08bd1c4a",
+        "ef734fb6ecf5f792",
+        "6d40efd4a4b0937e",
+        "fdaf7f1652361109",
+        "e8b9ad05299306ad",
+        "e1102228eb5f7542",
+        "3c9468a6d946bdb3",
+        "74f21e283fcc9647",
+        "d2fb4a144c1df771",
+        "aafbc8ee7dd042d0",
+        "6e47ea284f0d5e5d",
+        "7a4f17fd3cd7239c",
+        "33752ec1934b1c48",
+        "09fed45ffe9c19a0",
+        "bd6b3409c0fa1209",
+        "6d5c036b89ae3dd8",
+        "48a63eeb1fbe0619",
+        "e2d48154b6d69b7a",
+        "0b1f4cdb1be44aa6",
+        "dd27b81ef4b0de43",
+        "5f23d905c4b4a206",
+        "c88aebc7e40f4f9d",
+        "39f08ab49fbb2b71",
+        "67291f0b0e549ddc",
+        "22cb128bf982a62a",
+        "a4af706a2f653598",
+        "ee262370ea8836d4",
+        "0609b293052a4d90"
+      ],
+      "control": true
+    },
+    "gates_mlp": {
+      "rule": "VOD-PREREG Amendment 23 G24 (R3: train gate before the first dev read): cached teacher MLP inputs of the composed blocks on the gate frames; per composed pair the summed output error sum_u sum_t ||MLP_u(x) - MLP_u^teacher(x)||^2 of the row (actual GELU and fc2; MLP output before LayerScale) over that of the wf construction (first rank map, T0); pass iff the ratio <= threshold in >= ceil(5 n / 7) of the n composed pairs; a failed gate removes the row",
+      "frames": {
+        "ids": [
+          "7712a5e3318f7f17",
+          "ade6ce5e1ced1725",
+          "7bf7813d4ee12b07",
+          "ba97e5bc43dbb3cf",
+          "bea2752ae2241c21",
+          "f33b71e66b29f105",
+          "1051af6385e9c57f",
+          "e1db580d5eca5d66"
+        ],
+        "ids_sha256": "788fcfe68efd48d5e4fdd07547276c54dc7add28bc896e9b01d3b44a19847b10",
+        "n": 8,
+        "source": "plan fid_frames[::2][:n] (train, disjoint from the statistics frames)",
+        "groups": 8,
+        "groups_shared_with_stats": 5
+      },
+      "tokens": 1200,
+      "max_area": 400000,
+      "threshold": 0.7,
+      "scope": "cap",
+      "min_pass_rule": "ceil(5 n / 7) of the n composed pairs (5 of 7)",
+      "reference": {
+        "label": "vitl-F9r101w+ps+rma7b4c1693e",
+        "spec": "F9|svd101|i3split+w+ps@0.0001|rma7b4c1693e",
+        "rank_map_digest": "a7b4c1693e543ab8f80ad2bd83a57e2a6fab19f4b4c282066b9f5e36d2cf1c84"
+      },
+      "blocks": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "teacher_energy": {
+        "5": 441885.9685749361,
+        "6": 360450.3930522001,
+        "7": 791361.5125291247,
+        "8": 424865.83887596003,
+        "9": 391046.1824884652,
+        "10": 364756.6783161943,
+        "11": 317566.9742260533,
+        "12": 269929.86249941756,
+        "13": 245747.54588422392,
+        "14": 258028.5961469746,
+        "15": 205153.96367747657,
+        "16": 178380.98678500458,
+        "17": 289779.553476985,
+        "18": 211297.98853183346
+      },
+      "wf_error": {
+        "5": 11745.146414008552,
+        "6": 16487.903139189915,
+        "7": 25911.078292714577,
+        "8": 28656.387488483328,
+        "9": 24622.66782317154,
+        "10": 23112.870917583718,
+        "11": 21760.984368366022,
+        "12": 22824.758137406734,
+        "13": 18808.194252438414,
+        "14": 18876.17161139306,
+        "15": 17176.281867796104,
+        "16": 16647.762948463635,
+        "17": 18767.088127982293,
+        "18": 19800.00909253624
+      },
+      "subjects": {
+        "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0": {
+          "gate": "G24",
+          "role": "cap",
+          "ref": "vitl-F9r101w+ps+rma7b4c1693e (MLPs of the wf construction)",
+          "threshold": 0.7,
+          "scope": "cap",
+          "n_pairs": 7,
+          "n_pass": 5,
+          "min_pass": 5,
+          "own_passed": true,
+          "passed": true,
+          "backbone_sha256": "13b3f2688ee528382194c60b1d0fd984818c563230b3cb7e07a3df1f9cfddda2",
+          "frames_sha256": "788fcfe68efd48d5e4fdd07547276c54dc7add28bc896e9b01d3b44a19847b10",
+          "pairs": {
+            "5-6": {
+              "kappa": 2048,
+              "r1": 101,
+              "fc2": "untie",
+              "err_hyb": [
+                8138.216658531377,
+                12922.703282666105
+              ],
+              "err_wf": [
+                11745.146414008552,
+                16487.903139189915
+              ],
+              "energy": [
+                441885.9685749361,
+                360450.3930522001
+              ],
+              "rel_hyb": 0.026249489551347257,
+              "rel_wf": 0.03518854548227369,
+              "ratio": 0.7459668818812218,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "7-8": {
+              "kappa": 2560,
+              "r1": 150,
+              "fc2": "untie",
+              "err_hyb": [
+                19690.49256530541,
+                19250.812351894303
+              ],
+              "err_wf": [
+                25911.078292714577,
+                28656.387488483328
+              ],
+              "energy": [
+                791361.5125291247,
+                424865.83887596003
+              ],
+              "rel_hyb": 0.03201811312022505,
+              "rel_wf": 0.04486617219893725,
+              "ratio": 0.7136359433173011,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "9-10": {
+              "kappa": 2560,
+              "r1": 206,
+              "fc2": "untie",
+              "err_hyb": [
+                13014.86823537206,
+                17500.018924168868
+              ],
+              "err_wf": [
+                24622.66782317154,
+                23112.870917583718
+              ],
+              "energy": [
+                391046.1824884652,
+                364756.6783161943
+              ],
+              "rel_hyb": 0.0403741355610291,
+              "rel_wf": 0.06315871666579033,
+              "ratio": 0.6392488272786199,
+              "passed": true,
+              "n_tokens": 9683
+            },
+            "11-12": {
+              "kappa": 3072,
+              "r1": 250,
+              "fc2": "untie",
+              "err_hyb": [
+                10897.38647068442,
+                7615.340184571575
+              ],
+              "err_wf": [
+                21760.984368366022,
+                22824.758137406734
+              ],
+              "energy": [
+                317566.9742260533,
+                269929.86249941756
+              ],
+              "rel_hyb": 0.03151119375968102,
+              "rel_wf": 0.0758910341616138,
+              "ratio": 0.41521629146041594,
+              "passed": true,
+              "n_tokens": 9683
+            },
+            "13-14": {
+              "kappa": 3072,
+              "r1": "untie",
+              "fc2": "untie",
+              "err_hyb": [
+                6807.911900936771,
+                5938.2358473158865
+              ],
+              "err_wf": [
+                18808.194252438414,
+                18876.17161139306
+              ],
+              "energy": [
+                245747.54588422392,
+                258028.5961469746
+              ],
+              "rel_hyb": 0.02530121354469243,
+              "rel_wf": 0.07480379223972403,
+              "ratio": 0.3382343700384805,
+              "passed": true,
+              "n_tokens": 9683
+            },
+            "15-16": {
+              "kappa": 3072,
+              "r1": "untie",
+              "fc2": "untie",
+              "err_hyb": [
+                4334.944842174395,
+                4115.06605411285
+              ],
+              "err_wf": [
+                17176.281867796104,
+                16647.762948463635
+              ],
+              "energy": [
+                205153.96367747657,
+                178380.98678500458
+              ],
+              "rel_hyb": 0.022031918827991808,
+              "rel_wf": 0.08819025430530754,
+              "ratio": 0.24982260229933215,
+              "passed": true,
+              "n_tokens": 9683
+            },
+            "17-18": {
+              "kappa": 3072,
+              "r1": "untie",
+              "fc2": "untie",
+              "err_hyb": [
+                4347.938832920952,
+                4175.47136054761
+              ],
+              "err_wf": [
+                18767.088127982293,
+                19800.00909253624
+              ],
+              "energy": [
+                289779.553476985,
+                211297.98853183346
+              ],
+              "rel_hyb": 0.017010162058547336,
+              "rel_wf": 0.07696832124206394,
+              "ratio": 0.22100211858656355,
+              "passed": true,
+              "n_tokens": 9683
+            }
+          }
+        },
+        "vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0": {
+          "gate": "G24",
+          "role": "iso",
+          "ref": "vitl-F9r101w+ps+rma7b4c1693e (MLPs of the wf construction)",
+          "threshold": 0.7,
+          "scope": "cap",
+          "n_pairs": 7,
+          "n_pass": 0,
+          "min_pass": 5,
+          "own_passed": false,
+          "passed": true,
+          "backbone_sha256": "8ba8662b152604495cb423626404b56dc81d9ace9b56f7939e87d0c30b3f82d5",
+          "frames_sha256": "788fcfe68efd48d5e4fdd07547276c54dc7add28bc896e9b01d3b44a19847b10",
+          "pairs": {
+            "5-6": {
+              "kappa": 1536,
+              "r1": 75,
+              "fc2": 200,
+              "err_hyb": [
+                15842.23214566474,
+                22356.623419310385
+              ],
+              "err_wf": [
+                11745.146414008552,
+                16487.903139189915
+              ],
+              "energy": [
+                441885.9685749361,
+                360450.3930522001
+              ],
+              "rel_hyb": 0.04760952811300729,
+              "rel_wf": 0.03518854548227369,
+              "ratio": 1.352983690018978,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "7-8": {
+              "kappa": 2048,
+              "r1": 101,
+              "fc2": "untie",
+              "err_hyb": [
+                33249.81344814689,
+                30940.86675785915
+              ],
+              "err_wf": [
+                25911.078292714577,
+                28656.387488483328
+              ],
+              "energy": [
+                791361.5125291247,
+                424865.83887596003
+              ],
+              "rel_hyb": 0.05277852050592986,
+              "rel_wf": 0.04486617219893725,
+              "ratio": 1.1763544318402994,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "9-10": {
+              "kappa": 1536,
+              "r1": 101,
+              "fc2": "untie",
+              "err_hyb": [
+                31892.903178730354,
+                44012.89419637959
+              ],
+              "err_wf": [
+                24622.66782317154,
+                23112.870917583718
+              ],
+              "energy": [
+                391046.1824884652,
+                364756.6783161943
+              ],
+              "rel_hyb": 0.10043068280304925,
+              "rel_wf": 0.06315871666579033,
+              "ratio": 1.590131783938655,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "11-12": {
+              "kappa": 1536,
+              "r1": 150,
+              "fc2": "untie",
+              "err_hyb": [
+                41061.714679715886,
+                30535.220447520973
+              ],
+              "err_wf": [
+                21760.984368366022,
+                22824.758137406734
+              ],
+              "energy": [
+                317566.9742260533,
+                269929.86249941756
+              ],
+              "rel_hyb": 0.12186777979315846,
+              "rel_wf": 0.0758910341616138,
+              "ratio": 1.6058257887701841,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "13-14": {
+              "kappa": 2048,
+              "r1": 206,
+              "fc2": "untie",
+              "err_hyb": [
+                25659.502874171816,
+                21868.034036559147
+              ],
+              "err_wf": [
+                18808.194252438414,
+                18876.17161139306
+              ],
+              "energy": [
+                245747.54588422392,
+                258028.5961469746
+              ],
+              "rel_hyb": 0.0943425719191514,
+              "rel_wf": 0.07480379223972403,
+              "ratio": 1.261200389638153,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "15-16": {
+              "kappa": 2048,
+              "r1": 206,
+              "fc2": "untie",
+              "err_hyb": [
+                18929.68903506706,
+                17123.90176607093
+              ],
+              "err_wf": [
+                17176.281867796104,
+                16647.762948463635
+              ],
+              "energy": [
+                205153.96367747657,
+                178380.98678500458
+              ],
+              "rel_hyb": 0.09400340375150475,
+              "rel_wf": 0.08819025430530754,
+              "ratio": 1.065916007295688,
+              "passed": false,
+              "n_tokens": 9683
+            },
+            "17-18": {
+              "kappa": 1536,
+              "r1": 150,
+              "fc2": "untie",
+              "err_hyb": [
+                28951.794521946656,
+                27219.628599892516
+              ],
+              "err_wf": [
+                18767.088127982293,
+                19800.00909253624
+              ],
+              "energy": [
+                289779.553476985,
+                211297.98853183346
+              ],
+              "rel_hyb": 0.11210125861288472,
+              "rel_wf": 0.07696832124206394,
+              "ratio": 1.4564597071089591,
+              "passed": false,
+              "n_tokens": 9683
+            }
+          }
+        }
+      },
+      "removed": [],
+      "seconds": 480.39278268814087
+    },
+    "counts": {
+      "full_backbone": 304368640,
+      "compressed_backbone": 221015320,
+      "expected_backbone": 221015320,
+      "teacher_total": 330901544,
+      "compressed_total": 247548224,
+      "keep": 2401,
+      "keep_per_block": [
+        512,
+        925,
+        1495,
+        1943,
+        1787,
+        2641,
+        2391,
+        3087,
+        3282,
+        3160,
+        3403,
+        3355,
+        3089,
+        3295,
+        3026,
+        2867,
+        2891,
+        2429,
+        2595,
+        2519,
+        2183,
+        2075,
+        1648,
+        1026
+      ],
+      "fc2_bias_match": true,
+      "fc2_weight_match": true,
+      "comp": "ridge",
+      "comp_digest": "fcd61664357df6bdf1151c68f41ec73a54700818ccee5d0c8772cb64e6e2b15b",
+      "macs_per_token": {
+        "linear": 218677248,
+        "lora": 0,
+        "linear_and_lora": 218677248,
+        "attention_per_context_token": 49152,
+        "patch_embed_per_patch": 602112,
+        "n_ctx": 1201,
+        "total": 278310410.6577852,
+        "formula": "MACs per token of the backbone (multiply-accumulates; LayerNorm, GELU, LayerScale, biases, softmax and the residual adds not counted): linear = sum over blocks and their qkv / proj / fc1 / fc2 of in x out (a width-pruned MLP counts its kept units: d x keep each; a tied matrix its shared or private out x in); lora = sum of r (in + out) over the tied applications' LoRA factors; attention = 2 N d_attn per block (QK^T and AV, d_attn = heads x head_dim, N = context tokens incl. CLS); patch_embed = 3 p^2 d per patch token. total(N) = linear + lora + attention_per_context_token x N + patch_embed (N - 1) / N; reported at the nominal N = tokens + 1 (1,201 at 1,200 tokens; the token grid of a frame varies slightly with its aspect ratio)",
+        "per_block": [
+          [
+            5242880,
+            0,
+            2048
+          ],
+          [
+            6088704,
+            0,
+            2048
+          ],
+          [
+            7256064,
+            0,
+            2048
+          ],
+          [
+            8173568,
+            0,
+            2048
+          ],
+          [
+            7854080,
+            0,
+            2048
+          ],
+          [
+            9603072,
+            0,
+            2048
+          ],
+          [
+            9091072,
+            0,
+            2048
+          ],
+          [
+            10516480,
+            0,
+            2048
+          ],
+          [
+            10915840,
+            0,
+            2048
+          ],
+          [
+            10665984,
+            0,
+            2048
+          ],
+          [
+            11163648,
+            0,
+            2048
+          ],
+          [
+            11065344,
+            0,
+            2048
+          ],
+          [
+            10520576,
+            0,
+            2048
+          ],
+          [
+            10942464,
+            0,
+            2048
+          ],
+          [
+            10391552,
+            0,
+            2048
+          ],
+          [
+            10065920,
+            0,
+            2048
+          ],
+          [
+            10115072,
+            0,
+            2048
+          ],
+          [
+            9168896,
+            0,
+            2048
+          ],
+          [
+            9508864,
+            0,
+            2048
+          ],
+          [
+            9353216,
+            0,
+            2048
+          ],
+          [
+            8665088,
+            0,
+            2048
+          ],
+          [
+            8443904,
+            0,
+            2048
+          ],
+          [
+            7569408,
+            0,
+            2048
+          ],
+          [
+            6295552,
+            0,
+            2048
+          ]
+        ]
+      }
+    },
+    "hyb_rows": {
+      "cap": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+      "iso": "vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0"
+    },
+    "protocol": {
+      "experiment": "VOD-E024",
+      "version": "harness-v1",
+      "tokens": 1200,
+      "splits": "dev_select",
+      "max_area": 400000,
+      "decode_grid": "image",
+      "grid_mismatch": "error",
+      "min_pixels": 50,
+      "frames_sha256": "1c17052f0912f4bb7275d60480bb90d4c79cb4ad990695157ce1334695f88673",
+      "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+      "plan_name": "Wobs-global+ridge",
+      "plan_digest": "fe539edc99c1ed6b601b19c954c8a3c86251ead45c88bab8d5e95ab3f4f89171",
+      "limit": null,
+      "tied": null,
+      "tra": null,
+      "tied_specs": [
+        "F9|svd101|i3split+w+ps@0.0001|rma7b4c1693e",
+        "F9|svd101|i3split+w+ps@0.0001|rma7b4c1693e",
+        "F9|svd101|i3split+w+ps@0.0001|rm1d9abaa5e2|mp4236ae27d8",
+        "F9|svd101|i3split+w+ps@0.0001|rm7ab39d1ed7|mp288c41457d"
+      ],
+      "plan_comp": "ridge",
+      "eligibility": null,
+      "tied_rows": [
+        "vitl-F9r101w+ps+rma7b4c1693e",
+        "vitl-F9r101w+ps+rma7b4c1693e+wb0",
+        "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+        "vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0"
+      ],
+      "tied_width": {
+        "plan_sha256": "03c8f3edd51a6519189613c13f05d36fcf3b730a04199c91c4c1cec3ff486b82",
+        "name": "Wobs-global+ridge",
+        "blocks": [
+          0
+        ],
+        "keep": {
+          "0": 512
+        }
+      },
+      "gates": null,
+      "gate_only": true,
+      "w_row_read": false,
+      "hyb": [
+        {
+          "label": "vitl-F9r101w+ps+rm1d9abaa5e2+mp4236ae27d8+wb0",
+          "role": "cap",
+          "composed_sha256": "568c469d74110630446f8804ba23c4d07c7eece6030b7b406b7f4ac1a490420a",
+          "mlp_plan_digest": "4236ae27d8790c90e569f772cce632eca4f53f7a0822d83b045d6b933d20b318",
+          "rank_map_digest": "1d9abaa5e22eba94f5b613bc2139662b797a035504c446617c0a109997330e15"
+        },
+        {
+          "label": "vitl-F9r101w+ps+rm7ab39d1ed7+mp288c41457d+wb0",
+          "role": "iso",
+          "composed_sha256": "a2fac3b00c63cfc29d01252fa8211f630616d14def7d33651f6dbe5d2a19db86",
+          "mlp_plan_digest": "288c41457d0ebce01244fda6bec08a4178bfe16093c04b18a36c81faad0129f2",
+          "rank_map_digest": "7ab39d1ed719ceb6f389bb8bdd2fc6fdc6ecdf531a7f7058b27fdf58e0112a1b"
+        }
+      ],
+      "hyb_statistics": {
+        "split_sha256": "f49d26ff5b20f634310bad9af7f2d857245a117201899ec54680aa0c6581a499",
+        "grid": [
+          1e-06,
+          1e-05,
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0,
+          Infinity
+        ],
+        "val_frac": 0.25,
+        "salt": "vod1-wpridge",
+        "dtype": "float64"
+      },
+      "gates_mlp": {
+        "ratio": 0.7,
+        "n_frames": 8,
+        "stride": 2,
+        "scope": "cap",
+        "min_pass_rule": "ceil(5 n / 7) of the n composed pairs (5 of 7)",
+        "frames_sha256": "788fcfe68efd48d5e4fdd07547276c54dc7add28bc896e9b01d3b44a19847b10"
+      }
+    },
+    "protocol_hash": "c0c93680ee5aed01047b28c232574d95ceb65ddca844cd2a4ae9fa8210818666",
+    "deviations": [
+      "--gate-mlp-scope cap (registered: each HYB row on its own MLPs)"
+    ],
+    "registered": false,
+    "complete": true,
+    "not_run": [],
+    "gate_removed": [],
+    "gate_only": true
+  }
+}

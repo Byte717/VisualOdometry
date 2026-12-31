@@ -1,0 +1,11 @@
+[memprofile] re-exec so that the MPS allocator reads {'PYTORCH_MPS_LOW_WATERMARK_RATIO': '2e-05'} when it is created
+[memprofile] teacher_moge2_vitl_forward_t3600_832x1104_float32_lw2e-05_lat5 on mps (float32)
+[memprofile] MPS allocator policy low=2e-05,high=default -> low 2e-05, high 1.7; recommended_max_memory 26800603136, low limit 536012 B; applied via exec
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+[memprofile] unique params 330,901,544; weights 1.324 GB
+/Users/Shared/Code/Globals/globalEnv/lib/python3.9/site-packages/torch/amp/autocast_mode.py:346: UserWarning: In MPS autocast, but the target dtype is not supported. Disabling autocast.
+MPS Autocast only supports dtype of torch.bfloat16 and torch.float16 currently.
+  warnings.warn(error_message)
+[memprofile] forward alloc max 2.150 GB, driver max 4.029 GB, footprint max 4.884 GB; peak phase mask_head
+[memprofile] residual driver - alloc 1.879 GB vs h*N^2*itemsize 0.824 GB (ratio 2.2793811094719083)

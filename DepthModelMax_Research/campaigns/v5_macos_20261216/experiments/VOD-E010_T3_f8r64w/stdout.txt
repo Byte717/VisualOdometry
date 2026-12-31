@@ -1,0 +1,13 @@
+[2026-12-25T00:05:57-0500 u=0] train frames 132 {'ARKitScenes': 44, 'Argoverse2': 44, 'Taskonomy': 44} (0 failed); probe 104 kept of 104 prepared (104 eligible dev_select)
+[2026-12-25T00:05:57-0500 u=0] whitening statistics frames: 48 train frames {'ARKitScenes': 16, 'Argoverse2': 16, 'Taskonomy': 16} (salt 'vod1-fid120')
+[2026-12-25T00:06:46-0500 u=0] whitening statistics -> input_stats.pt (1275.1 MB, sha256 d94817cb1d7e)
+[2026-12-25T00:06:46-0500 u=0] whitening statistics (computed) for blocks 1..18 (16) on 48 train frames {'ARKitScenes': 16, 'Argoverse2': 16, 'Taskonomy': 16}: sha256 22779c1f9bac (46s)
+[2026-12-25T00:08:26-0500 u=0] student F8|svd64|i3split+w: 17,022,976 trainable {'embed': 2010112, 'boundary': 100786176, 'norm': 65536, 'shared': 100663296, 'bias': 147456, 'lora': 16777216, 'layerscale': 32768}, unique 220,482,560; teacher 304,368,640; LN fix modules 32; built in 148s
+[2026-12-25T00:08:26-0500 u=0] memory after build: {'process_max_rss_bytes': 5455331328, 'mps_current_allocated_bytes': 1728974336, 'mps_driver_allocated_bytes': 2282422272, 'phys_footprint_bytes': 4048947672, 'swap_used_mib': 4303.62, 'free_pct': 74}
+[2026-12-25T00:08:26-0500 u=0] p1d reference: match (protocol hash equal)
+[2026-12-25T00:08:26-0500 u=0] gradient check skipped: --updates 0 (zero-shot read only)
+[2026-12-25T00:08:26-0500 u=0] checkpoint milestone -> u0000.pt (68.2 MB, sha256 08ee306efd6b)
+[2026-12-25T00:08:26-0500 u=0] closure read at update 0 (zero-shot: the student as built, before any optimiser step)
+[2026-12-25T00:13:21-0500 u=0] closure u0: G = 0.24343887415047097, closure = -0.6485265630627672 CI [-2.3777248723606563, 0.09285116401746468], tap-4 cos 0.84968 (294s; refs {'L': 'p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe', 'B': 'p1d_ref:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E004_p1d_probe'})
+[2026-12-25T00:13:21-0500 u=0] checkpoint latest@read -> latest.pt (68.2 MB, sha256 08c61063d3d9)
+[2026-12-25T00:13:21-0500 u=0] heal complete: update 0/0; rule 6: not applicable (not applicable: --updates 0 reads the student as built (zero-shot); rule 6 judges a healed trunk that finished its planned budget)

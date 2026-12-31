@@ -1,0 +1,43 @@
+{
+  "mode": "auto",
+  "weights": {
+    "points": 1.0,
+    "mask": 100.0,
+    "scale": 0.22706482302922415,
+    "normal": 7.118982434930567
+  },
+  "rule": "auto: w_k = 1 unless the reference u0 terms span > R = 100x (max / min over non-zero terms); then w_k = clip(loss_points(u0) / loss_k(u0), 1/R, R), a zero term keeps 1",
+  "ratio": 15460804.378316632,
+  "applied": "scaled",
+  "terms_u0": {
+    "points": 0.011542187654413283,
+    "mask": 3.2878060274299514e-09,
+    "scale": 0.05083212582394481,
+    "normal": 0.001621325485757552
+  },
+  "present": [
+    "mask",
+    "normal",
+    "points",
+    "scale"
+  ],
+  "reference": "this run: the student as built (u0) and the frozen teacher heads, update 1's samples",
+  "reference_samples": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "reference_frames": [
+    "c755e1f819a662c3",
+    "09fed45ffe9c19a0",
+    "f33b71e66b29f105",
+    "954cb277e1746371"
+  ],
+  "loss_version": "headfit-loss-1: points L1 on the raw (x/z, y/z, log z) output; mask BCE(z_S; p_T) - BCE(z_T; p_T); scale L1 on log scale; normal 1/2 ||n_S - n_T||^2; per-pixel means at the native head grid",
+  "ratio_limit": 100.0,
+  "config_sha256": "4db0ee26abdb08e91bb6508de662ae7231dc5fa38fa9da42803829a5cd6b5456",
+  "registration": "VOD-PREREG Amendment 20 section 1 / Amendment 21 (E022b)",
+  "time": "2026-12-26T20:44:05-0500",
+  "seconds": 13.75453495979309
+}

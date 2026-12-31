@@ -1,0 +1,104 @@
+[0m
+> build · gpt-6-astra
+[0m→ [0mRead inputs 
+> build · gpt-6-astra
+[0m→ [0mRead inputs/amp_out.txt 
+[0m→ [0mRead inputs/amp.py 
+[0m→ [0mRead inputs/dw.py 
+[0m→ [0mRead inputs/dwc_out.txt 
+[0m→ [0mRead inputs/dwc.py 
+> build · gpt-6-astra
+[0m→ [0mRead inputs/design_E022_next.md 
+[0m→ [0mRead inputs/CURRENT_STATE.md 
+[0m→ [0mRead inputs/e024_report.txt 
+[0m→ [0mRead inputs/e021_r1_table.txt 
+[0m→ [0mRead inputs/prereg_amendments_26_28.md 
+[0m→ [0mRead inputs/round18.md 
+> build · gpt-6-astra
+**Overstepping is plausible, but the evidence does not isolate it. The amplification calculation is a valid local model—not a calibrated prediction of Adam’s trajectory.**
+
+## 1. Is `amp.py` correct?
+
+Yes, **to first order under its stated independence assumptions**. Define
+\[
+b=o\,\mathrm{Tr}(ACA^\top),\quad
+a=\|B\|_F^2\mathrm{Tr}(C),\quad
+f=\frac{or\,\mathrm{Tr}(C)}{3n}.
+\]
+Then \(E\|\delta W C^{1/2}\|_F^2=\eta^2(a+b)\), giving \(R=(a+b)/f\).
+
+The fresh reference is correct: independent uniform entries have variance \(1/(3n)\), so \(E[A_0^\top A_0]=rI/(3n)\). Actual fresh LoRA initially has \(\nabla_A L=0\).
+
+Missing:
+
+- The quadratic term \(\delta B\delta A\); under the hypothetical independent-sign model its squared contribution is \(\eta^4or\,\mathrm{Tr}(C)\).
+- Adam updates are \(-\eta\hat m/(\sqrt{\hat v}+\epsilon)\), not persistent unit-magnitude signs. Their magnitude, temporal correlation and direction evolve. Warm-up changes both parameters and moment history.
+- Correlations between factors introduce cross terms. Alignment with leading singular directions can amplify or suppress movement.
+- Layerwise output movement omits downstream Jacobians, LayerScale and cross-layer interactions.
+
+A better predictor uses the **second moment of actual Adam-normalised updates**, including their mean—not gradient covariance alone:
+\[
+E\|J_Cu\|^2=\|J_CE[u]\|^2+
+\mathrm{Tr}(J_C\mathrm{Cov}(u)J_C^\top).
+\]
+Estimate this with minibatch update samples; no full covariance is necessary.
+
+## 2–3. Diagnosis, discriminating tests, and the \(4\times10^{-6}\) prediction
+
+The measured ratio is **5.63**. Class ratios are **3.79 qkv, 7.37 proj, 7.77 fc1**; fc1 substantially exceeds its model prediction, 3.69.
+
+The strongest cheap test: replay a post-warm-up update on a fixed batch, evaluating the proposed direction at several step lengths and measuring \(g^\top\delta\theta\). Improvement only at smaller steps supports curvature-driven overstepping; an uphill directional derivative implicates momentum or incorrect gradients.
+
+**Overstepping prediction:** less post-warm-up loss growth and less degradation relative to u0. Linear extrapolation gives displacement **0.76**, approximately **1.13×** fresh—an estimate, not a trajectory prediction. However, fc2 remains at **3.65×** its same-rank reference, with maximum **34×**; 62.1% of matrices still exceed their references. Failure at ×0.2 would therefore not decisively refute overstepping. No defensible numerical U forecast follows.
+
+| Alternative | Cheap discriminating test | Prediction at ×0.2 LR |
+|---|---|---|
+| Loss imbalance / conflicting objectives | Log per-term gradient inner products; isolate each loss. The design record reports mask share **68.5%**, maximum gradient norm **248**, median **3.97**. | Slower movement toward a potentially harmful compromise; U may improve without resolving the objective problem. Conflict alone does not explain persistent ascent of the fixed total objective. |
+| Small-residual stochastic or L1 oscillation | Repeat one deterministic batch; compare larger accumulation or locally smoothed L1. | Lower oscillation/noise floor; potentially substantial rescue, indistinguishable from generic overstepping by LR alone. |
+| Adam momentum or stale variance estimates | Replay with reset moments; inspect update–gradient alignment. | Usually damped damage, but ascent directions can persist. |
+| Augmentation/target or train/eval mismatch | Same images, identical views, deterministic teacher/student modes; fixed-panel loss. | Bias persists, possibly expressed more slowly. |
+| Bias/norm/LayerScale drift | Freeze those parameters for a short replay. | Smaller LR helps them too; rescue does **not** identify LoRA as the cause. |
+| Backend/autograd error | Compare one backward pass against CPU, including checkpointing. `round18.md` reports an MPS LayerNorm-gradient defect. | Smaller steps can mask damage; incorrect direction remains. |
+| Overfitting or changing minibatch difficulty | Evaluate fixed training and held-out panels at milestones. | Delayed overfitting; apparent online-loss rise may remain. Ordinary overfitting does not explain rising fixed-training loss. |
+
+## 4. Recommended fix
+
+**Most likely practical fix: metric-aware balancing plus capped per-matrix Adam learning rates.** This directly addresses the measured dominant mechanism while retaining the existing optimiser. It remains a surrogate, not a stability guarantee.
+
+For each matrix, compute \(a,b,f\) above at build time. For positive \(a,b\), set
+\[
+c=(b/a)^{1/4},\qquad \tilde A=A/c,\quad \tilde B=cB.
+\]
+This preserves \(BA\) and minimises the model’s sensitivity:
+\[
+b/c^2+ac^2=2\sqrt{ab}.
+\]
+Use
+\[
+s_m=\min\left(1,\sqrt{\frac{f}{2\sqrt{ab}}}\right),
+\]
+and, for \(X\in\{\tilde A,\tilde B\}\),
+\[
+X_{t+1}=X_t-\eta_t s_m
+\frac{\hat m_{X,t}}{\sqrt{\hat v_{X,t}}+10^{-8}}.
+\]
+Keep the stated Adam betas, zero decay, and warm-up. Start moments after rebalancing; bypass balancing for degenerate factors. Compute traces from \(AC\), factor norms and existing moments—no new SVD. Keep auxiliary-parameter rates separately controlled.
+
+For a clean attribution experiment, first test **unrebalanced** \(\eta_m=\eta/\sqrt{R_m}\).
+
+Comparisons:
+
+- **Per-factor rates:** equal predicted budgets give \(\eta_B=\eta\sqrt{f/(2b)}\), \(\eta_A=\eta\sqrt{f/(2a)}\). Small denominators require caps; unrestricted rates can produce large nonlinear terms.
+- **Rebalancing alone:** insufficient. Using class aggregates illustratively, optimal \(c\) is approximately 1.9–3.9; fc2’s residual \(\sqrt R\) remains approximately **6.6**.
+- **Freeze A:** poorly targeted. B-side accounts for **93–99.6%** of predicted squared movement. It also prevents learning new input directions.
+- **Scaled/Riemannian GD:** more geometrically principled, but requires damping weak singular modes and incorporating the input metric. Ordinary Adam applied after gradient preconditioning can cancel diagonal scaling; it is not automatically Riemannian Adam.
+- **Train whitened \(A'\):** may improve conditioning, but leaves initial B-side amplification unchanged. Dense inverse-whitening adds cost, and poorly estimated small eigenvalues remain dangerous.
+
+## 5. Inconsistencies and limitations
+
+- **The −3.8 U claim mixes experiments.** `e021_r1_table.txt` assigns −3.78 to subsequent **head refitting**. The matching width-LoRA heal is **−0.78**, per `CURRENT_STATE.md`.
+- `dw_out.txt` is absent; Frobenius decomposition measurements cannot be checked. The supplied files do not independently establish the quoted +10.8.
+- “Exactly initialised” means reproducing the **compressed construction**, not generally the teacher: exact pair reconstruction requires \(\mathrm{rank}(D)\le2r\).
+- \(R\) references each tied matrix’s **own rank and shape**, not width rank 88. Coverage differs: 12 versus 18 projections; fc2 is omitted from the displacement comparison.
+- `ALL R=14.71` is denominator-weighted. It implies fc2 contributes at most approximately **0.34%** of fresh-reference weight; verify those traces.
+- Milestone displacement is neither step size nor path length. Teacher-input local energy is not end-to-end functional distance.

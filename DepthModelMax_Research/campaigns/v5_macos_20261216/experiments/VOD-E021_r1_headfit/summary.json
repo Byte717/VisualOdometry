@@ -1,0 +1,183 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "error": null,
+  "time": "2026-12-25T15:11:51-0500",
+  "result": {
+    "experiment": "VOD-E021",
+    "registration": "VOD-PREREG Amendment 19 (VOD-E021 head re-fit by teacher-output distillation)",
+    "version": "headfit-1 (2026-12-25, track HF)",
+    "subjects": {
+      "SW-Wflap-uniform+bc": {
+        "tag": "SW-Wflap-uniform+bc",
+        "identity": {
+          "kind": "width",
+          "plan_dir": "DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan",
+          "plan_name": "Wflap-uniform+bc",
+          "plan_selected": "Wflap-uniform+bc",
+          "plan_sha256": "781dbf0d140a416e600745e4204d16e1beabb6ce0c06664fcba444494e25916b",
+          "plan_digest": "451a9861c214eb705c44327432d8b5187d8db9546722f5496850eac669f4dad4",
+          "plan_teacher_identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+          "keep": 2401,
+          "allocation": "uniform",
+          "criterion": "flap",
+          "bias_comp": true,
+          "comp": "",
+          "comp_digest": null,
+          "compressed_backbone": 221015320,
+          "harness_label": "vitl-W2401",
+          "backbone_sha256": "a15f101e6b6f30d20dc12e298d23fa4a4f9532aa3dbb7a4c35c8b0697c2f6d35",
+          "backbone_params": 221015320,
+          "tokens": 1200,
+          "deviations": [],
+          "spec": "width:DepthModelMax_Research/campaigns/v5_macos_20261216/experiments/VOD-E014_harness_plan"
+        },
+        "updates": 1000,
+        "final_heads_sha256": "876bcbe2c10befa66547b4acfd338c32269afda37d344804e33374ef33fee06c"
+      }
+    },
+    "deviations": [],
+    "cleanup": [
+      {
+        "time": "2026-12-25T15:11:51-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_r1_headfit/ckpt/SW-Wflap-uniform+bc/latest.pt",
+        "bytes": 318596619,
+        "reason": "SW-Wflap-uniform+bc complete (final heads in u1000.pt)"
+      },
+      {
+        "time": "2026-12-25T15:11:51-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_r1_headfit/trunk/SW-Wflap-uniform+bc",
+        "bytes": 2613913766,
+        "reason": "SW-Wflap-uniform+bc complete"
+      },
+      {
+        "time": "2026-12-25T15:11:51-0500",
+        "path": "/Users/Shared/Code/Projects/VisualOdometry/DepthModelMax_Research/.scratch/v5_macos_20261216/vod/headfit/VOD-E021_r1_headfit/targets",
+        "bytes": 1143487663,
+        "reason": "every subject complete"
+      }
+    ],
+    "stops": [],
+    "heads": {
+      "params": 26532904,
+      "tensors": 176,
+      "modules": [
+        "encoder.output_projections",
+        "neck",
+        "points_head",
+        "normal_head",
+        "mask_head",
+        "scale_head"
+      ],
+      "is_vitl": true,
+      "expected_vitl": 26532904,
+      "remap_output": "exp",
+      "tapped": [
+        5,
+        11,
+        17,
+        23
+      ]
+    },
+    "train_frames": {
+      "n_train": 132,
+      "n_dev_select": 104,
+      "train_groups": 33,
+      "dev_groups": 26,
+      "by_family": {
+        "ARKitScenes": 44,
+        "Argoverse2": 44,
+        "Taskonomy": 44
+      },
+      "buckets": [
+        0,
+        1,
+        11,
+        14,
+        19,
+        23,
+        28,
+        29,
+        30,
+        31,
+        35,
+        36,
+        37,
+        38,
+        42,
+        46,
+        51,
+        54,
+        58,
+        59,
+        62,
+        64,
+        70,
+        73,
+        74,
+        75,
+        77
+      ],
+      "ids_sha256": "7c2f589d196b92c6977639b431148f3991ab31f9a9ddc1dec3d844104efc8527",
+      "manifest_records_not_ok": []
+    },
+    "teacher": {
+      "identity": "sha256:280741fd09bc3f403ccff9967784c2a391b52d2c0742ae3efdb21d9f90cc1a01",
+      "backbone_sha256": "643f6f9b6bf352c207c790d82cab6e5f2b5afcd4834a9ba8bbbbaaf337c47e3c",
+      "heads_sha256": "750b0741d0f48fe139373abc521361af2481d14a8e2a26e87d67545dcdba10ad"
+    },
+    "cache_estimate": {
+      "trunk_per_subject": 2613789728,
+      "targets": 1143297584,
+      "frames": 132
+    },
+    "terms": [
+      "points",
+      "mask",
+      "scale",
+      "normal"
+    ],
+    "subject_tags": [
+      "SL",
+      "ST-F9r101w+ps+rma7b4c1693e",
+      "SE-VOD-E022_b2_heal_width_heads-u0250",
+      "SW-Wobs-global+ridge",
+      "SW-Wflap-uniform+bc"
+    ],
+    "subjects_done": [
+      "SL",
+      "ST-F9r101w+ps+rma7b4c1693e",
+      "SE-VOD-E022_b2_heal_width_heads-u0250",
+      "SW-Wobs-global+ridge",
+      "SW-Wflap-uniform+bc"
+    ],
+    "labels": {
+      "SL": [
+        "VOD-E021_r1_headfit-SL@u0000",
+        "VOD-E021_r1_headfit-SL@u0250",
+        "VOD-E021_r1_headfit-SL@u1000"
+      ],
+      "ST-F9r101w+ps+rma7b4c1693e": [
+        "VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0000",
+        "VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u0250",
+        "VOD-E021_r1_headfit-ST-F9r101w+ps+rma7b4c1693e@u1000"
+      ],
+      "SE-VOD-E022_b2_heal_width_heads-u0250": [
+        "VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0000",
+        "VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u0250",
+        "VOD-E021_r1_headfit-SE-VOD-E022_b2_heal_width_heads-u0250@u1000"
+      ],
+      "SW-Wobs-global+ridge": [
+        "VOD-E021_r1_headfit-SW-Wobs-global+ridge@u0000",
+        "VOD-E021_r1_headfit-SW-Wobs-global+ridge@u0250",
+        "VOD-E021_r1_headfit-SW-Wobs-global+ridge@u1000"
+      ],
+      "SW-Wflap-uniform+bc": [
+        "VOD-E021_r1_headfit-SW-Wflap-uniform+bc@u0000",
+        "VOD-E021_r1_headfit-SW-Wflap-uniform+bc@u0250",
+        "VOD-E021_r1_headfit-SW-Wflap-uniform+bc@u1000"
+      ]
+    }
+  },
+  "config_sha256": "322f7b8f27ac25812525afe86e1c231af97d63f1150499db107b38d6e6a58ee7"
+}
