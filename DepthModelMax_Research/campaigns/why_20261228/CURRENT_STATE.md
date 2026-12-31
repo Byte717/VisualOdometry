@@ -177,3 +177,6 @@ shape 3 % behind.  Sealed photos unopened; advised waiting for tonight's screens
 
 18:30 on 12-30: stage 14 fails for our design (shape 0.1035 against 0.1022; no repeats).  Copy's version running; if it
 passes, repeat its seeds and redo stage 11 with the fuller copy.
+
+20:45 on 12-30: stage 14 fails for the copy too (shape unchanged; raw -2.6 % on one seed).  Fuller copy seeds 1, 2 queued
+last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all_still_rooms, seeds 0,1,2, both readings.

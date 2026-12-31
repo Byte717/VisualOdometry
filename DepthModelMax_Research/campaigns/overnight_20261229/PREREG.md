@@ -343,3 +343,9 @@ changes, training-photo size calibration, the copy at 16,000 steps (only if read
 photo; the win is vetoed if the mean raw difference (ours minus copy) is zero or above.
 
 **Queue:** these run after our ViT-B seeds 1 and 2 and before the ViT-B copy, which still follows the repeats.
+
+## Stage 14, addendum (20:45 on 12-30: both screens seen; no seed 1 or 2 with the loss has run)
+Both screens fail on shape, so no recipe changes.  The copy's raw error did fall, 0.2096 to 0.2042 on seed 0 (the copy's
+three rooms seeds span 0.208-0.211), and the loss is one of MoGe-2's own, so for fairness `moge_s_blur_fine` seeds 1 and 2
+are run at the END of the queue and stage 11's comparison is also reported against that fuller copy, by the same rules.
+The registered verdict is not replaced; if this reading is worse than "matches", that is said with every claim.

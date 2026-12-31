@@ -334,3 +334,13 @@ Differences, ours minus copy, with the 95 % interval over rooms and the t-interv
 
 Needed shape 3 % lower.  No effect we can detect, so our recipe stays; no repeats.  The copy's version runs next: its
 result matters for fairness, since the copy lacked one of MoGe-2's own losses.
+
+## Stage 14: the finest patch loss, the copy (20:40, 12-30): fails the screen on shape
+| copy, seed 0, lower read-out | rooms | with the finest loss | change |
+|---|---|---|---|
+| shape (without shared scenes) | 0.0994 (0.1003) | 0.0995 (0.1007) | none |
+| shape, real / rendered | 0.0886 / 0.1103 | 0.0871 / 0.1119 | -1.7 % / +1.5 % |
+| raw (without shared scenes) | 0.2096 (0.2182) | 0.2042 (0.2083) | -2.6 % (-4.5 %) |
+
+No recipe change.  Our rooms seed 0 (raw 0.1868) is still ahead of this fuller copy on the matched seed.  Two more seeds of
+the fuller copy are queued at the end (PREREG addendum).

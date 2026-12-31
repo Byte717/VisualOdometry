@@ -1017,5 +1017,57 @@
    "--source",
    "moge_b_blur_all_still_rooms_ema_s2__long"
   ]
+ },
+ {
+  "run": "moge_s_blur_fine_all_still_rooms_s1__long",
+  "module": "remote.fine",
+  "args": [
+   "--model",
+   "moge_s_blur_fine",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "1",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "moge_s_blur_fine_all_still_rooms_ema_s1__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_fine_all_still_rooms_s1__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_fine_all_still_rooms_s1__long"
+  ]
+ },
+ {
+  "run": "moge_s_blur_fine_all_still_rooms_s2__long",
+  "module": "remote.fine",
+  "args": [
+   "--model",
+   "moge_s_blur_fine",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "2",
+   "--still",
+   "0.5",
+   "--ema-run",
+   "moge_s_blur_fine_all_still_rooms_ema_s2__long"
+  ]
+ },
+ {
+  "run": "reference_fit_blur_fine_all_still_rooms_s2__long",
+  "module": "remote.rescore_fit",
+  "args": [
+   "--source",
+   "moge_s_blur_fine_all_still_rooms_s2__long"
+  ]
  }
 ]
