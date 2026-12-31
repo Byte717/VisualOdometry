@@ -433,3 +433,14 @@ reaches the fine branch.  A fail is reported as a fail, with no repeat.
 GPU hours, whole brief beyond the queue: stage 17 about 3 h (ours seed 0, copy seed 0 about 2 h) up to 9 h with repeats;
 stage 18 well under 1 h; stage 19 about 2 h for the screen, up to about 6 h with repeats; the transplantation (if chosen)
 about 4 h; latency and memory profile about 0.5 h at an idle GPU.  Budget: about 24 h.
+
+Stage 18, clarification (10:50, before the full run; written after a six-photo smoke test of `geometry.py` on two models, which
+only showed that it runs: the first six real photos have no true depth jump above 0.1, so the boundary measures are empty
+for them, and on six rendered photos the jump F1 was 0.07 for ours and 0.35 for the copy, which I take as a reason to measure
+it properly, not as a result).  Point 2's boundary condition is evaluated on the photos that have true jumps.  If fewer than
+5 % of the real development photos have any, it is evaluated on the rendered set alone, and the report says so.
+
+Erratum (08:35 on 12-31): the clock times I wrote in the stage 17 header (08:50), its amendments (10:25), stages 18 and 19 (10:25)
+and the stage 18 clarification (10:50) were wrong.  The commits (git log) are stage 17 at 08:14, stages 18 and 19 and the
+amendments at 08:29; the clarification was appended at about 08:27, before the full run's first output (08:30).  Nothing
+else in them changes.  Every one of them was written before the result it covers.
