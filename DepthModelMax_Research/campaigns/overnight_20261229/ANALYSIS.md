@@ -494,3 +494,13 @@ is a real difference of this run, small in size; the raw difference is nothing. 
 The zero-started rotation gates moved little (mean |gate| 0.0108, largest 0.077 over 768 values; the angle gain is 4 x gate): the model learned a small rotation and it did not help.  Giving the true camera in the encoder (K) changes raw by -0.0001
 and size by +0.0001: the model barely reads the camera it is given (the baseline's own K and U scores are as close).  NYU (exposed, diagnostic only, not used for ranking): raw U 0.131 against 0.142.  Decision (registered): no promotion to three seeds; p3 stays as the reference
 for the camera-aware claim, which needs p1 and cc.
+
+## Stage 21, screen 2 of 6: cc (the camera rays as input features to block 9, no rotation), seed 0 (12:36 on 12-31; same protocol as screen 1)
+| | S (arkit / hypersim) | raw | size |
+|---|---|---|---|
+| cc, U | 0.1056 (0.0922 / 0.1190) | 0.1925 | 0.1387 |
+| cc, K | 0.1055 | 0.1897 | 0.1356 |
+| p3, U (screen 1) | 0.1043 (0.0920 / 0.1165) | 0.1870 | 0.1395 |
+| baseline seed 0, U | 0.1022 (0.0925 / 0.1118) | 0.1868 | 0.1370 |
+Screen: not passed.  The control that gives the camera to the tokens as features is 3.3 % worse in shape than the baseline's own seed (rendered rooms +0.0072, real rooms unchanged) and its raw error is within the seed spread (+0.006).  So in this single run
+neither way of putting the camera in the encoder (p3 by rotation, cc by features) helped; the two are within 0.0013 of each other in shape.  The camera-aware claim remains open for p4 (principal point and angles) against p1 and cc.
