@@ -69,7 +69,7 @@ def architecture() -> None:
         ax[k].spines[['top', 'right']].set_visible(False)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=MUTED, label='ViT encoder (same in both)'), Patch(color=OURS, label='after the encoder: ours'),
-                        Patch(color=THEIRS, label='after the encoder: MoGe-2 copy')], frameon=False, fontsize=8, ncol=3, loc='lower center', bbox_to_anchor=(0.5, -0.08))
+                        Patch(color=THEIRS, label='after the encoder: MoGe-2 copy')], frameon=False, fontsize=8, ncol=3, loc='lower center', bbox_to_anchor=(0.5, -0.2))
     fig.suptitle('Where the parameters and FLOPs are (measured, `architecture_components.json`)', fontsize=10)
     save('fig_architecture_cost', rows, fig)
 
