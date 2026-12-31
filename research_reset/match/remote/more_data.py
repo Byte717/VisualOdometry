@@ -24,7 +24,11 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-ROOT = REPO / 'DepthModelMax_Research/.scratch/more_data_20261228'
+# A later round reads and writes a different folder (MORE_DATA_ROOT), skips every visit already listed in the
+# frames.jsonl files named by MORE_DATA_SKIP (os.pathsep-separated), and may set a smaller byte cap (MORE_DATA_ARKIT_CAP).
+# With none of the three set, this is the first round exactly as it ran.
+ROOT = Path(os.environ.get('MORE_DATA_ROOT') or REPO / 'DepthModelMax_Research/.scratch/more_data_20261228')
+SKIP = [Path(p) for p in os.environ.get('MORE_DATA_SKIP', '').split(os.pathsep) if p]
 os.environ['JEPA_SCRATCH'] = str(ROOT)              # the shared download ledger goes with the data
 
 import cv2  # noqa: E402
@@ -34,7 +38,8 @@ from research_reset.match import bench, frames, hypersim  # noqa: E402
 from research_reset.prep import net                 # noqa: E402
 from research_reset.vodepth import cohort           # noqa: E402
 
-ARKIT_VISITS, ARKIT_FRAMES, ARKIT_CAP = 400, 50, 12_000_000_000
+ARKIT_VISITS, ARKIT_FRAMES = 400, 50
+ARKIT_CAP = int(os.environ.get('MORE_DATA_ARKIT_CAP') or 12_000_000_000)
 HYPERSIM_SCENES, HYPERSIM_CAP = 150, 4_000_000_000
 HOLDOUT_SKIP = 150          # VOD-E038 holds out 80 ARKit visits (after dropping some build visits): the first 150 cover them
 SEED = 'more-data-20261228'
@@ -78,6 +83,8 @@ def arkit_jobs(store) -> list:
     listed = sorted({r['visit_id'] for r in upsampling if trainable(r)})
     held = set(net.deterministic_pick(listed, lambda g: 'ARKitScenes:%s' % g, HOLDOUT_SKIP, 'e038hold'))
     used = {r['group'] for r in existing('arkit_vga')}
+    for path in SKIP:                                       # an earlier round's rooms (its confirmation rooms included)
+        used |= {json.loads(line)['group'] for line in path.read_text().splitlines()}
     visits = collections.defaultdict(list)
     for r in raw:
         if trainable(r) and r['sky_direction'] in small.ROLL and r['visit_id'] not in held and r['visit_id'] not in used:
@@ -91,11 +98,14 @@ def arkit_jobs(store) -> list:
     return jobs
 
 
-def arkit(limit) -> int:
+def arkit(limit, plan=False) -> int:
     frames.DATA, frames.CAP = ROOT / 'arkit_vga', ARKIT_CAP       # the fetcher reads these when it runs
     store = frames.make_store()
     jobs = arkit_jobs(store)
     target = min(limit or ARKIT_VISITS, len(jobs))
+    if plan:                                                # count only: no photo is fetched
+        print('plan: %d videos would be fetched, cap %.2f GB, into %s' % (target, ARKIT_CAP / 1e9, frames.DATA), flush=True)
+        return 0
     rows, good, failed, started, start_bytes = [], 0, [], time.time(), store.state['bytes']
     queue, running, full = iter(jobs), {}, False
 
@@ -202,9 +212,12 @@ def main(argc: int, *argv: str) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('source', choices=('arkit', 'hypersim'))
     ap.add_argument('--limit', type=int, default=None, help='only this many videos or scenes (a trial)')
+    ap.add_argument('--plan', action='store_true', help='ARKit only: list how many videos would be fetched, then stop')
     a = ap.parse_args(argv[1:])
     cv2.setNumThreads(1)
-    return arkit(a.limit) if a.source == 'arkit' else hyper(a.limit)
+    if a.plan and a.source != 'arkit':
+        ap.error('--plan is for arkit only')
+    return arkit(a.limit, a.plan) if a.source == 'arkit' else hyper(a.limit)
 
 
 if __name__ == '__main__':
