@@ -504,3 +504,14 @@ for the camera-aware claim, which needs p1 and cc.
 | baseline seed 0, U | 0.1022 (0.0925 / 0.1118) | 0.1868 | 0.1370 |
 Screen: not passed.  The control that gives the camera to the tokens as features is 3.3 % worse in shape than the baseline's own seed (rendered rooms +0.0072, real rooms unchanged) and its raw error is within the seed spread (+0.006).  So in this single run
 neither way of putting the camera in the encoder (p3 by rotation, cc by features) helped; the two are within 0.0013 of each other in shape.  The camera-aware claim remains open for p4 (principal point and angles) against p1 and cc.
+
+## Stage 21, screen 3 of 6: p1 (gated axial 2D RoPE, no camera), seed 0 (13:39 on 12-31; same protocol)
+| | S (arkit / hypersim) | raw | size |
+|---|---|---|---|
+| p1, U | 0.1036 (0.0926 / 0.1147) | 0.1870 | 0.1383 |
+| p1, K | 0.1036 | 0.1859 | 0.1375 |
+| p3 / cc, U | 0.1043 / 0.1056 | 0.1870 / 0.1925 | 0.1395 / - |
+| baseline seed 0, U | 0.1022 (0.0925 / 0.1118) | 0.1868 | 0.1370 |
+Screen: not passed.  Gates: mean |gate| 0.0089, largest 0.058 (smaller than p3's).  Rotation without any camera is as good as the camera version: p3's gain over p1 on protocol K is -0.6 % in shape (p3 is not better) and over cc +1.2 %; the registered claim
+(p3 or p4 at least 2 % better than both p1 and cc, not worse on U) does not hold for p3.  All three arms are slightly worse than the baseline's own seed in rendered-room shape (+0.003 to +0.007) and equal in raw; none is outside what one extra seed could move
+except possibly cc's rendered shape.  Reading so far: in the last four blocks, neither a rotation nor camera features changes accuracy within eight thousand steps.  p4 (angles) runs next.
