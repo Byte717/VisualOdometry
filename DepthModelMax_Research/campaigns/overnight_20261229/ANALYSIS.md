@@ -437,3 +437,31 @@ Next to it, not part of the rule (exploratory, labelled so):
 - Size and raw error: we are better (size -0.033 / -0.025, raw -0.011 / -0.021), as in the verdicts.
 Smoke test note: I saw output for six real and six rendered photos of two models before the full run (only to check that it ran);
 the rules were already written and are applied unchanged.
+
+## Depth Pro copies: focal or shape? (audit tests 1 and 2, 12-31, existing files and CPU only)
+Test 1 (`tests/test_depthpro_roundtrip.py`, run on the 4080's CPU because the Mac environment has no `timm`; no weights): with the network replaced
+by an oracle that returns the exact canonical inverse depth and the true field of view, the copy's `predict` returns the true depth to under 1 %
+(the cost of resizing to the network grid and back) with the camera estimated and given, the two agree to 1e-4, a focal 10 % too long makes
+every depth exactly 10 % too long, and the loss target and loss are consistent (focal term 0, depth term under 2 % of the target's mean).
+One of my first expectations in the test was wrong (I had the direction of the focal effect reversed); the code was right and the test was corrected.
+So the representation and conversions of the copy are not the cause of its results (this supports audit item 2.1 and 1.2 by execution, not only by reading).
+
+Test 2 (`scripts/depthpro_focal_split.py`; first-round runs `depthpro_s*`, `moge_s`, 8,000 steps, seed 0, one run each, development photos plus NYU as an
+exposed diagnostic; intervals resample scenes; positive = Depth Pro copy worse; data in `analysis/depthpro_focal_split.json`):
+| set, run | raw U / raw K | focal cost (U - K) [95 %] | gap to MoGe-2 copy, camera given [95 %] | shape gap (scale-aligned) [95 %] |
+|---|---|---|---|---|
+| ARKit dev (30 scenes), depthpro_s | .343 / .293 | +.050 [+.018, +.085] | +.053 [+.029, +.078] | +.041 [+.035, +.048] |
+| ARKit dev, no focal branch | .291 / .288 | +.003 [-.021, +.028] | +.048 [+.024, +.073] | +.043 [+.037, +.049] |
+| ARKit dev, one ViT | .306 / .281 | +.025 [-.003, +.055] | +.041 [+.020, +.063] | +.041 [+.036, +.048] |
+| Hypersim dev (5 scenes only), depthpro_s | .276 / .261 | +.015 [-.024, +.054] | +.071 [+.029, +.100] | +.069 [+.041, +.096] |
+| Hypersim dev, no focal branch | .250 / .251 | -.001 [-.005, +.003] | +.060 [+.012, +.111] | +.063 [+.034, +.093] |
+| Hypersim dev, one ViT | .255 / .246 | +.009 [-.022, +.044] | +.056 [+.021, +.084] | +.058 [+.033, +.083] |
+| NYU (215 scenes; diagnostic), depthpro_s | .238 / .173 | +.065 [+.053, +.076] | +.036 [+.029, +.044] | +.039 [+.036, +.042] |
+Reading (observed): the shape gap to the MoGe-2 copy is +0.04 AbsRel on ARKit and NYU and +0.06-0.07 on the rendered set, every interval above zero, and it is the same
+for all three Depth Pro variants; with the true camera the raw gap is almost the same size.  An oracle focal removes 0.00-0.065 of raw error
+(significant only for the jointly trained `depthpro_s`: +.050 on ARKit, +.065 on NYU), which is 36 % of its raw gap on ARKit and 58 % on NYU but 15 % on the
+rendered set (not significant, five scenes); for the other two variants it removes 0-17 % (or nothing).  The conclusion of the audit stands, now with intervals:
+**the Depth Pro copies' deficit is mainly relative geometry; the focal estimate adds a secondary cost for the jointly trained variant.**
+Limits: one run per variant at one seed; the comparison copy is the older `moge_s` first-round run, not the rooms recipe; five rendered scenes.
+Not run: audit tests 3-6 (clamp fractions, per-term gradients, frozen-feature token-budget probe, released-model re-scoring with K); no Depth Pro training in this campaign
+so far, as the brief asks, because the baseline's shape deficit is not yet explained or repaired (a bigger token grid per crop is the first thing to screen, see PRIOR_ART / audit 2.4).
