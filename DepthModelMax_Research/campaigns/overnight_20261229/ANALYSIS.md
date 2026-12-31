@@ -380,3 +380,13 @@ Every pair of seeds favours ours on raw, shape and size.  The word must hold on 
 
 Needed shape 4 % lower.  No repeats.  All four reviewers expected a gain.  A guess at why, not tested: the teacher was
 trained on the same photos, so on them it repeats what the labels already say.
+
+## Stage 16 screen: 1,600 image tokens (05:05, 12-31): fails
+`detail12_moge5_blur_1600`, seed 0, against our rooms three-seed means.
+| development, camera guessed; lower is better | 1,200 tokens | 1,600 tokens | change |
+|---|---|---|---|
+| shape, both (without shared scenes) | 0.1021 (0.1043) | 0.1052 (0.1087) | +3 % (+4 %) |
+| shape, real / rendered | 0.0914 / 0.1128 | 0.0922 / 0.1183 | +1 % / +5 % |
+| raw (without shared scenes) | 0.1936 (0.1935) | 0.1896 (0.1898) | within the seed spread |
+
+Needed shape 3 % lower.  No repeats.  None of the three screens of our ViT-S (finest loss, taught, more tokens) helped.

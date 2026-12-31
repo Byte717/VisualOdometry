@@ -188,3 +188,6 @@ last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all
 photos, "beats" without shared scenes, so "matches".  Running: taught screen.
 
 03:45 on 12-31: taught screen fails (shape 0.1049 against 0.1021).  Running: 1,600-token screen.
+
+05:05 on 12-31: 1,600-token screen fails.  All three ViT-S screens failed; recipe unchanged.  Running: mirrored scoring
+(reading B), then the ViT-B copy (about 9 h), fuller copy seeds; queue ends about 19:00.
