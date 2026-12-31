@@ -228,3 +228,8 @@ the stage 22 screens: three alignment jobs (plain linear, hybrid, exact class ro
 (copy 35.1 M / 351).  Stated before results: expected no screen pass (stage 18: fine band 7 % of shape energy; photos are 480 x 640, so the 2x grid is an upsampling).  The rooms lists
 (merged_train_20261230, tilt_data_20261230) must stay on the 4080 until stages 21-23 have run.  A slip while editing PREREG replaced it by the new text only; restored from the last commit with the new section
 appended (no line lost, checked: 563 + 31 lines, none deleted).
+
+09:48 on 12-31: stage 24 (brief B phase 3, how the scale is found) registered before any run and queued between stage 22 and stage 23: the copy's seed-0 network is frozen except a new scale head
+(h_cls control, h_pool, h_pool_k), `remote/scalehead.py` with 6 tests.  Motivation, observed on existing runs and written into ANALYSIS ("Scale or shape"): our scale error is lower than the copy's (real rooms,
+camera guessed, +0.033 [+0.017, +0.048] in the copy's disfavour), the copy's shape is better (0.0880 against 0.0914 on real rooms), raw is level.  Also written: `scripts/screen_decision.py` (applies the registered rules of
+stages 21-23), `scripts/camrope_gates.py` (final size of the zero-started gates), `scripts/size_decomposition.py`.  Queue now 117 jobs; the ViT-B copy seed 1 ends about 10:25, then stage 21 starts.

@@ -592,3 +592,25 @@ Failure modes to check, not assume: the branch is ignored by the decoder (its pr
 D unstable in training without alignment; batch and step time doubling makes 8,000 steps expensive (time per arm recorded).
 Queue: after the stage 21 and 22 screens: align (plain, hybrid, exact-class), then D (needs the aligned file), B, C.  Run names `dual_align_<kind>__long`, `<model>_all_still_rooms__long`.  The metric-reconstruction comparison (phase 3) and the optimisation phase (phase 4)
 of the brief are registered separately and only after these results; phase 3's oracle-focal gate is already answered above (nothing to gain for our model).
+
+## Stage 24: how the scale is found (owner brief B, phase 3; written 09:47 on 12-31, before any head ran or any number of it existed)
+Observed first (ANALYSIS.md, "Scale or shape", existing three-seed runs, development photos, own read-outs): our model's scale error (|median log(pred/true)| per photo) is lower than the copy's, camera guessed 0.1397
+against 0.1686 (copy minus ours +0.033 [+0.017, +0.048] over 30 real-room scenes; +0.025 [-0.001, +0.052] over the 5 rendered scenes), camera given 0.1402 against 0.1559 (+0.012 [+0.003, +0.022]; rendered +0.019 [+0.005, +0.033]);
+the copy's shape (scale-aligned AbsRel) is lower, 0.0991 against 0.1021.  Raw AbsRel mixes the two and its difference does not exclude zero.  So the copy's scale mechanism (class token -> MLP) looks like its weaker half.
+Question: is that the head's input and form, or the trunk?  Test (code `remote/scalehead.py`, tests `tests/test_scalehead.py`, 6 pass): the copy's seed-0 rooms run (`moge_s_blur_all_still_rooms__long`, step 8,000) is frozen completely, its scale head dropped, a new head
+trained 1,500 steps (batch 8, rooms lists, still 0.5, learning rate 2e-4 for the head only, seed 0, the copy's own scale loss; every other term has no trainable input), so the shape prediction is identical across heads:
+  h_cls     the copy's head (same layers, class token), retrained from random weights: the control
+  h_pool    LayerNorm + MLP on [class token, mean of the last block's patch tokens] (768 inputs), the inputs of our scene head
+  h_pool_k  h_pool plus log(fx / width) of the true camera and a flag, the camera hidden from half the training photos; flag 1 at test only when K is given (brief: "scale MLP with focal-conditioned camera information")
+Not tested here (stated): Depth Pro's canonical-inverse-depth/focal conversion as a head (it needs the focal estimate in the loop; our model's own scene head is that mechanism and is the reference), and per-pixel ray inputs (a per-photo scale does not need them;
+rays would matter for a per-pixel scale, which is the brief's phase 4 residual decoder, not built).
+Reference numbers (the same trunk, seed 0, original head): size U 0.1722, K 0.1556; ours seed 0: U 0.1370, K 0.1370; ours three-seed means U 0.1397, K 0.1402.
+Checks and rules, fixed now:
+  validity  h_cls must return a size error (protocol U, dev mean of both sets) within 10 % of 0.1722 (0.155 to 0.189); outside, retraining a head on the frozen trunk does not reproduce the original and no conclusion about heads is drawn.
+  shape     scale-aligned AbsRel must be the same for all heads within 0.0005 (U protocol; the shape does not depend on the head) - a sanity check of the freezing, not a result.
+  pooled input matters if size error of h_pool <= 0.85 x that of h_cls (protocol U);  camera input matters if size error of h_pool_k <= 0.90 x that of h_pool on protocol K (camera given);
+  "explains our scale advantage" only if the best head reaches size error <= 0.150 (protocol U), i.e. closes at least 80 % of the 0.1722 - 0.1370 gap; otherwise the advantage lies elsewhere (the trunk's features from four taps and twelve blocks, the canonical field with an
+  explicit focal, or the loss) and the next test is a transplant in the other direction (our scale mechanism on the copy's trunk with its decoder), which stage 20's cells do not contain.
+Expectation before seeing anything: mean patch tokens add layout information, so h_pool should help somewhat (5-15 %), h_pool_k help little (the focal is a small part of the scale error: our own model gains nothing from the true K); I would not be surprised if
+no head reaches 0.150.  Single seed of one trunk: a difference under about 0.01 in size error is not evidence (seed spread of the original runs 0.164-0.172).
+Cost: three jobs of about 20 minutes (train + score), after the stage 22 screens and before stage 23.  `--make` writes `scalehead_trunks/copy_full.pt` (the trunk's weights without its head, about 140 MB) on the 4080 only; deleted at the end of the stage with a ledger line.

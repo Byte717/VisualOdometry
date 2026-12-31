@@ -465,3 +465,19 @@ rendered set (not significant, five scenes); for the other two variants it remov
 Limits: one run per variant at one seed; the comparison copy is the older `moge_s` first-round run, not the rooms recipe; five rendered scenes.
 Not run: audit tests 3-6 (clamp fractions, per-term gradients, frozen-feature token-budget probe, released-model re-scoring with K); no Depth Pro training in this campaign
 so far, as the brief asks, because the baseline's shape deficit is not yet explained or repaired (a bigger token grid per crop is the first thing to screen, see PRIOR_ART / audit 2.4).
+
+## Scale or shape: our model against the MoGe-2 copy (observed, three seeds each, existing runs; `scripts/size_decomposition.py`, data `analysis/size_decomposition.json`)
+Protocol: rooms recipe (8,000 steps, ViT-S), development photos, both models' own read-outs, three seeds averaged per photo, paired per photo, intervals from scenes resampled with replacement (2,000 draws; 30 real-room scenes, 5 rendered scenes;
+only five rendered scenes, so those intervals are wide).  size = |median log(pred / true)| of a photo (the global scale), shape = scale-aligned AbsRel, raw = AbsRel.  "copy - ours" > 0 means ours is better.
+| measure | camera | ARKit rooms (30 scenes): ours / copy, copy - ours [interval] | Hypersim (5 scenes): ours / copy, copy - ours [interval] |
+|---|---|---|---|
+| size | guessed (U) | 0.1634 / 0.1963, +0.033 [+0.017, +0.048] | 0.1160 / 0.1408, +0.025 [-0.001, +0.052] |
+| size | given (K) | 0.1659 / 0.1783, +0.012 [+0.003, +0.022] | 0.1145 / 0.1335, +0.019 [+0.005, +0.033] |
+| shape | U | 0.0914 / 0.0880, -0.0035 [-0.0061, -0.0010] | 0.1128 / 0.1103, -0.0025 [-0.0059, +0.0010] |
+| shape | K | 0.0914 / 0.0869, -0.0045 [-0.0066, -0.0023] | 0.1128 / 0.1088, -0.0040 [-0.0077, -0.0004] |
+| raw | U | 0.2127 / 0.2258, +0.013 [-0.004, +0.029] | 0.1745 / 0.1963, +0.022 [-0.005, +0.049] |
+| raw | K | 0.2171 / 0.2184, +0.001 [-0.009, +0.011] | 0.1722 / 0.1852, +0.013 [-0.004, +0.030] |
+Reading: the copy's relative geometry is better (the interval excludes zero on real rooms with either camera protocol); our model's global scale is better (the interval excludes zero on real rooms in both protocols and on rendered rooms with the camera given);
+raw AbsRel, which mixes the two, is level (intervals include zero), which is what the earlier verdicts ("level, not proven within 5 %") saw.  Giving the copy the true camera narrows its scale gap (0.033 -> 0.012 on real rooms) but does not close it, and our own model
+gains nothing from the true camera (U 0.1634, K 0.1659 on real rooms): its scale is not limited by its focal guess.  Per seed, size error U: ours 0.137, 0.142, 0.140; copy 0.172, 0.170, 0.164 (no overlap; K: ours 0.137, 0.141, 0.143; copy 0.156, 0.158, 0.154).
+What this does not say: why (head input, trunk features, canonical field, loss): stage 24 splits the head from the rest.  Only the rooms recipe at 8,000 steps on one data list is covered.
