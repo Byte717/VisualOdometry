@@ -515,3 +515,17 @@ neither way of putting the camera in the encoder (p3 by rotation, cc by features
 Screen: not passed.  Gates: mean |gate| 0.0089, largest 0.058 (smaller than p3's).  Rotation without any camera is as good as the camera version: p3's gain over p1 on protocol K is -0.6 % in shape (p3 is not better) and over cc +1.2 %; the registered claim
 (p3 or p4 at least 2 % better than both p1 and cc, not worse on U) does not hold for p3.  All three arms are slightly worse than the baseline's own seed in rendered-room shape (+0.003 to +0.007) and equal in raw; none is outside what one extra seed could move
 except possibly cc's rendered shape.  Reading so far: in the last four blocks, neither a rotation nor camera features changes accuracy within eight thousand steps.  p4 (angles) runs next.
+
+## Stage 21, screen 4 of 6: p4 (RoPE on atan x, atan y: angles carry the principal point), seed 0 (14:42 on 12-31; same protocol)
+| arm (seed 0, U) | S (arkit / hypersim) | raw | size |
+|---|---|---|---|
+| p4 | 0.1026 (0.0925 / 0.1128) | 0.1883 | 0.1388 |
+| p1 (rotation, no camera) | 0.1036 (0.0926 / 0.1147) | 0.1870 | - |
+| p3 (rotation, camera-normalised) | 0.1043 (0.0920 / 0.1165) | 0.1870 | 0.1395 |
+| cc (camera as features) | 0.1056 (0.0922 / 0.1190) | 0.1925 | - |
+| baseline seed 0 | 0.1022 (0.0925 / 0.1118) | 0.1868 | 0.1370 |
+Screen: not passed (needs S <= 0.0970 or raw <= 0.1839).  p4 is the closest to the baseline of the four (shape +0.0004, raw +0.0015, both inside a run's spread).  Gates: mean |gate| 0.0109, largest 0.072.
+Camera-aware claim (p4 at least 2 % better in shape on protocol K than BOTH p1 and cc, and not worse on U): p4 against p1 +1.0 %, against cc +2.8 %: the claim does not hold (it fails on p1).  Ordering of the four in shape, p4 < p1 < p3 < cc, is
+what the camera-aware idea would predict only for p4 against cc; the differences between p4, p1 and p3 are at most 0.0017, i.e. a few seed spreads of the shape measure (0.0006) but single seeds each, so I do not rank them.
+Open: the consistency measurement under zoom, crop, resolution and aspect changes is running now for the baseline seeds, the copy and p3, cc, p1, p4; the registered retention rule (consistency at least 25 % lower, scene intervals excluding zero, S not worse than +2 %)
+is the only route left for these arms.
