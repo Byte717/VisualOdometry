@@ -199,3 +199,8 @@ photos, "beats" without shared scenes, so "matches".  Running: taught screen.
 
 08:50 on 12-31: stage 17 (second doubling of real rooms, about 8.2 GB, 389 rooms) drafted in PREREG and waiting for the owner's
 word on the download.  Rendered scenes are used up (7 left).
+
+10:25 on 12-31: owner's new brief saved (overnight_20261229/BRIEF_20261231.md).  Download of unused ARKit rooms approved and
+running on the 4080 (more_rooms_20261231, cap 9.5 GB).  Three read-only write-ups with agents (ARCHITECTURE.md, PRIOR_ART.md,
+DEPTHPRO_AUDIT.md).  geometry.py (stage 18) and the paired-seed confirm.py are written and tested on the Mac; stage 18 and
+19 registered before any result.  Sealed photos untouched.

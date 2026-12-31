@@ -374,3 +374,62 @@ seed below zero).  A fail is reported as a fail, with no repeat.
 Cost after the current queue ends (about 17:25): ours 3 h at three seeds, copy 6 h at three seeds, so about 02:30 on 1-1
 if all pass; one hour if the screen fails.
 Not tested by this round: scene size on the rooms (reported, cannot pass or fail), the confirmation photos (stay sealed).
+
+## Stage 17, amendments from the owner's brief of 12-31 (`BRIEF_20261231.md`; written 10:25, the download is running, no run on it started)
+The owner approved the download.  Added: (a) the MoGe-2 copy's seed 0 on the larger list runs whatever our screen shows, so
+that "does more scene variety help both designs" has a copy reading at all; seeds 1 and 2 of both follow only on a pass
+(rules above unchanged); (b) the primary comparison keeps the sampling protocol (batch 6 real + 2 rendered, still views
+0.5) and 8,000 steps, so the number of photos shown (64,000) is equal across lists; reported next to it: the share of the
+list that is shown at least once (64,000 draws from about 43,000 real + 16,000 rendered photos instead of 24,000 + 16,000),
+wall-clock minutes per run, and the steps/minute; (c) equal steps and equal training time coincide here (same network,
+same steps), so no second reading.  The fetch yields fewer rooms than listed if videos fail; the count that arrives is
+what is reported.
+
+## Stage 18: where does our relative geometry lose? (written 10:25 on 12-31, before any run of `remote/geometry.py`)
+Question.  Our model ties or beats the MoGe-2 copy on raw error but the copy is about 3 % ahead on scale-aligned error
+("shape", stage 11), and about 8 % ahead at ViT-B (0.0801 against 0.0870; copy seed 0 only so far).  Which part of the
+error carries that gap?  Measurement only; no training.  Runs scored (development photos, last weights, inference):
+ours rooms seeds 0-2 (`detail12_moge5_blur_all_still_rooms[_s1,_s2]__long`), the copy's fitted readout
+(`reference_fit_blur_all_still_rooms[_s1,_s2]__long`) and its own readout (`moge_s_blur_all_still_rooms[_s1,_s2]__long`),
+the per-seed readout being the one with the lower raw error, as in the verdict; later the ViT-B pair.  Photos matched by id.
+Quantities (definitions in the file's docstring): log error e = log(prediction) - log(truth); its energy mean(e^2) split
+exactly into global (the size of the whole scene), coarse (80 x 80 px cells), mid (20 x 20 px) and fine (below 20 px);
+scale-aligned error on true-depth jumps (|log depth step| > 0.1, grown 2 px) and on smooth pixels; jump F1 within 2 px;
+five distance strata; scale-aligned error after averaging to 20 px cells; the camera-given reading (oracle focal) next to
+the camera-guessed one; the oracle global scale is the scale-aligned reading.
+Gap.  For each set (real, rendered): T = energy(ours) - energy(copy) summed over coarse + mid + fine, camera guessed, seeds
+averaged per photo, scenes resampled for a 95 % interval (`geometry --compare`).  Fine share f = (fine part of T) / T,
+with the two sets' T and fine parts added.
+Decision, fixed now:
+ 1. The gap is "reproduced" if T > 0 in both sets with each interval above zero.  If not, the shape gap in scale-aligned
+    AbsRel is not visible in log-error energy, the challenger is not trained, and the single next experiment is chosen and
+    registered separately before it runs.
+ 2. If reproduced and f >= 0.5 and the relative excess of ours over the copy in scale-aligned AbsRel on boundary pixels
+    exceeds that on smooth pixels by at least 3 points (e.g. +9 % against +6 %): fine detail is "demonstrably missing":
+    the constrained-detail challenger (stage 19) is built and screened.
+ 3. If reproduced and f < 0.5, or f >= 0.5 without the boundary excess: the gap is mostly coarse or non-edge: the
+    challenger is not trained.  The single experiment is the decoder transplantation (our decoder on the copy's trunk
+    features and the copy's decoder on ours, through a trained linear adapter, short runs), unless the numbers point
+    elsewhere; then it is registered before it runs.
+ 4. Reading the rest (stated now, not a test): if the share of the gap that survives at 20 px cells is at least 70 % of
+    the full-resolution gap, the loss is in coarse geometry.  If the ViT-B pair shows the same band shares as the ViT-S pair,
+    a larger encoder does not remove the cause (so it is not encoder capacity).  If the camera-given gap equals the
+    camera-guessed gap, focal guessing is not the cause.  Supervision effects are read from runs already made (ours with
+    MoGe-style losses against ours with the plain loss, the copy with our simple loss against its own: stage 3 to 5 records),
+    not repeated.
+
+## Stage 19 (conditional on Stage 18, point 2): constrained hierarchical detail decoding (thresholds fixed now)
+Arms, same seed 0, rooms list (or the larger list if stage 17 adopted it first, all three on the same one), 8,000 steps,
+same batch, losses and photos: A = `detail12_moge5_blur` (the baseline, already run: three-seed means ARKit shape 0.0914,
+Hypersim 0.1128, raw 0.1936); B = A plus a fine branch, unconstrained residual R; C = B with R made zero-mean inside every
+coarse cell.  log depth = s + G + R.  B and C must have identical parameter counts and inputs (checked in a test); the
+constraint is a parameter-free subtraction.  Screen for C, against A's three-seed means: shape at least 5 % lower, raw at
+most 2 % worse (<= 0.1975), neither set's shape more than 2 % worse; and the constraint is credited only if C's shape is at
+least 2 % lower than B's.  Size limits: at most 25 M parameters and 110 GFLOP at 640 x 480 by `remote/cost.py`'s protocol.
+A pass runs seeds 1 and 2 of C (and of B if B passes the A comparison), then the copy comparison uses the stage 6 verdict
+unchanged.  Numerical checks before any run: zero cell means to 1e-6, the sum rebuilds log depth, the gradient is finite and
+reaches the fine branch.  A fail is reported as a fail, with no repeat.
+
+GPU hours, whole brief beyond the queue: stage 17 about 3 h (ours seed 0, copy seed 0 about 2 h) up to 9 h with repeats;
+stage 18 well under 1 h; stage 19 about 2 h for the screen, up to about 6 h with repeats; the transplantation (if chosen)
+about 4 h; latency and memory profile about 0.5 h at an idle GPU.  Budget: about 24 h.
