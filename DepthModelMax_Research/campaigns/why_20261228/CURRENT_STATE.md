@@ -221,3 +221,10 @@ Queue on the 4080 is now: copy-B seed 1 (running) -> rescoring -> copy-B seed 2 
 in PREREG and queued behind the running ViT-B copy job (before its seed 2): code `remote/camrope.py` (32 tests: every variant starts as the baseline), consistency tool `remote/consistency.py` (3 tests),
 CPU preflights of p3, a2, p5 ran end to end (training, checkpoint, scoring) and were deleted.  Oracle-focal gate answered from stage 18 (no potential for our model).  Two agent reviews are in
 (PRIOR_ART_PE.md, PRIOR_ART_ATTENTION.md).  Next: stage 21 results as they arrive; then dual-resolution and linear-attention registrations (brief B), JetViT-style conversion for the latter.
+
+09:42 on 12-31: stage 23 (brief B: a local ViT-S 6 blocks at twice the token grid next to the MoGe-2 copy's global one; B tiles, C tiles with shared weights, D whole photo with linear attention) is
+registered in PREREG before any run, built in `remote/dualres.py` (10 tests), preflighted on the 4080 CPU (loss, backward, predict, every parameter learns; preflight outputs deleted) and queued after
+the stage 22 screens: three alignment jobs (plain linear, hybrid, exact class row; about 15 min each), then D, B, C.  Costs on the Mac CPU counters: B 46.6 M / 535 GFLOP, C 35.2 M / 535, D 46.6 M / 459
+(copy 35.1 M / 351).  Stated before results: expected no screen pass (stage 18: fine band 7 % of shape energy; photos are 480 x 640, so the 2x grid is an upsampling).  The rooms lists
+(merged_train_20261230, tilt_data_20261230) must stay on the 4080 until stages 21-23 have run.  A slip while editing PREREG replaced it by the new text only; restored from the last commit with the new section
+appended (no line lost, checked: 563 + 31 lines, none deleted).

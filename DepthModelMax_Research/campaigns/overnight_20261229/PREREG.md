@@ -561,3 +561,34 @@ Stage 21/22, amendment 1 (09:02, before any arm ran): two agent reviews are in (
     with a zero gate does start exactly and is the safe form: a3 is therefore built as V2 with a zero gate if a2 or the talking-heads arm shows a gain.
 (d) JetViT (arXiv 2605.26636, per the agent) linearises pretrained Depth Anything V2 and DINOv3 keeping two full-attention blocks and reports depth about equal to the original: the linear-attention stage (D, phase 2 of brief B) follows that recipe
     (normalised linear attention in all but two or three blocks, exact softmax row for CLS, per-block then feature alignment against the frozen original) and is registered before it runs.
+
+## Stage 23: a local ViT-S next to the global one, and linear attention (owner brief B; written 09:28 on 12-31, before any arm ran or any number of it existed)
+Question (brief B): does adding Depth Pro-style local features to the MoGe-2 copy, whose explicit metric scale (class token -> MLP) is kept, improve metric depth, and can the local
+pass be made cheap with attention that is linear in the number of tokens?  Code `remote/dualres.py`, tests `tests/test_dualres.py` (10, pass on the Mac CPU), costs counted on the Mac CPU with
+`remote/profile.py`'s counters (640 x 480, camera not given, fp32), not measured on the 4080.
+Base: the MoGe-2 copy `moge_s_blur` (35.10 M parameters, 351 GFLOP, the global ViT-S read at 1,200 tokens, scale MLP on its class token, five-level decoder whose finer levels see only the uv grid).
+Local branch: the photo at twice the token grid (60 x 80 tokens for the usual 30 x 40), a second ViT-S of **6 blocks** (the first six of DINOv2-S; features after blocks 3 and 6, summed after 1 x 1 projections to 64 channels)
+whose output joins the decoder's level 1 (also 60 x 80) next to the uv grid.  Six blocks, not twelve, because twelve cost about 4.5 times the global encoder per photo and the 8,000-step protocol would then take
+several hours per arm; the brief itself lists a shallower local encoder as a phase 4 step.  This is a deviation from "ViT-S", stated here.
+Arms (one seed each, seed 0, same recipe, rooms lists, 8,000 steps, batch 6 + 2, still 0.5, learning rates 1e-5 pretrained / 2e-4 new; the copy's loss and its own scale read-out, no fitted read-out):
+  A  = the existing copy `moge_s_blur_all_still_rooms` (global ViT-S + scale MLP): three seeds exist, no new run
+  B  `dual_b_blur`: separate local ViT-S, four overlapping tiles (2 patches overlap) of the 2x photo, each 30 x 40 tokens, softmax attention        46.58 M, 535 GFLOP
+  C  `dual_c_blur`: B with the local pass using the global encoder's own first six blocks (shared weights)                                        35.17 M, 535 GFLOP
+  D  `dual_d_blur`: separate local ViT-S, the whole 2x photo in one pass (4,800 tokens), linear attention phi = elu + 1, no crops                  46.58 M, 459 GFLOP
+     D starts from a linear-attention ViT aligned to the softmax one (`dualres --align`: per-block normalised MSE to the frozen softmax blocks at the 60 x 80 grid, 1,500 steps, batch 2, training photos, no labels;
+     ViT-AdaLA's first stage without its second and third); an unaligned D is not run unless the aligned one shows promise.
+  Phase 2 fidelity (cheap, no depth labels, three alignment jobs): final per-block alignment error of plain linear, hybrid (blocks 3 and 6 stay softmax), and exact-class-row + linear.  Training of the hybrid or
+  exact-class variants only if D passes its screen.
+Controls: A (above), and our model `detail12_moge5_blur` (22.94 M, 88.85 GFLOP), existing seeds.  GFLOP numbers are those of the counters; latency and VRAM only after a screen is passed.
+Reference (development, camera guessed U, own read-out, three seeds): copy S 0.0991 (arkit 0.0879, hypersim 0.1103), raw 0.2110; single copy runs S 0.0979-0.1000, raw 0.2082-0.2127.  Ours S 0.1021, raw 0.1936.
+Screen rule (brief C's, applied to the copy as the control): promote an arm to three seeds if (a) S <= 0.0941 (5 % under 0.0991) with raw <= 0.2152 (2 % over 0.2110), or (b) raw <= 0.2005 (5 % under) with S <= 0.1011 (2 % over).
+Equal-step comparisons only; an equal-compute copy (12,000 steps, the arms' 1.5x inference cost) is run only for an arm that passes, since an arm that loses at equal steps cannot win at equal compute.
+Measured for every arm: raw AbsRel, shape AbsRel, size error, boundary accuracy and band energies (`geometry.py`), camera/resolution consistency (`consistency.py`), parameters, GFLOP.
+What I expect before seeing anything (to be held against the result): scale and raw accuracy come from the global class token and are unaffected (raw within seed noise of the copy); stage 18 found that the finest band is 7 % (real) and 19 % (rendered) of the
+shape energy and that boundary pixels carry 12 % / 50 % of our gap to the copy, so even a branch that removed the whole fine-detail error would change S by about 1-2 %; and the photos are 480 x 640, so the 2x grid reads an
+upsampled photo (factor 1.75: no new information, only finer patches).  Predicted: B and C lower the fine band and the boundary error by a visible margin, S moves by less than 2 %, no arm passes the screen.
+D's linear attention loses some feature fidelity (reported by the alignment error) and is expected to trail B on S.
+Failure modes to check, not assume: the branch is ignored by the decoder (its projections' gradient and the neck's input weight norm are reported); tile seams (consistency of boundary error along tile borders is compared with its interior);
+D unstable in training without alignment; batch and step time doubling makes 8,000 steps expensive (time per arm recorded).
+Queue: after the stage 21 and 22 screens: align (plain, hybrid, exact-class), then D (needs the aligned file), B, C.  Run names `dual_align_<kind>__long`, `<model>_all_still_rooms__long`.  The metric-reconstruction comparison (phase 3) and the optimisation phase (phase 4)
+of the brief are registered separately and only after these results; phase 3's oracle-focal gate is already answered above (nothing to gain for our model).

@@ -1124,6 +1124,104 @@
   ]
  },
  {
+  "run": "dual_align_lin6__long",
+  "module": "remote.dualres",
+  "args": [
+   "--align",
+   "--steps",
+   "1500",
+   "--depth",
+   "6",
+   "--batch",
+   "2",
+   "--sources",
+   "arkit,hypersim"
+  ]
+ },
+ {
+  "run": "dual_align_hyb6__long",
+  "module": "remote.dualres",
+  "args": [
+   "--align",
+   "--steps",
+   "1500",
+   "--depth",
+   "6",
+   "--batch",
+   "2",
+   "--sources",
+   "arkit,hypersim",
+   "--keep",
+   "2,5"
+  ]
+ },
+ {
+  "run": "dual_align_cls6__long",
+  "module": "remote.dualres",
+  "args": [
+   "--align",
+   "--steps",
+   "1500",
+   "--depth",
+   "6",
+   "--batch",
+   "2",
+   "--sources",
+   "arkit,hypersim",
+   "--exact-cls"
+  ]
+ },
+ {
+  "run": "dual_d_blur_all_still_rooms__long",
+  "module": "remote.dualres",
+  "args": [
+   "--model",
+   "dual_d_blur",
+   "--encoder",
+   "dual_align_lin6__long/encoder.pt",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "dual_b_blur_all_still_rooms__long",
+  "module": "remote.dualres",
+  "args": [
+   "--model",
+   "dual_b_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
+  "run": "dual_c_blur_all_still_rooms__long",
+  "module": "remote.dualres",
+  "args": [
+   "--model",
+   "dual_c_blur",
+   "--sources",
+   "arkit,hypersim",
+   "--steps",
+   "8000",
+   "--seed",
+   "0",
+   "--still",
+   "0.5"
+  ]
+ },
+ {
   "run": "moge_b_blur_all_still_rooms_s2__long",
   "module": "remote.copyb",
   "args": [
