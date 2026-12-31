@@ -349,3 +349,28 @@ Both screens fail on shape, so no recipe changes.  The copy's raw error did fall
 three rooms seeds span 0.208-0.211), and the loss is one of MoGe-2's own, so for fairness `moge_s_blur_fine` seeds 1 and 2
 are run at the END of the queue and stage 11's comparison is also reported against that fuller copy, by the same rules.
 The registered verdict is not replaced; if this reading is worse than "matches", that is said with every claim.
+
+## Stage 17 (PROPOSED 08:50 on 12-31; nothing downloaded or queued; waits for the owner's word on the download)
+Question: does a second doubling of real rooms help, for both designs?  It is the data slope the full-scale decision needs.
+What the records say: 47 -> 407 ARKit rooms (stage 1, run 2) took ARKit shape error 0.272 -> 0.221 and was the largest single
+gain of the campaign; 113 -> 267 rendered scenes (stage 11) moved rendered shape 0.1227 -> 0.1128 and left ARKit at 0.0913
+-> 0.0914.  Rendered scenes are used up: 7 eligible scenes remain (1 ordinary camera, 5 tilted, 1 other), so only real
+rooms can grow.
+Supply (counted from the listings already on the 4080, no network): 389 unused ARKit visits (947 videos; the same
+rule as before, one video per visit), outside the 150 visits another study holds out, outside every development and
+confirmation room.  Cost, from the measured fetch of 400 visits (8.45 GB, 19,450 photos, 6 failures, 11 minutes): about
+8.2 GB and about 19,000 photos; rooms 407 -> about 790, ARKit photos 24,099 -> about 43,000.  Disk free 891 GB; the new
+folder is deleted after the last run that reads it (ledger entry in manifests).
+Change to code: `remote/more_data.py` reads the "already used" list only from the first download, so run again it would
+pick the same 400; a new `--skip` option (or a copy named for this round) must also exclude `more_data_20261228`.  Under
+`remote/`, so the training runs' code fingerprint is unchanged.
+Run 1: `detail12_moge5_blur --still 0.5`, seed 0, rooms list plus the new ARKit rooms, 8,000 steps, same batch (6 ARKit + 2
+rendered).  Reference (our rooms seeds 0-2): ARKit shape 0.0914, Hypersim shape 0.1128, raw 0.1936.  One-seed screen: passes
+if ARKit development shape is at most 0.0877 (4 % lower), Hypersim shape at most 0.1151 (2 % worse) and raw at most 0.1975
+(2 % worse).  A pass runs seeds 1 and 2; the list is adopted if their three-seed means meet the same limits.  Then the
+MoGe-2 copy trains on the same list, seeds 0-2, and the two are compared by stage 6's rules (margin 5 % of the copy's raw,
+all photos and without the two shared rendered scenes; "beats" needs the bootstrap and t-intervals below zero and every
+seed below zero).  A fail is reported as a fail, with no repeat.
+Cost after the current queue ends (about 17:25): ours 3 h at three seeds, copy 6 h at three seeds, so about 02:30 on 1-1
+if all pass; one hour if the screen fails.
+Not tested by this round: scene size on the rooms (reported, cannot pass or fail), the confirmation photos (stay sealed).

@@ -196,3 +196,6 @@ photos, "beats" without shared scenes, so "matches".  Running: taught screen.
 
 07:55 on 12-31: ViT-B copy seed 0: shape 0.0801 (clean 0.0844), raw 0.1799 (clean 0.1886), against ours ViT-B three-seed
 0.0870 / 0.1777.  Interim; seeds 1, 2 running.
+
+08:50 on 12-31: stage 17 (second doubling of real rooms, about 8.2 GB, 389 rooms) drafted in PREREG and waiting for the owner's
+word on the download.  Rendered scenes are used up (7 left).
