@@ -355,3 +355,17 @@ the fuller copy are queued at the end (PREREG addendum).
 
 By seed, raw 0.1695 / 0.1774 / 0.1862: the first was the luckiest.  Shape is steady (0.0849 / 0.0883 / 0.0879).  The
 bigger encoder buys shape; raw gains are smaller than the first run said.  Its opponent is the ViT-B copy (stage 15).
+
+## Stage 16, reading A: equal training time (02:30, 12-31; secondary, chosen after 2 of our 3 seeds were seen)
+Ours at 16,000 steps against the copy at 8,000, three seeds each, camera guessed, lower is better.
+| | every development photo | without the two shared scenes |
+|---|---|---|
+| raw, ours / copy | 0.1918 / 0.2097 | 0.1923 / 0.2190 |
+| raw difference [rooms], t | -0.0179 [-0.0347, -0.0006], [-0.0390, +0.0032] | -0.0267 [-0.0424, -0.0089], [-0.0521, -0.0013] |
+| shape, ours / copy | 0.0966 / 0.0992 | 0.1001 / 0.1013 |
+| shape difference [rooms] | -0.0025 [-0.0046, -0.0003] | -0.0012 [-0.0036, +0.0008] |
+| verdict | matches | beats |
+
+Every pair of seeds favours ours on raw, shape and size.  The word must hold on both readings, so it is "matches", not
+"beats" (the t-interval on all photos reaches +0.0032).  Training seconds: ours 7,049 / 7,085 / 7,204, copy 6,986 /
+7,230 / 6,993: 0.6 % longer on average, one pair 3 % longer.  Cannot open the sealed photos.

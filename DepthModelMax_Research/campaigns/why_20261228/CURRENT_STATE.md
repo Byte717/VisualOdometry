@@ -183,3 +183,6 @@ last; then run verdict.py against moge_s_blur_fine / reference_fit_blur_fine all
 
 00:20 on 12-31: stage 13 complete (ViT-B three seeds: shape 0.0870, raw 0.1777; ViT-S 0.1021, 0.1936).  Running: ours-S
 16k seed 2, then taught and 1,600-token screens, mirrored scoring, ViT-B copy, fuller copy seeds.
+
+02:30 on 12-31: stage 16 reading A in: ours-S 16k ahead of copy-S 8k on raw, shape, size in every seed pair; "matches" on all
+photos, "beats" without shared scenes, so "matches".  Running: taught screen.
