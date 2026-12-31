@@ -554,3 +554,8 @@ Camera probe (true camera in the read-out always; in the encoder: the true K, th
 Reading: p1's rows are identical (control: it never reads the camera).  p3 hardly reacts (its rotation gates are small: it learned to ignore the camera).  cc and p4 do use the camera in the encoder: a wrong camera costs them 0.002-0.012 in shape and up to 0.02 in raw on real rooms,
 a correct one gives them the lowest raw error of the group on real rooms (cc 0.1769, p4 0.1815, p1 0.1827, 150 photos, single seeds).  So the information is used, and wrong information hurts as much as right information helps; with the guessed camera it nets out to nothing.
 Not yet analysed: the change of the guessed focal against the ideal (stored per photo).
+
+## Stage 21, screen 5 of 6: p2 (gated RoPE with learned mixed frequencies, no camera), seed 0 (15:54 on 12-31; same protocol)
+p2, U: S 0.1039 (arkit 0.0924 / hypersim 0.1153), raw 0.1864, size 0.1373; K: S 0.1039, raw 0.1840.  Gates: mean |gate| 0.0080, largest 0.051.  Screen: not passed (S +1.7 % against its seed's baseline, raw level).
+Table of the five no-camera and camera arms so far (seed 0, U; S / raw): baseline 0.1022 / 0.1868; p4 0.1026 / 0.1883; p1 0.1036 / 0.1870; p2 0.1039 / 0.1864; p3 0.1043 / 0.1870; cc 0.1056 / 0.1925.  All within 0.0034 in shape and 0.006 in raw of the baseline's own seed;
+the learned mixed frequencies do not beat axial ones (p2 vs p1 +0.0003).  p5 (2D ALiBi) is the last position-encoding screen.
