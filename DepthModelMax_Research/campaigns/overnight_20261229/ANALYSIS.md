@@ -559,3 +559,9 @@ Not yet analysed: the change of the guessed focal against the ideal (stored per 
 p2, U: S 0.1039 (arkit 0.0924 / hypersim 0.1153), raw 0.1864, size 0.1373; K: S 0.1039, raw 0.1840.  Gates: mean |gate| 0.0080, largest 0.051.  Screen: not passed (S +1.7 % against its seed's baseline, raw level).
 Table of the five no-camera and camera arms so far (seed 0, U; S / raw): baseline 0.1022 / 0.1868; p4 0.1026 / 0.1883; p1 0.1036 / 0.1870; p2 0.1039 / 0.1864; p3 0.1043 / 0.1870; cc 0.1056 / 0.1925.  All within 0.0034 in shape and 0.006 in raw of the baseline's own seed;
 the learned mixed frequencies do not beat axial ones (p2 vs p1 +0.0003).  p5 (2D ALiBi) is the last position-encoding screen.
+
+## Stage 21, screen 6 of 6: p5 (2D ALiBi, no camera), seed 0 (17:01 on 12-31; same protocol)
+p5, U: S 0.1026 (arkit 0.0919 / hypersim 0.1132), raw 0.1837, size 0.1355; K: S 0.1026, raw 0.1834.  Gates: mean |gate| 0.0119, largest 0.054 over 24 values (one per head and block): the penalty slopes stayed small.
+Screen: PASSED by rule (b) (raw <= 0.1839 with S <= 0.1041), the only arm of the six to do so; margin 0.0002 in raw.  Against the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0004, raw -0.0031, both inside single-run spread (shape 0.0006, raw 0.007).
+The pass is largely the high three-seed reference of the baseline (its seeds 1 and 2 had raw 0.2019 and 0.1921).  Seeds 1 and 2 registered in PREREG ("Stage 21, p5 passes the screen") with the verification rule fixed before they run.
+Camera arms (p3, p4, cc) did not pass; the one arm that passes is the one with no camera in it, so the screen offers no evidence for camera geometry in attention.
