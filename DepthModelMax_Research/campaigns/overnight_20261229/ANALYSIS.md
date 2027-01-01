@@ -587,3 +587,14 @@ building three more arms on a possible seed effect would spend GPU time the rest
 Registered claim needs: mean paired raw difference negative, at most one of three pairs positive, shape not worse than +2 % on average.  Result: one pair positive (fine), shape +1.4 % (fine), mean paired raw difference POSITIVE (+0.0005): the claim is NOT met.
 The three-seed means do not meet either screen rule (S 0.1035 > 0.0970; raw 0.1942 > 0.1839).  p5 is reported as: no demonstrated effect.  Seed 2 is the outlier (Hypersim shape 0.1199 against 0.1132 and 0.1134 in seeds 0 and 1), which is what a seed effect looks like; the two better seeds do not outweigh it, and the pass at seed 0 was, as written in advance, inside the seed spread.
 Consequence for a1 (talking-heads), whose seed-0 pass rested on the same margin: its seeds 1 and 2 are still run under its own rule, but the expectation after p5 is the same outcome; a3, a4, a6 stay unbuilt unless a1's three seeds show an effect.  Still to read for p5: consistency (`consistency_stage21b__long`, running now) and cost (not measured: no claim to cost).
+
+## Stage 21, consistency of p5 (21:36 on 12-31; same measurement as the camera arms: index = mean |log ratio| over zoom x 1.3, 16:9 band, square, half resolution, corner; 150 photos per set; lower is better)
+Reduction of the index against the mean of the baseline's three seeds (positive = more consistent; the seed-to-seed noise of the baseline is about 3 %):
+| p5 seed | ARKit U | ARKit K | Hypersim U | Hypersim K |
+|---|---|---|---|---|
+| 0 | -5.1 % (paired +0.0044 [+0.0010, +0.0078]) | -2.8 % | +4.2 % (-0.0057 [-0.0067, -0.0047]) | -1.2 % |
+| 1 | -3.2 % (+0.0027 [-0.0007, +0.0062]) | -1.4 % | +0.2 % | -1.9 % |
+| 2 | -4.8 % (+0.0041 [-0.0001, +0.0084]) | -3.3 % | +1.2 % | -0.9 % |
+Registered retention rule (at least 25 % lower on both development sets, intervals excluding zero, S not worse than +2 %): not met by any seed (best single entry +4.2 % on Hypersim, and it is the only one whose interval excludes zero on that set).
+On real rooms the three p5 seeds are all less consistent than the baseline (3-5 %, at the edge of the seed noise); on rendered rooms they are level to slightly better.  ALiBi's distance penalty gives no measurable robustness to zoom, crop, resolution or aspect here.
+p5 conclusion: no shape or raw effect over three seeds, no consistency effect, extra cost of explicit logits (no fused kernel): nothing to keep.  Stage 21 closes with no position-encoding arm retained; P0 (the original encoding) remains the recommendation.
