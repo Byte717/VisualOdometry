@@ -671,3 +671,24 @@ Reading (observed, one run): B's shape is level with the copy (+0.5 %) and its r
 (Hypersim raw 0.1837 against 0.1988; ARKit 0.2200 against 0.2256).  That pattern (local branch added, shape unchanged, scale better) is the opposite of what the branch was built for (fine detail), so it is more likely run-to-run scale variation than an effect of the branch; D, which has the same branch and its size in the opposite direction (0.1687), points the same way.
 Cost: +33 % parameters, +52 % FLOPs, +39 % training time for a shape change of +0.5 %.  Stable (0 skipped steps, no non-finite values, gradient norm median 4.1, maximum 31).  B is not better than D on shape (+2.3 %) and is better on raw (-3.4 %); neither passes.
 Predictions written before the runs: no arm passes, S moves by under 2 % (true for B and D: +0.5 % and -1.8 %).  Not measured for B: band energies and boundary error, consistency, latency, VRAM (after the queue).  C (shared weights) runs next; the hybrid and exact-class linear variants stay untrained because D did not pass.
+
+## Stage 23, arm C: the same four-tile local branch with its weights shared with the global encoder, seed 0 (08:42 on 2027-01-01; same protocol, reference and rule as arms B and D)
+Screen (registered, against the copy's three-seed means S 0.0991, raw 0.2110): (a) S <= 0.0941 with raw <= 0.2152, or (b) raw <= 0.2005 with S <= 0.1011.
+| | params / GFLOP | S (ARKit / Hypersim) | raw (ARKit / Hypersim) | size | camera given: S / raw / size | NYU raw (diagnostic) | training time |
+|---|---|---|---|---|---|---|---|
+| C (seed 0) | 35.17 M / 535 | 0.0989 (0.0884 / 0.1095) | 0.2104 (0.2224 / 0.1985) | 0.1722 | 0.0977 / 0.2009 / 0.1609 | 0.126 | 9,695 s (1.212 s/step) |
+| B (seed 0) | 46.57 M / 535 | 0.1000 (0.0882 / 0.1117) | 0.2019 (0.2200 / 0.1837) | 0.1602 | 0.0985 / 0.1948 / 0.1511 | 0.137 | 9,679 s |
+| copy seed 0 | 35.10 M / 351 | 0.0995 (0.0884 / 0.1105) | 0.2122 (0.2256 / 0.1988) | 0.1722 | 0.0975 / 0.1977 / 0.1556 | 0.139 | 6,986 s |
+| C vs copy seed 0 | +0.2 % / +52 % | -0.5 % (ARKit 0.0 %, Hypersim -1.0 %) | -0.8 % | 0.0 % | +0.2 % / +1.6 % / +3.4 % | | +39 % |
+Against the copy's three-seed means: S -0.2 %, raw -0.3 %.  **Screen: not passed** (neither rule met).  C is level with the copy on every development number: all differences are inside the copy's seed spread (S 0.0979-0.1000, raw 0.2082-0.2127), so no effect is shown.  Its parameter count is the copy's (+66 k for the local stem and the fusion weights), its cost is +52 % FLOPs and +39 % training time.
+Observed, not tested: on NYU (exposed, diagnostic only) C reads 0.126 against the copy's 0.139 for its seed 0; one run, one set that has been used before: no conclusion is drawn from it, and it did not enter any rule.
+Stable: 0 skipped steps, no non-finite value, gradient norm median 4.1, maximum 38.
+
+### Stage 23 closes: none of the arms passes its screen (08:42)
+| arm | what it adds to the copy | parameters | S vs copy seed 0 | raw vs copy seed 0 | size vs copy seed 0 | training time vs copy | screen |
+|---|---|---|---|---|---|---|---|
+| D | local 6-block ViT-S on the whole 2x photo, linear attention | 46.57 M | -1.8 % | -1.5 % | -2.0 % | +21 % | no |
+| B | local 6-block ViT-S on four softmax tiles | 46.57 M | +0.5 % | -4.9 % | -7.0 % | +39 % | no (raw 0.2019 vs 0.2005) |
+| C | the same, weights shared with the global encoder | 35.17 M | -0.5 % | -0.8 % | 0.0 % | +39 % | no |
+What the three runs show (one seed each, development photos only): a second, high-resolution encoder does not lower the shape error by more than the copy's seed spread (about 2 %), whether it sees tiles or the whole photo, with separate or shared weights; the largest shape difference is -1.8 % (D).  The predictions registered before the runs (no arm passes; S moves by under 2 %) held for all three.  What they do not show: whether the branch is used (the registered gradient check and the band-energy / boundary measurements were not run: they were conditional on a pass), whether a second encoder helps at a resolution above the photos' native 480 x 640 (the rooms and the rendered scenes have none above it), or any effect on a different dataset.
+Retained: nothing.  Not trained, as registered: the hybrid and exact-class linear variants (they were conditional on D passing).  The scale-only reading of B (raw -4.9 %, size -7.0 %, shape +0.5 %) is not repeated: by the rule there is no second seed, and D and C (same branch) do not move the size the same way (-2.0 %, 0.0 %).
