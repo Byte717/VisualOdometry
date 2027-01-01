@@ -570,3 +570,9 @@ Camera arms (p3, p4, cc) did not pass; the one arm that passes is the one with n
 a1, U: S 0.1030 (arkit 0.0932 / hypersim 0.1129), raw 0.1823, size 0.1332; K: S 0.1030, raw 0.1834.  Mixing matrices after training: mean deviation from the identity 0.012 (before the softmax) and 0.021 (after), largest 0.076 over 144 values each.
 Screen: PASSED by rule (b), margin 0.0016 in raw; vs the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0008, raw -0.0045, inside single-run spread.  Training time 4,305 s against about 3,640 s for the stage 21 arms (explicit logits: no fused kernel).
 Seeds 1 and 2 registered (PREREG, "Stage 22, a1 passes the screen").  Table of the screens so far (seed 0, U; S / raw): baseline 0.1022 / 0.1868; a1 0.1030 / 0.1823; p5 0.1026 / 0.1837; p4 0.1026 / 0.1883; p1 0.1036 / 0.1870; p2 0.1039 / 0.1864; p3 0.1043 / 0.1870; cc 0.1056 / 0.1925.
+
+## Stage 22, screen 2: a2 (differential attention, zero start, blocks 9-12), seed 0 (19:19 on 12-31; same protocol)
+a2, U: S 0.1061 (arkit 0.0914 / hypersim 0.1207), raw 0.1903, size 0.1426; K: S 0.1061, raw 0.1896.  Lambda after training: mean 0.0193, largest 0.050 over 24 values (gain 4 x lambda).  Screen: not passed.
+Against the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0039 (real rooms -0.0011, rendered +0.0089), raw +0.0035; the second softmax map did not help edges or anything else measured here and hurt the rendered rooms.
+a5 (the differential change in three heads only) is registered only if a2 gains: not built.  a3, a4, a6 were registered as "not built until a1 or a2 passes the screen"; a1 passed at seed 0 but that pass is in question (PREREG, "Stage 22, a1 passes the screen"), so they wait for a1's three seeds:
+building three more arms on a possible seed effect would spend GPU time the rest of the queue needs.
