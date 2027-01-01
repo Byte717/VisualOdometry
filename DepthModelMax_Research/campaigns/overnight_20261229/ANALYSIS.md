@@ -576,3 +576,14 @@ a2, U: S 0.1061 (arkit 0.0914 / hypersim 0.1207), raw 0.1903, size 0.1426; K: S 
 Against the baseline's own seed 0 (S 0.1022, raw 0.1868): shape +0.0039 (real rooms -0.0011, rendered +0.0089), raw +0.0035; the second softmax map did not help edges or anything else measured here and hurt the rendered rooms.
 a5 (the differential change in three heads only) is registered only if a2 gains: not built.  a3, a4, a6 were registered as "not built until a1 or a2 passes the screen"; a1 passed at seed 0 but that pass is in question (PREREG, "Stage 22, a1 passes the screen"), so they wait for a1's three seeds:
 building three more arms on a possible seed effect would spend GPU time the rest of the queue needs.
+
+## Stage 21, verification of p5 (2D ALiBi) over three seeds (21:34 on 12-31; rule fixed in PREREG before seeds 1 and 2 ran; development photos, camera guessed, paired with the baseline's same seed)
+| seed | baseline S / raw / size | p5 S / raw / size | paired S | paired raw | K raw base -> p5 |
+|---|---|---|---|---|---|
+| 0 | 0.1022 / 0.1868 / 0.1370 | 0.1026 / 0.1837 / 0.1355 | +0.0004 | -0.0032 | 0.1887 -> 0.1834 |
+| 1 | 0.1027 / 0.2019 / 0.1423 | 0.1019 / 0.1991 / 0.1408 | -0.0008 | -0.0029 | 0.2001 -> 0.1947 |
+| 2 | 0.1015 / 0.1921 / 0.1398 | 0.1060 / 0.1998 / 0.1434 | +0.0045 | +0.0077 | 0.1950 -> 0.1987 |
+| mean | 0.1021 / 0.1936 | 0.1035 / 0.1942 | +0.0014 (+1.4 %) | +0.0005 | |
+Registered claim needs: mean paired raw difference negative, at most one of three pairs positive, shape not worse than +2 % on average.  Result: one pair positive (fine), shape +1.4 % (fine), mean paired raw difference POSITIVE (+0.0005): the claim is NOT met.
+The three-seed means do not meet either screen rule (S 0.1035 > 0.0970; raw 0.1942 > 0.1839).  p5 is reported as: no demonstrated effect.  Seed 2 is the outlier (Hypersim shape 0.1199 against 0.1132 and 0.1134 in seeds 0 and 1), which is what a seed effect looks like; the two better seeds do not outweigh it, and the pass at seed 0 was, as written in advance, inside the seed spread.
+Consequence for a1 (talking-heads), whose seed-0 pass rested on the same margin: its seeds 1 and 2 are still run under its own rule, but the expectation after p5 is the same outcome; a3, a4, a6 stay unbuilt unless a1's three seeds show an effect.  Still to read for p5: consistency (`consistency_stage21b__long`, running now) and cost (not measured: no claim to cost).
