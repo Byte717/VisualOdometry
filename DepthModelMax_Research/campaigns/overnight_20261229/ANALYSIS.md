@@ -598,3 +598,15 @@ Reduction of the index against the mean of the baseline's three seeds (positive 
 Registered retention rule (at least 25 % lower on both development sets, intervals excluding zero, S not worse than +2 %): not met by any seed (best single entry +4.2 % on Hypersim, and it is the only one whose interval excludes zero on that set).
 On real rooms the three p5 seeds are all less consistent than the baseline (3-5 %, at the edge of the seed noise); on rendered rooms they are level to slightly better.  ALiBi's distance penalty gives no measurable robustness to zoom, crop, resolution or aspect here.
 p5 conclusion: no shape or raw effect over three seeds, no consistency effect, extra cost of explicit logits (no fused kernel): nothing to keep.  Stage 21 closes with no position-encoding arm retained; P0 (the original encoding) remains the recommendation.
+
+## Stage 22, verification of a1 (talking-heads attention) over three seeds (00:02 on 2027-01-01; rule fixed in PREREG before seeds 1 and 2 ran; development photos, camera guessed, paired with the baseline's same seed)
+| seed | baseline S / raw / size | a1 S / raw / size | paired S | paired raw | K raw base -> a1 |
+|---|---|---|---|---|---|
+| 0 | 0.1022 / 0.1868 / 0.1370 | 0.1030 / 0.1823 / 0.1332 | +0.0009 | -0.0045 | 0.1887 -> 0.1834 |
+| 1 | 0.1027 / 0.2019 / 0.1423 | 0.1028 / 0.2029 / 0.1445 | +0.0001 | +0.0010 | 0.2001 -> 0.1974 |
+| 2 | 0.1015 / 0.1921 / 0.1398 | 0.1043 / 0.1951 / 0.1447 | +0.0028 | +0.0030 | 0.1950 -> 0.1956 |
+| mean | 0.1021 / 0.1936 / 0.1397 | 0.1034 / 0.1934 / 0.1408 | +0.0013 (+1.2 %) | -0.0002 | |
+Registered claim needs: mean paired raw difference negative, at most one of three pairs positive, shape not worse than +2 % on average.  Result: mean paired raw -0.0002 (negative, but zero to the precision of the seeds), TWO of three pairs positive (fails), shape +1.2 % (fine).  The claim is NOT met: **no demonstrated effect**.
+The three-seed means meet neither screen rule (S 0.1034 > 0.0970; raw 0.1934 > 0.1839).  Seed 0's gain of 0.0045 in raw was, as written beforehand, inside the seed spread; it was the baseline's low seed 0 against a1's ordinary seed 0 that looked like a gain only against the high three-seed mean.
+The mixing matrices again stayed near the identity (mean deviation 0.012 before and 0.020 after the softmax, largest 0.079; seeds 1 and 2 the same within 0.001), so the arm changed little.  a1 also costs about 22 % more training time (no fused kernel): nothing to keep.
+Both screen passes of stages 21 and 22 (p5, a1) were seed-0 effects against a high reference; neither verified.  Stage 22 closes: a1 no effect, a2 no pass.  Nothing is retained from briefs C's position-encoding and attention phases.
