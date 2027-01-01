@@ -106,3 +106,57 @@ def test_copy_of_the_model_keeps_its_own_hook_and_make_leaves_the_head_out(tmp_p
     assert scalehead.main(3, 'x', '--run', 'r', '--make') == 0
     got = torch.load(tmp_path / 'scalehead_trunks' / 'copy_full.pt', weights_only=True)
     assert not any(k.startswith('model.scale_head.') for k in got) and len(got) == len(full) - len([k for k in full if k.startswith('model.scale_head.')])
+
+
+def ours_model():
+    m = scalehead.OursHead()
+    m.load_encoder(donor_state())
+    m.num_tokens = 88
+    return m
+
+
+def test_ours_only_the_head_learns_and_the_true_camera_term_vanishes_on_its_own_prediction():
+    m = ours_model()
+    m.train()
+    loss, logs = m.loss(batch(), 0)
+    assert torch.isfinite(loss) and logs['metric'] > 0
+    loss.backward()
+    assert all(p.grad is not None and p.grad.abs().sum() > 0 for p in m.model.scale_head.parameters())
+    assert all(p.grad is None for n, p in m.named_parameters() if not n.startswith('model.scale_head.'))
+    # depth the model itself predicts with the true camera is a zero error of the true-camera term: the loss and predict use one formula
+    m.eval()
+    b = batch()
+    with torch.no_grad():
+        own = m.predict(b['image'], b['K'])['depth']
+    b = dict(b, depth=own.clone(), valid=torch.ones_like(own, dtype=torch.bool))
+    m.train()
+    _, logs = m.loss(b, 0)
+    assert logs['calibrated'] < 1e-4 and logs['metric'] > 1e-4
+
+
+def test_ours_multiplies_the_focal_into_the_depth_and_survives_a_failed_focal(monkeypatch):
+    m = ours_model().eval()
+    x = batch(1)['image']
+    state = {'focal': torch.tensor([1.3]), 'shift': torch.tensor([0.4])}
+    monkeypatch.setattr(scalehead, 'recover_focal_shift', lambda points, mask, focal=None: (state['focal'] if focal is None else focal, state['shift']))
+    with torch.no_grad():
+        out = m(x)
+        guess = m.predict(x, None)
+        half = (H ** 2 + W ** 2) ** 0.5 / 2
+        doubled = m.predict(x, 2 * K[None])
+        plain = m.predict(x, K[None])
+    z = (out['points'][..., 2] + 0.4).clamp_min(1e-6) * out['metric_scale'][:, None, None]
+    assert torch.allclose(guess['depth'], z * 1.3, rtol=1e-5)
+    assert torch.allclose(plain['depth'], z * (K[0, 0] / half), rtol=1e-5)
+    assert torch.allclose(doubled['depth'], 2 * plain['depth'], rtol=1e-5)      # the camera's focal is a factor of the depth
+    assert torch.allclose(guess['K'][0, 0, 0], 1.3 * torch.tensor(half), rtol=1e-5)
+    state['focal'] = torch.tensor([float('nan')])
+    with torch.no_grad():
+        bad = m.predict(x, None)
+    assert torch.isfinite(bad['depth']).all()
+
+
+def test_ours_is_registered_and_differs_from_pool_only_in_the_scale_path():
+    assert scalehead.BUILDERS['scalehead_ours_blur'] is scalehead.Ours and scalehead.Ours.kind == 'pool'
+    a, b = scalehead.Ours(), scalehead.Pool()
+    assert [tuple(p.shape) for p in a.model.scale_head.parameters()] == [tuple(p.shape) for p in b.model.scale_head.parameters()]

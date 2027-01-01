@@ -7,6 +7,7 @@ ways of finding the scale; the head is trained on the usual photos with the copy
     scalehead_cls_blur       the copy's own head (same layers and input, class token), retrained from random weights: the control that tells whether retraining recovers the original
     scalehead_pool_blur      LayerNorm + MLP on [class token, mean of the last block's patch tokens] (768 inputs), as our scene head reads its tokens
     scalehead_pool_k_blur    as pool, plus log(fx / width) of the true camera and a flag, the camera hidden from half of the training photos; at test the flag is 1 only when K is given
+    scalehead_ours_blur      as pool, with the focal multiplied into the depth (Depth Pro's canonical form) and trained with our depth terms instead of the copy's scale loss (PREREG stage 25)
 
     python -m research_reset.match.remote.scalehead --make        # write scalehead_trunks/copy_full.pt from the copy's last checkpoint (everything but its scale head)
     python -m research_reset.match.remote.scalehead --run NAME --model scalehead_pool_blur --encoder scalehead_trunks/copy_full.pt \\
@@ -15,13 +16,15 @@ ways of finding the scale; the head is trained on the usual photos with the copy
 from __future__ import annotations
 
 import hashlib
+import math
 import sys
 
 import torch
 from torch import Tensor, nn
 
-from research_reset.match import moge_s, train, variants, variants_twelve
+from research_reset.match import candidates as c, moge_s, train, variants, variants_twelve
 from moge.model.modules.mlp import MLP
+from moge.utils.geometry_torch import recover_focal_shift
 from research_reset.match.remote import train_tilt
 
 DONOR = 'moge_s_blur_all_still_rooms__long'
@@ -106,6 +109,56 @@ class ScaleHeadCopy(moge_s.MoGeS):
         return super().predict(image, K)
 
 
+class OursHead(ScaleHeadCopy):
+    """Our model's way of finding the scale, on the copy's frozen shape (PREREG stage 25).
+
+    Two things differ from `Pool` (same input, same layers): the focal length is multiplied into the depth instead of being left to the head, as in Depth Pro's canonical form that our model
+    uses (depth = (z + shift) x exp(head) x focal, the focal in half-diagonals), and the head is trained with our own depth terms instead of the copy's scale loss: the robust log error of
+    the depth over the labelled pixels, once with the camera the copy's points imply (recovered from the points, as at test time) and once, at half weight, with the true camera.
+    Everything except the head stays frozen, so the shape is the copy's, identical across heads."""
+
+    name = 'scalehead_ours'
+    kind = 'pool'
+
+    @staticmethod
+    def _read(out, K):
+        """Focal (half-diagonals) and shift of each photo's points: recovered when K is None, else from K; plus the camera matrix."""
+        points, mask = out['points'], out['mask'] > 0.5
+        h, w = points.shape[1:3]
+        half = math.hypot(w, h) / 2
+        if K is None:
+            focal, shift = recover_focal_shift(points, mask)
+            K = torch.eye(3, device=points.device).repeat(len(points), 1, 1)
+            K[:, 0, 0] = K[:, 1, 1] = focal * half
+            K[:, 0, 2], K[:, 1, 2] = w / 2, h / 2
+        else:
+            focal = K[:, 0, 0] / half
+            _, shift = recover_focal_shift(points, mask, focal=focal)
+        return shift, torch.where(torch.isfinite(focal), focal, torch.ones_like(focal)), K
+
+    @staticmethod
+    def _depth(out, shift, focal):
+        return (out['points'][..., 2] + shift[:, None, None]).clamp_min(1e-6) * (out['metric_scale'] * focal.clamp_min(1e-4))[:, None, None]
+
+    def loss(self, batch, step):
+        out = self(batch['image'])
+        depth = batch['depth'].float()
+        valid = batch['valid'].bool() & torch.isfinite(depth) & (depth > 0)
+        log_z = torch.where(valid, depth, 1.).log()
+        with torch.no_grad():
+            guess, known = self._read(out, None)[:2], self._read(out, batch['K'])[:2]
+        metric, calibrated = (c._masked(c._robust(self._depth(out, *camera).log() - log_z), valid) for camera in (guess, known))
+        total = metric + .5 * calibrated
+        logs = {'metric': float(metric.detach()), 'calibrated': float(calibrated.detach()), 'log_scale': float(out['metric_scale'].detach().log().mean()), 'loss': float(total.detach())}
+        return total + sum(p.sum() for p in self.model.scale_head.parameters()) * 0, logs
+
+    @torch.no_grad()
+    def predict(self, image, K=None):
+        out = self(image)
+        shift, focal, K = self._read(out, K)
+        return {'depth': self._depth(out, shift, focal), 'K': K}
+
+
 class Cls(variants_twelve.Soft, ScaleHeadCopy):
     name, kind = 'scalehead_cls_blur', 'cls'
 
@@ -118,7 +171,11 @@ class PoolK(variants_twelve.Soft, ScaleHeadCopy):
     name, kind = 'scalehead_pool_k_blur', 'pool_k'
 
 
-BUILDERS = {c.name: c for c in (Cls, Pool, PoolK)}
+class Ours(variants_twelve.Soft, OursHead):
+    name, kind = 'scalehead_ours_blur', 'pool'
+
+
+BUILDERS = {cls.name: cls for cls in (Cls, Pool, PoolK, Ours)}
 
 
 def make() -> int:
