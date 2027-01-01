@@ -610,3 +610,12 @@ Registered claim needs: mean paired raw difference negative, at most one of thre
 The three-seed means meet neither screen rule (S 0.1034 > 0.0970; raw 0.1934 > 0.1839).  Seed 0's gain of 0.0045 in raw was, as written beforehand, inside the seed spread; it was the baseline's low seed 0 against a1's ordinary seed 0 that looked like a gain only against the high three-seed mean.
 The mixing matrices again stayed near the identity (mean deviation 0.012 before and 0.020 after the softmax, largest 0.079; seeds 1 and 2 the same within 0.001), so the arm changed little.  a1 also costs about 22 % more training time (no fused kernel): nothing to keep.
 Both screen passes of stages 21 and 22 (p5, a1) were seed-0 effects against a high reference; neither verified.  Stage 22 closes: a1 no effect, a2 no pass.  Nothing is retained from briefs C's position-encoding and attention phases.
+
+## Stage 24, validity check of the control head `h_cls` (00:17 on 2027-01-01; the pooled heads are still running; decision rules in PREREG "Stage 24")
+The copy's seed-0 trunk frozen completely, its class-token scale head retrained from random weights for 1,500 steps (684 s, 0 skipped steps), development photos, camera guessed (U) / given (K):
+| | S | raw | size U | size K |
+|---|---|---|---|---|
+| original copy, seed 0 (own read-out) | 0.0995 | 0.2122 | 0.1722 | 0.1556 |
+| `h_cls`, retrained on the frozen trunk | 0.0995 | 0.2217 | 0.1833 | 0.1666 |
+Validity (registered): size U must lie within 10 % of 0.1722 (0.155 to 0.189): 0.1833 does (+6.4 %); shape must equal the original within 0.0005 (frozen trunk: identical, 0.0995).  The control is valid, so the pooled heads' comparison is interpretable;
+the retrained head is slightly worse than the original (raw +4.5 %), within the gap between the copy's own seeds for size (0.164-0.172) plus a short schedule.  The rules compare the pooled heads with this control, not with the original: `h_pool` matters if its size U is at most 0.85 x 0.1833 = 0.1558; the "explains our advantage" bar (size U <= 0.150) is unchanged.
