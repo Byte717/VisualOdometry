@@ -619,3 +619,17 @@ The copy's seed-0 trunk frozen completely, its class-token scale head retrained 
 | `h_cls`, retrained on the frozen trunk | 0.0995 | 0.2217 | 0.1833 | 0.1666 |
 Validity (registered): size U must lie within 10 % of 0.1722 (0.155 to 0.189): 0.1833 does (+6.4 %); shape must equal the original within 0.0005 (frozen trunk: identical, 0.0995).  The control is valid, so the pooled heads' comparison is interpretable;
 the retrained head is slightly worse than the original (raw +4.5 %), within the gap between the copy's own seeds for size (0.164-0.172) plus a short schedule.  The rules compare the pooled heads with this control, not with the original: `h_pool` matters if its size U is at most 0.85 x 0.1833 = 0.1558; the "explains our advantage" bar (size U <= 0.150) is unchanged.
+
+## Stage 24, result: how the scale is found (00:42 on 2027-01-01; copy seed-0 trunk frozen, only a new scale head trained, 1,500 steps, 680-685 s each, 0 skipped steps; rules as registered)
+Development photos, size = |median log(pred / true)| per photo (mean of the two sets), camera guessed (U) and given (K); shape is the same for all heads (S 0.0995 U, 0.0975 K: the freezing works).
+| head | extra params | size U (ARKit / Hypersim) | size K (ARKit / Hypersim) | raw U | raw K |
+|---|---|---|---|---|---|
+| original copy head (reference, trained with the trunk) | - | 0.1722 | 0.1556 | 0.2122 | 0.1977 |
+| `h_cls` (control: class token, retrained) | 0 | 0.1833 (0.2056 / 0.1611) | 0.1666 (0.1792 / 0.1539) | 0.2217 | 0.2071 |
+| `h_pool` (class token + mean patch token) | +149 k | 0.1730 (0.2030 / 0.1430) | 0.1577 (0.1759 / 0.1395) | 0.2106 | 0.1973 |
+| `h_pool_k` (pooled + true log(fx/W) and flag) | +149 k | 0.1795 (0.2007 / 0.1582) | 0.1627 (0.1752 / 0.1501) | 0.2180 | 0.2030 |
+Registered checks and rules: validity met (h_cls 0.1833 within 10 % of 0.1722; shape identical).  **Pooled input matters** (h_pool <= 0.85 x h_cls): 0.943: NOT met (5.7 % lower, 0.0103 in size, inside the copy's own seed spread 0.164-0.172).
+**Camera input matters** (h_pool_k <= 0.90 x h_pool on K): 1.031: NOT met (the true focal made it no better).  **Explains our scale advantage** (best head <= 0.150 U): best is 0.1730: NOT met; our model's 0.1370 is not approached.
+Reading (observed): the copy's scale error is not the head's input or its use of the camera: a richer head closes about a tenth of the gap to ours (0.1833 -> 0.1730 against ours 0.1370), and the same pooled input that our own scene head uses does not bring it over.  By the rule the advantage "lies elsewhere": the trunk features
+(four taps and twelve blocks against the class token of the copy's decoder path), the canonical field with an explicit focal, or the loss.  What this does not show: that the difference is the trunk (stage 20's 2 x 2 is the first test of trunk against decoder; the reverse transplant, our scale mechanism on the copy's trunk,
+named by the registered rule as the next test, is **not queued**: the 24 GPU hours beyond the old queue are nearly used by stages 21-24, so it waits for the owner's word or for a free slot).  Single trunk, single seed for every head; differences under about 0.01 in size are not evidence.
