@@ -692,3 +692,25 @@ Stable: 0 skipped steps, no non-finite value, gradient norm median 4.1, maximum 
 | C | the same, weights shared with the global encoder | 35.17 M | -0.5 % | -0.8 % | 0.0 % | +39 % | no |
 What the three runs show (one seed each, development photos only): a second, high-resolution encoder does not lower the shape error by more than the copy's seed spread (about 2 %), whether it sees tiles or the whole photo, with separate or shared weights; the largest shape difference is -1.8 % (D).  The predictions registered before the runs (no arm passes; S moves by under 2 %) held for all three.  What they do not show: whether the branch is used (the registered gradient check and the band-energy / boundary measurements were not run: they were conditional on a pass), whether a second encoder helps at a resolution above the photos' native 480 x 640 (the rooms and the rendered scenes have none above it), or any effect on a different dataset.
 Retained: nothing.  Not trained, as registered: the hybrid and exact-class linear variants (they were conditional on D passing).  The scale-only reading of B (raw -4.9 %, size -7.0 %, shape +0.5 %) is not repeated: by the rule there is no second seed, and D and C (same branch) do not move the size the same way (-2.0 %, 0.0 %).
+
+## Stage 15 verdict: our ViT-B design against the ViT-B MoGe-2 copy, three paired seeds (11:20 on 2027-01-01): matches; the copy is ahead on shape, ours on scale
+Registered in PREREG stage 15 (`remote/verdict.py --margin-share 0.05`; the copy's lower of its own and the fitted read-out per seed; camera guessed; development photos, ARKit 300 photos / 30 rooms and Hypersim 300 photos / 5 scenes, equal weight; differences are ours minus copy, averaged over seeds photo by photo, intervals resample rooms and scenes).  Files `rtx4080/verdict_stage15_{all,clean,ema}.json`; runs `detail12_moge5_blur_vitb_all_still_rooms{,_s1,_s2}` and `moge_b_blur_all_still_rooms{,_s1,_s2}` with `reference_fit_b_blur_all_still_rooms{,_s1,_s2}`.  No failed predictions, 0 skipped steps in all six training runs.
+| three seeds, own read-out | ours ViT-B | copy ViT-B | ours minus copy |
+|---|---|---|---|
+| parameters / GFLOP (Mac counter) | 87.76 M / 269.5 | 104.74 M / 541.3 | 84 % / 50 % of the copy |
+| training time per run (RTX 4080) | 6,292 / 6,350 / 6,328 s | 8,823 / 9,087 / 8,814 s | -29 % |
+| raw AbsRel, by seed | 0.1695 / 0.1774 / 0.1862 | 0.1799 / 0.2014 / 0.1867 | -0.0103 / -0.0239 / -0.0005 |
+| raw AbsRel, mean (ARKit / Hypersim) | 0.1777 (0.1838 / 0.1717) | 0.1893 (0.1994 / 0.1793) | -0.0116, -6.1 % |
+| shape (scale-aligned AbsRel), mean (ARKit / Hypersim) | 0.0870 (0.0746 / 0.0995) | 0.0821 (0.0708 / 0.0935) | +0.0049, ours +5.9 % worse |
+| size error, mean | 0.1351 | 0.1574 | -0.0223, -14.2 % |
+| NYU raw (exposed, diagnostic only) | 0.118 | 0.123 | |
+Verdicts (rule: "beats" needs the room interval wholly below zero and every seed below; "matches" needs its upper end and every seed below 5 % of the copy's mean raw, margin 0.0095):
+| | raw difference [95 % interval] (by seed) | shape difference [interval] (by seed) | size difference [interval] | word |
+|---|---|---|---|---|
+| every development photo | -0.0116 [-0.0262, +0.0017] (-0.0103, -0.0239, -0.0005); t-interval [-0.0301, +0.0069] | +0.0049 [+0.0033, +0.0066] (+0.0047, +0.0046, +0.0053) | -0.0223 [-0.0358, -0.0103] (-0.0177, -0.0345, -0.0147) | **matches** |
+| without the two scenes that share a building with training | -0.0136 [-0.0345, +0.0033] (-0.0096, -0.0295, -0.0018) | +0.0055 [+0.0032, +0.0076] (+0.0068, +0.0036, +0.0062) | -0.0259 [-0.0433, -0.0119] (-0.0152, -0.0418, -0.0207) | **matches** |
+| averaged weights of both designs (secondary) | -0.0117 [-0.0240, +0.0005] (-0.0116, -0.0206, -0.0030) | +0.0045 [+0.0027, +0.0063] | -0.0234 [-0.0351, -0.0127] | matches |
+"Beats" fails on one condition: the raw interval's upper end is +0.0017 (+0.0033 without the shared scenes) and it must be below zero; every seed is below zero.  Raw error is level with the copy within the registered 5 % margin, with a point estimate 6 % in our favour.
+What the split shows (observed, all three seeds agree in sign on shape and size, intervals of both exclude zero): the copy's shape is better by 0.0049 (5.9 %), ours is worse on both real rooms (+5.4 %) and rendered scenes (+6.4 %); our scale is better by 0.0223 (14 %).  Raw AbsRel mixes the two, which is why it comes out level.
+Against the ViT-S comparison (same rules, ViT-S paired seeds): shape gap +0.0030 (the copy 3 % ahead) grows to +0.0049 (6 % ahead) with the bigger encoder; our size advantage stays (-0.0286 to -0.0223); our raw advantage shrinks (-0.0161 to -0.0116); the word is "matches" at both sizes.  So the encoder size gives the copy more on shape than it gives ours.
+Cost: our ViT-B runs in 50 % of the copy's FLOPs, 84 % of its parameters and 71 % of its training time.  Not equal between the designs (as registered): our recipe was chosen on these development photos and the copy's was not tuned; the copy has MoGe-2's LiDAR term set on real photos.  No win is announced, so the sealed confirmation photos are not opened.
