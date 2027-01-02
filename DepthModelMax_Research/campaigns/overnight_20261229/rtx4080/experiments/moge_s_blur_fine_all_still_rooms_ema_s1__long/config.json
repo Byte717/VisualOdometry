@@ -1,0 +1,33 @@
+{
+ "config": {
+  "model": "moge_s_blur_fine",
+  "run": "moge_s_blur_fine_all_still_rooms_ema_s1__long",
+  "steps": 8000,
+  "batch": 8,
+  "micro": 2,
+  "seed": 1,
+  "lr_encoder": 1e-05,
+  "lr_new": 0.0002,
+  "sources": "arkit,hypersim",
+  "warmup": 200,
+  "still": 0.5,
+  "ema_run": "moge_s_blur_fine_all_still_rooms_ema_s1__long",
+  "averaged_from": "moge_s_blur_fine_all_still_rooms_s1__long"
+ },
+ "data": {
+  "frames": {
+   "arkit": 24099,
+   "hypersim": 16020
+  },
+  "share": {
+   "arkit": 6,
+   "hypersim": 2
+  },
+  "sha256": "b65231fd61c73e268d4ac1fefc7f2256beb6d05772a3c8573af2af881a1b13b2"
+ },
+ "code_sha256": "9fc4862db58e116b31abddfe80d083ebb0983b51f767cd420779f982a3e11df1",
+ "git": "71bb17b8191e6eb86cce96b218b6298b938b069c",
+ "params": 35103656,
+ "torch": "2.13.0+cu130",
+ "device": "cuda"
+}
