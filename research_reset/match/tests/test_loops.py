@@ -153,3 +153,24 @@ def test_untied_cannot_run_more_passes_than_it_has_copies(base):
     with pytest.raises(AssertionError):
         with torch.no_grad():
             got(IMAGE)
+
+
+def test_the_wide_model_starts_as_its_baseline_and_counts_its_parameters():
+    torch.manual_seed(1)
+    from research_reset.match.remote import vitb
+    base = vitb.Detail12Moge5BlurViTB(checkpoint_blocks=False).eval()
+    with torch.no_grad():
+        expected = base(IMAGE)[0]
+    group = sum(p.numel() for blk in list(base.encoder.blocks)[8:12] for p in blk.parameters())
+    for key, extra in (('lt2', 1 + 768), ('lu2', 1 + 768 + group)):
+        got = loops.BUILDERS['detail12_moge5_blur_vitb_' + key]().eval()
+        result = got.load_state_dict({k: v for k, v in base.state_dict().items() if not k.startswith('encoder.')}, strict=False)
+        assert not result.unexpected_keys
+        got.load_encoder(base.encoder.state_dict())                        # what train.py does with the pretrained weights
+        assert sum(p.numel() for p in got.parameters()) - sum(p.numel() for p in base.parameters()) == extra
+        with torch.no_grad():
+            out = got(IMAGE)[0]
+        assert torch.allclose(out, expected, atol=2e-4, rtol=1e-3), (key, float((out - expected).abs().max()))
+        old, rest = got.param_groups()
+        assert len(old) + len(rest) == sum(1 for _ in got.parameters())
+        assert id(got.encoder.gate) in {id(p) for p in rest} and not any(id(p) in {id(q) for q in old} for p in (got.encoder.gate, got.encoder.emb))

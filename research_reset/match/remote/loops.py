@@ -31,10 +31,11 @@ from typing import List, Optional
 import torch
 import torch.nn.functional as F
 from torch import nn
+from torch.utils.checkpoint import checkpoint
 
 from research_reset.match import candidates as c
 from research_reset.match import variants, variants_moge
-from research_reset.match.remote import train_tilt
+from research_reset.match.remote import train_tilt, vitb
 
 BASE = 'detail12_moge5_blur'
 GAIN = 4.0                        # a gate of 1 is a parameter of 0.25: the decoder's learning rate reaches it
@@ -74,7 +75,8 @@ class LoopEncoder(nn.Module):
             self.copies = nn.ModuleList(nn.ModuleList(deepcopy(b) for b in group) for _ in range(spec.k - 1))
         self.gate = nn.Parameter(torch.zeros(spec.k - 1))
         self.blend = nn.Parameter(torch.zeros(spec.k - 1)) if spec.anchor else None
-        self.emb = nn.Parameter(torch.zeros(spec.k - 1, 384)) if spec.emb else None
+        self.width = getattr(backbone, 'embed_dim', 384)
+        self.emb = nn.Parameter(torch.zeros(spec.k - 1, self.width)) if spec.emb else None
         self.rollout: Optional[int] = None          # evaluation: another number of passes
         self.train_k: Optional[int] = None          # training with vary: the count drawn for this call
         self.collect = False
@@ -92,11 +94,12 @@ class LoopEncoder(nn.Module):
         h, w = size
         x = net.prepare_tokens_with_masks((c._resize(image, (14 * h, 14 * w)) - net.mean) / net.std)
         taps = {}
-        blocks = list(net.blocks)
+        recompute = getattr(net, 'checkpoint_blocks', False) and self.training and torch.is_grad_enabled()
+        blocks = [(lambda b: (lambda t: checkpoint(b, t, use_reentrant=False)))(b) for b in net.blocks] if recompute else list(net.blocks)
 
         def tap(count, tokens):
             if count in TAPS:
-                taps[count] = net.norm(tokens)[:, 1:].transpose(1, 2).reshape(-1, 384, h, w)
+                taps[count] = net.norm(tokens)[:, 1:].transpose(1, 2).reshape(-1, self.width, h, w)
 
         for i in range(s.start):
             x = blocks[i](x)
@@ -106,7 +109,7 @@ class LoopEncoder(nn.Module):
         for j in range(1, self.passes() + 1):
             assert s.tied or j <= s.k, 'untied copies exist for %d passes' % s.k
             index = min(j, s.k)
-            group = blocks[s.start:s.stop] if (s.tied or j == 1) else self.copies[min(j, s.k) - 2]
+            group = list(net.blocks)[s.start:s.stop] if (s.tied or j == 1) else self.copies[min(j, s.k) - 2]
             inp = x
             if j > 1 and self.blend is not None:
                 inp = inp + (self.blend[index - 2] * GAIN).tanh() * (first - x)
@@ -115,10 +118,10 @@ class LoopEncoder(nn.Module):
             y = inp
             now = {}
             for n, block in enumerate(group):
-                y = block(y)
+                y = block(y) if not recompute else checkpoint(block, y, use_reentrant=False)
                 count = s.start + n + 1
                 if count < s.stop and count in TAPS:
-                    now[count] = net.norm(y)[:, 1:].transpose(1, 2).reshape(-1, 384, h, w)
+                    now[count] = net.norm(y)[:, 1:].transpose(1, 2).reshape(-1, self.width, h, w)
             if j == 1:
                 x = first = y
                 taps.update(now)
@@ -141,19 +144,23 @@ class LoopEncoder(nn.Module):
 class LoopDepth(variants_moge.Detail12Moge5Blur):
     """detail12_moge5_blur with the group of `spec` run several times."""
     spec = Spec()
+    wide = False                                    # True: DINOv2-B, whose encoder is the network itself
 
     def __init__(self):
         super().__init__()
-        self.encoder = LoopEncoder(self.encoder.backbone, self.spec)
+        self.encoder = LoopEncoder(getattr(self.encoder, 'backbone', self.encoder), self.spec)
         self._image = None
         self._last_maps = None
 
     # ------------------------------------------------------------------ parameters
     def load_encoder(self, state_dict):
-        merged = dict(state_dict)
-        for k, v in self.encoder.backbone.state_dict().items():
-            merged.setdefault(k, v)
-        super().load_encoder(merged)
+        if self.wide:
+            self.encoder.backbone.load_state_dict(state_dict, strict=True)
+        else:
+            merged = dict(state_dict)
+            for k, v in self.encoder.backbone.state_dict().items():
+                merged.setdefault(k, v)
+            super().load_encoder(merged)
         self.sync_copies()
 
     def sync_copies(self):
@@ -164,10 +171,9 @@ class LoopDepth(variants_moge.Detail12Moge5Blur):
                 mine.load_state_dict(pretrained.state_dict())
 
     def param_groups(self):
-        old, rest = super().param_groups()
-        copies = list(self.encoder.copies.parameters())
-        ids = {id(p) for p in copies}
-        return old + copies, [p for p in rest if id(p) not in ids]
+        old = list(self.encoder.backbone.parameters()) + list(self.encoder.copies.parameters())
+        ids = {id(p) for p in old}
+        return old, [p for p in self.parameters() if id(p) not in ids]
 
     # ------------------------------------------------------------------ forward
     def _decode(self, image, maps, pooled):
@@ -225,7 +231,7 @@ class LoopDepth(variants_moge.Detail12Moge5Blur):
         terms = []
         for x in enc.trace[:-1]:
             tokens = enc.backbone.norm(x)
-            maps = torch.cat((taps[:, :3 * 384], tokens[:, 1:].transpose(1, 2).reshape(-1, 384, h, w)), 1)
+            maps = torch.cat((taps[:, :3 * enc.width], tokens[:, 1:].transpose(1, 2).reshape(-1, enc.width, h, w)), 1)
             pooled = torch.cat((tokens[:, 0], tokens[:, 1:].mean(1)), 1)
             field, estimate, _ = self._decode(image, maps, pooled)
             error = self._log_z(image, field, estimate) - log_z
@@ -233,11 +239,18 @@ class LoopDepth(variants_moge.Detail12Moge5Blur):
         return torch.stack(terms).mean()
 
 
+class LoopDepthB(LoopDepth, vitb.Detail12Moge5BlurViTB):
+    """The same on DINOv2-B (768 wide, blocks recomputed in the backward pass as in the ViT-B baseline)."""
+    wide = True
+
+
 def builders():
     out = {}
     for key, spec in SPECS.items():
         name = '%s_%s' % (BASE, key)
         out[name] = type('Loop_' + key, (LoopDepth,), {'name': name, 'spec': spec})
+        name = '%s_vitb_%s' % (BASE, key)
+        out[name] = type('LoopB_' + key, (LoopDepthB,), {'name': name, 'spec': spec})
     return out
 
 

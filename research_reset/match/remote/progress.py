@@ -32,6 +32,12 @@ TIMED_AS = {'detail12_moge5_blur_vitb': 'detail_vitb',     # never timed yet: sa
             'moge_b_blur': 'moge_s_blur', 'detail12_moge5_blur_taught': 'detail12_moge5_blur',
             'detail12_moge5_blur_1600': 'detail12_moge5_blur'}
 SLOWER = {'moge_b_blur': 1.5, 'detail12_moge5_blur_taught': 1.5, 'detail12_moge5_blur_1600': 1.3}   # guesses until run
+LOOPS = {'lt2': ('blocks 9-12 twice, tied', 1.1), 'lu2': ('blocks 9-12 twice, untied', 1.1), 'lt4': ('blocks 9-12 four times, tied', 1.2),
+         'lu4': ('blocks 9-12 four times, untied', 1.2), 'lt4v': ('four passes, random count', 1.15), 'lm2': ('blocks 5-8 twice, tied', 1.1),
+         'lt4i': ('four passes, every pass supervised', 1.3), 'lt4a': ('four passes, residual to pass 1', 1.2), 'lmu2': ('blocks 5-8 twice, untied', 1.1)}
+for _key, (_label, _slower) in LOOPS.items():                    # stage 27: timed as the baseline until run (measured step times, synthetic)
+    TIMED_AS['detail12_moge5_blur_' + _key] = 'detail12_moge5_blur'
+    SLOWER['detail12_moge5_blur_' + _key] = _slower
 HELD = ('Study',)                 # paused on the owner's word (2026-12-30): nothing resumes it until asked
 COSTS = ('recurrent_depth_20261228/manifests/cost.json', 'why_20261228/manifests/cost.json')   # for the time estimates
 DOWNLOAD = 'DepthModelMax_Research/.scratch/more_data_20261228'     # written by more_data.py
@@ -41,6 +47,7 @@ OURS, THEIRS = 'detail12_moge5_blur_all', ('moge_s_blur_all', 'reference_fit_blu
 STALE = 6 * 60        # a running job that has not logged for this long is flagged
 
 NAMES = {
+    **{'detail12_moge5_blur_' + k: 'Ours: ' + v[0] for k, v in LOOPS.items()},
     'moge_s': 'MoGe-2 copy, own readout', 'depthpro_s': 'Depth Pro copy',
     'depthpro_s_nofov': 'Depth Pro copy, no focal net', 'depthpro_s_one': 'Depth Pro copy, one shared ViT',
     'detail_depth': 'Ours: base design', 'ray_range': 'Ours: ray range', 'tile_depth': 'Ours: tiles',
@@ -224,11 +231,12 @@ def collect() -> dict:
                 ended[e.get('run')] = e
         queue = [p for p in procs if re.search(r'research_reset\.match\.(queue|remote\.nightqueue)\b', p[1]) and sub + '/manifests/jobs.json' in p[1]
                  and not p[1].startswith('sh ')]
-        wrapper = _read(base / 'logs/pid').strip()
+        launcher = 'run_d.sh' if (base / 'run_d.sh').exists() else 'run_after.sh'      # brief D's launcher never continues the paused study
+        wrapper = _read(base / ('logs/pid_d' if launcher == 'run_d.sh' else 'logs/pid')).strip()
         out['queues'].append({'title': title, 'folder': str(base), 'alive': bool(queue),
                               'starting': not queue and wrapper.isdigit() and Path('/proc', wrapper).exists(),
                               'begun': bool(queue or wrapper) or (base / 'events.jsonl').exists(),
-                              'own_script': (base / 'run_after.sh').exists(),
+                              'own_script': (base / launcher).exists(), 'launcher': launcher,
                               'paused': bool(queue) and queue[0][2] in 'Tt',
                               'jobs': [_job(base, j, procs, ended) for j in jobs]})
     out['downloads'] = []
@@ -600,7 +608,7 @@ def render(data: dict, config: dict) -> str:
             if queue['alive']:
                 lines.append('  ends in about %s, around %s %s' % (span(total), clock(total * 60), paint('(rough)', 'dim')))
             elif not queue['starting']:
-                command = ('nohup setsid sh %s/run_after.sh > /dev/null 2>&1 &' if queue['own_script']
+                command = ('nohup setsid sh %s/' + queue.get('launcher', 'run_after.sh') + ' > /dev/null 2>&1 &' if queue['own_script']
                            else 'sh research_reset/match/remote/run.sh .venv/bin/python %s') % queue['folder']
                 lines.append(paint('  restart: ssh -p %s %s "cd %s && %s"'
                                    % (config['port'], config['host'], config['folder'], command), 'yellow'))
