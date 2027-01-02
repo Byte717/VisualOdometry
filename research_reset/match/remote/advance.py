@@ -100,6 +100,17 @@ def job_for(stage: dict, arm: dict, seed: int, wide: bool) -> dict:
     return {'run': run, 'module': stage['module'], 'args': args}
 
 
+def extra_jobs(stage: dict, arm: dict, when: str) -> List[dict]:
+    """Jobs the stage's rules attach to an event (`on_verified`): {key}, {arm_runs} and {base_runs} are filled in."""
+    arm_runs = ','.join(job_for(stage, arm, s, False)['run'] for s in (0, 1, 2))
+    base_runs = ','.join(seed_name(stage['baseline'], s) for s in (0, 1, 2))
+    out = []
+    for job in stage.get(when, []):
+        fill = lambda x: x.replace('{key}', arm['key']).replace('{arm_runs}', arm_runs).replace('{base_runs}', base_runs)
+        out.append({'run': fill(job['run']), 'module': job['module'], 'args': [fill(a) for a in job['args']]})
+    return out
+
+
 def add_jobs(folder: Path, new: List[dict], dry: bool) -> List[str]:
     """Appends the jobs whose run is not in the list yet; returns the runs added."""
     path = folder / 'manifests' / 'jobs.json'
@@ -178,6 +189,8 @@ def step(folder: Path, rules: dict, dry: bool = False) -> List[dict]:
                     continue
                 result = verify(bases, arms)
                 new = [job_for(stage, arm, s, True) for s in (0, 1, 2)] if result['verified'] and stage.get('wide_run') else []
+                if result['verified']:
+                    new += extra_jobs(stage, arm, 'on_verified')
                 made.append({'stage': stage['stage'], 'arm': key, 'level': 'verify', 'decision': 'verified' if result['verified'] else 'not_verified',
                              'result': result, 'added': add_jobs(folder, new, dry)})
                 continue

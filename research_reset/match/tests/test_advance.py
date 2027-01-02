@@ -115,3 +115,22 @@ def test_an_arm_whose_loop_was_unused_is_not_advanced(tmp_path):
     (d / 'result.json').write_text(json.dumps({'status': 'complete', 'gates': [0.01]}))
     made = advance.step(folder, rules)
     assert made[0]['decision'] == 'unused' and made[0]['added'] == []
+
+
+def test_a_verified_arm_also_gets_the_jobs_the_rules_attach(tmp_path):
+    base = {'absrel': 0.19, 'absrel_si': 0.1, 'size': 0.14}
+    better = {**base, 'absrel_si': 0.092}
+    runs = {}
+    for s in ('', '_s1', '_s2'):
+        runs['detail12_moge5_blur_all_still_rooms%s__long' % s] = base
+        runs['detail12_moge5_blur_lt2_all_still_rooms%s__long' % s] = better
+    folder = folder_with(tmp_path, runs)
+    rules = json.loads(json.dumps(RULES))
+    rules['stages'][0]['arms'] = [{'key': 'lt2'}]
+    rules['stages'][0]['on_verified'] = [{'run': 'consistency_{key}__long', 'module': 'remote.consistency', 'args': ['--runs', '{base_runs},{arm_runs}']}]
+    advance.step(folder, rules)
+    advance.step(folder, rules)
+    jobs = {j['run']: j for j in json.loads((folder / 'manifests' / 'jobs.json').read_text())}
+    assert 'consistency_lt2__long' in jobs
+    listed = jobs['consistency_lt2__long']['args'][1].split(',')
+    assert len(listed) == 6 and listed[0] == 'detail12_moge5_blur_all_still_rooms__long' and listed[-1] == 'detail12_moge5_blur_lt2_all_still_rooms_s2__long'

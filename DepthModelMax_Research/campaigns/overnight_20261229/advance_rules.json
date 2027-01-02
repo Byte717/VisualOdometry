@@ -51,6 +51,66 @@
      "key": "lmu2"
     }
    ]
+  },
+  {
+   "stage": "28",
+   "module": "remote.coupled",
+   "prefix": "detail12_moge5_blur_",
+   "wide_prefix": "detail12_moge5_blur_vitb_",
+   "run": "detail12_moge5_blur_{key}_all_still_rooms{seed}__long",
+   "wide_run": "detail12_moge5_blur_vitb_{key}_all_still_rooms{seed}__long",
+   "baseline": "detail12_moge5_blur_all_still_rooms{seed}__long",
+   "wide_baseline": "detail12_moge5_blur_vitb_all_still_rooms{seed}__long",
+   "args": [
+    "--sources",
+    "arkit,hypersim",
+    "--steps",
+    "8000",
+    "--still",
+    "0.5"
+   ],
+   "scan": {
+    "run": "loopscan_{key}__long",
+    "min_gate": 0.005
+   },
+   "arms": [
+    {
+     "key": "cp1"
+    },
+    {
+     "key": "cp3"
+    },
+    {
+     "key": "cp3x"
+    },
+    {
+     "key": "cp3u"
+    },
+    {
+     "key": "cp3s"
+    },
+    {
+     "key": "cp3v"
+    },
+    {
+     "key": "cpg"
+    },
+    {
+     "key": "cpsc"
+    }
+   ],
+   "on_verified": [
+    {
+     "run": "consistency_{key}__long",
+     "module": "remote.consistency",
+     "args": [
+      "--out",
+      "DepthModelMax_Research/campaigns/overnight_20261229/rtx4080/analysis/consistency_{key}",
+      "--runs",
+      "{base_runs},{arm_runs}"
+     ]
+    }
+   ]
   }
  ]
 }

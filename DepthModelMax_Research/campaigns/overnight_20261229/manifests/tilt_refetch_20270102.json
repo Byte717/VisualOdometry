@@ -1,0 +1,17 @@
+{
+ "what": "The tilted-lens Hypersim training rooms, fetched again (154 scenes, 9,240 frames) after the closing clean-up of the 12-31 brief deleted them",
+ "why": "a mistake of the lead at that clean-up: merged_train_20261230 (the photo lists every 'rooms' run trains on, the baseline seeds and every run of brief D) names these frames, and the clean-up checked for queued jobs and running processes but not for the lists that point into the folder. Found when the first brief D job list was being prepared; nothing had been trained on missing files.",
+ "source": "https://docs-assets.developer.apple.com/ml-research/datasets/hypersim/v1/scenes (CC BY-SA 3.0), the same scenes as before, by the same script (remote/tilt_data.py)",
+ "destination": "4080: DepthModelMax_Research/.scratch/tilt_data_20261230/ (the same path, so the lists resolve unchanged)",
+ "authorised_by": "the standing rule 'download whatever data, but you delete it when the jobs are done', and the owner's 2026-12-29 approval of this download; brief D needs the rooms lists",
+ "started": "2027-01-02 09:04",
+ "finished": "2027-01-02 09:36",
+ "actual_bytes_downloaded": 3591767585,
+ "bytes_on_disk": 3177614384,
+ "files_on_disk": 27975,
+ "compared_with_the_deleted_copy": "bytes on disk 3,177,644,865 before, 3,177,614,384 now (0.001 % less, one file fewer: the download's own log); file contents were not compared one by one (the originals are gone); the frames are produced by the same script from the same archive",
+ "verified": "remote/verify_rooms.py on the GPU machine: arkit 24,099 photos and hypersim 16,020 photos, every image and depth file exists and is not empty, counts and the hash of the sorted photo ids equal those recorded in merged_train_20261230/summary.json when the lists were made, no photo listed twice",
+ "skipped_scenes": ["ai_024_004", "ai_013_001", "ai_026_004", "ai_026_008", "ai_026_016"],
+ "cleanup": "delete after the last job of brief D that reads the rooms lists (ledger entry to be written then); the lists themselves and more_data_20261228 stay",
+ "cumulative_download_this_brief_bytes": 3591767585
+}

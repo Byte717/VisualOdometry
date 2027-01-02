@@ -152,6 +152,20 @@ class LoopDepth(variants_moge.Detail12Moge5Blur):
         self._image = None
         self._last_maps = None
 
+    # ------------------------------------------------------------------ the scan's interface (remote/loopscan.py)
+    def set_rollout(self, k):
+        self.encoder.rollout = k
+
+    def can_run(self, k) -> bool:
+        return self.spec.tied or k <= self.spec.k
+
+    def trained_passes(self) -> int:
+        return self.spec.k
+
+    def loop_report(self):
+        """The gates after training: a loop whose gates are all near 0 was not used."""
+        return [float(g) for g in (self.encoder.gate * GAIN).tanh().detach().cpu()]
+
     # ------------------------------------------------------------------ parameters
     def load_encoder(self, state_dict):
         if self.wide:

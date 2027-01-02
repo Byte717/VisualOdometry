@@ -1,4 +1,4 @@
-"""Score trained looped models with other numbers of passes (PREREG stage 27: does more computation at inference keep helping?).
+"""Score trained looped or iterated models (remote/loops.py, remote/coupled.py) with other numbers of passes (PREREG stage 27: does more computation at inference keep helping?).
 
     python -m research_reset.match.remote.loopscan --run NAME --source TRAINED_RUN [--ks 1,2,3,4,6,8,12,16]
 
@@ -16,7 +16,7 @@ import json
 import torch
 
 from research_reset.match import bench, train, variants
-from research_reset.match.remote import loops
+from research_reset.match.remote import coupled, loops   # noqa: F401  (the models are built through variants.BUILD)
 
 SCORED = (('arkit_dev', 'U'), ('arkit_dev', 'K'), ('hypersim_dev', 'U'), ('hypersim_dev', 'K'), ('nyu', 'U'))
 
@@ -28,6 +28,7 @@ def main(argc: int, *argv: str) -> int:
     ap.add_argument('--ks', default='1,2,3,4,6,8,12,16')
     a = ap.parse_args(argv[1:])
     variants.BUILD.update(loops.BUILDERS)
+    variants.BUILD.update(coupled.BUILDERS)
     out = train.CAMPAIGN / 'experiments' / a.run
     out.mkdir(parents=True, exist_ok=True)
     trained = json.loads((train.CAMPAIGN / 'experiments' / a.source / 'result.json').read_text())
@@ -37,23 +38,22 @@ def main(argc: int, *argv: str) -> int:
     model.load_state_dict(saved['model'])
     device = bench.pick_device('cuda')
     model.to(device).eval()
-    enc = model.encoder
-    gates = [float(g) for g in (enc.gate * loops.GAIN).tanh().detach().cpu()]
-    result = {'status': 'scoring', 'config': {'model': name, 'weights_of': a.source, 'seed': trained['config'].get('seed'), 'trained_passes': enc.spec.k},
+    gates = model.loop_report()
+    result = {'status': 'scoring', 'config': {'model': name, 'weights_of': a.source, 'seed': trained['config'].get('seed'), 'trained_passes': model.trained_passes()},
               'code_sha256': train.code_digest(), 'params': sum(p.numel() for p in model.parameters()), 'gates': gates, 'skipped_passes': [],
               'splits': {}}
     for k in [int(x) for x in a.ks.split(',')]:
-        if not enc.spec.tied and k > enc.spec.k:
+        if not model.can_run(k):
             result['skipped_passes'].append(k)
             continue
-        enc.rollout = k
+        model.set_rollout(k)
         for split, protocol in SCORED:
             summary, _ = bench.score(train.predictor(model, device), split, protocol,
                                      csv_path=out / ('per_image_%s_%s_p%d.csv' % (split, protocol, k)))
             result['splits']['%s_%s_p%d' % (split, protocol, k)] = summary
             train.write(out / 'result.json', result)
             print(a.run, 'passes', k, split, protocol, {m: round(summary[m], 4) for m in ('absrel', 'absrel_si', 'size')}, flush=True)
-    enc.rollout = None
+    model.set_rollout(None)
     result['status'] = 'complete'
     train.write(out / 'result.json', result)
     return 0
