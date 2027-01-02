@@ -6488,3 +6488,26 @@ At test time the model sees one photo. No pose, no predictor.
 **Guesses before any run:** T-VJ beats T-D2 (30 %); P1 beats P2 (40 %); P1 beats P4 (20 %).
 
 Sources for the table: [V-JEPA 2.1](https://arxiv.org/abs/2603.14482), [code and checkpoints](https://github.com/facebookresearch/vjepa2).
+
+## Round 23 (2026-12-28 to 2027-01-01): the level field against MoGe-2 and Depth Pro copies (written 23:48 on 2027-01-01)
+Records: `DepthModelMax_Research/campaigns/overnight_20261229/` (`FINAL_REPORT.md` first; rules in `PREREG.md`, results in `ANALYSIS.md`). Protocol for every number below: development photos (30 real rooms, 5 rendered scenes, counted equally), camera guessed, last weights, 8,000 steps at batch 8, three paired seeds unless said; the "copy" is our reconstruction of MoGe-2 trained on the same photos. One paragraph per approach.
+
+**Our ViT-S design (`detail12_moge5_blur`, 22.94 M parameters, 88.85 GFLOP).** DINOv2-S with four taps, a Depth Pro-style decoder 64 wide, convex upsampling, a photo skip, one log-depth channel and a regressed camera that multiplies into metric depth. Raw AbsRel 0.1936, shape 0.1021, scale error 0.1397. Against the MoGe-2 ViT-S copy (35.10 M, 351 GFLOP; raw 0.2097): raw −0.0161 [−0.0327, −0.0007], shape +0.0030 (the copy 3 % ahead), scale −0.0286 (ours 17 % better); registered word "matches", not "beats". Not a failure; worth training longer only after the shape gap is explained.
+
+**Our ViT-B design (`detail12_moge5_blur_vitb`, 87.76 M, 269.5 GFLOP).** Same layout on DINOv2-B. Raw 0.1777, shape 0.0870, scale error 0.1351. Against the ViT-B copy (104.74 M, 541.3 GFLOP; raw 0.1893): raw −0.0116 [−0.0262, +0.0017], shape +0.0049 (copy 5.9 % ahead), scale −0.0223 [−0.0358, −0.0103]; "matches". 84 % of the parameters, 50 % of the compute, 71 % of the training time. The best candidate for a full-scale efficiency trial; the risk is that the copy's shape lead grew from 3 % to 6 % with encoder size.
+
+**MoGe-2 copy (`moge_s_blur`, `moge_b_blur`).** Our reconstruction with upstream loss sets, point-map output, class-token scale head and focal recovered from its own points. The reference in every comparison above; also run with MoGe-2's finest patch loss restored (three seeds): raw mean +0.0016, shape and scale unchanged, so the loss that was missing did not matter at this size.
+
+**Depth Pro scaled copies (`depthpro_s`, 24–68 M).** Three DINOv2 ViTs shrunk to 64 tokens per crop against 576 officially. Shape 45–50 % worse than the MoGe-2 copy even with the true camera; the focal estimate adds a secondary cost only. Failed to match; no copy near 75 % of the official 951,991,330 parameters was trained. Not worth training longer until the token grid is repaired (audit test 3 was not run).
+
+**Blurred training passes.** Photos are blurred during training so that sharpness does not leak into the size. Seed 0: NYU guessed-camera error 0.234 to 0.149, our development raw 0.1967 to 0.1977, shape 0.1086 to 0.1060. Adopted; it is in every run after it. Without the focal multiplied into the depth (the same idea wired differently) shape was 3.2 % worse: rejected.
+
+**More rendered rooms (113 to 267).** Rendered shape −8.1 %, nothing on real rooms, raw +1.3 %. Adopted. **More real rooms (the larger list, 783 rooms):** ours seed 0 ARKit shape 0.0903 (0.0877 needed), the copy the same tendency; not adopted. **Twice the steps:** shape −5 to −7 % for twice the hours, raw unchanged; under the registered −8 % bar. **Faster encoder learning rate (3e-5):** raw 0.2052 against 0.1911, clearly worse.
+
+**Finer supervision and teaching on our ViT-S.** MoGe-2's finest patch loss, distillation from our ViT-B, and 1,600 image tokens each failed their screen (shape +2.7 % and +3 % where −3 to −4 % was needed). Failed; not worth training longer.
+
+**Position encodings and attention variants (brief C).** Six camera-aware or 2D position-encoding arms and two attention arms; only 2D ALiBi and talking-heads attention passed a seed-0 screen and both failed three-seed verification (paired raw +0.0005 and −0.0002 with two of three pairs positive for talking-heads). Failed; nothing retained.
+
+**A second high-resolution encoder (brief B: tiles, shared weights, whole-photo linear attention).** Shape moved by under 2 % in all three arms at +21 to +39 % training time; none reached the registered bar. Failed; the linear-attention copy of the softmax ViT-S drifted from it block by block (per-block error 0.02 to 0.27), so the conversion is also a risk.
+
+**Where the scale advantage comes from (stages 20, 24, 25, 26).** A new scale head on the copy's frozen trunk, our head and loss on it, and the copy's own scale term at ten times weight each left the copy's scale error at 0.161–0.173 against ours 0.137; with the trunks frozen the shape is identical in all four decoder-trunk cells, and only our decoder on our trunk reaches our scale error. The advantage needs our trunk and our decoder together, and the copy's decoder loses 0.019 to recovering the focal from its own points under a guessed camera against 0.002 for ours. Open hypotheses, untested: our loss acting on the whole tokens; an L1-like term acting on every pixel's depth.
