@@ -713,3 +713,43 @@ Not built in this round, and said so: the parameter- and FLOP-matched one-pass d
 Rules: those of stage 27 (screen, 2 % guard, three-seed verification, ViT-B; `advance.py`, `advance_rules.json`), with the camera-specific reading: size and shape under protocol U are primary, the same under protocol K are reported beside; a gain under U with a loss under K is read as compensation (the scale cancelling the camera's error) and reported as such even if the rule passes.  "Unused" here means the largest weight of every update's last layer stayed under 0.005 (it starts at exactly 0), a weak test: the iteration's usefulness is read from the scan.
 Expectation written before any result: most likely no arm passes (about a fifth to any arm).  The control cp3x, not B0, carries the claim: if cp3 and cp3x both pass, the gain is compute or iteration, not coupling.  What would surprise me: cpsc passing (geometry into scale and camera), or the scan improving past K = 3.
 Cost: measured on the GPU machine while a training job shared the card (so only the ratios mean anything): B0 0.23-0.25 s per micro-step, cp1 0.23, cp3 0.30-0.31, about 1.0 x and 1.25 x; 8 arms about 10 h plus the scans.
+
+## Stage 29: experts in three places (brief D, direction 2; written about 12:10 on 2027-01-02, before any run of it)
+Literature written for it: `LIT_MOE.md` (nothing in it is my result).  Small-data evidence cuts both ways (V-MoE and ST-MoE report
+routing that barely specialises or collapses at small scale; GMoE and ViMoE report gains for domain-mixed data; ZoeDepth's labelled
+router beat a learned one), so a null result here is **inconclusive, not a rejection**: the training data is small and nearly
+homogeneous (indoor ARKit plus rendered Hypersim rooms).  No arm is rejected on a failure to specialise alone.
+Code: `remote/experts.py` (70 tests pass on the Mac, plus a synthetic 24-arm check on the 4080: every arm builds, trains one step
+finite, every parameter has a gradient except the experts the router did not pick in one step), `routing_report.py` (evaluation only,
+smoke-tested on the 4080 with random-weight checkpoints, which were deleted afterwards), `experts_profile.py` (measurement only, run
+later at an idle GPU).  Keys carry an `x` (`detail12_moge5_blur_xc2`) so that they cannot collide with the stage 21-22 arms a1, a2.
+Every expert starts as a copy of the part it replaces, so step 0 is B0's function (zero-sum perturbation of the copies' output
+weights for uniform mixtures; a straight-through weight 1 + p - stopgrad(p) for top-1); B0's recipe is otherwise unchanged
+(8,000 steps, batch 6 + 2, still 0.5, blur, learning rates 1e-5 / 2e-4, copied experts at the encoder rate except c5).
+Arms, first round (ViT-S, seed 0), with the control each is read against:
+| key | change | total / active params (M), GFLOP formula | control |
+|---|---|---|---|
+| a1 xa1 | A: four scene-MLP copies, soft mixture, image-level router | 23.34 / 23.34 | xa_ens (no router), xa_wide (same parameters, one wider MLP) |
+| a2 xa2 | A: top-1 of four, balance 1e-2, z-loss 1e-3 | 23.34 / 22.95 | xa_ens, xa_wide |
+| b1, b2 xb1, xb2 | B: four depth-branch copies of the head, image-level (b1) or per-pixel (b2) soft gate | about 23.01 | xb_ens, xb_randgate (frozen random router), xb_wide |
+| c1 xc1 | C: FFN of blocks 11-12 as four experts, top-1, expert 0 the pretrained FFN | 30.03 / 22.94, 1.0 x | xc_hash (fixed hash routing), xc_widen, xc_widen2 |
+| c2 xc2 | C: half shared pretrained FFN, half routed (top-1 of four copies) | 32.39 / 25.30, 1.06 x | same |
+| c3 xc3 | C: top-2 of four plus the shared FFN | 32.39 | same |
+| c4 xc4 | C: Soft MoE (256 slots, gated by tanh(4g), zero at start) | 32.59 | same |
+| c5 xc5 | C: as c2, experts at the new-part learning rate 2e-4 | 32.39 | same |
+Controls: `xa_ens`/`xb_ens` (the same copies averaged uniformly, no router), `xb_randgate` (a frozen random router), `xa_wide`/`xb_wide` (one
+wider part with the same parameter count), `xc_hash` (a fixed hash of the token position chooses the expert, so any gain cannot come from learned
+routing), `xc_widen` (FFN of block 11-12 four times wider: same total parameters, all active) and `xc_widen2`.  Controls of an arm run when the arm
+passes its screen (`on_advance` in `advance_rules.json`), with seeds 1 and 2 of the controls, so that routing is compared with more parameters and with more compute
+at three seeds.  Later arms, queued only on a pass of a1 or c2: xa_rand, xa3 (router cross-entropy to the data source, a labelled router), xa1f (scale and both focals mixed), xb_wide, xc2e2, xc2e8, xc2img (image-level routing) and xc1hash.
+Rules: those of stage 27 (screen against B0 seed 0; three-seed verification against B0's three-seed means; verified arm to ViT-B, three seeds; `advance.py`).
+Attribution on a pass: the arm against its control (routing against extra parameters, against extra compute, against no routing); a pass whose control passes equally
+is credited to parameters or compute, not to routing.  On a non-pass the result is recorded with its routing report and is not read as a rejection of the design
+(brief: "do not conclusively reject a promising configuration solely because it fails to specialize on a small, homogeneous dataset").
+Routing report (`routing_<key>__long`, after every routed arm's seed 0): usage and collapse (largest expert share, effective number of experts), per-token entropy,
+divergence of each expert from its initial copy, and usage by dataset, true focal / width, median true depth, edge density (terciles over the development photos) and image region,
+each with mutual information and a label-permutation null.  Routing that separates the two datasets alone is not evidence of a useful specialisation.
+Measured cost (not formulas) comes from `experts_profile.py` at an idle GPU; the formula GFLOP above are the code's own accounting and are reported as such.
+Not built, and said so: decoder-expert arm b3 and a dense-matched B3, ViT-B memory of the unchecked MoE blocks (they are not activation-checkpointed; measured first on the ViT-B arm), and token-dropping capacity limits (none are used).
+Expectation written before any result: each arm about a fifth to pass; most likely that the top-1 arms mostly follow their copy-averaged controls.  What would surprise me: xc2 or xc1 passing while xc_hash fails (learned routing earning its keep on indoor rooms), or any arm with a routing collapse that still passes.
+Cost: each arm 1.0-1.3 x B0 (0.22-0.25 s per micro-step against 0.22 measured on the same machine while another job ran): 16 first-round arms about 17 h plus 10 routing reports (a few minutes each).

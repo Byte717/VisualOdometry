@@ -100,6 +100,27 @@ def job_for(stage: dict, arm: dict, seed: int, wide: bool) -> dict:
     return {'run': run, 'module': stage['module'], 'args': args}
 
 
+def scan_job(stage: dict, key: str) -> Optional[dict]:
+    """The evaluation-only job that follows an arm's seed-0 run (the iteration scan, or the routing report)."""
+    scan = stage.get('scan')
+    if not scan:
+        return None
+    run0 = job_for(stage, {'key': key}, 0, False)['run']
+    return {'run': scan['run'].replace('{key}', key), 'module': scan.get('module', 'remote.loopscan'), 'args': ['--source', run0]}
+
+
+def follow_up_jobs(stage: dict, arm: dict) -> List[dict]:
+    """`on_advance` of an arm: other arms of the stage (its controls, its next round) queued when it passes its screen.  Each item
+    {key, seeds}: those seeds of that arm, and its scan job when seed 0 is among them."""
+    out = []
+    for item in arm.get('on_advance', []):
+        for seed in item.get('seeds', [0]):
+            out.append(job_for(stage, {'key': item['key']}, seed, False))
+            if seed == 0 and scan_job(stage, item['key']):
+                out.append(scan_job(stage, item['key']))
+    return out
+
+
 def extra_jobs(stage: dict, arm: dict, when: str) -> List[dict]:
     """Jobs the stage's rules attach to an event (`on_verified`): {key}, {arm_runs} and {base_runs} are filled in."""
     arm_runs = ','.join(job_for(stage, arm, s, False)['run'] for s in (0, 1, 2))
@@ -173,7 +194,7 @@ def step(folder: Path, rules: dict, dry: bool = False) -> List[dict]:
                 decision = 'unused' if unused else ('advance' if result['pass'] else 'stop')
                 new = []
                 if decision == 'advance':
-                    new = [job_for(stage, arm, s, False) for s in (1, 2)]
+                    new = [job_for(stage, arm, s, False) for s in (1, 2)] + follow_up_jobs(stage, arm)
                 made.append({'stage': stage['stage'], 'arm': key, 'level': 'screen', 'decision': decision, 'run': run0, 'metrics': mine,
                              'baseline': base0, 'result': result, 'added': add_jobs(folder, new, dry)})
                 continue

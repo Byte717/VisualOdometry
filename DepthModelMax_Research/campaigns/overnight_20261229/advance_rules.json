@@ -24,19 +24,43 @@
    },
    "arms": [
     {
-     "key": "lt2"
+     "key": "lt2",
+     "on_advance": [
+      {
+       "key": "lt2n",
+       "seeds": [
+        0
+       ]
+      }
+     ]
     },
     {
      "key": "lu2"
     },
     {
-     "key": "lt4"
+     "key": "lt4",
+     "on_advance": [
+      {
+       "key": "lt2n",
+       "seeds": [
+        0
+       ]
+      }
+     ]
     },
     {
      "key": "lu4"
     },
     {
-     "key": "lt4v"
+     "key": "lt4v",
+     "on_advance": [
+      {
+       "key": "lt8v",
+       "seeds": [
+        0
+       ]
+      }
+     ]
     },
     {
      "key": "lm2"
@@ -49,6 +73,12 @@
     },
     {
      "key": "lmu2"
+    },
+    {
+     "key": "lt8v"
+    },
+    {
+     "key": "lt2n"
     }
    ]
   },
@@ -109,6 +139,335 @@
       "--runs",
       "{base_runs},{arm_runs}"
      ]
+    }
+   ]
+  },
+  {
+   "stage": "29",
+   "module": "remote.experts",
+   "prefix": "detail12_moge5_blur_",
+   "wide_prefix": "detail12_moge5_blur_vitb_",
+   "run": "detail12_moge5_blur_{key}_all_still_rooms{seed}__long",
+   "wide_run": "detail12_moge5_blur_vitb_{key}_all_still_rooms{seed}__long",
+   "baseline": "detail12_moge5_blur_all_still_rooms{seed}__long",
+   "wide_baseline": "detail12_moge5_blur_vitb_all_still_rooms{seed}__long",
+   "args": [
+    "--sources",
+    "arkit,hypersim",
+    "--steps",
+    "8000",
+    "--still",
+    "0.5"
+   ],
+   "scan": {
+    "run": "routing_{key}__long",
+    "module": "remote.routing_report"
+   },
+   "arms": [
+    {
+     "key": "xa1",
+     "on_advance": [
+      {
+       "key": "xa_ens",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xa_wide",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xa_rand",
+       "seeds": [
+        0
+       ]
+      },
+      {
+       "key": "xa3",
+       "seeds": [
+        0
+       ]
+      },
+      {
+       "key": "xa1f",
+       "seeds": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xa2",
+     "on_advance": [
+      {
+       "key": "xa_ens",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xa_wide",
+       "seeds": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xa_ens"
+    },
+    {
+     "key": "xa_wide"
+    },
+    {
+     "key": "xb2",
+     "on_advance": [
+      {
+       "key": "xb_ens",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xb_randgate",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xb_wide",
+       "seeds": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xb1",
+     "on_advance": [
+      {
+       "key": "xb_ens",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xb_randgate",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xb_wide",
+       "seeds": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xb_ens"
+    },
+    {
+     "key": "xb_randgate"
+    },
+    {
+     "key": "xc2",
+     "on_advance": [
+      {
+       "key": "xc_hash",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen2",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc2e2",
+       "seeds": [
+        0
+       ]
+      },
+      {
+       "key": "xc2e8",
+       "seeds": [
+        0
+       ]
+      },
+      {
+       "key": "xc2img",
+       "seeds": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xc1",
+     "on_advance": [
+      {
+       "key": "xc_hash",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen2",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc1hash",
+       "seeds": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xc3",
+     "on_advance": [
+      {
+       "key": "xc_hash",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen2",
+       "seeds": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xc4",
+     "on_advance": [
+      {
+       "key": "xc_hash",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen2",
+       "seeds": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xc5",
+     "on_advance": [
+      {
+       "key": "xc_hash",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen",
+       "seeds": [
+        1,
+        2
+       ]
+      },
+      {
+       "key": "xc_widen2",
+       "seeds": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xc_hash"
+    },
+    {
+     "key": "xc_widen"
+    },
+    {
+     "key": "xc_widen2"
+    },
+    {
+     "key": "xa_rand"
+    },
+    {
+     "key": "xa3"
+    },
+    {
+     "key": "xa1f"
+    },
+    {
+     "key": "xb_wide"
+    },
+    {
+     "key": "xc2e2"
+    },
+    {
+     "key": "xc2e8"
+    },
+    {
+     "key": "xc2img"
+    },
+    {
+     "key": "xc1hash"
     }
    ]
   }

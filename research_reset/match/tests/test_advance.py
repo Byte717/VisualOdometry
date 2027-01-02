@@ -134,3 +134,22 @@ def test_a_verified_arm_also_gets_the_jobs_the_rules_attach(tmp_path):
     assert 'consistency_lt2__long' in jobs
     listed = jobs['consistency_lt2__long']['args'][1].split(',')
     assert len(listed) == 6 and listed[0] == 'detail12_moge5_blur_all_still_rooms__long' and listed[-1] == 'detail12_moge5_blur_lt2_all_still_rooms_s2__long'
+
+
+def test_a_screen_pass_queues_its_controls_and_next_round_with_their_scans(tmp_path):
+    base = {'absrel': 0.1868, 'absrel_si': 0.1022, 'size': 0.1370}
+    runs = {'detail12_moge5_blur_all_still_rooms__long': base, 'detail12_moge5_blur_lt2_all_still_rooms__long': {**base, 'absrel_si': 0.0950}}
+    folder = folder_with(tmp_path, runs)
+    rules = json.loads(json.dumps(RULES))
+    stage = rules['stages'][0]
+    stage['arms'] = [{'key': 'lt2', 'on_advance': [{'key': 'lu2', 'seeds': [1, 2]}, {'key': 'lt4', 'seeds': [0]}]}]
+    stage['scan'] = {'run': 'scan_{key}__long', 'module': 'remote.routing_report'}
+    (folder / 'experiments' / 'scan_lt2__long').mkdir()
+    (folder / 'experiments' / 'scan_lt2__long' / 'result.json').write_text(json.dumps({'status': 'complete'}))
+    advance.step(folder, rules)
+    jobs = [j['run'] for j in json.loads((folder / 'manifests' / 'jobs.json').read_text())]
+    assert jobs == ['detail12_moge5_blur_lt2_all_still_rooms_s1__long', 'detail12_moge5_blur_lt2_all_still_rooms_s2__long',
+                    'detail12_moge5_blur_lu2_all_still_rooms_s1__long', 'detail12_moge5_blur_lu2_all_still_rooms_s2__long',
+                    'detail12_moge5_blur_lt4_all_still_rooms__long', 'scan_lt4__long']
+    job = [j for j in json.loads((folder / 'manifests' / 'jobs.json').read_text()) if j['run'] == 'scan_lt4__long'][0]
+    assert job['module'] == 'remote.routing_report' and job['args'] == ['--source', 'detail12_moge5_blur_lt4_all_still_rooms__long']
